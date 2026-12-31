@@ -21,6 +21,8 @@
 #include "../Combat/AncientBreakingSealComponent.h"
 #include "../Combat/AstralCrystalMarkComponent.h"
 #include "LightningHasteSpeed.h"
+#include "FPSLightningHasteComponent.h"
+#include "../Weapons/FirearmReloadFactors.h"
 #include "../Monsters/RootCrownRigPreview.h"
 #include "../Weapons/ZhenmoRuneComponent.h"
 #include "../Weapons/TimeSandEchoComponent.h"
@@ -120,8 +122,28 @@ FColdSteelSkillProgress UColdSteelStatusModel::DexterousHandsProgress() const
 { return MasteryProgress(DexterousHandsSkill.Id); }
 FColdSteelSkillEffect UColdSteelStatusModel::DexterousHandsEffect(int32 AtLevel) const
 { return ColdSteelSkills::Effect(DexterousHandsSkill,AtLevel<0?DexterousHandsProgress().Level:AtLevel); }
+ColdSteelWeaponStats::FReloadSkillBonuses ColdSteelWeaponStats::ReloadSkillBonuses(const UColdSteelStatusModel& Model)
+{
+    FReloadSkillBonuses Out;
+    Out.DexterousHands=Model.DexterousHandsEffect().ReloadSpeed;
+    Out.Dungeon=Model.DungeonEffect(TEXT("reloadSpeedPercent"))/100.;
+    // Other actions retain their existing clock. Reload adds these two
+    // independent buffs, so it must not consume their combined ActionSpeed().
+    if(const auto* Pawn=Model.RuntimePawn())
+    {
+        if(const auto* Haste=Pawn->GetLightningHaste())
+            Out.LightningHaste=double(Haste->ActionMultiplier())-1.;
+        if(const auto* Status=Pawn->FindComponentByClass<UCombatStatusFormula>())
+            Out.ShieldThrow=double(Status->ShieldThrowSynergyActionSpeed())-1.;
+    }
+    return Out;
+}
+
 float UColdSteelStatusModel::ReloadSpeedMultiplier() const
-{ return (1.f+DexterousHandsEffect().ReloadSpeed)*LightningHaste::ActionSpeed(RuntimePawn()); }
+{
+    // Retain the Blueprint API's skill-only multiplier contract.
+    return float(FMath::Max(.05,1.+ColdSteelWeaponStats::ReloadSkillBonuses(*this).Sum()));
+}
 FColdSteelSkillEffect UColdSteelStatusModel::DodgeEffect(int32 AtLevel) const
 { return ColdSteelSkills::Effect(DodgeSkill,AtLevel<0?DodgeProgress().Level:AtLevel); }
 float UColdSteelStatusModel::DodgeStaminaCost(int32 AtLevel) const

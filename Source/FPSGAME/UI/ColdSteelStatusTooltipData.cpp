@@ -1,4 +1,5 @@
 #include "ColdSteelStatusTooltipSpec.h"
+#include "../Combat/BasicScrollEffects.h"
 #include "ColdSteelEnhancementSystem.h"
 #include "ColdSteelStatusModel.h"
 #include "../FPSGAMECharacter.h"
@@ -14,6 +15,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/ShieldStats.h"
 #include "../Weapons/WeaponStatEvaluation.h"
+#include "../Weapons/FirearmReloadFactors.h"
 #include "Engine/GameInstance.h"
 
 namespace
@@ -124,10 +126,12 @@ void ColdSteelStatusTooltip::BuildSpec(
                 const double RawDex = (static_cast<double>(BaseAlloc) + EquipAdd) * AttrMul;
                 Out.Impacts.Add({ TEXT("近战攻速"), FString::Printf(TEXT("+%.0f%%"), TotalVal * 2.0) });
                 Out.Impacts.Add({ TEXT("体力恢复"), FString::Printf(TEXT("+%.1f%%"), RawDex * 1.5) });
-                Out.Impacts.Add({ TEXT("换弹提速"), FString::Printf(TEXT("+%.1f%%"), FMath::Max(0.0, TotalVal + EquipAdd * AttrMul) * 0.3) });
+                Out.Impacts.Add({ TEXT("换弹提速"), FString::Printf(TEXT("+%.1f%%"), ColdSteelWeaponStats::DexterityReloadBonus(TotalVal) * 100.) });
                 Out.Impacts.Add({ TEXT("基础物攻"), FmtSigned(TotalVal * 0.10, 2) });
                 Out.Formulas.Add(TEXT("近战攻速 = 1 + 敏捷×0.02（仅作用于近战，枪械射速取武器基础值）"));
-                Out.Formulas.Add(TEXT("体力恢复倍率 = 1 + (基础+装备敏捷)×0.015；换弹速度与巧手/附魔独立相乘。"));
+                Out.Formulas.Add(TEXT("体力恢复倍率 = 1 + (基础+装备敏捷)×0.015"));
+                Out.Formulas.Add(FString::Printf(TEXT("每点有效敏捷增加 %.1f%% 换弹速度，和其他换弹加成相加。"),
+                    ColdSteelWeaponStats::DexReloadSpeedPerPoint * 100.));
             }
             else if (Key == TEXT("intt"))
             {
@@ -324,6 +328,8 @@ void ColdSteelStatusTooltip::BuildSpec(
             if (HunterMatkMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 现身"), FString::Printf(TEXT("+%.0f%% (×%.2f)"), (HunterMatkMul - 1.f) * 100.f, HunterMatkMul), ColdSteelStatusTooltip::ERowTone::Gold });
             const double DungeonMagDmg = Model->DungeonEffect(TEXT("magicDamagePercent"));
             if (FMath::Abs(DungeonMagDmg) > 0.01) Out.Breakdown.Add({ TEXT("地牢事件魔法伤害修正（施法结算）"), FmtSigned(DungeonMagDmg, 0, TEXT("%")), DungeonMagDmg > 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
+            const double ItemCooldown = ColdSteelBasicScrolls::ActiveSpellCooldownBonus(*Model);
+            if (ItemCooldown < 0.) Out.Breakdown.Add({ TEXT("魔力充沛的 · 魔法技能冷却"), FmtSigned(ItemCooldown * 100., 0, TEXT("%")), ERowTone::Positive });
             const double DungeonMagCd = Model->DungeonEffect(TEXT("magicCooldownPercent"));
             if (FMath::Abs(DungeonMagCd) > 0.01) Out.Breakdown.Add({ TEXT("地牢事件魔法冷却修正（不含武技）"), FmtSigned(DungeonMagCd, 0, TEXT("%")), DungeonMagCd < 0.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
             Out.Formulas.Add(TEXT("总魔攻 = 向下取整(智力×1.5 + 精神×0.5) + 装备魔攻 + 法杖魔攻。"));
@@ -394,6 +400,15 @@ void ColdSteelStatusTooltip::BuildSpec(
             return;
         }
 
+        if (Key == TEXT("moveSpeed") || Key == TEXT("moveSpeedDetail") || Key == TEXT("moveMul"))
+        {
+            const double EquipmentMove = Model->EquipmentBonus(ColdSteelBasicScrolls::MoveKey);
+            const auto* Boots = Model->Equipped(13);
+            const double Swift = Boots ? ColdSteelBasicScrolls::Effect(*Boots, ColdSteelBasicScrolls::MoveKey) : 0.;
+            const double OtherMove = EquipmentMove - Swift;
+            if (Swift > 0.) Out.Breakdown.Add({ TEXT("极速的 · 鞋子"), FmtSigned(Swift * 100., 0, TEXT("%")), ERowTone::Positive });
+            if (!FMath::IsNearlyZero(OtherMove)) Out.Breakdown.Add({ TEXT("装备移动速度"), FmtSigned(OtherMove * 100., 1, TEXT("%")), OtherMove > 0. ? ERowTone::Positive : ERowTone::Negative });
+        }
         if (Key == TEXT("moveSpeed") || Key == TEXT("moveSpeedDetail"))
         {
             Out.Kicker = Key == TEXT("moveSpeed") ? TEXT("移动能力 · 站立步行") : TEXT("移动能力 · 站立奔跑");
@@ -513,19 +528,27 @@ void ColdSteelStatusTooltip::BuildSpec(
         if (Key == TEXT("reloadSpeed"))
         {
             Out.Kicker = TEXT("行动明细 · 枪械换弹");
-            const double DexMul = 1.0 + FMath::Max(0.0, Model->Attribute(TEXT("dex")) + Model->EquipmentBonus(TEXT("dex")) * AttrMul) * ColdSteelWeaponStats::DexReloadSpeedPerPoint;
-            const double HandMul = Model->ReloadSpeedMultiplier();
-            const double EqMul = 1.0 + Model->EquipmentBonus(TEXT("reloadSpeed"));
-            const double ShieldReloadMul = ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model);
-            Out.Breakdown.Add({ TEXT("敏捷换弹乘区"), FString::Printf(TEXT("%.2f×"), DexMul), ColdSteelStatusTooltip::ERowTone::Neutral });
-            if (HandMul > 1.001) Out.Breakdown.Add({ TEXT("巧手技能乘区"), FString::Printf(TEXT("%.2f×"), HandMul), ColdSteelStatusTooltip::ERowTone::Positive });
-            if (FMath::Abs(EqMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("装备换弹词缀"), FString::Printf(TEXT("%.2f×"), EqMul), EqMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
-            if (FMath::Abs(ShieldReloadMul - 1.0) > 0.001) Out.Breakdown.Add({ TEXT("副手盾牌换弹乘区"), FString::Printf(TEXT("%.2f×"), ShieldReloadMul), ShieldReloadMul > 1.0 ? ColdSteelStatusTooltip::ERowTone::Positive : ColdSteelStatusTooltip::ERowTone::Negative });
-            if (const auto* Am = UA762AmethystComponent::From(Model); Am && Am->ReloadSpeedMultiplier() > 1.001f)
+            const auto Factors = ColdSteelWeaponStats::ActiveReloadFactors(Model);
+            Out.Value = FString::Printf(TEXT("%.2f×"), Factors.Total());
+            const auto AddSpeed = [&](const TCHAR* Label, double Bonus)
             {
-                Out.Breakdown.Add({ TEXT("魔力紫水晶（15层）"), FString::Printf(TEXT("%.2f×"), Am->ReloadSpeedMultiplier()), ColdSteelStatusTooltip::ERowTone::Gold });
-            }
-            Out.Formulas.Add(TEXT("实际换弹耗时 = 基础耗时 ÷ (敏捷 × 巧手 × 装备 × 盾牌 × 附魔/改造)，普通与空仓换弹同步生效。"));
+                if (FMath::IsNearlyZero(Bonus, .00001)) return;
+                Out.Breakdown.Add({Label, FString::Printf(TEXT("%+.1f%%"), Bonus * 100.),
+                    Bonus > 0. ? ERowTone::Positive : ERowTone::Negative});
+            };
+            AddSpeed(TEXT("敏捷"), Factors.Dexterity);
+            AddSpeed(TEXT("巧手"), Factors.Skills.DexterousHands);
+            AddSpeed(TEXT("雷电迅捷"), Factors.Skills.LightningHaste);
+            AddSpeed(TEXT("复仇飞盾 · 单手协战"), Factors.Skills.ShieldThrow);
+            AddSpeed(TEXT("地牢增益"), Factors.Skills.Dungeon);
+            AddSpeed(TEXT("装备"), Factors.EquipmentBonus);
+            AddSpeed(TEXT("套装"), Factors.SetBonus);
+            AddSpeed(TEXT("副手盾牌"), Factors.Shield);
+            AddSpeed(TEXT("魔力紫水晶"), Factors.Amethyst);
+            AddSpeed(TEXT("枪械附魔"), Factors.Weapon.Enchantment);
+            AddSpeed(TEXT("枪械工艺"), Factors.Weapon.Craft);
+            Out.Formulas.Add(TEXT("换弹耗时 = 配件修正后耗时 ÷（1 + 换弹速度加成之和）。普通与空仓分别计算。"));
+            Out.Formulas.Add(TEXT("双持时面板显示主手，左右枪的附魔分别生效。"));
             return;
         }
         if (Key == TEXT("adsMul"))
@@ -549,7 +572,7 @@ void ColdSteelStatusTooltip::BuildSpec(
             }
             const float HunterMoveMul = UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Model->RuntimePawn());
             if (HunterMoveMul > 1.001f) Out.Breakdown.Add({ TEXT("寂静猎手 · 猎手"), FString::Printf(TEXT("+%.0f%%"), (HunterMoveMul - 1.f) * 100.f), ColdSteelStatusTooltip::ERowTone::Gold });
-            Out.Formulas.Add(TEXT("综合手枪精通提速、机枪持械减速、食物饮品与武器改造移速增益后的最终移动倍率。"));
+            Out.Formulas.Add(TEXT("移动倍率计入装备与附魔、套装、地牢效果、持械和食物饮品的移动速度修正。"));
             return;
         }
 

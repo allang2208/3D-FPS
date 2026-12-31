@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>换弹耗时对比 · FPSGAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f6;color:#172639;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1210px;margin:auto;padding:32px 24px}
+header{border-top:4px solid #183451;padding:18px 0 12px}
+small,.meta{font-size:13px;color:#586b7f}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1px}h2{font-size:18px}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold;letter-spacing:.06em}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 20px}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #c7d2dd;border-radius:6px;padding:6px 10px;min-width:0}
+button{cursor:pointer}button:hover{background:#e1eaf1}button[aria-pressed=true]{background:#183451;color:white;border-color:#183451}
+:focus-visible{outline:3px solid #2880bf;outline-offset:2px}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;align-items:start}
+article,aside{background:white;border-radius:12px;border:1px solid #dde4eb;padding:20px}
+label{display:grid;grid-template-columns:minmax(0,1fr) 126px;align-items:center;gap:6px;margin-top:10px;font-size:14px}
+input{text-align:right}select{padding-left:6px}aside p{margin-top:12px;font-size:13px;color:#53677b}
+.range{display:flex;align-items:center;gap:8px;font-size:14px;margin:16px 0 8px;flex-wrap:wrap}
+.range input{flex:1;accent-color:#146d67;min-width:100px;padding:0}
+output{font-size:17px;color:#106860;font-weight:700}
+.lead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#102c48;color:white;padding:16px 20px;border-radius:9px;margin:14px 0}
+.lead small{display:block;color:#c5d4e3}strong{font-size:26px;white-space:nowrap}.lead div:nth-child(2) strong{color:#84e2ce}
+.row{display:grid;grid-template-columns:1.35fr 1fr 62px 78px 72px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e7edf2;font-size:14px}
+.row span:nth-last-child(-n+3){text-align:right}.row span:nth-last-child(2){font-weight:bold}
+.head{font-size:12px;color:#596e80;padding:6px 0}
+.bar{height:10px;background:#eef1f4;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:#8fa6bd}
+.current{color:#194c86;font-weight:700}.current i{background:#275e9e}
+.scenario{color:#12665c;font-weight:700}.scenario i{background:#198779}
+.notes{font-size:13px;margin-top:15px;color:#496077}
+details{background:#fff;border:1px solid #dde4eb;padding:13px 20px;border-radius:9px;margin-top:16px;color:#41576c;font-size:14px}
+summary{cursor:pointer;color:#183451;font-weight:bold}details p{margin:7px 0}
+@media(max-width:920px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}aside p,aside h2{grid-column:1/-1}}
+@media(max-width:640px){main{padding:14px 10px}article,aside{padding:14px}aside{display:block}.row{font-size:12px;grid-template-columns:minmax(0,1fr) 50px 59px 57px;gap:4px}.row span:nth-child(2){display:none}.lead{padding:12px}strong{font-size:20px}}
+</style>
+<main>
+<header>
+<div class="meta"><span>FPSGAME　/　战斗数值</span><span>2026-12-30　·　离线试算</span></div>
+<h1>换弹耗时对比</h1>
+<p>现行规则采用全加算，每点有效敏捷增加 0.20% 换弹速度。配件仍按原系数调整普通和空仓换弹耗时。</p>
+</header>
+<nav aria-label="选择示例" id="presets"></nav>
+<div class="grid">
+<aside>
+<h2>配装与状态</h2>
+<label>改造后基础耗时（秒）<input id="base" type="number" min=".01" max="60" step=".01"></label>
+<label>面板总敏捷<input id="dex" type="number" min="0" max="1000" step="1"></label>
+<label>其中装备敏捷<input id="gear" type="number" min="0" step="1"></label>
+<label>巧手等级<input id="hands" type="number" min="0" max="20" step="1"></label>
+<label>装备与套装合计（%）<input id="eq" type="number" min="-50" max="100" step=".5"></label>
+<label>灵活的<select id="enchant"><option value="0">未附魔</option><option value="3">Ⅰ　+3%</option><option value="6">Ⅱ　+6%</option><option value="9">Ⅲ　+9%</option><option value="12">Ⅳ　+12%</option><option value="15">Ⅴ　+15%</option><option value="18">Ⅵ　+18%</option></select></label>
+<label>雷电迅捷合计（%）<input id="haste" type="number" min="0" max="41" step=".5"></label>
+<label>地牢「宁静」<select id="calm"><option value="0">无</option><option value="25">+25%</option></select></label>
+<label>枪械或副手效果<select id="weapon"><option value="0">无</option><option value="25">盾牌 +25%</option><option value="50">A762 +50%</option></select></label>
+<label>单手协战<select id="shield"><option value="0">无</option><option value="14">Ⅰ　+14%</option><option value="24">Ⅱ　+24%</option></select></label>
+<p>总敏捷已含技能与装备。巧手等级只控制额外的换弹加成。装备敏捷填实际生效点数，仅用于还原最早的重复计入版本。</p>
+</aside>
+<article>
+<h2>同一配装下的新旧换弹耗时</h2>
+<label class="range">自选系数（仅试算行）<input id="coefficient" type="range" min="0" max=".30" step=".01" value=".15"><output id="pct"></output></label>
+<div class="lead" aria-live="polite">
+<div><small>旧版乘算 · 0.30%</small><strong id="now"></strong></div>
+<div><small>当前加算 · 0.20%</small><strong id="alt"></strong></div>
+<div><small>当前较旧版</small><strong id="diff"></strong></div>
+</div>
+<div class="row head"><span>方案 / 每点敏捷</span><span>耗时对比</span><span>倍率</span><span>耗时</span><span>较当前</span></div>
+<div id="rows"></div>
+<p class="notes" id="context"></p>
+<p class="notes">横条越长，换弹越慢。正百分比表示多花时间。缩短耗时的配件已经反映在基础耗时里，勿重复填入装备栏。</p>
+</article>
+</div>
+<details open><summary>如何读这组数字</summary>
+<p>计时从改造后的普通或空仓耗时开始，除以速度倍率。当前每点总敏捷加速 0.20%，与其他换弹速度增量相加。旧版乘算使用 0.30%，对比基准已去除重复的装备敏捷。</p>
+<p>顶部只对比旧版与当前游戏。滑块控制表中最后一行，不会写入游戏。配件耗时系数在所有方案中独立生效。</p>
+<p>预设以 3 秒为统一基准，便于横向比较。常规配装使用满级巧手、ST6 五件、强化 +15 的战术弹匣腰带和传说灵活的。多增益示例仅作数学叠加，不表示实战一定能同时维持。</p>
+<p>未单独模拟枪械工艺、旧词缀、双持动作时长、分段装填和动画切换。若要比较具体枪械，请填写它的改造后基础耗时，其他未列倍率按 1 计算。</p>
+</details>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const fields=['base','dex','gear','hands','eq','enchant','haste','calm','weapon','shield'];
+const presets=[
+ ['低敏捷',3,10,0,0,0,0,0,0,0,0],
+ ['装备敏捷 +10',3,80,10,20,0,0,0,0,0,0],
+ ['常规配装',3,70,0,20,25,18,0,0,0,0],
+ ['高敏捷',3,150,0,20,25,18,0,0,0,0],
+ ['手枪与盾牌',3,70,0,20,25,18,0,0,25,24],
+ ['A762 多增益',3,70,0,20,25,18,41,25,50,0]
+];
+const seconds=x=>x.toFixed(3)+' s';
+const signed=x=>(x>0?'+':'')+x.toFixed(1)+'%';
+function render(){
+ byId('gear').max=String(Math.max(0,+byId('dex').value));
+ const twoHand=byId('weapon').value==='50';
+ if(twoHand)byId('shield').value='0';
+ byId('shield').disabled=twoHand;
+ const [base,dex,gear,h,e,n,t,b,w,s]=fields.map(id=>{
+   const el=byId(id);
+   return el.type==='number'?Math.min(+el.max,Math.max(+el.min,+el.value)):+el.value;
+ });
+ const rate=+byId('coefficient').value;
+ const label=rate.toFixed(2)+'%';
+ byId('pct').textContent=label;
+ const extras=[h,e,n,t,b,w,s];
+ const product=extras.reduce((a,v)=>a*(1+v/100),1);
+ const sum=extras.reduce((a,v)=>a+v/100,0);
+ const d=dex*.003, k=dex*rate/100;
+ const results=[
+ ['敏捷去重前 · 0.30%',(1+d+gear*.003)*product,''],
+ ['旧版乘算 · 0.30%',(1+d)*product,''],
+ ['仅降低系数 · 0.20%',(1+dex*.002)*product,''],
+ ['仅改加算 · 0.30%',1+d+sum,''],
+ ['当前全加算 · 0.20%',1+dex*.002+sum,'current'],
+ ['加算试算 · '+label,1+k+sum,'scenario']
+ ].map(([name,f,style])=>({name,f,style,time:Math.max(.01,base/Math.max(.05,f))}));
+ const previous=results[1].time, current=results[4].time;
+ const scale=Math.max(base,...results.map(v=>v.time));
+ byId('now').textContent=seconds(previous);
+ byId('alt').textContent=seconds(current);
+ byId('diff').textContent=signed((current/previous-1)*100);
+ byId('rows').innerHTML=results.map(({name,f,style,time})=>
+   '<div class="row '+style+'"><span>'+name+'</span><span class="bar"><i style="width:'+100*time/scale+'%"></i></span><span>'+f.toFixed(3)+'×</span><span>'+seconds(time)+'</span><span>'+(style==='current'?'基准':signed(100*(time/current-1)))+'</span></div>').join('');
+ const delta=Math.round(1000*(current-previous));
+ byId('context').textContent='现行敏捷加成 +'+(dex*.2).toFixed(1)+'%，其他换弹增量合计 '+signed(sum*100)+'。本次调整后每次换弹'+(delta===0?'耗时不变':(delta>0?'多用 ':'少用 ')+Math.abs(delta)+' 毫秒')+'。';
+}
+function selectPreset(i){
+ Array.from(byId('presets').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ if(i>=0)fields.forEach((id,j)=>byId(id).value=presets[i][j+1]);
+ render();
+}
+presets.forEach(([label],i)=>{
+ const button=document.createElement('button');
+ button.textContent=label;
+ button.onclick=()=>selectPreset(i);
+ byId('presets').append(button);
+});
+fields.forEach(id=>{
+ const el=byId(id);
+ el.oninput=()=>selectPreset(-1);
+ el.onchange=()=>{
+   if(el.type==='number')el.value=Math.min(+el.max,Math.max(+el.min,+el.value));
+   byId('gear').value=Math.min(+byId('gear').max,+byId('gear').value);
+   selectPreset(-1);
+ };
+});
+byId('coefficient').oninput=render;
+selectPreset(2);
+</script>
+</html>

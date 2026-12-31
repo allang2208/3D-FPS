@@ -8,6 +8,7 @@
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelItemReadCache.h"
 #include "../Combat/CombatItemFormula.h"
+#include "../Combat/EquipmentMaintenance.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/Bow/BowDamageTuning.h"
 #include "Engine/GameInstance.h"
@@ -55,6 +56,8 @@ void AppendColdSteelTooltipAttackFormula(const FColdSteelItem& Item,UColdSteelSt
         }
     auto WithForging=[&](const FString& Expression)
     {return FMath::IsNearlyEqual(ForgeMultiplier,1.)?Expression:TEXT("(")+Expression+TEXT(")×")+FormulaNumber(ForgeMultiplier);};
+    auto WithMaintenance=[&](const FString& Expression)
+    {return ColdSteelMaintenance::Append(WithForging(Expression),ColdSteelMaintenance::Multiplier(Item));};
     if(const auto Formula=Enhancement->AttackFormula(Item))
     {
         const double Base=ColdSteelBow::AdjustFormulaBase(Item,FormulaValue(Formula,TEXT("base")),WeaponBase);
@@ -93,7 +96,7 @@ void AppendColdSteelTooltipAttackFormula(const FColdSteelItem& Item,UColdSteelSt
             }
         }
         FormulaRow(Card,ColdSteelDetail::Fields::AttackFormula,WithForging(BaseExpression));
-        if(!bProductionAxe)FormulaRow(Card,ColdSteelDetail::Fields::EnhancedAttackFormula,WithForging(EnhancedExpression));
+        if(!bProductionAxe)FormulaRow(Card,ColdSteelDetail::Fields::EnhancedAttackFormula,WithMaintenance(EnhancedExpression));
     }
     else
     {
@@ -101,7 +104,7 @@ void AppendColdSteelTooltipAttackFormula(const FColdSteelItem& Item,UColdSteelSt
         const double AttackScale=bBow?ColdSteelInventory::Number(Item,TEXT("bow_damage_coefficient_scale"),1.5):1.;
         const FString AttackTerm=TEXT("+")+(FMath::IsNearlyEqual(AttackScale,1.)?FString():FormulaNumber(AttackScale)+TEXT("×"))+TEXT("角色攻击力");
         FormulaRow(Card,ColdSteelDetail::Fields::AttackFormula,WithForging(FormulaNumber(WeaponBase)+AttackTerm));
-        if(!bProductionAxe)FormulaRow(Card,ColdSteelDetail::Fields::EnhancedAttackFormula,WithForging(
+        if(!bProductionAxe)FormulaRow(Card,ColdSteelDetail::Fields::EnhancedAttackFormula,WithMaintenance(
             bBow?FormulaNumber(WeaponBase)+TEXT("+")+FormulaNumber(WeaponBase*Enhancement->IncreasePerLevel())+TEXT("L")+AttackTerm:
             FormulaNumber(WeaponBase)+TEXT("×(1+")+FormulaNumber(Enhancement->IncreasePerLevel())+TEXT("L)")+AttackTerm));
     }
@@ -138,5 +141,5 @@ void AppendColdSteelTooltipMagicFormula(const FColdSteelItem& Item,UColdSteelSta
     if(!FMath::IsNearlyEqual(Quality,1.))
     {Base=TEXT("(")+Base+TEXT(")×")+FormulaNumber(Quality);Enhanced=TEXT("(")+Enhanced+TEXT(")×")+FormulaNumber(Quality);}
     FormulaRow(Card,ColdSteelDetail::Fields::MagicAttackFormula,Base);
-    FormulaRow(Card,ColdSteelDetail::Fields::EnhancedMagicFormula,Enhanced);
+    FormulaRow(Card,ColdSteelDetail::Fields::EnhancedMagicFormula,ColdSteelMaintenance::Append(Enhanced,ColdSteelMaintenance::Multiplier(Data)));
 }

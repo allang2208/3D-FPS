@@ -1,4 +1,5 @@
 #include "../UI/ColdSteelStatusModel.h"
+#include "BasicScrollEffects.h"
 #include "PriestessGuardArmor.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../UI/ColdSteelEnhancementSystem.h"
@@ -13,6 +14,7 @@
 #include "CoreCombatFormula.h"
 #include "../Weapons/Bow/BowStats.h"
 #include "CombatItemFormula.h"
+#include "EquipmentMaintenance.h"
 #include "../Weapons/Spellbook/SpellbookComponent.h"
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/Spellbook/SpellbookFocusMana.h"
@@ -140,6 +142,18 @@ bool UColdSteelStatusModel::St6TacticalSetComplete()const
     }
     return true;
 }
+double ColdSteelBasicScrolls::ActiveSpellCooldownBonus(const UColdSteelStatusModel& Model)
+{
+    if(Model.ActiveProductionTool())return 0.;
+    double Bonus=0.;
+    if(const auto* Staff=Model.Equipped();Staff&&ColdSteelInventory::IsStaff(*Staff))
+        Bonus+=FMath::Clamp(Effect(*Staff,CooldownKey),-.24,0.);
+    // ActiveSpellbook also excludes an offhand locked by a two-handed weapon.
+    if(const auto* Book=Model.ActiveSpellbook())
+        Bonus+=FMath::Clamp(Effect(*Book,CooldownKey),-.24,0.);
+    return Bonus;
+}
+
 double UColdSteelStatusModel::SetEffect(FName Key)const
 {
     const FString S=ArmorSet();
@@ -176,7 +190,7 @@ double UColdSteelStatusModel::SetEffect(FName Key)const
         else if(S==TEXT("lunar"))Reduction=.22;
         else if(S==TEXT("oracle_robe"))Reduction=.28;
         // magicCooldownPercent follows bonusStats sign: negative = shorter cooldown.
-        const double Equipment=FMath::Max(.1,1.+EquipmentBonus(TEXT("magicCooldownPercent")));
+        const double Equipment=FMath::Max(.1,1.+EquipmentBonus(TEXT("magicCooldownPercent"))+ColdSteelBasicScrolls::ActiveSpellCooldownBonus(*this));
         const double DungeonMagicCd=FMath::Max(.2,1.+DungeonEffect(TEXT("magicCooldownPercent"))/100.);
         return 1.-(1.-Reduction)*Equipment*double(FoodMagicCooldownMultiplier())*DungeonMagicCd;
     }
@@ -303,10 +317,12 @@ double UColdSteelStatusModel::ItemMagicAttack(const FColdSteelItem& Item)const
 {
     const FString Type=ColdSteelInventory::Text(Item,TEXT("weaponType"));
     if(Type!=TEXT("staff")&&Type!=TEXT("spellbook"))return 0;
-    const auto F=Obj(Read(&Item),TEXT("matkFormula"));if(!F)return 0;
+    const auto ItemData=Read(&Item);
+    const auto F=Obj(ItemData,TEXT("matkFormula"));if(!F)return 0;
     const double L=ColdSteelInventory::Number(Item,TEXT("enhanceLevel"));
     const double Base=CoreCombatFormula::Round(Num(F,TEXT("base"))+L*Num(F,TEXT("enhanceBase"))+Attribute(TEXT("intt"))*(Num(F,TEXT("intMul"))+L*Num(F,TEXT("enhanceIntMul")))+Attribute(TEXT("wis"))*(Num(F,TEXT("wisMul"))+L*Num(F,TEXT("enhanceWisMul"))));
-    return CoreCombatFormula::Round(Base*ColdSteelWoodQuality::Multiplier(Item,ColdSteelWoodQuality::EChannel::MagicAttack));
+    const double Quality=ColdSteelWoodQuality::Multiplier(Item,ColdSteelWoodQuality::EChannel::MagicAttack);
+    return CoreCombatFormula::Round(Base*Quality*ColdSteelMaintenance::Multiplier(ItemData));
 }
 const FColdSteelItem* UColdSteelStatusModel::ActiveSpellbook()const
 {
@@ -365,7 +381,7 @@ void UColdSteelStatusModel::ReconcileSpellbookFocusManaLoss(double Total)
 float UColdSteelStatusModel::CombatMoveMultiplier()const
 {
     const float AmMove=[&](){const auto* Am=UA762AmethystComponent::From(this);return Am?Am->MoveSpeedMultiplier():1.f;}();
-    return SetEffect(TEXT("speed"))*FMath::Max(.5,1+DungeonEffect(TEXT("moveSpeedPercent"))/100.)*TributeEffect(TEXT("moveSpeedPercent"))*FMath::Max(.5,1.+EquipmentBonus(TEXT("moveSpeedPercent")))*AmMove;
+    return SetEffect(TEXT("speed"))*FMath::Max(.5,1+DungeonEffect(TEXT("moveSpeedPercent"))/100.)*TributeEffect(TEXT("moveSpeedPercent"))*FMath::Max(.5,1.+EquipmentBonus(ColdSteelBasicScrolls::MoveKey))*AmMove;
 }
 bool UColdSteelStatusModel::OfferTribute(const FString& Id)
 {

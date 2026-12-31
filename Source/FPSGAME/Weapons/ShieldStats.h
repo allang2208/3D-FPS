@@ -27,6 +27,7 @@ struct FShieldStats
     double MagicPerEnhance = 0.;
     double MagicEnhanceCurve = 0.;
     double CraftQualityMultiplier = 1.;
+    double EnhancedFormulaMultiplier = 1.;
     double GuardStaminaMultiplier = 1.;
     double ParryWindowMultiplier = 1.;
     double ParryStunMultiplier = 1.;

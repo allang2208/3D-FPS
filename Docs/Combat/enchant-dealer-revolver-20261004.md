@@ -1,6 +1,6 @@
 # 庄家：左轮扑克牌附魔
 
-传说级后缀 `dealer` / `enchant_scroll_dealer`，限制键 `revolver`。卷轴堆叠 99，价格 8000，魔法粉尘 1600；四处目录、深层地牢掉落、附魔选择与物品提示同步接入。类别同时读取 `weaponType=pistol` 和 `weaponTypeTag=左轮手枪`，可用于 Dan Wesson 715、RSh-12，普通半自动手枪不符合限制。
+传说级后缀 `dealer` / `enchant_scroll_dealer`，限制键 `revolver`。卷轴堆叠 99，每张出售获得 16000 灵魂，每次附魔消耗 3200 魔法粉尘；四处目录、深层地牢掉落、附魔选择与物品提示同步接入。类别同时读取 `weaponType=pistol` 和 `weaponTypeTag=左轮手枪`，可用于 Dan Wesson 715、RSh-12，普通半自动手枪不符合限制。
 
 ## 结算合同
 

@@ -1,3 +1,4 @@
+#include "../Combat/BasicScrollEffects.h"
 #include "ColdSteelSkillRules.h"
 #include "../Weapons/PitViperVenomBite.h"
 #include "../Dungeons/HedgeThornBell.h"
@@ -308,7 +309,8 @@ FColdSteelSkillShot ColdSteelSkills::Snapshot(AActor* Shooter,const FColdSteelIt
             else if(const auto* G=Shooter->GetGameInstance()->GetSubsystem<UGunsmithSystem>();G&&G->Weapon(I->Definition))
             {
                 const auto Installed=G->Installed(*I);
-                const auto Stats=G->Calculate(I->Definition,Installed);
+                auto Stats=G->Calculate(I->Definition,Installed);
+                if(bFiredRound)Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(*I);
                 if(bFiredRound)
                 {
                     Shot.bRedRidgeFireballOnKill=I->Definition==AKMRedRidge::Weapon

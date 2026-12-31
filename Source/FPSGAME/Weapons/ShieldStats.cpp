@@ -3,6 +3,7 @@
 #include "../Building/WoodworkingQuality.h"
 #include "../Combat/CombatFormulaRuntime.h"
 #include "../Combat/CombatItemFormula.h"
+#include "../Combat/EquipmentMaintenance.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Monsters/M09ResonanceDamage.h"
 #include "../Monsters/PoisonMaggotMonster.h"
@@ -41,7 +42,7 @@ FString FormatCompact(double Value)
     return Text == TEXT("-0") ? TEXT("0") : Text;
 }
 
-FString FormatDefenseExpression(double Base, double PerEnhance, double Curve, double CraftMultiplier = 1.)
+FString FormatDefenseExpression(double Base, double PerEnhance, double Curve, double CraftMultiplier, double Maintenance)
 {
     FString Expr = FormatCompact(Base);
     if (PerEnhance > 0.)
@@ -52,11 +53,18 @@ FString FormatDefenseExpression(double Base, double PerEnhance, double Curve, do
     {
         Expr += TEXT(" + ") + FormatCompact(Curve) + TEXT("×L(L-1)/2");
     }
+    Expr = TEXT("⌊") + Expr + TEXT("⌋");
     if (!FMath::IsNearlyEqual(CraftMultiplier, 1.))
-    {
-        return TEXT("⌊⌊") + Expr + TEXT("⌋ × ") + FormatCompact(CraftMultiplier) + TEXT("⌋");
-    }
-    return TEXT("⌊") + Expr + TEXT("⌋");
+        Expr = TEXT("⌊") + Expr + TEXT(" × ") + FormatCompact(CraftMultiplier) + TEXT("⌋");
+    return ColdSteelMaintenance::Append(Expr, Maintenance);
+}
+
+double ApplyDefenseQuality(double Value, double Craft, double Maintenance)
+{
+    if (Value > 0. && !FMath::IsNearlyEqual(Craft, 1.))
+        Value = FMath::FloorToDouble(Value * Craft);
+    // Keep the fractional contribution until the existing downstream rounding.
+    return Value * Maintenance;
 }
 }
 
@@ -73,8 +81,7 @@ double PhysicalDefense(const FColdSteelItem& Item, int32 MaxLevel)
     const double Level = FMath::Clamp(ColdSteelInventory::Number(Item, TEXT("enhanceLevel")), 0., double(FMath::Max(0, MaxLevel)));
     double Value = EvaluateDefenseCurve(Base, Per, Curve, Level);
     const double Mul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
-    if (Value > 0. && !FMath::IsNearlyEqual(Mul, 1.)) Value = FMath::FloorToDouble(Value * Mul);
-    return Value;
+    return ApplyDefenseQuality(Value, Mul, ColdSteelMaintenance::Multiplier(Data));
 }
 
 double MagicDefense(const FColdSteelItem& Item, int32 MaxLevel)
@@ -88,8 +95,7 @@ double MagicDefense(const FColdSteelItem& Item, int32 MaxLevel)
     const double Level = FMath::Clamp(ColdSteelInventory::Number(Item, TEXT("enhanceLevel")), 0., double(FMath::Max(0, MaxLevel)));
     double Value = EvaluateDefenseCurve(Base, Per, Curve, Level);
     const double Mul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
-    if (Value > 0. && !FMath::IsNearlyEqual(Mul, 1.)) Value = FMath::FloorToDouble(Value * Mul);
-    return Value;
+    return ApplyDefenseQuality(Value, Mul, ColdSteelMaintenance::Multiplier(Data));
 }
 
 FShieldStats Evaluate(const FColdSteelItem& Item, const UColdSteelStatusModel* Profile, const FGunsmithParts* PartsOverride)
@@ -123,8 +129,9 @@ FShieldStats Evaluate(const FColdSteelItem& Item, const UColdSteelStatusModel* P
         Result.BaseMagicDefense, Result.MagicPerEnhance, Result.MagicEnhanceCurve, Result.EnhanceLevel);
     const double CraftMul = ColdSteelWoodQuality::Multiplier(Item, ColdSteelWoodQuality::EChannel::Defense);
     Result.CraftQualityMultiplier = CraftMul;
-    if (Result.PhysicalDefense > 0. && !FMath::IsNearlyEqual(CraftMul, 1.)) Result.PhysicalDefense = FMath::FloorToDouble(Result.PhysicalDefense * CraftMul);
-    if (Result.MagicDefense > 0. && !FMath::IsNearlyEqual(CraftMul, 1.)) Result.MagicDefense = FMath::FloorToDouble(Result.MagicDefense * CraftMul);
+    Result.EnhancedFormulaMultiplier = ColdSteelMaintenance::Multiplier(Data);
+    Result.PhysicalDefense = ApplyDefenseQuality(Result.PhysicalDefense, CraftMul, Result.EnhancedFormulaMultiplier);
+    Result.MagicDefense = ApplyDefenseQuality(Result.MagicDefense, CraftMul, Result.EnhancedFormulaMultiplier);
 
     double StaminaMul = ReadNumber(Shield, TEXT("guardStaminaMultiplier"), 1.);
     double ParryMul = ReadNumber(Shield, TEXT("parryWindowMultiplier"), 1.);
@@ -386,14 +393,14 @@ const FColdSteelItem* PairedOffhandShield(const FColdSteelItem* Main, const UCol
 
 FString FormatPhysicalFormula(const FShieldStats& Stats)
 {
-    return FormatDefenseExpression(Stats.BasePhysicalDefense, Stats.PhysicalPerEnhance, Stats.PhysicalEnhanceCurve, Stats.CraftQualityMultiplier);
+    return FormatDefenseExpression(Stats.BasePhysicalDefense, Stats.PhysicalPerEnhance, Stats.PhysicalEnhanceCurve, Stats.CraftQualityMultiplier, Stats.EnhancedFormulaMultiplier);
 }
 
 FString FormatMagicFormula(const FShieldStats& Stats)
 {
     if (Stats.BaseMagicDefense <= 0. && Stats.MagicPerEnhance <= 0. && Stats.MagicEnhanceCurve <= 0.)
         return TEXT("—");
-    return FormatDefenseExpression(Stats.BaseMagicDefense, Stats.MagicPerEnhance, Stats.MagicEnhanceCurve, Stats.CraftQualityMultiplier);
+    return FormatDefenseExpression(Stats.BaseMagicDefense, Stats.MagicPerEnhance, Stats.MagicEnhanceCurve, Stats.CraftQualityMultiplier, Stats.EnhancedFormulaMultiplier);
 }
 }
 

@@ -28,9 +28,9 @@ namespace ColdSteelWeaponStats
     double Interval(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double WeaponBase);
     // Equipment-adjusted duration, before the temporary action clock.
     double FirearmADS(const UColdSteelStatusModel* Model,double Base);
-    /** 换弹时间 = 基础 ÷（敏捷 × 快手 × 附魔 × 改造），各项速度独立相乘。 */
+    /** 换弹耗时 = 改造后基础耗时 ÷ 换弹速度倍率。普通与空仓共用同一组速度加成。 */
     double Reload(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double WeaponBase);
-    /** 敏捷每点换弹速度 +0.3%；与快手、附魔各自相乘，不相加。 */
-    inline constexpr double DexReloadSpeedPerPoint=0.003;
+    /** 每点有效敏捷的换弹速度增量。和其他速度增量相加，枪械配件单独调整基础耗时。 */
+    inline constexpr double DexReloadSpeedPerPoint=0.002;
     FString AmmoName(const FString& Definition);
 }

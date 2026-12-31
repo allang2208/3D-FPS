@@ -7,6 +7,10 @@ description: UE5.6-UE5.8 save/load and multiplayer replication workflow for game
 
 **第一条（FPSGAME）　文件位置与引用路径。** 以含 `FPSGAME.uproject` 的当前工程根为准，先读 `Docs/Production/README.md` 和 `WORKFLOW.md` 第 4.1 节。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `%USERPROFILE%\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `FPSGAME/Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。
+
+涉及世界解锁与个人扣款、车队补发或客机重连时，见[营地付款恢复和个人交付](references/outpost-repair-and-delivery.md)。
+
 涉及可射断金结、延迟补偿与并发交互时，参阅[可射断金结、延迟补偿与并发交互](references/lords-encounter-lessons.md)。
 
 处理此类功能时，参见 [枪械发射扣弹、换弹中断和跨连接弹药对账](references/firearm-ammo-ledger.md)。

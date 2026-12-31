@@ -1,0 +1,693 @@
+diff --git a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
+--- a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
++++ b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp
+@@ -1019,6 +1019,22 @@
+ 	}
+ }
+ 
++void UMineCavernProgressionSubsystem::NotifyR12ConstructDefeated(AMagicCrystalConstructBoss* Boss)
++{
++	// Latch the actual kill before the corpse disappears. Ally flags or a
++	// debug unlock alone must never select the hidden reward table.
++	if (!IsValid(Boss) || !Boss->HasAuthority() || !Boss->IsDead() ||
++		!BoundGenerator.IsValid() || !BoundGenerator->HasAuthority() || !bBossArenaSpawned)
++	{
++		return;
++	}
++	FRoomRuntimeBinding* Binding = RoomBindings.Find(TEXT("R12"));
++	if (Binding && Binding->TrackedMonsters.Contains(TWeakObjectPtr<AActor>(Boss)))
++	{
++		Binding->bR12ConstructDefeated = true;
++	}
++}
++
+ void UMineCavernProgressionSubsystem::NotifyRewardChestOpened()
+ {
+ 	bBossRewardChestOpened = true;
+@@ -1051,8 +1067,13 @@
+ 
+ void UMineCavernProgressionSubsystem::UnlockBossRewardVaultActors()
+ {
+-	if (AMineCavernRewardChest* Chest = BossRewardChest.Get())
+-	{
++	if (AMineCavernRewardChest* Chest = BossRewardChest.Get(); Chest && Chest->IsQuarryVault())
++	{
++		const FRoomRuntimeBinding* Binding = RoomBindings.Find(TEXT("R12"));
++		if (Binding && Binding->bR12ConstructDefeated)
++		{
++			Chest->UpgradeLootProfileAuthority(EMineCavernRewardChestProfile::QuarryCavernConstruct);
++		}
+ 		Chest->SetUnlocked(true);
+ 	}
+ 	if (ASceneTestPortal* Portal = BossReturnPortal.Get())
+diff --git a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
+--- a/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
++++ b/Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h
+@@ -10,6 +10,7 @@
+ class AMineCavernDungeonGenerator;
+ class AMineCavernPortcullisGate;
+ class AMineCavernRewardChest;
++class AMagicCrystalConstructBoss;
+ class ASceneTestPortal;
+ class UStaticMeshComponent;
+ 
+@@ -134,6 +135,7 @@
+ 	void RegisterBossRewardVaultActors(AMineCavernRewardChest* InChest, ASceneTestPortal* InReturnPortal);
+ 	void RegisterBossRewardChestFromActor(AMineCavernRewardChest* InChest);
+ 	void NotifyRewardChestOpened();
++	void NotifyR12ConstructDefeated(AMagicCrystalConstructBoss* Boss);
+ 
+ 	UFUNCTION(BlueprintPure, Category = "MineCavern|RewardVault")
+ 	bool IsRewardChestOpened() const;
+@@ -263,6 +265,7 @@
+ 		TSet<TWeakObjectPtr<AActor>> CountedDeadMonsters;
+ 		TArray<TWeakObjectPtr<AActor>> EventCombatMonsters;
+ 		bool bThemeWaveTriggered = false;
++		bool bR12ConstructDefeated = false;
+ 		int32 PendingThemeWaveSpawns = 0;
+ 		TArray<FTimerHandle> ThemeWaveTimers;
+ 	};
+diff --git a/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp b/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
+--- a/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
++++ b/Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp
+@@ -1,6 +1,11 @@
+ #include "MineCavernRewardChest.h"
+ 
+ #include "MineCavernProgressionSubsystem.h"
++#include "MineCavernVaultLoot.h"
++#include "../Items/ItemDisplayTerms.h"
++#include "../Items/EnchantmentScrolls.h"
++#include "../UI/ColdSteelEnhancementSystem.h"
++#include "../UI/ColdSteelItemReadCache.h"
+ #include "HedgeMazeProgressionSubsystem.h"
+ #include "../FPSGAMEPlayerController.h"
+ #include "../Items/EquipmentPlans.h"
+@@ -32,33 +37,14 @@
+ 	constexpr const TCHAR* RewardChestAuraMeshPath = TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/R12_MineBossArena/Meshes/SM_CAV_R12_ChestGoldAura.SM_CAV_R12_ChestGoldAura");
+ 	constexpr const TCHAR* RewardChestOpenSfxPath = TEXT("/Game/Dungeons/UniversalEvents/Audio/S_DungeonEvent_ChestOpen.S_DungeonEvent_ChestOpen");
+ 
+-	// R12 White Cliffs Quarry Cavern final boss reward chest fixed loot table (user-locked 2026-12-13; zero souls):
+-	//   - Always: 2x forging alloy blank + 5x enhancement stone + 200x magic dust
+-	//   - 50% roll: Rune Sword OR Runebound Warhammer craft plan (prioritizes whichever the player has not learned yet)
+-	//   - First clear guaranteed (one-time per profile receipt): Magic Crystal Greatsword craft plan
+-	constexpr const TCHAR* RewardAlloyBlankId = TEXT("search_forging_alloy_blank");
+ 	constexpr const TCHAR* RewardEnhancementStoneId = TEXT("enhancement_stone");
+ 	constexpr const TCHAR* RewardMagicDustId = TEXT("magic_dust");
+ 	constexpr const TCHAR* RewardRuneSwordPlanId = TEXT("craft_plan_forge_rune_sword");
+ 	constexpr const TCHAR* RewardRuneWarhammerPlanId = TEXT("craft_plan_forge_runebound_warhammer");
+-	constexpr int64 RewardAlloyBlankCount = 2;
+-	constexpr int64 RewardEnhancementStoneCount = 5;
+-	constexpr int64 RewardMagicDustCount = 200;
+-	constexpr float RewardBonusPlanDropChance = 0.5f;
+-
+-	// Hedge Maze Hidden Passage Room 3 (RootseerLord) reward chest fixed loot table (2026-12-25 Excel O11 alignment):
+-	//   - Always: 5x enhancement_stone + 200x magic_dust + 2x wood_core_ebony (LV5木芯) + 5x goldIngot (金锭)
+-	//   - 50% roll: mod_plan_ue_a762_body_a762_amethyst_energy_system (A762 Amethyst Energy System Body Mod Blueprint)
+-	constexpr const TCHAR* HiddenBossLaminatedStripId = TEXT("search_laminated_strip");
+-	constexpr const TCHAR* HiddenBossResinAdhesiveId = TEXT("search_resin_adhesive");
++	// Only the separate Rootseer vault grants these two materials and the A762 roll.
+ 	constexpr const TCHAR* HiddenBossWoodCoreEbonyId = TEXT("wood_core_ebony");
+ 	constexpr const TCHAR* HiddenBossGoldIngotId = TEXT("goldIngot");
+ 	constexpr const TCHAR* HiddenBossA762AmethystPlanId = TEXT("mod_plan_ue_a762_body_a762_amethyst_energy_system");
+-	constexpr int64 HiddenBossLaminatedStripCount = 2;
+-	constexpr int64 HiddenBossResinAdhesiveCount = 2;
+-	constexpr int64 HiddenBossWoodCoreEbonyCount = 2;
+-	constexpr int64 HiddenBossGoldIngotCount = 5;
+-	constexpr float HiddenBossA762PlanDropChance = 0.5f;
+ 
+ 	bool RollHedgeMazeHiddenBossA762Plan(int32 Seed, const TMap<FString, FString>* Catalog)
+ 	{
+@@ -67,13 +53,89 @@
+ 			return false;
+ 		}
+ 		FRandomStream PlanRng(Seed ^ static_cast<int32>(0x484D4250u)); // 'HMBP'
+-		return PlanRng.FRand() < HiddenBossA762PlanDropChance;
++		return PlanRng.FRand() < HedgeMazeVaultLoot::A762PlanChance;
++	}
++
++	const MineCavernVaultLoot::FRewards& VaultRules(EMineCavernRewardChestProfile Profile)
++	{
++		switch (Profile)
++		{
++		case EMineCavernRewardChestProfile::HedgeMazeStageBoss:  return HedgeMazeVaultLoot::Loadbearer;
++		case EMineCavernRewardChestProfile::HedgeMazeHiddenBoss: return HedgeMazeVaultLoot::Rootseer;
++		case EMineCavernRewardChestProfile::HedgeMazeTrueBoss:   return HedgeMazeVaultLoot::HighPriest;
++		case EMineCavernRewardChestProfile::QuarryCavernConstruct: return MineCavernVaultLoot::Construct;
++		default: return MineCavernVaultLoot::Standard;
++		}
++	}
++
++	bool AppendVaultRewards(int32 Seed, EMineCavernRewardChestProfile Profile,
++		const UColdSteelStatusModel* Model, TArray<TPair<FString, int64>>& Drops, FString& ScrollLabel)
++	{
++		const auto& Rules = VaultRules(Profile);
++		static_assert(UE_ARRAY_COUNT(MineCavernVaultLoot::Standard.ScrollPercent) == ColdSteelItemTerms::RarityCount);
++		static_assert(UE_ARRAY_COUNT(EnchantmentScrolls::Sharp) == ColdSteelItemTerms::RarityCount);
++		// The generator seeds the hidden and main vaults separately. Preserve
++		// the R12 stream and keep all scrolls independent of blueprint rolls.
++		FRandomStream ScrollRng(static_cast<int32>(HashCombine(uint32(Seed), 0x52313253u)));
++		int32 Ticket = ScrollRng.RandRange(1, 100);
++		int32 TierIndex = 0;
++		for (const int32 Weight : Rules.ScrollPercent)
++		{
++			Ticket -= Weight;
++			if (Ticket <= 0) break;
++			++TierIndex;
++		}
++		if (TierIndex >= int32(UE_ARRAY_COUNT(Rules.ScrollPercent))) return false;
++		const auto& Tier = ColdSteelItemTerms::Rarities[TierIndex];
++
++		FString ScrollId;
++		if (Model)
++		{
++			const UGameInstance* GI = Model->GetGameInstance();
++			const auto* Enchants = GI ? GI->GetSubsystem<UColdSteelEnhancementSystem>() : nullptr;
++			const auto& Catalog = Model->ItemDefinitions();
++			if (!Enchants || !Catalog.Contains(RewardEnhancementStoneId) || !Catalog.Contains(RewardMagicDustId))
++				return false;
++
++			TArray<FString> Pool;
++			for (const auto& Scroll : Enchants->Scrolls())
++			{
++				const FString* Definition = Catalog.Find(Scroll.Item);
++				if (!Definition) continue;
++				const auto Item = ColdSteelItemData::Read(*Definition);
++				FString Rarity;
++				if (Item && Item->TryGetStringField(TEXT("rarity"), Rarity) && Rarity == Tier.Key)
++					Pool.AddUnique(Scroll.Item);
++			}
++			if (Pool.IsEmpty()) return false;
++			Pool.Sort();
++			ScrollId = Pool[ScrollRng.RandRange(0, Pool.Num() - 1)];
++			const auto Item = ColdSteelItemData::Read(Catalog.FindChecked(ScrollId));
++			FString Name;
++			if (!Item || !Item->TryGetStringField(TEXT("name"), Name)) return false;
++			ScrollLabel = FString::Printf(TEXT("%s%s"), Tier.Label, *Name);
++		}
++		else
++		{
++			// Only the profile-less editor visual helper lacks the runtime catalog.
++			// Use a representative scroll of the selected rarity for its shared mesh.
++			ScrollId = EnchantmentScrolls::Sharp[TierIndex].Id;
++		}
++		Drops.Emplace(RewardEnhancementStoneId, Rules.Stones);
++		Drops.Emplace(RewardMagicDustId, Rules.Dust);
++		Drops.Emplace(ScrollId, 1);
++		if (Profile == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss)
++		{
++			Drops.Emplace(HiddenBossWoodCoreEbonyId, HedgeMazeVaultLoot::EbonyCoreCount);
++			Drops.Emplace(HiddenBossGoldIngotId, HedgeMazeVaultLoot::GoldIngotCount);
++		}
++		return true;
+ 	}
+ 
+ 	FString RollR12BonusWeaponPlan(int32 Seed, const TArray<FString>& LearnedEntries, const TMap<FString, FString>* Catalog)
+ 	{
+ 		FRandomStream PlanRng(Seed ^ static_cast<int32>(0x52313250u)); // 'R12P'
+-		if (PlanRng.FRand() >= RewardBonusPlanDropChance)
++		if (PlanRng.FRand() >= MineCavernVaultLoot::BonusPlanChance)
+ 		{
+ 			return FString();
+ 		}
+@@ -183,7 +245,7 @@
+ 	Super::BeginPlay();
+ 
+ 	ApplyLootProfileTags();
+-	if (LootProfile == EMineCavernRewardChestProfile::QuarryCavernR12)
++	if (IsQuarryVault())
+ 	{
+ 		if (UMineCavernProgressionSubsystem* ProgSub = UMineCavernProgressionSubsystem::Get(GetWorld()))
+ 		{
+@@ -614,12 +676,13 @@
+ 	}
+ 	AColdSteelPlayerState* Guest = Model->IsNetShadowProfile() ? Pawn->GetPlayerState<AColdSteelPlayerState>() : nullptr;
+ 
+-	// 1. Assemble loot table according to LootProfile (ZERO souls reward in both profiles)
++	// Assemble the selected vault profile. Neither dungeon grants souls here.
+ 	constexpr int64 SoulsReward = 0;
+ 	TArray<TPair<FString, int64>> PhysicalPairs;
+ 	PhysicalPairs.Reserve(6);
+ 
+ 	FString WorldReceipt;
++	FString ScrollLabel;
+ 	bool bDroppingFirstClearPlan = false;
+ 	bool bDroppingHiddenBossA762Plan = false;
+ 	FString BonusPlanId;
+@@ -630,87 +693,27 @@
+ 
+ 	if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss)
+ 	{
+-		// Hedge Maze Hidden Passage Room 3 (RootseerLord) Vault Chest (Excel O11 alignment):
+-		//   - 50% chance: A762 Amethyst Energy System Body Mod Blueprint (spotlight center drop when rolled!)
+-		//   - Guaranteed: 5x enhancement_stone + 200x magic_dust + 2x wood_core_ebony (LV5木芯) + 5x goldIngot (金锭)
+ 		if (RollHedgeMazeHiddenBossA762Plan(LootSeed, &Model->ItemDefinitions()))
+ 		{
+ 			PhysicalPairs.Emplace(HiddenBossA762AmethystPlanId, 1);
+ 			bDroppingHiddenBossA762Plan = true;
+ 		}
+-		const TPair<const TCHAR*, int64> HiddenBossMaterials[] = {
+-			{ RewardEnhancementStoneId, RewardEnhancementStoneCount },
+-			{ RewardMagicDustId, RewardMagicDustCount },
+-			{ HiddenBossWoodCoreEbonyId, HiddenBossWoodCoreEbonyCount },
+-			{ HiddenBossGoldIngotId, HiddenBossGoldIngotCount }
+-		};
+-		for (const auto& Entry : HiddenBossMaterials)
+-		{
+-			if (Entry.Value > 0 && Model->ItemDefinitions().Contains(Entry.Key))
+-			{
+-				PhysicalPairs.Emplace(Entry.Key, Entry.Value);
+-			}
+-		}
+ 	}
+ 	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeTrueBoss)
+ 	{
+-		// Hedge Maze State C True Ending (Ally Priestess + Hidden Final Boss) Bonus Vault Chest:
+-		//   - Spotlight center drop: 100% guaranteed random Legendary weapon modification blueprint (prioritizes unlearned; fallback +2 alloy blanks)
+-		//   - Priestess parting gift: 2x sunken_spring_iris
+-		//   - Upgraded Vault materials: 10x enhancement_stone + 500x magic_dust + 3x alloy blank + 3x laminated strip + 3x resin adhesive
++		// Never replace the guaranteed blueprint with crafting materials.
+ 		FRandomStream TrueRng(LootSeed ^ static_cast<int32>(0x484D5452u)); // 'HMTR'
+-		const FString LegendPlanId = ModificationPlans::RollRandomLegendaryPlan(Model, TrueRng, &TrueBossModPlanName);
+-		int64 AlloyCount = 3;
+-		if (!LegendPlanId.IsEmpty())
+-		{
+-			PhysicalPairs.Emplace(LegendPlanId, 1);
+-			BonusPlanId = LegendPlanId;
+-		}
+-		else
+-		{
+-			AlloyCount += 2;
+-		}
+-		const TPair<const TCHAR*, int64> TrueBossMaterials[] = {
+-			{ TEXT("sunken_spring_iris"), 2 },
+-			{ RewardEnhancementStoneId, 10 },
+-			{ RewardMagicDustId, 500 },
+-			{ RewardAlloyBlankId, AlloyCount },
+-			{ HiddenBossLaminatedStripId, 3 },
+-			{ HiddenBossResinAdhesiveId, 3 }
+-		};
+-		for (const auto& Entry : TrueBossMaterials)
+-		{
+-			if (Entry.Value > 0 && Model->ItemDefinitions().Contains(Entry.Key))
+-			{
+-				PhysicalPairs.Emplace(Entry.Key, Entry.Value);
+-			}
+-		}
+-	}
+-	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeStageBoss)
+-	{
+-		// Hedge Maze Mainline Final Boss (HM_TreasureVault) Reward Chest:
+-		//   - Guaranteed: 6x enhancement_stone + 300x magic_dust + 2x search_forging_alloy_blank + 2x search_laminated_strip + 2x search_resin_adhesive
+-		const TPair<const TCHAR*, int64> StageBossMaterials[] = {
+-			{ RewardEnhancementStoneId, 6 },
+-			{ RewardMagicDustId, 300 },
+-			{ RewardAlloyBlankId, 2 },
+-			{ HiddenBossLaminatedStripId, 2 },
+-			{ HiddenBossResinAdhesiveId, 2 }
+-		};
+-		for (const auto& Entry : StageBossMaterials)
+-		{
+-			if (Entry.Value > 0 && Model->ItemDefinitions().Contains(Entry.Key))
+-			{
+-				PhysicalPairs.Emplace(Entry.Key, Entry.Value);
+-			}
+-		}
+-	}
+-	else
+-	{
+-		// R12 White Cliffs Quarry Cavern final boss reward chest:
+-		//   - First clear guaranteed: Magic Crystal Greatsword craft plan (spotlight center drop)
+-		//   - Always: 2x forging alloy blank + 5x enhancement stone + 200x magic dust
+-		//   - 50% roll: Rune Sword / Runebound Warhammer craft plan (prioritizes unlearned)
++		BonusPlanId = ModificationPlans::RollRandomLegendaryPlan(Model, TrueRng, &TrueBossModPlanName);
++		if (BonusPlanId.IsEmpty())
++		{
++			Model->PostNotice(TEXT("宝箱开启失败"), TEXT("传说改造设计图目录未就绪，请稍后重试。"));
++			return false;
++		}
++		PhysicalPairs.Emplace(BonusPlanId, 1);
++	}
++	else if (IsQuarryVault())
++	{
++		// Both mine bosses retain the original first-clear and bonus-plan rules.
+ 		if (!Model->ProfileView().CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt)
+ 			&& Model->ItemDefinitions().Contains(EquipmentPlans::Crystal))
+ 		{
+@@ -725,19 +728,12 @@
+ 		{
+ 			PhysicalPairs.Emplace(BonusPlanId, 1);
+ 		}
+-
+-		const TPair<const TCHAR*, int64> GuaranteedMaterials[] = {
+-			{ RewardAlloyBlankId, RewardAlloyBlankCount },
+-			{ RewardEnhancementStoneId, RewardEnhancementStoneCount },
+-			{ RewardMagicDustId, RewardMagicDustCount }
+-		};
+-		for (const auto& Entry : GuaranteedMaterials)
+-		{
+-			if (Entry.Value > 0 && Model->ItemDefinitions().Contains(Entry.Key))
+-			{
+-				PhysicalPairs.Emplace(Entry.Key, Entry.Value);
+-			}
+-		}
++	}
++
++	if (!AppendVaultRewards(LootSeed, LootProfile, Model, PhysicalPairs, ScrollLabel))
++	{
++		Model->PostNotice(TEXT("宝箱开启失败"), TEXT("领主宝箱奖励目录未就绪，请稍后重试。"));
++		return false;
+ 	}
+ 
+ 	if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeStageBoss
+@@ -780,7 +776,8 @@
+ 		FColdSteelItem Item = Model->CreateItem(PhysicalPairs[i].Key, PhysicalPairs[i].Value);
+ 		if (Item.Data.IsEmpty())
+ 		{
+-			continue;
++			Model->PostNotice(TEXT("宝箱开启失败"), TEXT("领主宝箱奖励生成失败，请稍后重试。"));
++			return false;
+ 		}
+ 		const FVector LandPos = LandingPoints.IsValidIndex(i) ? LandingPoints[i] : (GetActorLocation() + GetActorForwardVector() * 230.0);
+ 		PositionedDrops.Emplace(MoveTemp(Item), LandPos);
+@@ -814,7 +811,7 @@
+ 	StartOpenVisuals(false);
+ 	ForceNetUpdate();
+ 
+-	if (LootProfile == EMineCavernRewardChestProfile::QuarryCavernR12)
++	if (IsQuarryVault())
+ 	{
+ 		if (UMineCavernProgressionSubsystem* ProgSub = UMineCavernProgressionSubsystem::Get(World))
+ 		{
+@@ -880,103 +877,54 @@
+ 
+ 	// 6. Crisp banner toast summarizing ground loot (route to guest client via RPC so multiplayer guests see it!)
+ 	const bool bIsRemoteGuest = (PC && !PC->IsLocalController());
+-	if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss)
+-	{
+-		const FString Title = TEXT("隐藏领主宝箱已开启");
+-		const FString Summary = bDroppingHiddenBossA762Plan
+-			? TEXT("已弹出传说设计图「A762·魔力紫水晶能量系统」与战利品（5强化石·200魔法粉尘·2乌檀木芯·5金锭）")
+-			: TEXT("已弹出 5强化石、200魔法粉尘、2乌檀木芯、5金锭至宝箱前方地面");
++	const auto& Rules = VaultRules(LootProfile);
++	FString Summary = FString::Printf(TEXT("强化石 ×%lld、魔法粉尘 ×%lld、%s ×1"),
++		Rules.Stones, Rules.Dust, *ScrollLabel);
++	if (!IsQuarryVault())
++	{
++		const bool bOpenedHiddenBossChest = LootProfile == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss;
++		const bool bTrueEnding = LootProfile == EMineCavernRewardChestProfile::HedgeMazeTrueBoss;
++		FString Title = bOpenedHiddenBossChest ? TEXT("隐藏领主宝箱已开启")
++			: bTrueEnding ? TEXT("真结局秘宝库宝箱已开启") : TEXT("荆棘圣泉领主宝箱已开启");
++		if (bOpenedHiddenBossChest)
++		{
++			Summary += FString::Printf(TEXT("、乌檀木芯 ×%lld、金锭 ×%lld"),
++				HedgeMazeVaultLoot::EbonyCoreCount, HedgeMazeVaultLoot::GoldIngotCount);
++			if (bDroppingHiddenBossA762Plan)
++				Summary += TEXT("、传说设计图「A762·魔力紫水晶能量系统」");
++		}
++		if (bTrueEnding)
++			Summary += FString::Printf(TEXT("、传说设计图「%s」"), TrueBossModPlanName.IsEmpty() ? *BonusPlanId : *TrueBossModPlanName);
++		if (bHourglassTimedBonusAwarded)
++		{
++			Title += TEXT("（沙漏限时达成）");
++			Summary += FString::Printf(TEXT(" · 沙漏加赠「%s」"), HourglassLegendPlanName.IsEmpty() ? *HourglassLegendPlanId : *HourglassLegendPlanName);
++		}
+ 		if (bIsRemoteGuest)
+-		{
+ 			PC->ClientCloseKeepsakeDialogue(nullptr, Title, Summary);
+-		}
+ 		else
+-		{
+-			Model->PostBannerNotice(
+-				Title,
+-				Summary,
+-				bDroppingHiddenBossA762Plan ? EquipmentPlans::ScrollIcon : FString(),
+-				4.8f);
+-		}
+-		UE_LOG(LogTemp, Display, TEXT("[MineCavernRewardChest] Opened HedgeMazeHiddenBoss seed=%d drops=%d a762AmethystPlan=%d"),
+-			LootSeed, PositionedDrops.Num(), bDroppingHiddenBossA762Plan ? 1 : 0);
+-	}
+-	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeTrueBoss)
+-	{
+-		const FString Title = bHourglassTimedBonusAwarded ? TEXT("真结局秘宝库宝箱已开启（沙漏限时达成）") : TEXT("真结局秘宝库宝箱已开启");
+-		FString Summary = !BonusPlanId.IsEmpty()
+-			? FString::Printf(TEXT("已弹出传说设计图「%s」、2圣泉白鸢尾及真结局秘宝厚礼（10强化石·500魔法粉尘·3合金胚·3层压木条·3树脂胶包）"),
+-				TrueBossModPlanName.IsEmpty() ? *BonusPlanId : *TrueBossModPlanName)
+-			: TEXT("已弹出 2圣泉白鸢尾及真结局秘宝厚礼（10强化石·500魔法粉尘·5锻造合金胚·3层压木条·3树脂胶包）");
+-		if (bHourglassTimedBonusAwarded)
+-		{
+-			Summary += FString::Printf(TEXT(" · 沙漏限时奖励：%s ×1"),
+-				HourglassLegendPlanName.IsEmpty() ? *HourglassLegendPlanId : *HourglassLegendPlanName);
+-		}
+-		if (bIsRemoteGuest)
+-		{
+-			PC->ClientCloseKeepsakeDialogue(nullptr, Title, Summary);
+-		}
+-		else
+-		{
+-			Model->PostBannerNotice(
+-				Title,
+-				Summary,
+-				(!BonusPlanId.IsEmpty() || bHourglassTimedBonusAwarded) ? EquipmentPlans::ScrollIcon : FString(),
+-				5.2f);
+-		}
+-		UE_LOG(LogTemp, Display, TEXT("[MineCavernRewardChest] Opened HedgeMazeTrueBoss seed=%d drops=%d legendPlan=%s hourglassBonus=%s"),
+-			LootSeed, PositionedDrops.Num(), BonusPlanId.IsEmpty() ? TEXT("fallback") : *BonusPlanId,
+-			bHourglassTimedBonusAwarded ? *HourglassLegendPlanId : TEXT("none"));
+-	}
+-	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeStageBoss)
+-	{
+-		const FString Title = bHourglassTimedBonusAwarded ? TEXT("荆棘圣泉领主宝箱已开启（沙漏限时达成）") : TEXT("荆棘圣泉领主宝箱已开启");
+-		const FString Summary = bHourglassTimedBonusAwarded
+-			? FString::Printf(TEXT("逆流沙漏限时达成！额外弹出传说改造设计图「%s」及 6强化石、300魔法粉尘、2合金胚、2层压木条、2树脂胶包"),
+-				HourglassLegendPlanName.IsEmpty() ? *HourglassLegendPlanId : *HourglassLegendPlanName)
+-			: TEXT("已弹出 6强化石、300魔法粉尘、2锻造合金胚、2层压木条、2树脂胶包至宝箱前方地面");
+-		if (bIsRemoteGuest)
+-		{
+-			PC->ClientCloseKeepsakeDialogue(nullptr, Title, Summary);
+-		}
+-		else
+-		{
+-			Model->PostBannerNotice(Title, Summary, bHourglassTimedBonusAwarded ? EquipmentPlans::ScrollIcon : FString(), 5.0f);
+-		}
+-		UE_LOG(LogTemp, Display, TEXT("[MineCavernRewardChest] Opened HedgeMazeStageBoss seed=%d drops=%d hourglassBonus=%s"),
+-			LootSeed, PositionedDrops.Num(), bHourglassTimedBonusAwarded ? *HourglassLegendPlanId : TEXT("none"));
++			Model->PostBannerNotice(Title, Summary, EquipmentPlans::ScrollIcon, 5.2f);
++		UE_LOG(LogTemp, Display, TEXT("[MineCavernRewardChest] HedgeMaze profile=%d seed=%d drops=%d scroll=%s a762=%d plan=%s hourglass=%s"),
++			int32(LootProfile), LootSeed, PositionedDrops.Num(), *ScrollLabel, bDroppingHiddenBossA762Plan ? 1 : 0,
++			*BonusPlanId, *HourglassLegendPlanId);
+ 	}
+ 	else
+ 	{
+ 		const FString BonusPlanLabel = BonusPlanId == RewardRuneSwordPlanId
+ 			? TEXT("苍蓝星辉·双手符文剑")
+ 			: (BonusPlanId == RewardRuneWarhammerPlanId ? TEXT("符文战锤") : FString());
+-		FString Summary;
+-		if (bDroppingFirstClearPlan && !BonusPlanLabel.IsEmpty())
+-		{
+-			Summary = FString::Printf(TEXT("已弹出首通图纸「魔晶双手剑」、图纸「%s」与锻造材料至宝箱前方"), *BonusPlanLabel);
+-		}
+-		else if (bDroppingFirstClearPlan)
+-		{
+-			Summary = TEXT("已弹出首通图纸「魔晶双手剑」与锻造材料（2锻造合金胚·5强化石·200魔法粉尘）");
+-		}
+-		else if (!BonusPlanLabel.IsEmpty())
+-		{
+-			Summary = FString::Printf(TEXT("已弹出图纸「%s」与锻造材料（2锻造合金胚·5强化石·200魔法粉尘）"), *BonusPlanLabel);
+-		}
+-		else
+-		{
+-			Summary = TEXT("已弹出 2锻造合金胚、5强化石、200魔法粉尘至宝箱前方地面");
+-		}
++		const FString Title = LootProfile == EMineCavernRewardChestProfile::QuarryCavernConstruct
++			? TEXT("魔晶构造体宝箱已开启") : TEXT("领主宝箱已开启");
++		if (bDroppingFirstClearPlan) Summary += TEXT("、首通图纸「魔晶双手剑」");
++		if (!BonusPlanLabel.IsEmpty()) Summary += FString::Printf(TEXT("、图纸「%s」"), *BonusPlanLabel);
+ 		const bool bAnyBlueprintDropped = bDroppingFirstClearPlan || !BonusPlanId.IsEmpty();
+ 		if (bIsRemoteGuest)
+ 		{
+-			PC->ClientCloseKeepsakeDialogue(nullptr, TEXT("领主宝箱已开启"), Summary);
++			PC->ClientCloseKeepsakeDialogue(nullptr, Title, Summary);
+ 		}
+ 		else
+ 		{
+-			Model->PostBannerNotice(TEXT("领主宝箱已开启"), Summary, bAnyBlueprintDropped ? EquipmentPlans::ScrollIcon : FString(), 4.5f);
++			Model->PostBannerNotice(Title, Summary, bAnyBlueprintDropped ? EquipmentPlans::ScrollIcon : FString(), 4.5f);
+ 		}
+ 
+ 		UE_LOG(LogTemp, Display, TEXT("[MineCavernRewardChest] Opened seed=%d drops=%d firstClearPlan=%d bonusPlan=%s"),
+@@ -1007,9 +955,7 @@
+ 	}
+ 
+ 	// Headless D3D12 visual QA path (no live player pawn/profile): open lid & spawn visual AColdSteelPickup items on floor!
+-	bOpened = true;
+-	StartOpenVisuals(bSnapLidImmediately);
+-
++	UColdSteelStatusModel* Model = World->GetGameInstance() ? World->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
+ 	TArray<TPair<FString, int64>> VisualPairs;
+ 	VisualPairs.Reserve(6);
+ 	if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss)
+@@ -1018,29 +964,14 @@
+ 		{
+ 			VisualPairs.Emplace(HiddenBossA762AmethystPlanId, 1);
+ 		}
+-		VisualPairs.Emplace(RewardEnhancementStoneId, RewardEnhancementStoneCount);
+-		VisualPairs.Emplace(RewardMagicDustId, RewardMagicDustCount);
+-		VisualPairs.Emplace(HiddenBossWoodCoreEbonyId, HiddenBossWoodCoreEbonyCount);
+-		VisualPairs.Emplace(HiddenBossGoldIngotId, HiddenBossGoldIngotCount);
+-	}
+-	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeTrueBoss)
+-	{
+-		VisualPairs.Emplace(TEXT("sunken_spring_iris"), 2);
+-		VisualPairs.Emplace(RewardEnhancementStoneId, 10);
+-		VisualPairs.Emplace(RewardMagicDustId, 500);
+-		VisualPairs.Emplace(RewardAlloyBlankId, 3);
+-		VisualPairs.Emplace(HiddenBossLaminatedStripId, 3);
+-		VisualPairs.Emplace(HiddenBossResinAdhesiveId, 3);
+-	}
+-	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeStageBoss)
+-	{
+-		VisualPairs.Emplace(RewardEnhancementStoneId, 6);
+-		VisualPairs.Emplace(RewardMagicDustId, 300);
+-		VisualPairs.Emplace(RewardAlloyBlankId, 2);
+-		VisualPairs.Emplace(HiddenBossLaminatedStripId, 2);
+-		VisualPairs.Emplace(HiddenBossResinAdhesiveId, 2);
+-	}
+-	else
++	}
++	else if (LootProfile == EMineCavernRewardChestProfile::HedgeMazeTrueBoss && Model)
++	{
++		FRandomStream PlanRng(LootSeed ^ static_cast<int32>(0x484D5452u));
++		const FString Plan = ModificationPlans::RollRandomLegendaryPlan(Model, PlanRng);
++		if (!Plan.IsEmpty()) VisualPairs.Emplace(Plan, 1);
++	}
++	else if (IsQuarryVault())
+ 	{
+ 		VisualPairs.Emplace(EquipmentPlans::Crystal, 1);
+ 		const FString DebugBonusPlan = RollR12BonusWeaponPlan(LootSeed, TArray<FString>(), nullptr);
+@@ -1048,16 +979,16 @@
+ 		{
+ 			VisualPairs.Emplace(DebugBonusPlan, 1);
+ 		}
+-		VisualPairs.Emplace(RewardAlloyBlankId, RewardAlloyBlankCount);
+-		VisualPairs.Emplace(RewardEnhancementStoneId, RewardEnhancementStoneCount);
+-		VisualPairs.Emplace(RewardMagicDustId, RewardMagicDustCount);
+-	}
++	}
++	FString ScrollLabel;
++	if (!AppendVaultRewards(LootSeed, LootProfile, Model, VisualPairs, ScrollLabel)) return false;
++	bOpened = true;
++	StartOpenVisuals(bSnapLidImmediately);
+ 
+ 	TArray<FVector> LandingPoints;
+ 	ComputeFrontGroundLandingPoints(VisualPairs.Num(), LootSeed, LandingPoints);
+ 	LastDropPositions = LandingPoints;
+ 
+-	UColdSteelStatusModel* Model = World->GetGameInstance() ? World->GetGameInstance()->GetSubsystem<UColdSteelStatusModel>() : nullptr;
+ 	const FVector MouthPos = GetChestMouthWorldPosition();
+ 	for (int32 i = 0; i < VisualPairs.Num() && i < LandingPoints.Num(); ++i)
+ 	{
+@@ -1091,7 +1022,7 @@
+ 		}
+ 	}
+ 
+-	if (LootProfile == EMineCavernRewardChestProfile::QuarryCavernR12)
++	if (IsQuarryVault())
+ 	{
+ 		if (UMineCavernProgressionSubsystem* ProgSub = UMineCavernProgressionSubsystem::Get(World))
+ 		{
+diff --git a/Source/FPSGAME/Dungeons/MineCavernRewardChest.h b/Source/FPSGAME/Dungeons/MineCavernRewardChest.h
+--- a/Source/FPSGAME/Dungeons/MineCavernRewardChest.h
++++ b/Source/FPSGAME/Dungeons/MineCavernRewardChest.h
+@@ -17,6 +17,7 @@
+ 	HedgeMazeHiddenBoss = 1, // Hedge Maze Hidden Passage Room 3 RootseerLord Vault Chest
+ 	HedgeMazeStageBoss  = 2, // Hedge Maze Mainline Final Boss (HM_TreasureVault) Reward Chest
+ 	HedgeMazeTrueBoss   = 3, // Hedge Maze State C True Ending (Ally Priestess + Dark High Priest) Vault Chest
++	QuarryCavernConstruct = 4, // R12 only, after this encounter's magic crystal construct dies
+ };
+ 
+ /**
+@@ -57,6 +58,12 @@
+ 
+ 	UFUNCTION(BlueprintPure, Category = "MineCavern|RewardChest")
+ 	EMineCavernRewardChestProfile GetLootProfile() const { return LootProfile; }
++
++	bool IsQuarryVault() const
++	{
++		return LootProfile == EMineCavernRewardChestProfile::QuarryCavernR12
++			|| LootProfile == EMineCavernRewardChestProfile::QuarryCavernConstruct;
++	}
+ 
+ 	/** Unlocks or locks the chest on Authority (unlocked when R12 Stage Boss is defeated). */
+ 	UFUNCTION(BlueprintCallable, Category = "MineCavern|RewardChest")
+diff --git a/Source/FPSGAME/Monsters/MagicCrystalConstructBoss.cpp b/Source/FPSGAME/Monsters/MagicCrystalConstructBoss.cpp
+--- a/Source/FPSGAME/Monsters/MagicCrystalConstructBoss.cpp
++++ b/Source/FPSGAME/Monsters/MagicCrystalConstructBoss.cpp
+@@ -19,6 +19,7 @@
+ #include "../Combat/CombatStatusFormula.h"
+ #include "../Development/DevelopmentTuningSubsystem.h"
+ #include "../Dungeons/DungeonSpawnAudio.h"
++#include "../Dungeons/MineCavernProgressionSubsystem.h"
+ #include "../Multiplayer/FPSStatusReplicationComponent.h"
+ #include "../Skills/ColdSteelSkillRules.h"
+ #include "../Skills/EnemyAttackDamage.h"
+@@ -2501,6 +2502,10 @@
+ 
+ 	if (HasAuthority())
+ 	{
++		if (auto* Progress = UMineCavernProgressionSubsystem::Get(GetWorld()))
++		{
++			Progress->NotifyR12ConstructDefeated(this);
++		}
+ 		// Shatter any surviving summoned Ore Spiders so R12 victory & Ally Anna fade-out never leave hostile stragglers!
+ 		for (const TWeakObjectPtr<AActor>& SpiderWeak : SummonedSpiders)
+ 		{
+diff --git a/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp b/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
+--- a/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp
+@@ -1420,7 +1420,8 @@
+             return Hint;
+         }
+         const bool bHiddenBossChest = (RewardChest->GetLootProfile() == EMineCavernRewardChestProfile::HedgeMazeHiddenBoss);
+-        Hint.Title = bHiddenBossChest ? TEXT("隐藏领主宝箱") : TEXT("领主宝箱");
++        const bool bConstructChest = RewardChest->GetLootProfile()==EMineCavernRewardChestProfile::QuarryCavernConstruct;
++        Hint.Title = bConstructChest ? TEXT("魔晶构造体宝箱") : bHiddenBossChest ? TEXT("隐藏领主宝箱") : TEXT("领主宝箱");
+         if(!RewardChest->IsUnlocked())
+         {
+             Hint.Text = bHiddenBossChest ? TEXT("击败隐藏首领后解锁") : TEXT("击败首领后解锁");
+@@ -1431,15 +1432,23 @@
+         Hint.bAction=true;
+         if(bHiddenBossChest)
+         {
+-            Hint.ActionMeta=TEXT("隐藏首领战利品");
++            Hint.ActionMeta=TEXT("隐藏首领战利品 · 附魔卷轴 ×1");
+             Hint.bMetaGold=true;
++            return Hint;
++        }
++        if(!RewardChest->IsQuarryVault())
++        {
++            const bool bTrueEnding=RewardChest->GetLootProfile()==EMineCavernRewardChestProfile::HedgeMazeTrueBoss;
++            Hint.ActionMeta=bTrueEnding?TEXT("传说改造设计图 ×1 · 附魔卷轴 ×1"):TEXT("附魔卷轴 ×1");
++            Hint.bMetaGold=bTrueEnding;
+             return Hint;
+         }
+         const UGameInstance* GI=Target->GetWorld()?Target->GetWorld()->GetGameInstance():nullptr;
+         const UColdSteelStatusModel* OwnerProfile=GI?GI->GetSubsystem<UColdSteelStatusModel>():nullptr;
+         const bool bPlanClaimed=OwnerProfile&&OwnerProfile->ProfileView().CampfireWorldReceipts.Contains(EquipmentPlans::MineReceipt);
+-        Hint.ActionMeta=bPlanClaimed?TEXT("首领战利品"):TEXT("含首通图纸 · 魔晶双手剑");
+-        Hint.bMetaGold=!bPlanClaimed;
++        Hint.ActionMeta=bConstructChest?TEXT("双倍强化石和魔法粉尘 · 附魔卷轴 ×1"):TEXT("含附魔卷轴 ×1");
++        if(!bPlanClaimed)Hint.ActionMeta+=TEXT(" · 首通图纸「魔晶双手剑」");
++        Hint.bMetaGold=bConstructChest||!bPlanClaimed;
+         return Hint;
+     }
+     if(IsTreasureChest(Target))
+diff --git a/Docs/Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md b/Docs/Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md
+--- a/Docs/Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md
++++ b/Docs/Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md
+@@ -1,4 +1,6 @@
+ # 树篱迷宫主线与真结局支线剧情定案 · 工程开发计划
++
++> **2026-12-30 · 领主宝箱奖励更新**　负碑刑徒、魔眼菌丝树精、黑暗大祭司的宝箱分别必出 1 张附魔卷轴。负碑刑徒与黑暗大祭司的通关宝箱都已取消锻造合金坯、层压木条、树脂胶包与圣泉白鸢尾。下文旧版奖励仅作历史记录，现行数量、图纸与卷轴概率见[树篱迷宫领主宝箱](../Database/README.md#树篱迷宫领主宝箱)。
+ 
+ > **2026-12-26 · Phase 3B 更新**　隐藏最终首领「黑暗大祭司」已选千面圣龛 B 案，用碑影圣母身体独立派生。现行造型、动作、王庭接入与恢复位置见[制作交接 B02](../../SourceAssets/DarkHighPriest/README.md)。下方保留 12 月 21–22 日剧情定案与当时排期。
+ 

@@ -222,7 +222,7 @@ def main():
                     "—",
                     "击败隐藏首领后的丰厚终局奖励宝箱（矿洞认可宝箱与开盖动画）",
                     "厚重铁箍宝箱随清脆锁舌声轰然掀开，幽蓝与暖金微光交织映出深藏于迷宫地底的珍稀建材与图纸。",
-                    "强化石 ×5 + 魔法粉尘 ×200 + 层压木条 ×2 + 树脂胶包 ×2 + 50% 概率获得「A762 紫水晶枪身改造设计图」",
+                    "强化石 ×5、魔法粉尘 ×200、乌檀木芯 ×2、金锭 ×5、附魔卷轴 ×1（普通 10%、精良 25%、稀有 40%、史诗 20%、神话 5%）。另有 50% 概率获得「A762·魔力紫水晶能量系统」改造设计图 ×1。",
                     "—",
                     "无",
                 ),
@@ -290,7 +290,7 @@ def main():
                 len(str(fail_dlg or "")) // 18 + 1,
                 len(str(fail_cost or "")) // 20 + 1,
             )
-            ws.row_dimensions[cur_row].height = max(28.0, min(96.0, max_lines * 16.5))
+            ws.row_dimensions[cur_row].height = 124 if ev_id == "hiddenPassageVaultChest" else max(28.0, min(96.0, max_lines * 16.5))
             cur_row += 1
 
         end_row = cur_row - 1

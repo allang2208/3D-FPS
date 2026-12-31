@@ -25,6 +25,7 @@
 #include "../Weapons/MeleeWeaponStats.h"
 #include "../Weapons/Unarmed/UnarmedPunchTuning.h"
 #include "../Weapons/WeaponStatEvaluation.h"
+#include "../Weapons/FirearmReloadFactors.h"
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -530,9 +531,9 @@ void UColdSteelHUDWidget::RefreshStatusWeaponCard(const AFPSGAMECharacter* Chara
         SetSlot(1, TEXT("射击间隔"), FString::Printf(TEXT("%.0f ms"), ReadFloatProp(Character, TEXT("FireInterval")) * 1000.f),
             TEXT("两次射击的最小时间间隔（枪械射速取武器基础与配件/附魔，不受敏捷近战攻速影响）。"));
         SetSlot(2, TEXT("正常换弹"), FString::Printf(TEXT("%.0f ms"), ReadFloatProp(Character, TEXT("ReloadDuration")) * 1000.f),
-            TEXT("非空弹匣实际换弹耗时 = 基础耗时 ÷ (敏捷 × 快手 × 装备换弹 × 附魔/改造)。"));
+            TEXT("配件修正后的普通换弹耗时 ÷（1 + 换弹速度加成之和）。各项加成见「换弹加速」。"));
         SetSlot(3, TEXT("空仓换弹"), FString::Printf(TEXT("%.0f ms"), ReadFloatProp(Character, TEXT("EmptyReloadDuration")) * 1000.f),
-            TEXT("弹匣打空后的完整换弹耗时，享受与正常换弹相同的多重加速乘区。"));
+            TEXT("配件修正后的空仓换弹耗时 ÷（1 + 换弹速度加成之和）。"));
         SetSlot(4, TEXT("开镜耗时"), FString::Printf(TEXT("%.0f ms"), ReadFloatProp(Character, TEXT("ADSInDuration")) * 1000.f),
             TEXT("进入瞄准状态所需耗时，受配件、装备与套装开镜倍率影响，越低越快。"));
         SetSlot(5, TEXT("弹匣 / 备弹"), FString::Printf(TEXT("%d / %d"), Character->GetMagazineAmmo(), Character->GetReserveAmmo()),
@@ -660,14 +661,12 @@ void UColdSteelHUDWidget::RefreshCharacterSheet()
         const bool bDodgeLearned = StatusModel->IsSkillLearned(TEXT("dodge"));
         SetCharacterValue(TEXT("dodgeCost"), bDodgeLearned ? FString::Printf(TEXT("%.1f 体力"), StatusModel->DodgeStaminaCost()) : TEXT("未习得"), bDodgeLearned);
         SetCharacterValue(TEXT("sprintCost"), FString::Printf(TEXT("%.1f/秒"), StatusModel->SprintStaminaPerSecond()));
-        const double DexReload = 1.0 + FMath::Max(0.0, StatusModel->Attribute(TEXT("dex")) + StatusModel->EquipmentBonus(TEXT("dex")) * AttrMul) * ColdSteelWeaponStats::DexReloadSpeedPerPoint;
-        const double ShieldReloadMul = ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(StatusModel);
-        const double TotalReloadMul = DexReload * StatusModel->ReloadSpeedMultiplier() * (1.0 + StatusModel->EquipmentBonus(TEXT("reloadSpeed"))) * ShieldReloadMul;
+        const double TotalReloadMul = ColdSteelWeaponStats::ActiveReloadFactors(StatusModel).Total();
         SetCharacterValue(TEXT("reloadSpeed"), FString::Printf(TEXT("%.2f×"), TotalReloadMul));
         SetCharacterValue(TEXT("adsMul"), FString::Printf(TEXT("%.2f×"), StatusModel->ADSTimeMultiplier()));
         SetCharacterValue(TEXT("debuffDur"), FString::Printf(TEXT("%.2f×"), StatusModel->DebuffDurationMultiplier()));
         const float HunterMoveMul = UHK416SilentHunterPulseComponent::MoveSpeedMultiplierFor(Character);
-        const float MoveMul = StatusModel->PistolMovementMultiplier() * StatusModel->MachineGunMovementMultiplier() * StatusModel->FoodMoveSpeedMultiplier() * HunterMoveMul;
+        const float MoveMul = StatusModel->PistolMovementMultiplier() * StatusModel->MachineGunMovementMultiplier() * StatusModel->CombatMoveMultiplier() * StatusModel->FoodMoveSpeedMultiplier() * HunterMoveMul;
         SetCharacterValue(TEXT("moveMul"), FString::Printf(TEXT("%.2f×"), MoveMul));
     }
 

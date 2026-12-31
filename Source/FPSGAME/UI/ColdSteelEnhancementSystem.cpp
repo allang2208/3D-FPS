@@ -23,6 +23,8 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "../Combat/CoreCombatFormula.h"
+#include "../Combat/EquipmentMaintenance.h"
+#include "ColdSteelItemRarity.h"
 #include "../Combat/CombatItemFormula.h"
 
 namespace
@@ -33,7 +35,16 @@ J Obj(J O,const TCHAR* Key){const J* V=nullptr;return O&&O->TryGetObjectField(Ke
 TSharedPtr<const FJsonObject> ReadObj(TSharedPtr<const FJsonObject> O,const TCHAR* Key)
 {const J* V=nullptr;return O&&O->TryGetObjectField(Key,V)?*V:nullptr;}
 double Num(TSharedPtr<const FJsonObject> O,const TCHAR* Key,double D=0){double V;return O&&O->TryGetNumberField(Key,V)?V:D;}
-FString Str(J O,const TCHAR* Key){FString V;if(O)O->TryGetStringField(Key,V);return V;}
+FString Str(TSharedPtr<const FJsonObject> O,const TCHAR* Key){FString V;if(O)O->TryGetStringField(Key,V);return V;}
+bool HasDefenseFormula(const TSharedPtr<const FJsonObject>& Data)
+{
+    const auto Defense=ReadObj(Data,TEXT("defense"));
+    if(!Defense||!ColdSteelItemRarity::IsEquipment(*Data))return false;
+    for(const TCHAR* Field:{TEXT("base"),TEXT("perEnhance"),TEXT("enhanceCurve"),
+        TEXT("magicBase"),TEXT("magicPerEnhance"),TEXT("magicEnhanceCurve")})
+        if(Num(Defense,Field)>0.)return true;
+    return false;
+}
 void Write(FColdSteelItem& I,J O){FJsonSerializer::Serialize(O.ToSharedRef(),TJsonWriterFactory<TCHAR,TCondensedJsonPrintPolicy<TCHAR>>::Create(&I.Data));}
 }
 void UColdSteelEnhancementSystem::Initialize(FSubsystemCollectionBase& C)
@@ -55,12 +66,29 @@ bool UColdSteelEnhancementSystem::Supports(const FColdSteelItem& I)const
     if(ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))return true;
     const auto Data=CombatItemFormula::ReadOnly(I);
     return Num(ReadObj(Data,TEXT("enhancement")),TEXT("maxLevel"))>0
-        ||Num(ReadObj(Data,TEXT("defense")),TEXT("perEnhance"))>0;
+        ||Num(ReadObj(Data,TEXT("defense")),TEXT("perEnhance"))>0
+        ||HasDefenseFormula(Data);
 }
 bool UColdSteelEnhancementSystem::CanEnchant(const FColdSteelItem& I,const FColdSteelEnchantOption& O)const
 {
     // 采集工具（斧/镐/铲）支持奥术强化（上限 +5），不参与武器词缀附魔。
     if(ColdSteelInventory::IsEquippedProductionTool(I))return false;
+    if(O.Restriction==TEXT("boots"))
+        return Supports(I)&&ColdSteelInventory::Text(I,TEXT("category"))==TEXT("equipment")
+            &&ColdSteelInventory::Text(I,TEXT("equipSlot"))==TEXT("boots");
+    if(O.Restriction==TEXT("staffOrSpellbook"))
+        return Supports(I)&&(ColdSteelInventory::IsStaff(I)||ColdSteelInventory::IsAlchemySpellbook(I));
+    if(O.Restriction==TEXT("firearmOrBow")&&ColdSteelInventory::IsBow(I))return Supports(I);
+    if(O.Restriction==TEXT("weaponOrEquipment"))
+    {
+        if(!Supports(I))return false;
+        if(ColdSteelInventory::IsShield(I)||ColdSteelInventory::IsMeleeWeapon(I)||
+           ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelInventory::IsAlchemySpellbook(I))
+            return true;
+        const auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+        return (Gunsmith&&Gunsmith->Weapon(I.Definition)&&!Gunsmith->IsTool(I.Definition))||
+            HasDefenseFormula(CombatItemFormula::ReadOnly(I));
+    }
     if(O.Restriction==TEXT("oneHandedBlade"))return Supports(I)&&KukriEnchantment::Supports(I);
     if(O.Restriction==TEXT("sword"))return Supports(I)&&GetGameInstance()->GetSubsystem<UGunsmithSystem>()->IsMelee(I.Definition);
     if(O.Restriction==TEXT("melee"))return Supports(I)&&ColdSteelInventory::IsMeleeWeapon(I);
@@ -73,7 +101,7 @@ bool UColdSteelEnhancementSystem::CanEnchant(const FColdSteelItem& I,const FCold
     if(O.Restriction==TEXT("pistol"))return ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("pistol");
     if(O.Restriction==TEXT("revolver"))return ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("pistol")
         &&ColdSteelInventory::Text(I,TEXT("weaponTypeTag"))==TEXT("左轮手枪");
-    if(O.Restriction==TEXT("firearm"))
+    if(O.Restriction==TEXT("firearm")||O.Restriction==TEXT("firearmOrBow"))
     {
         const auto* G=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
         return !G->IsMelee(I.Definition)&&!G->IsTool(I.Definition)&&!G->IsShield(I.Definition)&&!G->IsStaff(I.Definition)&&!G->IsBow(I.Definition);
@@ -89,16 +117,37 @@ bool UColdSteelEnhancementSystem::CanEverEnchant(const FColdSteelItem& I)const
 const FColdSteelEnchantOption* UColdSteelEnhancementSystem::Scroll(const FString& Id)const{return Options.FindByPredicate([&](const auto& O){return O.Id==Id;});}
 int32 UColdSteelEnhancementSystem::MaxLevel(const FColdSteelItem& I)const
 {
-    const int32 ItemMax=int32(Num(ReadObj(CombatItemFormula::ReadOnly(I),TEXT("enhancement")),TEXT("maxLevel")));
+    const auto Data=CombatItemFormula::ReadOnly(I);
+    const int32 ItemMax=int32(Num(ReadObj(Data,TEXT("enhancement")),TEXT("maxLevel")));
     if(ItemMax>0)return FMath::Clamp(ItemMax,1,100);
     if(ColdSteelInventory::IsEquippedProductionTool(I))return ColdSteelToolEnhance::MaxLevel();
-    return (ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::Text(I,TEXT("weaponType"))==TEXT("staff")||I.Definition==TEXT("ue_alchemy_spellbook")||ColdSteelInventory::IsBow(I)||GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))?WeaponMax:ArmorMax;
+    if(ColdSteelInventory::IsMeleeWeapon(I)||ColdSteelInventory::IsShield(I)||ColdSteelInventory::IsStaff(I)||
+       ColdSteelInventory::IsAlchemySpellbook(I)||ColdSteelInventory::IsBow(I)||
+       GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))return WeaponMax;
+    // Flat-defense clothing may receive a prefix at L=0. Do not unlock paid
+    // upgrade levels on garments that were never assigned a growth curve.
+    const auto D=ReadObj(Data,TEXT("defense"));
+    if(HasDefenseFormula(Data)&&Num(D,TEXT("perEnhance"))<=0.&&Num(D,TEXT("enhanceCurve"))<=0.&&
+       Num(D,TEXT("magicPerEnhance"))<=0.&&Num(D,TEXT("magicEnhanceCurve"))<=0.)return 0;
+    return ArmorMax;
 }
 double UColdSteelEnhancementSystem::Effect(const FColdSteelItem& I,const TCHAR* Key,double Default)const
 {
     const auto Data=ColdSteelItemData::Read(I.Data);
     const TSharedPtr<FJsonObject>* Field=nullptr;
     const auto O=Data&&Data->TryGetObjectField(TEXT("_enchantEffects"),Field)?*Field:nullptr;
+    // Original sharp instances stored +50% in both the prefix and the merged snapshot.
+    // Keep comparison previews with processing removed at zero and preserve suffix bonuses.
+    if(O&&FCString::Strcmp(Key,TEXT("critRate"))==0&&O->HasField(Key))
+    {
+        const auto Enchant=ReadObj(Data,TEXT("_enchantData"));
+        if(Str(ReadObj(Enchant,TEXT("prefix")),TEXT("id"))==TEXT("sharp"))
+        {
+            const auto* Rule=Scroll(TEXT("sharp"));
+            if(Rule&&Rule->Effects)
+                return Num(Rule->Effects,Key)+Num(ReadObj(ReadObj(Enchant,TEXT("suffix")),TEXT("effects")),Key);
+        }
+    }
     // Balance changes apply to existing Azure Dragon instances without rewriting
     // saves. The active catalog owns charge/duration, not the old item snapshot.
     if(O&&(FCString::Strcmp(Key,TEXT("azureDragonHitsToSummon"))==0||
@@ -166,7 +215,9 @@ double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,doub
         if(const auto* W=GetGameInstance()->GetSubsystem<UGunsmithSystem>()->Weapon(I.Definition))
             Result=CoreCombatFormula::Round(Result*Base/W->Base.Damage);
         // Blade damage scales the weapon formula before crafting, mastery and enchantment bonuses.
-        Result=CoreCombatFormula::Round(Result*MeleeMultiplier*Forge);
+        // Apply maintenance once to the whole level-scaled item formula,
+        // before mastery, bonus damage channels, skills and hit multipliers.
+        Result=CoreCombatFormula::Round(Result*MeleeMultiplier*Forge)*ColdSteelMaintenance::Multiplier(I);
         Result=CoreCombatFormula::Round(Result*(1+CraftEffect(I,TEXT("damagePercent"))));
         if(P)Result=P->AdditionalWeaponDamage(I,Result);
         if(P&&ColdSteelInventory::HasMeleeCategory(I))
@@ -175,7 +226,7 @@ double UColdSteelEnhancementSystem::ProcessedDamage(const FColdSteelItem& I,doub
     }
     const double AttackScale=ColdSteelInventory::IsBow(I)?
         FMath::Max(0.,ColdSteelInventory::Number(I,TEXT("bow_damage_coefficient_scale"),1.5)):1.;
-    double Result=(Base*MeleeMultiplier*(1+L*Increase)+Attack*AttackScale)*Forge;
+    double Result=(Base*MeleeMultiplier*(1+L*Increase)+Attack*AttackScale)*Forge*ColdSteelMaintenance::Multiplier(I);
     if(P&&(ColdSteelInventory::IsBow(I)||ColdSteelSkills::IsMeleeMastery(P->WeaponMastery(&I))))
     {
         Result=CoreCombatFormula::Round(Result*(1+CraftEffect(I,TEXT("damagePercent"))));
@@ -203,7 +254,13 @@ double UColdSteelEnhancementSystem::MagicDefense(const FColdSteelItem& I)const
             return ColdSteelShield::Evaluate(I,Model).MagicDefense;
     return ColdSteelShield::MagicDefense(I,MaxLevel(I));
 }
-FString UColdSteelEnhancementSystem::Affix(const FColdSteelItem& I,const TCHAR* Slot)const{return Str(Obj(Obj(Read(I.Data),TEXT("_enchantData")),Slot),TEXT("name"));}
+FString UColdSteelEnhancementSystem::Affix(const FColdSteelItem& I,const TCHAR* Slot)const
+{
+    const auto Entry=ReadObj(ReadObj(ColdSteelItemData::Read(I.Data),TEXT("_enchantData")),Slot);
+    if(Str(Entry,TEXT("id"))==TEXT("sharp"))
+        if(const auto* Rule=Scroll(TEXT("sharp")))return Rule->Name;
+    return Str(Entry,TEXT("name"));
+}
 int64 UColdSteelEnhancementSystem::BackpackScrollCount(const FString& Definition)const
 {
     int64 Count=0;
@@ -245,7 +302,9 @@ FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,cons
     if(ScrollId.IsEmpty())
     {
         const int32 Level=ColdSteelInventory::Number(*I,TEXT("enhanceLevel"));
-        if(Level<0||Level>=MaxLevel(*I)){Q.Reason=TEXT("已达到强化上限");return Q;}
+        const int32 LevelLimit=MaxLevel(*I);
+        if(LevelLimit==0){Q.Reason=TEXT("该装备仅支持附魔");return Q;}
+        if(Level<0||Level>=LevelLimit){Q.Reason=TEXT("已达到强化上限");return Q;}
         const int32 TargetLevel=Level+1;
         int64 StoneNeed=StoneCostForLevel(TargetLevel);
         int64 SoulNeed=int64(FMath::FloorToDouble(BaseSouls*FMath::Pow(Growth,Level)));
@@ -264,8 +323,17 @@ FColdSteelEnhanceQuote UColdSteelEnhancementSystem::Quote(const FString& Id,cons
         // Rebuild from the two surviving slots. Replacing a suffix removes its previous effects.
         auto Effects=MakeShared<FJsonObject>();
         for(const TCHAR* Slot:{TEXT("prefix"),TEXT("suffix")})if(auto A=Obj(Enchant,Slot)){
-            auto E=Obj(A,TEXT("effects"));if(!E)if(const auto* Existing=Scroll(Str(A,TEXT("id"))))E=Existing->Effects;
-            if(E)for(const auto& Pair:E->Values){const FString Key(*Pair.Key);if(Pair.Value->Type==EJson::Number){const bool Mul=Key==TEXT("attackIntervalMul");Effects->SetNumberField(Key,Mul?Num(Effects,*Key,1)*Pair.Value->AsNumber():Num(Effects,*Key)+Pair.Value->AsNumber());}else Effects->SetField(Key,Pair.Value);}
+            const FString EntryId=Str(A,TEXT("id"));
+            if(EntryId==TEXT("sharp"))
+            {
+                if(const auto* Current=Scroll(EntryId);Current&&Current->Effects)
+                {
+                    A->SetStringField(TEXT("name"),Current->Name);
+                    A->SetObjectField(TEXT("effects"),Current->Effects);
+                }
+            }
+            auto E=Obj(A,TEXT("effects"));if(!E)if(const auto* Existing=Scroll(EntryId))E=Existing->Effects;
+            if(E)for(const auto& Pair:E->Values){const FString Key(*Pair.Key);if(Pair.Value->Type==EJson::Number){const bool Mul=Key==TEXT("attackIntervalMul")||Key==ColdSteelMaintenance::EffectKey;Effects->SetNumberField(Key,Mul?Num(Effects,*Key,1)*Pair.Value->AsNumber():Num(Effects,*Key)+Pair.Value->AsNumber());}else Effects->SetField(Key,Pair.Value);}
         }
         Data->SetObjectField(TEXT("_enchantEffects"),Effects);Data->SetBoolField(TEXT("_isEnchanted"),true);
     }

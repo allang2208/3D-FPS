@@ -8,7 +8,7 @@
 
 效果键为 `wis=10`、`calmFirearm=true`、`composureStabilityPerStack=0.01`、`composureRecoilReductionPerStack=0.01`、`composureSeconds=10`、`composureMaxStacks=30`。效果从实际附魔物品读取，参数随攻击快照捕获，不用命中时的当前武器替换已经发出的攻击来源。
 
-新增卷轴覆盖 `enhancement.json`、`items.json`、`dungeon_loot.json` 与 `tooltip-reference.json`，复用正式写实卷轴图标、1×2 占格、99 叠放、史诗售价 4000 与魔尘费用 800。深度 8 起的既有掉落池权重 1，每次 1 张。沿用前缀替换、后缀保留、物品命名、库存消耗及实例附魔保存流程；不改变其他附魔的限制。
+新增卷轴覆盖 `enhancement.json`、`items.json`、`dungeon_loot.json` 与 `tooltip-reference.json`，复用正式写实卷轴图标、1×2 占格、99 叠放、史诗卷轴每张售价 4000 灵魂，每次附魔消耗 800 魔法粉尘。深度 8 起的既有掉落池权重 1，每次 1 张。沿用前缀替换、后缀保留、物品命名、库存消耗及实例附魔保存流程；不改变其他附魔的限制。
 
 ## 暴击触发与临时状态
 

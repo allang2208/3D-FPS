@@ -1,0 +1,494 @@
+[
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageOutpostRepairs.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "5c3634afe092105fb913db93e72d1d2cc23a33b89987c885fd523d62118da1f5"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/FishingCabinQuestSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "3a15613aeb15924dac951ab96bc805f66624061c397c2ec6bedc867466d0adb2"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/FishingCabinQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "4e570352e1cc4509b2e0a7e290593c22fb566e1d6ce210748f4ae1dec399f27b"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/OutpostGuardPlacement.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "9bce6f931aaf7fb99bb244ebe927bb4d43ad31eb73dadf3f0787eaea1e3fa35c"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/OutpostWildlifeGarrison.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "3a8869178be402175e1310971f246b1ead3965d9fbe810d1e8a60cbd662bbc5c"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/OutpostWildlifeGarrison.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "5f8ba728d2ca76c4eae8087e09d030eb3d7a6e75740f4a0334333365b8a3f8e5"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostGuardSurveyCommandlet.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "f55a21f09c5f1bba2000327a717195fd4557bd2b102c0e12b3effcd40c85a867"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostGuardSurveyCommandlet.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "5744e6161e4c1c1d8e361ac5325672c8238d3e36418dab756cc7e3ca707cd54f"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostInventoryCommandlet.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "54ba836ac06eae4889c731b04dd7590a4d44fb2ada670b41e31b6528a2334362"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostInventoryCommandlet.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "bb882e09fe83fd55e1f0d2b80b3f62058b012ce29e31733f356575f8b4fb854c"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostPaymentWire.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "0b0b10ea1b03c2680af3317285abd0259dd2081500bf9f6de253db213820ecbc"
+  },
+  {
+    "path": "Source/FPSGAME/Development/OutpostPaymentWire.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": null,
+    "after_lf_sha256": "89c0fb9a511ed71a62b41bde3cb53fa138241ec5044491b55984d4288f527350"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "f5c429ac3668370bb2c88ce17cf35191cec4d2ee1df837ec036213ff48ee7a12",
+    "after_lf_sha256": "5c0916ba5edc6b568f62060e04f48e7e5455bc8a0cc6a84f51161abca248599d"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelCodexPage.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "594babe1494d64e2a20dbf8a9bc9757d32bfd1268115b805a6554bc570c094d0",
+    "after_lf_sha256": "110434b1bc390bbd29243c87a13228d6d69d539d466a1ad208faf5ce12ff544c"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "643d576adab6536b0b79ae010d652a9e79b9d836b2c232285e76fa0c984b1d23",
+    "after_lf_sha256": "e0e769d81b3df71507ec7e681730a262878ca7a325b509dd2e2a14029b1d9c3d"
+  },
+  {
+    "path": "Tools/DesignDatabase/build_game_database_xlsx.py",
+    "patch": "database.patch",
+    "before_lf_sha256": "f26ee70dd0a1a2059a80c6b41613f2e4a68203eb4bd9a322dfd513e8d523b45e",
+    "after_lf_sha256": "34ffaf50b1bf40e0c7a8f908af7966b9579941516d693e5c51fdd22ec8745cb8"
+  },
+  {
+    "path": "Tools/DesignDatabase/validate_game_database_xlsx.py",
+    "patch": "database.patch",
+    "before_lf_sha256": "10180d8496c0b90e22bc93eb73203b233d929312a451cc254982cc6e4dae2230",
+    "after_lf_sha256": "7fed837c17a53a7878391717b304d3a6a286cae758546fa9743385b0d50851e1"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelCodexDetails.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "6e130ea3c7166bbc8dd8d8bd7d60c30378ea28935ac6bce28adb9cc0573b9087",
+    "after_lf_sha256": "1fb415b3c616ce4472b854748404ea6381a951e3dfb94eda7a0f9d8a9fae38ff"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelCodexPrivate.h",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "f4b778b20fac8235c8c2a730e8ebdae6a1b7d42a55f1f21bacc766a888780787",
+    "after_lf_sha256": "dcebce085dd8d711455a34338ef6d8e6af7829ce8910136b379e879db0d40fe6"
+  },
+  {
+    "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "1a29808c0f649218ac8f052c292edd14b1447b47c17c162d4dab425c6653facb",
+    "after_lf_sha256": "6a0da3cba6ac70a360ed80313daa8cf684a0622abf5a9dc265c18b20dce8aa10"
+  },
+  {
+    "path": "Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "06e07ac7d006ce5576ca8ba7faad71a6b5205245efd61b9e1f9a2b4b41cd7677",
+    "after_lf_sha256": "29edb36fd628c27f0e66488979125eaad76022b8a7a9b6bc7562e59f61d45d41"
+  },
+  {
+    "path": "Source/FPSGAME/Weapons/G18HuntComponent.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "d298a95377294ec29acaa741541bc2fa477135c00e58e15bb3766668b9ec2a38",
+    "after_lf_sha256": "0eea424d6baf7c23a06e33536d5abab8397258224343c5de033a92ed5b5f7a94"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp",
+    "patch": "scrolls-reload.patch",
+    "before_lf_sha256": "d35a6b3e91f732ae6110791d725d1ce0ba87ccf1ba0eeb81404a53b8ddb5ea43",
+    "after_lf_sha256": "9d41fdcd24102c274626a272d86ea4d26540e3bb09f077cb5d2a3d2d653b2e02"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.cpp",
+    "patch": "vault.patch",
+    "before_lf_sha256": "b97572e7758f00e4b1d4664e601ab9c32d1bec78511c295a704b356d79fe32f2",
+    "after_lf_sha256": "118cfbe34ffa34669f422545370ba4e020353317d995935d959920185c0f8d22"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/MineCavernProgressionSubsystem.h",
+    "patch": "vault.patch",
+    "before_lf_sha256": "8e59421a8b07145f93f6a69de1756baa340c506a14610b1b01936689ad26cc0c",
+    "after_lf_sha256": "1818490f0b8cce50818cb6c9ad60e05256594e11400735fe687e5d494157485f"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/MineCavernRewardChest.cpp",
+    "patch": "vault.patch",
+    "before_lf_sha256": "bd1c636ad084ff050bc1ef767ce5a8cffec4a6c7f83f71651ec904b2d8db0419",
+    "after_lf_sha256": "c7a49ec471abd3d7ac0335ef2fbaffc51327c3f844732f5a423db4f6cd6c00e8"
+  },
+  {
+    "path": "Source/FPSGAME/Dungeons/MineCavernRewardChest.h",
+    "patch": "vault.patch",
+    "before_lf_sha256": "9a88a7c140f9e96d4dd70a3fb98289cc3d983f0e8c8f4232d2777e3dac6ece5f",
+    "after_lf_sha256": "89079e0c70d2b73990ae6dd048344e4138956543c74aa825ae9ccbf736a0b513"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/MagicCrystalConstructBoss.cpp",
+    "patch": "vault.patch",
+    "before_lf_sha256": "38389a5741b3cf14e73560b8b84d72ebcde8e0ba16cc1b44b51cbf533847e5dd",
+    "after_lf_sha256": "b18458c6a3403fee7c40603ef4e9e01e737e68d338fedb3d2ef9d39edd205b60"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWorldInteraction.cpp",
+    "patch": "vault.patch",
+    "before_lf_sha256": "2506a74e4212a730c279ab200bae176b6ca6ef1ccb6bc3b656c6aa6e62c8363c",
+    "after_lf_sha256": "1b120e23d0c1af1f10a05e853fabc77dddc0e2a49658f4c6fd0b7a1883faaf19"
+  },
+  {
+    "path": "Docs/Dungeons/HedgeMaze_Story_And_TrueEnding_Quest_20261221.md",
+    "patch": "vault.patch",
+    "before_lf_sha256": "f11a579ff0216f833737fdc76dc2136af11a02bde8275b6fe55786ce8f46e2ba",
+    "after_lf_sha256": "6e90da5119ea743b3f632b5dcf1cf56187985ad46e7a715d7908027a88e640ff"
+  },
+  {
+    "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "9d22abe81bf7a6a800cf657ef802741c122932dec8bb8370afc9194685674ece",
+    "after_lf_sha256": "aac76fc9ac89c8d1e635444a58da9f5f6ab77cae3437c00279f32046dc87ff12"
+  },
+  {
+    "path": "Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "e375e8b913c58aebb66cb33b6132b7bf69752b4bcd3b4e371f72749056d77618",
+    "after_lf_sha256": "409ee3086143c6b40df8215ef3e826eb7dbf4ef69e4bfdb4093e9099f9849d87"
+  },
+  {
+    "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "f39ab3a1fbabe29730e88ae28d46f2147d30c2ae898e86abf17ce9e4eabdcd98",
+    "after_lf_sha256": "8ac405a6d6692968660bc454ef5a5981eac299420f816cc58a73becd1caf08aa"
+  },
+  {
+    "path": "Source/FPSGAME/NPC/ChapelDialogueComponent.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "08818311dd338c3b1a2379fcdee698c9b59cf280d3c4190f515113ba7e82bd49",
+    "after_lf_sha256": "f4bd2b50844e134f1d064a6060846eabe03145cabbe47a7202644da4df2da08a"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelStatusModel.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "3b79d5297e3f10f082799bb80353e06d41b8db6f1c5eb0acbb04144add438ef6",
+    "after_lf_sha256": "7b6f27ac5fdada75a3d9404cfd813965dd6edce7f2119cdbb19246323d34b4fa"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelToastRailWidget.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "4212e75be7aef66443d55ce960f3f881744d7852c910d039797c20efa25c3968",
+    "after_lf_sha256": "61f0a14797b1099e4edff6cf01e271d9aaa740bb60dcf7d996b692369483b760"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelToastRailWidget.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "c8d321cea5602b7785f492a723a5573c060945a4882bf2135335acae430638f8",
+    "after_lf_sha256": "17de86177fe5d9fcd53e416df59a99f08f0472d2cc7969fcd89f58c5c5cf06f1"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelVillageTree.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "a6abed8100cf0cbe73567f107244ba69182a4ee63429a414ab8c661bd2605725",
+    "after_lf_sha256": "04c5fa452e1331b9b9cb81598b01c2a98684f3ab917892cecf4851d2e95a49d4"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "c15752ffeb7325477b9594a83648891c0b9c23abc3ea55bdc21d703b9e03a4b8",
+    "after_lf_sha256": "c0795fec7d4b0f4cc23208f60a6961ff68260df33a71fa8a95c26f0252803eed"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "7f574668ed7e235890e0a2916ee40c11cc80fb801ba321d14c2760e42d231c41",
+    "after_lf_sha256": "4994f15fb9a7eb0defd2d390ea5d7c9433119319d6f2a662ba1d3e587ecc8e91"
+  },
+  {
+    "path": "Source/FPSGAME/UI/SOutpostUpgradePanel.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "45904d663ebebac754dbd59d072af58c818604293cfa3a69cbbfad89628d5f8b",
+    "after_lf_sha256": "b4a917e6621a10c00505a7366afccb3190e53d8f65abb1e4f5df2034b82bd41f"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "ce521d17f3d466ac87d9a052edb33ba7139333be809084ab292402bff712f3c7",
+    "after_lf_sha256": "e772e9c0ed4b7551518a96670f54156f024a8a969a69f13cec97069040d69f4d"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "d1b78426ac3bea453f651256570f5df2fc880421b360ce7210f5f988240338e2",
+    "after_lf_sha256": "aecb19882810263120881487a24722ddc2dfd3b52d7645ca44d595191ad450d4"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "e67a62cc9d51732dcbadf2ebb76a85f93efaec781e4f678227e5ada5e18c39da",
+    "after_lf_sha256": "973bfcce355639f14e9284b823280ffc10993b8a5d7a2b3f74ea16dad0e0b619"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "d4ab980e2c3df867113231ae554e358aff8e9069b6ba92b55dff947a82915f52",
+    "after_lf_sha256": "722d044205c5269ae4fb3fcc4144bfa113b5b641e8109b63555853155f1c57e8"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "f03fa410379869feee309f9b9d27a35d3b30a94e0706de52ac322b5f0834c3cb",
+    "after_lf_sha256": "f830ca37aa4b42d4743190d1196b159736ccc1fdcc1f5a0a07490a8a509bdc48"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "1d5cd542d00fde8896e94abcba8d0baf904d2b79c86024a82f649b3e1e931a43",
+    "after_lf_sha256": "d52ae909a8546fd565fb9b607054e85cd0106f12b16e29b231eb9de143383af6"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "41cdcfe6ff96105410c587cd0a679517b3bfb3b21faf0f3ec9fae9e6c8de07d7",
+    "after_lf_sha256": "af008683d61f3dfccf75d761639efe4a608ad8b74c39748efa02566147dbb719"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelWorldMapData.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "b37e27cea9eceb0b9e2e2c3d2014255482e859dee63b33497e9210b75e19ec6d",
+    "after_lf_sha256": "cf9f5dac53278abe766ea6ad0e738c40df06690fa03225b3595cd01327f58ad7"
+  },
+  {
+    "path": "Source/FPSGAME/UI/SColdSteelWorldMap.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "7420ded0231cc303da3ea484e989ec2558a2367d191ca1bbdaafbf26062d6ef4",
+    "after_lf_sha256": "47201edf9c136ce8d3649360d7750130365de23243bc8616e7f484316ae3a915"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/SulfurMineOperationsSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "d20aa499e56a140d573b62f86cb6b566087914566b3b508ff58418d6b2d36700",
+    "after_lf_sha256": "1a479d5bea25d14d165e94c9387de5b3a7b526a9469f5b09552320e5c064c110"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/SulfurMineOperationsSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "1a79b66f99fe9962e917f84d6de88687d1caa624bc8d6dcca1f9c8b1aaf0fb37",
+    "after_lf_sha256": "025056dd687bfe7076ef0ee72a470b676448d749d0f61847fdbbe07868a82d50"
+  },
+  {
+    "path": "Source/FPSGAME/Tasks/LumberMillQuestTypes.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "93682397068762b080795a9ad45fb8c84fa2758fdda56f7efa08404a54c8aecf",
+    "after_lf_sha256": "0e8196b6c910da94cc53b4f67f417cf8d2de14b2ff1b6dd2e1b5e263d651eab7"
+  },
+  {
+    "path": "Source/FPSGAME/Tasks/QuarryQuestTypes.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "4d27f2741919c1597a68687c4411221a90974efddd12a074db78acb60e650ca0",
+    "after_lf_sha256": "9ce3724d63088c1c82e155b12f377c4daa6a56b45983515acdda0a2d20ce9808"
+  },
+  {
+    "path": "Source/FPSGAME/Tasks/VillageRebuildQuestTypes.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "4b0432607c2954b626adc0982a317e4e34481fa117ccf20138de0fe3c60036f8",
+    "after_lf_sha256": "771ac36305b9704b60363539c3f9d9f37a6b3b4d4c6358a61fe889446f61c66b"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelNpcDialogue.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "5c506c64c63f3fbc489931da16fc74194a814afd88f9116828b912c4133b3ed8",
+    "after_lf_sha256": "7d89eea9e00eda76dcd77855c72adb09bd067fc9b1c05ff40a15811496f439ac"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelNpcDialogue.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "cd606fadfc3e6c0ae8eafa67f8c7fb1c7a83c46488f805b9b2813b7781b4b107",
+    "after_lf_sha256": "4d93f7a4dd95adf4bae9648d36fc37e8cc74c9bfc897cd6980ad5ab0ca2aa8cb"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelNpcDialogueActions.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "59b3d283175e4300030142b3fd91bdd788cabfe024cba716534ef25329acdf7e",
+    "after_lf_sha256": "8e2ad335c3c785f0389562b14786bc2510892fdcb70581756cc0b1e4bd918eb9"
+  },
+  {
+    "path": "Source/FPSGAME/UI/ColdSteelVillageTreeTutorial.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "12da49381fc53a76bfec555756a249261d58bf45ad8996a36db2008d81441b10",
+    "after_lf_sha256": "25ea9f1409afcee14626903b80f94ae6629c4b55ae6f7cb9540d5dd7f4f6f437"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/FishingCabinFisher.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "b29189efe08d30045d80dac22f326e744cd68723deed60d89e36fc35dbca78c8",
+    "after_lf_sha256": "a1e43bea5e6a4a305f2d7505b866d6691e817389e15a6c0252afdc8461b03058"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/IronMineQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "85a1fca02c75367a23169267a79e48c18076cfef53121f79546c31ceed21fe19",
+    "after_lf_sha256": "368674bafe8b5baa5969d08b0e7c59f0a28eba6da3dcc888ab10f827aee6c9f9"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/LumberMillQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "7eaed125d128bae8009deaf270486d1d1477d5ce510a5ed626328e2bf6525b85",
+    "after_lf_sha256": "f6b90576dbe2b0c42cc26924b050b4687f417913edbf7f7c5a269327ef1b692c"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/LumberMillQuestSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "121bf481b139b217ed911a1c4701ab7075afd7441c65dbb640570fac2b33028f",
+    "after_lf_sha256": "d1dd29cb92c0817994103938642992dfc6bf15509876df073acf3793b1acac98"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/ObservatoryScientistQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "d550091ce813259cf39b112c4fd9417244a7acf40d225a31de5b4f90d234390f",
+    "after_lf_sha256": "b36c028cd489ddf8a3c0dfc68508b7275045d6831b8aa2f6abd62acebe7e268e"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/QuarryQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "87321b0689a4a629b49c022e5cb0577666bc1632d425e732acfbb3c76b7191da",
+    "after_lf_sha256": "ed564433c44c5d25f89452a25e84ccc3e955b072d9943a92a7cb74e3a0a36882"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/QuarryQuestSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "8428e1913a85deb1ea173160f9950b28aedeb6399f6d58a2ceea5a80cf3dc579",
+    "after_lf_sha256": "e227e519385b09130a4e41f4314d79f9d22e7ff0a0e0a794f76e242e789b3e18"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "a434845297ef54a9e24f38643fabd6d090392a1fd702d0f7a478d791f617a992",
+    "after_lf_sha256": "948528f02941c3207811a7196086dfc8826b7af9e7d97cb2fd0a20191b5ee8d3"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageRebuildQuestSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "f569a0a7fb287c214bc6b1f1a993ab0102f25253216ce3bfca501ae15579d416",
+    "after_lf_sha256": "e041e02d52381808a52223b980c84b8cdc49dba04aa64845d284ce384483a83b"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageRebuildStableEncounter.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "d0940681f8a452f73f8b4214dcd71e3e5071b699acc509f1fcd4c583a58d8bcc",
+    "after_lf_sha256": "a0574c2b10bfc0cfc7b8f6125c5747b149161c9aa2d6e936edad5748f09f8b2d"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/ForestVillageGrassCover.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "9701b7b3d38e5f902473bae4c984229bd30a1b90c3f55e6887e89ca233771251",
+    "after_lf_sha256": "337bdb89e8e5a2b596fa158257c3ea8b2f46aa537cbaca2bd7284db0c4a5920a"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/ForestVillageRegion.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "5bcd03fc3f234b5b9c6915b5cc0b22a175ac36b25e311d29ab0305f18cecc56f",
+    "after_lf_sha256": "6b9c3ddabb6f61d6a61f6008a18a2eb7e3e5a71818b4047e5e4056b4e96f24c8"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "29f46731b8f67386cbf9c627959827da3f0cee740b41da41c6f2e96cc848c2f0",
+    "after_lf_sha256": "ce82044f9a59afacec1d9846d9e95549fe6ebc20692d6bf5962d9717fba9d602"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/VillageDistantGlow.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "713149d4f2ad6178cdf9d7c46427478206b4e5c2b3dc8a71e903c123c27419c2",
+    "after_lf_sha256": "9666f88690a78883bfb6aaf3e4439f619b817089e7ea2f1e3c6cca95bea14257"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/ForemanZombie.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "dc49d1430204c0bf4db9ed3f44aef1626ac3b84d0c79c95e47a24c62cff2edf9",
+    "after_lf_sha256": "9e1b50fd187d280dd5c17e03957870b35eb39693b6b392c376f1773d6731d19c"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "9e79ca3dcab2aaba33940f218e40aff1889a6339cdb94e63638857c5af670360",
+    "after_lf_sha256": "12fee6d7855e13f79cb65868cac13e81663c65ea766df54bee66f02f71bc983f"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/SupportBeamBrute.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "ab73d574151bb501a1ee17352b71d437f257c2da592fa1b76d2476caf3680046",
+    "after_lf_sha256": "a4213c678aa39207b1422676a0730608a6cd8e9612baaef936b7253e1c6c6e51"
+  },
+  {
+    "path": "Source/FPSGAME/Monsters/Mutant3Feral.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "cc675fb0eeeca5f460c2f52707fdaf98741c08ff13dab3a5227c8949d7532293",
+    "after_lf_sha256": "a632730340771ea3a991e6b437e42a57017f742e2e7d9db4242b50cc95469adb"
+  },
+  {
+    "path": "Source/FPSGAME/WorldClockSyncSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "a17ef1751e83152379129e3ce27e984980f487b8974b98e7592c07db8b3c1036",
+    "after_lf_sha256": "dbb6785f704db520756a652255acbdae33e5ebc6de2a9f3dd5063f828157a589"
+  },
+  {
+    "path": "Source/FPSGAME/Tasks/IronMineQuestTypes.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "11443e6fa90fe53236bf324b1faafa30541334b64278d2f9248b73a4712f01eb",
+    "after_lf_sha256": "60fb78f866a9cd03854c7f26e873ee8689cc3ee2727888d7b2c0f01f1131a984"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "ad607897fbedf7845e79ce04b80e78aef4ea5297af312231a24e4f99c36c99e6",
+    "after_lf_sha256": "512be934ca475d5de2b2fd45fda58a3e31598a8a72a4226ebe617eba6e2fa0b8"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/ObservatoryScientistQuestSubsystem.h",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "b355a3e1042020e407f7e56a0f21032578aa0884777bb98c3900f008c15d8aec",
+    "after_lf_sha256": "4bff39df87088a7bec7791d96c6002340128c893eb9c9b15ee8c43bdf05b0c61"
+  },
+  {
+    "path": "Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp",
+    "patch": "camp-runtime.patch",
+    "before_lf_sha256": "5743e7ad970806b09a4534f596596b79bb7f4346df6c3675e8e19165c019a4b2",
+    "after_lf_sha256": "a42b1f1ae53dd7cc54b00f3f40e4cb1f20531027d3ab15a110515220ce9fa488"
+  }
+]

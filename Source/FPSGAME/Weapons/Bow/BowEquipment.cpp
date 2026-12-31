@@ -1,4 +1,5 @@
 #include "BowWeaponComponent.h"
+#include "../../Combat/BasicScrollEffects.h"
 #include "BowMountainEchoComponent.h"
 #include "BowCadenceComponent.h"
 #include "../../Skills/FPSMagicArrowRainComponent.h"
@@ -476,7 +477,7 @@ void UBowWeaponComponent::ApplyNumbers(const FColdSteelItem* Item)
     if (Stage != EBowStage::Nocking)
         NockSeconds = FMath::Max(.12f, Number(TEXT("nock_seconds"), .68f))*Mods.Nock
             / float(ColdSteelBow::NockSpeedMultiplier(Profile));
-    FullDamage*=Mods.Damage*Mods.ShotDamage*Mods.PhysicalDamage;RangeCM*=Mods.Range;
+    FullDamage*=Mods.Damage*Mods.ShotDamage*Mods.PhysicalDamage;RangeCM*=Mods.Range*ColdSteelBasicScrolls::RangeMultiplier(*Item);
     FullSpeedCM*=Mods.Speed;StaminaCost*=Mods.Stamina;SwayAmplitudeCM*=Mods.Sway;
     HipSpread*=Mods.Spread;MoveSpreadMax*=Mods.Spread;AirSpreadMax*=Mods.Spread;
     ShotSpreadStep*=Mods.Spread;SpreadRecovery*=Mods.Spread;

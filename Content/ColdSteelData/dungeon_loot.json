@@ -165,6 +165,54 @@
           ]
         },
         {
+          "id": "enchant_scroll_well_maintained",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
           "id": "wood_core_ancient",
           "weight": 4,
           "count": [
@@ -405,6 +453,334 @@
         {
           "id": "enchant_scroll_sharp",
           "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_sharp_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_sharp_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_sharp_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_sharp_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_sharp_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_well_maintained_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_lightweight_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_nimble_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_swift_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_farsighted_6",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich_2",
+          "weight": 3,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich_3",
+          "weight": 2,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich_4",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich_5",
+          "weight": 1,
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "enchant_scroll_mana_rich_6",
+          "weight": 1,
           "count": [
             1,
             1

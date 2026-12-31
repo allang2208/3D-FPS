@@ -1,5 +1,6 @@
 #include "ColdSteelShopModel.h"
 #include "ColdSteelShopCatalog.h"
+#include "../Items/ScrollEconomy.h"
 #include "../Items/ModificationPlans.h"
 #include "../Items/PortableJournal.h"
 #include "../FPSWeatherManager.h"
@@ -521,8 +522,9 @@ const UColdSteelShopModel::FSaleRule& UColdSteelShopModel::SaleRuleFor(const FSt
     const auto Base = Model->CreateItem(Definition);
     // Search collectibles carry an authored recovery value. Read the trusted
     // catalogue, not an instance's saved/client-supplied price fields.
-    const double SellValue = Definition.StartsWith(TEXT("search_"))
-        ? Number(Base, TEXT("sell_souls"), Number(Base, TEXT("price"), 0) * .5)
+    const bool bScroll = ColdSteelScrollEconomy::IsScroll(Definition);
+    const double SellValue = bScroll || Definition.StartsWith(TEXT("search_"))
+        ? Number(Base, TEXT("sell_souls"), Number(Base, TEXT("price"), 0) * (bScroll ? 1. : .5))
         : Number(Base, TEXT("price"), 0) * .5;
     const double BasePrice = Base.Data.IsEmpty() || Flag(Base, TEXT("unsellable")) || Flag(Base, TEXT("questItem"))
         ? 0. : SellValue;

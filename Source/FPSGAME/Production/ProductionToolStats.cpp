@@ -1,6 +1,7 @@
 #include "ProductionToolStats.h"
 #include "ProductionToolEnhance.h"
 #include "../Weapons/PojunGrip.h"
+#include "../Weapons/WeaponSpeedEnchantments.h"
 #include "../Weapons/ModularSwordVisual.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../FPSGAMECharacter.h"
@@ -82,7 +83,8 @@ FProductionToolStats ColdSteelTool::Evaluate(const FColdSteelItem& Item,const UC
     if(Blunt)
     {
         const auto* Enhancement=GI?GI->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;
-        R.RateScale=FMath::Clamp((Profile?double(Profile->Derived(TEXT("aspd"))):1.)*BluntModifiers.AttackSpeed/
+        const double LightSpeed=ColdSteelSpeedEnchants::Factor(Item,Enhancement,ColdSteelSpeedEnchants::AttackKey);
+        R.RateScale=FMath::Clamp((Profile?double(Profile->Derived(TEXT("aspd"))):1.)*BluntModifiers.AttackSpeed*LightSpeed/
             FMath::Max(.1,Enhancement?Enhancement->Effect(Item,TEXT("attackIntervalMul"),1):1.),.2,4.)/
             (Profile?Profile->MeleeMasteryIntervalMultiplier(Item):1.f);
         R.SwingSeconds=ColdSteelInventory::Number(Item,Pojun?TEXT("attack_seconds"):TEXT("swing_seconds"),1.16)/R.RateScale;

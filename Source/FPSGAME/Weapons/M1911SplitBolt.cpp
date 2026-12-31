@@ -1,4 +1,5 @@
 #include "M1911SplitBolt.h"
+#include "../Combat/BasicScrollEffects.h"
 #include "M1911SplitBoltComponent.h"
 #include "M1911DeadeyeBounty.h"
 #include "ColdSteelEnchantmentCombat.h"
@@ -656,9 +657,10 @@ bool M1911SplitBolt::TryTriggerHomingRoundOnHit(AFPSGAMECharacter* Shooter, UCol
     const FColdSteelItem* Offhand = Model->Equipped(Model->ActiveOffhandSlot());
     const bool bLeftHand = Offhand && Offhand->InstanceId == ShotItem->InstanceId;
     const bool bIndependent = bLeftHand || (Offhand && ColdSteelInventory::IsDualPistol(*Offhand));
-    const FGunsmithStats Stats = bIndependent
+    FGunsmithStats Stats = bIndependent
         ? Gunsmith->Calculate(ShotItem->Definition, Parts, true)
         : Gunsmith->CalculateItem(*ShotItem, Parts);
+    if (bIndependent) Stats.Range *= ColdSteelBasicScrolls::RangeMultiplier(*ShotItem);
 
     const auto* Enhancement = GI ? GI->GetSubsystem<UColdSteelEnhancementSystem>() : nullptr;
     const auto ConvergenceParams = ColdSteelCombat::Convergence(Enhancement, ShotItem);

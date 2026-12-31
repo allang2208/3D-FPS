@@ -1,4 +1,5 @@
 #include "MeleeWeaponStats.h"
+#include "WeaponSpeedEnchantments.h"
 #include "WoodenTorchItem.h"
 #include "EagleTalonGuardComponent.h"
 #include "../Weapons/PojunGrip.h"
@@ -77,7 +78,8 @@ FMeleeWeaponStats ColdSteelMelee::Evaluate(const FColdSteelItem& Item,const UCol
     const double BaseAttackSeconds=FMath::Max(.1,ColdSteelInventory::Number(Item,TEXT("attack_seconds"),RuneSwordRhythm::AttackEnd));
     // Limit bonuses relative to this weapon's own base interval. A naturally fast
     // blade must not spend its speed allowance on conversion to the sword clock.
-    const double AttackSpeedMultiplier=FMath::Clamp((Profile?double(Profile->Derived(TEXT("aspd")))/Berserk:1.)*R.Modifiers.AttackSpeed*Temporary.AttackSpeed/
+    const double LightSpeed=ColdSteelSpeedEnchants::Factor(Item,Enhance,ColdSteelSpeedEnchants::AttackKey);
+    const double AttackSpeedMultiplier=FMath::Clamp((Profile?double(Profile->Derived(TEXT("aspd")))/Berserk:1.)*R.Modifiers.AttackSpeed*Temporary.AttackSpeed*LightSpeed/
         FMath::Max(.1,Enhance?Enhance->Effect(Item,TEXT("attackIntervalMul"),1):1.)/
         (Profile?Profile->MeleeMasteryIntervalMultiplier(Item):1.),.2,4.)*Berserk;
     R.AttackSeconds=BaseAttackSeconds/(AttackSpeedMultiplier*(Berserker?1.25:1.)*LightningHaste::ActionSpeed(Profile?Profile->RuntimePawn():nullptr));

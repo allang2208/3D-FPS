@@ -5,6 +5,7 @@
 #include "../Production/ProductionToolComponent.h"
 #include "../Production/ProductionToolEnhance.h"
 #include "ColdSteelStatusModel.h"
+#include "../Items/ScrollEconomy.h"
 #include "ColdSteelIncineratorStorage.h"
 #include "../Skills/FPSMagicArrowRainComponent.h"
 #include "../Skills/FPSElementalArrowComponent.h"
@@ -786,12 +787,12 @@ bool UColdSteelStatusModel::ReloadProfile()
             }
         }
         const bool Material=I.Definition==TEXT("enhancement_stone")||I.Definition==TEXT("magic_dust");
-        const bool Scroll=I.Definition.StartsWith(TEXT("enchant_scroll_"));
+        const bool Scroll=ColdSteelScrollEconomy::IsScroll(I.Definition);
         if(!Material&&!Scroll)continue;
         const FString* Definition=Definitions.Find(I.Definition);if(!Definition)continue;
         TSharedPtr<FJsonObject> CurrentData,DefinitionData;
         if(!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I.Data),CurrentData)||!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(*Definition),DefinitionData))continue;
-        bool Updated=false;
+        bool Updated=Scroll&&ColdSteelScrollEconomy::RefreshCatalogFields(*CurrentData,*DefinitionData);
         // Old instances retain their own count and enchantment payload; only
         // synchronize the scroll's classification with the current catalog.
         if(Scroll)for(const TCHAR* Key:{TEXT("category"),TEXT("type")})

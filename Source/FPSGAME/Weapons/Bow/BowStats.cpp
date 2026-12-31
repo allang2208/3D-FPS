@@ -1,4 +1,5 @@
 #include "BowStats.h"
+#include "../../Combat/BasicScrollEffects.h"
 #include "../../Combat/CombatItemFormula.h"
 #include "Dom/JsonObject.h"
 #include "BowCadenceComponent.h"
@@ -63,7 +64,7 @@ ColdSteelBow::FStats ColdSteelBow::Evaluate(const FColdSteelItem& Item,const UCo
     S.Draw=FMath::Max(.3,ColdSteelWeaponStats::Interval(&I,Profile,N(TEXT("draw_seconds"),1.4)));
     S.DrawSpeedBonus=ColdSteelWeaponStats::BowDrawSpeedBonus(&I,Profile);
     S.RhythmWindow=PerfectReleaseWindow*FMath::Max(0.,1.+M.RhythmWindowBonus);
-    S.Range=N(TEXT("range_cm"),28000)*M.Range/100.;
+    S.Range=N(TEXT("range_cm"),28000)*M.Range*ColdSteelBasicScrolls::RangeMultiplier(Item)/100.;
     S.CriticalDamageBonus=N(TEXT("critDamageBonus"),0)+M.CriticalDamageBonus;
     S.Nock=FMath::Max(.12,N(TEXT("nock_seconds"),.68))*M.Nock/NockSpeedMultiplier(Profile);
     S.ChargeStamina=(Profile?Profile->HeavyChargeStaminaPerSecond():0.)*M.ChargeStamina;

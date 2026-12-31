@@ -1,6 +1,7 @@
 #include "PistolDualWieldComponent.h"
 #include "PitViperVenomBite.h"
 #include "VectorCalibration.h"
+#include "../Combat/BasicScrollEffects.h"
 #include "WeaponShotNoise.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
@@ -385,7 +386,7 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
         H.Stats=G->Calculate(H.Item.Definition,Parts,true);
         ColdSteelWeaponStats::ApplyFirearmEquipmentHandling(H.Stats,Profile,&H.Item);
         H.Stats.Damage=ColdSteelWeaponStats::DamageParts(H.Item,Profile,H.Stats).Total()*Profile->AmmoDamageMultiplier(H.Item);
-        H.Stats.Range*=Profile->AmmoRangeMultiplier(H.Item);
+        H.Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(H.Item)*Profile->AmmoRangeMultiplier(H.Item);
         H.Stats.Interval=ColdSteelWeaponStats::Interval(&H.Item,Profile,H.Stats.Interval);
         H.Stats.Reload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.Reload);
         H.Stats.EmptyReload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.EmptyReload);

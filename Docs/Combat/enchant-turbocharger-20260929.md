@@ -81,7 +81,7 @@ I_charged = 目录间隔 × 附魔 attackIntervalMul（本卷轴不带该键，�
 | 文件 | 改动 |
 | --- | --- |
 | `Content/ColdSteelData/enhancement.json` | 新增第 5 条卷轴 `turbocharger`（前缀、`restriction: "machineGun"`、400 魔法粉尘、三个爬升键） |
-| `Content/ColdSteelData/items.json` | 新增 `enchant_scroll_turbocharger`（`rare`、消耗品、`scroll_id: "turbocharger"`、售价 2000、堆叠 99、共用魔法卷轴图标） |
+| `Content/ColdSteelData/items.json` | 新增 `enchant_scroll_turbocharger`（`rare`、消耗品、`scroll_id: "turbocharger"`、每张出售获得 2000 灵魂、堆叠 99、共用魔法卷轴图标） |
 | `Content/ColdSteelData/dungeon_loot.json` | 8 层掉落表新增该卷轴（weight 2，与「骷髅射手」同档） |
 | `Content/ColdSteelData/tooltip-reference.json` | 补 `enchant_scroll_turbocharger` 空条目 |
 | `ColdSteelEnhancementSystem::CanEnchant` | 新增 `machineGun` 类别键判定：只接受同类武器 |

@@ -15,7 +15,7 @@
 | 名称 | 汇聚（后缀） |
 | 限制 | `restriction: "sniper"`，只对 `weaponTypeTag == "狙击步枪"` 的武器成立 |
 | 稀有度 / 费用 | rare / 400 魔法粉尘 |
-| 物品售价 / 堆叠 | 2000 金 / 99 |
+| 物品售价 / 堆叠 | 2000 灵魂 / 99 |
 | 效果键 | `convergenceShot: true`、`convergenceDamageScale: 0.75` |
 
 **类别键为什么读 `weaponTypeTag`**：狙击步枪只有 SVD 一把，它在目录里的 `weaponType` 是 `rifle`
@@ -86,7 +86,7 @@ SVD 基准（`gunsmith.json`：`damage 740`、`mag_size 10`、`fire_interval 0.3
 ## 数据与规则改动
 
 - `enhancement.json`：新增 `convergence` 卷轴条目（第 6 张）。
-- `items.json`：新增 `enchant_scroll_convergence`（rare、售价 2000、`scroll_id: "convergence"`、图标沿用魔法卷轴）。
+- `items.json`：新增 `enchant_scroll_convergence`（rare、每张出售获得 2000 灵魂、`scroll_id: "convergence"`、图标沿用魔法卷轴）。
 - `dungeon_loot.json`：`min_depth: 8` 档新增 `enchant_scroll_convergence`（weight 2，与其它附魔卷轴一致）。
 - `tooltip-reference.json`：补 `enchant_scroll_convergence` 空条目。
 - 规则层只新增分支，`firearm`／`weapon`／`sword`／`staff` 与既有卷轴判定未改动。

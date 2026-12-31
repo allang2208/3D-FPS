@@ -302,13 +302,14 @@ void UColdSteelEnhancementWidget::Refresh()
     ItemLevel->SetText(FText::FromString(I?TEXT("工作台暂存 · 已从背包／装备栏移出"):(bWorldMode?TEXT("右键背包或装备栏中的装备／采集工具放入，或拖至中央魔法阵"):TEXT("从左侧放入装备"))));
     const int32 CurrentEnhanceLv=I?FMath::Max(0,int32(Number(*I,TEXT("enhanceLevel")))):0;
     const int32 MaxEnhanceLv=I?E->MaxLevel(*I):0;
+    const bool bEnchantOnly=I&&MaxEnhanceLv==0;
     const bool bEnhanceMaxed=I&&CurrentEnhanceLv>=MaxEnhanceLv;
-    LevelBadge->SetText(FText::FromString(I?FString::Printf(TEXT("+%d"),CurrentEnhanceLv):TEXT("")));
-    LevelMax->SetText(FText::FromString(I?FString::Printf(TEXT("/ %d"),MaxEnhanceLv):TEXT("")));
+    LevelBadge->SetText(FText::FromString(bEnchantOnly?TEXT("仅附魔"):I?FString::Printf(TEXT("+%d"),CurrentEnhanceLv):TEXT("")));
+    LevelMax->SetText(FText::FromString(I&&!bEnchantOnly?FString::Printf(TEXT("/ %d"),MaxEnhanceLv):TEXT("")));
     SoulChip->SetText(FText::AsNumber(P->CountMaterial(TEXT("souls"))));
     StoneChip->SetText(FText::AsNumber(P->CountMaterial(TEXT("enhancement_stone"))));
     DustChip->SetText(FText::AsNumber(P->CountMaterial(TEXT("magic_dust"))));
-    if(LevelTrackHost)LevelTrackHost->SetVisibility(I?EVisibility::Visible:EVisibility::Collapsed);
+    if(LevelTrackHost)LevelTrackHost->SetVisibility(I&&!bEnchantOnly?EVisibility::Visible:EVisibility::Collapsed);
     if(LevelTrack)
     {
         LevelTrack->ClearChildren();
@@ -429,7 +430,8 @@ void UColdSteelEnhancementWidget::Refresh()
         }
         else
         {
-            if(bEnhanceMaxed)
+            if(bEnchantOnly)Summary(TEXT("该装备仅支持附魔，请切换到附魔页。"),14,ColdSteelUI::CornerEnchanted);
+            else if(bEnhanceMaxed)
             {
                 Summary(FString::Printf(TEXT("已达强化上限（+%d / %d）"),CurrentEnhanceLv,MaxEnhanceLv),16,ColdSteelUI::CornerEnhanced);
                 if(ColdSteelToolEnhance::Supports(*I))
@@ -511,7 +513,7 @@ void UColdSteelEnhancementWidget::Refresh()
             [SNew(SBorder).BorderImage(&RowBrush).Padding(16).VAlign(VAlign_Center)
                 [Label(EmptyScrollReason,14,ColdSteelUI::TextSecondary)]]];
 
-    const FString ConfirmLabel=bEnchant?TEXT("确认附魔"):(bEnhanceMaxed?TEXT("已满级"):(I&&Preview.Valid?FString::Printf(TEXT("强化至 +%d"),int32(Number(Preview.After,TEXT("enhanceLevel")))):TEXT("确认强化")));
+    const FString ConfirmLabel=bEnchant?TEXT("确认附魔"):bEnchantOnly?TEXT("仅限附魔"):(bEnhanceMaxed?TEXT("已满级"):(I&&Preview.Valid?FString::Printf(TEXT("强化至 +%d"),int32(Number(Preview.After,TEXT("enhanceLevel")))):TEXT("确认强化")));
     ConfirmText->SetText(FText::FromString(ConfirmLabel));ColdSteelToolTip::Set(*ConfirmControl, FText::FromString(ConfirmLabel+TEXT(" · ")+Preview.Reason));ConfirmControl->SetEnabled(Preview.Valid&&!System()->Pending());
     Footer->SetText(FText::FromString(Message.IsEmpty()?Preview.Reason:Message));
     ColdSteelToolTip::Set(*Footer, FText::FromString(Message.IsEmpty()?Preview.Reason:Message));
@@ -519,7 +521,7 @@ void UColdSteelEnhancementWidget::Refresh()
     FString Outcome=I?Preview.Reason:TEXT("放入装备，唤醒法阵");
     if(I&&!Preview.After.InstanceId.IsEmpty())
     {
-        if(!bEnchant)Outcome=bEnhanceMaxed?TEXT("已达到强化上限"):FString::Printf(TEXT("淬炼预览  +%d → +%d"),CurrentEnhanceLv,int32(Number(Preview.After,TEXT("enhanceLevel"))));
+        if(!bEnchant)Outcome=bEnchantOnly?TEXT("该装备仅支持附魔"):bEnhanceMaxed?TEXT("已达到强化上限"):FString::Printf(TEXT("淬炼预览  +%d → +%d"),CurrentEnhanceLv,int32(Number(Preview.After,TEXT("enhanceLevel"))));
         else if(const auto* Scroll=E->Scroll(ScrollId))Outcome=(Scroll->Slot==TEXT("prefix")?TEXT("前缀铭刻 · "):TEXT("后缀铭刻 · "))+Scroll->Name;
     }
     if(!Message.IsEmpty()&&(I||bLastApplySucceeded))Outcome=Message;

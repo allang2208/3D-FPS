@@ -7,6 +7,10 @@ description: UE5 save/load and replication workflow for persistent state, server
 
 **第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
 
+**第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `%USERPROFILE%\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `FPSGAME/Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。
+
+营地清剿、建设、升级或每日交付涉及世界状态与个人档案时，参阅[营地付款恢复和个人交付](../_shared/ue5-save-load-replication/references/outpost-repair-and-delivery.md)，先分清房主轮换档、客机专属档与待确认回执。
+
 **联机枪械与持续状态。** 发射时把武器实例、每个弹丸的可穿透次数、权威眼位和弹种修正后的射程记入服务器记录。延迟命中沿用该次记录，校验只排除本弹丸已合法穿过的角色。叠层衰减复制实际周期和服务器截止时刻，客机只推算显示。重进相关范围时恢复持续状态，跳过过期的一次性声音。参见[发射与命中](../ue5-weapon-workflow/references/receiver-contact-and-replay.md)。
 
 ### 同一把枪切换弹道

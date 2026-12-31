@@ -11,6 +11,7 @@
 #include "../Production/ProductionToolComponent.h"
 #include "../Production/ProductionToolEnhance.h"
 #include "ColdSteelStatusModel.h"
+#include "../Items/ScrollEconomy.h"
 #include "../Weapons/Throwables/ThrowableTypes.h"
 #include "../Weapons/Throwables/FPSThrowableComponent.h"
 #include "ColdSteelIncineratorStorage.h"
@@ -199,6 +200,8 @@ bool UColdSteelStatusModel::SanitizeNetworkItem(FColdSteelItem& Item) const
         Item.LoadedAmmoType.Reset();
         Changed=true;
     }
+    if(ColdSteelScrollEconomy::IsScroll(Item.Definition))
+        Changed|=ColdSteelScrollEconomy::RefreshCatalogFields(*Data,*Catalog);
     // NetView.* keys are host-side projections, never guest inventory state.
     if(Item.Container.StartsWith(TEXT("NetView."))){Item.Container.Reset();Changed=true;}
     if(Item.StackMax<1||Item.StackMax>MaxStack){Item.StackMax=MaxStack;Changed=true;}

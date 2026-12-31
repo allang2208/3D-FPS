@@ -11,7 +11,7 @@
 
 ## 数据与 UI
 
-`enchant_scroll_big_blind` / `bigBlind`，神话卷轴沿用统一写实卷轴图标、1×2 占格和 99 叠放；沿用狂暴神话卷轴的 16000 售价与 3200 魔尘费用。深度 8 起的既有掉落池中权重 1，每次 1 张。
+`enchant_scroll_big_blind` / `bigBlind`，神话卷轴沿用统一写实卷轴图标、1×2 占格和 99 叠放；按神话档每张出售获得 8000 灵魂，每次附魔消耗 1600 魔法粉尘。深度 8 起的既有掉落池中权重 1，每次 1 张。
 
 `enhancement.json` 完整效果键为 `bigBlind`、`wagerCriticalBonusPerStack=0.5`、`wagerSeconds=30`、`wagerMaxStacks=5`。现有附魔台的后缀替换、前缀保留、物品命名、库存消费和 `_enchantData` / `_enchantEffects` 存档路径自动承载该选项。
 

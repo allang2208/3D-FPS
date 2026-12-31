@@ -1,0 +1,297 @@
+diff --git a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+@@ -1,4 +1,5 @@
+ #include "DungeonRandomEventNode.h"
++#include "../Items/EnchantmentScrolls.h"
+ #include "../WorldGeneration/RiverPilotFXSubsystem.h"
+ #include "../Water/ClearwaterRain.h"
+ #include "DungeonAttributeCheck.h"
+@@ -1200,7 +1201,20 @@
+ 	if (ItemDefId == TEXT("dish_crystal_dumplings")) return TEXT("水晶饺");
+ 	if (ItemDefId == TEXT("enchant_scroll_convergence")) return TEXT("附魔卷轴：汇聚");
+ 	if (ItemDefId == TEXT("enchant_scroll_heavy")) return TEXT("附魔卷轴：沉重");
+-	if (ItemDefId == TEXT("enchant_scroll_sharp")) return TEXT("附魔卷轴：锋利的");
++	for (const auto& Scroll : EnchantmentScrolls::Sharp)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::WellMaintained)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::Lightweight)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::Nimble)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::Swift)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::Farsighted)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
++	for (const auto& Scroll : EnchantmentScrolls::ManaRich)
++		if (ItemDefId == Scroll.Id) return Scroll.Label;
+ 	if (ItemDefId == TEXT("enchant_scroll_calm")) return TEXT("附魔卷轴：冷静的");
+ 	if (ItemDefId == TEXT("enchant_scroll_boundless_strength")) return TEXT("附魔卷轴：力大无穷");
+ 	if (ItemDefId == TEXT("enchant_scroll_blood_wolf")) return TEXT("附魔卷轴：血狼");
+@@ -1224,7 +1238,7 @@
+ 	static const TArray<FString> Pool = {
+ 		TEXT("enchant_scroll_convergence"),
+ 		TEXT("enchant_scroll_heavy"),
+-		TEXT("enchant_scroll_sharp"),
++		EnchantmentScrolls::Sharp[0].Id,
+ 		TEXT("enchant_scroll_calm"),
+ 		TEXT("enchant_scroll_boundless_strength"),
+ 		TEXT("enchant_scroll_blood_wolf"),
+@@ -1239,7 +1253,28 @@
+ 		TEXT("enchant_scroll_shatter_bullet"),
+ 		TEXT("enchant_scroll_skeleton"),
+ 		TEXT("enchant_scroll_tarantula"),
+-		TEXT("enchant_scroll_turbocharger")
++		TEXT("enchant_scroll_turbocharger"),
++		EnchantmentScrolls::Sharp[1].Id, EnchantmentScrolls::Sharp[2].Id,
++		EnchantmentScrolls::Sharp[3].Id, EnchantmentScrolls::Sharp[4].Id,
++		EnchantmentScrolls::Sharp[5].Id,
++		EnchantmentScrolls::WellMaintained[0].Id, EnchantmentScrolls::WellMaintained[1].Id,
++		EnchantmentScrolls::WellMaintained[2].Id, EnchantmentScrolls::WellMaintained[3].Id,
++		EnchantmentScrolls::WellMaintained[4].Id, EnchantmentScrolls::WellMaintained[5].Id,
++		EnchantmentScrolls::Lightweight[0].Id, EnchantmentScrolls::Lightweight[1].Id,
++		EnchantmentScrolls::Lightweight[2].Id, EnchantmentScrolls::Lightweight[3].Id,
++		EnchantmentScrolls::Lightweight[4].Id, EnchantmentScrolls::Lightweight[5].Id,
++		EnchantmentScrolls::Nimble[0].Id, EnchantmentScrolls::Nimble[1].Id,
++		EnchantmentScrolls::Nimble[2].Id, EnchantmentScrolls::Nimble[3].Id,
++		EnchantmentScrolls::Nimble[4].Id, EnchantmentScrolls::Nimble[5].Id,
++		EnchantmentScrolls::Swift[0].Id, EnchantmentScrolls::Swift[1].Id,
++		EnchantmentScrolls::Swift[2].Id, EnchantmentScrolls::Swift[3].Id,
++		EnchantmentScrolls::Swift[4].Id, EnchantmentScrolls::Swift[5].Id,
++		EnchantmentScrolls::Farsighted[0].Id, EnchantmentScrolls::Farsighted[1].Id,
++		EnchantmentScrolls::Farsighted[2].Id, EnchantmentScrolls::Farsighted[3].Id,
++		EnchantmentScrolls::Farsighted[4].Id, EnchantmentScrolls::Farsighted[5].Id,
++		EnchantmentScrolls::ManaRich[0].Id, EnchantmentScrolls::ManaRich[1].Id,
++		EnchantmentScrolls::ManaRich[2].Id, EnchantmentScrolls::ManaRich[3].Id,
++		EnchantmentScrolls::ManaRich[4].Id, EnchantmentScrolls::ManaRich[5].Id
+ 	};
+ 	return Pool;
+ }
+@@ -19306,7 +19341,7 @@
+ 			{
+ 				const TArray<FString>& Scrolls = GetEnchantScrollPool();
+ 				const int32 ScrollIdx = Scrolls.IsEmpty() ? 0 : Rng.RandRange(0, Scrolls.Num() - 1);
+-				const FString ChosenScroll = Scrolls.IsValidIndex(ScrollIdx) ? Scrolls[ScrollIdx] : TEXT("enchant_scroll_sharp");
++				const FString ChosenScroll = Scrolls.IsValidIndex(ScrollIdx) ? Scrolls[ScrollIdx] : EnchantmentScrolls::Sharp[0].Id;
+ 				const FString ScrollName = FriendlyItemDisplayName(ChosenScroll);
+ 
+ 				Result.OutcomeType = EDungeonEventOutcomeType::RewardEnhancementStone;
+diff --git a/Source/FPSGAME/UI/ColdSteelCodexPage.cpp b/Source/FPSGAME/UI/ColdSteelCodexPage.cpp
+--- a/Source/FPSGAME/UI/ColdSteelCodexPage.cpp
++++ b/Source/FPSGAME/UI/ColdSteelCodexPage.cpp
+@@ -74,15 +74,6 @@
+     };
+     const int32 StatusGroupCount = UE_ARRAY_COUNT(StatusGroups);
+ 
+-    /** 图鉴稀有度分组：组序高→低。
+-     *  标签走 ColdSteelUI::RarityLabel（稀有度文案单一来源），此处只定序。 */
+-    const TCHAR* CodexRarityKeys[] = {
+-        TEXT("legendary"), TEXT("mythic"), TEXT("epic"), TEXT("rare"), TEXT("uncommon"), TEXT("common") };
+-    const TCHAR* CodexRarityLabels[] = {
+-        TEXT("传说"), TEXT("神话"), TEXT("史诗"), TEXT("稀有"), TEXT("罕见"), TEXT("普通") };
+-    static_assert(UE_ARRAY_COUNT(CodexRarityKeys) == UE_ARRAY_COUNT(CodexRarityLabels),
+-        "图鉴稀有度键与标签表长度必须一致");
+-
+     /** 附魔分区分类：页签 0=全部，1=前缀(prefix)，2=后缀(suffix)。
+      *  与状态/怪物侧同一纪律：页签下标与目录 slot 字符串显式映射，不做下标算术。 */
+     const TCHAR* EnchantCategorySlots[] = {TEXT("all"), TEXT("prefix"), TEXT("suffix")};
+@@ -90,35 +81,6 @@
+     const int32 EnchantCategoryCount = UE_ARRAY_COUNT(EnchantCategoryLabels);
+     static_assert(UE_ARRAY_COUNT(EnchantCategorySlots) == UE_ARRAY_COUNT(EnchantCategoryLabels),
+         "附魔页签与 slot 映射表长度必须一致");
+-
+-    /** 兼容 restriction 键 → 玩家文案。与强化台 UColdSteelEnhancementSystem::CanEnchant
+-     *  的八类键一一对应；未知键如实显示原文，不伪造兼容范围。 */
+-    struct FEnchantRestrictionLabel { const TCHAR* Key; const TCHAR* Label; };
+-    const FEnchantRestrictionLabel EnchantRestrictionLabels[] = {
+-        { TEXT("weapon"),     TEXT("任意武器") },
+-        { TEXT("firearm"),    TEXT("枪械") },
+-        { TEXT("melee"),      TEXT("近战武器") },
+-        { TEXT("meleeOrBow"), TEXT("近战武器或弓") },
+-        { TEXT("sword"),      TEXT("剑类武器") },
+-        { TEXT("oneHandedBlade"), TEXT("单手刀／剑") },
+-        { TEXT("pistol"),     TEXT("手枪") },
+-        { TEXT("machineGun"), TEXT("轻机枪") },
+-        { TEXT("sniper"),     TEXT("狙击步枪") },
+-    };
+-    FString EnchantRestrictionText(const FString& Key)
+-    {
+-        for (const FEnchantRestrictionLabel& R : EnchantRestrictionLabels)
+-            if (Key == R.Key) return R.Label;
+-        return Key;
+-    }
+-
+-    /** rarity 是否落在附魔稀有度组序表内；表外（含缺失）由调用方归入「其他」组。 */
+-    bool MatchesCodexRarity(const FString& Rarity)
+-    {
+-        for (int32 Index = 0; Index < CodexRarityCount; ++Index)
+-            if (Rarity == CodexRarityKeys[Index]) return true;
+-        return false;
+-    }
+ 
+     FString Dash() { return TEXT("—"); }
+ 
+diff --git a/Source/FPSGAME/UI/ColdSteelCodexDetails.cpp b/Source/FPSGAME/UI/ColdSteelCodexDetails.cpp
+--- a/Source/FPSGAME/UI/ColdSteelCodexDetails.cpp
++++ b/Source/FPSGAME/UI/ColdSteelCodexDetails.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelCodexPage.h"
++#include "../Items/ItemDisplayTerms.h"
+ #include "ColdSteelWeaponText.h"
+ #include "ColdSteelHUDWidget.h"
+ #include "ColdSteelEnhancementSystem.h"
+@@ -508,7 +509,8 @@
+         R.Id = Option.Id;
+         R.Name = Option.Name;
+         R.Slot = Option.Slot;
+-        R.Restriction = EnchantRestrictionText(Option.Restriction);
++        const TCHAR* TargetLabel = ColdSteelItemTerms::EnchantTargetLabel(Option.Restriction);
++        R.Restriction = TargetLabel ? FString(TargetLabel) : Option.Restriction;
+         R.Desc = Option.Description;
+         R.Dust = Option.Dust;
+         // 稀有度与字形取卷轴物品 Data（与背包/浮窗同一物品字段）；目录缺物品时不伪造，留空落「其他」组。
+@@ -520,7 +522,8 @@
+         }
+         if (!Needle.IsEmpty())
+         {
+-            const FString Hay = (R.Name + TEXT(" ") + R.Desc + TEXT(" ") + R.Restriction + TEXT(" ") + R.Id).ToLower();
++            const FString Hay = (R.Name + TEXT(" ") + R.Desc + TEXT(" ") + R.Restriction + TEXT(" ") + R.Id
++                + TEXT(" ") + ColdSteelUI::RarityLabel(R.Rarity)).ToLower();
+             if (!Hay.Contains(Needle.ToLower())) continue;
+         }
+         Rows.Add(MoveTemp(R));
+@@ -535,21 +538,18 @@
+     const float Pad = 10.f / FMath::Max(Scale, .01f);
+     const float IconColumn = 24.f / FMath::Max(Scale, .01f);
+     const float RowGap = 6.f / FMath::Max(Scale, .01f);
+-    // 组序表：稀有度高→低，末尾追加 -1（「其他」兜底组），循环按表序出卡。
+-    const int32 GroupOrder[] = {0, 1, 2, 3, 4, 5, -1};
+-    static_assert(UE_ARRAY_COUNT(GroupOrder) == CodexRarityCount + 1,
+-        "附魔组序表必须覆盖全部稀有度与兜底组");
+-    for (const int32 RarityIndex : GroupOrder)
+-    {
+-        const TCHAR* GroupKey = RarityIndex < 0 ? nullptr : CodexRarityKeys[RarityIndex];
++    // The catalog is ascending. Show highest first and keep unknown keys in the last group.
++    for (int32 RarityIndex = ColdSteelItemTerms::RarityCount - 1; RarityIndex >= -1; --RarityIndex)
++    {
++        const auto* Tier = RarityIndex >= 0 ? &ColdSteelItemTerms::Rarities[RarityIndex] : nullptr;
+         TArray<TSharedRef<SWidget>> CardRows;
+         int32 Count = 0;
+         for (const FEnchantRow& R : Rows)
+         {
+             const bool bOther = RarityIndex < 0;
+             const bool bInGroup = bOther
+-                ? !MatchesCodexRarity(R.Rarity)
+-                : R.Rarity == GroupKey;
++                ? !ColdSteelItemTerms::FindRarity(R.Rarity)
++                : R.Rarity == Tier->Key;
+             if (!bInGroup) continue;
+             ++Count;
+             const FLinearColor RarityColor = bOther ? ColdSteelUI::TextSecondary : ColdSteelUI::RarityColor(R.Rarity);
+@@ -580,13 +580,13 @@
+         }
+         if (Count == 0) continue;
+         CardRows.Pop();   // 末条目后的间隔不必保留
+-        const TCHAR* GroupLabel = RarityIndex < 0 ? TEXT("其他") : CodexRarityLabels[RarityIndex];
++        const TCHAR* GroupLabel = Tier ? Tier->Label : TEXT("其他");
+         // 组头：稀有度标签（稀有度色）+ 计数，插到卡内容最前。
+         TArray<TSharedRef<SWidget>> Out;
+         Out.Add(SNew(SHorizontalBox)
+             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+               [ Label(GroupLabel, 16, RarityIndex < 0 ? ColdSteelUI::TextSecondary
+-                   : ColdSteelUI::RarityColor(CodexRarityKeys[RarityIndex]), false, true) ]
++                   : ColdSteelUI::RarityColor(Tier->Key), false, true) ]
+             + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom)
+               .Padding(8.f / FMath::Max(Scale, .01f), 0.f, 0.f, 2.f / FMath::Max(Scale, .01f))
+               [ ValueLabel(Needle.IsEmpty()
+diff --git a/Source/FPSGAME/UI/ColdSteelCodexPrivate.h b/Source/FPSGAME/UI/ColdSteelCodexPrivate.h
+--- a/Source/FPSGAME/UI/ColdSteelCodexPrivate.h
++++ b/Source/FPSGAME/UI/ColdSteelCodexPrivate.h
+@@ -17,14 +17,9 @@
+ struct FStatusGroupDef { const TCHAR* Key; const TCHAR* Label; const TCHAR* Note; };
+ extern const FStatusGroupDef StatusGroups[5];
+ extern const int32 StatusGroupCount;
+-extern const TCHAR* CodexRarityKeys[6];
+-extern const TCHAR* CodexRarityLabels[6];
+-inline constexpr int32 CodexRarityCount = UE_ARRAY_COUNT(CodexRarityKeys);
+ extern const TCHAR* EnchantCategorySlots[3];
+ extern const TCHAR* EnchantCategoryLabels[3];
+ extern const int32 EnchantCategoryCount;
+-FString EnchantRestrictionText(const FString& Key);
+-bool MatchesCodexRarity(const FString& Rarity);
+ FString Dash();
+ FString FormatNumber(double Value, int32 Decimals = 0);
+ FString RankLabel(EMonsterRank Rank);
+diff --git a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerHitValidation.cpp
+@@ -1,4 +1,5 @@
+ #include "../Weapons/PulseResonanceComponent.h"
++#include "../Combat/BasicScrollEffects.h"
+ #include "../Weapons/G18Pulse18.h"
+ #include "ColdSteelPlayerState.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+@@ -161,6 +162,7 @@
+         && !DesertEagleFerro::SetSingle(FiredGun,bSingleRound))return;
+     auto Stats=G->Calculate(Gun->Definition,Parts,Independent);
+     if(bSingleRound)DesertEagleFerro::ApplySingleStats(Stats);
++    Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(FiredGun);
+     if(Rounds>Stats.Capacity)return;
+     if(Rounds>1&&!ColdSteelCombat::Convergence(GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>(),Gun).Enabled)return;
+     if(const auto* Health=SourcePawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead())return;
+diff --git a/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp b/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
+--- a/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithSelectedDetails.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelWeaponText.h"
++#include "../Combat/BasicScrollEffects.h"
+ #include "../Weapons/GunsmithOptionText.h"
+ #include "../Weapons/DesertEagleFerro.h"
+ #include "../Weapons/PolymerMagazine.h"
+@@ -217,6 +218,7 @@
+         (SelectedCategory==TEXT("body") || SelectedCategory==TEXT("magazine") || SelectedCategory==TEXT("stock"));
+     auto Before = bASHPart?Gunsmith->Calculate(Gunsmith->Definition(),ComparisonParts(),false,&SelectedCategory):
+         Item?Gunsmith->CalculateItem(*Item,WithoutPart):Gunsmith->Calculate(Gunsmith->Definition(),WithoutPart);
++    if(bASHPart&&Item)Before.Range*=ColdSteelBasicScrolls::RangeMultiplier(*Item);
+     auto After = Item?Gunsmith->CalculateItem(*Item,ComparisonParts()):Gunsmith->Calculate(Gunsmith->Definition(),ComparisonParts());
+     if(Gunsmith->Weapon(Gunsmith->Definition()))
+     {
+diff --git a/Source/FPSGAME/Weapons/G18HuntComponent.cpp b/Source/FPSGAME/Weapons/G18HuntComponent.cpp
+--- a/Source/FPSGAME/Weapons/G18HuntComponent.cpp
++++ b/Source/FPSGAME/Weapons/G18HuntComponent.cpp
+@@ -1,4 +1,5 @@
+ #include "G18HuntComponent.h"
++#include "../Combat/BasicScrollEffects.h"
+ #include "PistolFireModes.h"
+ #include "SmartMarkerLauncher.h"
+ #include "Components/StaticMeshComponent.h"
+@@ -553,8 +554,9 @@
+     // The inventory transaction replaces item pointers. Resolve gun stats
+     // before committing the paid launch.
+     const auto* Off=Model->Equipped(Model->ActiveOffhandSlot());
+-    const auto Stats=Catalog->Calculate(Gun->Definition,Catalog->Installed(*Gun),
++    auto Stats=Catalog->Calculate(Gun->Definition,Catalog->Installed(*Gun),
+         bLeft || (Off && ColdSteelInventory::IsDualPistol(*Off)));
++    Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(*Gun);
+     const FString FiredId=Id;
+     if(!SpendMarker(P,Model))
+     {
+diff --git a/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp b/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp
+--- a/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageTurretWeaponStats.cpp
+@@ -1,4 +1,5 @@
+ #include "VillageSmartTurret.h"
++#include "../Combat/BasicScrollEffects.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/ColdSteelEnhancementSystem.h"
+@@ -44,7 +45,7 @@
+         GunStats.Reload = ColdSteelInventory::Number(Item, TEXT("reload_time"), 2.4);
+         GunStats.EmptyReload = ColdSteelInventory::Number(Item, TEXT("empty_reload_time"), GunStats.Reload);
+         GunStats.Capacity = FMath::Max(1, FMath::RoundToInt(ColdSteelInventory::Number(Item, TEXT("mag_size"), 30.)));
+-        GunStats.Range = ColdSteelInventory::Number(Item, TEXT("effective_range"), 85.);
++        GunStats.Range = ColdSteelInventory::Number(Item, TEXT("effective_range"), 85.) * ColdSteelBasicScrolls::RangeMultiplier(Item);
+         GunStats.Speed = ColdSteelInventory::Number(Item, TEXT("bullet_speed"), 350.);
+         GunStats.Spread = ColdSteelInventory::Number(Item, TEXT("spread_mult"), 2.);
+     }

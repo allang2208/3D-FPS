@@ -1,7 +1,10 @@
 #include "ColdSteelEnhancementWidget.h"
+#include "../Combat/BasicScrollEffects.h"
 #include "ColdSteelStatusModel.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelWeaponText.h"
+#include "../Weapons/WeaponSpeedEnchantments.h"
+#include "../Combat/EquipmentMaintenance.h"
 #include "GunsmithUIStyle.h"
 #include "../Weapons/GunsmithSystem.h"
 #include "../Weapons/WeaponStatEvaluation.h"
@@ -67,6 +70,16 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
         if(Old.AddedMagic!=0||Final.AddedMagic!=0)Row(ColdSteelWeaponText::AddedMagic,Old.AddedMagic,Final.AddedMagic);
     };
     Row(TEXT("强化等级"),Number(Comparison,TEXT("enhanceLevel")),Number(After,TEXT("enhanceLevel")),0);
+    const double OldMaintenance=ColdSteelMaintenance::Multiplier(Comparison);
+    const double NewMaintenance=ColdSteelMaintenance::Multiplier(After);
+    const bool ShowMaintenance=OldMaintenance>1.||NewMaintenance>1.;
+    if(ShowMaintenance)
+    {
+        const double Change=NewMaintenance-OldMaintenance;
+        Inspector->AddSlot().AutoHeight().Padding(0,0,0,1)[TableRow(TEXT("强化公式系数"),
+            ColdSteelMaintenance::Format(OldMaintenance),ColdSteelMaintenance::Format(NewMaintenance),
+            FMath::IsNearlyZero(Change)?FString(TEXT("—")):FString::Printf(TEXT("%+.2f"),Change),static_cast<int32>(FMath::Sign(Change)))];
+    }
     const bool Magic=Before.Definition==TEXT("ue_alchemy_spellbook")||Text(Before,TEXT("weaponType"))==TEXT("staff");
     const bool Tool=ColdSteelTool::Supports(Before);
     const bool Bow=IsBow(Before);
@@ -76,7 +89,10 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
         const double Old=P->ItemMagicAttack(Comparison),Final=P->ItemMagicAttack(After);
         Gain(ColdSteelWeaponText::EquipmentMagicAttack,Old,Final);
         Row(ColdSteelWeaponText::EquipmentMagicAttack,Old,Final);
-        Note(TEXT("显示本件装备提供的魔攻，保留当前配件、品质和角色属性；不把某个法术的伤害当作装备魔攻。"));
+        if(ShowMaintenance&&IsStaff(Before))
+            Row(TEXT("挥杖伤害"),ColdSteelWeaponStats::DamageParts(Comparison,P,3.).Total(),
+                ColdSteelWeaponStats::DamageParts(After,P,3.).Total());
+        Note(TEXT("魔法攻击力只计算本件装备的贡献，保留当前配件、品质和角色属性。"));
     }
     else if(Tool)
     {
@@ -133,7 +149,7 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
         Row(ColdSteelWeaponText::EffectiveRange,Old.Range,Final.Range,1,false,TEXT("m"));
         Note(TEXT("按当前角色与改造后的满弓单箭计算，已含满弓倍率；未计箭种、穿心箭、暴击和目标防御。"));
     }
-    else if(G->Weapon(Before.Definition))
+    else if(!IsShield(Before)&&G->Weapon(Before.Definition))
     {
         const auto Old=G->CalculateItem(Comparison,G->Installed(Comparison));
         const auto Final=G->CalculateItem(After,G->Installed(After));
@@ -145,6 +161,7 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
             ColdSteelWeaponStats::Reload(&After,P,Final.Reload),2,true,TEXT("s"));
         Row(ColdSteelWeaponText::EmptyReload,ColdSteelWeaponStats::Reload(&Comparison,P,Old.EmptyReload),
             ColdSteelWeaponStats::Reload(&After,P,Final.EmptyReload),2,true,TEXT("s"));
+        Row(ColdSteelWeaponText::EffectiveRange,Old.Range,Final.Range,2,false,TEXT("m"));
         Row(ColdSteelWeaponText::Capacity,Old.Capacity,Final.Capacity,0);
         Note(TEXT("按当前角色与枪械配件计算，未计弹药倍率、暴击、距离衰减和目标防御。"));
     }
@@ -152,11 +169,11 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
     {
         const auto OldShield=ColdSteelShield::Evaluate(Comparison,P),FinalShield=ColdSteelShield::Evaluate(After,P);
         Gain(TEXT("物理防御"),OldShield.PhysicalDefense,FinalShield.PhysicalDefense);
-        Row(TEXT("物理防御"),OldShield.PhysicalDefense,FinalShield.PhysicalDefense,0);
+        Row(TEXT("物理防御"),OldShield.PhysicalDefense,FinalShield.PhysicalDefense,ShowMaintenance?2:0);
         if(OldShield.MagicDefense!=0||FinalShield.MagicDefense!=0)
         {
             Gain(TEXT("魔法防御"),OldShield.MagicDefense,FinalShield.MagicDefense);
-            Row(TEXT("魔法防御"),OldShield.MagicDefense,FinalShield.MagicDefense,0);
+            Row(TEXT("魔法防御"),OldShield.MagicDefense,FinalShield.MagicDefense,ShowMaintenance?2:0);
         }
         Note(FString::Printf(TEXT("副手持盾特效：防御体力消耗 %+.0f%% · 弹反窗口时间 %+.0f%%（仅限副手槽，当前武器组激活时生效）。"),
             FinalShield.GuardStaminaDeltaRatio()*100.,FinalShield.ParryWindowDeltaRatio()*100.),ColdSteelUI::Success);
@@ -167,15 +184,15 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
     {
         const double Old=E->Defense(Comparison),Final=E->Defense(After);
         Gain(TEXT("物理防御"),Old,Final);
-        Row(TEXT("物理防御"),Old,Final,0);
+        Row(TEXT("物理防御"),Old,Final,ShowMaintenance?2:0);
         const double OldMagic=E->MagicDefense(Comparison),FinalMagic=E->MagicDefense(After);
         if(OldMagic!=0||FinalMagic!=0)
         {
             Gain(TEXT("魔法防御"),OldMagic,FinalMagic);
-            Row(TEXT("魔法防御"),OldMagic,FinalMagic,0);
+            Row(TEXT("魔法防御"),OldMagic,FinalMagic,ShowMaintenance?2:0);
         }
         const auto FinalArmor=ColdSteelShield::Evaluate(After,P);
-        if(FinalArmor.PhysicalEnhanceCurve>0.||FinalArmor.MagicEnhanceCurve>0.)
+        if(ShowMaintenance||FinalArmor.PhysicalEnhanceCurve>0.||FinalArmor.MagicEnhanceCurve>0.)
         {
             const bool bHasMagic=FinalArmor.BaseMagicDefense>0.||FinalArmor.MagicPerEnhance>0.||FinalArmor.MagicEnhanceCurve>0.;
             Note(bHasMagic
@@ -187,11 +204,16 @@ void UColdSteelEnhancementWidget::BuildStatComparison(const FColdSteelItem& Befo
     }
     // Only relevant affix effects occupy rows. An enhancement-only preview no longer
     // starts with a wall of unrelated zero-valued enchantment statistics.
-    auto Affix=[&](const TCHAR* Name,const TCHAR* Key,double Scale=1.,int32 Digits=0,const TCHAR* Unit=TEXT(""))
+    auto Affix=[&](const TCHAR* Name,const TCHAR* Key,double Scale=1.,int32 Digits=0,const TCHAR* Unit=TEXT(""),bool LowerBetter=false)
     {
         const double Old=E->Effect(Comparison,Key)*Scale,Final=E->Effect(After,Key)*Scale;
-        if(Old!=0||Final!=0)Row(Name,Old,Final,Digits,false,Unit);
+        if(Old!=0||Final!=0)Row(Name,Old,Final,Digits,LowerBetter,Unit);
     };
+    Affix(ColdSteelWeaponText::AttackSpeed,ColdSteelSpeedEnchants::AttackKey,100.,0,TEXT("%"));
+    Affix(ColdSteelWeaponText::ReloadSpeed,ColdSteelSpeedEnchants::ReloadKey,100.,0,TEXT("%"));
+    Affix(ColdSteelWeaponText::MovementSpeed,ColdSteelBasicScrolls::MoveKey,100.,0,TEXT("%"));
+    Affix(ColdSteelWeaponText::EffectiveRange,ColdSteelBasicScrolls::RangeKey,100.,0,TEXT("%"));
+    Affix(ColdSteelWeaponText::MagicCooldown,ColdSteelBasicScrolls::CooldownKey,100.,0,TEXT("%"),true);
     Affix(TEXT("武器伤害"),TEXT("damagePercent"),100.,1,TEXT("%"));
     Affix(ColdSteelWeaponText::PhysicalDamage,TEXT("bloodWolfPhysicalBonus"),100.,1,TEXT("%"));
     const double OldCrit=E->Effect(Comparison,TEXT("critRate"))*100.+E->Effect(Comparison,TEXT("frostHawkCriticalChanceAdd"));

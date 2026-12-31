@@ -1,5 +1,6 @@
 #include "GunsmithSystem.h"
 #include "DesertEagleFerro.h"
+#include "../Combat/BasicScrollEffects.h"
 #include "GunsmithOptionText.h"
 #include "M16WeaponAssets.h"
 #include "HK416SilentHunter.h"
@@ -100,6 +101,8 @@ FGunsmithStats UGunsmithSystem::CalculateItem(const FColdSteelItem& Item,const F
     auto Stats=Calculate(Item.Definition,Parts,HasUnsupportedForegrip(Item));
     if(DesertEagleFerro::IsInstalledParts(Item.Definition,Parts) && DesertEagleFerro::SingleSelected(Item))
         DesertEagleFerro::ApplySingleStats(Stats);
+    if(Weapon(Item.Definition)||IsBow(Item.Definition))
+        Stats.Range*=ColdSteelBasicScrolls::RangeMultiplier(Item);
     return Stats;
 }
 void UGunsmithSystem::Initialize(FSubsystemCollectionBase& Collection)

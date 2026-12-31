@@ -5,7 +5,7 @@
 ## 数据与物品
 
 - 附魔 `berserkMelee`，卷轴 `enchant_scroll_berserk`，`restriction: melee` 复用 `ColdSteelInventory::IsMeleeWeapon`，包含剑类和可持有作近战的斧、镐。
-- 神话等级 `rarity/grade: mythic`；实现默认价格 16000、附魔魔尘 3200、堆叠 99、占格 1×2。沿用正式卷轴图标与掉落模型。
+- 神话等级 `rarity/grade: mythic`；每张出售获得 8000 灵魂、每次附魔消耗 1600 魔法粉尘、堆叠 99、占格 1×2。沿用正式卷轴图标与掉落模型。
 - 同时接入 `enhancement.json`、`items.json`、`dungeon_loot.json`、`tooltip-reference.json`；高阶地牢池（深度 8 起）掉落权重 1、数量 1。附魔台摘要与武器悬浮提示从同一效果字段显示。
 - 实例沿用 `_enchantData.prefix` / `_enchantEffects` 与既有附魔保存事务。同槽位替换，后缀保留，无存档版本迁移。
 

@@ -1,4 +1,5 @@
 #include "ColdSteelUIStyle.h"
+#include "../Items/ItemDisplayTerms.h"
 
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Fonts/SlateFontInfo.h"
@@ -67,15 +68,20 @@ namespace
 
 FLinearColor ColdSteelUI::RarityColor(const FString& Rarity)
 {
-    // Code-backed override also updates editors whose static palette was already initialized.
-    if(Rarity==TEXT("legendary"))return FLinearColor::FromSRGBColor(FColor(255,48,48));
-    static const TMap<FString,FString> Colors={{TEXT("common"),TEXT("B9C2D5FF")},{TEXT("uncommon"),TEXT("8BC8ACFF")},{TEXT("rare"),TEXT("85B4E8FF")},{TEXT("epic"),TEXT("B695DEFF")},{TEXT("mythic"),TEXT("E3B278FF")}};
-    const auto* Hex=Colors.Find(Rarity);return Hex?FLinearColor::FromSRGBColor(FColor::FromHex(*Hex)):TextSecondary;
+    static const TMap<FString, FLinearColor> Colors = []()
+    {
+        TMap<FString, FLinearColor> Result;
+        for (const auto& Tier : ColdSteelItemTerms::Rarities)
+            Result.Add(Tier.Key, FLinearColor::FromSRGBColor(FColor::FromHex(Tier.ColorHex)));
+        return Result;
+    }();
+    const auto* Color = Colors.Find(Rarity);
+    return Color ? *Color : TextSecondary;
 }
 FString ColdSteelUI::RarityLabel(const FString& Rarity)
 {
-    static const TMap<FString,FString> Names={{TEXT("common"),TEXT("普通")},{TEXT("uncommon"),TEXT("优秀")},{TEXT("rare"),TEXT("稀有")},{TEXT("epic"),TEXT("史诗")},{TEXT("mythic"),TEXT("神话")},{TEXT("legendary"),TEXT("传说")}};
-    const auto* Name=Names.Find(Rarity);return Name?*Name:TEXT("");
+    const auto* Tier = ColdSteelItemTerms::FindRarity(Rarity);
+    return Tier ? Tier->Label : TEXT("");
 }
 FSlateBrush ColdSteelUI::RoundedBrush(const FLinearColor& Fill, float Radius, const FLinearColor& Outline, float OutlineWidth)
 {

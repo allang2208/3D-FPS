@@ -1,3 +1,5 @@
+#include "../Combat/BasicScrollEffects.h"
+#include "../Items/ItemDisplayTerms.h"
 #include "ColdSteelAmmoPresentation.h"
 #include "ColdSteelItemTooltipData.h"
 #include "../Weapons/DesertEagleFerro.h"
@@ -13,8 +15,10 @@
 #include "../Building/WoodworkingQuality.h"
 #include "../Building/WoodworkingSystem.h"
 #include "ColdSteelWeaponText.h"
+#include "../Weapons/WeaponSpeedEnchantments.h"
 #include "ColdSteelStaffModificationUI.h"
 #include "../Combat/CombatItemFormula.h"
+#include "../Combat/EquipmentMaintenance.h"
 #include "ColdSteelStatusModel.h"
 #include "../Skills/ColdSteelSkillRules.h"
 #include "ColdSteelEnhancementSystem.h"
@@ -78,17 +82,9 @@ void Delta(FColdSteelTooltipCard& C,const FString& Label,double V,const TCHAR* U
 FString RateMultiplier(double IntervalMultiplier){return IntervalMultiplier>1.?FString::Printf(TEXT("1/%s"),*N(IntervalMultiplier)):N(1./IntervalMultiplier);}
 FString EnchantRestrictionLabel(const FString& Key)
 {
-    if(Key==TEXT("weapon"))return TEXT("全武器通用");
-    if(Key==TEXT("firearm"))return TEXT("仅限枪械");
-    if(Key==TEXT("machineGun"))return TEXT("仅限轻机枪");
-    if(Key==TEXT("sniper"))return TEXT("仅限狙击步枪");
-    if(Key==TEXT("pistol"))return TEXT("仅限手枪");
-    if(Key==TEXT("revolver"))return TEXT("仅限左轮手枪");
-    if(Key==TEXT("sword"))return TEXT("仅限剑类武器");
-    if(Key==TEXT("melee"))return TEXT("仅限近战武器");
-    if(Key==TEXT("meleeOrBow"))return TEXT("仅限近战 / 弓");
-    if(Key==TEXT("oneHandedBlade"))return TEXT("仅限单手刀 / 剑");
-    return Key;
+    const TCHAR* Label=ColdSteelItemTerms::EnchantTargetLabel(Key);
+    if(!Label)return Key;
+    return Key==TEXT("weapon") ? FString(Label) : FString(TEXT("仅限"))+Label;
 }
 J Reference(){static J Root;static bool Loaded=false;if(!Loaded){Loaded=true;FString Text;if(FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/tooltip-reference.json"))))FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root);}return Root;}
 }
@@ -148,10 +144,11 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
     const J Enchant=Object(O,TEXT("_enchantData"));const J EE=Object(O,TEXT("_enchantEffects"));
     if(Enchant&&(Object(Enchant,TEXT("prefix"))||Object(Enchant,TEXT("suffix")))){
         auto& C=Out.Cards.AddDefaulted_GetRef();C.Role=FColdSteelTooltipCard::ERole::Enchantment;C.Title=TEXT("附魔效果");C.MinimumWidth=300;
-        FString Name=String(Object(Enchant,TEXT("prefix")),TEXT("name"));
+        const auto* EnhRules=Model&&Model->GetGameInstance()?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;
+        FString Name=EnhRules?EnhRules->Affix(I,TEXT("prefix")):String(Object(Enchant,TEXT("prefix")),TEXT("name"));
         const FString Suffix=String(Object(Enchant,TEXT("suffix")),TEXT("name"));if(!Suffix.IsEmpty()){if(!Name.IsEmpty())Name+=TEXT(" · ");Name+=Suffix;}
         Row(C,DF::Affix,Name);
-        if(const auto* EnhRules=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr)
+        if(EnhRules)
         {
             for(const TCHAR* SlotKey:{TEXT("prefix"),TEXT("suffix")})
             {
@@ -181,6 +178,13 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             {
                 if (bDualAffix) Section(C, Title);
             };
+            const double Maintenance=ColdSteelMaintenance::Multiplier(I);
+            if(Maintenance>1.)Row(C,TEXT("强化公式系数"),ColdSteelMaintenance::Format(Maintenance),1);
+            Delta(C,ColdSteelWeaponText::AttackSpeed,Number(EE,ColdSteelSpeedEnchants::AttackKey)*100,TEXT("%"));
+            Delta(C,ColdSteelWeaponText::ReloadSpeed,Number(EE,ColdSteelSpeedEnchants::ReloadKey)*100,TEXT("%"));
+            Delta(C,ColdSteelWeaponText::MovementSpeed,Number(EE,ColdSteelBasicScrolls::MoveKey)*100,TEXT("%"));
+            Delta(C,ColdSteelWeaponText::EffectiveRange,Number(EE,ColdSteelBasicScrolls::RangeKey)*100,TEXT("%"));
+            Delta(C,ColdSteelWeaponText::MagicCooldown,Number(EE,ColdSteelBasicScrolls::CooldownKey)*100,TEXT("%"),true);
             Delta(C,TEXT("武器伤害"),Number(EE,TEXT("damagePercent"))*100,TEXT("%"));
             Delta(C,ColdSteelWeaponText::PhysicalDamage,Number(EE,TEXT("bloodWolfPhysicalBonus"))*100,TEXT("%"));
             Delta(C,ColdSteelWeaponText::CriticalChance,Number(EE,TEXT("frostHawkCriticalChanceAdd")),TEXT("%"));
@@ -199,7 +203,8 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
                 }
             }
             if(EE->HasField(TEXT("attackIntervalMul")))Row(C,DF::AttackInterval,TEXT("×")+N(Number(EE,TEXT("attackIntervalMul"))),Number(EE,TEXT("attackIntervalMul"))<1?1:-1);
-            Delta(C,ColdSteelWeaponText::CriticalChance,Number(EE,TEXT("critRate"))*100,TEXT("%"));
+            const double EnchantCrit=EnhRules?EnhRules->Effect(I,TEXT("critRate")):Number(EE,TEXT("critRate"));
+            Delta(C,ColdSteelWeaponText::CriticalChance,EnchantCrit*100,TEXT("%"));
             Delta(C,TEXT("穿透目标"),Number(EE,TEXT("piercingBonus")),TEXT(""));
             Delta(C,TEXT("力量"),Number(EE,TEXT("str")),TEXT(""));
             Delta(C,TEXT("精神"),Number(EE,TEXT("wis")),TEXT(""));
@@ -1087,10 +1092,30 @@ FColdSteelTooltipContent BuildColdSteelItemTooltip(const FColdSteelItem& I,UCold
             if(Compartment>0)Row(Main,TEXT("独立夹层"),FString::Printf(TEXT("%d×%d · 共 %d 格"),Cols,Rows,Cols*Rows));
         }
     }
-    if(Defense&&!ColdSteelInventory::IsShield(I)){Section(Main,TEXT("防御参数"));const double Base=Number(Defense,TEXT("base")),Per=Number(Defense,TEXT("perEnhance")),Curve=Number(Defense,TEXT("enhanceCurve"));const auto* E=Model?Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>():nullptr;const FShieldStats ArmorStats=ColdSteelShield::Evaluate(I,Model);Row(Main,DF::Defense,N(E?E->Defense(I):ColdSteelShield::EvaluateDefenseCurve(Base,Per,Curve,Enhance)));Row(Main,TEXT("防御基础"),N(Base));if(Curve>0.)Note(Main,TEXT("物防强化公式"),ColdSteelShield::FormatPhysicalFormula(ArmorStats));else Row(Main,DF::DefenseGrowth,N(Per));
-        // 魔法防御：只有声明了 magicBase / magicPerEnhance / magicEnhanceCurve 的装备才出对应行（法师套 / 苍穹秘典等）。
-        const double MagicBase=Number(Defense,TEXT("magicBase")),MagicPer=Number(Defense,TEXT("magicPerEnhance")),MagicCurve=Number(Defense,TEXT("magicEnhanceCurve"));
-        if(MagicBase>0.||MagicPer>0.||MagicCurve>0.){Row(Main,DF::MagicDefense,N(E?E->MagicDefense(I):ColdSteelShield::EvaluateDefenseCurve(MagicBase,MagicPer,MagicCurve,Enhance)));Row(Main,TEXT("魔法防御基础"),N(MagicBase));if(MagicCurve>0.)Note(Main,TEXT("魔防强化公式"),ColdSteelShield::FormatMagicFormula(ArmorStats));else Row(Main,DF::MagicDefenseGrowth,N(MagicPer));}
+    if(Defense&&!ColdSteelInventory::IsShield(I))
+    {
+        Section(Main,TEXT("防御参数"));
+        const FShieldStats ArmorStats=ColdSteelShield::Evaluate(I,Model);
+        const auto AddDefenseFormula=[&](const ColdSteelDetail::FField& Field,const FString& Expression)
+        {
+            auto& Formula=Main.Rows.AddDefaulted_GetRef();
+            Formula.FieldId=FName(Field.Id);Formula.Label=Field.Label;
+            Formula.Value=Expression;Formula.bStacked=true;
+        };
+        const bool Maintained=ArmorStats.EnhancedFormulaMultiplier>1.;
+        Row(Main,DF::Defense,N(ArmorStats.PhysicalDefense));
+        Row(Main,TEXT("防御基础"),N(ArmorStats.BasePhysicalDefense));
+        if(ArmorStats.PhysicalEnhanceCurve>0.||(Maintained&&(ArmorStats.BasePhysicalDefense>0.||ArmorStats.PhysicalPerEnhance>0.)))
+            AddDefenseFormula(DF::PhysicalDefenseFormula,ColdSteelShield::FormatPhysicalFormula(ArmorStats));
+        else Row(Main,DF::DefenseGrowth,N(ArmorStats.PhysicalPerEnhance));
+        if(ArmorStats.BaseMagicDefense>0.||ArmorStats.MagicPerEnhance>0.||ArmorStats.MagicEnhanceCurve>0.)
+        {
+            Row(Main,DF::MagicDefense,N(ArmorStats.MagicDefense));
+            Row(Main,TEXT("魔法防御基础"),N(ArmorStats.BaseMagicDefense));
+            if(ArmorStats.MagicEnhanceCurve>0.||Maintained)
+                AddDefenseFormula(DF::MagicDefenseFormula,ColdSteelShield::FormatMagicFormula(ArmorStats));
+            else Row(Main,DF::MagicDefenseGrowth,N(ArmorStats.MagicPerEnhance));
+        }
         if(Defense->HasField(TEXT("damageReduction")))Row(Main,TEXT("防御减伤"),N(Number(Defense,TEXT("damageReduction"))*100)+TEXT("%"));if(Defense->HasField(TEXT("staminaCost")))Row(Main,TEXT("防御受击体力"),N(Number(Defense,TEXT("staminaCost"))));}
     const J BonusGrowth=Object(O,TEXT("bonusPerEnhance"));
     const double BonusLevel=CombatItemFormula::EquipmentEnhancementLevel(O);

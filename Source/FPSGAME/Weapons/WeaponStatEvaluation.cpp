@@ -1,4 +1,6 @@
 #include "WeaponStatEvaluation.h"
+#include "FirearmReloadFactors.h"
+#include "WeaponSpeedEnchantments.h"
 #include "Bow/BowStats.h"
 #include "ShieldStats.h"
 #include "../Skills/LightningHasteSpeed.h"
@@ -140,11 +142,26 @@ double ColdSteelWeaponStats::ItemIntervalMultiplier(const FColdSteelItem& Item,c
     return Enhancement?Enhancement->Effect(Item,TEXT("attackIntervalMul"),1):1.;
 }
 
+namespace
+{
+    ColdSteelWeaponStats::FItemReloadBonuses ResolveItemReloadBonuses(
+        const FColdSteelItem& Item, const UColdSteelEnhancementSystem* Enhancement)
+    {
+        ColdSteelWeaponStats::FItemReloadBonuses Out;
+        if(!Enhancement)return Out;
+        // Legacy affix and craft fields are multipliers. Convert each back to
+        // a signed bonus before adding this weapon's Nimble increment.
+        const double Legacy=FMath::Max(.05,Enhancement->Effect(Item,TEXT("reloadSpeedPercent"),1))-1.;
+        const double Nimble=ColdSteelSpeedEnchants::Factor(Item,Enhancement,ColdSteelSpeedEnchants::ReloadKey)-1.;
+        Out.Enchantment=Legacy+Nimble;
+        Out.Craft=FMath::Max(.05,Enhancement->CraftEffect(Item,TEXT("reloadSpeedPercent"),1))-1.;
+        return Out;
+    }
+}
+
 double ColdSteelWeaponStats::ItemReloadSpeed(const FColdSteelItem& Item,const UColdSteelEnhancementSystem* Enhancement)
 {
-    if(!Enhancement)return 1.;
-    return FMath::Max(.05,Enhancement->Effect(Item,TEXT("reloadSpeedPercent"),1))
-        *FMath::Max(.05,Enhancement->CraftEffect(Item,TEXT("reloadSpeedPercent"),1));
+    return FMath::Max(.05,1.+ResolveItemReloadBonuses(Item,Enhancement).Sum());
 }
 
 double ColdSteelWeaponStats::Interval(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double Base)
@@ -174,24 +191,52 @@ double ColdSteelWeaponStats::FirearmADS(const UColdSteelStatusModel* Model,doubl
     return FMath::Max(.05,double(FWeaponHandling::NonNegative(Seconds,.24f)));
 }
 
+double ColdSteelWeaponStats::DexterityReloadBonus(double EffectiveDexterity)
+{
+    return FMath::Max(0.,EffectiveDexterity)*DexReloadSpeedPerPoint;
+}
+
+namespace
+{
+    ColdSteelWeaponStats::FFirearmReloadFactors ResolveFirearmReloadFactors(
+        const FColdSteelItem* Item,const UColdSteelStatusModel* Model)
+    {
+        ColdSteelWeaponStats::FFirearmReloadFactors Out;
+        if(!Model)return Out;
+        Out.Dexterity=ColdSteelWeaponStats::DexterityReloadBonus(Model->Attribute(TEXT("dex")));
+        Out.Skills=ColdSteelWeaponStats::ReloadSkillBonuses(*Model);
+        Out.EquipmentBonus=Model->EquipmentBonus(TEXT("reloadSpeed"));
+        Out.SetBonus=Model->SetEffect(TEXT("reloadSpeed"));
+        if(CanPairFirearmWithActiveShield(Item,Model))
+            Out.Shield=ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model)-1.;
+        if(Item)
+        {
+            if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))
+                Out.Amethyst=double(Am->ReloadSpeedMultiplier())-1.;
+            if(const auto* GI=Model->GetGameInstance())
+                Out.Weapon=ResolveItemReloadBonuses(*Item,GI->GetSubsystem<UColdSteelEnhancementSystem>());
+        }
+        return Out;
+    }
+}
+
+ColdSteelWeaponStats::FFirearmReloadFactors ColdSteelWeaponStats::ActiveReloadFactors(const UColdSteelStatusModel* Model)
+{
+    const auto* Gun=Model&&!Model->ActiveProductionTool()?Model->ActiveFirearm():nullptr;
+    if(Gun)
+    {
+        const auto* GI=Model->GetGameInstance();
+        const auto* G=GI?GI->GetSubsystem<UGunsmithSystem>():nullptr;
+        if(!G||!G->Weapon(Gun->Definition)||G->IsMelee(Gun->Definition)||G->IsTool(Gun->Definition)
+            ||G->IsShield(Gun->Definition)||G->IsStaff(Gun->Definition)||G->IsBow(Gun->Definition))Gun=nullptr;
+    }
+    return ResolveFirearmReloadFactors(Gun,Model);
+}
+
 double ColdSteelWeaponStats::Reload(const FColdSteelItem* Item,const UColdSteelStatusModel* Model,double Base)
 {
     if(!Model)return Base;
-    // One multiplicative stack: 敏捷 × 快手 × 附魔 × 改造. Speed factors divide the
-    // time, so every source stays independent instead of adding up into one bonus.
-    const double Dex=Model->Attribute(TEXT("dex"))+Model->EquipmentBonus(TEXT("dex"))*Model->EffectiveAttributeMultiplier();
-    double Speed=1.+FMath::Max(0.,Dex)*DexReloadSpeedPerPoint;
-    Speed*=FMath::Max(0.05,Model->ReloadSpeedMultiplier());
-    Speed*=FMath::Max(0.05,1.+Model->EquipmentBonus(TEXT("reloadSpeed"))+Model->SetEffect(TEXT("reloadSpeed")));
-    if(CanPairFirearmWithActiveShield(Item,Model))
-        Speed*=FMath::Max(0.05,ColdSteelShield::ActiveFirearmReloadSpeedMultiplier(Model));
-    if(Item)if(const auto* Am=UA762AmethystComponent::ForItem(Model,*Item))
-        Speed*=FMath::Max(0.05,double(Am->ReloadSpeedMultiplier()));
-    if(Item)if(const auto* Enhancement=Model->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
-    {
-        Speed*=ItemReloadSpeed(*Item,Enhancement);
-    }
-    const double Seconds=Base/FMath::Max(0.05,Speed);
+    const double Seconds=Base/ResolveFirearmReloadFactors(Item,Model).Total();
     return FMath::Max(.01,double(FWeaponHandling::NonNegative(Seconds,1.f)));
 }
 FString ColdSteelWeaponStats::AmmoName(const FString& Definition)

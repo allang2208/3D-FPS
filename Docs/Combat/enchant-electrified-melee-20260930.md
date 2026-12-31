@@ -39,7 +39,7 @@ V3 交付记录：网格/材质已保存，回执 `Saved/ElectrifiedMelee/orbit-
 
 ## 数据与实例
 
-- `electrifiedMelee` / `enchant_scroll_electrified`，史诗、前缀；800 魔法粉尘、卷轴价格 4000，沿用同阶卷轴规则与正式卷轴图标/掉落模型。
+- `electrifiedMelee` / `enchant_scroll_electrified`，史诗、前缀；每次附魔消耗 800 魔法粉尘、每张卷轴出售获得 4000 灵魂，沿用同阶卷轴规则与正式卷轴图标/掉落模型。
 - `restriction: melee` 使用 `ColdSteelInventory::IsMeleeWeapon`，包含剑类、`weapon_melee` 和当前作为近战使用的斧/镐；枪械、枪托打击、弓、法杖、铲地不会获得此触发。
 - 四处数据：`enhancement.json`、`items.json`、`dungeon_loot.json`、`tooltip-reference.json`。沿用现有 `_enchantData.prefix` 与 `_enchantEffects` 实例保存；替换前缀重建效果，不增加存档模式，也不修改玩家闪电技能等级。
 
