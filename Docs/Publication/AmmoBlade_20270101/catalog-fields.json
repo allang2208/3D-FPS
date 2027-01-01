@@ -1,0 +1,218 @@
+{
+  "ammo_762": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_762.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_762.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_762.SM_ammo_762"
+  },
+  "ammo_762_ps": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_762_ps.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_762_ps.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_762_ps.SM_ammo_762_ps"
+  },
+  "ammo_762_ap": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_762_ap.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_762_ap.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_762_ap.SM_ammo_762_ap"
+  },
+  "ammo_556": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_556.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_556.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_556.SM_ammo_556"
+  },
+  "ammo_556_m855a1": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_556_m855a1.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_556_m855a1.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_556_m855a1.SM_ammo_556_m855a1"
+  },
+  "ammo_556_m995": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_556_m995.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_556_m995.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_556_m995.SM_ammo_556_m995"
+  },
+  "ammo_58": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_58.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_58.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_58.SM_ammo_58"
+  },
+  "ammo_58_dbp10": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_58_dbp10.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_58_dbp10.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_58_dbp10.SM_ammo_58_dbp10"
+  },
+  "ammo_58_dbp191": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_58_dbp191.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_58_dbp191.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_58_dbp191.SM_ammo_58_dbp191"
+  },
+  "ammo_45acp": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_45acp.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_45acp.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_45acp.SM_ammo_45acp"
+  },
+  "ammo_45acp_p": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_45acp_p.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_45acp_p.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_45acp_p.SM_ammo_45acp_p"
+  },
+  "ammo_45acp_ap": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_45acp_ap.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_45acp_ap.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_45acp_ap.SM_ammo_45acp_ap"
+  },
+  "ammo_357": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_357.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_357.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_357.SM_ammo_357"
+  },
+  "ammo_357_jhp": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_357_jhp.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_357_jhp.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_357_jhp.SM_ammo_357_jhp"
+  },
+  "ammo_357_ap": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_357_ap.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_357_ap.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_357_ap.SM_ammo_357_ap"
+  },
+  "ammo_9": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_9.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_9.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_9.SM_ammo_9"
+  },
+  "ammo_50ae": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_50ae.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_50ae.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_50ae.SM_ammo_50ae"
+  },
+  "ammo_127": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_127.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_127.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_127.SM_ammo_127"
+  },
+  "ammo_pkm_762x54r": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_pkm_762x54r.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_pkm_762x54r.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_pkm_762x54r.SM_ammo_pkm_762x54r"
+  },
+  "ammo_m24_762x51": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_m24_762x51.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_m24_762x51.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_m24_762x51.SM_ammo_m24_762x51"
+  },
+  "ammo_12g": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_12g.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_12g.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g.SM_ammo_12g"
+  },
+  "ammo_12g_flechette": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_12g_flechette.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_12g_flechette.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.SM_ammo_12g_flechette"
+  },
+  "ammo_12g_slug": {
+    "stack_max": 999,
+    "maxStack": 999,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/AmmoCartons_20261231/ammo_12g_slug.png",
+    "ue_icon": "Icons/AmmoCartons_20261231/ammo_12g_slug.png",
+    "world_mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g_slug.SM_ammo_12g_slug"
+  },
+  "search_resin_adhesive": {
+    "stack_max": 5,
+    "maxStack": 5,
+    "grid_w": 2,
+    "grid_h": 1,
+    "icon": "Icons/SearchMaintenance20261012/search_resin_adhesive.png",
+    "ue_icon": "Icons/SearchMaintenance20261012/search_resin_adhesive.png",
+    "world_mesh": "/Game/Items/SearchMaintenance20261012/Meshes/SM_Search_Resin.SM_Search_Resin"
+  }
+}

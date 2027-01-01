@@ -1,0 +1,27 @@
+﻿物品,旧近景三角面,新近景三角面,减少比例,新 LOD1,新 LOD2,新 LOD3,旧近景顶点,新近景顶点,旧材质槽,新材质槽,碰撞盒与凸包,UE 资源,重导原件
+ammo_762,11596,7456,35.7%,3356,1118,,11767,8742,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_762.SM_ammo_762,FBX/SM_ammo_762.fbx
+ammo_762_ps,11596,7456,35.7%,3356,1119,,12007,8952,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_762_ps.SM_ammo_762_ps,FBX/SM_ammo_762_ps.fbx
+ammo_762_ap,12076,7456,38.3%,3356,1118,,12247,8952,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_762_ap.SM_ammo_762_ap,FBX/SM_ammo_762_ap.fbx
+ammo_556,11596,7456,35.7%,3356,1118,,11821,8811,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_556.SM_ammo_556,FBX/SM_ammo_556.fbx
+ammo_556_m855a1,11596,7456,35.7%,3356,1119,,12061,9021,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_556_m855a1.SM_ammo_556_m855a1,FBX/SM_ammo_556_m855a1.fbx
+ammo_556_m995,12076,7456,38.3%,3356,1119,,12301,9021,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_556_m995.SM_ammo_556_m995,FBX/SM_ammo_556_m995.fbx
+ammo_58,11596,7456,35.7%,3356,1118,,11795,8782,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_58.SM_ammo_58,FBX/SM_ammo_58.fbx
+ammo_58_dbp10,11596,7456,35.7%,3356,1119,,12035,8992,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_58_dbp10.SM_ammo_58_dbp10,FBX/SM_ammo_58_dbp10.fbx
+ammo_58_dbp191,12076,7456,38.3%,3356,1118,,12275,8992,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_58_dbp191.SM_ammo_58_dbp191,FBX/SM_ammo_58_dbp191.fbx
+ammo_357,10596,7796,26.4%,3508,1170,,10949,9358,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_357.SM_ammo_357,FBX/SM_ammo_357.fbx
+ammo_357_jhp,10596,7796,26.4%,3508,1169,,11309,9638,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_357_jhp.SM_ammo_357_jhp,FBX/SM_ammo_357_jhp.fbx
+ammo_357_ap,10596,7796,26.4%,3508,1169,,11309,9638,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_357_ap.SM_ammo_357_ap,FBX/SM_ammo_357_ap.fbx
+ammo_9,10596,7796,26.4%,3508,1169,,10952,9356,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_9.SM_ammo_9,FBX/SM_ammo_9.fbx
+ammo_9_p,10596,7796,26.4%,3508,1169,,11312,9636,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_9_p.SM_ammo_9_p,FBX/SM_ammo_9_p.fbx
+ammo_9_ap,10596,7796,26.4%,3508,1169,,11312,9636,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_9_ap.SM_ammo_9_ap,FBX/SM_ammo_9_ap.fbx
+ammo_pkm_762x54r,11596,7456,35.7%,3356,1119,,11827,8826,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_pkm_762x54r.SM_ammo_pkm_762x54r,FBX/SM_ammo_pkm_762x54r.fbx
+ammo_pkm_762x54r_ps,11596,7456,35.7%,3356,1118,,12067,9036,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_pkm_762x54r_ps.SM_ammo_pkm_762x54r_ps,FBX/SM_ammo_pkm_762x54r_ps.fbx
+ammo_pkm_762x54r_ap,12076,7456,38.3%,3356,1118,,12307,9036,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_pkm_762x54r_ap.SM_ammo_pkm_762x54r_ap,FBX/SM_ammo_pkm_762x54r_ap.fbx
+arrow_broadhead,5062,3144,37.9%,1624,604,,3846,3179,6,4,0,/Game/Weapons/DarkBow20260925/ArrowVariants20260927/SM_Arrow_ArmorPiercing.SM_Arrow_ArmorPiercing,FBX/SM_Arrow_ArmorPiercing.fbx
+arrow_poison,7330,4408,39.9%,2268,1044,,6348,4859,7,4,0,/Game/Weapons/DarkBow20260925/ArrowVariants20260927/SM_Arrow_Poison.SM_Arrow_Poison,FBX/SM_Arrow_Poison.fbx
+arrow_serrated,5342,3096,42.0%,1832,812,,4366,4253,6,4,0,/Game/Weapons/DarkBow20260925/ArrowVariants20260927/SM_Arrow_Serrated.SM_Arrow_Serrated,FBX/SM_Arrow_Serrated.fbx
+ammo_m24_762x51,11596,7456,35.7%,3356,1118,,11807,8793,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_m24_762x51.SM_ammo_m24_762x51,FBX/SM_ammo_m24_762x51.fbx
+ammo_m24_762x51_ps,11596,7456,35.7%,3356,1119,,12047,9003,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_m24_762x51_ps.SM_ammo_m24_762x51_ps,FBX/SM_ammo_m24_762x51_ps.fbx
+ammo_m24_762x51_ap,12076,7456,38.3%,3356,1118,,12287,9003,1,1,1,/Game/Items/AmmoCartons_20261231/SM_ammo_m24_762x51_ap.SM_ammo_m24_762x51_ap,FBX/SM_ammo_m24_762x51_ap.fbx
+search_resin_adhesive,13652,2828,79.3%,1100,368,,8920,2084,1,1,1,/Game/Items/SearchMaintenance20261012/Meshes/SM_Search_Resin.SM_Search_Resin,FBX/SM_Search_Resin.fbx
+g18_pulse_marker,15216,7640,49.8%,4808,2352,1128,25644,12912,1,1,0,/Game/Weapons/G18/Pulse18_20261229/SM_P18_Tracker.SM_P18_Tracker,FBX/SM_P18_Tracker.fbx

@@ -1,0 +1,242 @@
+--- a/Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelStatusModel.h"
++#include "ColdSteelWarehouseRules.h"
+ #include "../Weapons/WeaponReloadStages.h"
+ #include "../Weapons/OverUnder725Assets.h"
+ #include "../FPSGAMECharacter.h"
+@@ -72,7 +73,7 @@
+ FString UColdSteelStatusModel::AmmoLabel(const FString& Id) const
+ {const auto* T=AmmoType(Id);return T?T->GroupName+TEXT(" · ")+T->Name:Id;}
+ int64 UColdSteelStatusModel::PouchCount(const FString& Id) const
+-{return Current.AmmoPouch.FindRef(Id);}
++{return Current.CarriedAmmo(Id);}
+ TArray<FColdSteelAmmoChoice> UColdSteelStatusModel::CompatibleAmmo(const FColdSteelItem& Item) const
+ {
+     TArray<FColdSteelAmmoChoice> Result;const FString Group=AmmoGroupFor(Item),Loaded=AmmoDefinitionFor(Item);
+@@ -94,43 +95,127 @@
+ }
+ float UColdSteelStatusModel::AmmoRangeMultiplier(const FColdSteelItem& Item) const
+ {const auto* Type=AmmoType(AmmoDefinitionFor(Item));return Type?Type->RangeMultiplier:1.f;}
++namespace
++{
++bool IsCarriedStack(const FColdSteelItem& Item)
++{
++    return !Item.bIncineratorAmmo && (Item.Place==0 || Item.Place==ColdSteelInventory::ColdSteelCompartment::Place);
++}
++}
++int64 FColdSteelProfile::CarriedAmmo(const FString& Id) const
++{
++    if(!Id.StartsWith(TEXT("ammo_"))&&!Id.StartsWith(TEXT("arrow_")))return 0;
++    int64 Total=0;
++    for(const auto& I:Items)
++        if(IsCarriedStack(I)&&I.Definition==Id)Total+=I.Count;
++    return Total;
++}
++TMap<FString,int64> FColdSteelProfile::AmmoTotals() const
++{
++    TMap<FString,int64> Result;
++    for(const auto& I:Items)
++        if(IsCarriedStack(I)&&(I.Definition.StartsWith(TEXT("ammo_"))||I.Definition.StartsWith(TEXT("arrow_"))))
++            Result.FindOrAdd(I.Definition)+=I.Count;
++    return Result;
++}
++bool FColdSteelProfile::TakeAmmo(FString Id,int64 Count)
++{
++    if(Count<0||Count>CarriedAmmo(Id))return false;
++    // Empty the smallest stacks first. Cell order breaks ties consistently on host and owner.
++    while(Count>0)
++    {
++        int32 Best=INDEX_NONE;
++        for(int32 N=0;N<Items.Num();++N)
++        {
++            const auto& I=Items[N];
++            if(!IsCarriedStack(I)||I.Definition!=Id||I.Count<=0)continue;
++            if(Best<0||I.Count<Items[Best].Count||(I.Count==Items[Best].Count&&
++                (I.Place<Items[Best].Place||(I.Place==Items[Best].Place&&I.Cell<Items[Best].Cell))))Best=N;
++        }
++        if(Best<0)return false;
++        auto& Stack=Items[Best];
++        const int64 Part=FMath::Min(Count,Stack.Count);
++        Stack.Count-=Part;Count-=Part;
++        if(!Stack.Count)
++        {
++            for(int32 N=0;N<Hotbar.Num();++N)if(Hotbar[N]==Stack.InstanceId)
++            {Hotbar[N].Reset();if(HotbarDefinitions.IsValidIndex(N))HotbarDefinitions[N].Reset();}
++            for(auto& Binding:QuickBindings)if(Binding.ItemId==Stack.InstanceId)Binding=FColdSteelQuickBinding();
++            Items.RemoveAt(Best,1,EAllowShrinking::No);
++        }
++    }
++    return true;
++}
+ bool UColdSteelStatusModel::AddAmmoToState(FColdSteelProfile& State,const FString& Id,int64 Count) const
+ {
+-    if(!AmmoType(Id)||Count<0||Count>ColdSteelAmmo::MaxCount)return false;
+-    const int64 Before=State.AmmoPouch.FindRef(Id);
+-    if(Before<0||Before>ColdSteelAmmo::MaxCount-Count)return false;
+-    State.AmmoPouch.Add(Id,Before+Count);return true;
++    if(!Count)return true;
++    const auto* Type=AmmoType(Id);
++    if(!Type||!Type->Enabled||Count<0||Count>ColdSteelAmmo::MaxCount||!Definitions.Contains(Id))return false;
++    return ColdSteelInventory::Insert(State.Items,CreateItem(Id,Count));
++}
++bool UColdSteelStatusModel::RebaseAmmoStacks(FColdSteelProfile& Incoming,const FColdSteelProfile& Previous,const FString& Id) const
++{
++    // Moving a stack between bag, a private chest and ground changes reserve, not total ownership.
++    // Fold server-side reloads into the uploaded layout without giving the moved rounds back.
++    auto Stored=[&](const FColdSteelProfile& Profile)
++    {
++        int64 Total=0;
++        for(const auto& I:Profile.Items)
++            if(!IsCarriedStack(I)&&I.Definition==Id&&!I.Container.StartsWith(TEXT("NetView.")))
++                Total+=I.Count;
++        return Total;
++    };
++    return SetCarriedAmmo(Incoming,Id,Previous.CarriedAmmo(Id)+Stored(Previous)-Stored(Incoming));
++}
++bool UColdSteelStatusModel::SetCarriedAmmo(FColdSteelProfile& State,const FString& Id,int64 Count) const
++{
++    if(Count<0||Count>ColdSteelAmmo::MaxCount)return false;
++    const int64 Diff=Count-State.CarriedAmmo(Id);
++    return !Diff || (Diff<0?State.TakeAmmo(Id,-Diff):AddAmmoToState(State,Id,Diff));
++}
++bool UColdSteelStatusModel::ExchangeAmmo(FColdSteelProfile& State,const FString& Debit,int32 Taken,const FString& Credit,int32 Refund) const
++{
++    if(!Refund)return !Taken||State.TakeAmmo(Debit,Taken);
++    // Free the target stack before trying the refund. Either both changes land or neither does.
++    auto Trial=State;
++    if(!Trial.TakeAmmo(Debit,Taken))return false;
++    const int32 BeforeRefund=Trial.Items.Num();
++    if(!AddAmmoToState(Trial,Credit,Refund))return false;
++    // A newly allocated stack has an authority GUID and a physical cell. Require
++    // the inventory mirror before applying the magazine receipt on its owner.
++    if(bNetShadowProfile&&Trial.Items.Num()!=BeforeRefund)
++    {
++        if(Trial.CampfireInventoryRevision==MAX_int64)return false;
++        ++Trial.CampfireInventoryRevision;
++    }
++    State=MoveTemp(Trial);
++    return true;
+ }
+ bool UColdSteelStatusModel::GrantAmmo(const FString& Id,int64 Count)
+ {
+     if(Count<=0)return false;SyncRuntime();auto State=Snapshot();
+-    if(!AddAmmoToState(State,Id,Count)){Message=TEXT("弹药数量超出可存储范围");return false;}
++    if(!AddAmmoToState(State,Id,Count)){Message=TEXT("背包空间不足，请留出横向两格");return false;}
+     if(!CommitState(MoveTemp(State)))return false;
+     PostNotice(TEXT("弹药已收纳"),FString::Printf(TEXT("%s +%lld"),*AmmoLabel(Id),Count));return true;
+ }
+ bool UColdSteelStatusModel::SpendAmmo(const FString& Id,int64 Count)
+ {
+     if(Count<=0||PouchCount(Id)<Count)return false;
+-    SyncRuntime();auto State=Snapshot();State.AmmoPouch.FindOrAdd(Id)-=Count;return CommitState(MoveTemp(State));
++    SyncRuntime();auto State=Snapshot();if(!State.TakeAmmo(Id,Count))return false;return CommitState(MoveTemp(State));
+ }
+ bool UColdSteelStatusModel::NormalizeAmmo(FColdSteelProfile& State,bool& Changed) const
+ {
+-    if(State.AmmoPouchVersion<0||State.AmmoPouchVersion>1)return false;
++    if(State.AmmoPouchVersion<0||State.AmmoPouchVersion>2)return false;
+     for(const auto& Item:State.Items)if(Item.bIncineratorAmmo&&(!AmmoType(Item.Definition)||Item.Place!=4||!Item.Container.StartsWith(TEXT("incinerator."))))return false;
+-    TSet<FString> Removed;
+-    for(const auto& Item:State.Items)if(AmmoType(Item.Definition)&&!Item.bIncineratorAmmo)
+-    {
+-        if(!AddAmmoToState(State,Item.Definition,Item.Count))return false;
+-        Removed.Add(Item.InstanceId);
+-    }
+-    if(Removed.Num())
+-    {
+-        State.Items.RemoveAll([&](const auto& I){return Removed.Contains(I.InstanceId);});Changed=true;
+-        for(int32 I=0;I<State.Hotbar.Num();++I)if(Removed.Contains(State.Hotbar[I]) ||
+-            (State.HotbarDefinitions.IsValidIndex(I)&&AmmoType(State.HotbarDefinitions[I])))
+-        {State.Hotbar[I].Reset();if(State.HotbarDefinitions.IsValidIndex(I))State.HotbarDefinitions[I].Reset();}
+-        for(auto& Binding:State.QuickBindings)if(Removed.Contains(Binding.ItemId)||AmmoType(Binding.ItemDefinition))Binding=FColdSteelQuickBinding();
+-    }
++    // Never sweep ground drops, storage containers or other players' items into the bag.
++    // Collect historical weapon refunds first so that allocating a stack cannot invalidate Item.
++    auto Defer=[&](const FString& Id,int64 Amount)
++    {
++        auto& Total=State.AmmoPouch.FindOrAdd(Id);
++        if(Total<0||Amount<0||Total>ColdSteelAmmo::MaxCount-Amount)return false;
++        Total+=Amount;
++        return true;
++    };
+     for(auto& Item:State.Items)
+     {
+         if (ColdSteelInventory::IsBow(Item))
+@@ -148,7 +233,7 @@
+         if(Item.Definition==TEXT("ue_m1911") && Item.LoadedAmmoType==TEXT("ammo_9") && Item.Place!=2)
+         {
+             const int32 Owned=FMath::Clamp(Item.Magazine-FMath::Clamp(Item.VirtualMagazineAmmo,0,15),0,15);
+-            if(Owned && !AddAmmoToState(State,TEXT("ammo_9"),Owned))return false;
++            if(Owned && !Defer(TEXT("ammo_9"),Owned))return false;
+             Item.Magazine=Item.VirtualMagazineAmmo=0;
+             Item.LoadedAmmoType=TEXT("ammo_45acp");
+             Changed=true;
+@@ -167,7 +252,7 @@
+             {
+                 const int32 Excess=FMath::Max(0,Item.Magazine-40);
+                 const int32 Virtual=FMath::Min(Excess,Item.VirtualMagazineAmmo);
+-                if(Excess>Virtual&&!AddAmmoToState(State,AmmoDefinitionFor(Item),Excess-Virtual))return false;
++                if(Excess>Virtual&&!Defer(AmmoDefinitionFor(Item),Excess-Virtual))return false;
+                 Item.Magazine-=Excess;Item.VirtualMagazineAmmo-=Virtual;
+                 (*Parts)->RemoveField(TEXT("magazine"));
+                 bool EmptyCycle=true;
+@@ -182,7 +267,37 @@
+             }
+         }
+     }
+-    if(State.AmmoPouchVersion!=1){State.AmmoPouchVersion=1;Changed=true;}
++    if(State.AmmoPouch.Num())
++    {
++        TArray<FString> Keys;
++        State.AmmoPouch.GetKeys(Keys);Keys.Sort();
++        for(const auto& Id:Keys)
++        {
++            int64& Left=State.AmmoPouch.FindChecked(Id);
++            if(Left<0||Left>ColdSteelAmmo::MaxCount)return false;
++            if(AmmoType(Id)&&Definitions.Contains(Id))
++            {
++                // This compatibility balance can be larger than both grids combined.
++                for(auto& Stack:State.Items)
++                    if(Left&&IsCarriedStack(Stack)&&Stack.Definition==Id&&Stack.Count<999)
++                    {
++                        const int64 N=FMath::Min<int64>(Left,999-Stack.Count);
++                        Stack.Count+=N;Left-=N;Changed=true;
++                    }
++                bool BagFull=false;
++                while(Left>0)
++                {
++                    const int64 N=FMath::Min<int64>(999,Left);
++                    if(!BagFull)BagFull=!AddAmmoToState(State,Id,N);
++                    if(BagFull&&(State.WarehouseLayoutVersion!=1||!ColdSteelWarehouse::Insert(State.Items,
++                        CreateItem(Id,N),State.WarehousePages*ColdSteelWarehouse::CellsPerPage)))break;
++                    Left-=N;Changed=true;
++                }
++            }
++            if(!Left){State.AmmoPouch.Remove(Id);Changed=true;}
++        }
++    }
++    if(State.AmmoPouchVersion!=2){State.AmmoPouchVersion=2;Changed=true;}
+     return true;
+ }
+ bool UColdSteelStatusModel::CanSwitchAmmo(const FString& WeaponId,const FString& Target) const
+@@ -199,12 +314,15 @@
+     auto* Gun=State.Items.FindByPredicate([&](const auto& I){return I.InstanceId==WeaponId&&I.Place==1;});
+     if(!Gun)return false;
+     const int32 Refund=FMath::Max(0,Gun->Magazine-Gun->VirtualMagazineAmmo);
+-    if(!AddAmmoToState(State,AmmoDefinitionFor(*Gun),Refund))return false;
++    const FString OldAmmo=AmmoDefinitionFor(*Gun);
+     const bool Infinite=!ColdSteelInventory::IsBow(*Gun)&&CurrentPawn->HasInfiniteReserveAmmoFor(Target);
+     const int32 Want=FMath::Min(Capacity,LoadLimit);
+-    const int32 Loaded=Infinite?Want:int32(FMath::Min<int64>(Want,State.AmmoPouch.FindRef(Target)));
++    const int32 Loaded=Infinite?Want:int32(FMath::Min<int64>(Want,State.CarriedAmmo(Target)));
+     if(Loaded<=0)return false;
+-    if(!Infinite)State.AmmoPouch.FindOrAdd(Target)-=Loaded;
++    if(!ExchangeAmmo(State,Target,Infinite?0:Loaded,OldAmmo,Refund))
++    {Message=TEXT("背包放不下退回的弹药，未切换弹种");return false;}
++    Gun=State.Items.FindByPredicate([&](const auto& I){return I.InstanceId==WeaponId&&I.Place==1;});
++    if(!Gun)return false;
+     Gun->Magazine=Loaded;Gun->VirtualMagazineAmmo=Infinite?Loaded:0;Gun->LoadedAmmoType=Target;
+     if(!WeaponReloadStages::SetNeedsCycle(*Gun,NeedsCycle))return false;
+     if((Gun->Definition==TEXT("ue_dan_wesson715")||Gun->Definition==TEXT("ue_rsh12")))

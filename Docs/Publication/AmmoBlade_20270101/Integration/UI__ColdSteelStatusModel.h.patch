@@ -1,0 +1,12 @@
+--- a/Source/FPSGAME/UI/ColdSteelStatusModel.h
++++ b/Source/FPSGAME/UI/ColdSteelStatusModel.h
+@@ -677,6 +677,9 @@
+     int64 PouchCount(const FString& Id) const;
+     bool GrantAmmo(const FString& Id,int64 Count);
+     bool SpendAmmo(const FString& Id,int64 Count);
++    bool RebaseAmmoStacks(FColdSteelProfile& Incoming,const FColdSteelProfile& Previous,const FString& Id) const;
++    bool SetCarriedAmmo(FColdSteelProfile& State,const FString& Id,int64 Count) const;
++    bool ExchangeAmmo(FColdSteelProfile& State,const FString& Debit,int32 Taken,const FString& Credit,int32 Refund) const;
+     bool AddAmmoToState(FColdSteelProfile& State,const FString& Id,int64 Count) const;
+     bool CanSwitchAmmo(const FString& WeaponId,const FString& Target) const;
+     bool SelectBowAmmo(const FString& WeaponId,const FString& Target);

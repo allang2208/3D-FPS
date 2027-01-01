@@ -1,0 +1,59 @@
+--- a/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp
++++ b/Source/FPSGAME/UI/ColdSteelInventoryRules.cpp
+@@ -187,6 +187,10 @@
+     if(!ColdSteelFood::Compatible(A,B))return false;
+     if(Text(A,TEXT("category"))==TEXT("gold") && Text(B,TEXT("category"))==TEXT("gold")) return true;
+     if(A.bIncineratorAmmo!=B.bIncineratorAmmo||A.StackMax<=1||A.StackMax!=B.StackMax||A.Definition!=B.Definition||A.Cooldown!=B.Cooldown)return false;
++    // Cosmetic snapshot differences between a saved box and a fresh pickup do not separate one SKU.
++    if(!A.bIncineratorAmmo&&A.StackMax==999&&(A.Definition.StartsWith(TEXT("ammo_"))||
++        A.Definition.StartsWith(TEXT("arrow_"))||A.Definition==TEXT("g18_pulse_marker")||
++        A.Definition==TEXT("astral_orrery_core")))return true;
+     auto Left=Object(A),Right=Object(B);if(!Left||!Right)return false;
+     // Match Godot dictionary equality: ordering and placement metadata are not identity.
+     for(const TCHAR* Key:{TEXT("instance_id"),TEXT("itemId"),TEXT("slot"),TEXT("backpack_slot"),TEXT("stack"),TEXT("_price"),TEXT("grid_x"),TEXT("grid_y"),TEXT("grid_w"),TEXT("grid_h")}){Left->RemoveField(Key);Right->RemoveField(Key);}
+@@ -433,7 +437,7 @@
+     {Reason=TEXT("专注打断扣魔记录无效");return false;}
+     if(P.SoulCurrencyVersion<0||P.SoulCurrencyVersion>1||P.Souls<0||P.Souls>9007199254740991ll||P.ServerSoulCredits<0||P.ServerSoulCredits>9007199254740991ll||P.ServerSoulDebits<0||P.ServerSoulDebits>9007199254740991ll)
+     {Reason=TEXT("灵魂余额或版本无效");return false;}
+-    if(P.AmmoPouchVersion<0||P.AmmoPouchVersion>1){Reason=TEXT("弹药袋版本无效");return false;}
++    if(P.AmmoPouchVersion<0||P.AmmoPouchVersion>2){Reason=TEXT("弹药袋版本无效");return false;}
+     for(const auto& Pair:P.AmmoPouch)if(Pair.Key.IsEmpty()||Pair.Value<0||Pair.Value>9007199254740991ll){Reason=TEXT("弹药袋数量无效");return false;}
+     if(!ColdSteelSkills::Validate(P,Reason))return false;
+     if(!ColdSteelQuickBar::Validate(P,Reason))return false;
+@@ -743,12 +747,36 @@
+ {
+     Changed=false;
+     if(!RestoreNightjarAs1911(Item,Changed,Reason))return false;
++    if(Item.bIncineratorAmmo)return true;
++    const bool AmmoBox=Item.Definition.StartsWith(TEXT("ammo_"))||Item.Definition.StartsWith(TEXT("arrow_"))||
++        Item.Definition==TEXT("g18_pulse_marker")||Item.Definition==TEXT("astral_orrery_core");
++    if(AmmoBox && (Item.StackMax!=999 || Number(Item,TEXT("grid_w"))!=2 || Number(Item,TEXT("grid_h"))!=1))
++    {
++        // Restore the catalog payload as well as geometry so existing rounds can merge with new stacks.
++        static const TSharedPtr<FJsonObject> Catalog=[]{
++            FString Raw;TSharedPtr<FJsonObject> Root;
++            if(FFileHelper::LoadFileToString(Raw,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/items.json"))))
++                FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Raw),Root);
++            return Root;
++        }();
++        const TSharedPtr<FJsonObject>* Record=nullptr;
++        if(Catalog&&Catalog->TryGetObjectField(Item.Definition,Record)&&Record)
++        {
++            Item.Data.Reset();
++            FJsonSerializer::Serialize(Record->ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));
++            Item.StackMax=999;Item.Magazine=Item.Reserve=Item.VirtualMagazineAmmo=0;
++            Item.bRotated=false;Item.Width=2;Item.Height=1;Changed=true;
++            return true;
++        }
++    }
+     // 作者占格字段（grid_w/grid_h）变更后的旧实例回填：实例 Data 快照按旧尺寸
+     // 自洽（缺字段＝默认 1×1），严格校验可入；迁移把当前口径写回快照并按新
+     // 占格重新落位。2026-10-01：enchant_scroll_* 1×1→1×2 竖直，金属锭 1×1→2×1。
+     static const struct {const TCHAR* Prefix;const TCHAR* Exact;int32 W;int32 H;} Rules[]=
+     {
+         {TEXT("enchant_scroll_"),nullptr,1,2},
++        // Resize only in the relocation pass, after validating the original 1x1 grid.
++        {nullptr,TEXT("search_resin_adhesive"),2,1},
+         // Fish retain their old snapshot footprint until the normal relocation pass.
+         // This covers 1x2 silver trout, 2x3 trophies and 1x1 dried stacks without splitting them.
+         {TEXT("fish_"),nullptr,1,3},

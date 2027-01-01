@@ -1,0 +1,39 @@
+--- a/Source/FPSGAME/UI/ColdSteelProfileItems.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfileItems.cpp
+@@ -107,7 +107,7 @@
+     if(const FString* Data=Definitions.Find(I.Definition))I.Data=*Data;
+     ColdSteelItemRarity::Normalize(I);
+     I.LoadedAmmoType=AmmoGroupFor(I);
+-    const bool HasNoMagazine=IsMeleeWeapon(I)||IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelInventory::IsShield(I);
++    const bool HasNoMagazine=AmmoType(I.Definition)||IsMeleeWeapon(I)||IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelInventory::IsShield(I);
+     I.Magazine=HasNoMagazine?0:Number(I,TEXT("gunsmith_base_mag"),30);
+     if(HasNoMagazine)I.Reserve=0;
+     I.StackMax=Number(I,TEXT("maxStack"),Number(I,TEXT("stack_max"),1));
+@@ -133,6 +133,16 @@
+         if(!ColdSteelInventory::MigrateAuthoredItemFootprint(Item,Converted,Why))return false;
+     }
+     Item.Definition=ColdSteelStaff::CanonicalDefinition(Item.Definition);
++    if(AmmoType(Item.Definition)||Item.Definition==TEXT("g18_pulse_marker")||Item.Definition==TEXT("astral_orrery_core"))
++    {
++        // Restore the host's own label, mesh and stack geometry before validating a guest layout.
++        if(Item.Count<=0||Item.Count>999||!Definitions.Contains(Item.Definition))return false;
++        const auto Canonical=CreateItem(Item.Definition,Item.Count);
++        Item.Data=Canonical.Data;Item.StackMax=Canonical.StackMax;
++        Item.Magazine=Item.Reserve=Item.VirtualMagazineAmmo=0;
++        Item.LoadedAmmoType.Reset();
++        ColdSteelInventory::ApplyOrientation(Item,Item.bRotated?1:0);
++    }
+     // Stage 1 Wildlife Loot Consolidation: canonicalize any unmigrated legacy guest item IDs.
+     {
+         FString Remapped;
+@@ -413,8 +423,8 @@
+     if(HasNetworkContainerView()&&(Place==4||(FindItem(Id)&&FindItem(Id)->Place==4)))
+         return RequestContainerOperation(uint8(EColdSteelInventoryAction::ContainerMove),Id,Place,Cell,Orientation);
+     SyncRuntime();
+-    // 与 TransferWarehouse 同口径：拖拽把储物箱里的弹药物品放进背包/夹层＝转弹药池。
+-    if(const FColdSteelItem* Prev=FindItem(Id);(Place==0||Place==ColdSteelCompartment::Place)&&Prev&&Prev->Place==ColdSteelWarehouse::Place&&!Prev->Container.IsEmpty()&&AmmoType(Prev->Definition))
++    // 只转换旧版焚化炉暂存的虚拟堆。
++    if(const FColdSteelItem* Prev=FindItem(Id);(Place==0||Place==ColdSteelCompartment::Place)&&Prev&&Prev->Place==ColdSteelWarehouse::Place&&!Prev->Container.IsEmpty()&&Prev->bIncineratorAmmo)
+         return ConvertChestAmmoToPool(Id);
+     if(Place==1 && IsLoadoutSlot(Cell))
+     {

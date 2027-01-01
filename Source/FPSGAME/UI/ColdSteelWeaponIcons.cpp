@@ -39,6 +39,7 @@
 #include "../Weapons/AKMBodyExterior.h"
 #include "../Weapons/RSH12MuzzleAssets.h"
 #include "../Weapons/Super90WeaponAssets.h"
+#include "../Weapons/OverUnder725Assets.h"
 #include "../Weapons/M24WeaponAssets.h"
 #include "../Weapons/M249WeaponAssets.h"
 #include "../Weapons/Super90SpeedloaderAssets.h"
@@ -76,9 +77,11 @@
 #include "Serialization/JsonSerializer.h"
 #endif
 
-bool UColdSteelWeaponIcons::Supports(const FColdSteelItem& I) const {return ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelMeleePreview::Supports(I)||ProductionHarvestAssets::IsIconSubject(I.Definition)||ColdSteelEquipmentIconMesh(I).IsValid()||(I.Definition==TEXT("ue_m4a1")||I.Definition==TEXT("ue_hk416"))||I.Definition==TEXT("ue_akm")||I.Definition==TEXT("ue_a762")||I.Definition==TEXT("ue_lmg201")||I.Definition==TEXT("ue_super90")||I.Definition==TEXT("ue_m870")||I.Definition==TEXT("ue_svd")||I.Definition==TEXT("ue_svch")||I.Definition==TEXT("ue_m24")||I.Definition==TEXT("ue_saiga12k")||I.Definition==TEXT("ue_pkm_lowpoly")||I.Definition==TEXT("ue_m249")||I.Definition==TEXT("ue_qbz191")||I.Definition==TEXT("ue_ash12")||I.Definition==TEXT("ue_m16a2")||((I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011"))||(I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")));}
+bool UColdSteelWeaponIcons::Supports(const FColdSteelItem& I) const {return ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelMeleePreview::Supports(I)||ProductionHarvestAssets::IsIconSubject(I.Definition)||ColdSteelEquipmentIconMesh(I).IsValid()||(I.Definition==TEXT("ue_m4a1")||I.Definition==TEXT("ue_hk416"))||I.Definition==TEXT("ue_akm")||I.Definition==TEXT("ue_a762")||I.Definition==TEXT("ue_lmg201")||I.Definition==TEXT("ue_super90")||I.Definition==TEXT("ue_725")||I.Definition==TEXT("ue_m870")||I.Definition==TEXT("ue_svd")||I.Definition==TEXT("ue_svch")||I.Definition==TEXT("ue_m24")||I.Definition==TEXT("ue_saiga12k")||I.Definition==TEXT("ue_pkm_lowpoly")||I.Definition==TEXT("ue_m249")||I.Definition==TEXT("ue_qbz191")||I.Definition==TEXT("ue_ash12")||I.Definition==TEXT("ue_m16a2")||((I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011"))||(I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")));}
 static FString RequestedCatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed)
 {
+    if(Definition==OverUnder725::Id && Installed.FindRef(OverUnder725::BarrelSlot)==OverUnder725::ShortBarrel)
+        return TEXT("ue_725_short_barrel");
     if(Definition==M249WeaponAssets::Definition&&!M249WeaponAssets::HasFactoryBipod(Installed.FindRef(TEXT("bipod"))))
         return TEXT("ue_m249_no_bipod");
     if(Definition==A762Amethyst::Weapon)
@@ -226,6 +229,8 @@ FString UColdSteelWeaponIcons::Key(const FColdSteelItem& I) const
     if(bLiveLongGunStudio)Result+=TEXT("|longgun_studio=2");
     if(!bCatalogExport && Parts.FindRef(TEXT("stock"))==TEXT("skeleton"))
         Result+=TEXT("|frame_skin=3");
+    if(I.Definition==OverUnder725::Id && Parts.FindRef(OverUnder725::BarrelSlot)==OverUnder725::ShortBarrel)
+        Result+=TEXT("|short725=2");
     if(I.Definition==M870WeaponAssets::Definition)Result+=TEXT("|gun_only=2");
     if(I.Definition==TEXT("ue_rsh12"))Result+=TEXT("|barrel_frame=2|mechanism=1");
     if(I.Definition==TEXT("ue_m249"))Result+=TEXT("|icon_studio=6");
@@ -753,7 +758,14 @@ bool UColdSteelWeaponIcons::Prepare(const FColdSteelItem& I)
     const FVector Size=Bounds.GetSize(),Center=Bounds.GetCenter();const float Aspect=float(Width)/320.f;
     // .91f is the melee rule (ColdSteelMeleeIcon.cpp): the dominant axis fills 91% of the frame,
     // and the silhouette centre, not a magic offset, sits at the frame centre.
-    Capture->SetWorldLocation(FVector(Bounds.Min.X-200,Center.Y,Center.Z));Capture->SetWorldRotation(FRotator::ZeroRotator);Capture->OrthoWidth=FMath::Max(float(Size.Y),float(Size.Z)*Aspect)/.91f;
+    // Keep the same magnification as the matching full-length 725. Short_R1/Source/variant.json
+    // records the muzzle displacement in UE cm. Leave the actual bounds intact for pickups.
+    const bool bShort725=I.Definition==OverUnder725::Id && BoundsKey.Contains(TEXT("|short725="));
+    constexpr float Short725MuzzleShiftCm=16.271245f;
+    const float FramedLength=float(Size.Y)+(bShort725?Short725MuzzleShiftCm:0.f);
+    Capture->SetWorldLocation(FVector(Bounds.Min.X-200,Center.Y,Center.Z));
+    Capture->SetWorldRotation(FRotator::ZeroRotator);
+    Capture->OrthoWidth=FMath::Max(FramedLength,float(Size.Z)*Aspect)/.91f;
     Capture->bAutoCalculateOrthoPlanes=false;Capture->bUseCustomProjectionMatrix=true;Capture->CustomProjectionMatrix=FReversedZOrthoMatrix(Capture->OrthoWidth*.5f,Capture->OrthoWidth*.5f/Aspect,1.f/2000.f,-.1f);
     CaptureMeshes.Reset();CaptureMaterials.Reset();CaptureTextures.Reset();CaptureMeshes.Add(Mesh);
     // Only visible gun sections and mounted parts participate; hidden arms must not delay an icon.

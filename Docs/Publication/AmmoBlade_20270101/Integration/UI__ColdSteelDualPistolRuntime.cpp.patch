@@ -1,0 +1,35 @@
+--- a/Source/FPSGAME/UI/ColdSteelDualPistolRuntime.cpp
++++ b/Source/FPSGAME/UI/ColdSteelDualPistolRuntime.cpp
+@@ -46,13 +46,12 @@
+     if(!Gun)return 0;
+     const FString Def=AmmoDefinitionFor(*Gun);Requested=FMath::Clamp(Requested,0,Capacity-Gun->Magazine);
+     const bool Infinite=CurrentPawn->HasInfiniteReserveAmmoFor(Def);
+-    const int32 Taken=Infinite?Requested:int32(FMath::Min<int64>(Requested,P.AmmoPouch.FindRef(Def)));if(Taken<=0)return 0;
+-    if(!Infinite)P.AmmoPouch.FindOrAdd(Def)-=Taken;
++    const int32 Taken=Infinite?Requested:int32(FMath::Min<int64>(Requested,P.CarriedAmmo(Def)));if(Taken<=0)return 0;
+     Gun->Magazine+=Taken;
+     if(!WeaponReloadStages::SetNeedsCycle(*Gun,NeedsCycle))return 0;
+     if(Infinite)Gun->VirtualMagazineAmmo+=Taken;
+     if(Revolver(*Gun))Cases(*Gun,FMath::Max(Gun->Magazine,int32(ColdSteelInventory::Number(*Gun,TEXT("revolver_case_count"),0))));
+-    P.Items.RemoveAll([](const auto& I){return I.Count<=0;});
++    if(!Infinite&&!P.TakeAmmo(Def,Taken))return 0;
+     if(Completed)ColdSteelSkills::AddExperience(P,DexterousHandsSkill,DexterousHandsSkill.ReloadExperience);
+     return CommitState(P)?Taken:0;
+ }
+@@ -84,14 +83,14 @@
+     const FString AmmoId=AmmoDefinitionFor(*Gun);
+     const int32 Missing=FMath::Max(0,Capacity-Gun->Magazine);
+     // Range/training infinite reserves must not manufacture Cowboy ammunition.
+-    const int32 Taken=int32(FMath::Min<int64>(Missing,State.AmmoPouch.FindRef(AmmoId)));
++    const int32 Taken=int32(FMath::Min<int64>(Missing,State.CarriedAmmo(AmmoId)));
+     if(Taken<=0)return 0;
+     if(!WeaponReloadStages::SetNeedsCycle(*Gun,0))return 0;
+-    State.AmmoPouch.FindOrAdd(AmmoId)-=Taken;
+     Gun->Magazine+=Taken;
+     Gun->LoadedAmmoType=AmmoId;
+     // Retain unfired rounds, replace spent cases, and leave the cylinder ready.
+     if(Revolver(*Gun))Cases(*Gun,Gun->Magazine);
++    if(!State.TakeAmmo(AmmoId,Taken))return 0;
+     // Automatic enchantment reloads do not train the manual reload skill.
+     if(!CommitState(MoveTemp(State)))return 0;
+     if(CurrentPawn.IsValid())CurrentPawn->NotifyCowboyReload();

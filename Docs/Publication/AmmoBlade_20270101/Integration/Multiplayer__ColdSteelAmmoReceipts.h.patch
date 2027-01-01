@@ -1,0 +1,38 @@
+--- /dev/null
++++ b/Source/FPSGAME/Multiplayer/ColdSteelAmmoReceipts.h
+@@ -0,0 +1,35 @@
++#pragma once
++
++#include "../UI/ColdSteelStatusModel.h"
++
++namespace ColdSteelAmmoReceipts
++{
++// The wire carries absolute counts. Only allocate a transactional copy for a
++// multi-type change (usually a switch), never for a matching shot receipt.
++struct FChanges
++{
++    struct FRow { FString Id; int64 Count; };
++    TArray<FRow,TInlineAllocator<3>> Debits, Credits;
++    void Add(const FString& Id,int64 Local,int64 Server)
++    {
++        if(Local!=Server)(Local>Server?Debits:Credits).Add(FRow{Id,Server});
++    }
++    bool HasChanges() const { return !Debits.IsEmpty()||!Credits.IsEmpty(); }
++    bool Apply(const UColdSteelStatusModel& Model,FColdSteelProfile& Profile) const
++    {
++        if(!HasChanges())return true;
++        if(Debits.Num()+Credits.Num()==1)
++        {
++            const FRow& Row=Debits.IsEmpty()?Credits[0]:Debits[0];
++            return Model.SetCarriedAmmo(Profile,Row.Id,Row.Count);
++        }
++        // A full grid may need the cell freed by the debit. If the credit
++        // cannot fit, neither the inventory nor the magazine is acknowledged.
++        auto Trial=Profile;
++        for(const auto& Row:Debits)if(!Model.SetCarriedAmmo(Trial,Row.Id,Row.Count))return false;
++        for(const auto& Row:Credits)if(!Model.SetCarriedAmmo(Trial,Row.Id,Row.Count))return false;
++        Profile=MoveTemp(Trial);
++        return true;
++    }
++};
++}

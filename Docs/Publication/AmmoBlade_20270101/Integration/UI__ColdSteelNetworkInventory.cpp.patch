@@ -1,0 +1,16 @@
+--- a/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNetworkInventory.cpp
+@@ -39,7 +39,12 @@
+         else Next.Items.Add(Item);
+     }
+     for(const auto& Pair:Reply->PouchDelta)
+-        Next.AmmoPouch.FindOrAdd(Pair.Key)=FMath::Max<int64>(0,Next.AmmoPouch.FindRef(Pair.Key)+Pair.Value);
++        {
++            // Physical ammo has already arrived in Changed/Removed. This delta is migration debt only.
++            int64& Debt=Next.AmmoPouch.FindOrAdd(Pair.Key);
++            Debt=FMath::Max<int64>(0,Debt+Pair.Value);
++            if(!Debt)Next.AmmoPouch.Remove(Pair.Key);
++        }
+     Next.CampfireInventoryRevision=Reply->Revision;
+     Next.CampfireWorldReceipts=Reply->WorldReceipts;
+     if(Reply->bEquipmentChanged){Next.ActiveWeaponSlot=Reply->ActiveWeaponSlot;Next.ActiveProductionTool=Reply->ActiveProductionTool;}

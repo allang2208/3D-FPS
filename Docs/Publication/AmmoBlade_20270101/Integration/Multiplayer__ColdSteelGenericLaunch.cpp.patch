@@ -1,0 +1,40 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
+@@ -233,15 +233,15 @@
+     const int32 Wanted=FMath::Min(Missing,FMath::Max(1,FMath::RoundToInt(float(Capacity)*FMath::Clamp(CapacityFraction,0.f,1.f))));
+     const FString AmmoDef=ShadowModel->AmmoDefinitionFor(*Item);
+     const bool bInfinite=Shooter->HasInfiniteReserveAmmoFor(AmmoDef);
+-    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.AmmoPouch.FindRef(AmmoDef);
++    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.CarriedAmmo(AmmoDef);
+     const int32 Taken=int32(FMath::Min<int64>(Wanted,FMath::Max<int64>(0,AvailableReserve)));
+     if(Taken<=0)return 0;
+
+-    const auto BeforePouch=ShadowModel->Current.AmmoPouch;
++    const auto BeforePouch=ShadowModel->Current.AmmoTotals();
+     Item->Magazine+=Taken;
+     if(bInfinite)Item->VirtualMagazineAmmo+=Taken;
+-    else ShadowModel->Current.AmmoPouch.FindOrAdd(AmmoDef)=FMath::Max<int64>(0,ShadowModel->Current.AmmoPouch.FindRef(AmmoDef)-Taken);
+     if(auto* Ledger=ServerGunLedgers.Find(Instance))Ledger->Magazine=Item->Magazine;
++    if(!bInfinite)ShadowModel->Current.TakeAmmo(AmmoDef,Taken);
+     RecordPistolPouchChange(BeforePouch);
+     ApplyGenericCounters(Shooter,ShadowModel);
+     bServerDirty=true;
+@@ -264,15 +264,15 @@
+     const int32 Wanted=FMath::Min(Missing,Rounds);
+     const FString AmmoDef=ShadowModel->AmmoDefinitionFor(*Item);
+     const bool bInfinite=Shooter->HasInfiniteReserveAmmoFor(AmmoDef);
+-    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.AmmoPouch.FindRef(AmmoDef);
++    const int64 AvailableReserve=bInfinite?int64(Wanted):ShadowModel->Current.CarriedAmmo(AmmoDef);
+     const int32 Taken=int32(FMath::Min<int64>(Wanted,FMath::Max<int64>(0,AvailableReserve)));
+     if(Taken<=0)return 0;
+
+-    const auto BeforePouch=ShadowModel->Current.AmmoPouch;
++    const auto BeforePouch=ShadowModel->Current.AmmoTotals();
+     Item->Magazine+=Taken;
+     if(bInfinite)Item->VirtualMagazineAmmo+=Taken;
+-    else ShadowModel->Current.AmmoPouch.FindOrAdd(AmmoDef)=FMath::Max<int64>(0,ShadowModel->Current.AmmoPouch.FindRef(AmmoDef)-Taken);
+     if(auto* Ledger=ServerGunLedgers.Find(Instance))Ledger->Magazine=Item->Magazine;
++    if(!bInfinite)ShadowModel->Current.TakeAmmo(AmmoDef,Taken);
+     RecordPistolPouchChange(BeforePouch);
+     ApplyGenericCounters(Shooter,ShadowModel);
+     bServerDirty=true;

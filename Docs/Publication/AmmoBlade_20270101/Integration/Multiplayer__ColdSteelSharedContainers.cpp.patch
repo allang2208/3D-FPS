@@ -1,0 +1,19 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelSharedContainers.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelSharedContainers.cpp
+@@ -26,8 +26,14 @@
+     for(int32 N=0;N<Items.Num();++N)
+     {
+         auto& Item=Items[N];
+-        if(Item.Definition!=TEXT("ue_nightjar_n9")&&Item.Definition!=TEXT("alchemy_compound_stabilizer")&&Item.Definition!=TEXT("ue_tactical_magazine_belt")
+-            &&Item.Definition!=TEXT("ue_melee_combat_belt")&&Item.Definition!=TEXT("ue_arcane_conduit_belt"))continue;
++        if(!Item.Definition.StartsWith(TEXT("ammo_"))&&!Item.Definition.StartsWith(TEXT("arrow_"))
++            &&Item.Definition!=TEXT("g18_pulse_marker")&&Item.Definition!=TEXT("astral_orrery_core")
++            &&Item.Definition!=TEXT("search_resin_adhesive")
++            &&Item.Definition!=TEXT("ue_nightjar_n9")&&Item.Definition!=TEXT("alchemy_compound_stabilizer")&&Item.Definition!=TEXT("ue_tactical_magazine_belt")
++            &&Item.Definition!=TEXT("ue_melee_combat_belt")&&Item.Definition!=TEXT("ue_arcane_conduit_belt")
++            &&Item.Definition!=TEXT("leather_t1")&&Item.Definition!=TEXT("leather_t2")&&Item.Definition!=TEXT("leather_t3")
++            &&Item.Definition!=TEXT("leather_t4")&&Item.Definition!=TEXT("leather_t5")
++            &&!Item.Definition.StartsWith(TEXT("tailor_fabric_")))continue;
+         bool ItemChanged=false;
+         if(!MigrateAuthoredItemFootprint(Item,ItemChanged,Reason))return false;
+         if(!ItemChanged)continue;

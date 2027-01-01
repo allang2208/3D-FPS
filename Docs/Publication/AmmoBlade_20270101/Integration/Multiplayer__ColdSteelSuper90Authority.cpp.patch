@@ -1,0 +1,71 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelSuper90Authority.cpp
+@@ -1,4 +1,5 @@
+ #include "ColdSteelPlayerState.h"
++#include "ColdSteelAmmoReceipts.h"
+ #include "../Combat/FPSAttackQuery.h"
+ #include "../Combat/RangedAttackQuery.h"
+ #include "../FPSGAMECharacter.h"
+@@ -305,7 +306,7 @@
+ void AColdSteelPlayerState::RecordSuper90PouchChange(const FColdSteelProfile& Before,const FColdSteelProfile& After)
+ {
+     if(Super90PouchHistory.IsEmpty())Super90PouchHistory.Add(0,{0,0,0});
+-    for(int32 I=0;I<3;++I)Super90PouchDelta[I]+=After.AmmoPouch.FindRef(Super90Net::AmmoIds[I])-Before.AmmoPouch.FindRef(Super90Net::AmmoIds[I]);
++    for(int32 I=0;I<3;++I)Super90PouchDelta[I]+=After.CarriedAmmo(Super90Net::AmmoIds[I])-Before.CarriedAmmo(Super90Net::AmmoIds[I]);
+     Super90PouchHistory.Add(++Super90Revision,Super90PouchDelta);
+     if(Super90Revision>512)Super90PouchHistory.Remove(Super90Revision-512);
+     bServerDirty=true;ServerSaveTimer=20.f;
+@@ -317,9 +318,7 @@
+     if(!KeepServerPouch&&!Base)return false; // An expired upload cannot restore spent ammunition.
+     for(int32 I=0;I<3;++I)
+     {
+-        auto& Count=Incoming.AmmoPouch.FindOrAdd(Super90Net::AmmoIds[I]);
+-        // Tube and Saiga magazines now both spend from the same server pouch.
+-        Count=Previous.AmmoPouch.FindRef(Super90Net::AmmoIds[I]);
++        if(!ShadowModel->RebaseAmmoStacks(Incoming,Previous,Super90Net::AmmoIds[I]))return false;
+     }
+     const auto* Gunsmith=GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+     TMap<FString,int64> ResizeRefunds;bool Resized=false;
+@@ -342,9 +341,7 @@
+         }
+     for(const auto& Refund:ResizeRefunds)
+     {
+-        const int64 Count=Previous.AmmoPouch.FindRef(Refund.Key)+Refund.Value;
+-        if(Count>ColdSteelAmmo::MaxCount)return false;
+-        Incoming.AmmoPouch.Add(Refund.Key,Count);
++        if(!ShadowModel->AddAmmoToState(Incoming,Refund.Key,Refund.Value))return false;
+     }
+     // Make the resize/refund one authoritative inventory revision. Repeated
+     // or stale uploads then take the existing KeepServerPouch/items path.
+@@ -400,10 +397,13 @@
+     bPendingSuper90State=false;Model->SyncRuntime();auto State=Model->Snapshot();
+     for(int32 I=0;I<3;++I)
+     {
+-        auto& Count=State.AmmoPouch.FindOrAdd(Super90Net::AmmoIds[I]);
+-        // Counts are tied to the inventory revision; an old receipt cannot undo a newer pickup/trade.
+-        if(Receipt.InventoryRevision==State.CampfireInventoryRevision)
+-            Count=FMath::Clamp<int64>(Receipt.PouchCounts[I],0,ColdSteelAmmo::MaxCount);
++        ColdSteelAmmoReceipts::FChanges Changes;
++        for(int32 I=0;I<3;++I)
++        {
++            const FString Id=Super90Net::AmmoIds[I];
++            Changes.Add(Id,State.CarriedAmmo(Id),Receipt.PouchCounts[I]);
++        }
++        if(!Changes.Apply(*Model,State)){bHasLastSent=false;HeartbeatTimer=0.f;return;}
+     }
+     Super90AppliedRevision=Receipt.Revision;Super90AppliedPouchDelta=Receipt.PouchDelta;
+     Super90ServerWeapons.Reset();
+@@ -433,8 +433,11 @@
+ void AColdSteelPlayerState::PreserveSuper90ClientAmmo(FColdSteelProfile& Incoming) const
+ {
+     const auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();if(!Model)return;
+-    const auto Current=Model->Snapshot();
+-    for(const auto* Id:Super90Net::AmmoIds)Incoming.AmmoPouch.Add(Id,Current.AmmoPouch.FindRef(Id));
++    const auto& Current=Model->ProfileView();
++    // The new server inventory owns pickups, trades and freshly allocated refund
++    // stacks. Only protect local debits against a mirror of the same revision.
++    if(Incoming.CampfireInventoryRevision==Current.CampfireInventoryRevision)
++        for(const auto* Id:Super90Net::AmmoIds)Model->RebaseAmmoStacks(Incoming,Current,Id);
+     for(auto& I:Incoming.Items)if(TubeShotgunAssets::Supports(I.Definition))
+         if(const auto* Local=Current.Items.FindByPredicate([&](const auto& V){return V.InstanceId==I.InstanceId;}))Super90Net::CopyMagazine(I,*Local);
+ }

@@ -1,0 +1,30 @@
+--- a/Source/FPSGAME/UI/ColdSteelAcquisitionNotices.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAcquisitionNotices.cpp
+@@ -49,7 +49,7 @@
+     TMap<FString,const FColdSteelItem*> Previous;
+     for(const auto& I:Before.Items)if(AcquisitionOwned(I))Previous.Add(I.InstanceId,&I);
+     TSet<FString> Gained;
+-    for(const auto& I:After.Items)if(AcquisitionOwned(I))
++    for(const auto& I:After.Items)if(AcquisitionOwned(I)&&!AmmoType(I.Definition))
+     {
+         const auto* Old=Previous.FindRef(I.InstanceId);
+         if(!Old||Old->Definition!=I.Definition||Old->Count!=I.Count||Old->Data!=I.Data)Gained.Add(I.Definition);
+@@ -93,13 +93,14 @@
+             EnqueueAcquisition(MoveTemp(Notice));
+         }
+     }
+-    // Ammo lives in a pouch. Include owned live rounds so unloading a magazine is not a gain.
+-    for(const auto& Pair:After.AmmoPouch)
++    // Include owned live rounds so unloading a magazine is not a gain.
++    for(const auto& Pair:After.AmmoTotals())
+     {
+-        if(Pair.Value<=Before.AmmoPouch.FindRef(Pair.Key))continue;
++        if(Pair.Value<=Before.CarriedAmmo(Pair.Key))continue;
+         auto OwnedAmmo=[&](const FColdSteelProfile& Profile)
+         {
+-            int64 Total=Profile.AmmoPouch.FindRef(Pair.Key);
++            int64 Total=0;
++            for(const auto& Stack:Profile.Items)if(AcquisitionOwned(Stack)&&Stack.Definition==Pair.Key)Total+=Stack.Count;
+             for(const auto& I:Profile.Items)
+                 if(AcquisitionOwned(I)&&WeaponAmmoGroups.Contains(I.Definition)&&AmmoDefinitionFor(I)==Pair.Key)
+                     Total+=FMath::Max(0,I.Magazine-I.VirtualMagazineAmmo);

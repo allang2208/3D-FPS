@@ -40,6 +40,7 @@ private:
     float BaseBrightness=50.f,BladeLength=1.f;
     TWeakObjectPtr<USceneComponent> BoundBlade;
     bool bBladeAttached=false;
+    bool bRailArc=false;
     // ── 联机复制态：服务端生成电弧/雷柱，远端副本自载素材重演表现 ──
     UPROPERTY(Replicated) uint8 NetKind=0; // 0=链式电弧 1=雷枪柱 2=天罚终结天柱
     UPROPERTY(Replicated) FVector_NetQuantize NetStart;

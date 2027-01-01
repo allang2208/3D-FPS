@@ -1,0 +1,13 @@
+--- a/Source/FPSGAME/UI/ColdSteelInventoryTypes.h
++++ b/Source/FPSGAME/UI/ColdSteelInventoryTypes.h
+@@ -247,6 +247,10 @@
+     /** 储物容器键->容量页数（一页 18x12=216 格）。首次打开对应箱子时按档位登记，
+      *  之后只增不减，避免调低档位后箱内物品越界。 */
+     UPROPERTY() TMap<FString,int32> StoragePages;
++    // Version 2 stores active reserves only in Items. The legacy map holds unmigrated balances.
++    int64 CarriedAmmo(const FString& Id) const;
++    TMap<FString,int64> AmmoTotals() const;
++    bool TakeAmmo(FString Id, int64 Count);
+     UPROPERTY() int32 AmmoPouchVersion = 0;
+     UPROPERTY() TMap<FString,int64> AmmoPouch;
+     UPROPERTY() TArray<FString> Hotbar;

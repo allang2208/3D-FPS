@@ -4,12 +4,15 @@
 #include "../Combat/RangedAttackQuery.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "RuneSwordComponent.h"
+#include "Kukri/KukriWeaponComponent.h"
 #include "A762EMRail.h"
 #include "GunsmithSystem.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Production/ProductionToolComponent.h"
 #include "../Skills/FPSLightningArc.h"
+#include "../Skills/BladeLightningMagic.h"
+#include "../Skills/BladeSurfaceDischarge.h"
 #include "../Skills/MagicOcclusion.h"
 #include "../Skills/FPSElectricMagicComponent.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -51,6 +54,7 @@ UFPSMeleeLightningComponent::UFPSMeleeLightningComponent()
     PrimaryComponentTick.TickGroup=TG_PostUpdateWork;
     ChainAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Skills/Lightning/NS_LightningChain.NS_LightningChain")));
     BladeAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Weapons/ElectrifiedMelee/NS_ElectrifiedBlade.NS_ElectrifiedBlade")));
+    MeleeBladeAsset=TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/Weapons/ElectrifiedMelee/LightningMagic/NS_ElectrifiedLightningMagic.NS_ElectrifiedLightningMagic")));
     OrbitMeshAsset=TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/Weapons/ElectrifiedMelee/OrbitV2/SM_ElectrifiedOrbit.SM_ElectrifiedOrbit")));
     OrbitMaterialAsset=TSoftObjectPtr<UMaterialInterface>(FSoftObjectPath(TEXT("/Game/Weapons/ElectrifiedMelee/OrbitV2/M_ElectrifiedOrbit.M_ElectrifiedOrbit")));
 }
@@ -59,12 +63,40 @@ void UFPSMeleeLightningComponent::BeginPlay()
 {
     Super::BeginPlay();AddTickPrerequisiteActor(GetOwner());
     if(auto* Sword=GetOwner()->FindComponentByClass<URuneSwordComponent>())AddTickPrerequisiteComponent(Sword);
+    if(auto* Knife=GetOwner()->FindComponentByClass<UKukriWeaponComponent>())AddTickPrerequisiteComponent(Knife);
     if(auto* Tool=GetOwner()->FindComponentByClass<UProductionToolComponent>())AddTickPrerequisiteComponent(Tool);
     CosmeticRandom.Initialize(int32(FPlatformTime::Cycles()));
-    if(const auto* Pawn=Cast<APawn>(GetOwner());Pawn&&Pawn->IsLocallyControlled())
-        Profile=ColdSteelAuthority::ForPawn(Pawn);
-    if(auto* M=Profile.Get())ProfileChanged=M->OnChanged.AddUObject(this,&ThisClass::RefreshEquipment);
-    RefreshEquipment();
+    if(auto* Pawn=Cast<APawn>(GetOwner());Pawn&&!IsDedicatedServerLightning(this))
+    {
+        Pawn->ReceiveControllerChangedDelegate.AddUniqueDynamic(this,&ThisClass::PossessionChanged);
+        PossessionChanged(Pawn,nullptr,Pawn->GetController());
+    }
+}
+
+void UFPSMeleeLightningComponent::PossessionChanged(APawn* Pawn,AController*,AController*)
+{
+    ConfigureLocalProfile(Pawn&&Pawn->IsLocallyControlled()?ColdSteelAuthority::ForPawn(Pawn):nullptr);
+}
+
+void UFPSMeleeLightningComponent::ConfigureLocalProfile(UColdSteelStatusModel* LocalProfile)
+{
+    // Possession may come after component BeginPlay. Attaching a saved profile
+    // can also call ApplyColdSteelProfile without an inventory change broadcast.
+    const auto* Pawn=Cast<APawn>(GetOwner());
+    if(LocalProfile&&(!Pawn||!Pawn->IsLocallyControlled()||LocalProfile!=ColdSteelAuthority::ForPawn(Pawn)))return;
+    if(Profile.Get()!=LocalProfile||(!LocalProfile&&ProfileChanged.IsValid()))
+    {
+        if(auto* Previous=Profile.Get())Previous->OnChanged.Remove(ProfileChanged);
+        ProfileChanged.Reset();
+        Profile=LocalProfile;
+        VisualItem.Reset();
+        VisualDataHash=0;
+        bBladeEnabled=false;
+        if(!bEMRailBarrelEnabled)ClearBlade();
+        if(LocalProfile)ProfileChanged=LocalProfile->OnChanged.AddUObject(this,&ThisClass::RefreshEquipment);
+    }
+    if(LocalProfile)RefreshEquipment();
+    else SetComponentTickEnabled(bEMRailBarrelEnabled||!Waves.IsEmpty());
 }
 
 bool UFPSMeleeLightningComponent::IsEnemy(AActor* Target,AActor* Owner)
@@ -210,22 +242,61 @@ void UFPSMeleeLightningComponent::ShowArc(const FVector& Start,const FVector& En
     }
 }
 
+void UFPSMeleeLightningComponent::RequestBladeVisuals()
+{
+    // Keep the spell and the original fine forks independent. A completed
+    // streamable handle is not proof that its requested objects resolved.
+    const double Now=GetWorld()->GetTimeSeconds();
+    auto& Stream=UAssetManager::GetStreamableManager();
+    if(!MeleeBladeSystem||!ChainSystem)
+    {
+        if(MeleeLoadHandle&&(MeleeLoadHandle->HasLoadCompleted()||MeleeLoadHandle->WasCanceled()))
+        {
+            MeleeBladeSystem=MeleeBladeAsset.Get();
+            ChainSystem=ChainAsset.Get();
+            MeleeLoadHandle.Reset();
+        }
+        if(!MeleeLoadHandle&&Now>=NextBladeLoadAttempt)
+        {
+            if(!MeleeBladeSystem)MeleeBladeSystem=MeleeBladeAsset.Get();
+            if(!ChainSystem)ChainSystem=ChainAsset.Get();
+            if(!MeleeBladeSystem||!ChainSystem)
+            {
+                NextBladeLoadAttempt=Now+1.;
+                MeleeLoadHandle=Stream.RequestAsyncLoad(
+                    TArray<FSoftObjectPath>{MeleeBladeAsset.ToSoftObjectPath(),ChainAsset.ToSoftObjectPath()},
+                    FStreamableDelegate());
+            }
+        }
+    }
+    if(!OrbitMesh||!OrbitMaterial)
+    {
+        if(FragmentLoadHandle&&(FragmentLoadHandle->HasLoadCompleted()||FragmentLoadHandle->WasCanceled()))
+        {
+            OrbitMesh=OrbitMeshAsset.Get();
+            OrbitMaterial=OrbitMaterialAsset.Get();
+            FragmentLoadHandle.Reset();
+        }
+        if(!FragmentLoadHandle&&Now>=NextFragmentLoadAttempt)
+        {
+            if(!OrbitMesh)OrbitMesh=OrbitMeshAsset.Get();
+            if(!OrbitMaterial)OrbitMaterial=OrbitMaterialAsset.Get();
+            if(!OrbitMesh||!OrbitMaterial)
+            {
+                NextFragmentLoadAttempt=Now+1.;
+                FragmentLoadHandle=Stream.RequestAsyncLoad(
+                    TArray<FSoftObjectPath>{OrbitMeshAsset.ToSoftObjectPath(),OrbitMaterialAsset.ToSoftObjectPath()},
+                    FStreamableDelegate());
+            }
+        }
+    }
+}
+
 void UFPSMeleeLightningComponent::EnsureVisualAssetsLoaded()
 {
     if(IsDedicatedServerLightning(this))return;
+    if(bBladeEnabled)RequestBladeVisuals();
     // The A762 barrel and elemental arrows still use the shared ribbon system.
-    // The V1 blade has a different particle lifetime and its own streamable handle.
-    if(bBladeEnabled&&!MeleeLoadHandle.IsValid()&&!MeleeBladeSystem)
-    {
-        const FSoftObjectPath V1Path(TEXT("/Game/Weapons/ElectrifiedMelee/V1/NS_ElectrifiedBladeV1.NS_ElectrifiedBladeV1"));
-        MeleeLoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(
-            TArray<FSoftObjectPath>{ChainAsset.ToSoftObjectPath(),V1Path},
-            FStreamableDelegate::CreateWeakLambda(this,[this,V1Path]()
-            {
-                ChainSystem=ChainAsset.Get();
-                MeleeBladeSystem=Cast<UNiagaraSystem>(V1Path.ResolveObject());
-            }));
-    }
     if(!bEMRailBarrelEnabled||LoadHandle.IsValid()||BladeSystem)return;
     LoadHandle=UAssetManager::GetStreamableManager().RequestAsyncLoad(
         TArray<FSoftObjectPath>{ChainAsset.ToSoftObjectPath(),BladeAsset.ToSoftObjectPath(),OrbitMeshAsset.ToSoftObjectPath(),OrbitMaterialAsset.ToSoftObjectPath()},
@@ -267,10 +338,19 @@ void UFPSMeleeLightningComponent::NotifyWorldWeaponChanged()
 void UFPSMeleeLightningComponent::RefreshEquipment()
 {
     auto* M=Profile.Get();if(!M)return;
-    const auto* Item=M->ActiveProductionTool();if(!Item)Item=M->Equipped();
+    const auto* Item=M->ActiveProductionTool();if(!Item)Item=M->ActiveKukriWeapon();
     const FString Id=Item?Item->InstanceId:FString();const uint32 Hash=Item?GetTypeHash(Item->Data):0;
-    if(Id==VisualItem&&Hash==VisualDataHash){NotifyWorldWeaponChanged();return;}
+    if(Id==VisualItem&&Hash==VisualDataHash)
+    {
+        if(bBladeEnabled)
+        {
+            if(!IsComponentTickEnabled())SetComponentTickEnabled(true);
+        }
+        else NotifyWorldWeaponChanged();
+        return;
+    }
     VisualItem=Id;VisualDataHash=Hash;bBladeEnabled=false;bEMRailBarrelEnabled=false;ClearBlade();
+    bShortBlade=Item&&(Item->Definition==TEXT("ue_kukri")||Item->Definition==TEXT("ue_crystal_dagger"));
     if(Item&&ColdSteelInventory::IsMeleeWeapon(*Item))
         if(const auto* E=GetWorld()->GetGameInstance()->GetSubsystem<UColdSteelEnhancementSystem>())
             bBladeEnabled=E->Effect(*Item,TEXT("electrifiedMelee"))>0.
@@ -292,9 +372,33 @@ void UFPSMeleeLightningComponent::TickBlade(float Delta)
 
     if(bBladeEnabled)
     {
+        if(!MeleeBladeSystem||!ChainSystem||!OrbitMesh||!OrbitMaterial)RequestBladeVisuals();
         if(!CachedTool.IsValid()&&GetOwner())CachedTool=GetOwner()->FindComponentByClass<UProductionToolComponent>();
         if(!CachedSword.IsValid()&&GetOwner())CachedSword=GetOwner()->FindComponentByClass<URuneSwordComponent>();
-        if(const auto* Tool=CachedTool.Get();Tool&&Tool->IsEquipped())
+        if(bShortBlade)
+        {
+            if(!CachedKnife.IsValid())CachedKnife=GetOwner()->FindComponentByClass<UKukriWeaponComponent>();
+            if(const auto* Knife=CachedKnife.Get();Knife&&Knife->IsEquipped())
+            {
+                auto* Blade=Knife->WeaponMesh(Knife->IsLoneOffhand());
+                if(Blade&&Blade->IsVisible()&&!Blade->bHiddenInGame&&Blade->GetStaticMesh())
+                {
+                    const FBox Bounds=Blade->GetStaticMesh()->GetBoundingBox();
+                    const FTransform& Weapon=Blade->GetComponentTransform();
+                    FVector Base=Bounds.GetCenter();Base.Z=Bounds.Min.Z;
+                    const FVector Axis=Weapon.TransformVector(FVector(0,0,Bounds.GetSize().Z));
+                    Length=Axis.Size();
+                    if(Length>1.f)
+                    {
+                        const FTransform Frame(FRotationMatrix::MakeFromXZ(Axis,Weapon.GetUnitAxis(EAxis::X)).ToQuat(),
+                            Weapon.TransformPosition(Base));
+                        LocalFrame=Frame.GetRelativeTransform(Weapon);
+                        Parent=Blade;bVisible=true;
+                    }
+                }
+            }
+        }
+        else if(const auto* Tool=CachedTool.Get();Tool&&Tool->IsEquipped())
             bVisible=Tool->GetEnchantmentBladeAttachment(Parent,Socket,LocalFrame,Length);
         else if(const auto* Sword=CachedSword.Get())
             bVisible=Sword->GetEnchantmentBladeAttachment(Parent,Socket,LocalFrame,Length);
@@ -333,12 +437,16 @@ void UFPSMeleeLightningComponent::TickBlade(float Delta)
     }
 
     if(!bVisible||!IsValid(Parent)){ClearBlade();return;}
-    // Only the rail owns a persistent light. Discard the old style even on a reused parent.
+    // The same modular component can swap meshes during a refit. Retire the
+    // previous blade's live arcs immediately, including those already fading.
+    const auto* BladeParent=bUsingEMRail?nullptr:Cast<UStaticMeshComponent>(Parent);
+    UStaticMesh* CurrentBlade=BladeParent?BladeParent->GetStaticMesh():nullptr;
     if(BladeAnchor&&(BladeAnchor->GetAttachParent()!=Parent||BladeAnchor->GetAttachSocketName()!=Socket
-        ||bBladeOwnerOnly!=bOwnerOnly||(BladeLight!=nullptr)!=bUsingEMRail))ClearBlade();
+        ||AnchoredBladeMesh.Get()!=CurrentBlade||bBladeOwnerOnly!=bOwnerOnly||(BladeLight!=nullptr)!=bUsingEMRail))ClearBlade();
     bBladeOwnerOnly=bOwnerOnly;
     if(!BladeAnchor)
     {
+        AnchoredBladeMesh=CurrentBlade;
         BladeAnchor=NewObject<USceneComponent>(GetOwner());
         BladeAnchor->SetMobility(EComponentMobility::Movable);
         BladeAnchor->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
@@ -369,6 +477,22 @@ void UFPSMeleeLightningComponent::TickBlade(float Delta)
         CachedBladeLightLumens=-1.f;
     }
     BladeAge+=Delta;
+    if(!bUsingEMRail)
+    {
+        // Keep the prior display during streaming and for tools without a blade
+        // contact map. Never draw the old full-length arc over the surface lanes.
+        if(BladeSurfaceDischarge::Update(SurfaceDischarge,*this,*BladeAnchor,CurrentBlade,MeleeBladeSystem,BladeAge,Length))
+        {
+            if(!BladeArcs.IsEmpty()||!OrbitPaths.IsEmpty()||!BladeRings.IsEmpty())ClearFreeArcs();
+            return;
+        }
+        // The V3 material carries its original secondary stroke, tapered
+        // forks and independent flash gaps even during cold Niagara startup.
+        UpdateFragments(Length,FMath::Clamp(Length*.06f,3.2f,6.5f),true);
+        if(!MeleeBladeSystem||(OrbitPaths.IsEmpty()&&!MeleeBladeSystem->IsReadyToRun()))return;
+        UpdateSpellOrbits(Length);
+        if(!BladeAnchor)return;
+    }
     UNiagaraSystem* ActiveSystem=bUsingEMRail?BladeSystem.Get():MeleeBladeSystem.Get();
     if(ActiveSystem)
     {
@@ -376,23 +500,26 @@ void UFPSMeleeLightningComponent::TickBlade(float Delta)
         BladeCountdown-=Delta;
         if(BladeCountdown<=0.f)
         {
-            BladeCountdown=bUsingEMRail?CosmeticRandom.FRandRange(.11f,.18f):CosmeticRandom.FRandRange(.11f,.16f);
+            BladeCountdown=bUsingEMRail?CosmeticRandom.FRandRange(.11f,.18f):CosmeticRandom.FRandRange(.095f,.15f);
             FActorSpawnParameters Params;Params.Owner=GetOwner();Params.Instigator=Cast<APawn>(GetOwner());
             Params.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
             if(auto* Arc=GetWorld()->SpawnActor<AFPSLightningArc>(BladeAnchor->GetComponentLocation(),BladeAnchor->GetComponentRotation(),Params))
             {
                 Arc->AddTickPrerequisiteComponent(this);
-                // V1 has no point light. Only the EM rail uses a persistent light.
                 if(bUsingEMRail)
                     Arc->InitializeBladeArc(ActiveSystem,BladeAnchor,Length,CosmeticRandom.RandRange(1,MAX_int32),bOwnerOnly,2.65f,FLinearColor(.18f,.78f,1.f),0.f);
                 else
-                    Arc->InitializeBladeArc(ActiveSystem,BladeAnchor,Length,CosmeticRandom.RandRange(1,MAX_int32),true,0.f,FLinearColor(.42f,.28f,1.f),0.f);
+                {
+                    Arc->InitializeBladeArc(ActiveSystem,BladeAnchor,Length,CosmeticRandom.RandRange(1,MAX_int32));
+                    // The older ribbons fade out without stacking their point lights.
+                    for(auto& Previous:BladeArcs)if(Previous.IsValid())Previous->SetBladeLightVisible(false);
+                }
                 BladeArcs.Add(Arc);
             }
         }
     }
     if(!bUsingEMRail)return;
-    UpdateBladeRings(Length,true,bOwnerOnly);
+    UpdateFragments(Length,2.65f,bOwnerOnly);
     if(BladeLight)
     {
         const FLinearColor DesiredColor(.18f,.78f,1.f);
@@ -436,7 +563,77 @@ void UFPSMeleeLightningComponent::TickBlade(float Delta)
     }
 }
 
-void UFPSMeleeLightningComponent::UpdateBladeRings(float Length,bool bEMRailStyle,bool bOwnerOnly)
+void UFPSMeleeLightningComponent::UpdateSpellOrbits(float Length)
+{
+    if(!BladeAnchor||!MeleeBladeSystem)return;
+    // The magic ribbons share the three V3 fragment frames. Each has a
+    // local spline but does not create a separate light or gameplay actor.
+    if(OrbitPaths.IsEmpty())
+    {
+        for(int32 I=0;I<BladeLightningMagic::OrbitCount;++I)
+        {
+            auto* Path=NewObject<USplineComponent>(GetOwner());
+            Path->SetMobility(EComponentMobility::Movable);
+            Path->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Path->SetGenerateOverlapEvents(false);
+            Path->SetCanEverAffectNavigation(false);
+            Path->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
+            Path->SetupAttachment(BladeAnchor);
+            GetOwner()->AddInstanceComponent(Path);
+            Path->RegisterComponent();
+
+            auto* Bolt=NewObject<UNiagaraComponent>(GetOwner());
+            Bolt->SetAutoActivate(false);
+            Bolt->SetCastShadow(false);
+            Bolt->bReceivesDecals=false;
+            Bolt->bVisibleInRayTracing=false;
+            Bolt->bAffectDynamicIndirectLighting=false;
+            Bolt->bAffectDistanceFieldLighting=false;
+            Bolt->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));
+            Bolt->SetupAttachment(Path);
+            GetOwner()->AddInstanceComponent(Bolt);
+            Bolt->RegisterComponent();
+            // The long strike carries the spell's Detail sparks; short orbits
+            // keep its two live ribbons without multiplying near-camera sprites.
+            BladeLightningMagic::Bind(*Bolt,MeleeBladeSystem,*Path,*BladeAnchor,.010f,false);
+            Bolt->AddTickPrerequisiteComponent(this);
+            OrbitPaths.Add(Path);
+            OrbitBolts.Add(Bolt);
+            OrbitCycles.Add(INDEX_NONE);
+        }
+    }
+    const float Radius=FMath::Clamp(Length*.06f,3.2f,6.5f);
+    const float Flash=!BladeArcs.IsEmpty()&&BladeArcs.Last().IsValid()?BladeArcs.Last()->BladeFlash():0.f;
+    for(int32 I=0;I<OrbitPaths.Num();++I)
+    {
+        auto* Path=OrbitPaths[I].Get();
+        auto* Bolt=OrbitBolts[I].Get();
+        if(!IsValid(Path)||!IsValid(Bolt)){ClearBlade();return;}
+        Path->SetRelativeTransform(BladeLightningMagic::Orbit(BladeAge,Length,I));
+
+        // Preserve V3's staggered pulse clock and travel. Re-strike the same
+        // component every fourth pulse, never rebuild a spline on every frame.
+        const float Speed=I==1?-.23f:.27f+I*.035f;
+        const float Clock=BladeAge*(11.f+FMath::Abs(Speed)*7.f)+I*(7.f/3.f);
+        const int32 Cycle=FMath::FloorToInt(Clock*.25f);
+        if(OrbitCycles[I]!=Cycle)
+        {
+            OrbitCycles[I]=Cycle;
+            FRandomStream Random(7919*(I+1)+Cycle);
+            const float R=Radius*(I==1?1.05f:.98f);
+            BladeLightningMagic::BuildBolt(*Path,Random,-.075f*R,.075f*R,R,0.f,FMath::DegreesToRadians(110.f));
+            BladeLightningMagic::Strike(*Bolt,*Path);
+        }
+        // Leave breaks between short flashes so the fine V3 forks can read.
+        const float RandomPulse=FMath::Frac(FMath::Sin(FMath::FloorToFloat(Clock)*31.17f+I*(79.3f/3.f))*43758.5453f);
+        const float Decay=FMath::Lerp(3.2f,5.1f,RandomPulse);
+        const float Pulse=RandomPulse<BladeLightningMagic::Fine::SingleFlashChance?0.f:
+            .12f+.88f*FMath::Pow(2.f,-FMath::Frac(Clock)*Decay);
+        Bolt->SetVariableFloat(TEXT("User._Brightness"),BladeLightningMagic::Brightness*Pulse*(1.f+.7f*Flash));
+    }
+}
+
+void UFPSMeleeLightningComponent::UpdateFragments(float Length,float Radius,bool bOwnerOnly)
 {
     if(!BladeAnchor||!OrbitMesh||!OrbitMaterial)return;
     // Three reusable open, forked electric fragments. Geometry and MIDs are
@@ -452,6 +649,9 @@ void UFPSMeleeLightningComponent::UpdateBladeRings(float Length,bool bEMRailStyl
             Ring->SetCastShadow(false);Ring->SetReceivesDecals(false);
             Ring->SetVisibleInRayTracing(false);Ring->bAffectDynamicIndirectLighting=false;Ring->bAffectDistanceFieldLighting=false;
             Ring->ComponentTags.AddUnique(TEXT("WeaponTransientFX"));Ring->SetOnlyOwnerSee(bOwnerOnly);
+            if(bOwnerOnly&&!BladeLight)
+                if(const auto* Parent=Cast<UPrimitiveComponent>(BladeAnchor->GetAttachParent()))
+                    Ring->SetFirstPersonPrimitiveType(Parent->FirstPersonPrimitiveType);
             Ring->SetupAttachment(BladeAnchor);
             GetOwner()->AddInstanceComponent(Ring);Ring->RegisterComponent();
             auto* Material=UMaterialInstanceDynamic::Create(OrbitMaterial,Ring);
@@ -459,31 +659,46 @@ void UFPSMeleeLightningComponent::UpdateBladeRings(float Length,bool bEMRailStyl
             Material->SetScalarParameterValue(TEXT("Speed"),I==1?-.23f:.27f+I*.035f);
             Ring->SetMaterial(0,Material);BladeRings.Add(Ring);
         }
-    const float Radius=bEMRailStyle?2.65f:FMath::Clamp(Length*.06f,3.2f,6.5f);
     const float Flash=!BladeArcs.IsEmpty()&&BladeArcs.Last().IsValid()?BladeArcs.Last()->BladeFlash():0.f;
     for(int32 I=0;I<BladeRings.Num();++I)
     {
-        const float Phase=I*2.f*PI/3.f;
-        const float Along=.15f+.70f*FMath::Frac(BladeAge*(.19f+.027f*I)+I/3.f);
-        const float Spin=Phase+BladeAge*(I==1?-2.4f:1.9f)+.28f*FMath::Sin(BladeAge*9.f+Phase);
-        const FQuat Orbit=FQuat(FVector::ForwardVector,Spin)
-            *FQuat(FVector::RightVector,.23f*FMath::Sin(BladeAge*2.f+Phase));
         // Authored fragments occupy only part of a 10 cm radius orbit. They
         // cannot form a solid hoop, even at the brightest instant.
         const float Scale=Radius*(I==1?1.05f:.98f)/10.f;
-        BladeRings[I]->SetRelativeTransform(FTransform(Orbit,FVector(Length*Along,0,0),FVector(Scale)));
+        FTransform Orbit=BladeLightningMagic::Orbit(BladeAge,Length,I);
+        Orbit.SetScale3D(FVector(Scale));
+        BladeRings[I]->SetRelativeTransform(Orbit);
         if(auto* Material=Cast<UMaterialInstanceDynamic>(BladeRings[I]->GetMaterial(0)))
             Material->SetScalarParameterValue(TEXT("Flash"),Flash);
     }
 }
 
-void UFPSMeleeLightningComponent::ClearBlade()
+void UFPSMeleeLightningComponent::ClearFreeArcs()
 {
     for(auto& Arc:BladeArcs)if(Arc.IsValid())Arc->Destroy();BladeArcs.Reset();
+    for(auto& Bolt:OrbitBolts)if(IsValid(Bolt))
+    {
+        Bolt->DeactivateImmediate();
+        GetOwner()->RemoveInstanceComponent(Bolt);
+        Bolt->DestroyComponent();
+    }
+    for(auto& Path:OrbitPaths)if(IsValid(Path))
+    {
+        GetOwner()->RemoveInstanceComponent(Path);
+        Path->DestroyComponent();
+    }
+    OrbitBolts.Reset();OrbitPaths.Reset();OrbitCycles.Reset();
     for(auto& Ring:BladeRings)if(IsValid(Ring)){GetOwner()->RemoveInstanceComponent(Ring);Ring->DestroyComponent();}BladeRings.Reset();
+}
+
+void UFPSMeleeLightningComponent::ClearBlade()
+{
+    BladeSurfaceDischarge::Clear(SurfaceDischarge);
+    ClearFreeArcs();
     if(BladeLight){GetOwner()->RemoveInstanceComponent(BladeLight);BladeLight->DestroyComponent();BladeLight=nullptr;}
     CachedBladeLightColor=FLinearColor(-1.f,-1.f,-1.f,1.f);CachedBladeLightRadius=-1.f;CachedBladeLightLength=-1.f;CachedBladeLightLumens=-1.f;
     if(BladeAnchor){GetOwner()->RemoveInstanceComponent(BladeAnchor);BladeAnchor->DestroyComponent();BladeAnchor=nullptr;}
+    AnchoredBladeMesh.Reset();
     BladeCountdown=0.f;BladeAge=0.f;
 }
 
@@ -503,7 +718,11 @@ void UFPSMeleeLightningComponent::TickComponent(float Delta,ELevelTick Type,FAct
 
 void UFPSMeleeLightningComponent::EndPlay(EEndPlayReason::Type Reason)
 {
+    if(auto* Pawn=Cast<APawn>(GetOwner()))
+        Pawn->ReceiveControllerChangedDelegate.RemoveDynamic(this,&ThisClass::PossessionChanged);
     if(auto* M=Profile.Get())M->OnChanged.Remove(ProfileChanged);
+    if(FragmentLoadHandle)FragmentLoadHandle->CancelHandle();
+    FragmentLoadHandle.Reset();
     if(MeleeLoadHandle)MeleeLoadHandle->CancelHandle();
     MeleeLoadHandle.Reset();
     if(LoadHandle)LoadHandle->CancelHandle();LoadHandle.Reset();

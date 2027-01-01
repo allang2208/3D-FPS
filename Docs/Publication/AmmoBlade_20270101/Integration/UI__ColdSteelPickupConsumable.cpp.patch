@@ -1,0 +1,44 @@
+--- a/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp
+@@ -15,10 +15,21 @@
+ #include "Components/StaticMeshComponent.h"
+ #include "Engine/StaticMesh.h"
+ #include "Materials/MaterialInterface.h"
++#include "ColdSteelAmmoPickupBoxes.inl"
+
+ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
+ {
+     const FString& Id=Item.Definition;
++    if(GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer())
++    {
++        FVector PickupBox;
++        if(AmmoPickupServerBox(Id,PickupBox))
++        {
++            Body->SetBoxExtent(PickupBox);
++            Mesh->SetStaticMesh(nullptr);
++            return true;
++        }
++    }
+     if(ColdSteelInventory::IsAfternoonNotebook(Item))
+     {
+         // Same measured hardcover geometry as the equipment folio.
+@@ -131,11 +142,14 @@
+         Body->SetBoxExtent(Bounds.BoxExtent.ComponentMax(FVector(1.f)));
+         return true;
+     }
+-    if(Id==TEXT("ammo_12g")||Id==TEXT("ammo_12g_flechette")||Id==TEXT("ammo_12g_slug"))
+-    {
+-        // Resolve by definition so existing saved drops also receive the authored carton.
+-        const TCHAR* Variant=Id==TEXT("ammo_12g")?TEXT("Buckshot"):Id==TEXT("ammo_12g_flechette")?TEXT("Flechette"):TEXT("Slug");
+-        const FString Path=FString::Printf(TEXT("/Game/Items/Ammo12Gauge20261012/Meshes/SM_12G_%s_Box.SM_12G_%s_Box"),Variant,Variant);
++    if(Id.StartsWith(TEXT("ammo_"))||Id.StartsWith(TEXT("arrow_"))||
++        Id==TEXT("g18_pulse_marker")||Id==TEXT("astral_orrery_core"))
++    {
++        // World pickups and the inventory share the same catalog definition. Rebuild legacy carton paths.
++        FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
++        if(Id.StartsWith(TEXT("ammo_"))&&(Path.IsEmpty()||Path.Contains(TEXT("/Ammo12Gauge20261012/"))))
++            Path=FString::Printf(TEXT("/Game/Items/AmmoCartons_20261231/SM_%s.SM_%s"),*Id,*Id);
++        if(Path.IsEmpty())return false;
+         auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
+         if(!Asset)return false;
+         const auto Bounds=Asset->GetBounds();

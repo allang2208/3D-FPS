@@ -1,4 +1,5 @@
 #include "FPSLightningArc.h"
+#include "BladeLightningMagic.h"
 #include "Components/SplineComponent.h"
 #include "Components/PointLightComponent.h"
 #include "NiagaraComponent.h"
@@ -210,45 +211,53 @@ void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent
     BoundBlade=BladeAnchor;bBladeAttached=true;bInitialized=true;
     bRailArc=CustomRadiusCM>0.f;
     Age=0.f;
-    Hold=bRailArc?.065f:.17f;
-    Fade=bRailArc?.115f:.18f;
-    BaseBrightness=bRailArc?56.f:32.f;
+    Hold=.065f;Fade=.115f;
+    BaseBrightness=bRailArc?56.f:BladeLightningMagic::Brightness;
     BladeLength=FMath::Max(1.f,Length);
-    FRandomStream Random(Seed);
-    const float Phase=Random.FRandRange(0.f,2*PI);
-    const float Width=bRailArc?.032f:.04f;
-
-    if(bRailArc)
+    FRandomStream Random(Seed);const float Phase=Random.FRandRange(0.f,2*PI);
+    // A short-lived, angular discharge along the blade. It does not trace a
+    // regular multi-turn coil; each strike picks a new silhouette.
+    const float Radius=bRailArc?CustomRadiusCM:FMath::Clamp(BladeLength*.06f,3.2f,6.5f);
+    const float Turns=Random.FRandRange(.35f,.72f)*(Random.RandRange(0,1)?1.f:-1.f);
+    if(!bRailArc)
     {
-        Path->ClearSplinePoints(false);
-        // A762 EM-Rail barrel corridor: preserve existing short-lived angular discharge.
-        const float Turns=Random.FRandRange(.35f,.72f)*(Random.RandRange(0,1)?1.f:-1.f);
-        for(int32 I=0;I<=24;++I)
-        {
-            const float T=I/24.f,Angle=Phase+T*Turns*2.f*PI+Random.FRandRange(-.24f,.24f);
-            const float R=CustomRadiusCM*Random.FRandRange(.74f,1.08f);
-            Path->AddSplinePoint(FVector(BladeLength*(.09f+.82f*T),FMath::Cos(Angle)*R+Random.FRandRange(-.9f,.9f),
-                FMath::Sin(Angle)*R+Random.FRandRange(-.9f,.9f)),ESplineCoordinateSpace::Local,false);
-            Path->SetSplinePointType(I,ESplinePointType::Linear,false);
-        }
+        // Build before activation: the spell samples the spline at spawn.
+        BladeLightningMagic::BuildBolt(*Path,Random,BladeLength*.09f,BladeLength*.91f,Radius,Phase,Turns*2.f*PI);
+        AttachToComponent(BladeAnchor,FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+        Path->SetRelativeTransform(FTransform::Identity);
+        // Bone publication -> enchant anchor -> local rotation -> Niagara. The
+        // attachment also carries later camera/weapon updates without a world copy.
+        PrimaryActorTick.TickGroup=TG_PostUpdateWork;
+        BladeLightningMagic::Bind(*FX,System,*Path,*BladeAnchor,.032f,true);
+        FX->AddTickPrerequisiteActor(this);
+        BladeLightningMagic::Strike(*FX,*Path);
+        SetLifeSpan(Hold+Fade+.05f);
+        // Reuse the arc's light, with only the newest blade arc allowed to light
+        // the scene. The light remains attached through inspect and swing motion.
+        ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
+        ImpactLight->SetLightColor(FLinearColor(.42f,.28f,1.f));
+        ImpactLight->SetUseInverseSquaredFalloff(true);
+        ImpactLight->SetAttenuationRadius(145.f);ImpactLight->SetSourceRadius(4.f);
+        ImpactLight->SetSourceLength(FMath::Min(60.f,BladeLength*.55f));
+        ImpactLight->SetRelativeLocation(FVector(BladeLength*.48f,0.f,3.f));
+        ImpactLight->SetRelativeRotation(FRotator(90.f,0.f,0.f));
+        ImpactLight->SetIndirectLightingIntensity(0.f);ImpactLight->SetVolumetricScatteringIntensity(0.f);
+        BaseLight=60.f;ImpactLight->SetIntensity(BaseLight*1.35f);ImpactLight->SetVisibility(true);
+        return;
     }
-    else
+
+    // A762 keeps the original shared asset, barrel radius and persistent light.
+    Path->ClearSplinePoints(false);
+    for(int32 I=0;I<=24;++I)
     {
-        // Original 30 September V1. Only the weapon attachment supplies motion
-        // between discharges. Keep the random stream and the 20 linear spans intact.
-        const float Radius=FMath::Clamp(BladeLength*.028f,1.1f,2.8f);
-        const float Turns=Random.FRandRange(1.2f,1.8f);
-        Path->ClearSplinePoints(false);
-        for(int32 I=0;I<=20;++I)
-        {
-            const float T=I/20.f,Angle=Phase+T*Turns*2*PI;
-            const float R=Radius*(.55f+.45f*FMath::Sin(PI*T));
-            Path->AddSplinePoint(FVector(BladeLength*(.04f+.92f*T),FMath::Cos(Angle)*R+Random.FRandRange(-.4f,.4f),
-                FMath::Sin(Angle)*R+Random.FRandRange(-.4f,.4f)),ESplineCoordinateSpace::Local,false);
-            Path->SetSplinePointType(I,ESplinePointType::Linear,false);
-        }
+        const float T=I/24.f,Angle=Phase+T*Turns*2*PI+Random.FRandRange(-.24f,.24f);
+        const float R=Radius*Random.FRandRange(.74f,1.08f);
+        Path->AddSplinePoint(FVector(BladeLength*(.09f+.82f*T),FMath::Cos(Angle)*R+Random.FRandRange(-.9f,.9f),
+            FMath::Sin(Angle)*R+Random.FRandRange(-.9f,.9f)),ESplineCoordinateSpace::Local,false);
+        Path->SetSplinePointType(I,ESplinePointType::Linear,false);
     }
     Path->UpdateSpline();
+    const float Width=.032f;
     AttachToComponent(BladeAnchor,FAttachmentTransformRules::SnapToTargetNotIncludingScale);
     Path->SetRelativeTransform(FTransform::Identity);
     FX->SetAsset(System);
@@ -257,7 +266,7 @@ void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent
     FX->SetVariableObject(TEXT("User.BladeSpline"),Path);
     FX->SetVariableFloat(TEXT("User.Progress"),1.f);
     FX->SetVariableFloat(TEXT("User._Width"),8.f*Width);
-    FX->SetVariableFloat(TEXT("User._Brightness"),bRailArc?BaseBrightness*(1.f+.55f*BladeFlash()):BaseBrightness);
+    FX->SetVariableFloat(TEXT("User._Brightness"),BaseBrightness*(1.f+.55f*BladeFlash()));
     FX->SetVariableFloat(TEXT("User._ColorHue"),0.f);
     FX->SetVariableFloat(TEXT("User.Jitter"),0.f);
     FX->SetVariableFloat(TEXT("User._DetailSpeed"),.0013f);
@@ -276,7 +285,7 @@ void AFPSLightningArc::InitializeBladeArc(UNiagaraSystem* System,USceneComponent
     FX->Activate(true);
     // Reuse the arc's light only when caller requests per-arc lighting; otherwise
     // UFPSMeleeLightningComponent drives one persistent BladeLight on BladeAnchor to avoid LightGrid churn.
-    if(bRailArc&&CustomBaseLight>0.f)
+    if(CustomBaseLight>0.f)
     {
         ImpactLight->SetIntensityUnits(ELightUnits::Lumens);
         ImpactLight->SetLightColor(CustomLightColor);
@@ -379,7 +388,7 @@ float AFPSLightningArc::BladeFlash() const
 }
 float AFPSLightningArc::BladeLightFactor() const
 {
-    if(!bRailArc)return 0.f;
+    if(!bBladeAttached)return 0.f;
     const float Alpha=Age<Hold?1.f:FMath::Clamp(1.f-(Age-Hold)/FMath::Max(.01f,Fade),0.f,1.f);
     return Alpha*(.45f+.90f*BladeFlash());
 }
@@ -419,15 +428,14 @@ void AFPSLightningArc::Tick(float Delta)
         const float LightAlpha=RampIn*FMath::Pow(1.f-LT,1.7f);
         ImpactLight->SetIntensity(BaseLight*LightAlpha*(1.f+1.25f*FMath::Exp(-Age*32.f)));if(Age>=Hold+Fade*1.45f)Destroy();return;
     }
-    if(bRailArc)SetActorRelativeRotation(FQuat(FVector::ForwardVector,Age*.7f));
+    if(bBladeAttached)SetActorRelativeRotation(FQuat(FVector::ForwardVector,Age*.7f));
     const float T=FMath::Clamp((Age-Hold)/Fade,0.f,1.f);
     float Alpha=1.f;
     float BrightnessScale=1.f;
     if(bBladeAttached)
     {
-        // Both attached arcs start at full strength. Only the rail adds a restrike.
         Alpha=Age<Hold?1.f:1.f-T;
-        if(bRailArc)BrightnessScale=1.f+.55f*BladeFlash();
+        BrightnessScale=1.f+.55f*BladeFlash();
     }
     else
     {

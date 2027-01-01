@@ -1,0 +1,30 @@
+--- a/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp
+@@ -281,12 +281,11 @@
+     }
+     if(!Best){bPersistenceBlocked=true;Message=TEXT("两个存档版本均不可读取，已保留原文件");return false;}
+     auto Clean=Best->Profile;
+-    int64 RecoveredGroundAmmo=0;
+-    for(const auto& Item:Clean.Items)if(Item.Place==2&&AmmoType(Item.Definition))RecoveredGroundAmmo+=Item.Count;
++    const bool Migrated=Clean.WarehouseLayoutVersion==0;
++    if(!ColdSteelWarehouse::MigrateLayout(Clean)){bPersistenceBlocked=true;Message=TEXT("仓库布局迁移失败，原存档保留");UE_LOG(LogTemp,Error,TEXT("ColdSteel profile %s load failed: %s"),*SaveSlot,*Message);return false;}
+     bool AmmoMigrated=false;
+-    if(!NormalizeAmmo(Clean,AmmoMigrated)){bPersistenceBlocked=true;Message=TEXT("弹药迁移失败，原存档保留");return false;}
+-    const bool Migrated=Clean.WarehouseLayoutVersion==0;
+-    if(!ColdSteelWarehouse::MigrateLayout(Clean)){bPersistenceBlocked=true;Message=TEXT("仓库布局迁移失败，原存档保留");return false;}
++    const bool HadLegacyAmmo=!Clean.AmmoPouch.IsEmpty();
++    if(!NormalizeAmmo(Clean,AmmoMigrated)){bPersistenceBlocked=true;Message=TEXT("弹药迁移失败，原存档保留");UE_LOG(LogTemp,Error,TEXT("ColdSteel profile %s load failed: %s"),*SaveSlot,*Message);return false;}
+     const bool SkillsMigrated=ColdSteelSkills::Migrate(Clean);
+     const bool SkillTreeMigrated=ColdSteelSkillTree::Migrate(Clean);
+     const bool QuickBarMigrated=ColdSteelQuickBar::Migrate(Clean);
+@@ -830,7 +829,9 @@
+     ApplyToPawn();
+     if(CurrentPawn.IsValid())UProgressiveInfectionComponent::GetOrAdd(CurrentPawn.Get())->Restore(Current.Infection);
+     RefreshDrops();OnChanged.Broadcast();
+-    if(RecoveredGroundAmmo>0)PostNotice(TEXT("旧版地面弹药已回收"),FString::Printf(TEXT("%lld 发已计入弹药袋"),RecoveredGroundAmmo));
++        if(HadLegacyAmmo)PostNotice(TEXT("旧版弹药迁移"),Clean.AmmoPouch.IsEmpty()
++        ?TEXT("已优先存入背包，超出部分存入个人主仓")
++        :TEXT("背包或主仓空间不足，余量已保留，腾出空间后再转入"));
+     if(SplitToWarehouseCount>0)PostNotice(TEXT("旧存档酒饮已拆瓶升级"),FString::Printf(TEXT("原容器已满，余下 %d 瓶已安全存入主仓库"),SplitToWarehouseCount));
+     return true;
+ }
