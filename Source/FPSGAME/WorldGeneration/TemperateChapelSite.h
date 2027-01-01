@@ -27,6 +27,13 @@ struct FTemperateChapelSite
     {
         return {Ground.X+X*Axis.X-Y*Axis.Y,Ground.Y+X*Axis.Y+Y*Axis.X};
     }
+    /** True strictly inside the Chapel interior Option A crypt stairwell hole (fully enclosed by Chapel masonry & watertight CryptEntry). */
+    bool IsInOptionACryptCutout(double WorldX,double WorldY) const
+    {
+        if(!bPlaced)return false;
+        const FVector2D Walk=Local({WorldX,WorldY})/AssemblyScale;
+        return Walk.X>=375. && Walk.X<=765. && Walk.Y>=165. && Walk.Y<=355.;
+    }
     static constexpr double FrontX=TemperateVillageLayout::CourtFront, BackX=TemperateVillageLayout::CourtBack;
     static constexpr double SideY=TemperateVillageLayout::CourtSide, GateHalf=TemperateVillageLayout::CourtOpening;
     static constexpr double ForecourtX=-2650.;
