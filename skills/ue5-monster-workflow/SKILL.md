@@ -5,7 +5,9 @@ description: 按怪物标准工作流开发、迭代和接入 FPSGAME 的 UE5 �
 
 # 共用规则入口
 
-**第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+**第一条（FPSGAME）　文件位置与引用路径。** **收尾只保留各在用分支的最新认可版、必要公共输入和恢复凭据。** 开发中可暂存旧版，收尾前完成依赖迁移，确认退役后直接逐件删除。无法直接删除但可安全移动，或用户指定手动删除时，集中移到对应实盘的 `trash/<批次>/`，保留相对路径并交用户处理。详见[收束工作流](../../skills/fpsgame-storage-cleanup/references/closeout.md)。 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+
+**第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `C:\Users\allan\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。新建或更新本项目的 `SKILL.md` 时，把本条规则紧随第一条固化于正文开头。
 
 **多段怪物攻击**　多段攻击从实际接触轨迹分段结算，伤害回调后复核中断。装备抵抗每次只走一次，保留玩家反制。[钟尾棘蟒与魔偶实例](references/hedge-serpent-combat-closeout.md)。
 
@@ -74,3 +76,7 @@ M66 焚骸的不对称绑定、侧倒/起身地形支撑、缩放根骨和权威
 试炼停战、指定首领索敌、友军禁招和召唤物晚加入见[怪物 AI](references/monster-ai.md)。持续攻击的起音、循环与尾音见[怪物音频](references/monster-audio.md)。光束、旋转门和扩散波共用服务器时钟的做法见[持续魔法联机](../ue5-skill-magic-workflow/references/persistent-magic-network.md)。
 
 多段长身领主的普通身体/要害历史命中、巨钟反击共鸣与软体尸体三档 LOD，读 [钟尾棘蟒历史命中、巨钟共鸣与尸体 LOD](references/belltail-serpent-longbody-drum.md)。
+
+## 本领域的收束
+
+回到认可模型后，确认停用包是否仍进入 AlwaysCook 或被制作目录枚举。同步修订制作索引，再核对保留包的绑定、动作和材料。 具体做法见[分支核对方法](../fpsgame-storage-cleanup/references/branch-checks.md)。专项测试只按用户要求执行。

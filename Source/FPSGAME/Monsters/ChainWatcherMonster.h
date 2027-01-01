@@ -448,9 +448,7 @@ private:
 
 /**
  * Client-only, zero-replication purple shockwave VFX for AChainWatcherMonster Attack 3 (GroundSlamAOE).
- * Purely reuses existing AlwaysCook shockwave/dust/crater/rubble assets (+0.00 MB VRAM, 0 Dedicated Server cost):
- *   - Primary & secondary trailing expanding purple ground waves (M_SupportBeam_SlamWave MID recolored arcane violet)
- *   - 3D raised electric-violet shockwave crest (SM_RootseerLord_ImpactRing + M_RootseerLord_RuptureFX)
+ *   - Ground-projected main ripple, trailing wave and violet crest on one surface.
  *   - Purple-tinted billowing stone dust (M_SupportBeam_SlamDust MID) + crater crack decal + slate rock debris
  *   - ue5-lighting-workflow compliant unitless shadow-free purple ground flash (k=7.0) + radial camera shake.
  */
@@ -502,17 +500,13 @@ private:
 	void UpdateVisuals(float AgeSeconds, const FVector& ViewLoc);
 
 	UPROPERTY(Transient) TObjectPtr<USceneComponent> Root;
-	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> PrimaryWaveRing;
-	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> TrailingWaveRing;
-	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> CrestRing3D;
+	UPROPERTY(Transient) TObjectPtr<UDynamicMeshComponent> GroundWave;
 	UPROPERTY(Transient) TObjectPtr<UDecalComponent> CrackDecal;
 	UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> RockChunks;
 	UPROPERTY(Transient) TObjectPtr<UInstancedStaticMeshComponent> DustPlumes;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> FlashLight;
 
-	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> PrimaryWaveMID;
-	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> TrailingWaveMID;
-	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CrestRingMID;
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> GroundWaveMID;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> CrackMID;
 	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> DustMID;
 
@@ -523,8 +517,5 @@ private:
 	float BlastRadiusCM = 460.f;
 	float Elapsed = 0.f;
 	bool bLaunched = false;
-	bool bHasPrimaryWave = false;
-	bool bHasTrailingWave = false;
-	bool bHasCrestRing = false;
 	bool bHasDustMat = false;
 };

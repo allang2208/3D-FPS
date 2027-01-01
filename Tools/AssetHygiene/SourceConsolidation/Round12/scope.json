@@ -1,0 +1,53 @@
+{
+ "Viper": [
+  "Weapons/PitViperV2_20261218/Export/Rigs/PitViper_V2_l.blend",
+  "Weapons/PitViperV2_20261218/Export/Rigs/PitViper_V2_r.blend",
+  "Weapons/PitViperV2_20261218/Export/Rigs/PitViper_V2_single.blend",
+  "Weapons/ViperSlideRear_20261218/Export/Rigs/single/Viper_Rear_single.blend",
+  "Weapons/ViperSlideRear_20261218/Export/Rigs/r/Viper_Rear_r.blend",
+  "Weapons/ViperSlideRear_20261218/Export/Rigs/mixed/Viper_Rear_mixed.blend",
+  "Weapons/ViperSlideRear_20261218/Export/Rigs/l/Viper_Rear_l.blend",
+  "Weapons/PistolBlade_20261218/Export/Rigs/v5/Viper_Tang_v5.blend",
+  "Weapons/PistolBlade_20261218/Export/Rigs/single/Viper_Tang_single.blend",
+  "Weapons/PistolBlade_20261218/Export/Rigs/r/Viper_Tang_r.blend",
+  "Weapons/PistolBlade_20261218/Export/Rigs/mixed/Viper_Tang_mixed.blend",
+  "Weapons/PistolBlade_20261218/Export/Rigs/l/Viper_Tang_l.blend"
+ ],
+ "Eclipse": [
+  "Weapons/ASH12EclipseX_20261215/Solar/EclipseX_Long.blend",
+  "Weapons/ASH12EclipseX_20261215/Signal/EclipseSignal.blend",
+  "Weapons/ASH12EclipseX_20261215/Signal/EclipseSignal_Reload.blend",
+  "Weapons/ASH12EclipseX_20261215/Signal/EclipseSignal_ReloadLong.blend",
+  "Weapons/ASH12EclipseX_20261215/Motion/EclipseMotion.blend",
+  "Weapons/ASH12EclipseX_20261215/Fit/EclipseFit.blend"
+ ],
+ "HK416": [
+  "HK416Reworked20260930/HK416_Gameplay_Editable.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_muzzle_false.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_muzzle_true.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_optic_false.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_optic_holographic.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_tactical_flashlight.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_tactical_laser.blend",
+  "HK416Reworked20260930/IconScenes/ue_hk416_underbarrel_vertical_foregrip.blend",
+  "HK416CommonAttachments20260930/HK416_angled_Animations_Editable.blend",
+  "HK416CommonAttachments20260930/HK416_canted_Animations_Editable.blend",
+  "HK416CommonAttachments20260930/HK416_drum_Animations_Editable.blend",
+  "HK416CommonAttachments20260930/HK416_Modular_Editable.blend",
+  "HK416CommonAttachments20260930/HK416_prism_Animations_Editable.blend",
+  "HK416CommonAttachments20260930/HK416_vertical_Animations_Editable.blend"
+ ],
+ "Spellbook": [
+  "SpellbookEvildeer20261009/Spellbook_Alchemy.blend",
+  "SpellbookEvildeer20261009/QuickMelee/Spellbook_QuickMelee.blend",
+  "SpellbookEvildeer20261009/PagesV1/Spellbook_16Pages.blend",
+  "SpellbookEvildeer20261009/InventoryIcon/Spellbook_InventoryIcon.blend",
+  "SpellbookEvildeer20261009/GripPhotoV3/Spellbook_PhotoGripV3.blend",
+  "SpellbookEvildeer20261009/GripPhotoV2/Spellbook_PhotoGripV2.blend",
+  "SpellbookEvildeer20261009/Focus/Spellbook_Focus.blend",
+  "SpellbookEvildeer20261009/Focus/Spellbook_Recover.blend",
+  "SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/Spellbook_PalmUp_Preview.blend",
+  "SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/Spellbook_PalmUp_Preview.blend"
+ ]
+}

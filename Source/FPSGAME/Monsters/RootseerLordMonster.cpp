@@ -369,6 +369,11 @@ void ARootseerLordMonster::BeginPlay()
 
 void ARootseerLordMonster::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (WaistFinalized.IsValid() && GetMesh())
+	{
+		GetMesh()->UnregisterOnBoneTransformsFinalizedDelegate(WaistFinalized);
+		WaistFinalized.Reset();
+	}
 	StopLaserAudioLocal(false);
 	HideSporeCastVisualsLocal();
 	HideSummonCastVisualsLocal();
@@ -665,12 +670,19 @@ void ARootseerLordMonster::ApplyStatePresentation(bool bForce)
 
 	case ERootseerLordState::Stagger:
 	{
+		if (bIsRootedTreeForm)
+		{
+			PresentedRootHit = Combat ? Combat->HitReactions : INDEX_NONE;
+			Anim->TransitionToState(ERootseerLordAnimState::HitReact, nullptr, .065f);
+			break;
+		}
 		const bool bHardStun = Combat && (Combat->IsToughnessBroken() || Combat->bStunned || StaggerDuration > 0.85f);
 		Anim->TransitionToState(bHardStun ? ERootseerLordAnimState::StunLoop : ERootseerLordAnimState::HitReact, nullptr, 0.10f);
 		break;
 	}
 
 	case ERootseerLordState::Dead:
+		if (bIsRootedTreeForm) Anim->SetControlFrozen(false);
 		Anim->TransitionToState(ERootseerLordAnimState::Death, nullptr, 0.08f);
 		PresentMidAirRuptureLocal();
 		break;

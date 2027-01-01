@@ -84,6 +84,9 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 	float RootedUpperYawDeg = 0.f;
 	float RootedSapRegenAlpha = 0.f;
 	float RootedTreeClock = 0.f;
+	float RootedTurnDrive = 0.f;
+	float RootedCastPhase = 0.f;
+	bool bReferenceRootMotion = false;
 	bool bProceduralActive = true;
 
 	FRootseerLordEvalNode()
@@ -241,6 +244,60 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 			ECurveBlendOption::UseBasePose);
 	}
 
+	// Solve in the parent space of body_hover. In the saved V10 skeleton
+	// negative Y in this frame is world up. The six hanging chains keep
+	// their original authored tuck, including its shape at full growth.
+	void ApplyWaistSupport(FPoseContext& Output, float Plant, const FVector& Descent)
+	{
+		if (!Output.Pose.IsValidIndex(BodyHoverIdx) || !Output.Pose.IsValidIndex(TrunkMidIdx)) return;
+		FTransform& Hover = Output.Pose[BodyHoverIdx];
+		FTransform& Mid = Output.Pose[TrunkMidIdx];
+		const FTransform& RestH = Output.Pose.GetRefPose(BodyHoverIdx);
+		const FTransform& RestM = Output.Pose.GetRefPose(TrunkMidIdx);
+		const FQuat Base = RestH.GetRotation() * RestM.GetRotation();
+		const FQuat Raw = (Hover.GetRotation() * Mid.GetRotation() * Base.Inverse()).GetNormalized();
+		const FVector Up(0, -1, 0);
+		const FQuat Heading(Up, FMath::DegreesToRadians(RootedUpperYawDeg));
+
+		// Extract swing before aim. A turn is rigid; the planted trunk never
+		// attempts to wind a full turn into the root material or the skin.
+		FQuat Swing, Twist;
+		Raw.ToSwingTwist(Up, Swing, Twist);
+		if (Swing.W < 0.) Swing = -Swing;
+		const double Bend = Swing.GetAngle();
+		// Soft knee preserves breathing and small reactions. Large hit and stun
+		// motion continues through the upper trunk, brow and branch chains.
+		const double Knee = FMath::DegreesToRadians(2.0);
+		const double Span = FMath::DegreesToRadians(3.0);
+		const double Supported = Bend <= Knee ? Bend : Knee + Span * FMath::Tanh((Bend-Knee)/Span);
+		const FQuat Lean = Bend > 1.e-6 ? FQuat::Slerp(FQuat::Identity, Swing, Supported/Bend) : FQuat::Identity;
+		const FQuat Local = FQuat::Slerp(Raw, Lean, Plant).GetNormalized();
+		const FQuat Remaining = (Base.Inverse() * Local.Inverse() * Raw * Base).GetNormalized();
+
+		// Lock the actual joint, not the floating control at eye height.
+		Hover.BlendWith(RestH, Plant);
+		Hover.AddToTranslation(Plant * Descent);
+		Mid.SetTranslation(FMath::Lerp(Mid.GetTranslation(), RestM.GetTranslation(), Plant));
+		Mid.SetRotation((Hover.GetRotation().Inverse() * Heading * Local * Base).GetNormalized());
+
+		if (TrunkUpperIdx.IsValid() && Output.Pose.IsValidIndex(TrunkUpperIdx))
+		{
+			FTransform& Upper = Output.Pose[TrunkUpperIdx];
+			const double Carry = CurState == ERootseerLordAnimState::Death ? .26 : .68;
+			const float Cast = FMath::Sin(2.f * PI * RootedCastPhase);
+			const FQuat CastBow(FVector(1,0,0), FMath::DegreesToRadians(5.f * Cast * Plant));
+			const FQuat Delay(FVector(0,1,0), FMath::DegreesToRadians(2.8f * RootedTurnDrive * Plant));
+			Upper.SetRotation((FQuat::Slerp(FQuat::Identity, Remaining, Carry)
+				* CastBow * Delay * Upper.GetRotation()).GetNormalized());
+			for (const auto Bone : BranchTipIdx)
+			{
+				if (!Bone.IsValid() || !Output.Pose.IsValidIndex(Bone)) continue;
+				FTransform& Tip = Output.Pose[Bone];
+				Tip.SetRotation((Tip.GetRotation() * Delay).GetNormalized());
+			}
+		}
+	}
+
 	virtual void Evaluate_AnyThread(FPoseContext& Output) override
 	{
 		if (IsRootseerLocomotionState(CurState))
@@ -312,10 +369,13 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 		// into mid-air or twists back to RootedBaseYaw during the 20s corpse animation!
 		const float RawAlpha = FMath::Clamp(RootedTreeAlpha, 0.f, 1.f);
 		const float RCurve = FMath::SmoothStep(0.f, 1.f, RawAlpha);
+		const float Plant = bReferenceRootMotion ? 0.f : FMath::SmoothStep(.015f, .16f, RawAlpha);
+		FVector Descent = FVector::ZeroVector;
 		if (RCurve > 0.005f)
 		{
 			// Complete main descent slightly ahead of final outer rootlet creep so roots erupt from waist -> pierce floor -> spread!
-			const float DropCurve = FMath::SmoothStep(0.f, 1.f, FMath::Clamp(RawAlpha / 0.58f, 0.f, 1.f));
+			const float DropCurve = bReferenceRootMotion ? FMath::SmoothStep(0.f, .58f, RawAlpha)
+				: URootseerLordAnimInstance::RootTouchdown(RawAlpha);
 			const float LandingSettle = bProceduralActive
 				? FMath::Sin(FMath::Clamp((RawAlpha - 0.42f) / 0.36f, 0.f, 1.f) * PI) * 2.8f
 				: 0.f;
@@ -327,16 +387,12 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 				const float ShudderX = FMath::Sin(RootedTreeClock * 29.0f) * 1.4f * RootingTremorEnv;
 				const float ShudderZ = FMath::Cos(RootedTreeClock * 23.0f) * 1.1f * RootingTremorEnv;
 				FTransform& HovTf = Output.Pose[BodyHoverIdx];
-				HovTf.SetTranslation(HovTf.GetTranslation() + FVector(ShudderX, GroundDrop, ShudderZ));
+				Descent = FVector(ShudderX, GroundDrop, ShudderZ);
+				HovTf.AddToTranslation(Descent);
 			}
 
-			// V9.2 Snap-Free & Zero-Candy-Wrapper-Pinch 360-deg Upper Body Rotation Architecture:
-			// - Tuck all 6 hanging skeleton root chains compactly INWARD (0.44x radial, 0.72x length) strictly inside
-			//   SM_RootseerLord_AnchoredRoots' circular centered dark-wood waist socket (Z=100..168 cm, centered on trunk_mid).
-			// - Let root_*_01 inherit trunk_mid's rotation (0 deg relative twist across the waist skinning seam!) so Linear Blend
-			//   Skinning NEVER suffers 150-180 deg candy-wrapper pinching or tearing at any yaw angle!
-			// - Rotate trunk_mid by the FULL 100% of UnwoundYaw around the vertical spine axis -> continuous 360/720-deg tracking
-			//   with ZERO +-180 deg seam jump (+179 deg vs -179 deg is only 2 deg apart!).
+			// Leave the V10 rest shape, attachment points and original growth curve intact.
+			// Fade out the floating roots' secondary whip once the static fan takes the load.
 			static const float RootTuckPitch[6] = {  12.f,   2.f, -12.f,  12.f,   2.f, -12.f };
 			static const float RootTuckRoll[6]  = {  10.f,  14.f,  10.f, -10.f, -14.f, -10.f };
 			const float TuckRadial = FMath::Lerp(1.0f, 0.44f, RCurve);
@@ -346,6 +402,7 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 				if (RootChainBaseIdx[i].IsValid() && Output.Pose.IsValidIndex(RootChainBaseIdx[i]))
 				{
 					FTransform& Rb = Output.Pose[RootChainBaseIdx[i]];
+					if (Plant > 0.f) Rb.BlendWith(Output.Pose.GetRefPose(RootChainBaseIdx[i]), Plant);
 					const FQuat TuckQ = (
 						FQuat(FVector(1.f, 0.f, 0.f), FMath::DegreesToRadians(RootTuckPitch[i] * RCurve)) *
 						FQuat(FVector(0.f, 0.f, 1.f), FMath::DegreesToRadians(RootTuckRoll[i] * RCurve))
@@ -356,23 +413,22 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 				if (RootChainTipIdx[i].IsValid() && Output.Pose.IsValidIndex(RootChainTipIdx[i]))
 				{
 					FTransform& Rt = Output.Pose[RootChainTipIdx[i]];
+					if (Plant > 0.f) Rt.BlendWith(Output.Pose.GetRefPose(RootChainTipIdx[i]), Plant);
 					Rt.SetScale3D(Rt.GetScale3D() * FVector(TuckRadial, TuckLenY, TuckRadial));
 				}
 			}
 
-			const float UnwoundYaw = FMath::UnwindDegrees(RootedUpperYawDeg) * RCurve;
-			if (FMath::Abs(UnwoundYaw) > 0.05f)
+#if WITH_EDITOR
+			if (bReferenceRootMotion && TrunkMidIdx.IsValid() && Output.Pose.IsValidIndex(TrunkMidIdx))
 			{
-				// Full 100% continuous yaw on trunk_mid (carries eye_socket, eye_ball, brow_hood, trunk_upper & all 5 crown branches
-				// as one unified upper body with ZERO +-180 deg snap and ZERO candy-wrapper waist collapse!).
-				const float FullYawRad = FMath::DegreesToRadians(UnwoundYaw);
-				const FQuat TrunkMidYawQ = FQuat(FVector(0.f, 1.f, 0.f), -FullYawRad);
-				if (TrunkMidIdx.IsValid() && Output.Pose.IsValidIndex(TrunkMidIdx))
+				const float OriginalAngle = FMath::UnwindDegrees(RootedUpperYawDeg) * RCurve;
+				if (FMath::Abs(OriginalAngle) > .05f)
 				{
-					FTransform& Tm = Output.Pose[TrunkMidIdx];
-					Tm.SetRotation((Tm.GetRotation() * TrunkMidYawQ).GetNormalized());
+					FTransform& M = Output.Pose[TrunkMidIdx];
+					M.SetRotation((M.GetRotation() * FQuat(FVector(0,1,0), -FMath::DegreesToRadians(OriginalAngle))).GetNormalized());
 				}
 			}
+#endif
 		}
 
 		// Procedural living overlays: lateral drift bank + Magic Eye gaze + skills!
@@ -658,6 +714,9 @@ struct FRootseerLordEvalNode : FAnimNode_Base
 				}
 			}
 		}
+
+		if (!bReferenceRootMotion && (RawAlpha > 0.f || !FMath::IsNearlyZero(RootedUpperYawDeg)))
+			ApplyWaistSupport(Output, Plant, Descent);
 	}
 };
 
@@ -702,6 +761,11 @@ struct FRootseerLordAnimProxy : FAnimInstanceProxy
 		RootNode.RootedUpperYawDeg = Data->RootedUpperYawDeg;
 		RootNode.RootedSapRegenAlpha = Data->RootedSapRegenAlpha;
 		RootNode.RootedTreeClock = Data->RootedTreeClock;
+		RootNode.RootedTurnDrive = Data->RootedTurnDrive;
+		RootNode.RootedCastPhase = Data->RootedCastPhase;
+#if WITH_EDITOR
+		RootNode.bReferenceRootMotion = Data->bReferenceRootMotion;
+#endif
 		RootNode.bProceduralActive = Data->bProceduralActive;
 
 		if (Data->TransitionSerial != RootNode.SeenTransitionSerial)
@@ -787,6 +851,7 @@ void URootseerLordAnimInstance::NativeInitializeAnimation()
 	RootedUpperYawDeg = 0.f;
 	RootedSapRegenAlpha = 0.f;
 	RootedTreeClock = 0.f;
+	RootedTurnDrive = RootedCastPhase = 0.f;
 	bProceduralActive = true;
 	bControlFrozen = false;
 	GlowClockSec = 0.f;
@@ -872,6 +937,16 @@ void URootseerLordAnimInstance::SetSummonCastState(float InSummonAlpha, float In
 	SummonCastClock = InClockSec;
 }
 
+void URootseerLordAnimInstance::BindHangingMaterial(UMaterialInstanceDynamic* Instance)
+{
+	if (!Instance || BodyMID == Instance || !GetSkelMeshComponent()) return;
+	if (BodyMID) Instance->CopyInterpParameters(BodyMID);
+	GetSkelMeshComponent()->SetMaterial(0, Instance);
+	BodyMID = Instance;
+	bBodyMIDResolved = true;
+	LastPushedEyeGlow = LastPushedMycelium = -1.f;
+}
+
 void URootseerLordAnimInstance::SetRootedTreeState(float InRootedAlpha, float InUpperYawOffsetDeg, float InSapRegenAlpha, float InClockSec)
 {
 	RootedTreeAlpha = FMath::Clamp(InRootedAlpha, 0.f, 1.f);
@@ -927,7 +1002,7 @@ void URootseerLordAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 					? SkelComp->GetSocketLocation(TEXT("eye_ball"))
 					: (Owner->GetActorLocation() + FVector(0.f, 0.f, 28.f));
 				// When rooted in Phase 2, compute residual eyeball gaze relative to the rotated upper torso frame!
-				const FRotator UpperFrameRot(0.f, Owner->GetActorRotation().Yaw + RootedUpperYawDeg * RootedTreeAlpha, 0.f);
+				const FRotator UpperFrameRot(0.f, Owner->GetActorRotation().Yaw + RootedUpperYawDeg, 0.f);
 				const FVector LocalDir = UpperFrameRot.UnrotateVector((GazeTargetWorld - EyeOrigin).GetSafeNormal());
 				DesiredYaw   = FMath::Clamp(FMath::RadiansToDegrees(FMath::Atan2(LocalDir.Y, FMath::Max(0.25f, LocalDir.X))), -22.f, 22.f);
 				DesiredPitch = FMath::Clamp(FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(LocalDir.Z, -0.95f, 0.95f))), -15.f, 15.f);

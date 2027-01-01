@@ -5,6 +5,7 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/SkeletalMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -22,32 +23,36 @@ constexpr TCHAR ImpactRingMeshPath[]  = TEXT("/Game/Monsters/RootseerLord/VFX/SM
 constexpr TCHAR SporePlumeMeshPath[]  = TEXT("/Game/Monsters/RootseerLord/VFX/SM_RootseerLord_SporePlume.SM_RootseerLord_SporePlume");
 constexpr TCHAR SphereMeshPath[]      = TEXT("/Engine/BasicShapes/Sphere.Sphere");
 
-constexpr TCHAR DebrisAntlerOuterL[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_AntlerOuterL.SM_RootseerLord_Debris_AntlerOuterL");
-constexpr TCHAR DebrisAntlerUpperL[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_AntlerUpperL.SM_RootseerLord_Debris_AntlerUpperL");
-constexpr TCHAR DebrisAntlerCenter[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_AntlerCenter.SM_RootseerLord_Debris_AntlerCenter");
-constexpr TCHAR DebrisAntlerUpperR[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_AntlerUpperR.SM_RootseerLord_Debris_AntlerUpperR");
-constexpr TCHAR DebrisAntlerOuterR[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_AntlerOuterR.SM_RootseerLord_Debris_AntlerOuterR");
-constexpr TCHAR DebrisBarkFungi[]     = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_BarkFungiSlab.SM_RootseerLord_Debris_BarkFungiSlab");
-constexpr TCHAR DebrisMyceliumRoot[]  = TEXT("/Game/Monsters/RootseerLord/DeathDebris/SM_RootseerLord_Debris_MyceliumRootClump.SM_RootseerLord_Debris_MyceliumRootClump");
-
-struct FAntlerBreakSpec
+struct FWoodPiece
 {
 	const TCHAR* MeshPath;
-	const TCHAR* BoneName;
-	FVector RadialDirLocal; // In Actor space (+X forward, +Y right, +Z up)
-	float OutSpeedMin;
-	float OutSpeedMax;
-	float UpSpeedMin;
-	float UpSpeedMax;
+	const TCHAR* Bone;
+	FVector RestCenter;
+	float Kilograms;
 };
 
-static const FAntlerBreakSpec AntlerBreakSpecs[] = {
-	{ DebrisAntlerOuterL, TEXT("branch_l_outer_02"), FVector(-0.35f, -0.92f, 0.f), 190.f, 290.f, 150.f, 235.f },
-	{ DebrisAntlerUpperL, TEXT("branch_l_upper_02"), FVector(-0.62f, -0.78f, 0.f), 175.f, 270.f, 170.f, 255.f },
-	{ DebrisAntlerCenter, TEXT("branch_center_02"),  FVector(-0.96f,  0.08f, 0.f), 205.f, 310.f, 190.f, 280.f },
-	{ DebrisAntlerUpperR, TEXT("branch_r_upper_02"), FVector(-0.62f,  0.78f, 0.f), 175.f, 270.f, 170.f, 255.f },
-	{ DebrisAntlerOuterR, TEXT("branch_r_outer_02"), FVector(-0.35f,  0.92f, 0.f), 190.f, 290.f, 150.f, 235.f },
+static const FWoodPiece Pieces[] = {
+#include "RootseerTimberPieces.inl"
 };
+static_assert(UE_ARRAY_COUNT(Pieces) == 17);
+constexpr int32 FirstBark = 5;
+constexpr int32 FirstRoot = 7;
+constexpr int32 FirstTwig = 11;
+
+static void ThrowPiece(UWorld* World, const FWoodPiece& Piece, UMaterialInterface* Material,
+	const FVector& Position, const FQuat& Orientation, float Scale, const FVector& Velocity, float Spin, float Life)
+{
+	UStaticMesh* Model = Cast<UStaticMesh>(FSoftObjectPath(Piece.MeshPath).ResolveObject());
+	if (!Model) Model = LoadObject<UStaticMesh>(nullptr, Piece.MeshPath);
+	if (!Model) return;
+	FActorSpawnParameters Params;
+	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	if (auto* Chunk = World->SpawnActor<ARootseerDeathDebrisChunk>(Position, Orientation.Rotator(), Params))
+	{
+		Chunk->LaunchWoodChunk(Model, Material, Position, Orientation.Rotator(), FVector(Scale), Velocity,
+			FMath::VRand() * FMath::FRandRange(Spin * .55f, Spin), Piece.Kilograms * Scale * Scale * Scale, Life);
+	}
+}
 
 static void ConfigureTransientVfxMesh(UStaticMeshComponent* Comp, float CullDist = 5200.f)
 {
@@ -62,154 +67,6 @@ static void ConfigureTransientVfxMesh(UStaticMeshComponent* Comp, float CullDist
 	Comp->SetCullDistance(CullDist);
 }
 } // namespace RootseerDeathAssets
-
-// ============================================================================
-// ARootseerDeathDebrisChunk — Heavy Wood/Bark Chaos Debris with Auto-Sleep Freeze
-// ============================================================================
-
-ARootseerDeathDebrisChunk::ARootseerDeathDebrisChunk()
-{
-	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bStartWithTickEnabled = false;
-	bReplicates = false;
-
-	ChunkMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChunkMesh"));
-	SetRootComponent(ChunkMesh);
-	ChunkMesh->SetMobility(EComponentMobility::Movable);
-	ChunkMesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-	ChunkMesh->SetCollisionObjectType(ECC_PhysicsBody);
-	ChunkMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
-	ChunkMesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
-	ChunkMesh->SetCollisionResponseToChannel(ECC_WorldDynamic, ECR_Block);
-	ChunkMesh->SetCanEverAffectNavigation(false);
-	ChunkMesh->SetCastShadow(true);
-	ChunkMesh->SetVisibleInRayTracing(false);
-	ChunkMesh->bAffectDistanceFieldLighting = false;
-	ChunkMesh->bReceivesDecals = false;
-	ChunkMesh->SetCullDistance(4800.f);
-	// Heavy timber/bark damping prevents rubbery jitter & settles crisply onto dungeon stone floors!
-	ChunkMesh->SetLinearDamping(0.52f);
-	ChunkMesh->SetAngularDamping(1.05f);
-}
-
-void ARootseerDeathDebrisChunk::LaunchWoodChunk(
-	UStaticMesh* MeshAsset,
-	UMaterialInterface* OverrideMat,
-	const FVector& WorldPos,
-	const FRotator& WorldRot,
-	const FVector& Scale3D,
-	const FVector& LinearVel,
-	const FVector& AngularVelDeg,
-	float LifeSeconds)
-{
-	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer() || !ChunkMesh || !MeshAsset)
-	{
-		Destroy();
-		return;
-	}
-
-	PendingLinVel = LinearVel;
-	PendingAngVelDeg = AngularVelDeg;
-	bPendingLaunch = true;
-	bPhysicsFrozen = false;
-	SimAge = 0.f;
-	ProbeAccum = 0.f;
-	StableAccum = 0.f;
-
-	SetActorLocationAndRotation(WorldPos, WorldRot, false, nullptr, ETeleportType::TeleportPhysics);
-	ChunkMesh->SetStaticMesh(MeshAsset);
-	if (OverrideMat)
-	{
-		ChunkMesh->SetMaterial(0, OverrideMat);
-	}
-	ChunkMesh->SetWorldScale3D(Scale3D);
-	ChunkMesh->SetSimulatePhysics(true);
-	ChunkMesh->WakeAllRigidBodies();
-
-	if (FBodyInstance* BI = ChunkMesh->GetBodyInstance(); BI && BI->IsValidBodyInstance() && BI->IsInstanceSimulatingPhysics())
-	{
-		BI->bUseCCD = true;
-		BI->SetMaxAngularVelocityInRadians(11.f, false);
-		BI->SetMaxDepenetrationVelocity(120.f);
-		BI->ClearForces();
-		BI->ClearTorques();
-		BI->SetLinearVelocity(LinearVel, false);
-		BI->SetAngularVelocityInRadians(FMath::DegreesToRadians(AngularVelDeg), false);
-		bPendingLaunch = false;
-	}
-
-	SetActorTickEnabled(true);
-	SetLifeSpan(FMath::Clamp(LifeSeconds, 6.f, 24.f));
-}
-
-void ARootseerDeathDebrisChunk::FreezePhysicsSettled()
-{
-	if (bPhysicsFrozen || !ChunkMesh) return;
-	bPhysicsFrozen = true;
-	ChunkMesh->PutAllRigidBodiesToSleep();
-	ChunkMesh->SetSimulatePhysics(false);
-	ChunkMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	SetActorTickEnabled(false);
-}
-
-void ARootseerDeathDebrisChunk::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds);
-	if (bPhysicsFrozen || !ChunkMesh)
-	{
-		SetActorTickEnabled(false);
-		return;
-	}
-
-	if (bPendingLaunch)
-	{
-		if (FBodyInstance* BI = ChunkMesh->GetBodyInstance(); BI && BI->IsValidBodyInstance() && BI->IsInstanceSimulatingPhysics())
-		{
-			BI->bUseCCD = true;
-			BI->SetMaxAngularVelocityInRadians(11.f, false);
-			BI->SetMaxDepenetrationVelocity(120.f);
-			BI->ClearForces();
-			BI->ClearTorques();
-			BI->SetLinearVelocity(PendingLinVel, false);
-			BI->SetAngularVelocityInRadians(FMath::DegreesToRadians(PendingAngVelDeg), false);
-			bPendingLaunch = false;
-		}
-		return;
-	}
-
-	SimAge += DeltaSeconds;
-	if (SimAge >= 3.2f)
-	{
-		FreezePhysicsSettled();
-		return;
-	}
-
-	ProbeAccum += DeltaSeconds;
-	if (SimAge < 0.75f || ProbeAccum < 0.22f)
-	{
-		return;
-	}
-	const float ProbeDt = ProbeAccum;
-	ProbeAccum = 0.f;
-
-	if (const FBodyInstance* BI = ChunkMesh->GetBodyInstance(); BI && BI->IsValidBodyInstance())
-	{
-		const float LinSpdSq = float(BI->GetUnrealWorldVelocity().SizeSquared());
-		const float AngSpdSq = float(BI->GetUnrealWorldAngularVelocityInRadians().SizeSquared());
-		if (LinSpdSq <= FMath::Square(14.f) && AngSpdSq <= FMath::Square(0.45f))
-		{
-			StableAccum += ProbeDt;
-			if (StableAccum >= 0.42f)
-			{
-				FreezePhysicsSettled();
-			}
-		}
-		else
-		{
-			StableAccum = 0.f;
-		}
-	}
-}
 
 // ============================================================================
 // ARootseerDeathBurstVFX — Multi-Layer Arcane Rupture, Spore Plumes & Motes
@@ -262,13 +119,8 @@ void ARootseerDeathBurstVFX::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool
 	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::GroundDustMatPath));
 	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::ImpactRingMeshPath));
 	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::SporePlumeMeshPath));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisAntlerOuterL));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisAntlerUpperL));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisAntlerCenter));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisAntlerUpperR));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisAntlerOuterR));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisBarkFungi));
-	Out.AddUnique(FSoftObjectPath(RootseerDeathAssets::DebrisMyceliumRoot));
+	for (const auto& Piece : RootseerDeathAssets::Pieces)
+		Out.AddUnique(FSoftObjectPath(Piece.MeshPath));
 }
 
 void ARootseerDeathBurstVFX::InitMidAirRupture(const FVector& EyeWorld)
@@ -612,22 +464,17 @@ void ARootseerDeathBurstVFX::SpawnMidAirRuptureLocal(
 		Fx->InitMidAirRupture(EyePos);
 	}
 
-	// 2 early splintered bark/fungi shards flung off during mid-air convulsion
-	UStaticMesh* BarkSM = LoadObject<UStaticMesh>(nullptr, RootseerDeathAssets::DebrisBarkFungi);
-	UMaterialInterface* DeadMat = LoadObject<UMaterialInterface>(nullptr, RootseerDeathAssets::DeadMatPath);
-	if (BarkSM)
+	// Fling the two connected bark cuts away from opposite sides of the eye.
+	using namespace RootseerDeathAssets;
+	UMaterialInterface* DeadMat = LoadObject<UMaterialInterface>(nullptr, DeadMatPath);
+	const FVector Right = MonsterMesh ? MonsterMesh->GetRightVector() : FVector::RightVector;
+	for (int32 I = 0; I < 2; ++I)
 	{
-		for (int32 i = 0; i < 2; ++i)
-		{
-			const float Side = (i == 0) ? -1.f : 1.f;
-			const FVector Pos = EyePos + FVector(FMath::FRandRange(-25.f, 25.f), Side * 42.f, FMath::FRandRange(20.f, 60.f));
-			const FVector Vel(FMath::FRandRange(-130.f, 130.f), Side * FMath::FRandRange(160.f, 260.f), FMath::FRandRange(110.f, 200.f));
-			const FVector Ang(FMath::FRandRange(-240.f, 240.f), FMath::FRandRange(-240.f, 240.f), FMath::FRandRange(-240.f, 240.f));
-			if (ARootseerDeathDebrisChunk* Chunk = World->SpawnActor<ARootseerDeathDebrisChunk>(Pos, FRotator::ZeroRotator, SP))
-			{
-				Chunk->LaunchWoodChunk(BarkSM, DeadMat, Pos, FRotator(FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(0.f, 360.f), 0.f), FVector(FMath::FRandRange(0.45f, 0.62f)), Vel, Ang, 18.f);
-			}
-		}
+		const FVector Dir = (I == 0 ? -Right : Right);
+		const FVector P = EyePos + Dir * 42.f + FVector::UpVector * FMath::FRandRange(18.f, 41.f);
+		ThrowPiece(World, Pieces[FirstBark + I], DeadMat, P, Dir.Rotation().Quaternion(),
+			I == 0 ? .48f : .72f, Dir * FMath::FRandRange(145.f, 210.f)
+			+ FVector::UpVector * FMath::FRandRange(100.f, 170.f), 320.f, 18.f);
 	}
 }
 
@@ -655,67 +502,63 @@ void ARootseerDeathBurstVFX::SpawnGroundSlamScatterLocal(
 		Fx->InitGroundSlam(FloorOrigin, ImpactCenter);
 	}
 
-	// 2) Launch ALL 5 real fractured crown antler pieces directly from their live branch_*_02 bone transforms!
-	for (const auto& Spec : RootseerDeathAssets::AntlerBreakSpecs)
+	using namespace RootseerDeathAssets;
+	const USkeletalMesh* Skin = MonsterMesh ? MonsterMesh->GetSkeletalMeshAsset() : nullptr;
+	const FVector Axis = MonsterMesh && MonsterMesh->DoesSocketExist(TEXT("body_hover"))
+		? MonsterMesh->GetSocketLocation(TEXT("body_hover")) : ImpactCenter;
+	// Place a cut by its actual rest centre and anatomical rotation. The animated
+	// antler tip shrinks at the break frame, but the detached wood retains its size.
+	const auto SpawnCut = [&](int32 Index, float FallbackAngle, float Size)
 	{
-		UStaticMesh* AntlerSM = LoadObject<UStaticMesh>(nullptr, Spec.MeshPath);
-		if (!AntlerSM) continue;
-
-		FVector SpawnPos = ImpactCenter + ActorTf.TransformVectorNoScale(Spec.RadialDirLocal * 65.f) + FVector(0.f, 0.f, 48.f);
-		FRotator SpawnRot = ActorTf.GetRotation().Rotator();
-		if (MonsterMesh && MonsterMesh->DoesSocketExist(FName(Spec.BoneName)))
+		const FWoodPiece& Cut = Pieces[Index];
+		const bool bTwig = Index >= FirstTwig;
+		const bool bRoot = Index >= FirstRoot && !bTwig;
+		const FVector Radial(FMath::Cos(FallbackAngle), FMath::Sin(FallbackAngle), 0.);
+		FVector P = ImpactCenter + Radial * 45.f;
+		FQuat Rotation = ActorTf.GetRotation();
+		const int32 Bone = Skin ? MonsterMesh->GetBoneIndex(FName(Cut.Bone)) : INDEX_NONE;
+		if (Bone != INDEX_NONE)
 		{
-			const FTransform BTf = MonsterMesh->GetSocketTransform(FName(Spec.BoneName), RTS_World);
-			SpawnPos = BTf.GetLocation();
-			SpawnRot = BTf.GetRotation().Rotator();
+			const FTransform Rest = Skin->GetRefSkeleton().GetBoneAbsoluteTransform(Bone);
+			const FTransform Current = MonsterMesh->GetBoneTransform(Bone);
+			Rotation = (Current.GetRotation() * Rest.GetRotation().Inverse()).GetNormalized();
+			const FVector Offset = Rotation.RotateVector(Cut.RestCenter - Rest.GetLocation());
+			P = Current.GetLocation() + Offset * (bRoot ? .62f : 1.f);
 		}
-		SpawnPos.Z = FMath::Max(SpawnPos.Z, FloorOrigin.Z + 44.f);
-
-		FVector OutDir = ActorTf.TransformVectorNoScale(Spec.RadialDirLocal).GetSafeNormal2D();
-		if (OutDir.IsNearlyZero()) OutDir = FVector(1.f, 0.f, 0.f);
-		const FVector Vel = OutDir * FMath::FRandRange(Spec.OutSpeedMin, Spec.OutSpeedMax)
-			+ FVector(0.f, 0.f, FMath::FRandRange(Spec.UpSpeedMin, Spec.UpSpeedMax));
-		const FVector Ang(
-			FMath::FRandRange(-210.f, 210.f),
-			FMath::FRandRange(-210.f, 210.f),
-			FMath::FRandRange(-210.f, 210.f));
-
-		if (ARootseerDeathDebrisChunk* Chunk = World->SpawnActor<ARootseerDeathDebrisChunk>(SpawnPos, SpawnRot, SP))
+		FVector Away = (P - Axis).GetSafeNormal2D();
+		if (Away.IsNearlyZero()) Away = Radial;
+		if (bRoot)
 		{
-			Chunk->LaunchWoodChunk(AntlerSM, DeadMat, SpawnPos, SpawnRot, FVector::OneVector, Vel, Ang, FMath::FRandRange(18.f, 22.f));
+			// Root cuts clear the buttress ring in different directions.
+			Away = Radial;
+			P += Radial * 28.f;
 		}
-	}
-
-	// 3) Launch 3 torn gnarled bark/shelf-fungi slabs + 4 severed mycelium root clumps + 6 small splinter twigs!
-	UStaticMesh* BarkSM = LoadObject<UStaticMesh>(nullptr, RootseerDeathAssets::DebrisBarkFungi);
-	UStaticMesh* RootSM = LoadObject<UStaticMesh>(nullptr, RootseerDeathAssets::DebrisMyceliumRoot);
-	UStaticMesh* TwigSM = LoadObject<UStaticMesh>(nullptr, RootseerDeathAssets::DebrisAntlerOuterL);
-
-	auto LaunchRadial = [&](UStaticMesh* SM, int32 Count, float ScaleMin, float ScaleMax, float SpdMin, float SpdMax, float UpMin, float UpMax, float BaseAngOffset)
-	{
-		if (!SM) return;
-		for (int32 i = 0; i < Count; ++i)
-		{
-			const float Ang = BaseAngOffset + float(i) * (2.f * PI / float(Count)) + FMath::FRandRange(-0.28f, 0.28f);
-			const FVector Dir(FMath::Cos(Ang), FMath::Sin(Ang), 0.f);
-			const FVector Pos(
-				ImpactCenter.X + Dir.X * FMath::FRandRange(35.f, 95.f),
-				ImpactCenter.Y + Dir.Y * FMath::FRandRange(35.f, 95.f),
-				FloorOrigin.Z + FMath::FRandRange(36.f, 88.f));
-			const FRotator Rot(FMath::FRandRange(-45.f, 45.f), FMath::FRandRange(0.f, 360.f), FMath::FRandRange(-45.f, 45.f));
-			const FVector Vel = Dir * FMath::FRandRange(SpdMin, SpdMax) + FVector(0.f, 0.f, FMath::FRandRange(UpMin, UpMax));
-			const FVector AngVel(FMath::FRandRange(-260.f, 260.f), FMath::FRandRange(-260.f, 260.f), FMath::FRandRange(-260.f, 260.f));
-			const float S = FMath::FRandRange(ScaleMin, ScaleMax);
-			if (ARootseerDeathDebrisChunk* Chunk = World->SpawnActor<ARootseerDeathDebrisChunk>(Pos, Rot, SP))
-			{
-				Chunk->LaunchWoodChunk(SM, DeadMat, Pos, Rot, FVector(S), Vel, AngVel, FMath::FRandRange(17.f, 22.f));
-			}
-		}
+		const FVector Dir = Away.RotateAngleAxis(FMath::FRandRange(-19.f,19.f),FVector::UpVector);
+		P.Z = FMath::Max(P.Z, FloorOrigin.Z + (bTwig ? 22. : bRoot ? 38. : 47.));
+		const float Speed = bTwig ? FMath::FRandRange(225.f,355.f) :
+			bRoot ? FMath::FRandRange(150.f,235.f) : FMath::FRandRange(155.f,245.f);
+		const float Up = bTwig ? FMath::FRandRange(110.f,215.f) :
+			bRoot ? FMath::FRandRange(100.f,170.f) : FMath::FRandRange(85.f,155.f);
+		ThrowPiece(World,Cut,DeadMat,P,Rotation,Size,Dir*Speed+FVector::UpVector*Up,
+			bTwig ? 460.f : bRoot ? 315.f : 255.f, FMath::FRandRange(18.f,22.f));
 	};
 
-	LaunchRadial(BarkSM, 3, 0.72f, 1.05f, 165.f, 285.f, 155.f, 250.f, 0.4f);
-	LaunchRadial(RootSM, 4, 0.68f, 1.02f, 140.f, 250.f, 120.f, 210.f, 0.9f);
-	LaunchRadial(TwigSM, 6, 0.34f, 0.54f, 210.f, 370.f, 170.f, 290.f, 0.15f);
+	for (int32 I = 0; I < FirstBark; ++I)
+		SpawnCut(I, I * UE_TWO_PI / FirstBark, 1.f);
+	for (int32 I = 0; I < 3; ++I)
+	{
+		const float A = .4f + I * UE_TWO_PI / 3.f;
+		const FVector Dir(FMath::Cos(A), FMath::Sin(A), 0.f);
+		FVector P = ImpactCenter + Dir * 36.f;
+		P.Z = FMath::Max(P.Z, FloorOrigin.Z + 46.);
+		const FVector V = Dir * FMath::FRandRange(135.f,235.f) + FVector::UpVector * FMath::FRandRange(80.f,170.f);
+		ThrowPiece(World,Pieces[FirstBark + I % 2],DeadMat,P,Dir.Rotation().Quaternion(),
+			FMath::FRandRange(.68f,.94f),V,275.f,FMath::FRandRange(17.f,22.f));
+	}
+	for (int32 I = 0; I < 4; ++I)
+		SpawnCut(FirstRoot + I, .9f + I * UE_HALF_PI, FMath::FRandRange(.92f,1.04f));
+	for (int32 I = 0; I < 6; ++I)
+		SpawnCut(FirstTwig + I, .15f + I * UE_TWO_PI / 6.f, 1.f);
 
 	// 4) Subtle local camera impact jolt when the massive 3.9m tree crashes into the floor
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)

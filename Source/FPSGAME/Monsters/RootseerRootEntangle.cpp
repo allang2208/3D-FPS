@@ -35,6 +35,8 @@ constexpr TCHAR RootWoodTexN[]              = TEXT("/Game/Monsters/RootseerLord/
 constexpr TCHAR RootWoodTexEmissive[]       = TEXT("/Game/Monsters/RootseerLord/Textures/T_RootseerLord_RootWood_EmissiveMask.T_RootseerLord_RootWood_EmissiveMask");
 constexpr TCHAR RootWoodMatPath[]           = TEXT("/Game/Monsters/RootseerLord/Materials/M_RootseerLord_RootWood.M_RootseerLord_RootWood");
 
+constexpr TCHAR HangingMatPath[] = TEXT("/Game/Monsters/RootseerLord/Materials/M_RootseerLord_HangingFollow.M_RootseerLord_HangingFollow");
+constexpr TCHAR PoseWaistMatPath[] = TEXT("/Game/Monsters/RootseerLord/Materials/M_RootseerLord_WaistFollow.M_RootseerLord_WaistFollow");
 constexpr TCHAR AnchoredRootsMeshPath[]     = TEXT("/Game/Monsters/RootseerLord/Meshes/SM_RootseerLord_AnchoredRoots.SM_RootseerLord_AnchoredRoots");
 constexpr TCHAR EntangleRootMeshPath[]      = TEXT("/Game/Monsters/RootseerLord/Meshes/SM_RootseerLord_EntangleRoot.SM_RootseerLord_EntangleRoot");
 constexpr TCHAR EntangleRootBMeshPath[]     = TEXT("/Game/Monsters/RootseerLord/Meshes/SM_RootseerLord_EntangleRoot_B.SM_RootseerLord_EntangleRoot_B");
@@ -185,6 +187,8 @@ void ARootseerRootEntangleActor::GatherAssetPaths(TArray<FSoftObjectPath>& Out, 
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::RootWoodTexN));
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::RootWoodTexEmissive));
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::RootWoodMatPath));
+	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::PoseWaistMatPath));
+	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::HangingMatPath));
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::ImpactRingMeshPath));
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::RuptureRingMatPath));
 	Out.AddUnique(FSoftObjectPath(RootseerPhase2Assets::SporeDustMoteMatPath));
@@ -1211,7 +1215,14 @@ void ARootseerLordMonster::InitAnchoredRootsVisualsLocal()
 	bAnchoredRootsInitialized = true;
 
 	UStaticMesh* RootsSM = LoadObject<UStaticMesh>(nullptr, RootseerPhase2Assets::AnchoredRootsMeshPath);
-	UMaterialInterface* WoodMat = LoadObject<UMaterialInterface>(nullptr, RootseerPhase2Assets::RootWoodMatPath);
+	UMaterialInterface* WoodMat = LoadObject<UMaterialInterface>(nullptr, RootseerPhase2Assets::PoseWaistMatPath);
+	bUsePoseWaist = WoodMat != nullptr;
+	if (bUsePoseWaist)
+	{
+		if (auto* Hanging = LoadObject<UMaterialInterface>(nullptr,RootseerPhase2Assets::HangingMatPath))
+			HangingMID = UMaterialInstanceDynamic::Create(Hanging, this);
+	}
+	if (!WoodMat) WoodMat = LoadObject<UMaterialInterface>(nullptr, RootseerPhase2Assets::RootWoodMatPath);
 	if (AnchoredRootsMesh && RootsSM)
 	{
 		AnchoredRootsMesh->SetStaticMesh(RootsSM);
@@ -1252,6 +1263,8 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 		InitAnchoredRootsVisualsLocal();
 	}
 
+	if (bUsePoseWaist && !WaistFinalized.IsValid()) BindRootedPoseLocal();
+
 	const float RootAge = (ForcedRootingAge >= 0.f)
 		? ForcedRootingAge
 		: FMath::Max(0.f, float(GetServerClockSeconds() - RootedStartServerTime));
@@ -1272,7 +1285,7 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 
 	// V9 True Top-Down Organic Root Growth Animation (ZERO ugly floor-upward pancake scaling!):
 	//   - NormAge 0.00..0.46: Boss descends -56 cm while crooked roots erupt DOWNWARD out of the waist (`GrowthAlpha 0.0 -> 0.42`),
-	//     riding cleanly with the descending waist (+24 cm -> 0 cm) until the first trunks pierce the flagstones at NormAge=0.46!
+	//     riding with the V10 waist along the shared descent curve until the first trunks pierce the flagstones at NormAge=0.46!
 	//   - NormAge 0.46..1.00: Root base locks firmly at RelZ=-200 cm, Scale=(1,1,1), while `GrowthAlpha 0.42 -> 1.00` drives
 	//     UV1 progressive reveal + living piercing spearhead WPO + writhing growing tips + Gen-1/2/3 Y-forks & shelf fungi!
 	const bool bFastRegen = (RootAge <= RootedFastRegenDuration);
@@ -1281,9 +1294,9 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 
 	if (AnchoredRootsMesh)
 	{
-		const float TouchdownAlpha = FMath::SmoothStep(0.f, 1.f, FMath::Clamp(NormAge / 0.46f, 0.f, 1.f));
+		const float TouchdownAlpha = URootseerLordAnimInstance::RootTouchdown(NormAge);
 		const float GrowthAlpha    = FMath::SmoothStep(0.f, 1.f, FMath::Clamp((NormAge - 0.03f) / 0.97f, 0.f, 1.f));
-		const float WaistFollowZ   = FMath::Lerp(24.f, 0.f, TouchdownAlpha);
+		const float WaistFollowZ = FMath::Lerp(bUsePoseWaist ? 56.f : 24.f, 0.f, TouchdownAlpha);
 
 		AnchoredRootsMesh->SetRelativeLocation(FVector(0.f, 0.f, -200.f + WaistFollowZ));
 		AnchoredRootsMesh->SetRelativeRotation(FRotator::ZeroRotator);
@@ -1297,8 +1310,8 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 		}
 	}
 
-	// Smoothly track replicated RootedUpperAimYaw on clients & compute bounded spring-damped elastic wood-fiber torsion
-	// (WaistTorqueRad in [-0.26, +0.26] = +-15 deg on upper waist sleeve Z=76..152 cm; 0 on ground roots & zero +-180 snap!)
+	// The server already limits turn speed. Interpolate the shortest arc only;
+	// planting must never attenuate a signed angle across its wrap point.
 	if (!bHasSmoothedClientUpperYaw || DeltaSeconds <= 0.f || ForcedRootingAge >= 0.f)
 	{
 		SmoothedClientUpperYaw = RootedUpperAimYaw;
@@ -1308,7 +1321,11 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 	else
 	{
 		const float DeltaYaw = FMath::UnwindDegrees(RootedUpperAimYaw - SmoothedClientUpperYaw);
-		const float StepYaw  = DeltaYaw * FMath::Clamp(DeltaSeconds * 11.f, 0.f, 1.f);
+		float StepYaw = DeltaYaw * (1.f - FMath::Exp(-15.f * DeltaSeconds));
+#if WITH_EDITOR
+		if (const auto* A = GetRootseerAnim(); A && A->bReferenceRootMotion)
+			StepYaw = DeltaYaw * FMath::Clamp(11.f * DeltaSeconds, 0.f, 1.f);
+#endif
 		SmoothedClientUpperYaw = FMath::UnwindDegrees(SmoothedClientUpperYaw + StepYaw);
 		const float YawVelDegSec = StepYaw / FMath::Max(0.005f, DeltaSeconds);
 		const float TargetTorqueRad = FMath::Clamp(YawVelDegSec * 0.0014f, -0.26f, 0.26f) * RootingAlpha;
@@ -1318,10 +1335,16 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 	const float UpperOffsetDeg = FMath::UnwindDegrees(SmoothedClientUpperYaw - RootedBaseYaw);
 	if (URootseerLordAnimInstance* Anim = GetRootseerAnim())
 	{
+		if (bUsePoseWaist && HangingMID) Anim->BindHangingMaterial(HangingMID);
 		Anim->SetRootedTreeState(NormAge, UpperOffsetDeg, SapAlpha, RootAge);
+		Anim->RootedTurnDrive = IsMonsterDead() ? 0.f : SmoothedWaistTorqueRad / .26f;
+		Anim->RootedCastPhase = RootEntangleCastState.bActive && !IsMonsterDead()
+			? FMath::Clamp(float(GetServerClockSeconds() - RootEntangleCastState.StartServerTime)
+				/ FMath::Max(.2f, RootEntangleCastDuration), 0.f, 1.f) : 0.f;
+		if (bUsePoseWaist && State == ERootseerLordState::Stagger) UpdateRootedReactionLocal(*Anim);
 	}
 
-	SyncRootedWaistVibrationLocal(IsMonsterDead());
+	if (!bUsePoseWaist) SyncRootedWaistVibrationLocal(IsMonsterDead());
 	if (IsMonsterDead() && ForcedRootingAge < 0.f)
 	{
 		bDeadRootedVisualsSettled = true;
@@ -1330,6 +1353,8 @@ void ARootseerLordMonster::UpdateRootedTreePresentationLocal(float DeltaSeconds,
 
 void ARootseerLordMonster::SyncRootedWaistVibrationLocal(bool bForceZero)
 {
+	// V10 fallback only. The dedicated material follows the final bone palette.
+	if (bUsePoseWaist) return;
 	if (!AnchoredRootsMID || GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer())
 	{
 		return;

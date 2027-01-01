@@ -1,0 +1,37 @@
+"""Guarded publication of a validated row to the existing tracker, one row at a time."""
+from r17 import *
+def pending(g,private):
+    r=record(g)
+    evidence=load(r/'completed.json')
+    meta=load(private/('candidate-'+g+'.json'));candidate=private/'outputs'/('ledger-'+g+'.xlsx')
+    require(evidence['group']==g and evidence['details']['pre']==evidence['details']['post']and meta['group']==g and meta['after']==sha(candidate)and not(r/'ledger.json').exists(),g)
+    if g=='AKM':require(sha(LEDGER)==meta['before'],LEDGER)
+    else:require(meta['before']==load(record('AKM')/('ledger.json'if (record('AKM')/'ledger.json').exists()else 'ledger-pending.json'))['after'],g)
+    with zipfile.ZipFile(candidate)as z:require(z.testzip()is None,candidate)
+    dest=r/('ledger-reviewed-'+g+'.xlsx')
+    savecopy(candidate,dest,meta['after'])
+    dump(r/'ledger-pending.json',dict(**meta,staged=str(dest),target=str(LEDGER),status='Reviewed. Original workbook busy. Not published.',at=now()))
+    print(g,meta['after'],'private ledger checked')
+def publish(g,private):
+    r=record(g)
+    evidence=load(r/'completed.json')
+    require(evidence['group']==g and not any(vault(g,d).exists()for d in ('D','F'))and not(WORK/g).exists(),g)
+    meta=load(private/('candidate-'+g+'.json'));candidate=private/'outputs'/('ledger-'+g+'.xlsx')
+    require(meta['group']==g and meta['after']==sha(candidate)and not(r/'ledger.json').exists(),g)
+    require(sha(LEDGER)==meta['before']and not LEDGER.with_name('~$'+LEDGER.name).exists(),'ledger changed or busy')
+    guard(LEDGER)
+    if receipt(g)[rel(LEDGER)]['sha256']!=meta['before']:
+        prev=saved(g)/'Evidence/ledger-prior.xlsx';savecopy(LEDGER,prev,meta['before'])
+        with zipfile.ZipFile(prev)as z:require(z.testzip()is None,prev)
+    with zipfile.ZipFile(candidate)as z:require(z.testzip()is None,candidate)
+    tmp=LEDGER.with_name(LEDGER.stem+'_'+g+'.tmp')
+    savecopy(candidate,tmp,meta['after'])
+    guard(LEDGER);require(sha(LEDGER)==meta['before'] and not LEDGER.with_name('~$'+LEDGER.name).exists(),LEDGER)
+    replace=k.ReplaceFileW;replace.argtypes=[ct.c_wchar_p,ct.c_wchar_p,ct.c_wchar_p,ct.c_uint,ct.c_void_p,ct.c_void_p];replace.restype=ct.c_int
+    if not replace(str(LEDGER),str(tmp),None,0,None,None):raise ct.WinError(ct.get_last_error())
+    require(sha(LEDGER)==meta['after'],LEDGER)
+    meta.update(published=now(),source=str(LEDGER),receipt=str(r/'completed.json'))
+    dump(r/'ledger.json',meta)
+    if all((record(k0)/'ledger.json').is_file()for k0 in GUN):dump(REC/'ledger-final.json',meta)
+    print(g,'ledger',meta['row'],meta['after'])
+if __name__=='__main__':(pending if 'pending' in sys.argv else publish)(sys.argv[1],Path(sys.argv[2]))

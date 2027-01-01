@@ -13,9 +13,13 @@ Imports into AlwaysCook /Game/Monsters/RootseerLord/:
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 import unreal as u
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from author_violet_mist_ue import install as install_violet_mist
 
 MON_SRC      = Path(r"F:/FPSGAMEData/ArtProduction/SourceAssets/Monsters/RootseerLord")
 TEX_DIR      = MON_SRC / "Textures"
@@ -81,27 +85,7 @@ float expGuard = clamp(EyeInv.x, 0.35, 1.85);
 return col * (radialBand * fres * filaments * pulse * saturate(Opacity) * 2.15 * expGuard);
 '''
 
-SPORE_CLOUD_VFX_HLSL = r'''
-// Billowing rising violet-amethyst mycelium spore plume (soft Fresnel + curled procedural fBM, zero hard edges!)
-float u = UV.x;
-float v = UV.y;
-float t = TimeVal * 0.65;
-float n1 = 0.5 + 0.5 * sin(u * 18.849 + v * 7.5 - t * 2.2) * cos(u * 12.566 - v * 11.0 + t * 1.7);
-float n2 = 0.5 + 0.5 * sin(u * 31.416 - v * 15.0 - t * 3.1 + n1 * 2.4);
-float cloud = smoothstep(0.18, 0.86, n1 * 0.58 + n2 * 0.42);
-float vMask = smoothstep(0.0, 0.22, v) * (1.0 - smoothstep(0.62, 1.0, v));
-float fEdge = pow(saturate(abs(dot(normalize(WorldNorm), normalize(CamVec)))), 0.65);
-float alpha = saturate(cloud * vMask * fEdge * saturate(Opacity) * 0.72);
-
-// Emissive bioluminescent spore core fading gently into smoky charcoal-violet haze
-float3 cHaze   = float3(0.18, 0.12, 0.26);
-float3 cSpore  = float3(0.72, 0.38, 1.18);
-float3 cAccent = float3(1.05, 0.24, 0.52);
-float3 col = lerp(cHaze, cSpore, cloud * 0.85);
-col = lerp(col, cAccent, smoothstep(0.72, 0.95, n2) * (1.0 - Progress) * 0.45);
-float expGuard = clamp(EyeInv.x, 0.35, 1.65);
-return float4(col * (0.95 + 0.55 * (1.0 - Progress)) * expGuard, alpha);
-'''
+# The targeted death mist author owns the shared V15 density and colour path.
 
 GROUND_DUST_VFX_HLSL = r'''
 // Expanding earthy bark-dust & crushed-mycelium ground slam wave (soft inner/outer radial feather!)
@@ -281,7 +265,7 @@ def build_death_vfx_materials() -> dict:
     MEL.recompile_material(m_rup)
     save_strict(m_rup, "M_RootseerLord_RuptureFX")
 
-    # 2) M_RootseerLord_SporeCloudVFX (Translucent Unlit — soft Fresnel violet spore plumes)
+    # 2) M_RootseerLord_SporeCloudVFX (Translucent Unlit — V15 Mantaflow violet spore plumes)
     m_sp = get_or_reset_material("M_RootseerLord_SporeCloudVFX")
     m_sp.set_editor_property("blend_mode", u.BlendMode.BLEND_TRANSLUCENT)
     m_sp.set_editor_property("shading_model", u.MaterialShadingModel.MSM_UNLIT)
@@ -297,7 +281,6 @@ def build_death_vfx_materials() -> dict:
     c_sp   = MEL.create_material_expression(m_sp, u.MaterialExpressionCustom, -300, 60)
     c_sp.set_editor_property("output_type", u.CustomMaterialOutputType.CMOT_FLOAT4)
     c_sp.set_editor_property("description", "RootseerSporeCloudVFX")
-    c_sp.set_editor_property("code", SPORE_CLOUD_VFX_HLSL)
     c_sp.set_editor_property("inputs", [make_ci(k) for k in ("UV", "TimeVal", "Progress", "Opacity", "EyeInv", "WorldNorm", "CamVec")])
     for expr, pin in ((s_uv, "UV"), (s_t, "TimeVal"), (s_prog, "Progress"), (s_op, "Opacity"), (s_inv, "EyeInv"), (s_wn, "WorldNorm"), (s_cv, "CamVec")):
         MEL.connect_material_expressions(expr, "", c_sp, pin)
@@ -309,7 +292,7 @@ def build_death_vfx_materials() -> dict:
     MEL.connect_material_expressions(c_sp, "", m_a,   str(MEL.get_material_expression_input_names(m_a)[0]))
     MEL.connect_material_property(m_rgb, "", u.MaterialProperty.MP_EMISSIVE_COLOR)
     MEL.connect_material_property(m_a,   "", u.MaterialProperty.MP_OPACITY)
-    MEL.recompile_material(m_sp)
+    install_violet_mist(m_sp, c_sp, m_a)
     save_strict(m_sp, "M_RootseerLord_SporeCloudVFX")
 
     # 3) M_RootseerLord_GroundDustVFX (Translucent Unlit — ground slam bark dust + spore shockwave ring)

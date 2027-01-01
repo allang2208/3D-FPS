@@ -1,4 +1,5 @@
 #include "ChainWatcherMonster.h"
+#include "WatcherSlamGround.h"
 #include "MonsterMeleeFootwork.h"
 #include "MonsterSpellAim.h"
 
@@ -115,7 +116,7 @@ constexpr TCHAR ChainWatcherGroundSlamAnimPath[]  = TEXT("/Game/Monsters/ChainWa
 constexpr TCHAR CWGroundSlamImpactSnd[] = TEXT("/Game/Monsters/ChainWatcher/Audio/SW_ChainWatcher_GroundSlam_Impact.SW_ChainWatcher_GroundSlam_Impact");
 constexpr TCHAR CWGroundSlamAttPath[]   = TEXT("/Game/Monsters/ChainWatcher/Audio/ATT_ChainWatcher_GroundSlam.ATT_ChainWatcher_GroundSlam");
 constexpr TCHAR CWGroundSlamConPath[]   = TEXT("/Game/Monsters/ChainWatcher/Audio/CON_ChainWatcher_GroundSlam.CON_ChainWatcher_GroundSlam");
-constexpr TCHAR CWReusedSlamWaveMat[]   = TEXT("/Game/Monsters/SupportBeamBrute/VFX/M_SupportBeam_SlamWave.M_SupportBeam_SlamWave");
+constexpr TCHAR CWGroundWaveMat[]   = TEXT("/Game/Monsters/ChainWatcher/VFX/M_ChainWatcher_GroundWave.M_ChainWatcher_GroundWave");
 constexpr TCHAR CWReusedSlamDustMat[]   = TEXT("/Game/Monsters/SupportBeamBrute/VFX/M_SupportBeam_SlamDust.M_SupportBeam_SlamDust");
 constexpr TCHAR CWReusedSlamCrackMat[]  = TEXT("/Game/Monsters/SupportBeamBrute/VFX/M_SupportBeam_SlamCrack.M_SupportBeam_SlamCrack");
 constexpr TCHAR CWReusedSlamRockMesh[]  = TEXT("/Game/Monsters/SupportBeamBrute/VFX/SM_SupportBeam_RockChunk.SM_SupportBeam_RockChunk");
@@ -363,7 +364,7 @@ void AChainWatcherMonster::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool b
 			CWGroundSlamImpactSnd,
 			CWGroundSlamAttPath,
 			CWGroundSlamConPath,
-			CWReusedSlamWaveMat,
+			CWGroundWaveMat,
 			CWReusedSlamDustMat,
 			CWReusedSlamCrackMat,
 			CWReusedSlamRockMesh,
@@ -1183,17 +1184,8 @@ void AChainWatcherMonster::ComputeGroundSlamEpicenter(FVector& OutOrigin, FVecto
 			}
 		}
 
-		FHitResult Hit;
-		FCollisionObjectQueryParams Objects;
-		Objects.AddObjectTypesToQuery(ECC_WorldStatic);
-		Objects.AddObjectTypesToQuery(ECC_WorldDynamic);
-		FCollisionQueryParams Query(SCENE_QUERY_STAT(ChainWatcherGroundSlamFloor), false, this);
-		if (World->LineTraceSingleByObjectType(Hit, ProbeXY + FVector(0.f, 0.f, 80.f), ProbeXY - FVector(0.f, 0.f, HalfH + 140.f), Objects, Query)
-			&& Hit.ImpactNormal.Z > 0.35f)
-		{
-			OutOrigin = Hit.ImpactPoint;
-			OutNormal = Hit.ImpactNormal.GetSafeNormal(UE_SMALL_NUMBER, FVector::UpVector);
-		}
+		const FVector Feet = SelfLoc - FVector(0, 0, HalfH);
+		WatcherSlamGround::FindContact(World, this, Feet, OutOrigin, OutNormal);
 	}
 }
 
@@ -1326,13 +1318,12 @@ void AChainWatcherMonster::UpdateGroundSlamWarningLocal(float CurTime)
 
 	// Build warning ring once at start, and update only during tracking window if shifted > 55cm (zero per-frame rebuild hitch!)
 	const bool bAllowRebuild = !bSlamWarningBuilt
-		|| FVector::DistSquared2D(LastSlamWarningLoc, SlamOrigin) > FMath::Square(CurTime <= GroundSlamTrackUntil ? 55.f : 4.f);
+		|| FVector::DistSquared(LastSlamWarningLoc, SlamOrigin) > FMath::Square(CurTime <= GroundSlamTrackUntil ? 55.f : 4.f);
 	if (bAllowRebuild)
 	{
 		bSlamWarningBuilt = true;
 		LastSlamWarningLoc = SlamOrigin;
-		ADemolisherBombProjectile::BuildGroundWarningSurface(
-			GetWorld(), this, SlamOrigin, SlamNormal, false, GroundSlamOuterRadius, SlamWarningRing);
+		WatcherSlamGround::Project(GetWorld(), this, SlamOrigin, SlamNormal, GroundSlamOuterRadius, false, SlamWarningRing);
 	}
 	if (SlamWarningRing->IsVisible())
 	{
@@ -1368,8 +1359,9 @@ void AChainWatcherMonster::MulticastGroundSlamImpactFX_Implementation(
 			this, GroundSlamImpactSound, Origin, 1.08f, FMath::FRandRange(0.96f, 1.04f), 0.f, GroundSlamAttenuation, GroundSlamConcurrency);
 	}
 
-	// Reused purple-tinted shockwave rings + 3D raised violet crest + purple-ash dust + crater cracks + slate rubble (+0.00 MB VRAM!)
+	// The multicast contact anchors the same floor projection on every rendering client.
 	FActorSpawnParameters SP;
+	SP.Owner = this;
 	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	if (AChainWatcherSlamVFX* VFX = GetWorld()->SpawnActor<AChainWatcherSlamVFX>(Origin, FRotator::ZeroRotator, SP))
 	{
@@ -4151,23 +4143,11 @@ AChainWatcherSlamVFX::AChainWatcherSlamVFX()
 		Comp->SetCullDistance(CullDist);
 	};
 
-	PrimaryWaveRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PrimaryWaveRing"));
-	PrimaryWaveRing->SetupAttachment(Root);
-	ConfigVfxPrim(PrimaryWaveRing, 5800.f);
-	PrimaryWaveRing->SetTranslucentSortPriority(3);
-	PrimaryWaveRing->SetVisibility(false);
-
-	TrailingWaveRing = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TrailingWaveRing"));
-	TrailingWaveRing->SetupAttachment(Root);
-	ConfigVfxPrim(TrailingWaveRing, 5800.f);
-	TrailingWaveRing->SetTranslucentSortPriority(4);
-	TrailingWaveRing->SetVisibility(false);
-
-	CrestRing3D = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("CrestRing3D"));
-	CrestRing3D->SetupAttachment(Root);
-	ConfigVfxPrim(CrestRing3D, 5800.f);
-	CrestRing3D->SetTranslucentSortPriority(6);
-	CrestRing3D->SetVisibility(false);
+	GroundWave = CreateDefaultSubobject<UDynamicMeshComponent>(TEXT("GroundWave"));
+	GroundWave->SetupAttachment(Root);
+	ConfigVfxPrim(GroundWave, 5800.f);
+	GroundWave->SetTranslucentSortPriority(4);
+	GroundWave->SetVisibility(false);
 
 	CrackDecal = CreateDefaultSubobject<UDecalComponent>(TEXT("CrackDecal"));
 	CrackDecal->SetupAttachment(Root);
@@ -4230,58 +4210,21 @@ void AChainWatcherSlamVFX::LaunchPurpleSlam(
 	SetActorLocationAndRotation(Origin, FRotator::ZeroRotator);
 
 	UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-	UMaterialInterface* WaveMat = LoadObject<UMaterialInterface>(nullptr, CWReusedSlamWaveMat);
+	UMaterialInterface* WaveMat = LoadObject<UMaterialInterface>(nullptr, CWGroundWaveMat);
 	UMaterialInterface* DustMat = LoadObject<UMaterialInterface>(nullptr, CWReusedSlamDustMat);
 	UMaterialInterface* CrackMat = LoadObject<UMaterialInterface>(nullptr, CWReusedSlamCrackMat);
 	UStaticMesh* RockMesh = LoadObject<UStaticMesh>(nullptr, CWReusedSlamRockMesh);
 	UMaterialInterface* RockMat = LoadObject<UMaterialInterface>(nullptr, CWReusedSlamRockMat);
-	UStaticMesh* CrestMesh = LoadObject<UStaticMesh>(nullptr, CWReusedImpactRingMesh);
-	UMaterialInterface* RuptureMat = LoadObject<UMaterialInterface>(nullptr, CWReusedRuptureRingMat);
 
-	const FRotator GroundRingRot = FRotationMatrix::MakeFromZ(ImpactNormal).Rotator();
-
-	// 1) Primary expanding purple ground shockwave ring (reused M_SupportBeam_SlamWave recolored arcane purple!)
-	bHasPrimaryWave = false;
-	if (PrimaryWaveRing && PlaneMesh && WaveMat)
+	// All three optical layers advance in the material on one fixed, supported surface.
+	if (WaveMat && WatcherSlamGround::Project(GetWorld(), GetOwner(), Origin, ImpactNormal, BlastRadiusCM, true, GroundWave))
 	{
-		bHasPrimaryWave = true;
-		PrimaryWaveRing->SetStaticMesh(PlaneMesh);
-		PrimaryWaveRing->SetMaterial(0, WaveMat);
-		PrimaryWaveRing->SetWorldLocationAndRotation(Origin + ImpactNormal * 12.f, GroundRingRot);
-		PrimaryWaveMID = PrimaryWaveRing->CreateDynamicMaterialInstance(0, WaveMat);
-		if (PrimaryWaveMID)
+		GroundWaveMID = GroundWave->CreateDynamicMaterialInstance(0, WaveMat);
+		if (GroundWaveMID)
 		{
-			PrimaryWaveMID->SetVectorParameterValue(TEXT("WaveColor"), FLinearColor(1.65f, 0.44f, 2.75f, 1.f));
-			PrimaryWaveMID->SetVectorParameterValue(TEXT("WaveDarkColor"), FLinearColor(0.36f, 0.05f, 0.88f, 1.f));
+			GroundWaveMID->SetScalarParameterValue(TEXT("RadiusCm"), BlastRadiusCM);
 		}
-	}
-
-	// 2) Secondary trailing purple inner shockwave ripple (rotated +38 deg so radial filaments weave cleanly)
-	bHasTrailingWave = false;
-	if (TrailingWaveRing && PlaneMesh && WaveMat)
-	{
-		bHasTrailingWave = true;
-		TrailingWaveRing->SetStaticMesh(PlaneMesh);
-		TrailingWaveRing->SetMaterial(0, WaveMat);
-		const FQuat YawSpin(ImpactNormal, FMath::DegreesToRadians(38.f));
-		TrailingWaveRing->SetWorldLocationAndRotation(Origin + ImpactNormal * 15.f, (YawSpin * GroundRingRot.Quaternion()).Rotator());
-		TrailingWaveMID = TrailingWaveRing->CreateDynamicMaterialInstance(0, WaveMat);
-		if (TrailingWaveMID)
-		{
-			TrailingWaveMID->SetVectorParameterValue(TEXT("WaveColor"), FLinearColor(1.22f, 0.24f, 2.40f, 1.f));
-			TrailingWaveMID->SetVectorParameterValue(TEXT("WaveDarkColor"), FLinearColor(0.24f, 0.03f, 0.66f, 1.f));
-		}
-	}
-
-	// 3) 3D raised electric-violet shockwave crest (reused SM_RootseerLord_ImpactRing + M_RootseerLord_RuptureFX)
-	bHasCrestRing = false;
-	if (CrestRing3D && CrestMesh && RuptureMat)
-	{
-		bHasCrestRing = true;
-		CrestRing3D->SetStaticMesh(CrestMesh);
-		CrestRing3D->SetMaterial(0, RuptureMat);
-		CrestRing3D->SetWorldLocationAndRotation(Origin + ImpactNormal * 3.f, GroundRingRot);
-		CrestRingMID = CrestRing3D->CreateDynamicMaterialInstance(0, RuptureMat);
+		else GroundWave->SetVisibility(false);
 	}
 
 	// 4) Ground fracture crater decal (thin 22cm projection prevents bleed onto monster/player legs)
@@ -4459,75 +4402,11 @@ void AChainWatcherSlamVFX::UpdateVisuals(float AgeSeconds, const FVector& ViewLo
 {
 	const FVector Origin = GetActorLocation();
 
-	// 1) Primary purple shockwave ring (0.00 -> 0.58s, sweeping full 460+ cm AOE reach!)
-	if (PrimaryWaveRing && PrimaryWaveMID && bHasPrimaryWave)
+	if (GroundWaveMID)
 	{
-		constexpr float WaveDur = 0.58f;
-		if (AgeSeconds <= WaveDur)
-		{
-			const float U = FMath::Clamp(AgeSeconds / WaveDur, 0.f, 1.f);
-			const float Ease = 1.f - FMath::Pow(1.f - U, 2.35f);
-			const float CurR = FMath::Lerp(38.f, BlastRadiusCM * 1.12f, Ease);
-			const float S = (CurR * 2.f) / 100.f; // BasicShapes/Plane is 100x100 cm
-			PrimaryWaveRing->SetVisibility(true);
-			PrimaryWaveRing->SetWorldScale3D(FVector(S, S, 1.f));
-			const float Alpha = (1.f - FMath::SmoothStep(0.18f, 1.f, U)) * 0.96f;
-			PrimaryWaveMID->SetScalarParameterValue(TEXT("WaveAlpha"), Alpha);
-			PrimaryWaveMID->SetScalarParameterValue(TEXT("GlowScale"), FMath::Lerp(2.45f, 0.95f, U));
-		}
-		else
-		{
-			PrimaryWaveRing->SetVisibility(false);
-		}
-	}
-
-	// 2) Secondary trailing inner purple shockwave ripple (+0.085s delay -> 0.64s)
-	if (TrailingWaveRing && TrailingWaveMID && bHasTrailingWave)
-	{
-		constexpr float Delay2 = 0.085f;
-		constexpr float Dur2 = 0.55f;
-		const float T2 = AgeSeconds - Delay2;
-		if (T2 > 0.f && T2 <= Dur2)
-		{
-			const float U2 = FMath::Clamp(T2 / Dur2, 0.f, 1.f);
-			const float Ease2 = 1.f - FMath::Pow(1.f - U2, 2.2f);
-			const float CurR2 = FMath::Lerp(28.f, BlastRadiusCM * 0.80f, Ease2);
-			const float S2 = (CurR2 * 2.f) / 100.f;
-			TrailingWaveRing->SetVisibility(true);
-			TrailingWaveRing->SetWorldScale3D(FVector(S2, S2, 1.f));
-			const float Alpha2 = FMath::Clamp(T2 / 0.04f, 0.f, 1.f) * (1.f - FMath::SmoothStep(0.15f, 1.f, U2)) * 0.86f;
-			TrailingWaveMID->SetScalarParameterValue(TEXT("WaveAlpha"), Alpha2);
-			TrailingWaveMID->SetScalarParameterValue(TEXT("GlowScale"), FMath::Lerp(1.95f, 0.72f, U2));
-		}
-		else
-		{
-			TrailingWaveRing->SetVisibility(false);
-		}
-	}
-
-	// 3) 3D raised electric-violet shockwave crest (SM_RootseerLord_ImpactRing, native R = 100cm, H = 16cm)
-	if (CrestRing3D && CrestRingMID && bHasCrestRing)
-	{
-		constexpr float CrestDur = 0.56f;
-		if (AgeSeconds <= CrestDur)
-		{
-			const float Uc = FMath::Clamp(AgeSeconds / CrestDur, 0.f, 1.f);
-			const float EaseC = 1.f - FMath::Pow(1.f - Uc, 2.4f);
-			const float CurRC = FMath::Lerp(42.f, BlastRadiusCM * 1.04f, EaseC);
-			const float Sxy = CurRC / 100.f;
-			const float Sz = FMath::Lerp(0.75f, 2.25f, FMath::Sin(Uc * PI * 0.78f));
-			const FQuat BaseQ = FRotationMatrix::MakeFromZ(ImpactNormal).ToQuat();
-			const FQuat SpinQ(ImpactNormal, FMath::DegreesToRadians(AgeSeconds * 48.f));
-			CrestRing3D->SetVisibility(true);
-			CrestRing3D->SetWorldRotation((SpinQ * BaseQ).Rotator());
-			CrestRing3D->SetWorldScale3D(FVector(Sxy, Sxy, Sz));
-			CrestRingMID->SetScalarParameterValue(TEXT("Progress"), Uc);
-			CrestRingMID->SetScalarParameterValue(TEXT("Opacity"), FMath::Clamp(1.f - FMath::Pow(Uc, 1.55f), 0.f, 1.f) * 0.96f);
-		}
-		else
-		{
-			CrestRing3D->SetVisibility(false);
-		}
+		const bool bActive = AgeSeconds <= .635f;
+		if (GroundWave->IsVisible() != bActive) GroundWave->SetVisibility(bActive);
+		if (bActive) GroundWaveMID->SetScalarParameterValue(TEXT("WaveAge"), AgeSeconds);
 	}
 
 	// 4) Crater fracture decal fade (holds crisp 1.7s, fades smoothly over 1.1s)

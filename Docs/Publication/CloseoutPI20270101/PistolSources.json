@@ -1,0 +1,169 @@
+{
+  "input": "R2, R3 and R4 handoff manifests, before the first change to each unit",
+  "normalized": "UTF-8 without BOM and LF for patch replay",
+  "sha256": "e25f982f7499b5c443489e6048b13b9f786220ac77a042e74421eb998f0e8a9b",
+  "members": {
+    "Source/FPSGAME/Characters/FPSBodyDualPistolSource.inl": {
+      "before": "df67e6a9d0648c0f2fecdc32231c93e34527c5f7e6b6709cb3b0f7af4b1723b4",
+      "current": "fee176aab11de30d44e322bb1050d5804d7797660fe49393d82b2f245570236f",
+      "sourceLF": "df67e6a9d0648c0f2fecdc32231c93e34527c5f7e6b6709cb3b0f7af4b1723b4",
+      "resultLF": "fee176aab11de30d44e322bb1050d5804d7797660fe49393d82b2f245570236f"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp": {
+      "before": "5bafad4910bcb6b98f85a4b400501b9c00f3c2e9fbf345e695c3aa42119262f4",
+      "current": "b14d686e3655015c7460baf1db7649d5ea1fceb699600ef3cec49b6524a7e6de",
+      "sourceLF": "5bafad4910bcb6b98f85a4b400501b9c00f3c2e9fbf345e695c3aa42119262f4",
+      "resultLF": "b14d686e3655015c7460baf1db7649d5ea1fceb699600ef3cec49b6524a7e6de"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp": {
+      "before": "e34aa51ce6ef60a017da85e308eb19e7631d2bb179529e11c54da43d2fbc353c",
+      "current": "135d8db4f74bd5a198e20d693392ab3e31e8a70ed330638ac8ead6de409503ef",
+      "sourceLF": "726efe61c3c369f85960cfddc5e34492e4e243ad3c895992ce52f6a9416972de",
+      "resultLF": "1892d0c4b3807d0db0181ae114987c3913a05c16cb589367f055fb53ae99d535"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.h": {
+      "before": "27a5825c64b6f5e65b08e96bd0fd6bcd2fa8c31ee08d73b4a49f5768d2e281fe",
+      "current": "34c51768b6c918f71937c1a2dbc396ee8fb156f720df717caaabc375d9eae728",
+      "sourceLF": "084c2194ee2b8c7914aef12a4c8bdbab89d90d6ce701bab39ec18b18adb0cd24",
+      "resultLF": "f014a9623a089477756c89b9fa22d215fb868c7357d9fc1f791627bbc06a8e71"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyLaser.cpp": {
+      "before": "39c9905e486f6155b429683d30859bc20dd5ceed40b9bd6ef09cf85b5af07d91",
+      "current": "751e8a25ea14cc541348293ccd6e101f95f5e1fb8e6ab72cc1b9f3ac58bab09f",
+      "sourceLF": "39c9905e486f6155b429683d30859bc20dd5ceed40b9bd6ef09cf85b5af07d91",
+      "resultLF": "751e8a25ea14cc541348293ccd6e101f95f5e1fb8e6ab72cc1b9f3ac58bab09f"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp": {
+      "before": "9f6b4bcfcb39e2d4071d777b232b042148ea474f4dbc31f3d94bc6d7b31782a5",
+      "current": "f52e4125e696a6ec80c79aaf603ff7e0f4cda496d7f8dce1c8eb47dbe9c13514",
+      "sourceLF": "9f6b4bcfcb39e2d4071d777b232b042148ea474f4dbc31f3d94bc6d7b31782a5",
+      "resultLF": "f52e4125e696a6ec80c79aaf603ff7e0f4cda496d7f8dce1c8eb47dbe9c13514"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyNetwork.cpp": {
+      "before": "b6cecaf67ef6b9fede025a025475d67de8c630d33e7662a234e0bcc605109b87",
+      "current": "b3d5fe1afc54546397a9839912015867527e0f8186efaff45cf70436ff18f7a2",
+      "sourceLF": "5b0a952b213f5f2bc97fb294a380ab5576c523272b8581b2155459cde82cca74",
+      "resultLF": "d553c7c85c129ee6424cde8306752cf87109e3e0f3d6f74181b5780b7ce62c30"
+    },
+    "Source/FPSGAME/Characters/FPSPlayerBodyRevolverReload.cpp": {
+      "before": "471e5ba67f1a0f8df6c8faaec6bc830c4d6006207c0d14b177b5764997bc32b1",
+      "current": "b76bea87165236938be746bcf07d51427f6c36ceabcf4474bac18f12e338d330",
+      "sourceLF": "471e5ba67f1a0f8df6c8faaec6bc830c4d6006207c0d14b177b5764997bc32b1",
+      "resultLF": "b76bea87165236938be746bcf07d51427f6c36ceabcf4474bac18f12e338d330"
+    },
+    "Source/FPSGAME/UI/ColdSteelCompartmentRules.cpp": {
+      "before": "99fdf09f282d416af3dc6b0495c55057819bd14d54353b2044dc0cda575c2f67",
+      "current": "1c54cf124fc8537d429cbc981fed263854d872bcdc683cc24ff2091b438c1f03",
+      "sourceLF": "71ffb19c219bbe66fba74968d89d252e8ca1bcefb00cad07cd8639081e99c376",
+      "resultLF": "a1879d0940602418b0024319c0b50132a1fbec3655d4d2c24de13bac07a57ca7"
+    },
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": {
+      "before": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+      "current": "27e32490f8e4b01802b22b6a011b4208cc5b017b6b6512680b4982467aa26daa",
+      "sourceLF": "b3e9cea3d35c3a6318b31ac72e78e6613b3972d3c4c49c51b81b553f9d094ee8",
+      "resultLF": "9f42fdf81c19d5eb3a5308deb9d19f4bea94c9b9066f94220be95253ba71395e"
+    },
+    "Source/FPSGAME/UI/ColdSteelPistolPairRules.h": {
+      "before": null,
+      "current": "b4e6e024160dcd78cebf2e2cb1ee520bf95a80fbf42dbc60f3ecd95ecc57c6b6",
+      "sourceLF": null,
+      "resultLF": "b4e6e024160dcd78cebf2e2cb1ee520bf95a80fbf42dbc60f3ecd95ecc57c6b6"
+    },
+    "Source/FPSGAME/UI/ColdSteelProfileItems.cpp": {
+      "before": "49544d85d88c0deaa66ec00115458719031e9952c568af7b80b5364448f7b93e",
+      "current": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "sourceLF": "1450f773c733d9b3c19ff5f832a66cb170130fed3043b64b47c32d3d8853877a",
+      "resultLF": "da45e0b517e739c3cb33af2b8f6b98521de6c2ea4862662728952e785783066a"
+    },
+    "Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp": {
+      "before": "5671f154d5b033cbca36c7f938c0cfeda99894026ae19552ba7c5886087be0e1",
+      "current": "c325900de3d894f0afa640634d90b054734b5e42716a0fc48f6076ee9fb58e64",
+      "sourceLF": "4d8f15c83c1d09f9a3409c5dc6819387a30b6043b8538c6ca58cf3dd6991a0fa",
+      "resultLF": "d2dab551db24ef87a7e8dfea18e1a0017d359e3d49371ef583729a7ca1fbb52e"
+    },
+    "Source/FPSGAME/Weapons/DualPistolStandardsReview.inl": {
+      "before": "af0df33d1f93c6e2e5132087c2341e59babd8d7183c45688a8224334f0034da0",
+      "current": "69a1f16048862d642e61644517c598048c90c37444b3066f2cffbbed67fb3f49",
+      "sourceLF": "af0df33d1f93c6e2e5132087c2341e59babd8d7183c45688a8224334f0034da0",
+      "resultLF": "69a1f16048862d642e61644517c598048c90c37444b3066f2cffbbed67fb3f49"
+    },
+    "Source/FPSGAME/Weapons/PistolAmmoAudit.cpp": {
+      "before": "f9113b7f3c296fd41d2619c3903e882d7ee46b8eb2aa13a8989cc1e077b07185",
+      "current": "481700c2bd4c8facd59df006180ab1c0d091a054df47fd2b68b71fadeb73c41e",
+      "sourceLF": "f9113b7f3c296fd41d2619c3903e882d7ee46b8eb2aa13a8989cc1e077b07185",
+      "resultLF": "481700c2bd4c8facd59df006180ab1c0d091a054df47fd2b68b71fadeb73c41e"
+    },
+    "Source/FPSGAME/Weapons/PistolAmmoWireAudit.cpp": {
+      "before": "8f596583dab5700a0c75d8b75b6d7dcd04523b98307a27f248865154d0784f1f",
+      "current": "192811a4eb9cb19e3cda94ca5b9c3c716d0ac1426ef78aa717f4e248c08b8625",
+      "sourceLF": "8f596583dab5700a0c75d8b75b6d7dcd04523b98307a27f248865154d0784f1f",
+      "resultLF": "192811a4eb9cb19e3cda94ca5b9c3c716d0ac1426ef78aa717f4e248c08b8625"
+    },
+    "Source/FPSGAME/Weapons/PistolBookGateR4.inl": {
+      "before": null,
+      "current": "0a1d87bb7ccbb1719f8e43cac7baa754bef0ef2dc0892201913c842a4ebac83e",
+      "sourceLF": null,
+      "resultLF": "0a1d87bb7ccbb1719f8e43cac7baa754bef0ef2dc0892201913c842a4ebac83e"
+    },
+    "Source/FPSGAME/Weapons/PistolCasesR2.inl": {
+      "before": null,
+      "current": "7f76e56ecc88f233f0dccbe4866063424542203866b3bfcd4428f3efc22bcb55",
+      "sourceLF": null,
+      "resultLF": "7f76e56ecc88f233f0dccbe4866063424542203866b3bfcd4428f3efc22bcb55"
+    },
+    "Source/FPSGAME/Weapons/PistolCheckFixtureR2.h": {
+      "before": null,
+      "current": "f5b368d812d66260e2560788c3a83f8208a401a022265c93c0c834020820564a",
+      "sourceLF": null,
+      "resultLF": "f5b368d812d66260e2560788c3a83f8208a401a022265c93c0c834020820564a"
+    },
+    "Source/FPSGAME/Weapons/PistolCompletionReview.inl": {
+      "before": "8452a69d5a4ef545eca1d73b629b0d9e638c7a32218c7dd28fef4c5e1eb3d109",
+      "current": "1d17f710dc40d02f75f640cdd06fc6a20c4e392445c15d239db13ecbbfa0bfae",
+      "sourceLF": "8452a69d5a4ef545eca1d73b629b0d9e638c7a32218c7dd28fef4c5e1eb3d109",
+      "resultLF": "1d17f710dc40d02f75f640cdd06fc6a20c4e392445c15d239db13ecbbfa0bfae"
+    },
+    "Source/FPSGAME/Weapons/PistolDualReview.cpp": {
+      "before": "a1478ec0b3c1a03d3076b6e15481ab4bc3f076f32d1a18a60b8723687b573f8a",
+      "current": "e18681bac81585a64521d367df79d2af07ddcd29577fd3380358f9f2952713f2",
+      "sourceLF": "a1478ec0b3c1a03d3076b6e15481ab4bc3f076f32d1a18a60b8723687b573f8a",
+      "resultLF": "e18681bac81585a64521d367df79d2af07ddcd29577fd3380358f9f2952713f2"
+    },
+    "Source/FPSGAME/Weapons/PistolFullBagR5.inl": {
+      "before": null,
+      "current": "91d46e5eb8b87e8bc08d15a1cfc43121d69dbd9227ee5ab251499ea62ac39f1b",
+      "sourceLF": null,
+      "resultLF": "91d46e5eb8b87e8bc08d15a1cfc43121d69dbd9227ee5ab251499ea62ac39f1b"
+    },
+    "Source/FPSGAME/Weapons/PistolPairPlaybackReview.inl": {
+      "before": "21cc757129e879b0d83a28e051ac444725252f43c5f176b06aa95b73c135e493",
+      "current": "5bd02571e428fc598d140371cffc3cb13d577ece9ed4236a70f93a16116f5b02",
+      "sourceLF": "21cc757129e879b0d83a28e051ac444725252f43c5f176b06aa95b73c135e493",
+      "resultLF": "5bd02571e428fc598d140371cffc3cb13d577ece9ed4236a70f93a16116f5b02"
+    },
+    "Source/FPSGAME/Weapons/PistolPartsR2.inl": {
+      "before": null,
+      "current": "f6d5b0ee47e1645136a3987a2eaea45d9024dedd0434e1f064941ed4ed32805a",
+      "sourceLF": null,
+      "resultLF": "f6d5b0ee47e1645136a3987a2eaea45d9024dedd0434e1f064941ed4ed32805a"
+    },
+    "Source/FPSGAME/Weapons/PistolPresentationWireAudit.cpp": {
+      "before": "949fd6d56ff6cba447bb655ee57f353018cc26edc70646373975dc14babe5d93",
+      "current": "88d1fb5004e2272af1f72b1248d529ecc3ce51279f9d16df83fe2a66e67701e5",
+      "sourceLF": "fc69da7ff0b0828f5e4b84c63aa1660e2b154aae89d57069ae1a52046fa8d4be",
+      "resultLF": "3608efd50f378ad6ed6922e4b3de79c6319c3792d9e3619947c88f6650e80a97"
+    },
+    "Source/FPSGAME/Weapons/PistolReviewSession.h": {
+      "before": "61257f73f035ab5344d5943fa825d9596ff47f303f82a3e5913fe20afb32beb6",
+      "current": "c4d851e7805aacfd00f1202bdd751a24b752e8abdee28a27ae1251cf22d356be",
+      "sourceLF": "61257f73f035ab5344d5943fa825d9596ff47f303f82a3e5913fe20afb32beb6",
+      "resultLF": "c4d851e7805aacfd00f1202bdd751a24b752e8abdee28a27ae1251cf22d356be"
+    },
+    "Source/FPSGAME/Weapons/PistolThirdPersonReview.cpp": {
+      "before": "168eb6e1db0baea9b56f7d37a604dd17ccedd78f46c327093474703554853135",
+      "current": "37115d681b1a2423f3f07567b6e78d204ba57665fb3ecd93b3a4c71e148e96ef",
+      "sourceLF": "4dc48874942ee6092ec3cf90082fe6dee810977c1c315a8fd0b8e995b61b3c4e",
+      "resultLF": "5b57742a15fea131877ecd0309f84f6b223b03c7f4c34ee0ba99057bdc32a5a2"
+    }
+  }
+}

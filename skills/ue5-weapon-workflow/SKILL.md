@@ -8,7 +8,9 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 
 # 共用规则入口
 
-**第一条（FPSGAME）　文件位置与引用路径。** 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+**第一条（FPSGAME）　文件位置与引用路径。** **收尾只保留各在用分支的最新认可版、必要公共输入和恢复凭据。** 开发中可暂存旧版，收尾前完成依赖迁移，确认退役后直接逐件删除。无法直接删除但可安全移动，或用户指定手动删除时，集中移到对应实盘的 `trash/<批次>/`，保留相对路径并交用户处理。详见[收束工作流](../../skills/fpsgame-storage-cleanup/references/closeout.md)。 从当前工程的[制作目录与功能索引](../../Docs/Production/README.md)和[存储规则第 4.1 节](../../WORKFLOW.md#41-存储分配与文件操作边界)查找对应功能。先确定制作源、正式资产和输出目录，再创建或引入文件。工程 Content 资产用 `/Game/...` 包名引用，制作脚本从工程根或已配置的制作源根解析相对路径。交付时在同一功能条目登记实际位置、引用及备份状态。
+
+**第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `C:\Users\allan\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。新建或更新本项目的 `SKILL.md` 时，把本条规则紧随第一条固化于正文开头。
 
 **可切换弹种的手枪挂件。** 选择状态、枪内已入座弹、击发回执分别维护。双持按枪械实例保留已装弹，服务端扣共用备弹，合并库存镜像和回执时避免重复预扣。手炮保留原有模式，霰弹轨迹按实际弹丸数生成。见[手枪与双持](../../Docs/Publication/G18Pulse18_20261230/Integration.md#手枪与双持)。
 
@@ -129,3 +131,7 @@ description: 开发和维护 UE5 枪械与近战武器，包括双手剑、轻�
 - M1911「死眼赏金Deadeye Bounty」与专属消音音频工程契约（Blender 5.1 `5 µm` 退化倒角焊除 + `split_edges` / `index_update()` / `PIN_B` 内部零撕裂减面 + `0.15 mm` 内缩同向 BVH 法线传递消除 ADS 掠射炫光与 `pip_uvx` 编码通道断言、全系 `19.20°` 握把轴共轴弹匣与圆弧覆面透弹视窗、双持规范化共享 7 发进度条 + `8` 槽 `RecentFireSeqs` 去重 + 单 DrawCall `MD_UI` GPU 计数栏 + 远端 `OnRep_State` 异步音效预载，以及按 `Definition` 隔离的 1P/3P/专服手枪消音音频路由与竞态重试），读取 [M1911「死眼赏金Deadeye Bounty」无损分件 CAD 减面、19.20° 共轴弹匣、双持共享计数条与专属消音音频工程契约](references/m1911-deadeye-opt-coaxial-mag-and-audio-contracts.md)。 为什么：集中固化无重烘 4K 贴图拓扑减面防 UV 撕裂/ADS 炫光、双持共享条交错序号冲突与单武器消音音频 3P/专服竞态漏播等高频坑点。
 - M1911「智能子弹追踪系统」（SB2 无框微反 `MTP_AFTER_MOTION_BLUR` + `ddx/ddy` 抗拖影与箭头尖端归零、权威命中后 50% 弱点弧线追踪与专服空骨守卫、Option-B 原厂态 `+2.95 cm` 三端枪口对齐、纯四边形对称环减面与透明弹匣 `90.0°` 垂直握把 `.45 ACP` 零缝堆叠）、跨 6 枪统一 QJB-201 展开脚架与 240 Hz 双自由度物理阻尼、三款机枪弹药箱 C1 连续非线性换弹时钟（`LMGBoxReloadTiming.h`）及沙鹰金弹远端 `OnRep` 异步预热，读取 [M1911「智能子弹追踪系统」、无框微反抗拖影、6 枪统一脚架与机枪箱弹 C1 换弹时钟工程契约](references/m1911-splitbolt-optic-bipod-and-lmg-clock-contracts.md)。 为什么：集中固化 TSR 透明全息重影、专服空骨退化瞄脚底、扩展前罩无枪口件火光缩膛、统一脚架漏 AlwaysCook 及非持有队友观战同步卡顿等高频隐蔽坑点。
 - 武器下机匣与弹匣实心水密封补（禁对开放壳体盲跑 `recalc_face_normals`、UE 5.8 GeometryScript `.bin` 左手外向绕序 `≥ 98%` 硬门禁）、沙漠之鹰三构型 `WPN_Slide` 后置瞄具与 CNC 过渡底座（11 骨架 `Seat_Optic` + `FerroSeats` 复制 + 无镜跳过预载）、G18 50 发磷化精钢弹鼓 V4（Ø58 mm 轮毂环去穿模、低饱和哑光发黑钢、单不透明自湿 4K PBR 槽 + 工匠台/独立改枪台双形态图标）、M4 枪族站立右甩物理隔离与零扭曲原味 GMod 手势贴合，以及专服 `-NullRHI` 3P 原厂 G18/HK416 弹匣隐槽兜底与 `HK416Attachments` 复用 7 项渲染锁，读取 [武器实心封补、沙鹰后置瞄具、G18 磷化精钢弹鼓、M4 零扭曲换弹与专服 3P 契约](references/weapon-seal-rear-optic-drum-and-reload-contracts.md)。 为什么：防止开放武器壳体翻面整侧镂空、重捏手势导致手腕反折、站立换弹弹匣撞角色垂落、独立改枪台缺无框图标与专服 3P 双弹匣重影。
+
+## 本领域的收束
+
+按武器实例与握持侧区分共享供体、改造件的专用网格、源动作和导出件，保留明确在用的旧名控制轨。 具体做法见[分支核对方法](../fpsgame-storage-cleanup/references/branch-checks.md)。专项测试只按用户要求执行。

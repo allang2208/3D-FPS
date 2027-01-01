@@ -68,6 +68,7 @@ public:
 	void SetSummonCastState(float InSummonAlpha, float InClockSec);
 
 	/** Drives Phase 2 Rooted Tree Form: smooth ground descent, splayed underground roots & 360° upper torso aim! */
+	void BindHangingMaterial(UMaterialInstanceDynamic* Instance);
 	void SetRootedTreeState(float InRootedAlpha, float InUpperYawOffsetDeg, float InSapRegenAlpha, float InClockSec);
 
 	/** Returns active state. */
@@ -111,6 +112,14 @@ public:
 	float RootedUpperYawDeg = 0.f;
 	float RootedSapRegenAlpha = 0.f;
 	float RootedTreeClock = 0.f;
+	// The original V10 ground roots finish travelling at 46% of the cast.
+	static float RootTouchdown(float Age) { return FMath::SmoothStep(0.f, .46f, Age); }
+	float RootedTurnDrive = 0.f;
+	float RootedCastPhase = 0.f;
+#if WITH_EDITOR
+	// Same input clips and clocks for the paired, non-game authoring sweep.
+	bool bReferenceRootMotion = false;
+#endif
 	bool bProceduralActive = true;
 	bool bControlFrozen = false;
 

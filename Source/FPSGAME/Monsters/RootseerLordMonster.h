@@ -152,6 +152,13 @@ public:
 	/** Editor D3D12 visual QA helper: forces deterministic Skill 4 Phase 2 Rooted Tree Form descent & upper-torso yaw! */
 	UFUNCTION(BlueprintCallable, Category = "RootseerLord|Authoring")
 	bool PreviewPhase2RootedStage(float RootingAgeSec, float UpperAimYawOffsetDeg);
+
+	/** Paired CPU pose sampling in an unsaved editor world. No combat or playback. */
+	UFUNCTION(BlueprintCallable, Category = "RootseerLord|Authoring")
+	FString SampleWaistMotion(FName Motion, float AtSeconds, float TargetYaw, float Dt, bool bReference);
+
+	UFUNCTION(BlueprintCallable, Category = "RootseerLord|Authoring")
+	static bool ExportWaistGeometry(const FString& OutputDirectory);
 #endif
 
 	/** Callback invoked by ARootseerSummonedEye when shot down or dismissed so Boss tracks open eye slots. */
@@ -389,6 +396,9 @@ private:
 	void TickRootedTreeFormServer(float DeltaSeconds);
 	void UpdateRootedTreePresentationLocal(float DeltaSeconds, float ForcedRootingAge = -1.f);
 	void SyncRootedWaistVibrationLocal(bool bForceZero = false);
+	void BindRootedPoseLocal();
+	void FollowFinalRootedPose();
+	void UpdateRootedReactionLocal(URootseerLordAnimInstance& Anim);
 	void InitAnchoredRootsVisualsLocal();
 	bool CanCastRootEntangleAttack(APawn* Candidate, double Now) const;
 	bool StartRootEntangleCastServer(APawn* Candidate, double Now);
@@ -458,6 +468,14 @@ private:
 	float LiveSporeBurstPulse = 0.f;
 	float LiveSummonCastAlpha = 0.f;
 	FVector LastPushedWaistJitter = FVector(FLT_MAX);
+	FDelegateHandle WaistFinalized;
+	FTransform RestWaistCS = FTransform::Identity;
+	int32 WaistIndex = INDEX_NONE;
+	bool bUsePoseWaist = false;
+	FVector LastWaistColumns[4] = {};
+	FVector LastHangingColumns[6] = {};
+	UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> HangingMID;
+	int32 PresentedRootHit = INDEX_NONE;
 	float SmoothedClientUpperYaw = 0.f;
 	float SmoothedWaistTorqueRad = 0.f;
 	float LastPushedWaistTorqueRad = FLT_MAX;

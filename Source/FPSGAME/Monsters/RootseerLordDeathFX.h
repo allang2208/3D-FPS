@@ -14,10 +14,8 @@ class UStaticMeshComponent;
 /**
  * Client-only Chaos rigid-body fractured timber/bark/mycelium debris chunk for 「魔眼菌丝树精 (RootseerLord)」.
  *
- * - Heavy ancient-wood damping (LinearDamping=0.52, AngularDamping=1.05, CCD=true) so broken branches & bark slabs
- *   clatter & settle realistically onto terrain without rubbery bouncing or blocking players/camera.
- * - Zero steady-state physics overhead: automatically sleeps & disables Chaos simulation once settled (or <= 3.2 s),
- *   retaining the fallen branches visually on the floor at 0.00 ms CPU cost until corpse cleanup.
+ * Gravity, compound UCX, CCD and low-restitution wood. A rigid body can only
+ * retire on a sustained, upward-facing world contact, never on an age limit.
  */
 UCLASS(NotBlueprintable)
 class FPSGAME_API ARootseerDeathDebrisChunk : public AActor
@@ -37,21 +35,35 @@ public:
 		const FVector& Scale3D,
 		const FVector& LinearVel,
 		const FVector& AngularVelDeg,
+		float MassKg,
 		float LifeSeconds);
 
 private:
-	void FreezePhysicsSettled();
+	bool LaunchWhenReady();
+	bool FindSupport(const FTransform& From, const FTransform& To, FHitResult& Contact, double& Gap) const;
+	bool ReadSupportPose(FTransform& Out) const;
+	void Settle(const FHitResult& Contact, double Gap);
+	void BeginFreeFall();
+	void StepFreeFall(float DeltaSeconds);
 
 	UPROPERTY()
 	TObjectPtr<UStaticMeshComponent> ChunkMesh;
+	UPROPERTY()
+	TObjectPtr<class UPhysicalMaterial> WoodSurface;
 
-	FVector PendingLinVel = FVector::ZeroVector;
-	FVector PendingAngVelDeg = FVector::ZeroVector;
+	FVector Velocity = FVector::ZeroVector;
+	FVector Spin = FVector::ZeroVector;
+	float Mass = 1.f;
+	float StartupTime = 0.f;
+	float ProbeTime = 0.f;
+	float StillTime = 0.f;
+	float UnsupportedTime = 0.f;
 	bool bPendingLaunch = false;
-	bool bPhysicsFrozen = false;
-	float SimAge = 0.f;
-	float ProbeAccum = 0.f;
-	float StableAccum = 0.f;
+	bool bFallback = false;
+	bool bRestingOnMover = false;
+	TWeakObjectPtr<UPrimitiveComponent> Support;
+	int32 SupportItem = INDEX_NONE;
+	FTransform SupportPose = FTransform::Identity;
 };
 
 /**

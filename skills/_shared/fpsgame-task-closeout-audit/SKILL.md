@@ -5,9 +5,13 @@ description: FPSGAME 对话收尾全景自检、联机排雷、性能优化与 U
 
 # FPSGAME 任务收尾自检与 Nanite 决策工作流
 
-**第一条　FPSGAME 文件落盘与引用路径。** 新建任务、接手已有功能或直接调用领域技能，都先从[制作目录与功能索引](../../../Docs/Production/README.md)找到该功能的正式入口，再按[工程存储规则第 4.1 节](../../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式输出和工作文件的位置。游戏内项目资产使用 `/Game/...` 包名，制作脚本从工程根或已配置的源目录拼接相对路径。交付时在同一功能条目登记实际位置和恢复版本。新建或更新本项目的 `SKILL.md` 时，把这条规则保留为正文第一条。
+**第一条　FPSGAME 文件落盘与引用路径。** **收尾只保留各在用分支的最新认可版、必要公共输入和恢复凭据。** 开发中可暂存旧版，收尾前完成依赖迁移，确认退役后直接逐件删除。无法直接删除但可安全移动，或用户指定手动删除时，集中移到对应实盘的 `trash/<批次>/`，保留相对路径并交用户处理。详见[收束工作流](../../../skills/fpsgame-storage-cleanup/references/closeout.md)。 新建任务、接手已有功能或直接调用领域技能，都先从[制作目录与功能索引](../../../Docs/Production/README.md)找到该功能的正式入口，再按[工程存储规则第 4.1 节](../../../WORKFLOW.md#41-存储分配与文件操作边界)确定制作源、正式输出和工作文件的位置。游戏内项目资产使用 `/Game/...` 包名，制作脚本从工程根或已配置的源目录拼接相对路径。交付时在同一功能条目登记实际位置和恢复版本。新建或更新本项目的 `SKILL.md` 时，把这条规则保留为正文第一条。
 
 **第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `%USERPROFILE%\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `FPSGAME/Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。
+
+## 收束工作流入口
+
+用户直接下达“收束工作流”即可按已指定对象执行[标准步骤](../../../skills/fpsgame-storage-cleanup/references/closeout.md)。涉及并行专项时读取[台账规则](../../../Docs/Production/CloseoutWorkflow.md)。常规收尾只处理本次产物，保留最新认可源及实际复用分支。一次性预览、失败候选、临时宿主和废案当次收拢。仅用户要求时开展额外审计、测试或 Git 推送。
 
 **营地收尾。** [付款、补发和重连](../ue5-save-load-replication/references/outpost-repair-and-delivery.md)分别记录真实连接、档案绑定和地图覆盖。网格按包去重，区分关卡内互斥状态、蒙皮活体与尸体。分列源三角面、实际渲染与 Nanite 回退各级面数，同步记录远一级反升。不能把登记实例相加当作可见负载或帧率收益。
 
