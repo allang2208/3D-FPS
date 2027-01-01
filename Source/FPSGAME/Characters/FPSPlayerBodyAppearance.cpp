@@ -126,6 +126,7 @@ ULODSyncComponent* FPSBodyAppearance::AssembleHeadGrooms(USkeletalMeshComponent&
         }
         Groom->bUseAttachParentBound=true;
         Groom->SetCollisionEnabled(ECollisionEnabled::NoCollision);Groom->SetGenerateOverlapEvents(false);
+        Groom->PrecachePSOs();
         Groom->RegisterComponent();Groom->AddTickPrerequisiteComponent(&Head);HeadGrooms.Add(Groom);
         const TArray<TSharedPtr<FJsonValue>>* LODs=nullptr;
         if(Recipe->TryGetArrayField(TEXT("lod_mapping"),LODs))

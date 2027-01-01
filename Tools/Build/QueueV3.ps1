@@ -120,7 +120,7 @@ function Invoke-FpsV3Queue {
         [string]$RetryOf,
         [string]$ReuseKey,
         [ValidateRange(0,1048576)][int]$RequiredCommitMB=0,
-        [hashtable]$ReviewProfile,
+        [hashtable]$ReviewProfile,[switch]$QARender,
         [scriptblock]$Prepare,
         [string]$Series,[string]$Stage
     )
@@ -215,11 +215,11 @@ function Invoke-FpsV3Queue {
                             $sleepMs=650-[int]$interval.ElapsedMilliseconds
                             if ($sleepMs -gt 0) {Start-Sleep -Milliseconds $sleepMs}
                         }
-                        $samples+=Get-FpsV2Resources
+                        $samples+=Get-FpsV2Resources -QARender:$QARender
                         $interval=[Diagnostics.Stopwatch]::StartNew()
                         # Only the eligible head can pre-read. Do not hold the admission
                         # index, work window or port. Charge time against the merge delay.
-                        if (!$i -and !$scanAttempted -and $Prepare -and $ReuseKey -and
+                        if (!$i -and !$samples[0].QAPlay -and !$scanAttempted -and $Prepare -and $ReuseKey -and
                             $samples[0].AvailableMB -ge $RequiredMB -and $samples[0].CommitFreeMB -ge $RequiredCommitMB -and
                             $samples[0].PagesOutSec -lt 1024) {
                             $scanAttempted=$true
@@ -229,7 +229,10 @@ function Invoke-FpsV3Queue {
                         }
                     }
                     $workers=Get-FpsV2Workers $samples $MaxActions
-                    if ($workers -lt 1 -or ($samples|Measure-Object AvailableMB -Minimum).Minimum -lt $RequiredMB -or
+                    $qaDelay=Get-FpsQAPlayDelay $samples $RequiredMB $RequiredCommitMB
+                    if ($qaDelay) {
+                        $reason=$qaDelay
+                    } elseif ($workers -lt 1 -or ($samples|Measure-Object AvailableMB -Minimum).Minimum -lt $RequiredMB -or
                         ($samples|Measure-Object CommitFreeMB -Minimum).Minimum -lt $RequiredCommitMB) {
                         $reason="Waiting for memory headroom (RAM $RequiredMB MB, commit $RequiredCommitMB MB)"
                     } elseif ($ReviewProfile) {
@@ -266,8 +269,9 @@ function Invoke-FpsV3Queue {
                     }
                     if (@(Get-FpsV2Blocker -AllEditors:$AllEditors -AllCompilers:($Kind -ne 'Editor')).Count) {continue}
                     if ($Kind -in 'Editor','Recovery' -and @(Get-FpsEditorOutputBlocker).Count) {continue}
-                    $samples+=Get-FpsV2Resources
+                    $samples+=Get-FpsV2Resources -QARender:$QARender
                     $workers=Get-FpsV2Workers $samples $MaxActions
+                    if (Get-FpsQAPlayDelay $samples $RequiredMB $RequiredCommitMB) {continue}
                     if ($workers -lt 1 -or $samples[-1].AvailableMB -lt $RequiredMB -or $samples[-1].CommitFreeMB -lt $RequiredCommitMB) {continue}
                 }
                 if (!(Enter-FpsV2Mutex $index 10000)) {continue}
@@ -309,7 +313,9 @@ function Invoke-FpsV3Queue {
                         $admissionReason=if ((Get-FpsV32Passes $id) -ge 2) {'TwoReviews'} else {'AgedBuild'}
                         Write-FpsV2Record "$fpsV2Queue/Yielded/$($waiting[0].Id).json" @{Build=$id}
                     }
+                    $playBudget=$samples | Where-Object {$_.QAPlay} | Select-Object -Last 1 -ExpandProperty QAPlay
                     $batch=[pscustomobject]@{
+                        QAPlay=$playBudget
                         Id=$id;Kind=$Kind;Key=$ticket.Key;Requests=$members;Workers=$workers;Protocol=3;Revision='3.5';Series=$Series;Stage=$Stage;Label=$Label
                         RetryOf=$RetryOf;ReuseKey=$ReuseKey;Admission=$admissionReason;WaitCredit=$waitCredit;PreReadSeconds=$warmSeconds
                         StartedUtc=[DateTime]::UtcNow.ToString('o');SubmittedUtc=$ticket.SubmittedUtc
@@ -319,7 +325,7 @@ function Invoke-FpsV3Queue {
                     }
                     Write-FpsV2Record "$fpsV2Queue/Batches/$id.json" $batch
                 } finally {$index.ReleaseMutex()}
-                $result=[ordered]@{Batch=$id;Protocol=3;Revision='3.5';Series=$Series;Stage=$Stage;Kind=$Kind;Label=$ticket.Label;RetryOf=$RetryOf;Requests=$members;Workers=$workers
+                $result=[ordered]@{Batch=$id;QAPlay=$batch.QAPlay;Protocol=3;Revision='3.5';Series=$Series;Stage=$Stage;Kind=$Kind;Label=$ticket.Label;RetryOf=$RetryOf;Requests=$members;Workers=$workers
                     Admission=$admissionReason;Reused=$false;Family=$ReuseKey;WaitCredit=$waitCredit;PreReadSeconds=$warmSeconds
                     StartedUtc=$batch.StartedUtc;WaitSeconds=$batch.WaitSeconds;State='Blocked';ExitCode=75;Detail=$failure}
                 if (!$failure) {

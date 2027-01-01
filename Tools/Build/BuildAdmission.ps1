@@ -63,12 +63,14 @@ function Read-FpsBuildLog([string]$Path,[switch]$Tail) {
     }
 }
 
+. "$PSScriptRoot/QAPlay.ps1"
 function Get-FpsExternalUE([int]$OwnerId) {
     # Only inspect UE and its parent chain. A legitimate child can be several processes deep.
     $query="Name='UnrealEditor-Cmd.exe' OR Name='UnrealEditor.exe' OR Name='FPSGAME.exe'"
     foreach ($proc in Get-CimInstance Win32_Process -Filter $query -ErrorAction Stop) {
+        if (Test-FpsCurrentQAProcess $proc) {continue}
         $line=[string]$proc.CommandLine
-        if ($line -and $line -notmatch 'FPSGAME\.uproject|[\\/]FPS3D[\\/]|[\\/]FPSGAMEData[\\/]|(?:^|[=" \t])FPSGAME(?:[" \t]|$)') {continue}
+        if ($proc.Name -ne 'FPSGAME.exe' -and $line -and $line -notmatch 'FPSGAME\.uproject|[\\/]FPS3D[\\/]|[\\/]FPSGAMEData[\\/]|(?:^|[=" \t])FPSGAME(?:[" \t]|$)') {continue}
         $caller=[int]$proc.ParentProcessId
         for ($level=0; $level -lt 16 -and $caller -and $caller -ne $OwnerId; $level++) {
             $caller=[int](Get-CimInstance Win32_Process -Filter "ProcessId=$caller" -ErrorAction Stop).ParentProcessId

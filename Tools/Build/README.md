@@ -1,5 +1,12 @@
 # FPSGAME 共享构建与后台制作 V3.5
 
+## QA 试玩与本机发布
+
+[发布入口](QA/README.md) · [图片和界面资源](QA/InterfaceArtwork.md) · [交付边界](../../Docs/Publication/QAInterface20270101/README.md)
+
+仅识别签名和程序身份匹配的 Current 游戏。开发窗口、资源和托管端口仍按原队列决定。试玩期间在准入和进场复查时限制并发。正式交付使用完整开发宿主 V4.2，仓库较早的队列只补入同范围的 QA 判断。
+
+
 [制作索引](../../Docs/Production/README.md) · [工程工作流第 7 节](../../WORKFLOW.md#7-并行工作) · [调度实现](QueueV3.ps1)
 
 项目内所有原生编译、链接、打包、大型 UE 制作、采集及长测都通过同一队列申请窗口。新脚本在实际重负载发生前入队。历史脚本由外面的统一入口接管。保持任务原有授权范围，默认不运行 UE、游戏或测试。日常构建目标仅为 `FPSGAMEEditor Win64 Development`。

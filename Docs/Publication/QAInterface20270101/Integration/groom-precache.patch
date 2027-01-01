@@ -1,0 +1,8 @@
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+@@ -1067,0 +1068 @@
++	Groom->PrecachePSOs();
+--- a/Source/FPSGAME/Dungeons/MimicCallerEncounter.cpp
++++ b/Source/FPSGAME/Dungeons/MimicCallerEncounter.cpp
+@@ -150,0 +151 @@
++	Groom->PrecachePSOs();

@@ -134,13 +134,14 @@ void SFishingHUDWidget::EnsureCatchIconLoaded(const FString& IconRelPath)
 {
     if (CachedIconKey == IconRelPath && CachedIconTex.IsValid()) return;
     CachedIconKey = IconRelPath;
+    CachedIconBrush.SetResourceObject(nullptr);
     CachedIconTex.Reset();
 
-    const FString FullPath = FPaths::ProjectContentDir() / TEXT("UI/Icons") / IconRelPath;
+    // The fish catalog already includes Icons/Fishing/ in the data-relative path.
+    const FString FullPath = FPaths::ProjectContentDir() / TEXT("ColdSteelData") / IconRelPath;
     if (UTexture2D* Tex = FImageUtils::ImportFileAsTexture2D(FullPath))
     {
-        Tex->AddToRoot();
-        CachedIconTex = Tex;
+        CachedIconTex.Reset(Tex);
         CachedIconBrush.SetResourceObject(Tex);
         CachedIconBrush.ImageSize = FVector2D(float(Tex->GetSizeX()), float(Tex->GetSizeY()));
     }

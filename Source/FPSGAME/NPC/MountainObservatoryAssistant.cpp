@@ -151,6 +151,7 @@ namespace ObservatoryAssistantAssets
                 Groom->SetMaterial(Slot, HairMat);
             }
         }
+        Groom->PrecachePSOs();
         Groom->RegisterComponent();
         Groom->AddTickPrerequisiteComponent(HeadMesh);
         return Groom;

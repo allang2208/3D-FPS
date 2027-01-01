@@ -29,7 +29,7 @@ function Get-FpsV32Recipe([string]$Root,[string]$Engine,[bool]$NeedsPort) {
         "$([Environment]::GetFolderPath('MyDocuments'))/Unreal Engine/UnrealBuildTool/BuildConfiguration.xml",
         "$Root/Saved/UnrealBuildTool/BuildConfiguration.xml",
         "$Root/Tools/Build/Build-Editor.ps1","$Root/Tools/Build/BuildInputs.ps1","$Root/Tools/Build/BuildReuse.ps1",
-        "$Root/Tools/Build/QueueV3.ps1","$Root/Tools/Build/BuildAdmission.ps1"
+        "$Root/Tools/Build/QueueV3.ps1","$Root/Tools/Build/BuildAdmission.ps1","$Root/Tools/Build/QAPlay.ps1"
     )) {
         if ([IO.File]::Exists($file)) {$parts.Add("$file|$(Get-FpsV32FileHash $file)")}
         elseif ($file -match '(Build\.bat|Build\.version|UnrealBuildTool\.dll|UnrealEditor\.modules)$') {return ''}

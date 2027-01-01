@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "worlds": {
+    "hub": "/Game/GameMaps/DayNight_Lighting",
+    "forest": "/Game/ForestPathStudy/Maps/L_ForestPathForest",
+    "village": "/Game/GameMaps/L_ForestPathVillage",
+    "buildings": "/Game/WorldGeneration/TemperateHills/AbandonedVillage/L_AbandonedVillage",
+    "terrain": "/Game/ForestPathStudy/VillageRegion/Reference/TrailLandscape/L_ForestPathForest",
+    "quarry": "/Game/ForestPathStudy/VillageRegion/Quarry/L_ForestQuarry",
+    "ironMine": "/Game/ForestPathStudy/VillageRegion/IronMine/L_ForestIronMine",
+    "lumberMill": "/Game/ForestPathStudy/VillageRegion/LumberMill/L_ForestLumberMill",
+    "witchHut": "/Game/ForestPathStudy/VillageRegion/WitchHut/L_ForestWitchHut",
+    "hunterLodge": "/Game/ForestPathStudy/VillageRegion/HunterLodge/L_ForestHunterLodge",
+    "fishingCabin": "/Game/ForestPathStudy/VillageRegion/FishingCabin/L_ForestFishingCabin",
+    "steamWorkshop": "/Game/ForestPathStudy/VillageRegion/SteamWorkshop/L_ForestSteamWorkshop",
+    "facility": "/Game/GameMaps/L_Dungeon_Randomized",
+    "cavern": "/Game/GameMaps/Design/L_QuarryCavern_Subject",
+    "maze": "/Game/GameMaps/Design/L_HedgeMaze_Subject"
+  },
+  "serialized": {
+    "village": [
+      "terrain",
+      "quarry",
+      "ironMine",
+      "lumberMill",
+      "witchHut",
+      "hunterLodge",
+      "fishingCabin",
+      "steamWorkshop"
+    ]
+  },
+  "network": {
+    "listen": [
+      "hub",
+      "village"
+    ],
+    "hostedDungeon": {
+      "hub": "facility",
+      "village": "cavern"
+    },
+    "teamTravel": [
+      "hub",
+      "village",
+      "facility",
+      "cavern",
+      "maze"
+    ]
+  },
+  "optional": {
+    "/Game/Tests/HangingBellM09/L_M09CeilingTest": [
+      "Monsters/M09Development.cpp"
+    ],
+    "/Game/GameMaps/Design/L_EcoNursery_Subject": [
+      "Development/EcologyWindowDiagnosisCommandlet.cpp"
+    ],
+    "/Game/GameMaps/L_MilitaryTrench_FPS_Test": [
+      "SceneSpawnValidation.cpp"
+    ],
+    "/Game/GameMaps/L_TemperateHills_Initial": [
+      "Monsters/WildlifeSubsystem.cpp",
+      "WorldGeneration/BakeTemperateHillsLayoutCommandlet.cpp",
+      "WorldGeneration/HillsNavigationSystem.cpp",
+      "UI/ColdSteelHillsMap.cpp",
+      "WorldGeneration/TemperateHillsChapel.cpp",
+      "WorldGeneration/TemperateVillageCheckCommandlet.cpp"
+    ],
+    "/Game/GameMaps/L_Dungeon_Generated": [
+      "Content/ColdSteelData/dungeon/industrial_exploration_v1.json"
+    ],
+    "/Game/GameMaps/L_Dungeon_Prototype": [
+      "Content/ColdSteelData/dungeon/industrial_exploration_v1.json"
+    ]
+  },
+  "routeConsumers": {
+    "SceneTestPortal.cpp": [
+      "hub",
+      "village",
+      "facility"
+    ],
+    "WorldGeneration/ForestVillage.cpp": [
+      "buildings"
+    ],
+    "WorldGeneration/ForestVillageGrassCover.cpp": [
+      "quarry",
+      "ironMine",
+      "lumberMill",
+      "witchHut",
+      "hunterLodge",
+      "fishingCabin",
+      "steamWorkshop"
+    ],
+    "WorldGeneration/TemperateHillsQuarryTravel.cpp": [
+      "village"
+    ],
+    "WorldGeneration/TemperateHillsStreamingVisit.cpp": [
+      "village"
+    ],
+    "UI/TransitStartupMenu.cpp": [
+      "hub",
+      "village",
+      "@address"
+    ],
+    "UI/ColdSteelGameMenuWidget.cpp": [
+      "hub"
+    ],
+    "UI/ColdSteelCoopSave.cpp": [
+      "hub"
+    ],
+    "UI/ColdSteelExpeditionController.cpp": [
+      "facility",
+      "cavern",
+      "maze"
+    ],
+    "UI/TransitLoadingSubsystem.cpp": [
+      "hub"
+    ],
+    "UI/DevelopmentPanelWidget.cpp": [
+      "hub",
+      "village"
+    ],
+    "Multiplayer/ColdSteelTeamTravel.cpp": [
+      "hub",
+      "village",
+      "facility",
+      "cavern",
+      "maze"
+    ],
+    "Dungeons/DungeonRoomSubsystem.cpp": [
+      "facility",
+      "cavern"
+    ],
+    "Dungeons/HedgeMazeProgressionSubsystem.cpp": [
+      "village"
+    ],
+    "Development/CharacterFlowProbe.cpp": [
+      "hub"
+    ],
+    "Development/SaveSlotRoute.cpp": [
+      "hub",
+      "@address"
+    ],
+    "Development/HillsMultiplayerClosure.cpp": [
+      "hub",
+      "village"
+    ],
+    "Monsters/M09Development.cpp": [
+      "hub",
+      "@optional"
+    ],
+    "WeatherWorldValidation.cpp": [
+      "hub",
+      "@optional"
+    ]
+  }
+}

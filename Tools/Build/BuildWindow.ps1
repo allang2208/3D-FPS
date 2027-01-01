@@ -20,6 +20,7 @@ function Write-FpsV2Record([string]$Path, $Value) {
 function Get-FpsV2Blocker([switch]$AllEditors, [switch]$AllCompilers) {
     $query = "Name='UnrealEditor.exe' OR Name='UnrealEditor-Cmd.exe' OR Name='FPSGAME.exe' OR Name='FPSGAME-Win64-Shipping.exe' OR Name='FPSGAME-Win64-Development.exe' OR Name='UnrealBuildTool.exe' OR Name='dotnet.exe' OR Name='cmd.exe' OR Name='link.exe' OR Name='cl.exe'"
     foreach ($p in Get-CimInstance Win32_Process -Filter $query -ErrorAction Stop) {
+        if (Test-FpsCurrentQAProcess $p) {continue}
         $cmdLine = [string]$p.CommandLine
         if ($p.Name -eq 'dotnet.exe' -and $cmdLine -and $cmdLine -notmatch 'UnrealBuildTool') { continue }
         if ($p.Name -eq 'cmd.exe' -and $cmdLine -notmatch '(?i)[\\/]Build[\\/]BatchFiles[\\/]Build\.bat(?:["\s]|$)') { continue }
@@ -29,7 +30,7 @@ function Get-FpsV2Blocker([switch]$AllEditors, [switch]$AllCompilers) {
         [pscustomobject]@{Kind=$kind; Name=$p.Name; ProcessId=$p.ProcessId}
     }
 }
-function Get-FpsV2Resources {
+function Get-FpsV2Resources([switch]$QARender) {
     # Available includes reusable standby cache. Commit headroom is measured separately.
     $memory = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory -ErrorAction Stop
     if (!$memory -or $memory.CommitLimit -le 0) { throw 'Windows memory counters are unavailable.' }
@@ -38,6 +39,7 @@ function Get-FpsV2Resources {
         AvailableMB=[long]$memory.AvailableMBytes
         CommitFreeMB=[long][Math]::Floor(([double]$memory.CommitLimit - [double]$memory.CommittedBytes)/1MB)
         PagesOutSec=[long]$memory.PagesOutputPersec
+        QAPlay=Get-FpsQAPlayBudget -Render:$QARender
     }
 }
 function Get-FpsV2Workers($Samples, [int]$Ceiling) {
@@ -48,6 +50,11 @@ function Get-FpsV2Workers($Samples, [int]$Ceiling) {
     $budget = [int][Math]::Floor([Math]::Min($ram-1.5, $commit-4.0) / 1.5)
     $limit = [Math]::Min([int]$tier, [Math]::Min($budget, [Environment]::ProcessorCount))
     if (@($Samples | Where-Object { $_.PagesOutSec -ge 1024 }).Count -ge 2) { $limit = [Math]::Min($limit, 2) }
+    foreach ($sample in $Samples) {
+        if ($sample.PSObject.Properties['QAPlay'] -and $sample.QAPlay) {
+            $limit=[Math]::Min($limit,[int]$sample.QAPlay.MaxActions)
+        }
+    }
     return [Math]::Max(0, [Math]::Min($limit, $Ceiling))
 }
 # A small private transformation must not run a second large UE process or

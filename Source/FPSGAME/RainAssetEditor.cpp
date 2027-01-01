@@ -7,6 +7,9 @@
 #include "NiagaraExternalSystemEditorUtilities.h"
 #include "NiagaraDataInterfaceSpline.h"
 #include "NiagaraEmitter.h"
+#include "NiagaraScript.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "NiagaraEmitterEditorData.h"
 #include "NiagaraNodeFunctionCall.h"
 #include "ViewModels/NiagaraSystemViewModel.h"
@@ -96,6 +99,19 @@ bool URainAssetEditor::CompileRain(UNiagaraSystem* System,bool bForce)
     System->RequestCompile(bForce);
     System->WaitForCompilationComplete(true,false);
     const bool bComplete=System->IsValid()&&!System->HasOutstandingCompilationRequests(true);
+    // Opt-in for QA asset repair only. A valid compiled system can still fail
+    // the runtime readiness check if its two scripts disagree on attributes.
+    if (FParse::Param(FCommandLine::Get(), TEXT("FPSQAValidateNiagara")))
+    {
+        const UNiagaraScript* Spawn = System->GetSystemSpawnScript();
+        const UNiagaraScript* Update = System->GetSystemUpdateScript();
+        const bool bSameAttributes = Spawn && Update &&
+            Spawn->GetVMExecutableData().Attributes == Update->GetVMExecutableData().Attributes;
+        const bool bReady = bComplete && System->IsReadyToRun();
+        UE_LOG(LogTemp, Display, TEXT("FPSQA_NIAGARA %s attributes=%d ready=%d"),
+            *System->GetPathName(), bSameAttributes, bReady);
+        if (!bReady || !bSameAttributes) return false;
+    }
     UE_LOG(LogTemp,Display,TEXT("RainAsset compile %s valid=%d deferred_before=%d pending_before=%d pending_after=%d"),
         *System->GetPathName(),System->IsValid(),bDeferredBefore,bPendingBefore,System->HasOutstandingCompilationRequests(true));
     return bComplete;

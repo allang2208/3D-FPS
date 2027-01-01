@@ -77,7 +77,7 @@
 #endif
 
 bool UColdSteelWeaponIcons::Supports(const FColdSteelItem& I) const {return ColdSteelInventory::IsBow(I)||ColdSteelInventory::IsStaff(I)||ColdSteelMeleePreview::Supports(I)||ProductionHarvestAssets::IsIconSubject(I.Definition)||ColdSteelEquipmentIconMesh(I).IsValid()||(I.Definition==TEXT("ue_m4a1")||I.Definition==TEXT("ue_hk416"))||I.Definition==TEXT("ue_akm")||I.Definition==TEXT("ue_a762")||I.Definition==TEXT("ue_lmg201")||I.Definition==TEXT("ue_super90")||I.Definition==TEXT("ue_m870")||I.Definition==TEXT("ue_svd")||I.Definition==TEXT("ue_svch")||I.Definition==TEXT("ue_m24")||I.Definition==TEXT("ue_saiga12k")||I.Definition==TEXT("ue_pkm_lowpoly")||I.Definition==TEXT("ue_m249")||I.Definition==TEXT("ue_qbz191")||I.Definition==TEXT("ue_ash12")||I.Definition==TEXT("ue_m16a2")||((I.Definition==TEXT("ue_m1911")||I.Definition==TEXT("ue_g18")||I.Definition==TEXT("ue_pit_viper2011"))||(I.Definition==TEXT("ue_dan_wesson715")||I.Definition==TEXT("ue_rsh12")));}
-FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed)
+static FString RequestedCatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed)
 {
     if(Definition==M249WeaponAssets::Definition&&!M249WeaponAssets::HasFactoryBipod(Installed.FindRef(TEXT("bipod"))))
         return TEXT("ue_m249_no_bipod");
@@ -122,6 +122,30 @@ FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,cons
             return Definition+TEXT("_")+*Blade;
     return {};
 }
+FString UColdSteelWeaponIcons::CatalogVariantIcon(const FString& Definition,const TMap<FString,FString>& Installed)
+{
+    // Some refits have a part card but no whole-weapon photograph. Return no
+    // override in that case, so all callers retain their normal catalog fallback.
+    // This never changes the live capture recipe or the installed parts.
+    const FString Variant=RequestedCatalogVariantIcon(Definition,Installed);
+    if(Variant.IsEmpty() || FPaths::GetCleanFilename(Variant)!=Variant) return {};
+    const auto Exists=[&Variant]()
+    {
+        return FPaths::FileExists(FPaths::ProjectContentDir()/TEXT("ColdSteelData/Icons")/(Variant+TEXT(".png")));
+    };
+#if !WITH_EDITOR
+    if(IsInGameThread())
+    {
+        static TMap<FString,bool> Availability;
+        if(const bool* Present=Availability.Find(Variant)) return *Present?Variant:FString();
+        const bool bPresent=Exists();
+        if(Availability.Num()<256) Availability.Add(Variant,bPresent);
+        return bPresent?Variant:FString();
+    }
+#endif
+    return Exists()?Variant:FString();
+}
+
 TMap<FString,FString> UColdSteelWeaponIcons::CatalogExportParts(const FColdSteelItem& I)
 {
     FGunsmithParts Result=I.Definition==M24WeaponAssets::Definition?M24WeaponAssets::FactoryParts():FGunsmithParts();

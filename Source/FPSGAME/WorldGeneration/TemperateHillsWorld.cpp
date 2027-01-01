@@ -76,7 +76,11 @@ ATemperateHillsWorld::ATemperateHillsWorld()
         C->GenerationTrigger=EPCGComponentGenerationTrigger::GenerateAtRuntime;
         C->bIsComponentPartitioned=true;
         C->bOverrideGenerationRadii=true;
-        C->SetSchedulingPolicyClass(UPCGSchedulingPolicyDistanceAndDirection::StaticClass());
+        // The setter allocates a numbered instanced policy. On a native CDO
+        // it becomes an unresolvable script import in the packaged village.
+        // Keep only the class on templates. Each live layer owns its policy.
+        C->SchedulingPolicyClass=UPCGSchedulingPolicyDistanceAndDirection::StaticClass();
+        if (IsTemplate()) C->SchedulingPolicy=nullptr;
         PCGLayers.Add(C);
     }
 }

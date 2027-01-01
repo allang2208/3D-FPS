@@ -144,10 +144,19 @@ void UTransitLoadingSubsystem::Initialize(FSubsystemCollectionBase& Collection)
     {
         // 联机失败（连不上/被踢/掉线/travel 失败）→ 重置启动态，回默认图后自动重弹主菜单。
         NetworkFailureHandle=GEngine->OnNetworkFailure().AddLambda(
-            [this](UWorld* W,UNetDriver*,ENetworkFailure::Type,const FString& Err)
+            [this](UWorld* W,UNetDriver*,ENetworkFailure::Type Failure,const FString& Err)
             {
                 // A guest timing out must not put the listen host back into startup mode.
                 if(W&&(W->GetNetMode()==NM_ListenServer||W->GetNetMode()==NM_DedicatedServer))return;
+#if defined(FPS_QA_BUILD) && FPS_QA_BUILD
+                if(Failure==ENetworkFailure::OutdatedClient || Failure==ENetworkFailure::OutdatedServer)
+                {
+                    OnNetFailure(W,TEXT("主客机版本不兼容，请与房主使用同一份 QA 版本，再重新加入。"));
+                    return;
+                }
+#else
+                (void)Failure;
+#endif
                 OnNetFailure(W,Err);
             });
         TravelFailureHandle=GEngine->OnTravelFailure().AddLambda(

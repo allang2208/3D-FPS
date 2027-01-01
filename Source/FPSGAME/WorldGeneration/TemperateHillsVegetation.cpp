@@ -391,6 +391,15 @@ uint32 ATemperateHillsWorld::LayoutHash(int32 Layer) const
 void ATemperateHillsWorld::ActivateVegetationLayer(int32 Layer)
 {
     auto* C=PCGLayers[Layer].Get();C->Seed=Seed;
+    // Old serialized layers may have lost their per-component policy on load.
+    // Never write this world's network mode into a template or another layer.
+    const auto* ExistingPolicy=C->GetRuntimeGenSchedulingPolicy();
+    if (!IsValid(ExistingPolicy) || ExistingPolicy->GetOuter()!=C ||
+        !ExistingPolicy->IsA<UPCGSchedulingPolicyDistanceAndDirection>() || ExistingPolicy->IsTemplate())
+    {
+        C->SchedulingPolicyClass=UPCGSchedulingPolicyDistanceAndDirection::StaticClass();
+        C->SchedulingPolicy=NewObject<UPCGSchedulingPolicyDistanceAndDirection>(C);
+    }
     SetVegetationGenerationRadius(Layer,1600.f);
     C->SetGraph(Assets->Graphs[Layer].Get());
     if(auto* Policy=Cast<UPCGSchedulingPolicyDistanceAndDirection>(C->GetRuntimeGenSchedulingPolicy()))

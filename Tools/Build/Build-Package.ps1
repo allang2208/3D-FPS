@@ -27,14 +27,10 @@ param(
     [ValidateSet('Development', 'Shipping', 'Test')]
     [string]$Configuration = 'Development',
     [string]$Profile = 'core-measurement',
-    [string[]]$Maps = @(
-        'DayNight_Lighting',
-        'ForestPathStudy/Maps/L_ForestPathForest',
-        'L_ForestPathVillage',
-        'L_Dungeon_Randomized',
-        'Design/L_QuarryCavern_Subject',
-        'Tests/HangingBellM09/L_M09CeilingTest'
-    ),
+    [string[]]$Maps,
+    [switch]$FriendQA,
+    [ValidateRange(0,999999)][int]$QAReuseFrom = 0,
+    [switch]$QALocalCandidate,
     [string]$ArchiveDir = '',
     [switch]$SkipBuild,
     [switch]$SkipCook,
@@ -54,10 +50,17 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if ($QAReuseFrom -and !$FriendQA) { throw 'QA container reuse requires a signed QA build.' }
+if ($QALocalCandidate -and !$QAReuseFrom) { throw 'Local update requires the current QA baseline.' }
+if ($FriendQA -and ($Configuration -ne 'Development' -or $SkipBuild -or $SkipStage -or
+    $SkipCook -or $WithDebugInfo -or !$ArchiveDir -or $AdditionalCookerOptions)) {
+    throw 'Use Build/QA/Build-QA.ps1 for a complete Win64 Development QA build.'
+}
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $projectFile = Join-Path $projectRoot 'FPSGAME.uproject'
 $runUat = Join-Path $EngineRoot 'Engine/Build/BatchFiles/RunUAT.bat'
 . "$PSScriptRoot/BuildWindow.ps1"
+. "$PSScriptRoot/QA/RuntimeMaps.ps1"
 if (-not (Test-Path $runUat)) { throw "RunUAT not found: $runUat" }
 
 # Resource waiting belongs to the shared scheduler and starts when the ticket is submitted.
@@ -99,6 +102,7 @@ $iniMaps = @($iniMapPaths.Keys)
 if ($iniMaps.Count -eq 0) {
     throw 'Config/DefaultGame.ini has no +MapsToCook entries; refusing to cook with implicit scope.'
 }
+if (!$PSBoundParameters.ContainsKey('Maps')) { $Maps = $iniMaps }
 $onlyInCommand = @($Maps | Where-Object { $iniMaps -notcontains $_ })
 $onlyInIni = @($iniMaps | Where-Object { $Maps -notcontains $_ })
 if ($onlyInCommand.Count -gt 0 -or $onlyInIni.Count -gt 0) {
@@ -147,11 +151,30 @@ $uatArgs = @(
     '-platform=Win64',
     '-targetplatform=Win64',
     "-clientconfig=$Configuration",
-    '-nocompileeditor',
-    '-noprereqs',
-    '-archive',
-    "-archivedirectory=$ArchiveDir"
+    '-nocompileeditor'
 )
+if (!$QAReuseFrom) { $uatArgs += @('-archive',"-archivedirectory=$ArchiveDir") }
+if ($FriendQA) {
+    . "$PSScriptRoot/QA/CookScope.ps1"
+    . "$PSScriptRoot/QA/CodeInputs.ps1"
+    $qaScopeId = [guid]::NewGuid().ToString('N')
+    # UAT requests cooker manifests and the chunk-aware staging path for this build only.
+    # The project-only define avoids changing the installed engine's shared build environment.
+    # Keep the 32 GiB workstation's cooker within the last full Windows build's
+    # asset/GC limits. These switches are consumed by Cook, not the game.
+    $qaCookOptions = @(
+        '-ini:Game:[/Script/UnrealEd.ProjectPackagingSettings]:bGenerateChunks=True'
+        '-FPSQAReviewScope'
+        "-FPSQAScope=$qaScopeId"
+        '-asyncassetcompilationmaxconcurrency=2'
+        '-asyncskinnedassetcompilation=0'
+        '-ini:Editor:[CookSettings]:PackagesPerGC=100,[CookSettings]:MemoryMinFreePhysical=4096,[CookSettings]:MemoryMinFreeVirtual=8192,[CookSettings]:MaxConcurrentShaderJobs=16,[CookPlatformDataCacheSettings]:SkeletalMesh=4,[CookPlatformDataCacheSettings]:StaticMesh=8,[CookPlatformDataCacheSettings]:Texture2D=32'
+    ) -join ' '
+    $uatArgs += @('-prereqs', '-compressed', '-manifests', '-ubtargs=-ProjectDefine:FPS_QA_BUILD=1',
+        "-AdditionalCookerOptions=$qaCookOptions")
+} else {
+    $uatArgs += '-noprereqs'
+}
 if (-not $WithDebugInfo) { $uatArgs += '-nodebuginfo' }
 if (-not $SkipBuild) { $uatArgs += '-build' }
 if (-not $SkipCook) { $uatArgs += @('-cook', "-map=$mapArg") }
@@ -167,6 +190,12 @@ Write-Output "maps ($($Maps.Count))    : $($Maps -join ', ')"
 Write-Output "archive      : $ArchiveDir"
 Write-Output "log          : $logFile"
 
+# A separate, complete asset job. It must finish before the build snapshot,
+# never while holding the exclusive Package ticket. No commandlet for non-QA jobs.
+if ($FriendQA) {
+    Initialize-FpsQAVillageIcons $projectRoot $EngineRoot $qaScopeId
+}
+
 # RunUAT is a batch file. Start-Process does not reliably surface its exit code on
 # this host (it reported an empty code for a failed build), so invoke it through the
 # call operator and read $LASTEXITCODE.
@@ -179,8 +208,69 @@ while ($true) {
     # request, and release the window before an opt-in retry sleeps.
     $packageResult=Invoke-FpsV3Queue -Kind Package -AllEditors -Label "Package $Profile" -Key "Package|$projectFile|$Profile|$Configuration" -RequiredMB 8192 -MergeSeconds 0 -WaitForEditor:$WaitForEditor -WaitMinutes ([Math]::Max(1,[int][Math]::Ceiling($WaitForEditorSeconds/60.0))) -Work {
         param($jobInfo)
-        & $runUat @uatArgs *> $logFile
+        if (!$SkipCook) {
+            $mapReport=[IO.Path]::ChangeExtension($logFile,"attempt-$attempt.maps.json")
+            Confirm-FpsRuntimeMaps -EngineRoot $EngineRoot -OutFile $mapReport -Requested $mapArg
+        }
+        if ($FriendQA) {
+            Save-QAInputs $EngineRoot "$ArchiveDir/prebuild.json"
+            New-FpsQACookPlan $projectRoot $EngineRoot $qaScopeId
+        }
+        $launch=@($uatArgs)
+        if ($FriendQA -and $jobInfo.PSObject.Properties['QAPlay'] -and $jobInfo.QAPlay) {
+            $jobs=[int]$jobInfo.Workers
+            $cores=[Math]::Max(2,$jobs)
+            $launch=foreach ($argument in $uatArgs) {
+                if ($argument -like '-ubtargs=*') { "$argument -MaxParallelActions=$jobs" }
+                elseif ($argument -like '-AdditionalCookerOptions=*') {
+                    ($argument -replace 'MaxConcurrentShaderJobs=16',"MaxConcurrentShaderJobs=$cores") + " -CoreLimit=$cores"
+                } else { $argument }
+            }
+        }
+        & $runUat @launch *> $logFile
         $native=$LASTEXITCODE
+        # The engine batch wrapper can return zero after UAT reported failure.
+        # Never read old cook metadata or mask the compiler error in that case.
+        if ($native -eq 0) {
+            $tail = Get-Content -LiteralPath $logFile -Tail 32
+            $uatFailure = $tail | Select-String 'AutomationTool exiting with ExitCode=(\d+)' | Select-Object -Last 1
+            if ($uatFailure) { $native = [int]$uatFailure.Matches[0].Groups[1].Value }
+            if ($native -eq 0 -and ($tail -match '^BUILD FAILED')) { $native = 1 }
+        }
+        if (!$SkipCook -and $native -eq 0 -and !$FriendQA) {
+            $stagedManifest=''
+            if (!$SkipStage) { $stagedManifest=Join-Path $ArchiveDir 'Windows/Manifest_UFSFiles_Win64.txt' }
+            Confirm-FpsRuntimeMaps -EngineRoot $EngineRoot -OutFile ([IO.Path]::ChangeExtension($logFile,'maps-final.json')) -Referenced "$projectRoot/Saved/Cooked/Windows/FPSGAME/Metadata/ReferencedSet.txt" -Manifest $stagedManifest
+        }
+        if ($FriendQA -and $native -eq 0) {
+            # Snapshot cook evidence inside the exclusive ticket, before the next cook owns Saved.
+            $evidence = Join-Path $ArchiveDir 'Evidence'
+            [void][IO.Directory]::CreateDirectory($evidence)
+            Save-QAInputs $EngineRoot "$evidence/code-inputs.json" "$ArchiveDir/prebuild.json"
+            Copy-Item -LiteralPath (Join-Path $projectRoot 'Saved/Cooked/Windows/FPSGAME/Metadata/ReferencedSet.txt') -Destination $evidence -ErrorAction Stop
+            Copy-Item -LiteralPath (Join-Path $projectRoot 'Binaries/Win64/FPSGAME.target') -Destination $evidence -ErrorAction Stop
+            Copy-Item -LiteralPath $logFile -Destination $evidence -ErrorAction Stop
+            Copy-Item -LiteralPath $mapReport -Destination "$evidence/map-plan.json" -ErrorAction Stop
+            foreach ($leaf in 'plan.txt','inputs.json','applied.txt','map-inputs.txt') {
+                Copy-Item -LiteralPath (Join-Path $projectRoot "Saved/BuildPackage/Scope/$qaScopeId/$leaf") -Destination $evidence -ErrorAction Stop
+            }
+            Confirm-FpsRuntimeMaps -EngineRoot $EngineRoot -OutFile "$evidence/map-stage.json" -Referenced "$evidence/ReferencedSet.txt" -Manifest "$projectRoot/Saved/StagedBuilds/Windows/Manifest_UFSFiles_Win64.txt" -Native "$evidence/map-inputs.txt" -Scope $qaScopeId
+            if ($QAReuseFrom) {
+                if (!(Select-String -LiteralPath $logFile -SimpleMatch 'STAGE COMMAND COMPLETED' -Quiet) -or
+                    !(Select-String -LiteralPath $logFile -SimpleMatch 'AutomationTool exiting with ExitCode=0' -Quiet)) {
+                    throw 'Missing UAT stage completion. No prior staging tree can be used.'
+                }
+                if (!(Select-String -LiteralPath $logFile -Pattern 'Failed to compile Material.*Default Material will be used in game' -Quiet)) {
+                    & "$PSScriptRoot/QA/Export-QAStage.ps1" -Destination $ArchiveDir -ReuseFrom $QAReuseFrom -Independent:$QALocalCandidate
+                }
+            }
+        }
+        if ($FriendQA -and $native -eq 0 -and [IO.Directory]::Exists("$ArchiveDir/Windows")) {
+            # Use the cooked level from this ticket, never the previous global Cook.
+            $qaPython=Join-Path $EngineRoot 'Engine/Binaries/ThirdParty/Python3/Win64/python.exe'
+            & $qaPython -B -X utf8 "$PSScriptRoot/QA/Audit/check_world_exports.py" --release $ArchiveDir --cooked "$projectRoot/Saved/Cooked/Windows/FPSGAME/Content" | Out-Host
+            if ($LASTEXITCODE -ne 0) { throw 'Actual IoStore world or dungeon dependency missing. No release signed.' }
+        }
         $state=if ($native -eq 0) {'Succeeded'} else {'UATFailed'}
         return [ordered]@{ExitCode=$native;State=$state;Log=$logFile}
     }
@@ -221,6 +311,10 @@ if (-not $SkipCook) {
     # ReferencedSet belongs to this full Windows cook. Read package identities
     # rather than accepting an old loose cooked file as proof of inclusion.
     $referencedSetPath = Join-Path $projectRoot 'Saved/Cooked/Windows/FPSGAME/Metadata/ReferencedSet.txt'
+    if ($FriendQA) {
+        $referencedSetPath = Join-Path $ArchiveDir 'Evidence/ReferencedSet.txt'
+        Confirm-FpsQACookScope (Join-Path $ArchiveDir 'Evidence') $qaScopeId
+    }
     $cookedPackages = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($package in Get-Content -LiteralPath $referencedSetPath) {
         [void]$cookedPackages.Add($package.Trim())

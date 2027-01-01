@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Widgets/SLeafWidget.h"
 #include "Styling/SlateBrush.h"
+#include "UObject/StrongObjectPtr.h"
 #include "FishingTypes.h"
 
 class UTexture2D;
@@ -74,6 +75,6 @@ private:
     float PulseTimeSec = 0.f;
 
     FString CachedIconKey;
-    TWeakObjectPtr<UTexture2D> CachedIconTex;
+    TStrongObjectPtr<UTexture2D> CachedIconTex;
     FSlateBrush CachedIconBrush;
 };

@@ -249,6 +249,7 @@ namespace
 		// wagon seat sync, client interpolation) and skeletal pose evaluation have finalized on frame N,
 		// guaranteeing 0-frame / 0.000 mm HairStrandsVF_LocalToWorldPrimitiveTransform lag while moving.
 		Groom->PrimaryComponentTick.TickGroup = TG_PostUpdateWork;
+		Groom->PrecachePSOs();
 		Groom->RegisterComponent();
 		Groom->AddTickPrerequisiteActor(Owner);
 		Groom->AddTickPrerequisiteComponent(HeadMesh);

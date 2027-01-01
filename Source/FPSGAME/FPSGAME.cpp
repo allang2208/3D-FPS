@@ -9,6 +9,12 @@
 
 #include "Containers/Ticker.h"
 #include "Modules/ModuleManager.h"
+#if defined(FPS_QA_BUILD) && FPS_QA_BUILD
+#include "Multiplayer/FPSQARelease.h"
+#endif
+#if WITH_EDITOR
+#include "Development/FPSQACookScope.h"
+#endif
 
 namespace
 {
@@ -28,6 +34,12 @@ public:
     {
         FDefaultGameModuleImpl::StartupModule();
         TemperateHillsCompatibility::Register();
+#if defined(FPS_QA_BUILD) && FPS_QA_BUILD
+        FPSQARelease::Register();
+#endif
+#if WITH_EDITOR
+        QACookHandle = FPSQACookScope::Install();
+#endif
 
         // NOTE: no shader directory registration here on purpose.
         //
@@ -54,6 +66,9 @@ public:
 
     virtual void ShutdownModule() override
     {
+#if WITH_EDITOR
+        FPSQACookScope::Remove(QACookHandle);
+#endif
         FFPSGameSceneLifecycle::Shutdown();
         FFPSNiagaraSceneLifecycle::Shutdown();
         if (GLoadHitchTicker.IsValid())
@@ -64,6 +79,10 @@ public:
         FFPSLoadHitchProbe::Shutdown();
         FDefaultGameModuleImpl::ShutdownModule();
     }
+#if WITH_EDITOR
+private:
+    FDelegateHandle QACookHandle;
+#endif
 };
 
 IMPLEMENT_PRIMARY_GAME_MODULE(FFPSGAMEModule, FPSGAME, "FPSGAME");

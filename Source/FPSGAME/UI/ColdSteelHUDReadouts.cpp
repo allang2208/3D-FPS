@@ -391,7 +391,15 @@ UTexture2D* UColdSteelHUDWidget::LoadUiTexture(const FString& Filename)
     {
         return Existing->Get();
     }
-    const FString Path = FPaths::ProjectContentDir() / TEXT("ColdSteelUI/Icons") / Filename;
+    // HUD weather uses ColdSteelUI. Catalog thumbnails such as ue_m4a1.png
+    // live in ColdSteelData and must be resolved through the mounted UFS path.
+    FString Path = FPaths::ProjectContentDir() / TEXT("ColdSteelUI/Icons") / Filename;
+    if (!FPaths::FileExists(Path))
+    {
+        if (Filename.IsEmpty() || FPaths::GetCleanFilename(Filename) != Filename) return nullptr;
+        Path = FPaths::ProjectContentDir() / TEXT("ColdSteelData/Icons") / Filename;
+        if (!FPaths::FileExists(Path)) return nullptr;
+    }
     UTexture2D* Texture = FImageUtils::ImportFileAsTexture2D(Path);
     if (Texture)
     {

@@ -22,10 +22,23 @@ $uproject=(Get-Item -LiteralPath $ProjectFile).FullName
 if ([IO.Path]::GetExtension($uproject) -ne '.uproject') {throw 'Expected a .uproject file.'}
 $operationKind=if ($ReadOnlyReview) {'Review'} else {'Commandlet'}
 $workKey="Commandlet|$editorCmd|$uproject"
-$receipt=Invoke-FpsV3Queue -Kind $operationKind -Label "$($CommandletArguments -match '^-run=') $OutputPath" -Key $workKey -MergeSeconds 0 -WaitMinutes $WaitMinutes -RequiredMB $RequiredMB -WaitForEditor -AssetMutex:$AssetMutex -AllEditors:$AllEditors -Work {
+$timing=[bool]($CommandletArguments -match '^-(PerfOnly|ViewClothCost|CuffJumpProbe|CuffPerfR3|CuffRounds|BuildKaitlinHem|KaitlinPanel=Build)\b')
+$qaRender=[bool](($CommandletArguments -notcontains '-NullRHI') -and ($CommandletArguments -match '^-(AllowCommandletRendering|RenderOffscreen|d3d1[12]|vulkan)$'))
+$receipt=Invoke-FpsV3Queue -QARender:$qaRender -Kind $operationKind -Label "$($CommandletArguments -match '^-run=') $OutputPath" -Key $workKey -MergeSeconds 0 -WaitMinutes $WaitMinutes -RequiredMB $RequiredMB -WaitForEditor -AssetMutex:$AssetMutex -AllEditors:$AllEditors -Work {
     param($jobInfo)
     $log=if ($OutputPath) {$OutputPath} else {Join-Path $fpsV2Logs ("commandlet-"+$jobInfo.Id+".out")}
     $paramsForEditor=@($uproject)+$CommandletArguments+@('-unattended','-nosplash','-nop4')
+    if ($jobInfo.PSObject.Properties['QAPlay'] -and $jobInfo.QAPlay -and !$timing) {
+        # Do not override an explicit smaller author limit or alter the recipe.
+        $cores=[Math]::Max(2,[int]$jobInfo.Workers)
+        foreach ($arg in $paramsForEditor) {
+            if ($arg -match '^-CoreLimit=([1-9][0-9]*)$') {$cores=[Math]::Min($cores,[int]$Matches[1])}
+        }
+        $paramsForEditor=@($paramsForEditor | Where-Object {$_ -notmatch '^-CoreLimit=\d+$'}) + @("-CoreLimit=$cores")
+        if (!($paramsForEditor -match '^-asyncassetcompilationmaxconcurrency=')) {
+            $paramsForEditor+="-asyncassetcompilationmaxconcurrency=$([Math]::Min(2,[int]$jobInfo.Workers))"
+        }
+    }
     & $editorCmd @paramsForEditor *> $log
     $code=$LASTEXITCODE
     $outcome=if ($code -eq 0) {'Succeeded'} else {'CommandletFailed'}

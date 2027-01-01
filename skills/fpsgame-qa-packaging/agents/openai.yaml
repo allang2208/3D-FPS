@@ -1,0 +1,4 @@
+interface:
+  display_name: "FPSGAME 本机 QA 打包"
+  short_description: "复用开发缓存，保护地图、图标和存档，更新唯一的本机试玩目录"
+  default_prompt: "请用 $fpsgame-qa-packaging 按打包标准工作流更新本机唯一试玩版。"

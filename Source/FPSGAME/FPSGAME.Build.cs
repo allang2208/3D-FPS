@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using System;
 using UnrealBuildTool;
 
@@ -6,6 +7,10 @@ public class FPSGAME : ModuleRules
 {
     public FPSGAME(ReadOnlyTargetRules Target) : base(Target)
     {
+        if (Target.Type == TargetType.Game && Target.ProjectDefinitions.Contains("FPS_QA_BUILD=1"))
+        {
+            AdditionalPropertiesForReceipt.Add("FPSGAMEFriendQA", "1");
+        }
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         if (Target.Type == TargetType.Editor && Target.Platform == UnrealTargetPlatform.Win64)
         {

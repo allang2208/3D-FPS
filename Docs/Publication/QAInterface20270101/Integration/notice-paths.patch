@@ -1,0 +1,19 @@
+--- a/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
+@@ -1632,3 +1632,3 @@
+             }
+-            PostBannerNotice(Title,Detail,TEXT("Icons/alchemy_redvein_extract.png"),5.6f,
++            PostBannerNotice(Title,Detail,TEXT("Icons/AlchemyMaterials20261015/alchemy_redvein_extract.png"),5.6f,
+                 OverflowTypes>0?EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
+@@ -1639,3 +1639,3 @@
+                 FString::Printf(TEXT("本次 %d 项草药与魔导物资已转入暂存队列，腾出个人主仓库空间后自动入仓"),OverflowTypes),
+-                TEXT("Icons/alchemy_redvein_extract.png"),5.5f,EColdSteelNoticeTone::Warning);
++                TEXT("Icons/AlchemyMaterials20261015/alchemy_redvein_extract.png"),5.5f,EColdSteelNoticeTone::Warning);
+         }
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
+@@ -999,3 +999,3 @@
+     const bool bQueued = Summary.Contains(TEXT("暂存待领"));
+-    Model->PostBannerNotice(Title,Detail,TEXT("Icons/alchemy_redvein_extract.png"),5.6f,bQueued?EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
++    Model->PostBannerNotice(Title,Detail,TEXT("Icons/AlchemyMaterials20261015/alchemy_redvein_extract.png"),5.6f,bQueued?EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
+ }
