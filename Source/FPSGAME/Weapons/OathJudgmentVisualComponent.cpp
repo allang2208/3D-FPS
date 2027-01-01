@@ -1,4 +1,5 @@
 #include "OathJudgmentVisualComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "BeiweiSwordTrailComponent.h"
 #include "DynamicMesh/DynamicMesh3.h"
 #include "DynamicMesh/DynamicMeshAttributeSet.h"
@@ -140,7 +141,7 @@ void UOathJudgmentVisualComponent::Present(UMeshComponent* Blade,const FVector& 
     if(Blade)for(const auto& Child:Blade->GetAttachChildren())SetOathSurface(Cast<UMeshComponent>(Child.Get()),Charge,Ready,Release);
     const float HitAge=float(Now-ImpactAt);
     if(HitAge>=0.f&&HitAge<.42f&&ImpactAt>LastImpactSound&&ImpactSound)
-    {LastImpactSound=ImpactAt;UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,ImpactPoint,.65f);}
+    {LastImpactSound=ImpactAt;ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, ImpactPoint, EColdSteelAudioTier::SkillAndMagic, .65f);}
     if(!LightMaterial||(Release<=0.f&&(HitAge<0.f||HitAge>=.42f))){SetVisibility(false);SetComponentTickEnabled(false);return;}
     const FVector Axis=(Tip-Base).GetSafeNormal();FVector A,B;Axis.FindBestAxisVectors(A,B);
     SetWorldLocationAndRotation(Base,FQuat::Identity);

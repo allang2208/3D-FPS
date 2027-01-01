@@ -181,13 +181,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") FText DisplayName = FText::FromString(TEXT("提灯观者"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats", Replicated) float MaxHealth = 5400.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ChainWatcher|Stats", Replicated) float Health = 5400.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats", Replicated) float MaxHealth = 9000.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ChainWatcher|Stats", Replicated) float Health = 9000.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 PhysicalDefense = 74;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 MagicDefense = 68;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int32 CriticalResistance = 30;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float PhysicalAttack = 88.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float MagicAttack = 88.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float PhysicalAttack = 150.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float MagicAttack = 122.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float CritChanceBonusPct = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") float CritDamageBonus = 0.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "ChainWatcher|Stats") int64 ExperienceReward = 980;

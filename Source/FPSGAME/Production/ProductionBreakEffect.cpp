@@ -1,4 +1,5 @@
 #include "ProductionBreakEffect.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ProductionHarvestAssets.h"
 #include "Components/SceneComponent.h"
 #include "Components/BoxComponent.h"
@@ -151,7 +152,7 @@ void AProductionBreakEffect::StartCrystalShatter(uint32 Seed, bool bMinorChip)
         : ProductionHarvestAssets::CrystalShatterSound();
     if (auto* Sound = Cast<USoundBase>(SfxPath.ResolveObject()))
     {
-        UGameplayStatics::PlaySoundAtLocation(this, Sound, GetActorLocation(), bMinorChip ? 0.65f : 0.92f, bMinorChip ? 1.12f : 1.0f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, GetActorLocation(), EColdSteelAudioTier::BowAndMelee, bMinorChip ? 0.65f : 0.92f, bMinorChip ? 1.12f : 1.0f);
     }
 
     // 2) Cold crystalline shatter mist Niagara burst (preloaded per zone & stone LoadSet)

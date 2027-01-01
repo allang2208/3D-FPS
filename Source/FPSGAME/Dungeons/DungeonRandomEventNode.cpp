@@ -1,4 +1,5 @@
 #include "DungeonRandomEventNode.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../WorldGeneration/RiverPilotFXSubsystem.h"
 #include "../Water/ClearwaterRain.h"
 #include "DungeonAttributeCheck.h"
@@ -929,7 +930,7 @@ void ADungeonRandomEventNode::StartChestOpenAnimation(bool bInstant)
 
 	if (USoundBase* OpenSound = Cast<USoundBase>(StaticLoadObject(USoundBase::StaticClass(), nullptr, ChestOpenCueAssetPath)))
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, OpenSound, GetActorLocation() + FVector(0.f, 0.f, 65.f), 0.92f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, OpenSound, GetActorLocation() + FVector(0.f, 0.f, 65.f), EColdSteelAudioTier::IntimateFoley, 0.92f);
 	}
 }
 
@@ -1086,7 +1087,7 @@ void ADungeonRandomEventNode::PlayDynamiteExplosionLocal(const FVector& BlastOri
 
 	if (USoundBase* BlastSound = LoadObject<USoundBase>(nullptr, MeteorSpellAssets::LandSound))
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, BlastSound, BlastOrigin, 0.95f, 1.04f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, BlastSound, BlastOrigin, EColdSteelAudioTier::IntimateFoley, 0.95f, 1.04f);
 	}
 
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
@@ -1376,7 +1377,7 @@ void ADungeonRandomEventNode::StartToxicGasVisuals()
 
 	if (USoundBase* GasSound = LoadObject<USoundBase>(nullptr, ToxicGasReleaseSoundAssetPath))
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, GasSound, GetActorLocation() + FVector(0.f, 0.f, 90.f), 0.95f, 0.94f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, GasSound, GetActorLocation() + FVector(0.f, 0.f, 90.f), EColdSteelAudioTier::IntimateFoley, 0.95f, 0.94f);
 	}
 }
 

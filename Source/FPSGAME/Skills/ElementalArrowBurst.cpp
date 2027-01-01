@@ -1,4 +1,5 @@
 #include "ElementalArrowBurst.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "FPSLightningArc.h"
@@ -203,7 +204,7 @@ void AElementalArrowBurst::Launch(APawn* Shooter,const FElementalArrowCast& Snap
 }
 void AElementalArrowBurst::IceImpact(const FVector& Position,const FVector& Up,bool bSound)
 {
-    if(bSound)if(auto* S=Asset<USoundBase>(ElementalArrow::IceSound))UGameplayStatics::PlaySoundAtLocation(this,S,Position,.45f);
+    if(bSound)if(auto* S=Asset<USoundBase>(ElementalArrow::IceSound))ColdSteelSpatialAudio::PlayAtLocation(this, S, Position, EColdSteelAudioTier::SkillAndMagic, .45f);
     if(const auto* PC=GetWorld()->GetFirstPlayerController();PC&&PC->PlayerCameraManager)
         if(FVector::DistSquared(PC->PlayerCameraManager->GetCameraLocation(),Position)>FMath::Square(6000.f))return;
     ColdArrowBursts.RemoveAll([](const auto& FX){return !FX.IsValid()||!FX->IsActive();});
@@ -251,7 +252,7 @@ void AElementalArrowBurst::Present()
             Flash->SetSourceRadius(12.f);Flash->SetSoftSourceRadius(24.f);Flash->SetSpecularScale(.28f);
             Flash->SetMaxDrawDistance(3200.f);Flash->SetMaxDistanceFadeRange(600.f);
             Flash->SetLightColor(FLinearColor(1,.42f,.12f));Flash->SetAttenuationRadius(FMath::Clamp(Radius*1.45f,260.f,520.f));Flash->RegisterComponent();Flash->SetWorldLocation(FVector(Origin)+FVector(Normal)*25);
-            if(auto* S=Asset<USoundBase>(ElementalArrow::FireSound))UGameplayStatics::PlaySoundAtLocation(this,S,Origin,.72f);
+            if(auto* S=Asset<USoundBase>(ElementalArrow::FireSound))ColdSteelSpatialAudio::PlayAtLocation(this, S, Origin, EColdSteelAudioTier::SkillAndMagic, .72f);
             if(EmbersDuration>0.f&&EmbersRadiusCM>0.f)
             {
                 if(auto* GroundSys=Asset<UNiagaraSystem>(ElementalArrow::EmbersGround))

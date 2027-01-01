@@ -1,4 +1,5 @@
 #include "ProductionFallingTree.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../WorldGeneration/EastRiverRoad.h"
 #include "Net/UnrealNetwork.h"
 #include "GameFramework/GameStateBase.h"
@@ -228,7 +229,7 @@ void AProductionFallingTree::InitializeFall(const FProductionResource& Resource,
             LogNaniteAssemblyDiag(TEXT("authored"),Authored);
     }
     if(Elapsed<.2f)if(auto* Sound=Cast<USoundBase>(ProductionHarvestAssets::TreeSound(false).ResolveObject()))
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,Plan.Pivot,.7f,.94f+(EffectSeed%13)*.01f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Plan.Pivot, EColdSteelAudioTier::BowAndMelee, .7f, .94f+(EffectSeed%13)*.01f);
     if(HasAuthority())SetLifeSpan(Plan.ReleaseSeconds()+Plan.FadeSeconds+.1f);
 }
 void AProductionFallingTree::Tick(float Delta)
@@ -280,7 +281,7 @@ void AProductionFallingTree::Tick(float Delta)
         Landed=true;
         if(Harvest)Harvest->Burst(true,Plan.TrunkContact,EffectSeed+1,true);
         if(auto* Sound=Cast<USoundBase>(ProductionHarvestAssets::TreeSound(true).ResolveObject()))
-            UGameplayStatics::PlaySoundAtLocation(this,Sound,Plan.TrunkContact,.9f,.92f+(EffectSeed%15)*.01f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Plan.TrunkContact, EColdSteelAudioTier::BowAndMelee, .9f, .92f+(EffectSeed%15)*.01f);
     }
     if(Fade<=0){Tree->SetVisibility(false,true);SetActorTickEnabled(false);}
 }

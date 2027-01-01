@@ -1,4 +1,5 @@
 #include "FullAutoTrigger.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ASH12Oden.h"
 #include "M4A1MW19Assets.h"
 #include "AKMMW19Assets.h"
@@ -305,7 +306,5 @@ void AFPSGAMECharacter::MulticastPlayFireSelectorAudio_Implementation(bool bAuto
     if (!AttachComp) return;
     const float Volume = bPistol ? 0.65f : 0.75f;
     const float Pitch = bPistol ? FMath::FRandRange(1.10f, 1.15f) : FMath::FRandRange(0.985f, 1.015f);
-    UGameplayStatics::SpawnSoundAttached(
-        Sound3D, AttachComp, NAME_None, FVector(0.f, 0.f, 45.f),
-        EAttachLocation::KeepRelativeOffset, true, Volume, Pitch);
+    ColdSteelSpatialAudio::SpawnAttached(Sound3D, AttachComp, EColdSteelAudioTier::Gunfire, NAME_None, FVector(0.f, 0.f, 45.f), EAttachLocation::KeepRelativeOffset, true, Volume, Pitch);
 }

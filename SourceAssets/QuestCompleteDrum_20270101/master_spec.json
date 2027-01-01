@@ -1,0 +1,16 @@
+{
+  "manifest_out": "master_manifest.json",
+  "items": [
+    {
+      "name": "SW_QuestStep_Complete_Fanfare",
+      "preset": "sfx_oneshot",
+      "input": "Candidates_AscendV3/02_snare_crescendo_fanfare_run.wav",
+      "output": "Masters/SW_QuestStep_Complete_Fanfare.wav",
+      "dsp": {
+        "highpass_hz": 70.0,
+        "peak_ceiling_dbfs": -1.3,
+        "target_rms_dbfs": -14.0
+      }
+    }
+  ]
+}

@@ -158,7 +158,7 @@ struct FUpperLayer : FAnimNode_Base
 struct FControls : FAnimNode_Base
 {
     FPoseLink Source,Neutral,Grip,Sword,StaffCast,StaffCarry,BookCarry,BookPush,Consume,BowNative;
-    float NativeBowWeight=0.f,NativeBowProgress=0.f,NativeBowEntryAge=0.f;
+    float NativeBowWeight=0.f,NativeBowProgress=0.f,NativeBowEntryAge=0.f,NativeBowBlendSeconds=.10f;
     bool bHadNativeBow=false;
     FName NativeBowPhase,LastNativeBowPhase;
     TArray<FTransform> LastNativeBowPose,NativeBowEntryPose,NativeBowReferencePose;
@@ -773,7 +773,7 @@ struct FControls : FAnimNode_Base
             else if(bLeftGrip&&!FreeLeft&&!PistolBash)Targets[1]=LeftGrip*Targets[0];
             if(PistolBash&&!State.bDual)
                 Targets[1].SetLocation(FVector(30,18,110-40*Crouch)*PoseScale);
-            const bool BowActive=bBowPose&&State.Family==TEXT("Bow")&&State.Action!=EFPSBodyAction::Cast&&State.Action!=EFPSBodyAction::Consume&&!ActionWristMask&&!FPSBodyPoses::Traversing(State.Motion);
+            const bool BowActive=bBowPose&&State.Family==TEXT("Bow")&&NativeBowWeight<=ZERO_ANIMWEIGHT_THRESH&&State.Action!=EFPSBodyAction::Cast&&State.Action!=EFPSBodyAction::Consume&&!ActionWristMask&&!FPSBodyPoses::Traversing(State.Motion);
             if(BowActive)
             {
                 const FQuat PitchRotation(FVector::ForwardVector,FMath::DegreesToRadians(FMath::Clamp(State.AimPitch,-65.f,65.f)));
@@ -1139,10 +1139,27 @@ struct FProxy : FAnimInstanceProxy
         Controls.NativeBowWeight=FMath::FInterpConstantTo(Controls.NativeBowWeight,NativeBowRequested?1.f:0.f,Dt,8.f);
         if(NativeBowRequested)
         {
-            NativeBowAsset=BowTake;Controls.NativeBowPhase=NativeBowKey;
-            Controls.NativeBowProgress=NativeBowKey==TEXT("Bow.Sparrow.Ready")?0.f:FPSBodyBowMotion::Phase(D->BodyState);
-            const float Time=NativeBowKey==TEXT("Bow.Sparrow.Carry")?D->Clock:Controls.NativeBowProgress*BowTake->GetPlayLength();
-            Set(BowNative,BowTake,Time,FPSBodyBowMotion::Loops(NativeBowKey));
+            constexpr float UprightDrawStart=0.30f;
+            auto* DrawTake=D->Clips.FindRef(TEXT("Bow.Sparrow.Draw")).Get();
+            const bool bHasValidDraw=DrawTake&&DrawTake->GetSkeleton()==IdleClip->GetSkeleton();
+            UAnimSequence* EffectiveTake=BowTake;
+            Controls.NativeBowPhase=NativeBowKey;
+            if(NativeBowKey==TEXT("Bow.Sparrow.Ready")&&bHasValidDraw)
+            {
+                EffectiveTake=DrawTake;
+                Controls.NativeBowProgress=UprightDrawStart;
+            }
+            else if(NativeBowKey==TEXT("Bow.Sparrow.Draw"))
+            {
+                Controls.NativeBowProgress=FMath::Lerp(UprightDrawStart,1.f,FPSBodyBowMotion::Phase(D->BodyState));
+            }
+            else
+            {
+                Controls.NativeBowProgress=NativeBowKey==TEXT("Bow.Sparrow.Ready")?0.f:FPSBodyBowMotion::Phase(D->BodyState);
+            }
+            NativeBowAsset=EffectiveTake;
+            const float Time=NativeBowKey==TEXT("Bow.Sparrow.Carry")?D->Clock:Controls.NativeBowProgress*EffectiveTake->GetPlayLength();
+            Set(BowNative,EffectiveTake,Time,FPSBodyBowMotion::Loops(NativeBowKey));
         }
         else if(!NativeBowAsset)Set(BowNative,IdleClip,0.f,false);
         SmoothedSpeed=FMath::FInterpTo(SmoothedSpeed,D->Speed,Dt,10.f);

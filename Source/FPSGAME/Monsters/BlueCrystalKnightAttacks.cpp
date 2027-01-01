@@ -1,4 +1,5 @@
 #include "BlueCrystalKnightAttacks.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterCombatComponent.h"
 #include "MonsterSpellAim.h"
 #include "../Combat/CombatStatusFormula.h"
@@ -425,7 +426,7 @@ void ABlueCrystalVolleyAttack::EmitCrystalImpactLocal(const FVector& Pos, const 
     }
     if (ImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(World, ImpactSound, Pos, 0.72f, FMath::RandRange(0.92f, 1.12f));
+        ColdSteelSpatialAudio::PlayAtLocation(World, ImpactSound, Pos, EColdSteelAudioTier::SkillAndMagic, 0.72f, FMath::RandRange(0.92f, 1.12f));
     }
 }
 

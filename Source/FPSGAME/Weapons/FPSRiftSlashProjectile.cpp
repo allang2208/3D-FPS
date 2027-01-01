@@ -1,4 +1,5 @@
 #include "FPSRiftSlashProjectile.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -152,7 +153,7 @@ void AFPSRiftSlashProjectile::Advance(float Distance)
             HitGlow=1.f;
             // Capture the releasing sword's cue, just like its damage snapshot.
             // A weapon swap must not change feedback from a wave already in flight.
-            if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Hit.ImpactPoint,.90f,.85f);
+            if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Hit.ImpactPoint, EColdSteelAudioTier::SkillAndMagic, .90f, .85f);
             if(auto* Character=Cast<AFPSGAMECharacter>(GetOwner()))
             {
                 if(Character->IsLocallyControlled())Character->NotifyConfirmedWeaponHit(Target,Applied,&DamageResult);

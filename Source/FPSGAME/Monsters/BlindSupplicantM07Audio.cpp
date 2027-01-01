@@ -1,4 +1,5 @@
 #include "BlindSupplicantMonster.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "HumanoidKnockdownComponent.h"
 #include "Components/AudioComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -31,8 +32,7 @@ void ABlindSupplicantMonster::UpdateM07Audio()
         {
             bMagicReleaseHeard = false;
             if (MagicGatherSound)
-                GatherVoice = UGameplayStatics::SpawnSoundAttached(MagicGatherSound, GetMesh(),
-                    NAME_None, CastingSpellPosition(), EAttachLocation::KeepWorldPosition, true);
+                GatherVoice = ColdSteelSpatialAudio::SpawnAttached(MagicGatherSound, GetMesh(), EColdSteelAudioTier::SkillAndMagic, NAME_None, CastingSpellPosition(), EAttachLocation::KeepWorldPosition, true);
         }
         else if (AttackKind == 1 && MeleeSound)
         {

@@ -89,13 +89,13 @@ ACandleHuskMonster::ACandleHuskMonster(const FObjectInitializer& ObjectInitializ
 	DisplayName = FText::FromString(TEXT("持烛魔偶"));
 	Level = 8;
 	Rank = EMonsterRank::Normal;
-	MaxHealth = 480.f;
-	Health = 480.f;
+	MaxHealth = 640.f;
+	Health = 640.f;
 	PhysicalDefense = 44;
 	MagicDefense = 54;
 	CriticalResistance = 22;
-	PhysicalAttack = 44.f;
-	MagicAttack = 46.f;
+	PhysicalAttack = 70.f;
+	MagicAttack = 62.f;
 	ExperienceReward = 400;
 
 	// Explicitly match LanternHusk base patrol/chase locomotion speeds (135 / 340 cm/s);

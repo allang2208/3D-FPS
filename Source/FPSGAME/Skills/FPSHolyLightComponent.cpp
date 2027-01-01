@@ -1,4 +1,5 @@
 #include "FPSHolyLightComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSHolyRenewalComponent.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Monsters/UnknownHumanoid.h"
@@ -148,7 +149,7 @@ void UFPSHolyLightComponent::DetonateAegisNova(APawn* Caster,AActor* ShieldedOwn
     if(auto* Effect=World->SpawnActor<AFPSHolyLightEffect>(Center,FRotator::ZeroRotator,P))
         Effect->InitializeLight(ShieldedOwner,LoadObject<UNiagaraSystem>(nullptr,TEXT("/Game/Skills/HolyLight/NS_HolyLightMotes.NS_HolyLightMotes")),NovaVisual);
     if(auto* Sound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/HolyLight/S_HolyLightCast.S_HolyLightCast")))
-        UGameplayStatics::PlaySoundAtLocation(World,Sound,Center);
+        ColdSteelSpatialAudio::PlayAtLocation(World, Sound, Center, EColdSteelAudioTier::SkillAndMagic);
     UWardBreakableGlass::BreakInRadius(World,Center,RadiusCM,IsValid(Caster)?static_cast<AActor*>(Caster):ShieldedOwner);
 
     if(!IsValid(Caster)||!Caster->IsPlayerControlled()||BaseDamage<=0.f)return;
@@ -324,12 +325,12 @@ void UFPSHolyLightComponent::ReleaseAtContact()
         NetCast::Send(Player,TEXT("holyLight"),1,Target->GetActorLocation(),FVector::UpVector,Target==Player?1:0,Target);
         if(M)M->FinishHolyLightCast(FHolyLightRewards());
         bNetPaid=false;
-        for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Target->GetActorLocation());
+        for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Target->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
         {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
         return;
     }
-    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Target->GetActorLocation());
+    for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Target->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     FHolyLightRewards Rewards;
     if(HolyLightTargets::IsFriendly(Target))
     {M->ApplyHolyLightHealing(Target,CastSnapshot,Rewards,Player);Feedback(TEXT("圣光治疗"));}
@@ -396,7 +397,7 @@ bool UFPSHolyLightComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
     FActorSpawnParameters P;P.Owner=Caster;P.Instigator=Caster;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     if(auto* Effect=GetWorld()->SpawnActor<AFPSHolyLightEffect>(Target->GetActorLocation(),FRotator::ZeroRotator,P))
     {Effect->InitializeLight(Target,MoteSystem,Spell);Effects.Add(Effect);}
-    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Target->GetActorLocation());
+    for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Target->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
     {if(Spell.bGrantChain)Status->AddChainSpell();if(Spell.CastHasteStacks>0)Status->AddHaste(Spell.CastHasteStacks,Spell.CastHasteDuration);}
     return true;

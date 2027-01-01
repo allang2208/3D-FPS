@@ -1,4 +1,5 @@
 #include "IronMineWorkerActor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "IronMineOreWagon.h"
@@ -880,6 +881,6 @@ void AIronMineWorker::TickWorkImpactFeedback()
     }
     if (PickaxeHitSfx)
     {
-        UGameplayStatics::PlaySoundAtLocation(World, PickaxeHitSfx, EmitPos, Volume, Pitch);
+        ColdSteelSpatialAudio::PlayAtLocation(World, PickaxeHitSfx, EmitPos, EColdSteelAudioTier::BowAndMelee, Volume, Pitch);
     }
 }

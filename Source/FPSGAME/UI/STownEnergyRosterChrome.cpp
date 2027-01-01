@@ -351,7 +351,7 @@ TSharedRef<SWidget> STownEnergyRoster::Ledger()
                 + SVerticalBox::Slot().AutoHeight()[Label(TEXT("魔晶损毁 · 城镇断电"), 14.5f, Danger, true)]
                 + SVerticalBox::Slot().AutoHeight().Padding(0.f, 6.f, 0.f, 10.f)
                 [Label(bNeedsBlock
-                    ? TEXT("金色悬浮魔晶已倒伏损毁。需先前往东门外解救工坊工匠·劳伦斯取回「金色高能魔晶块」，再回教堂向修女交差解锁「修复水晶」。")
+                    ? TEXT("金色悬浮魔晶已倒伏损毁。需先前往西侧城门外（罗盘 W 方向）解救工坊工匠·劳伦斯取回「金色高能魔晶块」，再回教堂向修女交差解锁「修复水晶」。")
                     : TEXT("全部营业商铺、城镇照明与城防设施已停止供电。火把仍可正常使用。"),
                     12.5f, TextPrimary, false, true, 1.35f)]
                 + SVerticalBox::Slot().AutoHeight()
@@ -669,7 +669,7 @@ void STownEnergyRoster::BuildPopup()
         Add(Label(bNeedsBlock
             ? (bHasBlock
                 ? TEXT("你已带着「金色高能魔晶块」。请先返回教堂向修女交差，打开村庄建设面板并解锁首个科技点「修复水晶」以唤醒魔晶。")
-                : TEXT("魔晶核心因位面波动碎裂倒伏。请先前往东门外解救被围攻的工坊工匠·劳伦斯，取回「金色高能魔晶块」后向修女交差。"))
+                : TEXT("魔晶核心在「通道崩溃」的震荡中碎裂倒伏。请先前往西侧城门外（罗盘 W 方向）解救被围攻的工坊工匠·劳伦斯，取回「金色高能魔晶块」后向修女交差。"))
             : Grid.bOffline
             ? TEXT("修复至满生命后，全部商铺、城镇照明与已配置城防将立即恢复供电。")
             : TEXT("按缺损比例仅消耗灵魂，立即补满当前等级耐久上限。"),
@@ -679,7 +679,7 @@ void STownEnergyRoster::BuildPopup()
             Add(Label(Notice, 13.f, Danger, true, true, 1.3f), 2.f);
         }
         const FString RepairCta = bBuyingCore ? TEXT("正在修复…")
-            : bNeedsBlock ? (bHasBlock ? TEXT("请先向修女交差解锁「修复水晶」") : TEXT("请先前往东门外解救劳伦斯"))
+            : bNeedsBlock ? (bHasBlock ? TEXT("请先向修女交差解锁「修复水晶」") : TEXT("请先前往西侧城门外解救劳伦斯"))
             : FString::Printf(TEXT("支付 %d 灵魂并修复"), NeedSouls);
         Add(SNew(SHorizontalBox)
             + SHorizontalBox::Slot().FillWidth(1.f)[Button(TEXT("取消"), Dismiss, !Busy())]

@@ -1,4 +1,5 @@
 #include "VillageSearchlight.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "HillsTavernSite.h"
 #include "VillagePresentationView.h"
 #include "TownEnergy.h"
@@ -556,5 +557,5 @@ void AVillageSearchlight::PresentCollapse(const FVector&,int32,float)
         }
     }
     if(auto* Sound=Cast<USoundBase>(VillageLamp::Impact.ResolveObject()))
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,Pos,.45f,1.16f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Pos, EColdSteelAudioTier::HeavyDefense, .45f, 1.16f);
 }

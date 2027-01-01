@@ -1,4 +1,5 @@
 #include "FPSElectricMagicComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ColdSteelSkillRules.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/UnknownSpellCombat.h"
@@ -329,7 +330,7 @@ void UFPSElectricMagicComponent::AnchorActiveDomain()
         ClearCloudArcs();
         UpdateDomainCloud(0.f,true);
         SpawnBurst(DomainAnchorLocation,1.2f);
-        if(Assets.IsValidIndex(5)&&Assets[5])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),DomainAnchorLocation,.65f);
+        if(Assets.IsValidIndex(5)&&Assets[5])ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[5]), DomainAnchorLocation, EColdSteelAudioTier::SkillAndMagic, .65f);
         Feedback(TEXT("stormDomain"),TEXT("信标已锚定"));
         ServerAnchorStormDomain(DomainCastId);
         return;
@@ -565,9 +566,9 @@ void UFPSElectricMagicComponent::AtContact()
         ChargeCircleMaterial=UMaterialInstanceDynamic::Create(Cast<UMaterialInterface>(Assets[7]),this);
         ChargeCircle->SetMaterial(0,ChargeCircleMaterial);ChargeCircle->RegisterComponent();
         UpdateChargeVisual();if(ChargeFX)ChargeFX->Activate(true);
-        UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[6]),GetOwner()->GetActorLocation(),.55f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[6]), GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .55f);
         // Rising electrical crackle bed under the gather particles.
-        if(Assets.IsValidIndex(13)&&Assets[13])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[13]),CastOrigin(),.9f);
+        if(Assets.IsValidIndex(13)&&Assets[13])ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[13]), CastOrigin(), EColdSteelAudioTier::SkillAndMagic, .9f);
         return;
     }
     const bool Client=GetNetMode()==NM_Client;
@@ -1005,7 +1006,7 @@ void UFPSElectricMagicComponent::Overload(AActor* Origin,const FLightningCast& S
     if(GetNetMode()!=NM_DedicatedServer)
     {
         SpawnBurst(Discharge,.8f);
-        if(Assets.IsValidIndex(5))UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),Discharge,.4f);
+        if(Assets.IsValidIndex(5))ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[5]), Discharge, EColdSteelAudioTier::SkillAndMagic, .4f);
     }
     if(Spell.OverloadDamage>0)UWardBreakableGlass::BreakInRadius(GetWorld(),Discharge,Spell.OverloadRange,P);
     for(auto* Target:Nearby(Discharge,Spell.OverloadRange))
@@ -1131,7 +1132,7 @@ void UFPSElectricMagicComponent::FireLance()
         NetCast::Send(P,TEXT("thunderLance"),1,Eye,Dir,0,nullptr,ChargeAge);
         M->FinishElectricMagicCast(TEXT("thunderLance"),FElectricMagicRewards());
         // Local release crack — the server-side discharge sound does not reach clients.
-        if(Assets.IsValidIndex(14)&&Assets[14])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[14]),CastOrigin(),1.f);
+        if(Assets.IsValidIndex(14)&&Assets[14])ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[14]), CastOrigin(), EColdSteelAudioTier::SkillAndMagic, 1.f);
         MuzzleFlashFX(CastOrigin(),Dir,FMath::Lerp(.55f,1.f,Ratio)*(1.f+Overcharge*.35f));
         bNetPaid=false;
         DestroyChargeVisual();if(Hands()){Hands()->TakeGesturePayment();Hands()->CancelSpellGesture(this);}
@@ -1232,7 +1233,7 @@ void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M
         }
     }
     // Discharge crack at the muzzle; the existing tail plays at the endpoint below.
-    if(Assets.IsValidIndex(14)&&Assets[14])UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[14]),Start,bOvercharged?1.2f:1.f);
+    if(Assets.IsValidIndex(14)&&Assets[14])ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[14]), Start, EColdSteelAudioTier::SkillAndMagic, bOvercharged?1.2f:1.f);
     // Real lightning bolts coiling the column: the same chain-arc renderer as
     // target-contact arcs, with a tight jitter envelope hugging the beam.
     {
@@ -1355,7 +1356,7 @@ void UFPSElectricMagicComponent::FireLanceBody(APawn* P,UColdSteelStatusModel* M
             SpawnArc(End,End+Scatter*FMath::FRandRange(160.f,320.f),Res,false,1.f,.8f,false,35.f);
         }
     }
-    UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[5]),End,.8f);
+    ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[5]), End, EColdSteelAudioTier::SkillAndMagic, .8f);
     if(auto* PC=Cast<APlayerController>(P->GetController());PC&&PC->PlayerCameraManager)
     {const auto* Setting=IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Camera.Shake"));const float Scale=Setting?Setting->GetFloat():1.f;if(Scale>0)PC->PlayerCameraManager->StartCameraShake(UIceWallLandingCameraShake::StaticClass(),(bOvercharged?1.05f:.7f)*Scale);}
     Rewards.RefluxCooldownRefund=Spell.RefluxCooldownRefund*float(RefluxTriggers);

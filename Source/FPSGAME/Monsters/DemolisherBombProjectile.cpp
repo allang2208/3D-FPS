@@ -1,4 +1,5 @@
 #include "DemolisherBombProjectile.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "BellowSacCameraShake.h"
 #include "ExplosiveWarningSubsystem.h"
 #include "FPSCombatHealthComponent.h"
@@ -563,7 +564,7 @@ void ADemolisherBombProjectile::Present(float DeltaSeconds)
         {
             bContactPresented = true;
             if (Now - ContactAt < 0.25 && ContactSound)
-                UGameplayStatics::PlaySoundAtLocation(this, ContactSound, GetActorLocation(), 0.9f, FMath::FRandRange(0.92f, 1.06f));
+                ColdSteelSpatialAudio::PlayAtLocation(this, ContactSound, GetActorLocation(), EColdSteelAudioTier::HeavyDefense, 0.9f, FMath::FRandRange(0.92f, 1.06f));
             if (FuseAudio && FuseSizzleSound && !FuseAudio->IsPlaying())
             {
                 FuseAudio->SetSound(FuseSizzleSound);
@@ -982,9 +983,6 @@ void ADemolisherBombProjectile::SpawnExplosionPresentation(
         : TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/S_FireballImpactLayered.S_FireballImpactLayered");
     if (auto* BoomSfx = LoadObject<USoundBase>(nullptr, SfxPath))
     {
-        UGameplayStatics::PlaySoundAtLocation(
-            World, BoomSfx, Origin,
-            bSelfDestructTier ? 1.25f : 1.05f,
-            bSelfDestructTier ? FMath::FRandRange(0.84f, 0.94f) : FMath::FRandRange(0.95f, 1.08f));
+        ColdSteelSpatialAudio::PlayAtLocation(World, BoomSfx, Origin, EColdSteelAudioTier::HeavyDefense, bSelfDestructTier ? 1.25f : 1.05f, bSelfDestructTier ? FMath::FRandRange(0.84f, 0.94f) : FMath::FRandRange(0.95f, 1.08f));
     }
 }

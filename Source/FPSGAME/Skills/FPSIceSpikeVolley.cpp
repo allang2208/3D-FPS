@@ -1,4 +1,5 @@
 #include "FPSIceSpikeVolley.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/ShadowPlate.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "../Combat/FPSAttackQuery.h"
@@ -174,12 +175,12 @@ void AFPSIceSpikeVolley::TriggerLanceFusionFX(const FVector& FocusPos,const FVec
     if(ImpactSound)
     {
         if(bLocal)UGameplayStatics::PlaySound2D(this,ImpactSound,.78f,1.38f);
-        else UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,FocusPos,.68f,1.38f);
+        else ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, FocusPos, EColdSteelAudioTier::SkillAndMagic, .68f, 1.38f);
     }
     if(LanceLockSound)
     {
         if(bLocal)UGameplayStatics::PlaySound2D(this,LanceLockSound,.38f,1.52f);
-        else UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,FocusPos,.34f,1.52f);
+        else ColdSteelSpatialAudio::PlayAtLocation(this, LanceLockSound, FocusPos, EColdSteelAudioTier::SkillAndMagic, .34f, 1.52f);
     }
 }
 void AFPSIceSpikeVolley::AdvanceLanceCharge(float Delta,bool bHoldingPreview)
@@ -201,7 +202,7 @@ void AFPSIceSpikeVolley::AdvanceLanceCharge(float Delta,bool bHoldingPreview)
             if(LanceMergeSound)
             {
                 if(Shooter.IsValid()&&Shooter->IsLocallyControlled())UGameplayStatics::PlaySound2D(this,LanceMergeSound,.42f,1.30f);
-                else UGameplayStatics::PlaySoundAtLocation(this,LanceMergeSound,GetActorLocation(),.36f,1.30f);
+                else ColdSteelSpatialAudio::PlayAtLocation(this, LanceMergeSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .36f, 1.30f);
             }
         }
         LanceChargeAge=FMath::Min(TargetCharge,LanceChargeAge+Delta);
@@ -370,7 +371,7 @@ void AFPSIceSpikeVolley::EmitPierceBurst(const FVector& Position,const FVector& 
     if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,Normal.Rotation(),FVector(bGlacialLance?1.15f:.72f),true,EPSCPoolMethod::AutoRelease);
     if(ShardMesh&&IceMaterial)if(auto* F=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position,FRotator::ZeroRotator))F->Setup(ShardMesh,IceMaterial,Normal);
     const double Now=GetWorld()->GetTimeSeconds();
-    if(ImpactSound&&Now-LastSound>=.06){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bGlacialLance?.85f:.65f,FMath::FRandRange(bGlacialLance?1.12f:.94f,bGlacialLance?1.26f:1.06f));LastSound=Now;}
+    if(ImpactSound&&Now-LastSound>=.06){ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Position, EColdSteelAudioTier::SkillAndMagic, bGlacialLance?.85f:.65f, FMath::FRandRange(bGlacialLance?1.12f:.94f,bGlacialLance?1.26f:1.06f));LastSound=Now;}
 }
 void AFPSIceSpikeVolley::OnRep_LanceFused()
 {
@@ -697,7 +698,7 @@ void AFPSIceSpikeVolley::LaunchFromHover(const APawn* LeadTarget)
             if(LanceMergeSound)
             {
                 if(Shooter->IsLocallyControlled())UGameplayStatics::PlaySound2D(this,LanceMergeSound,.56f,1.58f);
-                else UGameplayStatics::PlaySoundAtLocation(this,LanceMergeSound,F.Position,.50f,1.58f);
+                else ColdSteelSpatialAudio::PlayAtLocation(this, LanceMergeSound, F.Position, EColdSteelAudioTier::SkillAndMagic, .50f, 1.58f);
             }
         }
         ForceNetUpdate();
@@ -892,10 +893,10 @@ void AFPSIceSpikeVolley::Shatter(int32 Index,const FVector& Position,const FVect
     if(bLanceFused&&GetNetMode()!=NM_DedicatedServer)
     {
         EnsureLanceVisuals();
-        if(LanceLockSound)UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,Position,.78f,1.15f);
+        if(LanceLockSound)ColdSteelSpatialAudio::PlayAtLocation(this, LanceLockSound, Position, EColdSteelAudioTier::SkillAndMagic, .78f, 1.15f);
     }
     const double Now=GetWorld()->GetTimeSeconds();
-    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bLanceFused?.92f:.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
+    if(ImpactSound&&Now-LastSound>=.09){ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Position, EColdSteelAudioTier::SkillAndMagic, bLanceFused?.92f:.65f, FMath::FRandRange(.94f,1.06f));LastSound=Now;}
     UAISense_Hearing::ReportNoiseEvent(this,Position,bLanceFused?.85f:.4f,Shooter.Get(),bLanceFused?1600:900,TEXT("IceSpike"));
 }
 void AFPSIceSpikeVolley::Finish()
@@ -985,9 +986,9 @@ void AFPSIceSpikeVolley::NetShatter(int32 Index,const FVector& Position)
     if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->EmitColdImpact(Position,-Flights[Index].Direction);
     if(ImpactFX)UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactFX,Position,(-Flights[Index].Direction).Rotation(),FVector(bLanceFused?1.45f:.7f),true,EPSCPoolMethod::AutoRelease);
     if(ShardMesh&&IceMaterial)if(auto* F=GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position,FRotator::ZeroRotator))F->Setup(ShardMesh,IceMaterial,-Flights[Index].Direction);
-    if(bLanceFused&&LanceLockSound)UGameplayStatics::PlaySoundAtLocation(this,LanceLockSound,Position,.78f,1.15f);
+    if(bLanceFused&&LanceLockSound)ColdSteelSpatialAudio::PlayAtLocation(this, LanceLockSound, Position, EColdSteelAudioTier::SkillAndMagic, .78f, 1.15f);
     const double Now=GetWorld()->GetTimeSeconds();
-    if(ImpactSound&&Now-LastSound>=.09){UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Position,bLanceFused?.92f:.65f,FMath::FRandRange(.94f,1.06f));LastSound=Now;}
+    if(ImpactSound&&Now-LastSound>=.09){ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Position, EColdSteelAudioTier::SkillAndMagic, bLanceFused?.92f:.65f, FMath::FRandRange(.94f,1.06f));LastSound=Now;}
 }
 void AFPSIceSpikeVolley::NetPresent(float Delta)
 {

@@ -63,6 +63,17 @@ namespace
  bool Attacking(EFleshHandState S){return S==EFleshHandState::Hammer||S==EFleshHandState::Slam||S==EFleshHandState::GrandSlam;}
  float HandImpactTime(EFleshHandState S){return S==EFleshHandState::Hammer?.1875f:S==EFleshHandState::Slam?.25f:2.f*5.f/19.f;}
  bool Charging(EFleshHandState S){return S==EFleshHandState::ChargeWindup||S==EFleshHandState::ChargeRush||S==EFleshHandState::ChargeRecover;}
+ bool IsDedicatedServerHand(const AActor* Actor)
+ {
+  if(IsRunningDedicatedServer())return true;
+  if(!Actor)return false;
+  if(Actor->GetNetMode()==NM_DedicatedServer)return true;
+  if(const UGameInstance* GI=Actor->GetGameInstance())
+  {
+   if(GI->IsDedicatedServerInstance())return true;
+  }
+  return false;
+ }
 }
 UFleshHandPushComponent::UFleshHandPushComponent(){PrimaryComponentTick.bCanEverTick=true;PrimaryComponentTick.bStartWithTickEnabled=false;}
 void UFleshHandPushComponent::Apply(ACharacter* Target,FVector D,float CM)
@@ -132,12 +143,48 @@ AFleshHandMinion::AFleshHandMinion(const FObjectInitializer& I):Super(I)
 }
 void AFleshHandMonster::OnConstruction(const FTransform& T)
 {
- Super::OnConstruction(T);if(VisualMesh)GetMesh()->SetSkeletalMeshAsset(VisualMesh);if(PalmFistMesh)PalmFist->SetStaticMesh(PalmFistMesh);
+ Super::OnConstruction(T);
+ if(!VisualMesh)VisualMesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Monsters/FleshHand/SK_FleshHand_Green.SK_FleshHand_Green"));
+ if(VisualMesh)GetMesh()->SetSkeletalMeshAsset(VisualMesh);
+ if(!IsDedicatedServerHand(this))
+ {
+  if(!PalmFistMesh)PalmFistMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Monsters/FleshHand/SM_FleshHand_PalmFist.SM_FleshHand_PalmFist"));
+  if(PalmFistMesh)PalmFist->SetStaticMesh(PalmFistMesh);
+ }
  PalmFist->SetRelativeRotation(GetMesh()->GetRelativeRotation());
 }
 void AFleshHandMonster::BeginPlay()
 {
  Super::BeginPlay();if(HasAuthority()){MaxHealth*=MonsterCoreStats::HealthMultiplier();Health=MaxHealth;}Home=GetActorLocation();
+ // Safety fallback in case any spawn site instantiates bare AFleshHandMonster::StaticClass() instead of BP_FleshHand_C.
+ if(!VisualMesh)VisualMesh=LoadObject<USkeletalMesh>(nullptr,TEXT("/Game/Monsters/FleshHand/SK_FleshHand_Green.SK_FleshHand_Green"));
+ if(!IdleClip)IdleClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_Idle.A_FleshHand_Idle"));
+ if(!MoveClip)MoveClip=LoadObject<UAnimSequence>(nullptr,bMinion?TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_WalkScurry.A_FleshHand_WalkScurry"):TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_WalkWeighted.A_FleshHand_WalkWeighted"));
+ if(!HammerClip)HammerClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_Hammer.A_FleshHand_Hammer"));
+ if(!SlamClip)SlamClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_Slam.A_FleshHand_Slam"));
+ if(!GrandSlamClip)GrandSlamClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_GrandSlam.A_FleshHand_GrandSlam"));
+ if(!DeathClip)DeathClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_Death.A_FleshHand_Death"));
+ if(!bMinion)
+ {
+  if(!ChargeWindupClip)ChargeWindupClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_ChargeWindup.A_FleshHand_ChargeWindup"));
+  if(!ChargeRushClip)ChargeRushClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_ChargeRush.A_FleshHand_ChargeRush"));
+  if(!ChargeRecoverClip)ChargeRecoverClip=LoadObject<UAnimSequence>(nullptr,TEXT("/Game/Monsters/FleshHand/Animations/A_FleshHand_ChargeRecover.A_FleshHand_ChargeRecover"));
+ }
+ if(!IsDedicatedServerHand(this))
+ {
+  if(!PalmFistMesh)PalmFistMesh=LoadObject<UStaticMesh>(nullptr,TEXT("/Game/Monsters/FleshHand/SM_FleshHand_PalmFist.SM_FleshHand_PalmFist"));
+  if(!ImpactSound)ImpactSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Monsters/FleshHand/Audio/S_FleshHand_Impact.S_FleshHand_Impact"));
+  if(!bMinion)
+  {
+   if(!ChargeWarningMaterial)ChargeWarningMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeWarning.M_HandChargeWarning"));
+   if(!ChargeDustMaterial)ChargeDustMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeDust.M_HandChargeDust"));
+   if(!ChargeAirMaterial)ChargeAirMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeAir.M_HandChargeAir"));
+   if(!ChargeChipMaterial)ChargeChipMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeChip.M_HandChargeChip"));
+   if(!ChargeSkinMaterial)ChargeSkinMaterial=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/M_HandChargeTension.M_HandChargeTension"));
+   if(!ChargeWindupSound)ChargeWindupSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/S_HandChargeWindup.S_HandChargeWindup"));
+   if(!ChargeRushSound)ChargeRushSound=LoadObject<USoundBase>(nullptr,TEXT("/Game/Monsters/FleshHand/ChargeVisual20260927/S_HandChargeRush.S_HandChargeRush"));
+  }
+ }
  if(VisualMesh)GetMesh()->SetSkeletalMeshAsset(VisualMesh);
  GetMesh()->SetAnimInstanceClass(UFatZombieAnimInstance::StaticClass());
  // The authority must keep live query bodies posed during an offscreen remote fight.

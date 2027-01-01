@@ -1,4 +1,5 @@
 #include "BlueCrystalKnight.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterMeleeFootwork.h"
 #include "BlueCrystalKnightAnimInstance.h"
 #include "BlueCrystalKnightAttacks.h"
@@ -521,7 +522,7 @@ void ABlueCrystalKnight::PlantSwordInGround(bool bPlant)
         SwordBladeMesh->SetWorldLocationAndRotation(PlantLoc, PlantRot, false, nullptr, ETeleportType::TeleportPhysics);
         if (GetNetMode() != NM_DedicatedServer && IceImpactSound)
         {
-            UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, PlantLoc - FVector(0, 0, 75.f), 0.95f, 0.72f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, IceImpactSound, PlantLoc - FVector(0, 0, 75.f), EColdSteelAudioTier::SkillAndMagic, 0.95f, 0.72f);
         }
     }
     else
@@ -556,7 +557,7 @@ void ABlueCrystalKnight::PlantSwordBesideKneel(bool bPlant)
         SwordBladeMesh->SetWorldLocationAndRotation(PlantLoc, PlantRot, false, nullptr, ETeleportType::TeleportPhysics);
         if (GetNetMode() != NM_DedicatedServer && IceImpactSound)
         {
-            UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, PlantLoc - FVector(0, 0, 68.f), 0.85f, 0.78f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, IceImpactSound, PlantLoc - FVector(0, 0, 68.f), EColdSteelAudioTier::SkillAndMagic, 0.85f, 0.78f);
         }
     }
     else
@@ -1769,7 +1770,7 @@ void ABlueCrystalKnight::MulticastPhase2ArmRipFX_Implementation(FVector_NetQuant
     }
     if (IceImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, TearPos, 1.05f, 0.78f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, IceImpactSound, TearPos, EColdSteelAudioTier::SkillAndMagic, 1.05f, 0.78f);
     }
 }
 
@@ -1788,7 +1789,7 @@ void ABlueCrystalKnight::MulticastArmThrowReleaseFX_Implementation(FVector_NetQu
     }
     if (OathReadySound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, OathReadySound, ReleasePos, 0.92f, 1.18f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, OathReadySound, ReleasePos, EColdSteelAudioTier::SkillAndMagic, 0.92f, 1.18f);
     }
 }
 
@@ -1803,11 +1804,11 @@ void ABlueCrystalKnight::MulticastSwordPullOutFX_Implementation(FVector_NetQuant
     }
     if (OathImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, OathImpactSound, GroundPos, 0.96f, 0.88f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, OathImpactSound, GroundPos, EColdSteelAudioTier::SkillAndMagic, 0.96f, 0.88f);
     }
     if (IceImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, IceImpactSound, GroundPos, 0.82f, 1.12f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, IceImpactSound, GroundPos, EColdSteelAudioTier::SkillAndMagic, 0.82f, 1.12f);
     }
 }
 

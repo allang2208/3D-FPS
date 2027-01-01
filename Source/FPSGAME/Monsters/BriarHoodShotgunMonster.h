@@ -114,11 +114,11 @@ public:
     // Core stats (Lord tier variant matching original BriarHood; 12-pellet 725 proximity buckshot math)
     UPROPERTY(EditAnywhere, Category = "Combat") int32 Level = 10;
     UPROPERTY(EditAnywhere, Category = "Combat") EMonsterRank Rank = EMonsterRank::Lord;
-    UPROPERTY(EditAnywhere, Category = "Combat") float AttackDamage = 76.f;
-    UPROPERTY(EditAnywhere, Category = "Combat") float SinglePelletDamageMultiplier = 0.22f;
-    UPROPERTY(EditAnywhere, Category = "Combat") float SingleMaxBurstMultiplier = 3.50f;
-    UPROPERTY(EditAnywhere, Category = "Combat") float DoublePelletDamageMultiplier = 0.175f;
-    UPROPERTY(EditAnywhere, Category = "Combat") float DoubleMaxBurstMultiplier = 5.00f;
+    UPROPERTY(EditAnywhere, Category = "Combat") float AttackDamage = 122.f;
+    UPROPERTY(EditAnywhere, Category = "Combat") float SinglePelletDamageMultiplier = 0.16f;
+    UPROPERTY(EditAnywhere, Category = "Combat") float SingleMaxBurstMultiplier = 2.50f;
+    UPROPERTY(EditAnywhere, Category = "Combat") float DoublePelletDamageMultiplier = 0.125f;
+    UPROPERTY(EditAnywhere, Category = "Combat") float DoubleMaxBurstMultiplier = 3.80f;
     UPROPERTY(EditAnywhere, Category = "Combat") float BashDamageMultiplier = 1.05f;
     UPROPERTY(EditAnywhere, Category = "Combat", meta = (ClampMin = "100.0", Units = "cm")) float BashKnockbackDistanceCm = 600.f;
     UPROPERTY(EditAnywhere, Category = "Combat") int32 SinglePelletCount = 12;

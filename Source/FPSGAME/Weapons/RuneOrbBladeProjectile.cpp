@@ -1,4 +1,5 @@
 #include "RuneOrbBladeProjectile.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "StarfallBladeImpactComponent.h"
@@ -357,7 +358,7 @@ void ARuneOrbBlade::ApplyHit(const FHitResult& Hit)
     else Light->SetIntensity(0.f);
     if(NetworkBlastRadius>0.f&&GetNetMode()!=NM_DedicatedServer)
     {
-        if(StarfallImpactSound)UGameplayStatics::PlaySoundAtLocation(this,StarfallImpactSound,Hit.ImpactPoint,.8f);
+        if(StarfallImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, StarfallImpactSound, Hit.ImpactPoint, EColdSteelAudioTier::SkillAndMagic, .8f);
         UGameplayStatics::PlayWorldCameraShake(this,UIceWallLandingCameraShake::StaticClass(),Hit.ImpactPoint,0.f,NetworkBlastRadius*2.f,1.5f,false);
     }
     SetLifeSpan(ImpactLifetime + .05f);

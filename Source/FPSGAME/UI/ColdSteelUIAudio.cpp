@@ -20,6 +20,7 @@
 namespace
 {
 	constexpr double MinCueIntervalSeconds = 0.045;
+	constexpr double QuestCompleteMinIntervalSeconds = 0.35;
 	constexpr double LegacyDedupWindowSeconds = 0.12;
 
 	TArray<TWeakObjectPtr<UColdSteelUIAudioSubsystem>> GActiveUIAudioSubsystems;
@@ -356,6 +357,7 @@ void UColdSteelUIAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection
 	GActiveUIAudioSubsystems.AddUnique(this);
 
 	ResolveClickSound();
+	ResolveQuestCompleteSound();
 
 	if (FSlateApplication::IsInitialized())
 	{
@@ -381,6 +383,7 @@ void UColdSteelUIAudioSubsystem::Deinitialize()
 	});
 
 	ButtonClickSound = nullptr;
+	QuestCompleteSound = nullptr;
 	Super::Deinitialize();
 }
 
@@ -391,6 +394,15 @@ USoundBase* UColdSteelUIAudioSubsystem::ResolveClickSound()
 		ButtonClickSound = LoadObject<USoundBase>(nullptr, ButtonClickAssetPath);
 	}
 	return ButtonClickSound;
+}
+
+USoundBase* UColdSteelUIAudioSubsystem::ResolveQuestCompleteSound()
+{
+	if (!QuestCompleteSound)
+	{
+		QuestCompleteSound = LoadObject<USoundBase>(nullptr, QuestCompleteAssetPath);
+	}
+	return QuestCompleteSound;
 }
 
 void UColdSteelUIAudioSubsystem::NotifyProcessorButtonPressed()
@@ -412,12 +424,29 @@ void UColdSteelUIAudioSubsystem::PlayCue(ColdSteelUIAudio::ECue Cue)
 {
 	UGameInstance* GameInstance = GetGameInstance();
 	UWorld* World = GameInstance ? GameInstance->GetWorld() : nullptr;
-	if (!World || World->GetNetMode() == NM_DedicatedServer)
+	if (!World || World->GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()
+		|| (GameInstance && GameInstance->IsDedicatedServerInstance()))
 	{
 		return;
 	}
 
 	const double Now = FPlatformTime::Seconds();
+	if (Cue == ColdSteelUIAudio::ECue::QuestComplete)
+	{
+		if (Now - LastQuestCompletePlayTime < QuestCompleteMinIntervalSeconds)
+		{
+			return;
+		}
+		USoundBase* Fanfare = ResolveQuestCompleteSound();
+		if (!Fanfare)
+		{
+			return;
+		}
+		LastQuestCompletePlayTime = Now;
+		UGameplayStatics::PlaySound2D(World, Fanfare, 0.88f, 1.0f, 0.0f, nullptr, nullptr, /*bIsUISound=*/ true);
+		return;
+	}
+
 	if (Now - LastPlayTime < MinCueIntervalSeconds)
 	{
 		return;
@@ -444,6 +473,8 @@ void UColdSteelUIAudioSubsystem::PlayCue(ColdSteelUIAudio::ECue Cue)
 	case ColdSteelUIAudio::ECue::SlotDrop:
 		Volume = 0.85f;
 		Pitch = FMath::FRandRange(0.92f, 0.97f);
+		break;
+	default:
 		break;
 	}
 

@@ -1,4 +1,5 @@
 #include "FPSSanctuaryDomainComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSFireballComponent.h"
 #include "PlayerSkillPreparation.h"
 #include "NetCastUtils.h"
@@ -432,7 +433,7 @@ void UFPSSanctuaryDomainComponent::Start(const FSanctuaryDomainCast& Spell, uint
     {
         const FVector VisualPos = SampleGroundOrigin(Live.bAnchoredInWorld ? Anchor : GetOwner()->GetActorLocation());
         BuildVisuals(Live, VisualPos);
-        if (CastSound) UGameplayStatics::PlaySoundAtLocation(this, CastSound, VisualPos, .80f, 1.04f);
+        if (CastSound) ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, VisualPos, EColdSteelAudioTier::SkillAndMagic, .80f, 1.04f);
         LastPlayedSoundSerial = State.Serial;
     }
 }
@@ -494,7 +495,7 @@ void UFPSSanctuaryDomainComponent::OnRep_State()
         {
             BuildVisuals(View().Cast, Origin);
             if (CastSound && State.Serial != LastPlayedSoundSerial)
-                UGameplayStatics::PlaySoundAtLocation(this, CastSound, Origin, .75f, 1.04f);
+                ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Origin, EColdSteelAudioTier::SkillAndMagic, .75f, 1.04f);
             LastPlayedSoundSerial = State.Serial;
         }
     }
@@ -546,9 +547,9 @@ void UFPSSanctuaryDomainComponent::HandlePulseVisual(uint8 Kind, const FVector& 
     if (CastSound)
     {
         if (Kind == 2)
-            UGameplayStatics::PlaySoundAtLocation(this, CastSound, Origin, .62f, 1.24f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Origin, EColdSteelAudioTier::SkillAndMagic, .62f, 1.24f);
         else if (Kind == 3)
-            UGameplayStatics::PlaySoundAtLocation(this, CastSound, Origin, .95f, .82f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Origin, EColdSteelAudioTier::SkillAndMagic, .95f, .82f);
     }
 }
 

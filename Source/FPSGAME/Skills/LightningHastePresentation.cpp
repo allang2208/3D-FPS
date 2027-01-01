@@ -1,4 +1,5 @@
 #include "FPSLightningHasteComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -90,7 +91,7 @@ void UFPSLightningHasteComponent::UpdateVisuals(float Delta)
     const bool Active=Remaining()>0;
     if(!Active)
     {
-        if(bVisualWasActive&&EndSound)UGameplayStatics::PlaySoundAtLocation(this,EndSound,P->GetActorLocation(),.16f,1.35f);
+        if(bVisualWasActive&&EndSound)ColdSteelSpatialAudio::PlayAtLocation(this, EndSound, P->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .16f, 1.35f);
         ClearVisuals();return;
     }
     bVisualWasActive=true;if(!ArcSystem)return;

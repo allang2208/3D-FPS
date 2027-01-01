@@ -17,6 +17,7 @@
 #include "../Monsters/WolfMonster.h"
 #include "../Monsters/MonsterCoreStats.h"
 #include "../Monsters/MonsterCombatComponent.h"
+#include "../Monsters/LoadbearerPulseDamage.h"
 #include "../Monsters/WitchProjectile.h"
 #include "../Skills/FireballDamage.h"
 #include "../Skills/IceSpikeDamage.h"
@@ -34,7 +35,7 @@ thread_local const CombatFormulaRuntime::MagicHit* CombatFormulaRuntime::ActiveM
 thread_local CombatFormulaRuntime::WeaponHit* CombatFormulaRuntime::ActiveWeaponHit=nullptr;
 thread_local const double* CombatFormulaRuntime::ActivePhysicalPenetration=nullptr;
 bool CombatFormulaRuntime::IsMagic(const UDamageType* Type)
-{return Type&&(Type->IsA<UHandBrainMagicDamage>()||Type->IsA<UWitchMagicDamage>()||Type->IsA<UFireballDamage>()||Type->IsA<UIceSpikeDamage>()||Type->IsA<UMagicArrowRainDamage>()||Type->IsA<ULightningDamage>()||Type->IsA<UHolyLightDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UCorrosivePusDamage>()||Type->IsA<URuneOrbBladeDamage>()||Type->IsA<UXM108FragMagicDamage>()||Type->IsA<UM440ThermiteMagicDamage>()||Type->IsA<UStatusMagicDamage>());}
+{return Type&&(Type->IsA<UHandBrainMagicDamage>()||Type->IsA<UWitchMagicDamage>()||Type->IsA<ULoadbearerPulseDamage>()||Type->IsA<UFireballDamage>()||Type->IsA<UIceSpikeDamage>()||Type->IsA<UMagicArrowRainDamage>()||Type->IsA<ULightningDamage>()||Type->IsA<UHolyLightDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UCorrosivePusDamage>()||Type->IsA<URuneOrbBladeDamage>()||Type->IsA<UXM108FragMagicDamage>()||Type->IsA<UM440ThermiteMagicDamage>()||Type->IsA<UStatusMagicDamage>());}
 bool CombatFormulaRuntime::IsFire(const UDamageType* Type)
 {return Type&&(Type->IsA<UFireballDamage>()||Type->IsA<UFireMagicDamage>()||Type->IsA<UBurnStatusMagicDamage>()||Type->IsA<UM440ThermiteMagicDamage>());}
 float CombatFormulaRuntime::MonsterDefense(const AActor* Target,bool Magic)

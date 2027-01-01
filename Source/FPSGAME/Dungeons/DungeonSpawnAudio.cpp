@@ -1,4 +1,5 @@
 #include "DungeonSpawnAudio.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "DungeonRoomSubsystem.h"
 #include "DungeonRunSubsystem.h"
@@ -153,7 +154,7 @@ void PlayLocalMonsterSpawn(UWorld* World, const FVector& WorldLocation)
 	static TWeakObjectPtr<USoundWave> CachedSpawnWave;
 	if (USoundWave* Wave = ResolveCachedSound(CachedSpawnWave, kMonsterSpawnPath))
 	{
-		UGameplayStatics::PlaySoundAtLocation(World, Wave, WorldLocation, 1.0f, 1.0f);
+		ColdSteelSpatialAudio::PlayAtLocation(World, Wave, WorldLocation, EColdSteelAudioTier::SkillAndMagic, 1.0f, 1.0f);
 	}
 }
 
@@ -167,7 +168,7 @@ void PlayLocalIronGateSound(UWorld* World, const FVector& WorldLocation)
 	static TWeakObjectPtr<USoundWave> CachedGateWave;
 	if (USoundWave* Wave = ResolveCachedSound(CachedGateWave, kTownIronGatePath))
 	{
-		UGameplayStatics::PlaySoundAtLocation(World, Wave, WorldLocation, 1.0f, 1.0f);
+		ColdSteelSpatialAudio::PlayAtLocation(World, Wave, WorldLocation, EColdSteelAudioTier::SkillAndMagic, 1.0f, 1.0f);
 	}
 }
 } // namespace DungeonSpawnAudio

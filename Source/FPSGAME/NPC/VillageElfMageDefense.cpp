@@ -1,4 +1,5 @@
 #include "VillageElfMage.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Building/ColdSteelDoubleDoor.h"
 #include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -1314,7 +1315,7 @@ void AVillageElfMage::MulticastPlaySpellCastSfx_Implementation(FVector_NetQuanti
     }
     if (FireCastSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, FireCastSound, Origin, Volume, Pitch);
+        ColdSteelSpatialAudio::PlayAtLocation(this, FireCastSound, Origin, EColdSteelAudioTier::BowAndMelee, Volume, Pitch);
     }
 }
 
@@ -1672,13 +1673,12 @@ void AVillageElfMage::SyncDragonBreathVisuals(float DeltaSeconds)
         bDragonWasPresented = true;
         if (DragonStartSfx)
         {
-            UGameplayStatics::PlaySoundAtLocation(this, DragonStartSfx, Origin, 0.85f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, DragonStartSfx, Origin, EColdSteelAudioTier::SkillAndMagic, 0.85f);
         }
         if (DragonLoopSfx && !ActiveDragonLoopAudio)
         {
-            ActiveDragonLoopAudio = UGameplayStatics::SpawnSoundAttached(
-                DragonLoopSfx, GetRootComponent(), NAME_None, FVector::ZeroVector,
-                EAttachLocation::KeepRelativeOffset, true, 0.85f);
+            ActiveDragonLoopAudio = ColdSteelSpatialAudio::SpawnAttached(
+                DragonLoopSfx, GetRootComponent(), EColdSteelAudioTier::SkillAndMagic, 0.85f);
         }
         if (DragonVolumeFX && !ActiveDragonFX)
         {
@@ -1742,7 +1742,7 @@ void AVillageElfMage::StopDragonBreathVisuals()
     }
     if (DragonStopSfx && GetWorld())
     {
-        UGameplayStatics::PlaySoundAtLocation(this, DragonStopSfx, GetStaffCrystalTipWorld(), 0.78f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, DragonStopSfx, GetStaffCrystalTipWorld(), EColdSteelAudioTier::BowAndMelee, 0.78f);
     }
     if (ActiveDragonFX)
     {

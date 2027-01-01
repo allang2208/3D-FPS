@@ -1,4 +1,5 @@
 #include "M07MagicAttack.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterTargeting.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "FPSCombatHealthComponent.h"
@@ -430,7 +431,7 @@ void AM07MagicAttack::PresentImpact()
         if (FireWaveMaterial)
             if (auto* Wave = GetWorld()->SpawnActor<AFireballShockwave>(Position + Normal * 4.f, Facing))
                 Wave->Setup(FireWaveMaterial, Presentation.Radius, Presentation.bSurfaceHit);
-        if (FireHitSound) UGameplayStatics::PlaySoundAtLocation(this, FireHitSound, Position, .65f);
+        if (FireHitSound) ColdSteelSpatialAudio::PlayAtLocation(this, FireHitSound, Position, EColdSteelAudioTier::SkillAndMagic, .65f);
     }
     else if (Presentation.Element == EM07MagicElement::IceColumn)
     {
@@ -442,7 +443,7 @@ void AM07MagicAttack::PresentImpact()
         if (IceShardMesh && IceHeartMaterial)
             if (auto* Shards = GetWorld()->SpawnActor<AFPSIceSpikeFragments>(Position, FRotator::ZeroRotator))
                 Shards->Setup(IceShardMesh, IceHeartMaterial, Normal);
-        if (IceHitSound) UGameplayStatics::PlaySoundAtLocation(this, IceHitSound, Position, .65f);
+        if (IceHitSound) ColdSteelSpatialAudio::PlayAtLocation(this, IceHitSound, Position, EColdSteelAudioTier::SkillAndMagic, .65f);
     }
     else
     {
@@ -451,7 +452,7 @@ void AM07MagicAttack::PresentImpact()
             Arc->InitializeArc(LightningArcAsset, Presentation.Start, Position, Spell, .5f, true, 50.f);
         if (Presentation.bSurfaceHit && LightningImpactAsset)
             UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, LightningImpactAsset, Position, Facing, FVector(.5f), true, true, ENCPoolMethod::AutoRelease);
-        if (LightningSound) UGameplayStatics::PlaySoundAtLocation(this, LightningSound, Presentation.Start, .65f);
+        if (LightningSound) ColdSteelSpatialAudio::PlayAtLocation(this, LightningSound, Presentation.Start, EColdSteelAudioTier::SkillAndMagic, .65f);
     }
 }
 

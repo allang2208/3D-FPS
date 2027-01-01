@@ -1,4 +1,5 @@
 #include "ProductionToolComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Weapons/PojunGrip.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
@@ -154,7 +155,7 @@ void UProductionToolComponent::MulticastPojunCutImpact_Implementation(FVector_Ne
 {
     if(GetNetMode()==NM_DedicatedServer)return;
     if(auto* Sound=LoadObject<USoundBase>(nullptr,PojunGrip::SwordHit))
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,Location,.75f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Location, EColdSteelAudioTier::IntimateFoley, .75f);
 }
 
 bool UProductionToolComponent::ResolveAxeEnemyContact(const FHitResult& Hit)

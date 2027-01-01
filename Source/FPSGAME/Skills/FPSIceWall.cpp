@@ -1,4 +1,5 @@
 #include "FPSIceWall.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "FPSIceSpikeVolley.h"
 #include "EnemyAttackDamage.h"
@@ -262,7 +263,7 @@ void AFPSIceWall::EmitLandingFX()
     FX->SetSystemFixedBounds(FBox(FVector(-460,-AlongRadius,Plan.GroundMin()-VerticalMargin),FVector(460,AlongRadius,Plan.GroundMax()+VerticalMargin)));
     if(auto* Fluid=GetWorld()->GetSubsystem<UFluidPresentationSubsystem>())Fluid->ConfigureSmoke(FX,DustCount+MistCount);
     FX->Activate(true);
-    if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,Plan.Location,1.f,.88f);
+    if(BreakSound)ColdSteelSpatialAudio::PlayAtLocation(this, BreakSound, Plan.Location, EColdSteelAudioTier::SkillAndMagic, 1.f, .88f);
     // 砸地寒震：生成沿墙面扩开的 3D 寒冰震波环
     if(Tuning.SlamStunSeconds>0.f&&!SlamShockRing)
     {
@@ -657,7 +658,7 @@ void AFPSIceWall::EmitShatterBastionFX(uint8 BlastMode)
         }
     }
     if(auto* Boom=LoadObject<USoundBase>(nullptr,TEXT("/Game/Skills/Blizzard/StormV2/S_BlizzardIceLanding.S_BlizzardIceLanding")))
-        UGameplayStatics::PlaySoundAtLocation(this,Boom,Center,bEmpowered?1.05f:.85f,bEmpowered?.92f:1.06f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Boom, Center, EColdSteelAudioTier::SkillAndMagic, bEmpowered?1.05f:.85f, bEmpowered?.92f:1.06f);
 }
 
 float AFPSIceWall::TakeDamage(float Damage,const FDamageEvent& Event,AController* EventInstigator,AActor* Causer)
@@ -797,7 +798,7 @@ void AFPSIceWall::Shatter(bool bSuppressCoreBlast)
     }
     if(GetNetMode()!=NM_DedicatedServer&&Previous!=EState::Preview)
     {
-        if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),BlastMode>0?.95f:.65f);
+        if(BreakSound)ColdSteelSpatialAudio::PlayAtLocation(this, BreakSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, BlastMode>0?.95f:.65f);
         if(BreakFX)
         {
             const int32 Bursts=(Previous==EState::Solid||Previous==EState::Falling)?FMath::Min(8,Tuning.Count):1;
@@ -876,7 +877,7 @@ void AFPSIceWall::OnRep_State()
         for(const auto& Box:TerrainBarriers){Box->SetCollisionEnabled(ECollisionEnabled::NoCollision);Box->SetCanEverAffectNavigation(false);}
         if(Was!=EState::Seed&&Was!=EState::Preview&&Age<.75f)
         {
-            if(BreakSound)UGameplayStatics::PlaySoundAtLocation(this,BreakSound,GetActorLocation(),NetShatterBlastMode>0?.95f:.65f);
+            if(BreakSound)ColdSteelSpatialAudio::PlayAtLocation(this, BreakSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, NetShatterBlastMode>0?.95f:.65f);
             if(BreakFX)
             {
                 const int32 Bursts=(Was==EState::Solid||Was==EState::Falling)?FMath::Min(8,Tuning.Count):1;

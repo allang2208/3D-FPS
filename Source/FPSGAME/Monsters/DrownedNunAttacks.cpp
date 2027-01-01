@@ -7,6 +7,7 @@
 #include "MonsterTargeting.h"
 #include "FPSCombatHealthComponent.h"
 #include "../Skills/EnemyAttackDamage.h"
+#include "../Combat/CombatStatusFormula.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -141,7 +142,7 @@ bool ADrownedNunLord::Hurt(APawn* Victim,float Damage,const FVector& Start,const
     // callback. Its delayed sweep, resistance and owner RPC remain the sole player push.
     TGuardValue<float> PushScope(AuthoredPush,Push);
     const float Applied=UGameplayStatics::ApplyPointDamage(Victim,Damage,Dir,Hit,GetController(),this,
-        bMelee?UEnemyMeleeDamage::StaticClass():UEnemyRangedDamage::StaticClass());
+        bMelee?UEnemyMeleeDamage::StaticClass():UStatusMagicDamage::StaticClass());
     const bool Landed=Applied>0.f&&(!IsValid(HP)||HP->Health<Before);
 #if WITH_EDITOR
     static const bool AuditDamage=FParse::Param(FCommandLine::Get(),TEXT("NunWire"));

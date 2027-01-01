@@ -1,4 +1,5 @@
 #include "PotionWorkbenchVisualComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "AlchemySystem.h"
 #include "AlchemyInteractionAssets.h"
 #include "Components/SplineMeshComponent.h"
@@ -180,7 +181,7 @@ void UPotionWorkbenchVisualComponent::Sound(const TCHAR* Name,const FVector& P)
     auto* S=Sounds.FindRef(FName(Name)).Get();auto* Camera=UGameplayStatics::GetPlayerCameraManager(this,0);
     if(!S||!Camera||!Original)return;const FVector Position=Original->GetComponentTransform().TransformPosition(P);
     const float Volume=FMath::Clamp(1-float(FVector::Distance(Camera->GetCameraLocation(),Position))/800,0.f,1.f)*.6f;
-    if(Volume>0)UGameplayStatics::PlaySoundAtLocation(this,S,Position,Volume);
+    if(Volume>0)ColdSteelSpatialAudio::PlayAtLocation(this, S, Position, EColdSteelAudioTier::IntimateFoley, Volume);
 }
 void UPotionWorkbenchVisualComponent::Present(const FAlchemyBenchState& S)
 {

@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "../ModularSwordVisual.h"
 #include "KukriDecisiveComponent.h"
 #include "KukriArmsMeshComponent.h"
@@ -343,10 +344,9 @@ void UKukriWeaponComponent::SweepWhirlwind(float FromDegrees,float ToDegrees)
     {
         WhirlwindImpactAge=0.f;WhirlwindImpactStrength=Strength;
         const FVector At=ImpactPoint/Confirmed;
-        if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,At,1.f,.86f);
+        if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, At, EColdSteelAudioTier::BowAndMelee, 1.f, .86f);
         if(StabThudSounds.Num())
-            UGameplayStatics::PlaySoundAtLocation(this,StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)],At,
-                KukriRhythm::StabThudVolume*1.1f,KukriRhythm::StabThudPitch);
+            ColdSteelSpatialAudio::PlayAtLocation(this, StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)], At, EColdSteelAudioTier::BowAndMelee, KukriRhythm::StabThudVolume*1.1f, KukriRhythm::StabThudPitch);
     }
     else WhirlwindImpactStrength=FMath::Max(WhirlwindImpactStrength,Strength);
 }

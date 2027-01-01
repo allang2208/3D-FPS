@@ -1296,7 +1296,7 @@ void ACrimsonAntlerMoth::TickFrontAuthority()
 		FHitResult Hit(Victim,Cast<UPrimitiveComponent>(Victim->GetRootComponent()),P+FVector(0,0,26),-Dir);
 		Hit.TraceStart=Source;
 		Hit.TraceEnd=P;
-		const float Applied = UGameplayStatics::ApplyPointDamage(Victim,RawDamage,Dir,Hit,GetController(),this,UEnemyRangedDamage::StaticClass());
+		const float Applied = UGameplayStatics::ApplyPointDamage(Victim,RawDamage,Dir,Hit,GetController(),this,UStatusMagicDamage::StaticClass());
 		if (IsMonsterDead()) return;
 		if (!IsValid(Victim) || (Vitals ? (Vitals->IsDead() || Vitals->Health>=Before) : Applied<=0.f)
 			|| MonsterTargeting::IsDownedArtisan(Victim) || CombatControl::IsImmune(Victim)) continue;

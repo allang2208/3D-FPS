@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "../../Movement/HorseRiderComponent.h"
 #include "KukriDecisiveComponent.h"
 #include "KukriArmsMeshComponent.h"
@@ -221,7 +222,7 @@ void UKukriWeaponComponent::ConfirmDashImpact(const FHitResult& Hit)
     bImpactConfirmed=true;ImpactAge=0.f;
     HitStop=KukriRhythm::FleshStopSeconds*KukriDashRhythm::HitStopScale;
     ImpactKick=KukriRhythm::ImpactKick*KukriDashRhythm::ImpactScale;
-    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.95f,.9f);
+    if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .95f, .9f);
 }
 
 void UKukriWeaponComponent::FinishDashAttack()

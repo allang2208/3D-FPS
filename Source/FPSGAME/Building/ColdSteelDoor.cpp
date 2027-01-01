@@ -1,4 +1,5 @@
 #include "ColdSteelDoor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../NPC/MountainObservatoryScientist.h"
 #include "EngineUtils.h"
 #include "../Dungeons/DungeonRoomSubsystem.h"
@@ -78,7 +79,7 @@ void AColdSteelDoor::MulticastDoorSound_Implementation(bool bOpening)
     // 服务器组播（本地也执行）：门所在位置空间化播放；专服无声卡，跳过。
     if(GetNetMode()==NM_DedicatedServer)return;
     if(auto* Sound=bOpening?OpenSound.Get():CloseSound.Get())
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation());
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, GetActorLocation(), EColdSteelAudioTier::IntimateFoley);
 }
 
 void AColdSteelDoor::BeginPlay()

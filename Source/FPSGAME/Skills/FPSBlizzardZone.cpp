@@ -1,4 +1,5 @@
 #include "FPSBlizzardZone.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -303,7 +304,7 @@ void AFPSBlizzardZone::DamageTick()
     }
     if(RefluxTriggers>0)TryGrantReflux(RefluxTriggers);
     Rewards.bMultiHit|=Hits>=2;
-    if(AudibleHits>0&&HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Center,.45f);
+    if(AudibleHits>0&&HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Center, EColdSteelAudioTier::SkillAndMagic, .45f);
 }
 void AFPSBlizzardZone::SpawnEyeSpireAuthority()
 {
@@ -391,7 +392,7 @@ void AFPSBlizzardZone::PlayHailBurstFX(const FVector& Point)
     if(GetNetMode()==NM_DedicatedServer)return;
     PlayIceShatter(Point+FVector(0,0,40.f),SurfaceNormal,75.f);
     ScatterFragments(Point+FVector(0,0,24.f),SurfaceNormal,0);
-    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Point,.65f,Random.FRandRange(1.05f,1.22f));
+    if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Point, EColdSteelAudioTier::SkillAndMagic, .65f, Random.FRandRange(1.05f,1.22f));
 }
 void AFPSBlizzardZone::SyncSpireVisuals(float Delta)
 {
@@ -505,7 +506,7 @@ void AFPSBlizzardZone::SyncSpireVisuals(float Delta)
             ScatterFragments(V.ImpactPoint,SurfaceNormal,0);
             ScatterFragments(V.ImpactPoint+FVector(0,0,36.f),SurfaceNormal,0);
             if(LandingSound)
-                UGameplayStatics::PlaySoundAtLocation(this,LandingSound,V.ImpactPoint,.95f,Random.FRandRange(.74f,.86f));
+                ColdSteelSpatialAudio::PlayAtLocation(this, LandingSound, V.ImpactPoint, EColdSteelAudioTier::SkillAndMagic, .95f, Random.FRandRange(.74f,.86f));
             if(CachedAssets.IsValidIndex(21))
                 if(auto* BurstSys=Cast<UNiagaraSystem>(CachedAssets[21]))
                     if(auto* BurstFX=UNiagaraFunctionLibrary::SpawnSystemAtLocation(this,BurstSys,V.ImpactPoint+FVector(0,0,12.f),FRotator::ZeroRotator,FVector::OneVector,true,false,ENCPoolMethod::AutoRelease))
@@ -614,8 +615,7 @@ void AFPSBlizzardZone::PlayLandingSound(const FVector& Point,bool bSnowball)
 {
     if(!LandingSound||Age<NextLandingSound)return;
     NextLandingSound=Age+.14f;
-    UGameplayStatics::PlaySoundAtLocation(this,LandingSound,Point,bSnowball?.36f:.58f,
-        Random.FRandRange(bSnowball?.86f:.97f,bSnowball?.98f:1.07f));
+    ColdSteelSpatialAudio::PlayAtLocation(this, LandingSound, Point, EColdSteelAudioTier::SkillAndMagic, bSnowball?.36f:.58f, Random.FRandRange(bSnowball?.86f:.97f,bSnowball?.98f:1.07f));
 }
 void AFPSBlizzardZone::UpdatePresentation(float Delta)
 {

@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "KukriDecisiveComponent.h"
 #include "KukriArmsMeshComponent.h"
 #include "KukriRhythm.h"
@@ -202,17 +203,16 @@ void UKukriWeaponComponent::ConfirmQuickImpact(const FHitResult& Hit,bool bWorld
     {
         bWallHit=true;HitStop=KukriRhythm::WallStopSeconds;ImpactAge=0.f;
         ImpactKick=KukriRhythm::ImpactKick*KukriQuickRhythm::ImpactScale*.6f;
-        if(WallSound)UGameplayStatics::PlaySoundAtLocation(this,WallSound,Hit.ImpactPoint,.55f,1.15f);
+        if(WallSound)ColdSteelSpatialAudio::PlayAtLocation(this, WallSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .55f, 1.15f);
         SpawnContactFX(Hit,true);
         return;
     }
     bImpactConfirmed=true;ImpactAge=0.f;
     HitStop=KukriRhythm::FleshStopSeconds*KukriQuickRhythm::HitStopScale;
     ImpactKick=KukriRhythm::ImpactKick*KukriQuickRhythm::ImpactScale;
-    if(PommelHitSound)UGameplayStatics::PlaySoundAtLocation(this,PommelHitSound,Hit.ImpactPoint,1.f,.9f);
+    if(PommelHitSound)ColdSteelSpatialAudio::PlayAtLocation(this, PommelHitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, 1.f, .9f);
     if(StabThudSounds.Num())
-        UGameplayStatics::PlaySoundAtLocation(this,StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)],Hit.ImpactPoint,
-            KukriRhythm::StabThudVolume,KukriRhythm::StabThudPitch*KukriQuickRhythm::ThudPitchScale);
+        ColdSteelSpatialAudio::PlayAtLocation(this, StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)], Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, KukriRhythm::StabThudVolume, KukriRhythm::StabThudPitch*KukriQuickRhythm::ThudPitchScale);
 }
 
 void UKukriWeaponComponent::FinishQuickCombat()

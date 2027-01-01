@@ -95,7 +95,12 @@ void UNewPlayerTutorialSubsystem::Deinitialize()
 
 bool UNewPlayerTutorialSubsystem::IsTutorialBlacksmith(const AActor* Actor)
 {
-    return IsValid(Actor) && Actor->ActorHasTag(NewPlayerTutorial::TagBlacksmith);
+    if (!IsValid(Actor)) return false;
+    if (const auto* Artisan = Cast<AVillageArtisanMerchant>(Actor); Artisan && Artisan->IsTutorialQuestBlacksmith())
+    {
+        return true;
+    }
+    return Actor->ActorHasTag(NewPlayerTutorial::TagBlacksmith);
 }
 
 bool UNewPlayerTutorialSubsystem::CanFirstAidTutorialBlacksmith(const UWorld* World, const AActor* Artisan, FString* OutBlockedReason)
@@ -271,6 +276,7 @@ void UNewPlayerTutorialSubsystem::SpawnTutorialBlacksmith(bool bStartDowned)
     if (!Smith) return;
 
     Smith->Tags.AddUnique(NewPlayerTutorial::TagBlacksmith);
+    Smith->SetTutorialQuestBlacksmith(true);
     if (auto* Vitals = Smith->FindComponentByClass<UVillageArtisanVitalsComponent>())
     {
         if (bStartDowned) Vitals->ForceDownedForTutorial();

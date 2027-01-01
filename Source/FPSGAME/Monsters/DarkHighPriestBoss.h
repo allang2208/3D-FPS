@@ -61,7 +61,7 @@ class FPSGAME_API ADarkHighPriestBoss : public ANurseZombie, public IMonsterAICo
     friend class APriestWireController;
 public:
     ADarkHighPriestBoss(const FObjectInitializer& Init=FObjectInitializer::Get());
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Priest|Stats") float MagicAttack=116.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Priest|Stats") float MagicAttack=152.f;
     static constexpr float SpawnHeight=161.f;
     static void GatherAssetPaths(TArray<FSoftObjectPath>& Out,bool bVisuals);
     virtual void PreInitializeComponents() override;

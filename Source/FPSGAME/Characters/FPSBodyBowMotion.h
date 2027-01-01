@@ -13,8 +13,13 @@ inline FName Clip(const FFPSBodyState& State)
     if(State.BowClip==TEXT("Draw")||State.BowClip==TEXT("LetDown"))return TEXT("Bow.Sparrow.Draw");
     if(State.BowClip==TEXT("Hold"))return TEXT("Bow.Sparrow.Hold");
     if(State.BowClip==TEXT("Release"))return TEXT("Bow.Sparrow.Release");
-    if(State.BowClip==TEXT("Ready")||State.BowClip==TEXT("LoadedIdle"))return TEXT("Bow.Sparrow.Ready");
-    if(State.BowClip.IsNone()||State.BowClip==TEXT("Idle")||State.BowClip==TEXT("Walk")||State.BowClip==TEXT("Run"))return TEXT("Bow.Sparrow.Carry");
+    if(State.BowClip==TEXT("Ready")||State.BowClip==TEXT("LoadedIdle")
+        ||State.BowClip==TEXT("LoadedWalk")||State.BowClip==TEXT("LoadedRun")
+        ||State.BowClip==TEXT("Nock")||State.BowClip==TEXT("QuickNock")||State.BowClip==TEXT("ChainNock"))
+        return TEXT("Bow.Sparrow.Ready");
+    if(State.BowClip.IsNone()||State.BowClip==TEXT("Idle")||State.BowClip==TEXT("Walk")||State.BowClip==TEXT("Run")
+        ||State.BowClip==TEXT("Equip")||State.BowClip==TEXT("EquipFirst")||State.BowClip==TEXT("Inspect"))
+        return TEXT("Bow.Sparrow.Carry");
     return NAME_None;
 }
 inline float Phase(const FFPSBodyState& State)

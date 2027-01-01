@@ -84,12 +84,12 @@ public:
     UPROPERTY(EditAnywhere, Category="Guard") FText DisplayName = FText::FromString(TEXT("祭师守卫"));
     UPROPERTY(EditAnywhere, Category="Guard") EMonsterRank Rank = EMonsterRank::Lord;
     UPROPERTY(EditAnywhere, Category="Guard") int32 Level = 12;
-    UPROPERTY(EditAnywhere, Category="Guard", Replicated) float MaxHealth = 6000.f;
-    UPROPERTY(VisibleAnywhere, Category="Guard", Replicated) float Health = 6000.f;
+    UPROPERTY(EditAnywhere, Category="Guard", Replicated) float MaxHealth = 9400.f;
+    UPROPERTY(VisibleAnywhere, Category="Guard", Replicated) float Health = 9400.f;
     UPROPERTY(EditAnywhere, Category="Guard") int32 PhysicalDefense = 86;
     UPROPERTY(EditAnywhere, Category="Guard") int32 MagicDefense = 68;
     UPROPERTY(EditAnywhere, Category="Guard") int32 CriticalResistance = 32;
-    UPROPERTY(EditAnywhere, Category="Guard") float PhysicalAttack = 94.f;
+    UPROPERTY(EditAnywhere, Category="Guard") float PhysicalAttack = 156.f;
     UPROPERTY(EditAnywhere, Category="Guard") float SweepDamageMultiplier = 1.00f;
     UPROPERTY(EditAnywhere, Category="Guard") float ThrustDamageMultiplier = 1.15f;
     UPROPERTY(EditAnywhere, Category="Guard") float ChopDamageMultiplier = 1.45f;

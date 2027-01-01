@@ -218,13 +218,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") FText DisplayName = FText::FromString(TEXT("魔眼菌丝树精"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats", Replicated) float MaxHealth = 5600.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerLord|Stats", Replicated) float Health = 5600.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats", Replicated) float MaxHealth = 9000.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerLord|Stats", Replicated) float Health = 9000.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 PhysicalDefense = 72;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 MagicDefense = 88;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int32 CriticalResistance = 32;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float PhysicalAttack = 86.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float MagicAttack = 96.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float PhysicalAttack = 144.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") float MagicAttack = 124.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|Stats") int64 ExperienceReward = 1080;
 
 	// ── Floating / Drifting Locomotion & AI Ranges ────────────────────────
@@ -265,7 +265,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "2.0")) float SummonEyesCooldown = 28.0f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "cm", ClampMin = "400")) float SummonEyesTriggerRange = 2600.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "0.4")) float SummonEyesCastDuration = 1.35f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (ClampMin = "50")) float SummonEyeMaxHealth = 650.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (ClampMin = "50")) float SummonEyeMaxHealth = 900.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "0.5")) float SummonEyeLaserDuration = 1.50f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerLord|SummonEyes", meta = (Units = "s", ClampMin = "1.0")) float SummonEyeLaserCooldown = 7.0f;
 

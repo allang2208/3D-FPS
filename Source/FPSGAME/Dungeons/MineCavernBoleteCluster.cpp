@@ -1,4 +1,5 @@
 #include "MineCavernBoleteCluster.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -382,7 +383,7 @@ void AMineCavernBoleteCluster::PlayHarvestCue(const APlayerController* PC, const
 	}
 	if (Cue)
 	{
-		UGameplayStatics::PlaySoundAtLocation(World, Cue, WorldLoc, 0.72f, FMath::FRandRange(0.94f, 1.08f));
+		ColdSteelSpatialAudio::PlayAtLocation(World, Cue, WorldLoc, EColdSteelAudioTier::IntimateFoley, 0.72f, FMath::FRandRange(0.94f, 1.08f));
 	}
 }
 

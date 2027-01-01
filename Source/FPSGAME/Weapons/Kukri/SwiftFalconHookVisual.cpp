@@ -1,4 +1,5 @@
 #include "SwiftFalconHookVisual.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "KukriWeaponComponent.h"
 #include "../../Characters/FPSPlayerBodyComponent.h"
 #include "../../Monsters/MonsterCombatComponent.h"
@@ -68,7 +69,7 @@ void USwiftFalconHookVisual::Bind(AActor* Victim,FVector HitPoint,FName Bone,con
     LocalAcross=Surface.InverseTransformVectorNoScale(FVector::CrossProduct(FVector::UpVector,Normal));
     SetWorldLocation(HitPoint);FindHead();
     if(Filament){Light=UMaterialInstanceDynamic::Create(Filament,this);SetMaterial(0,Light);}
-    if(Bite)UGameplayStatics::PlaySoundAtLocation(this,Bite,HitPoint,.65f,bLeft?.94f:1.f);
+    if(Bite)ColdSteelSpatialAudio::PlayAtLocation(this, Bite, HitPoint, EColdSteelAudioTier::BowAndMelee, .65f, bLeft?.94f:1.f);
 }
 
 FVector USwiftFalconHookVisual::Anchor() const
@@ -134,7 +135,7 @@ void USwiftFalconHookVisual::TickComponent(float Delta,ELevelTick Type,FActorCom
     if(DrawAge>=SnapAt)
     {
         if(!bSnapped && bPlaySnap && Snap)
-            UGameplayStatics::PlaySoundAtLocation(this,Snap,Point,bShared?1.f:.78f,bShared?.76f:1.f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Snap, Point, EColdSteelAudioTier::BowAndMelee, bShared?1.f:.78f, bShared?.76f:1.f);
         bSnapped=true;
         for(int32 I=0;I<5;++I)
         {

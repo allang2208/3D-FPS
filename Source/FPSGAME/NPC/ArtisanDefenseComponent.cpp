@@ -1,4 +1,5 @@
 #include "ArtisanDefenseComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ArtisanDefenseArrow.h"
 #include "SmithHammerTiming.h"
 #include "VillageArtisanMerchant.h"
@@ -158,10 +159,7 @@ void UArtisanDefenseComponent::BeginPlay()
         if (!IsBow())
         {
             HammerAttenuation = NewObject<USoundAttenuation>(this);
-            HammerAttenuation->Attenuation.bSpatialize = true;
-            HammerAttenuation->Attenuation.bAttenuate = true;
-            HammerAttenuation->Attenuation.AttenuationShapeExtents = FVector(80.f);
-            HammerAttenuation->Attenuation.FalloffDistance = 1600.f;
+            ColdSteelSpatialAudio::FillAttenuationSettings(EColdSteelAudioTier::BowAndMelee, HammerAttenuation->Attenuation);
             HammerAudioAssets = UAssetManager::GetStreamableManager().RequestAsyncLoad(
                 TArray<FSoftObjectPath>{ArtisanPatrol::HammerSwingSound, ArtisanPatrol::HammerImpactSound});
         }
@@ -521,10 +519,10 @@ void UArtisanDefenseComponent::StepHammerSwing(AActor* Target, float Dt, double 
 
 void UArtisanDefenseComponent::MulticastHammerSound_Implementation(bool bImpact, FVector_NetQuantize Location)
 {
-    if (GetNetMode() == NM_DedicatedServer || !HammerAttenuation) return;
+    if (IsRunningDedicatedServer() || GetNetMode() == NM_DedicatedServer) return;
     const FSoftObjectPath& Path = bImpact ? ArtisanPatrol::HammerImpactSound : ArtisanPatrol::HammerSwingSound;
     if (auto* Sound = Cast<USoundBase>(Path.ResolveObject()))
-        UGameplayStatics::PlaySoundAtLocation(this, Sound, Location, bImpact ? .8f : .65f, 1.f, 0.f, HammerAttenuation);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Location, EColdSteelAudioTier::BowAndMelee, bImpact ? .8f : .65f, 1.f);
 }
 
 void UArtisanDefenseComponent::ShootArrow(AActor* Other)

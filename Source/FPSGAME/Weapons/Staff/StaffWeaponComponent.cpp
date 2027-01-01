@@ -1,4 +1,5 @@
 #include "StaffWeaponComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "../Shield/OffhandShieldComponent.h"
 #include "../../Dungeons/WardBreakableGlass.h"
 #include "StaffArmsMeshComponent.h"
@@ -272,7 +273,7 @@ void UStaffWeaponComponent::ConfirmImpact(const FHitResult& Hit,bool bWorld)
     if(bImpactConfirmed)return;
     bImpactConfirmed=true;ImpactAge=0;ImpactStrength=bWorld?1.15f:1.f;
     HitStopRemaining=bWorld?StaffPrimaryAttackMotion::WallStopSeconds:StaffPrimaryAttackMotion::FleshStopSeconds;
-    if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Hit.ImpactPoint,bWorld?.8f:.95f,bWorld?.78f:.86f);
+    if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Hit.ImpactPoint, EColdSteelAudioTier::SkillAndMagic, bWorld?.8f:.95f, bWorld?.78f:.86f);
 }
 void UStaffWeaponComponent::TraceSwing(const FTransform& From,const FTransform& To)
 {

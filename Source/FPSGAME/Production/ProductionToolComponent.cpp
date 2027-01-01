@@ -1,4 +1,5 @@
 #include "ProductionToolComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Weapons/PojunGrip.h"
 #include "../Weapons/BeiweiSwordTrailComponent.h"
 #include "../Weapons/MeleeRuneVisual.h"
@@ -423,7 +424,7 @@ bool UProductionToolComponent::ResolveContact()
     if (!Profile->CommitHarvestStrike(Target,Depleted)) { Feedback=Profile->ResultMessage(); FeedbackSeconds=3; return false; }
     Feedback=Profile->ResultMessage(); FeedbackSeconds=2;
     const bool bSurfaceRock=Target.Layer==1 && Target.World.IsValid();
-    if (HitSound && !bSurfaceRock) UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.65f);
+    if (HitSound && !bSurfaceRock) ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Hit.ImpactPoint, EColdSteelAudioTier::IntimateFoley, .65f);
     if (ImpactDust&&!bSurfaceRock&&(!Depleted||Target.Layer==2)) UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),ImpactDust,Hit.ImpactPoint,Hit.ImpactNormal.Rotation(),FVector(.25f),true,EPSCPoolMethod::AutoRelease);
     Target.ApplySuccessfulStrike(Hit,Depleted);
     if (Depleted && Target.Layer==2)

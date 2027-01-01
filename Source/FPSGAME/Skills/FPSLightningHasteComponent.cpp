@@ -1,4 +1,5 @@
 #include "FPSLightningHasteComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "FPSFireballComponent.h"
 #include "PlayerSkillPreparation.h"
@@ -154,7 +155,7 @@ void UFPSLightningHasteComponent::Start(const FLightningHasteCast& Spell,uint32 
         if(auto* M=Model())M->CommitLightningHasteCast(Spell);
     }
     RefreshStatus();UpdateVisuals();
-    if(CastSound&&GetNetMode()!=NM_DedicatedServer)UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.32f,1.15f);
+    if(CastSound&&GetNetMode()!=NM_DedicatedServer)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .32f, 1.15f);
 }
 bool UFPSLightningHasteComponent::NetRelease(APawn* Caster,const FColdSteelNetCastRequest& Req,UColdSteelStatusModel* OwnerModel,const FLightningHasteCast& Spell)
 {
@@ -181,7 +182,7 @@ void UFPSLightningHasteComponent::OnRep_State()
     RefreshStatus();UpdateVisuals();
     const auto* P=Cast<APawn>(GetOwner());
     if(State.bActive&&Remaining()>0&&Clock()-State.StartedAt<.75&&SoundSerial!=State.Serial&&P&&!P->IsLocallyControlled()&&CastSound)
-        UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.32f,1.15f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .32f, 1.15f);
     SoundSerial=State.Serial;
 }
 void UFPSLightningHasteComponent::RefreshStatus()
@@ -281,7 +282,7 @@ void UFPSLightningHasteComponent::OnDodgeStarted(const FVector& Origin,const FVe
         if(ApplyElectricArcHit(Target,Mid,ArcDmg,C.DodgeArcElectrifyStacks,C.DodgeArcStunSeconds))
             SpawnBlinkArcVFX(Mid+FVector(0,0,15),Target->GetActorLocation()+FVector(0,0,35),.62f,44.f);
     }
-    if(CastSound&&GetNetMode()!=NM_DedicatedServer)UGameplayStatics::PlaySoundAtLocation(this,CastSound,Origin,.42f,1.35f);
+    if(CastSound&&GetNetMode()!=NM_DedicatedServer)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Origin, EColdSteelAudioTier::SkillAndMagic, .42f, 1.35f);
 }
 void UFPSLightningHasteComponent::ClientStaminaRefund_Implementation(double Total)
 {

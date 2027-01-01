@@ -1,4 +1,5 @@
 #include "BowArrow.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "Components/MaterialBillboardComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/AssetManager.h"
@@ -39,7 +40,7 @@ void ABowArrow::ApplyEchoPresentation()
             if(auto* Sound=Cast<USoundBase>(FSoftObjectPath(MountainEchoString::ImpactSound).ResolveObject()))
             {
                 bMountainContactSoundPlayed=true;
-                UGameplayStatics::PlaySoundAtLocation(this,Sound,FVector(MountainContact.Position));
+                ColdSteelSpatialAudio::PlayAtLocation(this, Sound, FVector(MountainContact.Position), EColdSteelAudioTier::BowAndMelee);
             }
         }
         auto* System=Cast<UNiagaraSystem>(FSoftObjectPath(MountainEchoString::ImpactFX).ResolveObject());

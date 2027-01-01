@@ -1,4 +1,5 @@
 #include "FPSQuickCombatComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ColdSteelSkillRules.h"
 #include "../Dungeons/WardBreakableGlass.h"
 #include "../Dungeons/HedgeThornBell.h"
@@ -39,7 +40,7 @@ void UFPSQuickCombatComponent::ConfirmTorchContact(const FVector& Point)
     if(Style!=EQuickCombatStyle::TorchStrike||!IsOccupyingLeftHand())return;
     ImpactAge=0.f;ImpactStrength=1.f;
     if(auto* Player=Cast<AFPSGAMECharacter>(GetOwner()))Player->RefreshQuickCombatCamera();
-    if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Point,.9f,.9f);
+    if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Point, EColdSteelAudioTier::BowAndMelee, .9f, .9f);
     if(SwingSound)UGameplayStatics::PlaySound2D(this,SwingSound,.8f,1.f);
 }
 
@@ -339,7 +340,7 @@ void UFPSQuickCombatComponent::ContactHit()
         Player->NotifyMW19MeleeContact(true);
     if(!bMW19RifleHit && (bBow||Applied>0.f||bKilled)&&ImpactSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Hit.ImpactPoint,bBow?1.1f:.9f,bBow?.84f:.9f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, bBow?1.1f:.9f, bBow?.84f:.9f);
         UE_LOG(LogTemp,Log,TEXT("[QuickCombat] 命中音播放=%s 目标=%s 伤害=%.1f 位置=%s"),
             *ImpactSound->GetName(),*TargetName,Applied,*Hit.ImpactPoint.ToCompactString());
     }

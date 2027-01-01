@@ -1,4 +1,5 @@
 #include "FPSDoorPushComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../WorldGeneration/VillageOilCarry.h"
 #include "../WorldGeneration/VillageDefenseSection.h"
 #include "../WorldGeneration/HighVillageDefense.h"
@@ -447,7 +448,7 @@ void UFPSDoorPushComponent::MulticastPushImpact_Implementation(FVector_NetQuanti
 {
     const auto* Player=Cast<APawn>(GetOwner());
     if(GetNetMode()==NM_DedicatedServer||!Player||Player->IsLocallyControlled())return;
-    if(auto* Sound=Cast<USoundBase>(DoorPushImpactPath.ResolveObject()))UGameplayStatics::PlaySoundAtLocation(this,Sound,Location,.85f);
+    if(auto* Sound=Cast<USoundBase>(DoorPushImpactPath.ResolveObject()))ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Location, EColdSteelAudioTier::IntimateFoley, .85f);
 }
 
 bool UFPSDoorPushComponent::IsNativeDoor(AActor* Target)

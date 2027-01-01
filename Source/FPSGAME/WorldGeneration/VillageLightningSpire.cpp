@@ -1,4 +1,5 @@
 #include "VillageLightningSpire.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "TownEnergy.h"
 #include "VillageDefenseCombat.h"
 #include "VillageSiegeUpgrades.h"
@@ -691,9 +692,9 @@ void AVillageLightningSpire::MulticastDischargeFX_Implementation(FVector_NetQuan
         if(Sound)
         {
             const float Pitch=FMath::FRandRange(0.86f,0.96f);
-            UGameplayStatics::PlaySoundAtLocation(this,Sound,Origin,1.15f,Pitch);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Origin, EColdSteelAudioTier::HeavyDefense, 1.15f, Pitch);
             if(FVector::DistSquared(Origin,Impact)>FMath::Square(600.))
-                UGameplayStatics::PlaySoundAtLocation(this,Sound,Impact,0.85f,Pitch*0.95f);
+                ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Impact, EColdSteelAudioTier::HeavyDefense, 0.85f, Pitch*0.95f);
         }
     }
 }

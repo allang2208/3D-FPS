@@ -1,4 +1,5 @@
 #include "AstralCrystalMarkComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Skills/IlluminationMarkComponent.h"
 #include "CombatStatusFormula.h"
 #include "CoreCombatFormula.h"
@@ -500,7 +501,7 @@ void UAstralCrystalMarkComponent::SpawnBurstFX()
 
     const FVector Origin=Owner->GetActorTransform().TransformPosition(LocalAnchor);
     if(ShatterSound)
-        UGameplayStatics::PlaySoundAtLocation(this,ShatterSound,Origin,LastDetonationStacks>=6?0.78f:0.55f,LastDetonationStacks>=6?1.04f:1.15f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSound, Origin, EColdSteelAudioTier::SkillAndMagic, LastDetonationStacks>=6?0.78f:0.55f, LastDetonationStacks>=6?1.04f:1.15f);
 
     if(MeshShockRing&&MatShatterWave)
     {

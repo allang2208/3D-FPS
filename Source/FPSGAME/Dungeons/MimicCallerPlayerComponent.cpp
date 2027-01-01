@@ -1,4 +1,5 @@
 #include "MimicCallerPlayerComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "MimicCallerAssets.h"
 #include "../Monsters/FPSCombatHealthComponent.h"
@@ -207,7 +208,7 @@ void UMimicCallerPlayerComponent::ClientPlayParryClang_Implementation(FVector_Ne
 	}
 	if (USoundBase* Clang = MimicCallerPlayerRuntime::LoadSoundWithFallback(nullptr, MimicCallerAssets::ParryClangFallback))
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Clang, ImpactPoint, 1.15f, 0.92f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, Clang, ImpactPoint, EColdSteelAudioTier::IntimateFoley, 1.15f, 0.92f);
 	}
 	RefreshTickState();
 }

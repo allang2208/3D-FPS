@@ -1,4 +1,5 @@
 #include "HillsWildlifeAudio.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "WildlifeSubsystem.h"
 #include "Components/AudioComponent.h"
 #include "Engine/World.h"
@@ -86,8 +87,7 @@ void UHillsWildlifeAudio::PlayVoice(USoundWave* Sound)
 {
     if (!Sound) return;
     if (UAudioComponent* Previous = Voice.Get()) Previous->FadeOut(.025f, 0.f);
-    Voice = UGameplayStatics::SpawnSoundAttached(Sound, GetOwner()->GetRootComponent(), NAME_None,
-        FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, 1.f, FMath::FRandRange(.96f, 1.04f));
+    Voice = ColdSteelSpatialAudio::SpawnAttached(Sound, GetOwner()->GetRootComponent(), EColdSteelAudioTier::BowAndMelee, NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, 1.f, FMath::FRandRange(.96f, 1.04f));
 }
 
 void UHillsWildlifeAudio::MulticastSound_Implementation(EHillsAnimalSound Event)
@@ -112,8 +112,7 @@ void UHillsWildlifeAudio::MulticastSound_Implementation(EHillsAnimalSound Event)
         break;
     case EHillsAnimalSound::TakeOff:
         if (auto* Sound = Choose(Wings))
-            UGameplayStatics::SpawnSoundAttached(Sound, GetOwner()->GetRootComponent(), NAME_None, FVector::ZeroVector,
-                EAttachLocation::KeepRelativeOffset, true, 1.f, FMath::FRandRange(.94f, 1.08f));
+            ColdSteelSpatialAudio::SpawnAttached(Sound, GetOwner()->GetRootComponent(), EColdSteelAudioTier::BowAndMelee, NAME_None, FVector::ZeroVector, EAttachLocation::KeepRelativeOffset, true, 1.f, FMath::FRandRange(.94f, 1.08f));
         break;
     }
 }
@@ -134,5 +133,5 @@ void UHillsWildlifeAudio::UpdateHooves(bool bRunningOnGround, float RunPhase, co
     const int32 Count = Hooves.Num();
     LastHoof = LastHoof == INDEX_NONE || Count == 1 ? FMath::RandHelper(Count)
         : (LastHoof + 1 + FMath::RandHelper(Count - 1)) % Count;
-    UGameplayStatics::PlaySoundAtLocation(this, Hooves[LastHoof], Feet, bHind ? .86f : 1.f, FMath::FRandRange(.93f, 1.07f));
+    ColdSteelSpatialAudio::PlayAtLocation(this, Hooves[LastHoof], Feet, EColdSteelAudioTier::BowAndMelee, bHind ? .86f : 1.f, FMath::FRandRange(.93f, 1.07f));
 }

@@ -1,4 +1,5 @@
 #include "FPSLightningComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "../Multiplayer/ColdSteelAuthorityContext.h"
 #include "../Production/ThunderHammerRunes.h"
@@ -208,12 +209,12 @@ void UFPSLightningComponent::ReleaseAtContact()
         NetCast::Send(Player,TEXT("lightning"),1,First->GetActorLocation(),FVector::UpVector,0,First);
         M->FinishLightningCast(FLightningRewards());
         bNetPaid=false;
-        for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Player->GetActorLocation());
+        for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Player->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
         if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
         {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
         return;
     }
-    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Player->GetActorLocation());
+    for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Player->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     FVector Start=Camera->GetComponentLocation()+Camera->GetForwardVector()*45-Camera->GetRightVector()*22-Camera->GetUpVector()*20;
     if(!Hands()||!Hands()->TryStaffCastOrigin(Start))
     {
@@ -374,7 +375,7 @@ void UFPSLightningComponent::ExecuteSkyThunder(const FPendingSkyThunder& Pending
     SkyVisual.Duration=.58f;SkyVisual.Fade=.30f;SkyVisual.Segments=12;SkyVisual.Jitter=.055f;
     SpawnArc(SkyStart,TargetLoc,SkyVisual,1.85f,false,true,85.f);
     SpawnArc(SkyStart+FVector(28.f,-22.f,0.f),TargetLoc+FVector(-14.f,12.f,0.f),SkyVisual,.85f,false,false,65.f);
-    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),TargetLoc);
+    for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), TargetLoc, EColdSteelAudioTier::SkillAndMagic);
 
     FLightningRewards SkyRewards;
     int32 OverloadCount=Pending.OverloadsUsed;
@@ -413,7 +414,7 @@ bool UFPSLightningComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
     FLightningRewards Rewards;
     RunChain(Caster,Shadow,First,Eye+FVector(0,0,-12),Spell,Rewards);
     Shadow->FinishLightningCast(Rewards);
-    for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Caster->GetActorLocation());
+    for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Caster->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
     {if(Spell.bGrantChain)Status->AddChainSpell();if(Spell.CastHasteStacks>0)Status->AddHaste(Spell.CastHasteStacks,Spell.CastHasteDuration);}
     return true;
@@ -439,7 +440,7 @@ void UFPSLightningComponent::TriggerWeaponProcLightning(APawn* Caster,UColdSteel
     auto PlaySoundsAt=[&](const FVector& Loc)
     {
         if(World->GetNetMode()==NM_DedicatedServer)return;
-        for(const auto& Sound:CastSounds)if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound.Get(),Loc);
+        for(const auto& Sound:CastSounds)if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound.Get(), Loc, EColdSteelAudioTier::SkillAndMagic);
     };
 
     FLightningRewards Rewards;

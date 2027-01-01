@@ -196,13 +196,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") FText DisplayName = FText::FromString(TEXT("赤角飞蛾"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 Level = 10;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats", Replicated) float MaxHealth = 3200.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CrimsonAntlerMoth|Stats", Replicated) float Health = 3200.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats", Replicated) float MaxHealth = 5000.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "CrimsonAntlerMoth|Stats", Replicated) float Health = 5000.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 PhysicalDefense = 54;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 MagicDefense = 68;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int32 CriticalResistance = 28;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float PhysicalAttack = 80.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float MagicAttack = 84.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float PhysicalAttack = 130.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") float MagicAttack = 108.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "CrimsonAntlerMoth|Stats") int64 ExperienceReward = 560;
 
 	// ── Locomotion, Scale, Hover Altitude & Cadence (R8 3x Giant + 2x Flight Clearance) ──

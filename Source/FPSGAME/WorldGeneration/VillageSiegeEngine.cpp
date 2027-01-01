@@ -1,4 +1,5 @@
 #include "VillageSiegeEngine.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "TownEnergy.h"
 #include "VillageDefenseCombat.h"
 #include "VillageHotOil.h"
@@ -249,11 +250,13 @@ void AVillageSiegeEngine::SetUpSiegeAudio()
         Audio->bStopWhenOwnerDestroyed=true;
         Audio->bOverrideAttenuation=true;
         auto& Range=Audio->AttenuationOverrides;
-        Range.bAttenuate=true;
-        Range.bSpatialize=true;
-        Range.DistanceAlgorithm=EAttenuationDistanceModel::NaturalSound;
+        ColdSteelSpatialAudio::FillAttenuationSettings(EColdSteelAudioTier::SiegeArtillery,Range);
         Range.AttenuationShapeExtents=FVector(Near,0.,0.);
-        Range.FalloffDistance=Far-Near;
+        Range.FalloffDistance=FMath::Max(100.f,Far-Near);
+        Range.LPFRadiusMin=Near*2.f;
+        Range.LPFRadiusMax=Far*0.95f;
+        if(auto* Con=ColdSteelSpatialAudio::GetConcurrency(this,EColdSteelAudioTier::SiegeArtillery))
+            Audio->ConcurrencySet.AddUnique(Con);
         Audio->SetupAttachment(Carriage);
         Audio->SetRelativeLocation(Offset);
         Audio->SetSound(LoadObject<USoundWave>(nullptr,*Path));
@@ -849,7 +852,7 @@ void AVillageSiegeMissile::PlayStoneImpact_Implementation(FVector_NetQuantize Hi
     if(GetNetMode()==NM_DedicatedServer)return;
     // A close-range hit can arrive before the initial model notification.
     if(!StoneImpactSound)StoneImpactSound=LoadObject<USoundWave>(nullptr,StoneImpactPath);
-    if(StoneImpactSound)UGameplayStatics::PlaySoundAtLocation(this,StoneImpactSound,HitPoint);
+    if(StoneImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, StoneImpactSound, HitPoint, EColdSteelAudioTier::HeavyDefense);
     if(!bSurfaceHit)return;
 
     // The plume lives in the world so it can finish after the projectile is destroyed.

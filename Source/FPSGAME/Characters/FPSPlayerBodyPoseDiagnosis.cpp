@@ -194,5 +194,103 @@ static void PreviewBowPose(const TArray<FString>& Args)
         *Tag.ToString(),bKaitlin?TEXT("Kaitlin"):TEXT("Jason"),*Phase.ToString(),Progress,AimPitch,Configured);
 }
 static FAutoConsoleCommand BowPreviewCommand(TEXT("fps.body.PreviewBowPose"),TEXT("Configure tagged actor with live UFPSPlayerBodyAnimInstance Bow.Sparrow graph."),FConsoleCommandWithArgsDelegate::CreateStatic(&PreviewBowPose));
+
+// Editor-only headless D3D12 QA helper: simulates live player Idle (Carry) -> QuickNock -> Ready -> Draw -> Hold -> Release
+// frame-by-frame on a tagged SkeletalMeshActor, stopping at the requested step so D3D12 SceneCapture2D can inspect
+// mid-transition arm twist, torso clearance, and NativeBowWeight continuity!
+// Usage: fps.body.AuditBowTransition <ActorTag> <Jason|Kaitlin> <Carry|QuickNock30|QuickNock55|QuickNock80|Ready|Draw35|Draw75|Hold|Release50> [AimPitch=0]
+static void AuditBowTransition(const TArray<FString>& Args)
+{
+    if(Args.Num()<3||!GEngine)return;
+    const FName Tag(*Args[0]);
+    const bool bKaitlin=Args[1].Equals(TEXT("Kaitlin"),ESearchCase::IgnoreCase);
+    const FString Step=Args[2];
+    const float AimPitch=Args.Num()>=4?FCString::Atof(*Args[3]):0.f;
+
+    FString Text;TSharedPtr<FJsonObject> Root;
+    if(!FFileHelper::LoadFileToString(Text,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/player_body.json")))||
+        !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text),Root)||!Root)return;
+    const TSharedPtr<FJsonObject> Cfg=bKaitlin?Root->GetObjectField(TEXT("body_variants"))->GetObjectField(TEXT("kaitlin")):Root;
+    auto* Asset=LoadObject<USkeletalMesh>(nullptr,*Cfg->GetStringField(TEXT("body_mesh")));
+    if(!Asset)return;
+
+    TMap<FName,TObjectPtr<UAnimSequence>> Clips;
+    for(const auto& Pair:Cfg->GetObjectField(TEXT("clips"))->Values)
+    {
+        if(Pair.Key.ToView().StartsWith(TEXT("Bow."))||Pair.Key.ToView().StartsWith(TEXT("Unarmed.")))
+            if(auto* Clip=LoadObject<UAnimSequence>(nullptr,*Pair.Value->AsString()))Clips.Add(*Pair.Key,Clip);
+    }
+    const auto& Scale=Cfg->GetArrayField(TEXT("pose_scale"));
+    const FVector PoseScale(Scale[0]->AsNumber(),Scale[1]->AsNumber(),Scale[2]->AsNumber());
+
+    for(const FWorldContext& Ctx:GEngine->GetWorldContexts())
+    {
+        UWorld* W=Ctx.World();
+        if(!W)continue;
+        for(TActorIterator<AActor> It(W);It;++It)
+        {
+            AActor* Actor=*It;
+            if(!IsValid(Actor)||!Actor->Tags.Contains(Tag))continue;
+            USkeletalMeshComponent* Body=Actor->FindComponentByClass<USkeletalMeshComponent>();
+            if(!Body)continue;
+            Body->SetSkeletalMeshAsset(Asset);
+            Body->SetDisablePostProcessBlueprint(false);
+            Body->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+            Body->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+            Body->SetAnimInstanceClass(nullptr);
+            Body->SetAnimInstanceClass(UFPSPlayerBodyAnimInstance::StaticClass());
+            auto* Anim=Cast<UFPSPlayerBodyAnimInstance>(Body->GetAnimInstance());
+            if(!Anim)continue;
+            Anim->Clips=Clips;
+            Anim->PoseScale=PoseScale;
+            Anim->bBowPose=true;
+            Anim->BodyState=FFPSBodyState();
+            Anim->BodyState.Family=TEXT("Bow");
+            Anim->BodyState.Weapon=TEXT("bow_woodsteel");
+            Anim->BodyState.AimPitch=AimPitch;
+
+            float MinNativeWeight=1.f;
+            auto TickFrames=[&](FName BowClip,float StartT,float EndT,int32 Count,bool bLoop,float StringContact)
+            {
+                Anim->BodyState.BowClip=BowClip;
+                Anim->BodyState.BowClipLength=1.f;
+                Anim->BodyState.bBowClipLooping=bLoop;
+                Anim->BodyState.BowClipRate=0.f;
+                Anim->BodyState.BowStringContact=StringContact;
+                for(int32 I=0;I<Count;++I)
+                {
+                    const float Frac=Count>1?float(I)/float(Count-1):1.f;
+                    Anim->BodyState.BowClipTime=FMath::Lerp(StartT,EndT,Frac);
+                    Anim->Clock+=1.f/60.f;
+                    Body->TickAnimation(1.f/60.f,false);
+                    Body->RefreshBoneTransforms();
+                    if(I>=2||BowClip!=TEXT("Idle"))
+                        MinNativeWeight=FMath::Min(MinNativeWeight,Anim->GetCurveValue(TEXT("SparrowBowWeight")));
+                }
+            };
+
+            // Start in steady Idle (Carry)
+            TickFrames(TEXT("Idle"),0.f,0.3f,20,true,0.f);
+            if(Step==TEXT("QuickNock30"))      TickFrames(TEXT("QuickNock"),0.f,0.30f,4,false,0.f);
+            else if(Step==TEXT("QuickNock55")) TickFrames(TEXT("QuickNock"),0.f,0.55f,7,false,0.f);
+            else if(Step==TEXT("QuickNock80")) TickFrames(TEXT("QuickNock"),0.f,0.80f,10,false,0.5f);
+            else if(Step==TEXT("Ready"))       TickFrames(TEXT("QuickNock"),0.f,1.0f,16,false,1.f);
+            else if(Step==TEXT("Draw35"))      { TickFrames(TEXT("QuickNock"),0.f,1.0f,16,false,1.f); TickFrames(TEXT("Draw"),0.f,0.35f,12,false,1.f); }
+            else if(Step==TEXT("Draw75"))      { TickFrames(TEXT("QuickNock"),0.f,1.0f,16,false,1.f); TickFrames(TEXT("Draw"),0.f,0.75f,24,false,1.f); }
+            else if(Step==TEXT("Hold"))        { TickFrames(TEXT("QuickNock"),0.f,1.0f,16,false,1.f); TickFrames(TEXT("Draw"),0.f,1.0f,24,false,1.f); TickFrames(TEXT("Hold"),0.f,0.3f,12,true,1.f); }
+            else if(Step==TEXT("Release50"))   { TickFrames(TEXT("QuickNock"),0.f,1.0f,16,false,1.f); TickFrames(TEXT("Draw"),0.f,1.0f,24,false,1.f); TickFrames(TEXT("Hold"),0.f,0.2f,6,true,1.f); TickFrames(TEXT("Release"),0.f,0.50f,12,false,0.f); }
+
+            const FVector Sp3=Body->GetSocketLocation(TEXT("spine_03"));
+            const FVector HR=Body->GetSocketLocation(TEXT("hand_r"));
+            const FVector ER=Body->GetSocketLocation(TEXT("lowerarm_r"));
+            const FVector HL=Body->GetSocketLocation(TEXT("hand_l"));
+            const FVector EL=Body->GetSocketLocation(TEXT("lowerarm_l"));
+            UE_LOG(LogTemp,Display,TEXT("BOW_TRANSITION_AUDIT body=%s step=%s pitch=%.1f min_native_w=%.3f cur_w=%.3f hr_sp_xy=%.1f er_sp_xy=%.1f hl_sp_xy=%.1f el_sp_xy=%.1f"),
+                bKaitlin?TEXT("Kaitlin"):TEXT("Jason"),*Step,AimPitch,MinNativeWeight,Anim->GetCurveValue(TEXT("SparrowBowWeight")),
+                FVector::Dist2D(HR,Sp3),FVector::Dist2D(ER,Sp3),FVector::Dist2D(HL,Sp3),FVector::Dist2D(EL,Sp3));
+        }
+    }
+}
+static FAutoConsoleCommand BowTransitionAuditCommand(TEXT("fps.body.AuditBowTransition"),TEXT("Simulate live player Idle->QuickNock->Ready->Draw->Hold->Release step for D3D12 QA."),FConsoleCommandWithArgsDelegate::CreateStatic(&AuditBowTransition));
 }
 #endif

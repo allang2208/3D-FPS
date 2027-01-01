@@ -41,6 +41,8 @@ public:
     }
     void SetAmbushQuestLawrence(bool bInAmbush) { bAmbushQuestLawrence = bInAmbush; }
     bool IsAmbushQuestLawrence() const { return bAmbushQuestLawrence; }
+    void SetTutorialQuestBlacksmith(bool bInTutorial) { bTutorialQuestBlacksmith = bInTutorial; }
+    bool IsTutorialQuestBlacksmith() const { return bTutorialQuestBlacksmith; }
     bool IsCarpenterMerchant() const { return bCarpenter; }
     const TCHAR* TradeMode(bool bSale) const;
     const TArray<FVillageArtisanOffer>& Stock() const { return Offers; }
@@ -66,6 +68,7 @@ private:
     void PlayWoundedPose();
     UPROPERTY(ReplicatedUsing=OnRep_Offers) TArray<FVillageArtisanOffer> Offers;
     UPROPERTY(Replicated) bool bAmbushQuestLawrence = false;
+    UPROPERTY(Replicated) bool bTutorialQuestBlacksmith = false;
     UFUNCTION() void OnRep_Offers();
     bool SellsDefinition(const FString& Id, const FString& Data) const;
     void Restock(FVillageArtisanOffer& Offer) const;

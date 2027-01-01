@@ -1,4 +1,5 @@
 #include "KukriWeaponComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "../../Combat/FPSAttackQuery.h"
 #include "KukriDecisiveComponent.h"
 #include "KukriAttackTiming.h"
@@ -293,7 +294,7 @@ void UKukriWeaponComponent::ConfirmImpact(const FHitResult& Hit,bool bWorld)
         if(bWallHit||bImpactConfirmed)return;
         bWallHit=true;HitStop=KukriRhythm::WallStopSeconds;ImpactAge=0.f;ImpactKick=.7f;
         if(bFalconHeavy&&bHeavyAttack)HitStop=Shot.MeleeDamagePhase?.065f:.085f;
-        if(WallSound)UGameplayStatics::PlaySoundAtLocation(this,WallSound,Hit.ImpactPoint,.55f,1.15f);
+        if(WallSound)ColdSteelSpatialAudio::PlayAtLocation(this, WallSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .55f, 1.15f);
         return;
     }
     // One confirmed-hit cue per swing; every target still gets its own damage receipt.
@@ -310,10 +311,9 @@ void UKukriWeaponComponent::ConfirmImpact(const FHitResult& Hit,bool bWorld)
         HitStop=SwiftFalconHeavy::FleshStop(Shot.MeleeDamagePhase==1,bDualHeavy);
         ImpactKick=KukriRhythm::ImpactKick*SwiftFalconHeavy::ContactStrength(Shot.MeleeDamagePhase==1,bDualHeavy);
     }
-    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.95f,1.04f);
+    if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .95f, 1.04f);
     if(StabThudSounds.Num())
-        UGameplayStatics::PlaySoundAtLocation(this,StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)],Hit.ImpactPoint,
-            KukriRhythm::StabThudVolume,KukriRhythm::StabThudPitch);
+        ColdSteelSpatialAudio::PlayAtLocation(this, StabThudSounds[FMath::RandRange(0,StabThudSounds.Num()-1)], Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, KukriRhythm::StabThudVolume, KukriRhythm::StabThudPitch);
     bPressIn=K.PressX!=0.f||K.PressY!=0.f||K.PressZ!=0.f;PressStop=HitStop;
 }
 

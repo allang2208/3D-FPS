@@ -1,4 +1,5 @@
 #include "../Monsters/BoundCongregateCaptureComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Skills/LightningHasteSpeed.h"
 #include "EagleTalonGuardComponent.h"
 #include "RuneSwordComponent.h"
@@ -289,7 +290,7 @@ void URuneSwordComponent::SweepWhirlwind(float FromDegrees,float ToDegrees)
         if(ImpactAge>=.065f)
         {
             ImpactAge=0.f;ImpactStrength=Strength;
-            if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,ImpactPoint/Confirmed,.9f,.88f);
+            if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, ImpactPoint/Confirmed, EColdSteelAudioTier::BowAndMelee, .9f, .88f);
         }
         else ImpactStrength=FMath::Max(ImpactStrength,Strength);
     }

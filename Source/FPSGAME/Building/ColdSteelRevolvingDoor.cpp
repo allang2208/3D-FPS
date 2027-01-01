@@ -1,4 +1,5 @@
 #include "ColdSteelRevolvingDoor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -132,7 +133,7 @@ void AColdSteelRevolvingDoor::ToggleDoorFrom(const APawn* InstigatorPawn)
 void AColdSteelRevolvingDoor::MulticastRotateSound_Implementation()
 {
     if(GetNetMode()==NM_DedicatedServer)return;
-    if(RotateSound)UGameplayStatics::PlaySoundAtLocation(this,RotateSound,GetActorLocation());
+    if(RotateSound)ColdSteelSpatialAudio::PlayAtLocation(this, RotateSound, GetActorLocation(), EColdSteelAudioTier::IntimateFoley);
 }
 
 void AColdSteelRevolvingDoor::HandleContact(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

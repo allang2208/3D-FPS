@@ -1,4 +1,5 @@
 #include "FPSThunderJudgmentZone.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSElectricMagicComponent.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "FPSLightningArc.h"
@@ -342,7 +343,7 @@ void AFPSThunderJudgmentZone::PlayStageSoundAt(int32 AssetIndex,const FVector& L
 {
     if(!ShouldRenderCosmetics()||!GetWorld()||!Assets.IsValidIndex(AssetIndex))return;
     if(auto* Sfx=Cast<USoundBase>(Assets[AssetIndex].Get()))
-        UGameplayStatics::PlaySoundAtLocation(this,Sfx,Location,Volume,Pitch);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sfx, Location, EColdSteelAudioTier::HeavyDefense, Volume, Pitch);
 }
 
 void AFPSThunderJudgmentZone::PlayRandomRicochetCrack(const FVector& Location)
@@ -1019,7 +1020,7 @@ void AFPSThunderJudgmentZone::UpdateClientVisuals(float Delta)
         {
             if(auto* Hum=Cast<USoundBase>(Assets[26]))
             {
-                EternalCoreHumAudio=UGameplayStatics::SpawnSoundAttached(Hum,RootComponent,NAME_None,FVector(0,0,165.f),EAttachLocation::KeepRelativeOffset,true,1.1f,1.f,0.f,nullptr,nullptr,false);
+                EternalCoreHumAudio=UGameplayStatics::SpawnSoundAttached(Hum, RootComponent, NAME_None, FVector(0,0,165.f), EAttachLocation::KeepRelativeOffset, true, 1.1f, 1.f, 0.f, ColdSteelSpatialAudio::ResolveAttenuation(RootComponent, Hum, EColdSteelAudioTier::HeavyDefense), ColdSteelSpatialAudio::ResolveConcurrency(RootComponent, Hum, EColdSteelAudioTier::HeavyDefense), false);
                 if(EternalCoreHumAudio)EternalCoreHumAudio->FadeIn(.28f,1.05f);
             }
         }

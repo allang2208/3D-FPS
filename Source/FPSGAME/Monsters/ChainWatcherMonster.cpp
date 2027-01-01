@@ -4880,7 +4880,7 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 		bLordAuditOk = (Lantern->DisplayName.ToString() == TEXT("提灯观者"))
 			&& (Lantern->Rank == EMonsterRank::Lord)
 			&& (Lantern->Level == 12)
-			&& FMath::IsNearlyEqual(Lantern->MaxHealth, 5400.f, 0.5f)
+			&& FMath::IsNearlyEqual(Lantern->MaxHealth, 9000.f, 0.5f)
 			&& Lantern->bDropsHorrificEyeballOnDeath
 			&& Lantern->AllowsEyeLaserAttack()
 			&& Lantern->Combat && Lantern->Combat->UsesToughnessBar();
@@ -4890,7 +4890,7 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 		bEyelessAuditOk = (Eyeless->DisplayName.ToString() == TEXT("无眼观者"))
 			&& (Eyeless->Rank == EMonsterRank::Lord)
 			&& (Eyeless->Level == 11)
-			&& FMath::IsNearlyEqual(Eyeless->MaxHealth, 4800.f, 0.5f)
+			&& FMath::IsNearlyEqual(Eyeless->MaxHealth, 7600.f, 0.5f)
 			&& !Eyeless->AllowsEyeLaserAttack()
 			&& !Eyeless->IsWeakpointHit(FakeEyeHit)
 			&& !Eyeless->bDropsHorrificEyeballOnDeath
@@ -4934,10 +4934,10 @@ bool AChainWatcherMonster::RunHeadlessLanternEyelessSuiteQA(const FString& OutDi
 			const float BaseMag = Frenzied->MagicAttack;
 			Frenzied->ApplyFrenziedModifier();
 			bFrenziedAuditOk = (Frenzied->DisplayName.ToString() == TEXT("发狂的提灯观者"))
-				&& FMath::IsNearlyEqual(Frenzied->MaxHealth, FMath::RoundToFloat(BaseHp * 1.50f), 1.f)
-				&& FMath::IsNearlyEqual(Frenzied->PhysicalAttack, BasePhys * 1.25f, 0.05f)
-				&& FMath::IsNearlyEqual(Frenzied->MagicAttack, BaseMag * 1.25f, 0.05f)
-				&& FMath::IsNearlyEqual(Frenzied->CritChanceBonusPct, 25.f, 0.1f)
+				&& FMath::IsNearlyEqual(Frenzied->MaxHealth, FMath::RoundToFloat(BaseHp * 1.25f), 1.f)
+				&& FMath::IsNearlyEqual(Frenzied->PhysicalAttack, BasePhys * 1.15f, 0.05f)
+				&& FMath::IsNearlyEqual(Frenzied->MagicAttack, BaseMag * 1.15f, 0.05f)
+				&& FMath::IsNearlyEqual(Frenzied->CritChanceBonusPct, 15.f, 0.1f)
 				&& !Frenzied->bDropsHorrificEyeballOnDeath;
 			Frenzied->Destroy();
 		}

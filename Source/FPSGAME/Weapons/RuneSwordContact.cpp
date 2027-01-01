@@ -1,4 +1,5 @@
 #include "RuneSwordComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "HighlandBreakSweep.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "HighlandRidgeThrust.h"
@@ -221,8 +222,7 @@ void URuneSwordComponent::ApplySwingHits(const TArray<FHitResult>& Hits,const FV
             // attack reports at the impact point, including a blow that kills.
             USoundBase* ImpactCue=bPommelAttack?nullptr:HitSound;
             if((Applied>0.f || bKilled) && ImpactCue)
-                UGameplayStatics::PlaySoundAtLocation(this,ImpactCue,Hit.ImpactPoint,bOverheadAttack?.95f:(bHeavyAttack?.90f:.65f),
-                    bOverheadAttack?.86f:(bHeavyAttack?.85f:(bThrustAttack?1.1f:(bPommelAttack?.9f:1.f))));
+                ColdSteelSpatialAudio::PlayAtLocation(this, ImpactCue, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, bOverheadAttack?.95f:(bHeavyAttack?.90f:.65f), bOverheadAttack?.86f:(bHeavyAttack?.85f:(bThrustAttack?1.1f:(bPommelAttack?.9f:1.f))));
             const bool bSweepKilled=CurrentClip==HighlandBreakSweep::Clip && Pawn->HasAuthority() &&
                 (DamageResult.bKilled || (AzureEnemyWasAlive && bKilled));
             if((Applied>0.f || (bOverheadAttack && bKilled) || bSweepKilled) && !bImpactFeedbackPlayed)

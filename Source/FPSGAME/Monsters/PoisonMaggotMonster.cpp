@@ -1,4 +1,5 @@
 #include "PoisonMaggotMonster.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "GameFramework/GameStateBase.h"
 #include "../Multiplayer/FPSStatusReplicationComponent.h"
@@ -106,7 +107,7 @@ void APoisonMaggotMonster::Emit(float Scheduled)
  FActorSpawnParameters P;P.Owner=this;P.Instigator=this;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
  auto* Ball=GetWorld()->SpawnActor<APoisonMaggotProjectile>(Mouth(),Direction.Rotation(),P);
  if(Ball){Ball->Launch(this,Direction,ProjectileSpeed,MonsterCombatTuning::AttackDistance(ProjectileRange),FMath::RoundToFloat(MagicAttack*.33f),PoisonChance);Projectiles.Add(Ball);++ProjectilesFired;EmissionTimes.Add(Scheduled);}
- if(SpitSound&&NextEmission%3==0)UGameplayStatics::PlaySoundAtLocation(this,SpitSound,Mouth(),.3f);
+ if(SpitSound&&NextEmission%3==0)ColdSteelSpatialAudio::PlayAtLocation(this, SpitSound, Mouth(), EColdSteelAudioTier::BowAndMelee, .3f);
 }
 void APoisonMaggotMonster::Tick(float Dt)
 {

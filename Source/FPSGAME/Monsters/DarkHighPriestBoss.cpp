@@ -63,11 +63,11 @@ ADarkHighPriestBoss::ADarkHighPriestBoss(const FObjectInitializer& Init):Super(I
     Level=14;
     Rank=EMonsterRank::Boss;
     ExperienceReward=800;
-    Health=MaxHealth=18500.f;
+    Health=MaxHealth=37000.f;
     WalkSpeed=164.f;
     AggroRadius=3800.f;
-    AttackDamage=104.f;
-    MagicAttack=116.f;
+    AttackDamage=172.f;
+    MagicAttack=152.f;
     AttackRange=1120.f;
     ContactTime=ChoirCourt::Start;
     ContactEnd=ChoirCourt::ReachTime;

@@ -7,6 +7,7 @@
 #include "../Skills/MagicOcclusion.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Combat/CombatStatusFormula.h"
+#include "../Skills/EnemyAttackDamage.h"
 #include "../WorldGeneration/VillageDefenseCombat.h"
 #include "ChoirTracks.inl"
 
@@ -121,10 +122,10 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
     const auto Cross=[&](float T){return Prev<T&&Time>=T;};
     if(Move==M::Ward)
     {
-        if(Cross(Release))
+        if(Cross(Release)&&!HasActiveWard()&&Now()>=Next[uint8(Move)])
         {
             Shield.Maximum=Shield.Remaining=FMath::RoundToFloat(.16f*MaxHealth);
-            Shield.Until=Now()+WardTime;Shield.Hit=-100.;Shield.bShattered=false;
+            Shield.RaisedAt=Now();Shield.Hit=-100.;Shield.bShattered=false;
             Shield.Contacts.Reset();ForceNetUpdate();
         }
         return;
@@ -142,7 +143,7 @@ void ADarkHighPriestBoss::ProcessAttackContact(float Prev,float Time)
         FCollisionQueryParams Query(SCENE_QUERY_STAT(ChoirDamage),false,this);
         if(!MagicOcclusion::HasExposure(GetWorld(),P,Origin,Query,this))return;
         Mask|=Bit;
-        UGameplayStatics::ApplyDamage(P,Amount,GetController(),this,Physical?UDamageType::StaticClass():UStatusMagicDamage::StaticClass());
+        UGameplayStatics::ApplyDamage(P,Amount,GetController(),this,Physical?UEnemyMeleeDamage::StaticClass():UStatusMagicDamage::StaticClass());
     };
     if(Move==M::Needle)
     {

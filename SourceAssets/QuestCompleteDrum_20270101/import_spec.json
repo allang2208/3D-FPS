@@ -1,0 +1,25 @@
+{
+  "concurrencies": {
+    "quest_complete_single": {
+      "destination_path": "/Game/Audio/QuestFeedback20270101",
+      "name": "CON_QuestStep_Complete",
+      "max_count": 1,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/QuestCompleteDrum_20270101/Masters/SW_QuestStep_Complete_Fanfare.wav",
+      "destination_path": "/Game/Audio/QuestFeedback20270101",
+      "asset_name": "SW_QuestStep_Complete_Fanfare",
+      "looping": false,
+      "volume": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "concurrency": "quest_complete_single",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/QuestCompleteDrum_20270101/provenance_ascend_v3.json"
+    }
+  ]
+}

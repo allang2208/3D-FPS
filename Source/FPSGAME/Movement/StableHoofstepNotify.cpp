@@ -1,4 +1,5 @@
 #include "StableHoofstepNotify.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "StableRidingHorse.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -38,7 +39,6 @@ void AStableRidingHorse::PlayHoofstep(const UStableHoofstepNotify& Contact, cons
     if (USoundWave* Sound = Contact.Variations[Index])
     {
         LastHoofVariation = Index;
-        UGameplayStatics::PlaySoundAtLocation(this, Sound, GetMesh()->GetSocketLocation(Contact.HoofBone),
-            FRotator::ZeroRotator, Contact.Gain, FMath::FRandRange(.97f, 1.03f), 0.f, nullptr, nullptr, this);
+        UGameplayStatics::PlaySoundAtLocation(this, Sound, GetMesh()->GetSocketLocation(Contact.HoofBone), FRotator::ZeroRotator, Contact.Gain, FMath::FRandRange(.97f, 1.03f), 0.f, ColdSteelSpatialAudio::ResolveAttenuation(this, Sound, EColdSteelAudioTier::IntimateFoley), ColdSteelSpatialAudio::ResolveConcurrency(this, Sound, EColdSteelAudioTier::IntimateFoley), this);
     }
 }

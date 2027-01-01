@@ -5,6 +5,7 @@
 #include "HillsNightRaidSubsystem.h"
 #include "TemperateHillsWorld.h"
 #include "VillageDefenseState.h"
+#include "NewPlayerTutorialSubsystem.h"
 #include "VillageRebuildQuestSubsystem.h"
 #include "VillageHotOil.h"
 #include "VillageLightningSpire.h"
@@ -53,6 +54,15 @@ bool InTown(const AActor* A)
 bool Blocked(const AActor* Actor)
 {
     if (!Actor || UVillageRebuildQuestSubsystem::IsAmbushLawrence(Actor)) return false;
+    if (UNewPlayerTutorialSubsystem::IsTutorialBlacksmith(Actor))
+    {
+        if (UNewPlayerTutorialSubsystem::IsTutorialActive(Actor->GetWorld())) return false;
+        if (const auto* OwnerHills = Cast<ATemperateHillsWorld>(Actor->GetOwner());
+            OwnerHills && OwnerHills->GetNewPlayerTutorialState().IsActive())
+        {
+            return false;
+        }
+    }
     return !Online(Actor->GetWorld()) && InTown(Actor);
 }
 int32 Group(const AVillageDefenseSection* D)

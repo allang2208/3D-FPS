@@ -1,4 +1,5 @@
 #include "HillsTavernAudio.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "HillsTavernInterior.h"
 #include "LumberMillWorkerActor.h"
 #include "QuarryWorkerActor.h"
@@ -773,7 +774,7 @@ void UHillsTavernAudioComponent::UpdateFoleyAndCreaks(float DeltaTime, float Ins
                 const FVector WorldAt = Shell->GetActorTransform().TransformPosition(LocalAt);
                 const float Vol = FMath::FRandRange(0.52f, 0.68f) * Inside;
                 const float Pitch = FMath::FRandRange(0.95f, 1.05f);
-                UGameplayStatics::PlaySoundAtLocation(this, BarFoleySounds[Pick], WorldAt, Vol, Pitch);
+                ColdSteelSpatialAudio::PlayAtLocation(this, BarFoleySounds[Pick], WorldAt, EColdSteelAudioTier::IntimateFoley, Vol, Pitch);
             }
         }
     }
@@ -808,7 +809,7 @@ void UHillsTavernAudioComponent::UpdateFoleyAndCreaks(float DeltaTime, float Ins
             const FVector WorldAt = Shell->GetActorTransform().TransformPosition(LocalAt);
             const float Vol = FMath::FRandRange(0.40f, 0.56f) * Inside;
             const float Pitch = FMath::FRandRange(0.94f, 1.04f);
-            UGameplayStatics::PlaySoundAtLocation(this, WoodCreakSounds[Pick], WorldAt, Vol, Pitch);
+            ColdSteelSpatialAudio::PlayAtLocation(this, WoodCreakSounds[Pick], WorldAt, EColdSteelAudioTier::IntimateFoley, Vol, Pitch);
         }
     }
 }

@@ -17,7 +17,7 @@ public:
     static void GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIncludeVisuals = true);
     virtual float TakeDamage(float Damage, const FDamageEvent& Event, AController* EventInstigator, AActor* Causer) override;
     virtual void EndPlay(const EEndPlayReason::Type Reason) override;
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="FatZombie|Stats") float MagicAttack = 36.f;
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="FatZombie|Stats") float MagicAttack = 54.f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="FatZombie|Pus") bool bLeaveDeathPus = true;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="FatZombie|Pus") float DeathPusDamageMultiplier = 0.40f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="FatZombie|Pus") FFatZombiePusSettings DeathPus;

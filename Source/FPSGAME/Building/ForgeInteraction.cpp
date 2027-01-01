@@ -1,4 +1,5 @@
 #include "ForgeInteraction.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "WorkstationViewRestore.h"
 #include "ForgeArmsMeshComponent.h"
 #include "ForgingSystem.h"
@@ -441,7 +442,7 @@ void AForgeInteraction::Contact()
     const double Radius=BlankProfile()->StrikeRadius;
     bLastHit=System->Strike(StrikeIndex,OnBlank?ContactUV:FVector2D(-1,-1),FVector2D(Radius/24.,Radius/60.));LastFeedback=FPlatformTime::Seconds();
     // A failed timed strike can still physically touch the blank/anvil and make a quieter knock.
-    if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,GetActorTransform().TransformPosition(Surface),bLastHit?.6f:.3f,bLastHit?1.f:.86f);
+    if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, GetActorTransform().TransformPosition(Surface), EColdSteelAudioTier::IntimateFoley, bLastHit?.6f:.3f, bLastHit?1.f:.86f);
     if(OnBlank)
     {
         EmitHotImpact(Surface);

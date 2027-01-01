@@ -1,4 +1,5 @@
 #include "GantryWinchJuggernautBoss.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterMeleeFootwork.h"
 
 #include "GantryWinchJuggernautAnimInstance.h"
@@ -1396,7 +1397,7 @@ void AGantryWinchJuggernautBoss::MulticastImpactFeedback_Implementation(FVector_
 	}
 	if (ImpactSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSfxAsset, Origin, bHeavySlam ? 1.25f : 1.05f, bHeavySlam ? 0.62f : 0.78f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSfxAsset, Origin, EColdSteelAudioTier::HeavyDefense, bHeavySlam ? 1.25f : 1.05f, bHeavySlam ? 0.62f : 0.78f);
 	}
 	const float ShakeRange = bHeavySlam ? 920.f : 560.f;
 	const float ShakeScale = bHeavySlam ? 1.05f : 0.65f;
@@ -1425,7 +1426,7 @@ void AGantryWinchJuggernautBoss::MulticastWeakpointFlare_Implementation(FVector_
 	}
 	if (ImpactSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSfxAsset, HitLocation, 0.85f, 1.48f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSfxAsset, HitLocation, EColdSteelAudioTier::HeavyDefense, 0.85f, 1.48f);
 	}
 }
 

@@ -1,4 +1,5 @@
 #include "PanChiGuardComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "SwordWaveTuning.h"
 #include "PanChiUppercutTuning.h"
@@ -160,7 +161,7 @@ void UPanChiGuardComponent::TickDragonFlight(float Delta)
         FWeaponDamageResult Receipt;
         const float Applied=ColdSteelSkills::ApplyHit(GetOwner(),Hit,FlightDamage,Direction,FlightShot,&Receipt);
         if(Applied<=0.f)continue;
-        if(FlightHitSound)UGameplayStatics::PlaySoundAtLocation(this,FlightHitSound,Hit.ImpactPoint,.85f,.9f);
+        if(FlightHitSound)ColdSteelSpatialAudio::PlayAtLocation(this, FlightHitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .85f, .9f);
         if(auto* Player=Cast<AFPSGAMECharacter>(GetOwner()))Player->NotifyConfirmedWeaponHit(Target,Applied,&Receipt);
     }
     FlightTravelCM+=Distance*WallTime;

@@ -1,4 +1,5 @@
 #include "HunterLodgeNpc.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../WorldGeneration/WagonTransferMotion.h"
 #include "ArtisanDefenseArrow.h"
 #include "../Weapons/Bow/BowFlexMeshComponent.h"
@@ -1181,7 +1182,7 @@ void AHunterLodgeNpc::UpdatePreyAndArrowPresentation()
                     LastPlayedDeathStartTime = ReplicatedPrey.StageStartServerTime;
                     if (PreyDeathSfx[SpIdx] && StageAge <= HunterNpcAssets::MaxFreshSfxAgeSec)
                     {
-                        UGameplayStatics::PlaySoundAtLocation(this, PreyDeathSfx[SpIdx], ReplicatedPrey.WorldPos, 0.42f);
+                        ColdSteelSpatialAudio::PlayAtLocation(this, PreyDeathSfx[SpIdx], ReplicatedPrey.WorldPos, EColdSteelAudioTier::BowAndMelee, 0.42f);
                     }
                 }
             }
@@ -1202,7 +1203,7 @@ void AHunterLodgeNpc::UpdatePreyAndArrowPresentation()
                 LastPlayedArrowLaunchTime = ReplicatedPrey.ArrowLaunchServerTime;
                 if (BowReleaseSfx && FlightAge <= HunterNpcAssets::MaxFreshSfxAgeSec)
                 {
-                    UGameplayStatics::PlaySoundAtLocation(this, BowReleaseSfx, ReplicatedPrey.ShotOrigin, 0.55f);
+                    ColdSteelSpatialAudio::PlayAtLocation(this, BowReleaseSfx, ReplicatedPrey.ShotOrigin, EColdSteelAudioTier::BowAndMelee, 0.55f);
                 }
             }
             const FVector StartP = ReplicatedPrey.ShotOrigin;
@@ -1272,7 +1273,7 @@ void AHunterLodgeNpc::Tick(float DeltaSeconds)
         const float DrawAge = float(GetServerNowSeconds() - double(ReplicatedActionStartTime));
         if (BowDrawSfx && DrawAge <= HunterNpcAssets::MaxFreshSfxAgeSec)
         {
-            UGameplayStatics::PlaySoundAtLocation(this, BowDrawSfx, GetActorLocation() + FVector(0, 0, 50), 0.40f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, BowDrawSfx, GetActorLocation() + FVector(0, 0, 50), EColdSteelAudioTier::BowAndMelee, 0.40f);
         }
     }
 

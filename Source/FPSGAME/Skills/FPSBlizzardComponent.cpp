@@ -1,4 +1,5 @@
 #include "FPSBlizzardComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "PlayerSkillPreparation.h"
 #include "../Monsters/BoundCongregateCaptureComponent.h"
@@ -186,7 +187,7 @@ void UFPSBlizzardComponent::CompleteRelease()
     PaidMana=0;PreparedAge=0;SetAimPreview(false);
     if(GatherFX){GatherFX->DestroyComponent();GatherFX=nullptr;}
     auto* P=Cast<APawn>(GetOwner());if(!P)return;
-    UGameplayStatics::PlaySoundAtLocation(this,Cast<USoundBase>(Assets[8]),P->GetActorLocation());
+    ColdSteelSpatialAudio::PlayAtLocation(this, Cast<USoundBase>(Assets[8]), P->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     if(auto* Status=UCombatStatusFormula::GetOrAdd(P))
     {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
 }

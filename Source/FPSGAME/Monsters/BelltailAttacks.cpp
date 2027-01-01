@@ -817,7 +817,7 @@ void ABelltailSerpentLord::ResolveAttack(float Frame)
 			// only the generic delayed shove, keeping melee guard and mitigation.
 			const bool bLink=Info.Kind==Belltail::EContact::Slam || Info.Kind==Belltail::EContact::FirstFang;
 			const float Applied = UGameplayStatics::ApplyDamage(Victim, Raw, GetController(), this,
-				bRanged ? UEnemyRangedDamage::StaticClass() : bLink ? UMonsterComboContact::StaticClass() : UEnemyMeleeDamage::StaticClass());
+				bRanged ? UStatusMagicDamage::StaticClass() : bLink ? UMonsterComboContact::StaticClass() : UEnemyMeleeDamage::StaticClass());
 			UE_CLOG(bTraceCombo,LogTemp,Display,TEXT("BelltailCombo serial=%u part=%d target=%s frame=%d raw=%.1f applied=%.1f hpLoss=%.1f"),
 				uint32(Serial),Part,*GetNameSafe(Victim),ContactFrame,Raw,Applied,HP ? HealthBefore-HP->Health : -1.f);
 			if (IsMonsterDead() || Motion.Serial != Serial) return;

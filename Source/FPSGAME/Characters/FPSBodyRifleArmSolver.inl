@@ -29,13 +29,21 @@ struct FRifleArmSolver
     bool HasBend[2] = {false, false};
     double LastTwist[2] = {0.0, 0.0};
     bool HasTwist[2] = {false, false};
+    double BowLastTwist[2] = {0.0, 0.0};
+    bool HasBowTwist[2] = {false, false};
     FString LastWeaponInstance;
     bool bWasReloading = false;
+
+    void ResetBowTwist()
+    {
+        HasBowTwist[0] = HasBowTwist[1] = false;
+    }
 
     void Reset()
     {
         HasBend[0] = HasBend[1] = false;
         HasTwist[0] = HasTwist[1] = false;
+        HasBowTwist[0] = HasBowTwist[1] = false;
     }
 
     void Initialize(const FBoneContainer& Bones)
@@ -384,8 +392,10 @@ struct FRifleArmSolver
     // - Distributes full radius-ulna pronation/supination progressively across lowerarm_twist_02 (~52%) and
     //   lowerarm_twist_01 (~92%), eliminating the 106-121 deg wrist candy-wrap pinch on both bodies.
     void ApplyBowArmRefinement(FCSPose<FCompactPose>& Pose, const FBoneReference& Hand, int32 Side,
-        const FTransform& Contact, const FVector& ElbowPole) const
+        const FTransform& Contact, const FVector& ElbowPole,
+        bool bEnforceTorsoClearance = false, bool bAllowWristClearance = false)
     {
+        (void)bAllowWristClearance;
         const auto& Bones = Pose.GetPose().GetBoneContainer();
         if (!Hand.IsValidToEvaluate(Bones)) return;
         const auto W = Hand.GetCompactPoseIndex(Bones), E = Bones.GetParentBoneIndex(W);
@@ -398,21 +408,47 @@ struct FRifleArmSolver
         const FTransform Wrist = Pose.GetComponentSpaceTransform(W);
         const FVector H = Upper.GetLocation(), J = Lower.GetLocation(), P = Wrist.GetLocation();
         const double A = FVector::Distance(H, J), B = FVector::Distance(J, P);
-        const FVector Axis = (Contact.GetLocation() - H).GetSafeNormal();
-        if (A < 0.01 || B < 0.01 || Axis.IsNearlyZero()) return;
+        if (A < 0.01 || B < 0.01) return;
 
-        FVector Bend = (ElbowPole - H) - Axis * FVector::DotProduct(ElbowPole - H, Axis);
-        if (!Bend.Normalize(1e-4))
+        const FVector GoalLoc = Contact.GetLocation();
+        const FVector Axis = (GoalLoc - H).GetSafeNormal();
+        if (Axis.IsNearlyZero()) return;
+
+        auto SolveTriangle = [&](const FVector& PoleIn, FVector& OutJoint, FVector& OutWrist) -> bool
         {
-            Bend = (J - H) - Axis * FVector::DotProduct(J - H, Axis);
-            if (!Bend.Normalize(1e-4)) return;
-        }
+            FVector Bend = (PoleIn - H) - Axis * FVector::DotProduct(PoleIn - H, Axis);
+            if (!Bend.Normalize(1e-4))
+            {
+                Bend = (J - H) - Axis * FVector::DotProduct(J - H, Axis);
+                if (!Bend.Normalize(1e-4)) return false;
+            }
+            const double Reach = FMath::Clamp(FVector::Distance(H, GoalLoc), FMath::Abs(A - B) + 0.05, (A + B) * 0.996);
+            const double Along = (A * A - B * B + Reach * Reach) / (2.0 * Reach);
+            const double CircleRadius = FMath::Sqrt(FMath::Max(0.0, A * A - Along * Along));
+            OutJoint = H + Axis * Along + Bend * CircleRadius;
+            OutWrist = H + Axis * Reach;
+            return true;
+        };
 
-        const double Reach = FMath::Clamp(FVector::Distance(H, Contact.GetLocation()), FMath::Abs(A - B) + 0.05, (A + B) * 0.996);
-        const double Along = (A * A - B * B + Reach * Reach) / (2.0 * Reach);
-        const double CircleRadius = FMath::Sqrt(FMath::Max(0.0, A * A - Along * Along));
-        const FVector NewJoint = H + Axis * Along + Bend * CircleRadius;
-        const FVector NewWrist = H + Axis * Reach;
+        FVector EffectivePole = ElbowPole;
+        FVector NewJoint = J, NewWrist = P;
+        if (!SolveTriangle(EffectivePole, NewJoint, NewWrist)) return;
+
+        if (bEnforceTorsoClearance)
+        {
+            const double ElbowDepth = InsideTorso(NewJoint, 4.2);
+            const FVector ForearmMid = 0.5 * (NewJoint + NewWrist);
+            const double ForearmDepth = InsideTorso(ForearmMid, 3.6);
+            const double MaxPen = FMath::Max(ElbowDepth, ForearmDepth);
+            if (MaxPen > 0.05)
+            {
+                const FVector Across = Torso.GetRotation().RotateVector(FVector::ForwardVector).GetSafeNormal();
+                const FVector SideDir = Side == 0 ? -Across : Across;
+                const FVector PushOut = (SideDir * 0.85 + ForwardDirection() * 0.52).GetSafeNormal();
+                EffectivePole += PushOut * FMath::Min(MaxPen * 1.8 + 2.0, 10.0);
+                SolveTriangle(EffectivePole, NewJoint, NewWrist);
+            }
+        }
 
         const FVector OldUpperDir = (J - H).GetSafeNormal();
         const FVector OldForearm = (P - J).GetSafeNormal();
@@ -423,13 +459,14 @@ struct FRifleArmSolver
         {
             const FVector OldPlaneN = FVector::CrossProduct(OldUpperDir, OldForearm);
             const FVector NewPlaneN = FVector::CrossProduct(UpperDir, Forearm);
-            if (OldPlaneN.SizeSquared() > 0.015 && NewPlaneN.SizeSquared() > 0.015)
+            const double PlaneConf = FMath::SmoothStep(0.005, 0.06, FMath::Min(OldPlaneN.SizeSquared(), NewPlaneN.SizeSquared()));
+            if (PlaneConf > 1e-4)
             {
                 const FVector SwungOldN = FVector::VectorPlaneProject(UpperSwing.RotateVector(OldPlaneN.GetSafeNormal()), UpperDir).GetSafeNormal();
                 const FVector NewUnitN = FVector::VectorPlaneProject(NewPlaneN.GetSafeNormal(), UpperDir).GetSafeNormal();
                 if (!SwungOldN.IsNearlyZero(1e-4) && !NewUnitN.IsNearlyZero(1e-4))
                 {
-                    HingeRoll = FQuat::FindBetweenNormals(SwungOldN, NewUnitN);
+                    HingeRoll = FQuat::Slerp(FQuat::Identity, FQuat::FindBetweenNormals(SwungOldN, NewUnitN), float(PlaneConf)).GetNormalized();
                 }
             }
         }
@@ -441,13 +478,27 @@ struct FRifleArmSolver
         const FVector BindLowerAxis = BindLowerAligned.RotateVector(LowerAxisLocal[Side]).GetSafeNormal();
         const FQuat CleanLowerRot = (FQuat::FindBetweenNormals(BindLowerAxis, Forearm) * BindLowerAligned).GetNormalized();
 
-        // Singularity-free quaternion swing-twist decomposition around Forearm axis
+        // Singularity-free quaternion swing-twist decomposition around Forearm axis, continuously unwrapped
         const FQuat ZeroTwistHand = (CleanLowerRot * LowerToHandBind[Side]).GetNormalized();
         FQuat Residual = (Contact.GetRotation().GetNormalized() * ZeroTwistHand.Inverse()).GetNormalized();
         if (Residual.W < 0.0) Residual = FQuat(-Residual.X, -Residual.Y, -Residual.Z, -Residual.W);
-        const double TotalTwist = 2.0 * FMath::Atan2(
+        double TotalTwist = 2.0 * FMath::Atan2(
             FVector::DotProduct(FVector(Residual.X, Residual.Y, Residual.Z), Forearm),
             double(Residual.W));
+        constexpr double MaxPronation = FMath::DegreesToRadians(138.0);
+        if (HasBowTwist[Side])
+        {
+            double Candidate = TotalTwist;
+            while (Candidate - BowLastTwist[Side] > PI) Candidate -= TWO_PI;
+            while (Candidate - BowLastTwist[Side] < -PI) Candidate += TWO_PI;
+            if (FMath::Abs(Candidate) <= MaxPronation)
+            {
+                TotalTwist = Candidate;
+            }
+        }
+        TotalTwist = FMath::Clamp(TotalTwist, -MaxPronation, MaxPronation);
+        BowLastTwist[Side] = TotalTwist;
+        HasBowTwist[Side] = true;
 
         const double ElbowShare = FMath::Clamp(TotalTwist * 0.14, -FMath::DegreesToRadians(22.0), FMath::DegreesToRadians(22.0));
         const FQuat NewLowerRot = (FQuat(Forearm, ElbowShare) * CleanLowerRot).GetNormalized();

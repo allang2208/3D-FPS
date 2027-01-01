@@ -1,4 +1,5 @@
 #include "ThunderHammerFX.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ThunderHammerTuning.h"
 #include "GameFramework/Pawn.h"
 #include "../Skills/FPSLightningArc.h"
@@ -125,7 +126,7 @@ void AThunderHammerStrikeFX::Play(const FVector& Point,const FVector& Normal,flo
     // The wave's server timestamp controls every client. Late observers see
     // only the remaining flash, and never restart a completed strike.
     UpdateEnvelope();SetActorTickEnabled(true);
-    if(Sound&&Age<.2f)UGameplayStatics::PlaySoundAtLocation(this,Sound,Point,.7f,.88f,Age);
+    if(Sound&&Age<.2f)ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Point, EColdSteelAudioTier::HeavyDefense, .7f, .88f, Age);
 }
 
 void AThunderHammerStrikeFX::UpdateEnvelope()

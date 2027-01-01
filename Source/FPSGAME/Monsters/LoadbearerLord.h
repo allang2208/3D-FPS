@@ -250,9 +250,9 @@ private:
     uint16 SoundStrikeSerial=0;
     UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Axe;
     UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Stats",meta=(ClampMin="0"))
-    float PhysicalAttack=112.f;
+    float PhysicalAttack=184.f;
     UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Stats",meta=(ClampMin="0"))
-    float MagicAttack=104.f;
+    float MagicAttack=138.f;
     UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
     float AxeSlashDamageMultiplier=1.15f;
     UPROPERTY(EditDefaultsOnly,Category="Loadbearer|Combat",meta=(ClampMin="0"))
@@ -461,8 +461,8 @@ private:
     ELoadbearerPose SwingPose=ELoadbearerPose::Idle;
     bool bStepClamped=false;
     bool bFollowupConsidered=false;
-    UPROPERTY(Replicated) float MaxHealth = 14000.f;
-    UPROPERTY(Replicated) float Health = 14000.f;
+    UPROPERTY(Replicated) float MaxHealth = 28000.f;
+    UPROPERTY(Replicated) float Health = 28000.f;
     UPROPERTY(ReplicatedUsing=OnRep_Motion) FLoadbearerMotion Motion;
     UPROPERTY(Transient) TArray<TObjectPtr<UAnimSequence>> Clips;
     UFUNCTION() void OnRep_Motion();

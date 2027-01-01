@@ -1,4 +1,5 @@
 #include "FPSMagicArrowRain.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/ShadowPlate.h"
 #include "../Weapons/Bow/AuroraBeamVisual.h"
 #include "../Weapons/Bow/BowStats.h"
@@ -170,8 +171,7 @@ void AFPSMagicArrowRain::PlayDescentAudio(float BurstAge)
         for(int32 I=NextDescentCue;I<DescentCues.Num();++I)DescentCues[I].Time+=LateBy;
     // The wave owns its descent-only attenuation. Do not override it with the
     // short-range ground-impact settings (almost silent at the 40 m cast limit).
-    if(auto* Audio=UGameplayStatics::SpawnSoundAtLocation(this,Wave,Cue.Point,FRotator::ZeroRotator,
-        Cue.Gain,Cue.Pitch,0.f,nullptr,nullptr,true))DescentAudio.Add(Audio);
+    if(auto* Audio=UGameplayStatics::SpawnSoundAtLocation(this, Wave, Cue.Point, FRotator::ZeroRotator, Cue.Gain, Cue.Pitch, 0.f, ColdSteelSpatialAudio::ResolveAttenuation(this, Wave, EColdSteelAudioTier::SkillAndMagic), ColdSteelSpatialAudio::ResolveConcurrency(this, Wave, EColdSteelAudioTier::SkillAndMagic), true))DescentAudio.Add(Audio);
 }
 void AFPSMagicArrowRain::StopDescentAudio()
 {

@@ -1,4 +1,5 @@
 #include "MeleeGuardComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "RuneSwordComponent.h"
 #include "RuneSwordGuardTuning.h"
 #include "FPSImpactFXSubsystem.h"
@@ -186,7 +187,7 @@ void UMeleeGuardComponent::MulticastGuardImpactFX_Implementation(FVector_NetQuan
         {
             const float Volume=bParried?.85f:.78f;
             const float Pitch=FMath::FRandRange(.985f,1.015f);
-            UGameplayStatics::PlaySoundAtLocation(this,Sound,FVector(Point),Volume,Pitch);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Sound, FVector(Point), EColdSteelAudioTier::BowAndMelee, Volume, Pitch);
         }
     }
 }

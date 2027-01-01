@@ -1,4 +1,5 @@
 #include "FPSAbsoluteZeroComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSAbsoluteZeroNova.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "FPSFireballComponent.h"
@@ -477,7 +478,7 @@ void UFPSAbsoluteZeroComponent::StartChannelVisuals()
     ChannelLight->SetCastShadows(false);
     ChannelLight->RegisterComponent();
     if(auto* CastSfx=Cast<USoundBase>(Assets[9]))
-        UGameplayStatics::PlaySoundAtLocation(this,CastSfx,Ground,.88f,bSynergy?.92f:.82f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, CastSfx, Ground, EColdSteelAudioTier::SkillAndMagic, .88f, bSynergy?.92f:.82f);
 }
 
 void UFPSAbsoluteZeroComponent::UpdateChannelVisuals(float Delta)

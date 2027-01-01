@@ -1,4 +1,5 @@
 #include "FPSFireMagicComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "BlizzardEnvironment.h"
 #include "MeteorGround.h"
@@ -371,7 +372,7 @@ void UFPSFireMagicComponent::ReleaseAtContact()
             MeteorReleasedCast=CastSnapshot;bMeteorAwaitingResult=true;bNetPaid=false;
             if(!NetCast::Send(Player,Skill,1,LockedPoint,LockedNormal,0,nullptr,0,FVector::ForwardVector,MeteorLocalCastId))
             {NetMeteorCastResult(1,7,MeteorLocalCastId);return;}
-            UGameplayStatics::PlaySoundAtLocation(this,CastSound,Player->GetActorLocation());
+            ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Player->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
             return;
         }
         FActorSpawnParameters P;P.Owner=Player;P.Instigator=Player;P.SpawnCollisionHandlingOverride=ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -394,7 +395,7 @@ void UFPSFireMagicComponent::ReleaseAtContact()
         StartArmor();
     }
     if(Skill!=TEXT("dragonBreath"))if(auto* M=Model())M->NotifyMagicReleased();
-    if(Skill!=TEXT("dragonBreath"))UGameplayStatics::PlaySoundAtLocation(this,CastSound,Player->GetActorLocation());
+    if(Skill!=TEXT("dragonBreath"))ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Player->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Player))
     {if(CastSnapshot.bGrantChain)Status->AddChainSpell();if(CastSnapshot.CastHasteStacks>0)Status->AddHaste(CastSnapshot.CastHasteStacks,CastSnapshot.CastHasteDuration);}
 }
@@ -481,7 +482,7 @@ void UFPSFireMagicComponent::EmitArmorBurst(const FVector& Point,bool bDetonatio
         if(bDetonation)
         {
             Sparks(Point+FVector(0,0,36.f));
-            if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,Point,.78f,1.18f);
+            if(CastSound)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Point, EColdSteelAudioTier::SkillAndMagic, .78f, 1.18f);
         }
     }
 }
@@ -493,7 +494,7 @@ void UFPSFireMagicComponent::OnRep_ArmorBurst()
     if(NetArmorBurst.bDetonation)
     {
         Sparks(NetArmorBurst.Point+FVector(0,0,36.f));
-        if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,NetArmorBurst.Point,.78f,1.18f);
+        if(CastSound)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, NetArmorBurst.Point, EColdSteelAudioTier::SkillAndMagic, .78f, 1.18f);
     }
 }
 float UFPSFireMagicComponent::FlameArmorDamageTakenMultiplier() const
@@ -761,7 +762,7 @@ bool UFPSFireMagicComponent::NetRelease(APawn* Caster,const FColdSteelNetCastReq
     // flameArmor：服务端组件 TickArmor 走影子档案结算灼烧；bNetArmor 复制表现。
     if(Req.SkillId!=TEXT("flameArmor")||Spell.Skill!=Req.SkillId||!Req.CastId)return false;
     StartArmor(Shadow,Req.CastId);
-    if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,Caster->GetActorLocation());
+    if(CastSound)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, Caster->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic);
     if(auto* Status=UCombatStatusFormula::GetOrAdd(Caster))
     {if(Spell.bGrantChain)Status->AddChainSpell();if(Spell.CastHasteStacks>0)Status->AddHaste(Spell.CastHasteStacks,Spell.CastHasteDuration);}
     return true;

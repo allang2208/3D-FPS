@@ -1,4 +1,5 @@
 #include "CookingWorkbenchVisualComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "GameFramework/Actor.h"
 #include "Engine/HitResult.h"
 #include "Engine/NetSerialization.h"
@@ -423,7 +424,7 @@ void UCookingWorkbenchVisualComponent::PlayCue(FName CueName)
     if (const auto* Found = Cues.Find(CueName); Found && *Found)
     {
         const FVector Loc = OriginalMesh->GetComponentTransform().TransformPosition(CookingTabletop::BurnerCenter);
-        UGameplayStatics::PlaySoundAtLocation(GetWorld(), *Found, Loc, 0.72f, FMath::FRandRange(0.94f, 1.08f));
+        ColdSteelSpatialAudio::PlayAtLocation(GetWorld(), *Found, Loc, EColdSteelAudioTier::IntimateFoley, 0.72f, FMath::FRandRange(0.94f, 1.08f));
     }
 }
 

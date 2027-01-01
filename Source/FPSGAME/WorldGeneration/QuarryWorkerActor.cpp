@@ -1,4 +1,5 @@
 #include "QuarryWorkerActor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "QuarryStoneWagon.h"
@@ -566,6 +567,6 @@ void AQuarryWorker::TickWorkImpactFeedback()
     }
     if (PickaxeHitSfx)
     {
-        UGameplayStatics::PlaySoundAtLocation(World, PickaxeHitSfx, EmitPos, Volume, Pitch);
+        ColdSteelSpatialAudio::PlayAtLocation(World, PickaxeHitSfx, EmitPos, EColdSteelAudioTier::BowAndMelee, Volume, Pitch);
     }
 }

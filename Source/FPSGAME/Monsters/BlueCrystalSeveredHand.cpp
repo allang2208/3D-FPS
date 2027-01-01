@@ -1,4 +1,5 @@
 #include "BlueCrystalSeveredHand.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Movement/EntityBodyContact.h"
 #include "BlueCrystalKnight.h"
 #include "MonsterCombatComponent.h"
@@ -577,7 +578,7 @@ void ABlueCrystalSeveredHand::MulticastPunchHitFX_Implementation(FVector_NetQuan
     }
     if (PunchHitSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(World, PunchHitSound, HitPos, 0.85f, 0.92f);
+        ColdSteelSpatialAudio::PlayAtLocation(World, PunchHitSound, HitPos, EColdSteelAudioTier::SkillAndMagic, 0.85f, 0.92f);
     }
 }
 
@@ -616,7 +617,7 @@ void ABlueCrystalSeveredHand::SpawnShatterVFXLocal()
     }
     if (PunchHitSound)
     {
-        UGameplayStatics::PlaySoundAtLocation(this, PunchHitSound, Pos, 0.92f, 0.96f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, PunchHitSound, Pos, EColdSteelAudioTier::SkillAndMagic, 0.92f, 0.96f);
     }
     // Delayed crystal shatter explosion right when the tumbling hand hits peak crash @ 0.72s!
     TWeakObjectPtr<ABlueCrystalSeveredHand> WeakSelf(this);
@@ -638,7 +639,7 @@ void ABlueCrystalSeveredHand::SpawnShatterVFXLocal()
         }
         if (Self->PunchHitSound)
         {
-            UGameplayStatics::PlaySoundAtLocation(Self, Self->PunchHitSound, CrashPos, 1.05f, 0.74f);
+            ColdSteelSpatialAudio::PlayAtLocation(Self, Self->PunchHitSound, CrashPos, EColdSteelAudioTier::SkillAndMagic, 1.05f, 0.74f);
         }
         if (auto* M = Self->GetMesh())
         {

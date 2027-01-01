@@ -1,4 +1,5 @@
 #include "MagicCrystalConstructAttacks.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "BlueCrystalKnightAttacks.h"
 #include "BlueCrystalResearcherAttacks.h"
@@ -921,11 +922,11 @@ void AConstructGlacialDomainAttack::BuildEruptionVisuals()
 	ShatterSound = LoadObject<USoundBase>(nullptr, ConstructV3AttackAssets::IceImpactSoundPath);
 	if (LandingSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, LandingSound, Center + FVector(0.f, 0.f, 45.f), 1.15f, 0.90f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, LandingSound, Center + FVector(0.f, 0.f, 45.f), EColdSteelAudioTier::HeavyDefense, 1.15f, 0.90f);
 	}
 	if (ShatterSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ShatterSound, Center + FVector(0.f, 0.f, 45.f), 0.95f, 0.88f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSound, Center + FVector(0.f, 0.f, 45.f), EColdSteelAudioTier::HeavyDefense, 0.95f, 0.88f);
 	}
 
 	// 1) Terrain-conforming deep royal-sapphire Magic Crystal floor fracture web (replaces pale ice FrostSurfaceSheet!)
@@ -1545,7 +1546,7 @@ void AConstructCrystalGreatswordAttack::EnsureVisualsBuilt()
 
 	if (SummonSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, SummonSound, BossBase + FVector(0.f, 0.f, 520.f * AttackScale), 1.22f, 0.72f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, SummonSound, BossBase + FVector(0.f, 0.f, 520.f * AttackScale), EColdSteelAudioTier::HeavyDefense, 1.22f, 0.72f);
 	}
 }
 
@@ -1846,11 +1847,11 @@ void AConstructCrystalGreatswordAttack::PlayImpactBurstLocal()
 	// 5) Layered thunderous ground-slam & crystal shatter audio
 	if (SlamSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, SlamSound, TrenchCenter, 1.38f, 0.74f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, SlamSound, TrenchCenter, EColdSteelAudioTier::HeavyDefense, 1.38f, 0.74f);
 	}
 	if (ShatterSound)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ShatterSound, TrenchCenter, 1.25f, 0.80f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSound, TrenchCenter, EColdSteelAudioTier::HeavyDefense, 1.25f, 0.80f);
 	}
 }
 

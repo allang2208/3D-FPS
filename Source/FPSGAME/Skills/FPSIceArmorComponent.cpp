@@ -1,4 +1,5 @@
 #include "FPSIceArmorComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "FPSFireballComponent.h"
 #include "PlayerSkillPreparation.h"
@@ -158,7 +159,7 @@ void UFPSIceArmorComponent::Start(const FIceArmorCast& Spell,uint32 CastId,UCold
         RewardModel=OwnerModel;State.Cast=Spell;State.CastId=CastId;++State.Serial;State.StartedAt=Clock();State.bActive=true;GetOwner()->ForceNetUpdate();
     }
     else {Prediction.Cast=Spell;Prediction.CastId=CastId;Prediction.StartedAt=Clock();Prediction.bActive=true;bAwaiting=true;}
-    RefreshStatus();UpdateVisuals();if(CastSound&&GetNetMode()!=NM_DedicatedServer)UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.65f,1.1f);
+    RefreshStatus();UpdateVisuals();if(CastSound&&GetNetMode()!=NM_DedicatedServer)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .65f, 1.1f);
 }
 bool UFPSIceArmorComponent::NetRelease(APawn* Caster,const FColdSteelNetCastRequest& Req,UColdSteelStatusModel* OwnerModel,const FIceArmorCast& Spell)
 {
@@ -185,7 +186,7 @@ void UFPSIceArmorComponent::OnRep_State()
     RefreshStatus();UpdateVisuals();
     const auto* P=Cast<APawn>(GetOwner());
     if(State.bActive&&Remaining()>0&&Clock()-State.StartedAt<.75&&SoundSerial!=State.Serial&&P&&!P->IsLocallyControlled()&&CastSound)
-        UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.65f,1.1f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .65f, 1.1f);
     SoundSerial=State.Serial;
 }
 void UFPSIceArmorComponent::RefreshStatus()

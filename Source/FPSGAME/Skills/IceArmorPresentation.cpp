@@ -1,4 +1,5 @@
 #include "FPSIceArmorComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "../Characters/FPSModularOutfitComponent.h"
@@ -62,7 +63,7 @@ void UFPSIceArmorComponent::OnRep_Impact()
     if(Clock()-Impact.At>Window||Impact.At<State.StartedAt)return;
     VisualHitAt=Impact.At;VisualHitDirection=GetOwner()->GetActorTransform().TransformVectorNoScale(Impact.LocalDirection).GetSafeNormal();
     EmitChips(VisualHitDirection,Impact.bShatterNova?14:5);
-    if(Impact.bShatterNova&&CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,GetOwner()->GetActorLocation(),.9f,.82f);
+    if(Impact.bShatterNova&&CastSound)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, GetOwner()->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .9f, .82f);
 }
 void UFPSIceArmorComponent::UpdateVisuals(float Delta)
 {

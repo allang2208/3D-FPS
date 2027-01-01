@@ -148,13 +148,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") FText DisplayName = FText::FromString(TEXT("千唇聆渊者"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats", Replicated) float MaxHealth = 5800.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SteleCantor|Stats", Replicated) float Health = 5800.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats", Replicated) float MaxHealth = 9200.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "SteleCantor|Stats", Replicated) float Health = 9200.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 PhysicalDefense = 68;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 MagicDefense = 84;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 CriticalResistance = 32;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float PhysicalAttack = 88.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float MagicAttack = 94.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float PhysicalAttack = 148.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") float MagicAttack = 124.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "SteleCantor|Stats") int32 ExperienceReward = 1040;
 
 	// ── Locomotion & AI Ranges ───────────────────────────────────────────

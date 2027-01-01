@@ -1,4 +1,5 @@
 #include "A762AmethystComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "A762Amethyst.h"
 #include "GunsmithSystem.h"
 #include "../FPSGAMECharacter.h"
@@ -500,7 +501,7 @@ void UA762AmethystComponent::StartLocalConductionWave(bool bPlayAudio)
     }
     else if (GetOwner())
     {
-        UGameplayStatics::PlaySoundAtLocation(this, ReloadChimeSound, GetOwner()->GetActorLocation() + FVector(0.f, 0.f, 60.f), 0.48f, FMath::FRandRange(0.97f, 1.03f));
+        ColdSteelSpatialAudio::PlayAtLocation(this, ReloadChimeSound, GetOwner()->GetActorLocation() + FVector(0.f, 0.f, 60.f), EColdSteelAudioTier::SkillAndMagic, 0.48f, FMath::FRandRange(0.97f, 1.03f));
     }
 }
 

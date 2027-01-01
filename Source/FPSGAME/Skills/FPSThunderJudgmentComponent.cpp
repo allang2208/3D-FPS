@@ -1,4 +1,5 @@
 #include "FPSThunderJudgmentComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSThunderJudgmentZone.h"
 #include "PlayerSkillPreparation.h"
 #include "BlizzardEnvironment.h"
@@ -452,7 +453,7 @@ void UFPSThunderJudgmentComponent::CompleteRelease()
     if(!P)return;
     if(GetWorld()&&GetWorld()->GetNetMode()!=NM_DedicatedServer)
         if(auto* Sfx=Cast<USoundBase>(Assets.IsValidIndex(AFPSThunderJudgmentZone::IdxCastConfirmSfx)?Assets[AFPSThunderJudgmentZone::IdxCastConfirmSfx].Get():nullptr))
-            UGameplayStatics::PlaySoundAtLocation(this,Sfx,P->GetActorLocation(),.45f,1.22f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Sfx, P->GetActorLocation(), EColdSteelAudioTier::HeavyDefense, .45f, 1.22f);
     ApplyReleaseCastBuffs(P,ReleasedSpell);
 }
 

@@ -25,8 +25,8 @@ AFatZombie::AFatZombie(const FObjectInitializer& ObjectInitializer) : Super(Obje
     GetCapsuleComponent()->InitCapsuleSize(44.f, 86.f);
     Tags.Remove(TEXT("NurseZombie")); Tags.Add(TEXT("FatZombie"));
     // Development defaults; independently editable without changing the nurse.
-    // 2026-12-30 V16.2 HedgeMaze balance audit (+50%~100% over MineCavern) + Base*Coeff refactor:
-    MaxHealth = 480.f; AttackDamage = 44.f; MagicAttack = 36.f; WalkSpeed = 78.f;
+    // 2026-12-30 V16.3 HedgeMaze full-coverage balance audit + Base*Coeff refactor:
+    MaxHealth = 680.f; AttackDamage = 72.f; MagicAttack = 54.f; WalkSpeed = 78.f;
     AnimationWalkSpeed = 78.f;
     WalkVariantReferenceSpeeds = { 77.5f, 65.8f, 78.2f };
     StepStrideDistanceCM = 64.f;

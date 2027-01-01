@@ -1,4 +1,5 @@
 #include "LumberMillWorkerActor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "WagonTransferMotion.h"
 #include "FPSWorkerHeadAppearance.h"
 #include "LumberMillTimberWagon.h"
@@ -951,6 +952,6 @@ void ALumberMillWorker::TickWorkImpactFeedback()
     }
     if (ChopSfx)
     {
-        UGameplayStatics::PlaySoundAtLocation(World, ChopSfx, FxPos, Volume, Pitch);
+        ColdSteelSpatialAudio::PlayAtLocation(World, ChopSfx, FxPos, EColdSteelAudioTier::BowAndMelee, Volume, Pitch);
     }
 }

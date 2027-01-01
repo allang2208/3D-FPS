@@ -231,8 +231,15 @@ void UVillageRebuildQuestSubsystem::EnsurePerkinsEncounterActors(const FVillageR
             const FVector HLoc = SnapToVillageGround(HXY, 110.f);
             const FRotator HRot = FVector(Origin.X - HXY.X, Origin.Y - HXY.Y, 0.0).Rotation();
             const FTransform HXf(HRot, HLoc);
+            UClass* FleshHandClass = LoadClass<AFleshHandMonster>(
+                nullptr, TEXT("/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C"));
+            if (!FleshHandClass)
+            {
+                UE_LOG(LogTemp, Warning, TEXT("VillageRebuildStableEncounter: failed to load BP_FleshHand_C, falling back to AFleshHandMonster::StaticClass()."));
+                FleshHandClass = AFleshHandMonster::StaticClass();
+            }
             if (AFleshHandMonster* Hand = World->SpawnActorDeferred<AFleshHandMonster>(
-                AFleshHandMonster::StaticClass(), HXf, Hills.Get(), nullptr,
+                FleshHandClass, HXf, Hills.Get(), nullptr,
                 ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn))
             {
                 Hand->Tags.AddUnique(VillageRebuildQuest::TagWildernessMonster);

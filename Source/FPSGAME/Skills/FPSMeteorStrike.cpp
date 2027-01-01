@@ -1,4 +1,5 @@
 #include "FPSMeteorStrike.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "MeteorAssets.h"
 #include "../Weapons/ThermalTargetSubsystem.h"
@@ -357,7 +358,7 @@ void AFPSMeteorStrike::PresentStarfallImpact(const FVector& Point,const FVector&
 {
     if(!bVisualsReady||GetNetMode()==NM_DedicatedServer)return;
     const float ShardRadius=FMath::Max(120.f,CastSnapshot.Radius*CastSnapshot.StarfallRadiusRatio);
-    if(LandSound)UGameplayStatics::PlaySoundAtLocation(this,LandSound,Point,.62f,1.18f);
+    if(LandSound)ColdSteelSpatialAudio::PlayAtLocation(this, LandSound, Point, EColdSteelAudioTier::SiegeArtillery, .62f, 1.18f);
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)
         if(auto* PC=It->Get();PC&&PC->IsLocalController())
             if(APawn* LocalPawn=PC->GetPawn())
@@ -475,7 +476,7 @@ void AFPSMeteorStrike::PresentImpact(bool Transient)
     // Late joining/loading restores only the remaining field, never an old hit cue.
     if(Transient)
     {
-    UGameplayStatics::PlaySoundAtLocation(this,LandSound,Destination);
+    ColdSteelSpatialAudio::PlayAtLocation(this, LandSound, Destination, EColdSteelAudioTier::SiegeArtillery);
     // Each replica notifies only its local viewers, including when another
     // player cast the meteor. No camera RPC or duplicate owner notification.
     for(auto It=GetWorld()->GetPlayerControllerIterator();It;++It)

@@ -1,4 +1,5 @@
 #include "M1911DeadeyeBountyComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "M1911DeadeyeBounty.h"
 #include "GunsmithSystem.h"
 #include "../FPSGAMECharacter.h"
@@ -729,15 +730,11 @@ void UM1911DeadeyeBountyComponent::PlayFinaleSound(const FVector& /*ImpactPoint*
 		{
 			if (USceneComponent* Root = Char->GetRootComponent())
 			{
-				UGameplayStatics::SpawnSoundAttached(
-					Ping3D, Root, NAME_None, FVector(0.f, 0.f, 52.f), EAttachLocation::KeepRelativeOffset,
-					true, bWasWeakpoint ? 0.90f : 0.78f, Pitch);
+				ColdSteelSpatialAudio::SpawnAttached(Ping3D, Root, EColdSteelAudioTier::BowAndMelee, NAME_None, FVector(0.f, 0.f, 52.f), EAttachLocation::KeepRelativeOffset, true, bWasWeakpoint ? 0.90f : 0.78f, Pitch);
 			}
 			else
 			{
-				UGameplayStatics::PlaySoundAtLocation(
-					this, Ping3D, Char->GetActorLocation() + FVector(0.f, 0.f, 52.f),
-					bWasWeakpoint ? 0.90f : 0.78f, Pitch);
+				ColdSteelSpatialAudio::PlayAtLocation(this, Ping3D, Char->GetActorLocation() + FVector(0.f, 0.f, 52.f), EColdSteelAudioTier::BowAndMelee, bWasWeakpoint ? 0.90f : 0.78f, Pitch);
 			}
 		}
 	}

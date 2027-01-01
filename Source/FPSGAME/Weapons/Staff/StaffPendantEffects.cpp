@@ -1,4 +1,5 @@
 #include "StaffPendantEffects.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "../../FPSGAMECharacter.h"
 #include "../../UI/ColdSteelStatusModel.h"
 #include "../../UI/ColdSteelEnhancementSystem.h"
@@ -434,7 +435,7 @@ void AFPSStaffFlameGround::TryPresent()
 
     if (auto* BurnSnd = Cast<USoundBase>(FSoftObjectPath(MeteorSpellAssets::BurnSound).ResolveObject()))
     {
-        BurnAudio = UGameplayStatics::SpawnSoundAtLocation(this, BurnSnd, Origin + Normal * 20.f, FRotator::ZeroRotator, .20f, bNetFireEmpowered ? .94f : 1.04f);
+        BurnAudio = ColdSteelSpatialAudio::SpawnAtLocation(this, BurnSnd, Origin + Normal * 20.f, EColdSteelAudioTier::SkillAndMagic, .20f, bNetFireEmpowered ? .94f : 1.04f);
     }
 }
 

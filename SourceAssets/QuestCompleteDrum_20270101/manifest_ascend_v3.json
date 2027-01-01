@@ -1,0 +1,109 @@
+{
+  "batch": "QuestCompleteDrum_20270101_AscendV3",
+  "purpose": "1.18–1.55 s celebratory low-to-high ascending continuous percussion SFX audition candidates (V3)",
+  "status": "awaiting_user_audition",
+  "preview_strip": "D:/FPS3D/FPSGAME/SourceAssets/QuestCompleteDrum_20270101/Candidates_AscendV3/PREVIEW_all_4_ascend_v3.wav",
+  "preview_duration_s": 8.78,
+  "candidates": [
+    {
+      "index": 1,
+      "id": "01_marching_tenor_ascending_roll",
+      "filename": "01_marching_tenor_ascending_roll.wav",
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/QuestCompleteDrum_20270101/Candidates_AscendV3/01_marching_tenor_ascending_roll.wav",
+      "mirror_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/QuestCompleteDrum_20270101/Candidates_AscendV3/01_marching_tenor_ascending_roll.wav",
+      "title_zh": "01 行军鼓队低→高七连击凯旋收尾（1.40 s）",
+      "style_note": "经典行军鼓队从低音中鼓一路爬升到高音军鼓（D 大调五声上行 7 连击 + 结尾响弦压边与轻铜钹亮尾），干脆振奋、一眼听出“任务完成”。",
+      "hit_count": 7,
+      "seed": 20270301,
+      "duration_s": 1.4,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "peak_dbfs": -1.4,
+      "rms_dbfs": -15.12,
+      "onset_ms": 0.04,
+      "bands_pct": {
+        "sub_lt120": 0.2,
+        "lo_120_400": 66.1,
+        "mid_400_2500": 23.1,
+        "hi_gt2500": 10.6
+      },
+      "clipped_samples": 0
+    },
+    {
+      "index": 2,
+      "id": "02_snare_crescendo_fanfare_run",
+      "filename": "02_snare_crescendo_fanfare_run.wav",
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/QuestCompleteDrum_20270101/Candidates_AscendV3/02_snare_crescendo_fanfare_run.wav",
+      "mirror_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/QuestCompleteDrum_20270101/Candidates_AscendV3/02_snare_crescendo_fanfare_run.wav",
+      "title_zh": "02 军鼓渐强滚奏低→高加速冲顶（1.55 s）",
+      "style_note": "10 声由低到高持续加速的军鼓渐强滚奏（哒哒哒哒哒哒—啪！），结尾落点带清脆响弦重音与亮铜微韵，最有“过关庆祝”仪式感。",
+      "hit_count": 10,
+      "seed": 20270302,
+      "duration_s": 1.55,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "peak_dbfs": -1.4,
+      "rms_dbfs": -15.37,
+      "onset_ms": 0.04,
+      "bands_pct": {
+        "sub_lt120": 0.2,
+        "lo_120_400": 56.7,
+        "mid_400_2500": 27.4,
+        "hi_gt2500": 15.7
+      },
+      "clipped_samples": 0
+    },
+    {
+      "index": 3,
+      "id": "03_triumphant_war_toms_cascade",
+      "filename": "03_triumphant_war_toms_cascade.wav",
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/QuestCompleteDrum_20270101/Candidates_AscendV3/03_triumphant_war_toms_cascade.wav",
+      "mirror_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/QuestCompleteDrum_20270101/Candidates_AscendV3/03_triumphant_war_toms_cascade.wav",
+      "title_zh": "03 凯旋大调鼓阶梯连敲（1.50 s · RPG 庆典感）",
+      "style_note": "浑厚而明快的 C 大调凯旋鼓点阶梯（低音定音鼓起手→中鼓→清亮军鼓与冷钢暖铜铃共鸣落点），贴合林道村庄中世纪冒险气质。",
+      "hit_count": 6,
+      "seed": 20270303,
+      "duration_s": 1.5,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "peak_dbfs": -1.4,
+      "rms_dbfs": -15.11,
+      "onset_ms": 0.04,
+      "bands_pct": {
+        "sub_lt120": 0.3,
+        "lo_120_400": 68.9,
+        "mid_400_2500": 24.1,
+        "hi_gt2500": 6.8
+      },
+      "clipped_samples": 0
+    },
+    {
+      "index": 4,
+      "id": "04_brisk_tactical_ascend_fill",
+      "filename": "04_brisk_tactical_ascend_fill.wav",
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/QuestCompleteDrum_20270101/Candidates_AscendV3/04_brisk_tactical_ascend_fill.wav",
+      "mirror_path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/QuestCompleteDrum_20270101/Candidates_AscendV3/04_brisk_tactical_ascend_fill.wav",
+      "title_zh": "04 紧凑利落低→高短促军鼓六连（1.18 s · 最干脆）",
+      "style_note": "1.18 秒极干爽的战术军鼓六连上行（纯鼓为主、极轻铜尾），明快昂扬且毫不拖沓，新手教程连续完成多个小步骤时体验最顺滑。",
+      "hit_count": 6,
+      "seed": 20270304,
+      "duration_s": 1.18,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "peak_dbfs": -1.4,
+      "rms_dbfs": -13.88,
+      "onset_ms": 0.04,
+      "bands_pct": {
+        "sub_lt120": 0.2,
+        "lo_120_400": 60.9,
+        "mid_400_2500": 27.3,
+        "hi_gt2500": 11.6
+      },
+      "clipped_samples": 0
+    }
+  ]
+}

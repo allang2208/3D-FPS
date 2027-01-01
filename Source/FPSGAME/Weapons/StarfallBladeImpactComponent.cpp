@@ -1,4 +1,5 @@
 #include "StarfallBladeImpactComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "StarfallImpactCameraShake.h"
 #include "../Monsters/MonsterCombatComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -136,7 +137,7 @@ bool UStarfallBladeImpactComponent::PlayImpact(const FHitResult& Hit,const FVect
         Light->SetLightColor(FLinearColor(.10f,.42f,1.f));
         Light->SetAttenuationRadius(Radius*1.25f);Light->SetIntensity(8500.f);
     }
-    if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,Hit.ImpactPoint,.8f);
+    if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, Hit.ImpactPoint, EColdSteelAudioTier::SkillAndMagic, .8f);
     UGameplayStatics::PlayWorldCameraShake(this,UStarfallImpactCameraShake::StaticClass(),Hit.ImpactPoint,0.f,Radius*2.f,1.5f,false);
     SetComponentTickEnabled(true);
     return true;

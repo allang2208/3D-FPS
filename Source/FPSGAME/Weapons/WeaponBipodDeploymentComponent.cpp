@@ -1,4 +1,5 @@
 #include "WeaponBipodDeploymentComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "UnifiedBipod201Assets.h"
 #include "LMG201WeaponAssets.h"
 #include "M249WeaponAssets.h"
@@ -220,7 +221,7 @@ void UWeaponBipodDeploymentComponent::FireDeployCue(bool bSeat)
     auto* Sound=C->GetCachedMechanicalSound(Path);
     if(!Sound){UE_LOG(LogTemp,Warning,TEXT("Bipod %s cue missing: %s"),bSeat?TEXT("seat"):TEXT("lift"),*Path);return;}
     const FVector At=C->FirstPersonCamera?C->FirstPersonCamera->GetComponentLocation():C->GetActorLocation()+FVector(0,0,90);
-    UGameplayStatics::PlaySoundAtLocation(this,Sound,At,bSeat?1.18f:.72f,FMath::FRandRange(.97f,1.05f));
+    ColdSteelSpatialAudio::PlayAtLocation(this, Sound, At, EColdSteelAudioTier::IntimateFoley, bSeat?1.18f:.72f, FMath::FRandRange(.97f,1.05f));
 }
 
 void UWeaponBipodDeploymentComponent::BeginPlay()

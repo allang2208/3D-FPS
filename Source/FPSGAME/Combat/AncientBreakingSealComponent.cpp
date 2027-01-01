@@ -1,4 +1,5 @@
 #include "AncientBreakingSealComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "CombatStatusFormula.h"
 #include "../Weapons/AncientSealSeat.h"
 #include "../UI/ColdSteelItemReadCache.h"
@@ -184,7 +185,7 @@ void UAncientBreakingSealComponent::UpdateVisuals()
     OverheadMark->SetWorldScale3D(FVector(OverheadScale*(1.f+.08f*FMath::Exp(-VisualAge*8.f))));
     OverheadMID->SetScalarParameterValue(TEXT("MarkOpacity"),TailFade*(.82f+.08f*FMath::Sin(Phase)+.10f*FMath::Exp(-VisualAge*8.f)));
     OverheadMark->SetVisibility(true);
-    if(!bPlayedSound&&HitSound){bPlayedSound=true;if(VisualAge<.45f)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Point,.22f);}
+    if(!bPlayedSound&&HitSound){bPlayedSound=true;if(VisualAge<.45f)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Point, EColdSteelAudioTier::SkillAndMagic, .22f);}
 }
 void UAncientBreakingSealComponent::EndPlay(const EEndPlayReason::Type Reason)
 {

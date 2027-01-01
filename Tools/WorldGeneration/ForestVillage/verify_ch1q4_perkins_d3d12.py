@@ -83,7 +83,8 @@ def run():
         hx, hy = px + HAND_OFFSET[0], py + HAND_OFFSET[1]
         hz = ground_z(region, hx, hy)
         hand_yaw = math.degrees(math.atan2(py - hy, px - hx))
-        hand = spawn_cls(u.FleshHandMonster, u.Vector(hx, hy, hz + 88.0), u.Rotator(0.0, 0.0, hand_yaw))
+        hand_cls = u.load_class(None, "/Game/Monsters/FleshHand/BP_FleshHand.BP_FleshHand_C") or u.FleshHandMonster
+        hand = spawn_cls(hand_cls, u.Vector(hx, hy, hz + 88.0), u.Rotator(0.0, 0.0, hand_yaw))
 
         # Spawn Perkins's mount facing toward Witch/FleshHand midpoint
         aim_yaw = math.degrees(math.atan2(wy - py, wx - px))

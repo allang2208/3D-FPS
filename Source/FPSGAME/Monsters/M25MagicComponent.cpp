@@ -1,4 +1,5 @@
 #include "M25MagicComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterTargeting.h"
 #include "MonsterDamageBalance.h"
 #include "../Combat/RangedAttackQuery.h"
@@ -526,10 +527,10 @@ void UM25MagicComponent::MulticastImpact_Implementation(FVector_NetQuantize Star
             true, true, ENCPoolMethod::AutoRelease);
     USoundBase* Sound = bLance && Monster.IsValid() && Monster->LanceReleaseSound
         ? Monster->LanceReleaseSound.Get() : ReleaseSound.Get();
-    if (Sound) UGameplayStatics::PlaySoundAtLocation(this, Sound, Start, bLance ? 1.f : .55f);
+    if (Sound) ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Start, EColdSteelAudioTier::SkillAndMagic, bLance ? 1.f : .55f);
     // Player lance recipe: the discharge crack fires at the muzzle, the cast tail lands on the endpoint.
     if (bLance && LanceTailSound.Get())
-        UGameplayStatics::PlaySoundAtLocation(this, LanceTailSound.Get(), Point, .8f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, LanceTailSound.Get(), Point, EColdSteelAudioTier::SkillAndMagic, .8f);
 }
 
 void UM25MagicComponent::Cancel()

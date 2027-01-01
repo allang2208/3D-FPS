@@ -1,4 +1,5 @@
 #include "SymbioticHeartBoss.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterCorpseMeshComponent.h"
 #include "MonsterMeleeFootwork.h"
 
@@ -1765,7 +1766,7 @@ void ASymbioticHeartBoss::MulticastKickImpactFX_Implementation(FVector_NetQuanti
 	}
 	if (USoundBase* Sfx = LoadObject<USoundBase>(nullptr, SymbioticBossAssets::KickHitSfxPath))
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, Sfx, HitLoc, 1.15f, 0.78f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, Sfx, HitLoc, EColdSteelAudioTier::HeavyDefense, 1.15f, 0.78f);
 	}
 	for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
 	{

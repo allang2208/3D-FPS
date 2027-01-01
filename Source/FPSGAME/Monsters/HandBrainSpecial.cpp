@@ -1,4 +1,5 @@
 #include "HandBrainMonster.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterMeleeFootwork.h"
 #include "UObject/Package.h"
 #include "HandBrainEffects.h"
@@ -405,8 +406,7 @@ void AHandBrainMonster::PresentPalms()
         if((SoundEvents&Bit)||Elapsed<0)continue;
         SoundEvents|=Bit;
         const bool Hit=J&&AttackCast.Connected;
-        if(Elapsed<.14f)UGameplayStatics::PlaySoundAtLocation(this,Hit?SlamSound.Get():MoveSound.Get(),
-            Point,Hit?.79f:.50f,Hit?.86f:(J?1.24f:1.65f));
+        if(Elapsed<.14f)ColdSteelSpatialAudio::PlayAtLocation(this, Hit?SlamSound.Get():MoveSound.Get(), Point, EColdSteelAudioTier::SkillAndMagic, Hit?.79f:.50f, Hit?.86f:(J?1.24f:1.65f));
     }
 }
 
@@ -453,7 +453,7 @@ void AHandBrainMonster::TickSpecialAttack()
         if(!(SoundEvents&1)&&GetNetMode()!=NM_DedicatedServer)
         {
             SoundEvents|=1;
-            if(StateSeconds<SweepEnd.Time)UGameplayStatics::PlaySoundAtLocation(this,MoveSound,GetActorLocation(),.90f,.96f);
+            if(StateSeconds<SweepEnd.Time)ColdSteelSpatialAudio::PlayAtLocation(this, MoveSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .90f, .96f);
         }
         if(Authority)SweepContacts(FMath::Clamp((PoseTime-SweepStart.Clip)/(SweepEnd.Clip-SweepStart.Clip),0.f,1.f));
         // The support beat is after the damaging arc. Never replay it after a
@@ -465,7 +465,7 @@ void AHandBrainMonster::TickSpecialAttack()
             {
                 const double Side=State==EHandBrainState::SweepRight?1.:-1.;
                 const FVector At=GetActorLocation()+FRotator(0,AttackCast.Yaw+Side*171.,0).Vector()*138.-FVector(0,0,102);
-                UGameplayStatics::PlaySoundAtLocation(this,SlamSound,At,.74f,.78f);
+                ColdSteelSpatialAudio::PlayAtLocation(this, SlamSound, At, EColdSteelAudioTier::SkillAndMagic, .74f, .78f);
             }
         }
     }

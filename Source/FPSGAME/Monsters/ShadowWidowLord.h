@@ -67,7 +67,7 @@ public:
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
     virtual void BeginPlay() override;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Widow|Stats")
-    float MagicAttack=84.f;
+    float MagicAttack=114.f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))
     float SundialDamageMultiplier=1.15f;
     UPROPERTY(EditDefaultsOnly, Category="Widow|Combat",meta=(ClampMin="0"))

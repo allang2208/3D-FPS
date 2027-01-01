@@ -1,4 +1,5 @@
 #include "LoadbearerLord.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "LoadbearerResonator.h"
 #include "LoadbearerStoneBody.h"
 #include "Components/AudioComponent.h"
@@ -88,10 +89,9 @@ struct FLoadbearerAudio
         if(Layer)
         {
             Fade(*Layer);
-            *Layer=UGameplayStatics::SpawnSoundAtLocation(&Lord,Sound,At,FRotator::ZeroRotator,Level,Pitch);
+            *Layer=ColdSteelSpatialAudio::SpawnAtLocation(&Lord, Sound, At, EColdSteelAudioTier::HeavyDefense, Level, Pitch);
         }
-        else UGameplayStatics::PlaySoundAtLocation(&Lord,Sound,At,FRotator::ZeroRotator,Level,Pitch,
-            0.f,nullptr,nullptr,&Lord);
+        else UGameplayStatics::PlaySoundAtLocation(&Lord, Sound, At, FRotator::ZeroRotator, Level, Pitch, 0.f, ColdSteelSpatialAudio::ResolveAttenuation(&Lord, Sound, EColdSteelAudioTier::HeavyDefense), ColdSteelSpatialAudio::ResolveConcurrency(&Lord, Sound, EColdSteelAudioTier::HeavyDefense), &Lord);
     }
 };
 

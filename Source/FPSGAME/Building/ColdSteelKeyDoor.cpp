@@ -1,4 +1,5 @@
 #include "ColdSteelKeyDoor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../FPSGAMECharacter.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
@@ -26,7 +27,7 @@ void AColdSteelKeyDoor::MulticastKeySound_Implementation(bool bUnlock)
 {
     if(GetNetMode()==NM_DedicatedServer)return;
     if(auto* Sound=bUnlock?UnlockSound.Get():LockedSound.Get())
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation());
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, GetActorLocation(), EColdSteelAudioTier::IntimateFoley);
 }
 
 void AColdSteelKeyDoor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

@@ -1,4 +1,5 @@
 #include "VillageSmartTurret.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Weapons/QBZ191HeatComponent.h"
 #include "../Weapons/QBZ191VentComponent.h"
 #include "TownEnergy.h"
@@ -1206,7 +1207,7 @@ void AVillageSmartTurret::MulticastShotFX_Implementation(FVector_NetQuantize Muz
     }
     if (IsValid(CachedFireSound))
     {
-        UGameplayStatics::PlaySoundAtLocation(this, CachedFireSound, MuzzlePos, 0.85f, 1.f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, CachedFireSound, MuzzlePos, EColdSteelAudioTier::HeavyDefense, 0.85f, 1.f);
     }
 }
 

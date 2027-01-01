@@ -1,4 +1,5 @@
 #include "HandBrainMonster.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "MonsterMeleeFootwork.h"
 #include "MonsterSpellAim.h"
 #include "HandBrainContact.h"
@@ -281,7 +282,7 @@ bool AHandBrainMonster::StartAttack(bool bHowl)
 void AHandBrainMonster::DealSlam()
 {
  if(bSlamConsumed||Dead())return;bSlamConsumed=true;
- if(GetNetMode()!=NM_DedicatedServer&&SlamSound)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);
+ if(GetNetMode()!=NM_DedicatedServer&&SlamSound)ColdSteelSpatialAudio::PlayAtLocation(this, SlamSound, SlamCenter, EColdSteelAudioTier::SkillAndMagic, .9f);
  if(IceWallCombat::ApplyMelee(this,Target.Get(),SlamTriggerRange,FMath::Max(0.f,PhysicalAttack*SlamDamageMultiplier)))return;
  TArray<APawn*> Victims;
  MonsterTargeting::GatherAreaOpponents(GetWorld(),SlamCenter,SlamRadius+170.f,Victims);
@@ -320,7 +321,7 @@ void AHandBrainMonster::Tick(float Dt)
   if(State==EHandBrainState::Slam)
   {
    if(SlamClip)GetMesh()->SetPosition(FMath::Min(StateSeconds,2.f),false);
-   if(!bSlamConsumed&&StateSeconds>=1.f){bSlamConsumed=true;if(SlamSound&&StateSeconds<=1.14f)UGameplayStatics::PlaySoundAtLocation(this,SlamSound,SlamCenter,.9f);}
+   if(!bSlamConsumed&&StateSeconds>=1.f){bSlamConsumed=true;if(SlamSound&&StateSeconds<=1.14f)ColdSteelSpatialAudio::PlayAtLocation(this, SlamSound, SlamCenter, EColdSteelAudioTier::SkillAndMagic, .9f);}
   }
   else if(State==EHandBrainState::Howl)
   {
@@ -369,7 +370,7 @@ void AHandBrainMonster::Tick(float Dt)
   return;
  }
  if(State==EHandBrainState::Stagger){if(StateSeconds>=StaggerSeconds)Combat->FinishReaction();return;}
- if(State==EHandBrainState::Chase||State==EHandBrainState::Returning){const float Ratio=FMath::Clamp(GetVelocity().Size2D()/WalkSpeed,.2f,1.5f);GetMesh()->SetPlayRate(Ratio);StepClock+=Dt*Ratio;if(StepClock>=.5f&&GetVelocity().Size2D()>10){StepClock=0;if(MoveSound)UGameplayStatics::PlaySoundAtLocation(this,MoveSound,GetActorLocation(),.35f);}}
+ if(State==EHandBrainState::Chase||State==EHandBrainState::Returning){const float Ratio=FMath::Clamp(GetVelocity().Size2D()/WalkSpeed,.2f,1.5f);GetMesh()->SetPlayRate(Ratio);StepClock+=Dt*Ratio;if(StepClock>=.5f&&GetVelocity().Size2D()>10){StepClock=0;if(MoveSound)ColdSteelSpatialAudio::PlayAtLocation(this, MoveSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .35f);}}
 
 }
 void AHandBrainMonster::InterruptAttack(float Seconds){if(!HasAuthority()||Dead())return;bSlamConsumed=true;StaggerSeconds=FMath::Max(.1f,Seconds);SetState(EHandBrainState::Stagger);Combat->BeginReaction(StaggerSeconds);}

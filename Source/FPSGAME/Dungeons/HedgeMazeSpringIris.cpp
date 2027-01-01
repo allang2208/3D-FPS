@@ -1,4 +1,5 @@
 #include "HedgeMazeSpringIris.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -231,7 +232,7 @@ void AHedgeMazeSpringIris::PlayHarvestCue(const APlayerController* PC, const FVe
 	}
 	if (Cue)
 	{
-		UGameplayStatics::PlaySoundAtLocation(World, Cue, WorldLoc, 0.70f, FMath::FRandRange(1.02f, 1.16f));
+		ColdSteelSpatialAudio::PlayAtLocation(World, Cue, WorldLoc, EColdSteelAudioTier::IntimateFoley, 0.70f, FMath::FRandRange(1.02f, 1.16f));
 	}
 }
 

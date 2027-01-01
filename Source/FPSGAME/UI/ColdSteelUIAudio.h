@@ -20,7 +20,9 @@ namespace ColdSteelUIAudio
 		/** Lighter crisp tick for selecting/picking slots, cards, map markers, wheel sectors, or sliders. */
 		Slot,
 		/** Slightly lower grounded confirmation when dropping/seating an item or skill into a slot. */
-		SlotDrop
+		SlotDrop,
+		/** Celebratory ascending military snare fanfare when a tutorial or main quest step completes. */
+		QuestComplete
 	};
 
 	/** Plays a UI cue using the preloaded sound from UColdSteelUIAudioSubsystem (debounced). */
@@ -49,6 +51,7 @@ class FPSGAME_API UColdSteelUIAudioSubsystem : public UGameInstanceSubsystem
 
 public:
 	static constexpr const TCHAR* ButtonClickAssetPath = TEXT("/Game/Audio/GamedevUI20261002/S_Button_Click.S_Button_Click");
+	static constexpr const TCHAR* QuestCompleteAssetPath = TEXT("/Game/Audio/QuestFeedback20270101/SW_QuestStep_Complete_Fanfare.SW_QuestStep_Complete_Fanfare");
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
@@ -67,15 +70,20 @@ private:
 	friend class FColdSteelUIAudioInputProcessor;
 
 	USoundBase* ResolveClickSound();
+	USoundBase* ResolveQuestCompleteSound();
 	void NotifyProcessorButtonPressed();
 	void NotifyProcessorButtonReleased();
 
 	UPROPERTY(Transient)
 	TObjectPtr<USoundBase> ButtonClickSound;
 
+	UPROPERTY(Transient)
+	TObjectPtr<USoundBase> QuestCompleteSound;
+
 	TSharedPtr<IInputProcessor> InputProcessor;
 
 	double LastPlayTime = -100.0;
+	double LastQuestCompletePlayTime = -100.0;
 	double LastProcessorButtonPressTime = -100.0;
 	double LastProcessorButtonReleaseTime = -100.0;
 	bool bProcessorButtonHeld = false;

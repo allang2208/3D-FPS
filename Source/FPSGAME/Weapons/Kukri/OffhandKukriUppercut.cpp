@@ -1,4 +1,5 @@
 #include "OffhandKukriComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "AstralEclipseRune.h"
 #include "../../Combat/FPSAttackQuery.h"
 #include "KukriDecisiveComponent.h"
@@ -332,7 +333,7 @@ void UOffhandKukriComponent::ConfirmUpperImpact(const FHitResult& Hit,bool bWorl
     {
         if(bUpperWallHit||bUpperImpactConfirmed)return;
         bUpperWallHit=true;UppercutHitStop=KukriRhythm::WallStopSeconds;UppercutImpactAge=0.f;UppercutImpactKick=.7f;
-        if(WallSound)UGameplayStatics::PlaySoundAtLocation(this,WallSound,Hit.ImpactPoint,.55f,1.15f);
+        if(WallSound)ColdSteelSpatialAudio::PlayAtLocation(this, WallSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .55f, 1.15f);
         return;
     }
     // One confirmed-hit cue per swing; every target still gets its own damage receipt.
@@ -341,10 +342,9 @@ void UOffhandKukriComponent::ConfirmUpperImpact(const FHitResult& Hit,bool bWorl
     UppercutHitStop=KukriRhythm::FleshStopSeconds*KukriRhythm::Swings[KukriRhythm::UppercutStage].HitStopScale;
     UppercutImpactAge=0.f;
     UppercutImpactKick=KukriRhythm::ImpactKick*KukriRhythm::Swings[KukriRhythm::UppercutStage].ImpactScale;
-    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,.95f,1.04f);
+    if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .95f, 1.04f);
     if(ThudSounds.Num())
-        UGameplayStatics::PlaySoundAtLocation(this,ThudSounds[FMath::RandRange(0,ThudSounds.Num()-1)],Hit.ImpactPoint,
-            KukriRhythm::StabThudVolume,KukriRhythm::StabThudPitch);
+        ColdSteelSpatialAudio::PlayAtLocation(this, ThudSounds[FMath::RandRange(0,ThudSounds.Num()-1)], Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, KukriRhythm::StabThudVolume, KukriRhythm::StabThudPitch);
 }
 
 void UOffhandKukriComponent::ResetUpperStrike()

@@ -1,4 +1,5 @@
 #include "FPSFireballProjectile.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Monsters/ShadowPlate.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/MonsterSpellAim.h"
@@ -442,7 +443,7 @@ void AFPSFireballProjectile::PresentMoltenUpgrade()
     if(MoltenSound)
     {
         if(Shooter && Shooter->IsLocallyControlled())UGameplayStatics::PlaySound2D(this,MoltenSound,.58f,1.22f);
-        else UGameplayStatics::PlaySoundAtLocation(this,MoltenSound,GetActorLocation(),.52f,1.22f);
+        else ColdSteelSpatialAudio::PlayAtLocation(this, MoltenSound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .52f, 1.22f);
     }
 }
 void AFPSFireballProjectile::PresentAftershock()
@@ -521,7 +522,7 @@ void AFPSFireballProjectile::SpawnImpactEffects(const FVector& Contact,const FVe
         {
             const float Volume=bAftershock?.62f:(bMolten?.82f:.72f);
             const float Pitch=bAftershock?FMath::FRandRange(.80f,.88f):FMath::FRandRange(.96f,1.04f);
-            UGameplayStatics::PlaySoundAtLocation(World,Sound,Contact,Volume,Pitch);
+            ColdSteelSpatialAudio::PlayAtLocation(World, Sound, Contact, EColdSteelAudioTier::SkillAndMagic, Volume, Pitch);
         }
     };
     if(!bImpactOnly)
@@ -692,7 +693,7 @@ void AFireballWildfireBurst::Present()
     Light->SetAttenuationRadius(NetRadius*.9f);
     LightPeak=5500.f*FMath::Clamp(Scale*1.4f,.6f,1.4f);
     Light->SetIntensity(LightPeak);
-    if(Sound)UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation(),.42f,FMath::FRandRange(1.22f,1.32f));
+    if(Sound)ColdSteelSpatialAudio::PlayAtLocation(this, Sound, GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .42f, FMath::FRandRange(1.22f,1.32f));
 }
 void AFireballWildfireBurst::Tick(float Delta)
 {

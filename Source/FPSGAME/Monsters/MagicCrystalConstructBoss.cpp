@@ -1,4 +1,5 @@
 #include "MagicCrystalConstructBoss.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "BlueCrystalKnightAttacks.h"
 #include "BlueCrystalKnight.h"
@@ -1954,7 +1955,7 @@ void AMagicCrystalConstructBoss::MulticastImpactBurst_Implementation(FVector_Net
 	}
 	if (PulseSoundAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, PulseSoundAsset, Pos, bLargePulse ? 1.08f : 0.86f, bLargePulse ? 0.80f : 1.04f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, PulseSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, bLargePulse ? 1.08f : 0.86f, bLargePulse ? 0.80f : 1.04f);
 	}
 }
 
@@ -1969,7 +1970,7 @@ void AMagicCrystalConstructBoss::MulticastCoreWeakspotFlash_Implementation(FVect
 	}
 	if (PulseSoundAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, PulseSoundAsset, Pos, 0.68f, 1.56f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, PulseSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 0.68f, 1.56f);
 	}
 }
 
@@ -1984,11 +1985,11 @@ void AMagicCrystalConstructBoss::MulticastPhaseExplosion_Implementation(bool bDe
 		// Seismic destabilization buildup audio cue (0.00-0.60s)
 		if (VolleyCastSoundAsset)
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, VolleyCastSoundAsset, Pos, 1.15f, 0.72f);
+			ColdSteelSpatialAudio::PlayAtLocation(this, VolleyCastSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 1.15f, 0.72f);
 		}
 		if (PulseSoundAsset)
 		{
-			UGameplayStatics::PlaySoundAtLocation(this, PulseSoundAsset, Pos, 0.95f, 0.65f);
+			ColdSteelSpatialAudio::PlayAtLocation(this, PulseSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 0.95f, 0.65f);
 		}
 		return;
 	}
@@ -2016,11 +2017,11 @@ void AMagicCrystalConstructBoss::MulticastPhaseExplosion_Implementation(bool bDe
 	// 3) Layered shattering mountain audio
 	if (DeathSoundAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, DeathSoundAsset, Pos, 1.35f, 0.74f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, DeathSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 1.35f, 0.74f);
 	}
 	if (PulseSoundAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, PulseSoundAsset, Pos, 1.20f, 0.78f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, PulseSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 1.20f, 0.78f);
 	}
 }
 
@@ -2423,7 +2424,7 @@ void AMagicCrystalConstructBoss::PlayDeathShatterLocal()
 	if (DeathSoundAsset)
 	{
 		// V3: BlueCrystalResearcher's self-blast ResonancePulse attack SFX on death detonation!
-		UGameplayStatics::PlaySoundAtLocation(this, DeathSoundAsset, Pos, 1.38f, 0.86f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, DeathSoundAsset, Pos, EColdSteelAudioTier::HeavyDefense, 1.38f, 0.86f);
 	}
 }
 

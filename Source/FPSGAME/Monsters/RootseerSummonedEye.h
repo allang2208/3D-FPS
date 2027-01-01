@@ -85,12 +85,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") FText DisplayName = FText::FromString(TEXT("召唤魔眼"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") EMonsterRank Rank = EMonsterRank::Normal;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats", Replicated) float MaxHealth = 650.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerEye|Stats", Replicated) float Health = 650.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats", Replicated) float MaxHealth = 900.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "RootseerEye|Stats", Replicated) float Health = 900.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 PhysicalDefense = 36;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 MagicDefense = 48;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") int32 CriticalResistance = 16;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") float MagicAttack = 48.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Stats") float MagicAttack = 60.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Formation", meta = (Units = "s")) float MaterializeDuration = 1.35f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RootseerEye|Formation", meta = (Units = "cm")) float FollowForwardOffset = 38.f;

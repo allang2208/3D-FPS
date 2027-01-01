@@ -1,4 +1,5 @@
 #include "OffhandKukriComponent.h"
+#include "../../Audio/ColdSteelSpatialAudio.h"
 #include "KukriWeaponComponent.h"
 #include "KukriDecisiveComponent.h"
 #include "OffhandKukriAuthoredPose.h"
@@ -338,17 +339,16 @@ void UOffhandKukriComponent::ConfirmQuickImpact(const FHitResult& Hit,bool bWorl
         bWallHit=true;QuickHitStop=KukriRhythm::WallStopSeconds;QuickImpactAge=0.f;
         QuickImpactKick=KukriRhythm::ImpactKick*KukriQuickRhythm::ImpactScale*.6f;
         if(auto* Sound=LoadObject<USoundBase>(nullptr,OffhandStrikeWallPath))
-            UGameplayStatics::PlaySoundAtLocation(this,Sound,Hit.ImpactPoint,.55f,1.15f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, .55f, 1.15f);
         SpawnContactFX(Hit,true);
         return;
     }
     bImpactConfirmed=true;QuickImpactAge=0.f;
     QuickHitStop=KukriRhythm::FleshStopSeconds*(bHatchetQuickCombat?HatchetChopRhythm::Swing.HitStopScale:ThrustHitStopScale);
     QuickImpactKick=KukriRhythm::ImpactKick*KukriQuickRhythm::ImpactScale*ThrustImpactScale;
-    if(HitSound)UGameplayStatics::PlaySoundAtLocation(this,HitSound,Hit.ImpactPoint,1.f,.9f);
+    if(HitSound)ColdSteelSpatialAudio::PlayAtLocation(this, HitSound, Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, 1.f, .9f);
     if(ThudSounds.Num())
-        UGameplayStatics::PlaySoundAtLocation(this,ThudSounds[FMath::RandRange(0,ThudSounds.Num()-1)],Hit.ImpactPoint,
-            KukriRhythm::StabThudVolume,KukriRhythm::StabThudPitch*KukriQuickRhythm::ThudPitchScale);
+        ColdSteelSpatialAudio::PlayAtLocation(this, ThudSounds[FMath::RandRange(0,ThudSounds.Num()-1)], Hit.ImpactPoint, EColdSteelAudioTier::BowAndMelee, KukriRhythm::StabThudVolume, KukriRhythm::StabThudPitch*KukriQuickRhythm::ThudPitchScale);
 }
 
 void UOffhandKukriComponent::CaptureContactEdge(const FColdSteelItem& Item)

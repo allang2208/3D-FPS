@@ -101,8 +101,8 @@ AChestSerpentElite::AChestSerpentElite(const FObjectInitializer& ObjectInitializ
     DisguiseChest->bReceivesDecals = false;
     DisguiseChest->SetCullDistance(5800.f);
     DisguiseChest->SetHiddenInGame(true);
-	MaxHealth = Health = 4600.f;
-	AttackDamage = 84.f; // JawBite 1.20x=101; TailSweep 1.10x=92; LungeBite 1.45x=122; GroundSlam 1.65x=139
+	MaxHealth = Health = 7400.f;
+	AttackDamage = 140.f; // V16.4: JawBite 1.20x=168; TailSweep 1.10x=154; LungeBite 1.45x=203; GroundSlam 1.65x=231
 	WalkSpeed = 260.f;
 	AnimationWalkSpeed = 230.f;
 	AggroRadius = 2100.f;

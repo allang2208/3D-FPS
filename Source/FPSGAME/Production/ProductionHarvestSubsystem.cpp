@@ -1,4 +1,5 @@
 #include "ProductionHarvestSubsystem.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ProductionObservers.h"
 #include "ProductionHarvestAssets.h"
 #include "ProductionBreakEffect.h"
@@ -40,7 +41,7 @@ bool CanPlayRockAudio(const UWorld* World)
 void PlayLoadedRockSound(UWorld* World,const FVector& At,const FSoftObjectPath& Path)
 {
     if(auto* Sound=Cast<USoundBase>(Path.ResolveObject()))
-        UGameplayStatics::PlaySoundAtLocation(World,Sound,At,.8f);
+        ColdSteelSpatialAudio::PlayAtLocation(World, Sound, At, EColdSteelAudioTier::IntimateFoley, .8f);
     else
         UE_LOG(LogTemp,Warning,TEXT("Harvest rock audio unavailable: %s"),*Path.ToString());
 }

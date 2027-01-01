@@ -149,13 +149,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") FText DisplayName = FText::FromString(TEXT("提灯畸偶"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 Level = 8;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") EMonsterRank Rank = EMonsterRank::Normal;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats", Replicated) float MaxHealth = 450.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LanternHusk|Stats", Replicated) float Health = 450.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats", Replicated) float MaxHealth = 620.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "LanternHusk|Stats", Replicated) float Health = 620.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 PhysicalDefense = 42;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 MagicDefense = 52;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int32 CriticalResistance = 22;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float PhysicalAttack = 42.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float MagicAttack = 44.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float PhysicalAttack = 70.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") float MagicAttack = 62.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "LanternHusk|Stats") int64 ExperienceReward = 380;
 
 	// ── Locomotion & AI Ranges ────────────────────────────────────────────

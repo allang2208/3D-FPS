@@ -1,4 +1,5 @@
 #include "GantryWinchJuggernautAttacks.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 
 #include "DemolisherBombProjectile.h"
 #include "FPSCombatHealthComponent.h"
@@ -569,7 +570,7 @@ void AGantrySlagBoulderProjectile::Tick(float DeltaSeconds)
 			}
 			if (LaunchSfxAsset && (Now - LaunchTime) < 0.35)
 			{
-				UGameplayStatics::PlaySoundAtLocation(this, LaunchSfxAsset, FVector(LaunchOrigin), 0.78f, FMath::FRandRange(0.76f, 0.86f));
+				ColdSteelSpatialAudio::PlayAtLocation(this, LaunchSfxAsset, FVector(LaunchOrigin), EColdSteelAudioTier::HeavyDefense, 0.78f, FMath::FRandRange(0.76f, 0.86f));
 			}
 		}
 		UpdateFlightFXParamsLocal(PrevPos, CurPos, Vel, DeltaSeconds);
@@ -744,7 +745,7 @@ void AGantrySlagBoulderProjectile::PresentDetonationLocal()
 	}
 	if (ImpactSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSfxAsset, Origin, 0.95f, FMath::FRandRange(0.84f, 0.96f));
+		ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSfxAsset, Origin, EColdSteelAudioTier::HeavyDefense, 0.95f, FMath::FRandRange(0.84f, 0.96f));
 	}
 	GantryAttackAssets::TriggerLocalCameraShake(World, Origin, 760.f, 0.58f);
 }
@@ -1227,11 +1228,11 @@ void AGantryEmpoweredFireball::PresentLaunchLocal()
 	}
 	if (LaunchCastSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, LaunchCastSfxAsset, Pos, 1.15f, 0.72f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, LaunchCastSfxAsset, Pos, EColdSteelAudioTier::HeavyDefense, 1.15f, 0.72f);
 	}
 	if (ImpactSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSfxAsset, Pos, 0.58f, 0.76f);
+		ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSfxAsset, Pos, EColdSteelAudioTier::HeavyDefense, 0.58f, 0.76f);
 	}
 	ClientPrevPos = Pos;
 }
@@ -1595,7 +1596,7 @@ void AGantryEmpoweredFireball::PresentExplosionLocal()
 	}
 	if (ImpactSfxAsset)
 	{
-		UGameplayStatics::PlaySoundAtLocation(this, ImpactSfxAsset, Contact, 1.15f, FMath::FRandRange(0.78f, 0.86f));
+		ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSfxAsset, Contact, EColdSteelAudioTier::HeavyDefense, 1.15f, FMath::FRandRange(0.78f, 0.86f));
 	}
 	GantryAttackAssets::TriggerLocalCameraShake(World, Contact, 1000.f, 0.92f);
 }

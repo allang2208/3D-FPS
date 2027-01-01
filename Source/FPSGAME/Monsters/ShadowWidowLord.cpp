@@ -52,9 +52,9 @@ AShadowWidowLord::AShadowWidowLord(const FObjectInitializer& ObjectInitializer)
     Tags.AddUnique(TEXT("ShadowWidow"));
     Rank = EMonsterRank::Lord;
     Level = 11;
-    MaxHealth = Health = 4800.f;
-    AttackDamage = 72.f;
-    MagicAttack = 84.f;
+    MaxHealth = Health = 7800.f;
+    AttackDamage = 130.f;
+    MagicAttack = 114.f;
     ExperienceReward = 920;
     AttackRange = 460.f;
     AggroRadius = 1900.f;
@@ -467,9 +467,9 @@ void AShadowWidowLord::ConfigureAsTrueBossAllyAuthority(APawn* TargetBoss)
     ExperienceReward = 0;
     AggroRadius = 4400.f;
     WalkSpeed = 245.f;
-    AttackDamage = 135.f;
-    MagicAttack = 135.f;
-    MaxHealth = 6500.f;
+    AttackDamage = 175.f;
+    MagicAttack = 175.f;
+    MaxHealth = 10400.f;
     Health = MaxHealth;
     if (UCharacterMovementComponent* Move = GetCharacterMovement())
     {

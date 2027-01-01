@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "mastered_at": "2027-01-01T07:53:06Z",
+  "spec_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\QuestCompleteDrum_20270101\\master_spec.json",
+  "user_auditioned": false,
+  "gameplay_tested": false,
+  "items": [
+    {
+      "source_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\QuestCompleteDrum_20270101\\Candidates_AscendV3\\02_snare_crescendo_fanfare_run.wav",
+      "source_sha256": "0c4e5bb4283806fe5006abfc83fd97559ec6ace39ca831c0154b4f9f93277ed4",
+      "master_path": "D:\\FPS3D\\FPSGAME\\SourceAssets\\QuestCompleteDrum_20270101\\Masters\\SW_QuestStep_Complete_Fanfare.wav",
+      "master_sha256": "2b52c0af1d8b7a6d167411a3525d0d4767349b3563239949ac1536e30eb89b55",
+      "orig_sample_rate": 48000,
+      "sample_rate": 48000,
+      "bit_depth": 24,
+      "channels": 2,
+      "duration_sec": 1.4912,
+      "trimmed_lead_ms": 0.0,
+      "applied_gain_db": 0.08,
+      "peak_dbfs": -1.3,
+      "rms_dbfs": -15.18,
+      "seamless_loop": false,
+      "dsp": {
+        "mono": false,
+        "highpass_hz": 70.0,
+        "trim_head": true,
+        "trim_tail": true,
+        "trim_threshold_db": -48.0,
+        "pre_pad_ms": 1.5,
+        "post_pad_ms": 25.0,
+        "fade_in_ms": 1.0,
+        "fade_out_ms": 15.0,
+        "loop_crossfade_sec": 0.0,
+        "target_rms_dbfs": -14.0,
+        "peak_ceiling_dbfs": -1.3
+      },
+      "name": "SW_QuestStep_Complete_Fanfare",
+      "preset": "sfx_oneshot"
+    }
+  ]
+}

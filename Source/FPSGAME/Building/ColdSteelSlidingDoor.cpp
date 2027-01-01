@@ -1,4 +1,5 @@
 #include "ColdSteelSlidingDoor.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ColdSteelDoor.h"
 #include "ColdSteelWindow.h"
 #include "ColdSteelRevolvingDoor.h"
@@ -213,7 +214,7 @@ void AColdSteelSlidingDoor::MulticastDoorSound_Implementation(bool bOpening)
 {
     if(GetNetMode()==NM_DedicatedServer)return;
     if(auto* Sound=bOpening?OpenSound.Get():CloseSound.Get())
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,GetActorLocation());
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, GetActorLocation(), EColdSteelAudioTier::IntimateFoley);
 }
 
 void AColdSteelSlidingDoor::ToggleDoorFrom(const APawn* InstigatorPawn)

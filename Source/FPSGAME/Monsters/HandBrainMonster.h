@@ -71,9 +71,9 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> HowlSound;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<USoundBase> MoveSound;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Assets") TObjectPtr<UMaterialInterface> GroundRingMaterial;
- UPROPERTY(Replicated, EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MaxHealth=6800.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float PhysicalAttack=100.f;
- UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicAttack=100.f;
+ UPROPERTY(Replicated, EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MaxHealth=10800.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float PhysicalAttack=166.f;
+ UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicAttack=132.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") float MagicDefense=78.f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") int32 Level=13;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Stats") EMonsterRank Rank=EMonsterRank::Lord;
@@ -98,7 +98,7 @@ public:
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Combat") TArray<FString> WeakpointBones;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death",meta=(ToolTip="Fallback without a death clip; configured death clips hand off at 60%.")) float RagdollStartSeconds=1.15f;
  UPROPERTY(EditAnywhere,BlueprintReadWrite,Category="HandBrain|Death") float CorpseSeconds=15.f;
- UPROPERTY(Replicated, VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") float Health=6800.f;
+ UPROPERTY(Replicated, VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") float Health=10800.f;
  /** 复制给远端：客户端 OnRep 重放 SetState 驱动同款动画/表现切换。 */
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime",ReplicatedUsing=OnRep_State) EHandBrainState State=EHandBrainState::Idle;
  UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="HandBrain|Runtime") int32 SlamHits=0;
@@ -118,6 +118,7 @@ public:
 private:
  void SetState(EHandBrainState NewState); void DealSlam(); void DealHowl(); void EnterRagdoll();
  virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    virtual bool IsNetRelevantFor(const AActor* RealViewer,const AActor* ViewTarget,const FVector& SrcLocation) const override;
  UPROPERTY(Replicated) double NetworkStateStarted=0.;
  // Sparse cue age for initial relevance or a temporarily unsynchronised clock.
  UPROPERTY(Replicated) uint16 AttackAgeMs=0;

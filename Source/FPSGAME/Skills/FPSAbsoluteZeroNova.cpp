@@ -1,4 +1,5 @@
 #include "FPSAbsoluteZeroNova.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSFrostSurfaceMesh.h"
 #include "FPSIceWall.h"
 #include "FPSIceWallComponent.h"
@@ -574,9 +575,9 @@ void AFPSAbsoluteZeroNova::BuildClientVisuals()
             }
         }
         if(auto* Boom=Cast<USoundBase>(Assets[7]))
-            UGameplayStatics::PlaySoundAtLocation(this,Boom,Center,1.25f,.80f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, Boom, Center, EColdSteelAudioTier::HeavyDefense, 1.25f, .80f);
         if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
-            UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,Center,1.05f,.72f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSfx, Center, EColdSteelAudioTier::HeavyDefense, 1.05f, .72f);
         ShakeNearbyPlayers(1.20f);
     }
 }
@@ -787,7 +788,7 @@ void AFPSAbsoluteZeroNova::LaunchShardsForWall(int32 WallIndex,const FAbsoluteZe
     if(GetNetMode()!=NM_DedicatedServer)
     {
         if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
-            UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,WallMid,1.1f,.92f);
+            ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSfx, WallMid, EColdSteelAudioTier::HeavyDefense, 1.1f, .92f);
         if(auto* BreakFX=Cast<UParticleSystem>(Assets[6]))
             UGameplayStatics::SpawnEmitterAtLocation(GetWorld(),BreakFX,WallMid+FVector(0,0,80),Outward.Rotation(),FVector(CastSnapshot.WallDetonateBlastRadiusCM>0.f?2.6f:2.f));
         if(CastSnapshot.WallDetonateBlastRadiusCM>0.f)
@@ -931,7 +932,7 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
                 }
             }
             if(auto* ChargeSfx=Cast<USoundBase>(Assets[9]))
-                UGameplayStatics::PlaySoundAtLocation(this,ChargeSfx,Center,1.05f,1.22f);
+                ColdSteelSpatialAudio::PlayAtLocation(this, ChargeSfx, Center, EColdSteelAudioTier::HeavyDefense, 1.05f, 1.22f);
         }
         if(CollapseInwardMist&&Age<CollapseT)
         {
@@ -965,9 +966,9 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
                         FX->SetVariableFloat(TEXT("User.DetailReduction"),0.f);
                     }
                 if(auto* Boom=Cast<USoundBase>(Assets[7]))
-                    UGameplayStatics::PlaySoundAtLocation(this,Boom,Center,1.35f,.70f);
+                    ColdSteelSpatialAudio::PlayAtLocation(this, Boom, Center, EColdSteelAudioTier::HeavyDefense, 1.35f, .70f);
                 if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
-                    UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,Center,1.15f,.85f);
+                    ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSfx, Center, EColdSteelAudioTier::HeavyDefense, 1.15f, .85f);
                 ShakeNearbyPlayers(1.45f);
             }
         }
@@ -1121,7 +1122,7 @@ void AFPSAbsoluteZeroNova::UpdateVisuals(float Delta,float CurrRadius)
                     {
                         bShatterAudioPlayed=true;
                         if(auto* ShatterSfx=Cast<USoundBase>(Assets[8]))
-                            UGameplayStatics::PlaySoundAtLocation(this,ShatterSfx,Center,.95f,.92f);
+                            ColdSteelSpatialAudio::PlayAtLocation(this, ShatterSfx, Center, EColdSteelAudioTier::HeavyDefense, .95f, .92f);
                     }
                     const int32 BurstCap=CastSnapshot.bDualCollapseCore?MaxCollapseShatterBursts:MaxShatterBursts;
                     if(S.bHeroSpire&&ShatterFX&&ShatterBurstsSpawned<BurstCap)

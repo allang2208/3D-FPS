@@ -100,6 +100,11 @@ description: UE5 游戏音频全流程工作流。通过用户 Google Colab Ultr
 - 原位保留：`compose_*.py` 配方、`FinalMasters/`、重建所需的最小原始音源、`LICENSE_CC0.txt` / `provenance.json` 与导入回执。
 - Git 公开推送严格遵守 `WORKFLOW.md` 第 5、8 节：按精确路径暂存源码、配置、工具、文档与 SKILL，不夹带未核准再分发二进制或并行会话脏索引。
 
+### 6. 统一 3D 空间音频引擎（`ColdSteelSpatialAudio`）与零漏衰减门禁（2027-01-01 沉淀）
+- **统一入口与 8 档空间衰减**：所有世界空间 3D 音效（NPC 射箭/战斗、城防设施、技能、怪物、武器、地牢、采集/建筑与环境循环）统一经 `Source/FPSGAME/Audio/ColdSteelSpatialAudio.h/.cpp`（`UColdSteelSpatialAudioSubsystem` + `ColdSteelSpatialAudio::PlayAtLocation / SpawnAtLocation / SpawnAttached / ApplyToComponent`）播放，内置 8 档衰减与并发（`IntimateFoley 18 m` / `BowAndMelee 32 m` / `SuppressedGun 36 m` / `SkillAndMagic 48 m` / `HeavyDefense 68 m` / `Gunfire 95 m` / `SiegeArtillery 110 m` / `AmbientLoop 24 m`），自动开启 `NaturalSound` 衰减、远距 LPF 空气吸收、`NonSpatializedRadius 35..85 cm`（防近距 1P 左右耳硬切）、轻量简模墙体遮挡（`bUseComplexCollisionForOcclusion=false`，`fps.Audio.Occlusion` 可控）、`StopFarthestThenPreventNew` 并发限流、`1.08×` 本地听者超距早退及三重专服短路（`IsRunningDedicatedServer() || NM_DedicatedServer || GI->IsDedicatedServerInstance()`）；若资产自带有效 3D `AttenuationSettings` 自动保留定制曲线；`DefaultEngine.ini` 保持 `AudioMaxChannels=64`。
+- **UE 5.8 反射设置 `VolumeScale`**：UE 5.8 中 `FSoundConcurrencySettings::VolumeScale` 为 `private`，C++ 动态构建并发配置时须经 `FindFProperty<FFloatProperty>(FSoundConcurrencySettings::StaticStruct(), TEXT("VolumeScale"))` 写入。
+- **静态零漏衰减门禁**：凡新增或改动任何 3D 音效调用点，收尾必须运行 `python -X utf8 Tools/Audio/validate_spatial_audio_gate.py` 并保证 `violations=0`。
+
 ## 领域专项衔接
 
 具体游戏玩法挂载、网络复制与动画时序继续遵守各领域参考，不另建冲突规范：

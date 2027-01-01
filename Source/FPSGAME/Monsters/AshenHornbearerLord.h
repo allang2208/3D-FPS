@@ -144,13 +144,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") FText DisplayName = FText::FromString(TEXT("烬角圣鹿"));
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 Level = 12;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") EMonsterRank Rank = EMonsterRank::Lord;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats", Replicated) float MaxHealth = 6000.f;
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AshenHornbearer|Stats", Replicated) float Health = 6000.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats", Replicated) float MaxHealth = 9400.f;
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "AshenHornbearer|Stats", Replicated) float Health = 9400.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 PhysicalDefense = 76;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 MagicDefense = 78;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int32 CriticalResistance = 32;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float PhysicalAttack = 92.f;
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float MagicAttack = 90.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float PhysicalAttack = 152.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") float MagicAttack = 122.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "AshenHornbearer|Stats") int64 ExperienceReward = 1060;
 
 	// ── Locomotion & AI Ranges (Envelope-Aware: 3-Node Boss Contact 170..174 cm -> Stop=285 cm, Melee=325/370 cm, SpinKick=345/400 cm) ──

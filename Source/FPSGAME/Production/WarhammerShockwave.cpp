@@ -1,4 +1,5 @@
 #include "WarhammerShockwave.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "WarhammerHeavyMotion.h"
@@ -214,5 +215,5 @@ void AWarhammerShockwave::PresentImpact()
     bSoundPlayed=true;
     if(auto* FX=GetWorld()->GetSubsystem<UWarhammerSlamFXSubsystem>())
         FX->Emit(GetActorLocation()-GetActorUpVector()*2.f,GetActorQuat(),MaxRadius,float(Clock()-StartedAt));
-    if(ImpactSound)UGameplayStatics::PlaySoundAtLocation(this,ImpactSound,GetActorLocation(),1.f,1.f);
+    if(ImpactSound)ColdSteelSpatialAudio::PlayAtLocation(this, ImpactSound, GetActorLocation(), EColdSteelAudioTier::IntimateFoley, 1.f, 1.f);
 }

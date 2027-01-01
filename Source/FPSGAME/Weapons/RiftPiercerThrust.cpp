@@ -1,4 +1,5 @@
 #include "RiftPiercerThrust.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/RangedAttackQuery.h"
 #include "../Combat/WeaponDamageTypes.h"
 #include "../Skills/ColdSteelSkillRules.h"
@@ -79,7 +80,7 @@ void ARiftPiercerThrust::SetupVisuals()
     if(!bImpactCuesPlayed)if(auto* Cue=Cast<USoundBase>(NetState.HitSound.ResolveObject()))
     {
         bImpactCuesPlayed=true;
-        for(const auto& Point:NetState.ImpactPoints)UGameplayStatics::PlaySoundAtLocation(this,Cue,Point,.95f,.80f);
+        for(const auto& Point:NetState.ImpactPoints)ColdSteelSpatialAudio::PlayAtLocation(this, Cue, Point, EColdSteelAudioTier::BowAndMelee, .95f, .80f);
     }
     const auto* Pawn=Cast<APawn>(GetOwner());
     if(GetNetMode()==NM_Client&&GetIsReplicated()&&NetState.bOwnerPredicted&&Pawn&&Pawn->IsLocallyControlled())return;

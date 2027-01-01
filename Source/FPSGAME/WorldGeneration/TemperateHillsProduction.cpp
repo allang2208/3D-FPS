@@ -1,4 +1,5 @@
 #include "TemperateHillsWorld.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Production/ProductionOreRocks.h"
 #include "ForestVillageRegion.h"
 #include "ForestVillageRelief.h"
@@ -178,7 +179,7 @@ void ATemperateHillsWorld::MulticastHarvestImpact_Implementation(bool Wood,bool 
         else Harvest->BurstRock(Point,ImpactSeed,false);
     }
     if(Stump)if(auto* Sound=Cast<USoundBase>(ProductionHarvestAssets::TreeSound(false).ResolveObject()))
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,Point,.7f,.9f+(ImpactSeed%11)*.01f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Point, EColdSteelAudioTier::BowAndMelee, .7f, .9f+(ImpactSeed%11)*.01f);
 }
 
 void ATemperateHillsWorld::MulticastRockBreak_Implementation(FVector_NetQuantize Base,FVector_NetQuantize Contact,uint16 RadiusCm,uint32 ImpactSeed)

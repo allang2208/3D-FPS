@@ -1,4 +1,5 @@
 #include "ThunderHammerRecallAudio.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "ThunderHammerThrown.h"
 #include "WarhammerAudioPaths.h"
 #include "Components/AudioComponent.h"
@@ -83,5 +84,5 @@ void AThunderHammerThrown::PlayRecallCatchAudio()
     bRecallCatchAudioPlayed=true;
     // Exactly the authoritative contact/hand-compression instant, not the
     // predicted travel timeout. Independent component keeps the clip's full tail.
-    UGameplayStatics::SpawnSoundAtLocation(this,RecallCatchSound,GetActorLocation());
+    ColdSteelSpatialAudio::SpawnAtLocation(this, RecallCatchSound, GetActorLocation(), EColdSteelAudioTier::HeavyDefense);
 }

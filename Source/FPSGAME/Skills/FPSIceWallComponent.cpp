@@ -1,4 +1,5 @@
 #include "FPSIceWallComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Combat/FPSAttackQuery.h"
 #include "../Monsters/UnknownSpellCombat.h"
 #include "PlayerSkillPreparation.h"
@@ -147,7 +148,7 @@ void UFPSIceWallComponent::ServiceQueue()
         bQueuedGather=false;bGathered=false;PreparedAge=PreviewAge=0;MessageUntil=0;
         Displayed=FIceWallPlacement();
         if(auto* Status=P->FindComponentByClass<UCombatStatusFormula>())Status->ConsumeChainSpell();
-        if(CastSound)UGameplayStatics::PlaySoundAtLocation(this,CastSound,P->GetActorLocation(),.5f);
+        if(CastSound)ColdSteelSpatialAudio::PlayAtLocation(this, CastSound, P->GetActorLocation(), EColdSteelAudioTier::SkillAndMagic, .5f);
         // 联机客人：种子/预览是本地表现壳；权威墙等 Phase1 上报后由服务端生成。
         if(GetWorld()->GetNetMode()==NM_Client){bNetPaid=true;NetPaidAt=GetWorld()->GetTimeSeconds();NetCast::Send(P,TEXT("iceWall"),0);}
     }

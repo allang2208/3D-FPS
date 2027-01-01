@@ -1,4 +1,5 @@
 #include "FPSElectricMagicComponent.h"
+#include "../Audio/ColdSteelSpatialAudio.h"
 #include "FPSFireballComponent.h"
 #include "NetCastUtils.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -133,7 +134,7 @@ void UFPSElectricMagicComponent::PlayDomainStartSound()
     if(!Sound)return;
     DomainSoundCastId=DomainCastId;
     if(DomainClock()-DomainStartedAt>1.25)return;
-    UGameplayStatics::PlaySoundAtLocation(this,Sound,DomainOrigin(),.6f);
+    ColdSteelSpatialAudio::PlayAtLocation(this, Sound, DomainOrigin(), EColdSteelAudioTier::HeavyDefense, .6f);
 }
 
 void UFPSElectricMagicComponent::MulticastDomainStrikeSound_Implementation(FVector_NetQuantize Point)
@@ -142,7 +143,7 @@ void UFPSElectricMagicComponent::MulticastDomainStrikeSound_Implementation(FVect
     if(bDomainActive&&GetOwner())
         PulseCloudFlash(DomainOrigin()+FVector(0,0,CloudTop-CloudThickness*.45f),1.15f);
     if(auto* Sound=Assets.IsValidIndex(5)?Cast<USoundBase>(Assets[5]):nullptr)
-        UGameplayStatics::PlaySoundAtLocation(this,Sound,Point,.35f);
+        ColdSteelSpatialAudio::PlayAtLocation(this, Sound, Point, EColdSteelAudioTier::HeavyDefense, .35f);
 }
 
 void UFPSElectricMagicComponent::NetDomainCastResult(uint8 Phase,uint8 Code,uint32 CastId)
