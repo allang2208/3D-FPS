@@ -1,0 +1,163 @@
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -31,14 +31,16 @@
+ 
+ namespace IronMineWorkerAssets
+ {
+-    const TCHAR* BodySK = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms.SK_WF2_Forearms");
++    const TCHAR* BodySK = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Forearms_Mine.SK_WF2_Forearms_Mine");
++    // Only this actor uses the miner material, independent of the randomized face's source camp.
++    const TCHAR* FaceMI = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/MI_Jason_FullFace_Mine.MI_Jason_FullFace_Mine");
+     const TCHAR* CoveredMat = TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered");
+ 
+     // Distinct Refit_20261220 outfit permutation vs LumberMill & Quarry, sharing SKM_Jason_body_Skeleton.
+     const TCHAR* RoleWorkwear[3] = {
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"),
+     };
+ 
+     struct FLook
+@@ -64,7 +66,7 @@
+     const TCHAR* AlightWagonLAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonL.A_WF2_AlightWagonL");
+     const TCHAR* AlightWagonRAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonR.A_WF2_AlightWagonR");
+ 
+-    const TCHAR* PickaxeSM = TEXT("/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe.SM_RusticPickaxe");
++    const TCHAR* PickaxeSM = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_RusticPickaxe_Mine.SM_RusticPickaxe_Mine");
+     const TCHAR* HammerSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.SM_QRY_MasonHammer");
+     const TCHAR* ChiselSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.SM_QRY_MasonChisel");
+     const TCHAR* CarriedOreSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.SM_QRY_CarriedStoneBlock");
+@@ -451,7 +453,7 @@
+         Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::CarriedOreSM));
+     }
+     FPSWorkerHeadAppearance::GatherWorkerRoleHeadAssetPaths(
+-        Look.Site, Look.Head, Paths);
++        Look.Site, Look.Head, Paths, IronMineWorkerAssets::FaceMI);
+ 
+     VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+         MoveTemp(Paths),
+@@ -617,7 +619,7 @@
+     }
+     FPSWorkerHeadAppearance::ApplyWorkerHead(
+         this, BodyMesh, HeadMesh, HeadGrooms,
+-        Look.Site, Look.Head, IronMineWorkerAssets::MaxDrawDistCm);
++        Look.Site, Look.Head, IronMineWorkerAssets::MaxDrawDistCm, IronMineWorkerAssets::FaceMI);
+ 
+     IronOreMatAsset = LoadObject<UMaterialInterface>(nullptr, Look.Material);
+     if (ClampedRole == 0)
+--- a/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.cpp
++++ b/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.cpp
+@@ -411,7 +411,8 @@
+ 	TArray<TObjectPtr<UGroomComponent>>& HeadGrooms,
+ 	EWorkerSite Site,
+ 	uint8 RoleIndex,
+-	float MaxDrawDistCm)
++	float MaxDrawDistCm,
++	const TCHAR* FaceOverride)
+ {
+ 	if (!Owner || !BodyMesh || !HeadMesh) return;
+ 
+@@ -453,7 +454,7 @@
+ 	HeadMesh->LDMaxDrawDistance = MaxDrawDistCm;
+ 	HeadMesh->MarkRenderStateDirty();
+ 
+-	if (auto* FaceMat = LoadObject<UMaterialInterface>(nullptr, FPSFaceCatalog::FaceMaterialPath))
++	if (auto* FaceMat = LoadObject<UMaterialInterface>(nullptr, FaceOverride ? FaceOverride : FPSFaceCatalog::FaceMaterialPath))
+ 	{
+ 		HeadMesh->SetMaterialByName(TEXT("lambert1"), FaceMat);
+ 	}
+@@ -698,10 +699,10 @@
+ 	return EOutpostVisualAction::Release;
+ }
+ 
+-void GatherWorkerRoleHeadAssetPaths(EWorkerSite Site, uint8 RoleIndex, TArray<FSoftObjectPath>& Out)
++void GatherWorkerRoleHeadAssetPaths(EWorkerSite Site, uint8 RoleIndex, TArray<FSoftObjectPath>& Out, const TCHAR* FaceOverride)
+ {
+ 	Out.AddUnique(FSoftObjectPath(FPSFaceCatalog::CustomizableHeadMeshPath));
+-	Out.AddUnique(FSoftObjectPath(FPSFaceCatalog::FaceMaterialPath));
++	Out.AddUnique(FSoftObjectPath(FaceOverride ? FaceOverride : FPSFaceCatalog::FaceMaterialPath));
+ 	Out.AddUnique(FSoftObjectPath(FPSFaceCatalog::EyeMaterialPath));
+ 	Out.AddUnique(FSoftObjectPath(FPSFaceCatalog::HairMaterialPath));
+ 	Out.AddUnique(FSoftObjectPath(FPSFaceCatalog::EyelashGroomPath));
+--- a/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.h
++++ b/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.h
+@@ -31,7 +31,8 @@
+ 		TArray<TObjectPtr<UGroomComponent>>& HeadGrooms,
+ 		EWorkerSite Site,
+ 		uint8 RoleIndex,
+-		float MaxDrawDistCm);
++		float MaxDrawDistCm,
++		const TCHAR* FaceOverride = nullptr);
+ 
+ 	void ClearWorkerHeadGrooms(TArray<TObjectPtr<UGroomComponent>>& HeadGrooms);
+ 
+@@ -87,7 +88,7 @@
+ 
+ 	/** Appends the customizable head mesh, face/eye/hair materials, and role-specific Groom + Binding assets
+ 	 *  for a single worker role (avoids loading unused siblings' hair/beard grooms). */
+-	void GatherWorkerRoleHeadAssetPaths(EWorkerSite Site, uint8 RoleIndex, TArray<FSoftObjectPath>& Out);
++	void GatherWorkerRoleHeadAssetPaths(EWorkerSite Site, uint8 RoleIndex, TArray<FSoftObjectPath>& Out, const TCHAR* FaceOverride = nullptr);
+ 
+ 	/** Appends the customizable head mesh, face/eye/hair materials, and site-specific Groom + Binding assets
+ 	 *  so worker operations subsystems preload them asynchronously without PIE GroomBinding stalls. */
+--- a/Source/FPSGAME/UI/ColdSteelPickupMaterial.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupMaterial.cpp
+@@ -18,16 +18,19 @@
+     Body->SetSimulatePhysics(false);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetStaticMesh(nullptr);
+     const bool Wood=Item.Definition==TEXT("wood");
+     const bool bDedServer=GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer();
+-    const auto Path=ProductionHarvestAssets::PickupMesh(Item.Definition,GetTypeHash(Item.InstanceId)%3);
++    auto Path=ProductionHarvestAssets::PickupMesh(Item.Definition,GetTypeHash(Item.InstanceId)%3);
++    // Only loose ore uses the reduced shape. Keep gameplay pickup bounds independent of render LOD.
++    static const FSoftObjectPath Ore(TEXT("/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.SM_enhancement_stone"));
++    static const FVector OreHalf(5.007156372,6.027040720,7.0);
++    const bool bLooseOre=Path==Ore;
+     if (bDedServer)
+     {
+         // Saved mesh bounds (cm), before scale. Key by mesh so distinct authored
+         // variants still go through the asset path. See GunMineAmmoCloseout_20270101.
+-        static const FSoftObjectPath Ore(TEXT("/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.SM_enhancement_stone"));
+         static const FSoftObjectPath Ingot(TEXT("/Game/Items/Smelting/Ingot/SM_Ingot.SM_Ingot"));
+         static const FSoftObjectPath Cake(TEXT("/Game/Items/Smelting/Ingot/SM_SulfurCake.SM_SulfurCake"));
+         FVector Half=FVector::ZeroVector;
+-        if (Path==Ore) Half=FVector(5.007156372,6.027040720,7.0);
++        if (bLooseOre) Half=OreHalf;
+         else if (Path==Ingot) Half=FVector(11.963579178,4.459600925,2.5);
+         else if (Path==Cake) Half=FVector(13.539214611,7.024819136,2.25);
+         if (!Half.IsZero())
+@@ -36,14 +39,27 @@
+             return true;
+         }
+     }
++    else if (bLooseOre)
++    {
++        static const FSoftObjectPath PickupOre(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_enhancement_stone_Mine.SM_enhancement_stone_Mine"));
++        Path=PickupOre;
++    }
+     const auto MatPath=bDedServer?FSoftObjectPath():ProductionHarvestAssets::PickupMaterial(Item.Definition);   // 矿石/金属锭的分种材质（2026-09-24 建模接入）；专服跳过纯视觉材质加载
+     const bool bMatReady=!MatPath.IsValid()||MatPath.ResolveObject()!=nullptr;
+-    if(auto* Asset=Cast<UStaticMesh>(Path.ResolveObject());Asset&&bMatReady)InstallProductionMaterial(Asset,Wood,Item.Definition,Asset->GetBounds().BoxExtent);
++    auto Install=[this,Path,Wood,bLooseOre,Def=Item.Definition,Instance=Item.InstanceId]()
++    {
++        if (ItemId!=Instance) return;
++        if (auto* Asset=Cast<UStaticMesh>(Path.ResolveObject()))
++            InstallProductionMaterial(Asset,Wood,Def,bLooseOre?OreHalf:Asset->GetBounds().BoxExtent);
++    };
++    if (Path.ResolveObject() && bMatReady) Install();
+     else
+-    {   TArray<FSoftObjectPath> Wants={Path};if(MatPath.IsValid())Wants.Add(MatPath);   // 网格与材质一次批量预载
+-        ProductionToolLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Wants,
+-            FStreamableDelegate::CreateWeakLambda(this,[this,Path,Wood,Def=Item.Definition]()
+-            {if(auto* Asset=Cast<UStaticMesh>(Path.ResolveObject()))InstallProductionMaterial(Asset,Wood,Def,Asset->GetBounds().BoxExtent);}));   }
++    {
++        TArray<FSoftObjectPath> Wants={Path};
++        if (MatPath.IsValid()) Wants.Add(MatPath);
++        ProductionToolLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(
++            Wants,FStreamableDelegate::CreateWeakLambda(this,MoveTemp(Install)));
++    }
+     return true;
+ }
+ void AColdSteelPickup::InstallProductionMaterial(UStaticMesh* Asset,bool Wood,const FString& Definition,const FVector& HalfExtent)

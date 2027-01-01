@@ -1,0 +1,40 @@
+{
+  "recipes": [
+    {
+      "id": "smelt_sulfur",
+      "input": {
+        "item": "sulfurOre",
+        "count": 2
+      },
+      "output": {
+        "item": "sulfurCake",
+        "count": 1
+      },
+      "seconds": 10.0
+    },
+    {
+      "id": "smelt_lead",
+      "input": {
+        "item": "leadOre",
+        "count": 2
+      },
+      "output": {
+        "item": "leadIngot",
+        "count": 1
+      },
+      "seconds": 10.0
+    },
+    {
+      "id": "smelt_tungsten",
+      "input": {
+        "item": "tungstenOre",
+        "count": 2
+      },
+      "output": {
+        "item": "tungstenIngot",
+        "count": 1
+      },
+      "seconds": 20.0
+    }
+  ]
+}

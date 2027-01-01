@@ -1,0 +1,22 @@
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -182,7 +182,8 @@
+ {
+     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+     DOREPLIFETIME(AIronMineWorker, WorkerRole);
+-    DOREPLIFETIME_CONDITION(AIronMineWorker, SulfurLook, COND_InitialOnly);
++    // Reassigning the same role can change only its face/workwear key.
++    DOREPLIFETIME(AIronMineWorker, SulfurLook);
+     DOREPLIFETIME(AIronMineWorker, ReplicatedAnimState);
+     DOREPLIFETIME(AIronMineWorker, ReplicatedTool);
+     DOREPLIFETIME(AIronMineWorker, MotionStartServerTime);
+@@ -239,6 +240,9 @@
+ void AIronMineWorker::InitializeRole(EIronMineWorkerRole InRole, uint8 InSulfurLook)
+ {
+     if (!HasAuthority()) return;
++    if ((SulfurLook != InSulfurLook || WorkerRole != static_cast<uint8>(InRole)) &&
++        HasActorBegunPlay() && NetDormancy == DORM_DormantAll)
++        FlushNetDormancy();
+     if (SulfurLook != InSulfurLook && (bAppearanceApplied || VisualLoadHandle.IsValid()))
+         ReleaseAppearanceAndAnims();
+     SulfurLook = InSulfurLook;

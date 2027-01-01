@@ -1,4 +1,4 @@
-"""Import the sulfur camp card and its four transparent track textures without opening a map."""
+"""Import the sulfur camp card and three atlas tracks. Additional refining supplies the fourth without opening a map."""
 import json
 from pathlib import Path
 import sys
@@ -8,9 +8,10 @@ root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root/'Tools/Build'))
 import ue_python_queue
 ue_python_queue.require_ue_ticket(__file__, writes=True)
+(root/'Work/SulfurUpgrades_20261230').mkdir(parents=True, exist_ok=True)
 target = '/Game/ColdSteelUI/OutpostUpgrades'
 folder = root/'Content/ColdSteelUI/OutpostUpgrades'
-names = ['SulfurMineCamp.jpg'] + ['sulfurmine_'+name+'.png' for name in ('scale','sorting','refining','freight')]
+names = ['SulfurMineCamp.jpg'] + ['sulfurmine_'+name+'.png' for name in ('scale','sorting','refining')]
 lib = ue.EditorAssetLibrary
 tasks = []
 for name in names:

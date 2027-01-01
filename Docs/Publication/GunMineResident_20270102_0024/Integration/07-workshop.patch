@@ -1,0 +1,660 @@
+--- a/Source/FPSGAME/Building/CraftingSystem.cpp
++++ b/Source/FPSGAME/Building/CraftingSystem.cpp
+@@ -1,3 +1,4 @@
+ #include "CraftingSystem.h"
++#include "../WorldGeneration/VillageOutpostUpgrades.h"
+ #include "../Items/EquipmentPlans.h"
+ #include "../WorldGeneration/TownEnergy.h"
+@@ -37,5 +38,5 @@
+     bool CraftGrant(UColdSteelStatusModel* Model,FColdSteelProfile& P,const FString& Def,int64 Count)
+     {
+-        // Ammo lives in the pouch. Deduction and pouch credit share this same snapshot/save.
++        // Both regular rounds and special items are credited to the backpack.
+         if(const auto* Ammo=Model->AmmoType(Def))return Ammo->Enabled&&Model->AddAmmoToState(P,Def,Count);
+         const FColdSteelItem Item=Model->CreateItem(Def,Count);
+@@ -54,4 +55,76 @@
+ }
+ 
++namespace
++{
++    // Shared immutable metadata only. No player inventory, slot or UObject is retained here.
++    TArray<VillageOutpostUpgrades::FSteamAmmoSpec>& WorkshopAmmoSpecs()
++    {
++        static TArray<VillageOutpostUpgrades::FSteamAmmoSpec> Specs;
++        return Specs;
++    }
++
++    void BuildWorkshopAmmoSpecs(const UColdSteelStatusModel& Catalog, const TArray<FColdSteelCraftingRecipe>& Recipes)
++    {
++        using namespace VillageOutpostUpgrades;
++        auto& Specs = WorkshopAmmoSpecs();
++        if (!Specs.IsEmpty()) return;
++        for (const auto& Recipe : Recipes)
++        {
++            const FString& Id = Recipe.Output;
++            const auto* Type = Catalog.AmmoType(Id);
++            if (Type ? !Type->Enabled : Recipe.SteamTier == INDEX_NONE) continue;
++            if (Recipe.OutputCount < 1 || Recipe.OutputCount > MAX_int32 || FindSteamAmmoSpec(Id)) continue;
++            const auto Item = Catalog.CreateItem(Id);
++            if (Item.Data.IsEmpty()) continue;
++
++            FSteamAmmoSpec Spec;
++            Spec.Id = Id;
++            Spec.BatchOutput = int32(Recipe.OutputCount);
++            Spec.DisplayName = ColdSteelInventory::Text(Item,TEXT("name"));
++            Spec.IconRelPath = ColdSteelInventory::Text(Item,TEXT("ue_icon"));
++            if (Spec.DisplayName.IsEmpty()) Spec.DisplayName = Id;
++            Spec.bSpecial = !Type;
++            if (Type)
++            {
++                Spec.Tier = Type->TierName == TEXT("红阶") ? 2 : Type->TierName == TEXT("蓝阶") ? 1 : 0;
++                Spec.Order = Type->Order;
++                Spec.CaliberGroup = Type->GroupName;
++                Spec.ShortName = Type->Name;
++                if (Spec.IconRelPath.IsEmpty()) Spec.IconRelPath = Type->Icon;
++            }
++            else
++            {
++                Spec.Tier = Recipe.SteamTier;
++                Spec.Order = MAX_int32;
++                Spec.CaliberGroup = TEXT("专用弹药");
++                Spec.ShortName = Id == TEXT("g18_pulse_marker") ? TEXT("G18") :
++                    Id == TEXT("astral_orrery_core") ? TEXT("M16A2") : Spec.DisplayName;
++            }
++
++            // Merge repeated lines before quoting to prevent charging a partial ingredient.
++            for (const auto& In : Recipe.Inputs)
++            {
++                auto* Existing = Spec.Inputs.FindByPredicate([&](const FSteamAmmoInput& X){return X.Id == In.Item;});
++                if (In.Count < 1 || In.Count > MAX_int32 - (Existing ? Existing->Count : 0))
++                { Spec.Inputs.Reset(); break; }
++                if (Existing) { Existing->Count += int32(In.Count); continue; }
++                const auto Material = Catalog.CreateItem(In.Item);
++                if (Material.Data.IsEmpty()) { Spec.Inputs.Reset(); break; }
++                FString Label = ColdSteelInventory::Text(Material,TEXT("name"));
++                if (In.Item == TEXT("magicCrystalIngot")) Label = TEXT("魔晶锭");
++                if (Label.IsEmpty()) Label = In.Item;
++                Spec.Inputs.Add({In.Item,MoveTemp(Label),int32(In.Count)});
++            }
++            if (!Spec.Inputs.IsEmpty()) Specs.Add(MoveTemp(Spec));
++        }
++        Specs.StableSort([](const FSteamAmmoSpec& A,const FSteamAmmoSpec& B){return A.Order<B.Order;});
++    }
++}
++
++const TArray<VillageOutpostUpgrades::FSteamAmmoSpec>& VillageOutpostUpgrades::SteamAmmoCatalog()
++{
++    return WorkshopAmmoSpecs();
++}
++
+ void UColdSteelCraftingSystem::Initialize(FSubsystemCollectionBase& Collection)
+ {
+@@ -59,4 +132,6 @@
+     LoadCatalog(TEXT("crafting-recipes.json"),Recipes);
+     LoadCatalog(TEXT("ammo-crafting-recipes.json"),AmmoRecipes);
++    if (const auto* Catalog = Collection.InitializeDependency<UColdSteelStatusModel>())
++        BuildWorkshopAmmoSpecs(*Catalog, AmmoRecipes);
+     LoadCatalog(TEXT("woodworking-recipes.json"),WoodworkingRecipes);
+ }
+@@ -81,4 +156,10 @@
+         FColdSteelCraftingRecipe R;
+         FString Id;E.TryGetStringField(TEXT("id"),Id);R.Id=FName(*Id);
++        if (&Target==&AmmoRecipes)
++        {
++            double Tier=0.;
++            if (E.TryGetNumberField(TEXT("steam_tier"),Tier) && Tier>=0. && Tier<=2. && Tier==FMath::FloorToDouble(Tier))
++                R.SteamTier=int32(Tier);
++        }
+         if(&Target==&WoodworkingRecipes && E.HasField(TEXT("metal_count")))
+         {
+--- a/Source/FPSGAME/Building/CraftingSystem.h
++++ b/Source/FPSGAME/Building/CraftingSystem.h
+@@ -24,4 +24,6 @@
+     FString Output;
+     int64 OutputCount=1;
++    // Only specialty ammunition without an ammo_types entry declares a separate workshop tier.
++    int32 SteamTier=INDEX_NONE;
+     // On the woodworker's bench a metal selection replaces the usual wood core.
+     int32 MetalCount=0;
+--- a/Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp
+@@ -44,5 +44,8 @@
+     const auto* Source=Model?Model->AmmoIcon(Id):nullptr;
+     if(!Source){FramedIcons.Add(Id,nullptr);return nullptr;}
+-    const float Half=AmmoWheelIconFrame*.5f;
++    // Transparent carton renders already fill their frame. Only crop the older studio photos.
++    const auto* Ammo = Model->AmmoType(Id);
++    const bool bCarton = Ammo && Ammo->Icon.StartsWith(TEXT("Icons/AmmoCartons_"));
++    const float Half=bCarton ? .5f : AmmoWheelIconFrame*.5f;
+     TSharedPtr<FSlateBrush> Brush=MakeShared<FSlateBrush>(*Source);
+     Brush->SetUVRegion(FBox2D(FVector2D(.5f-Half,.5f-Half),FVector2D(.5f+Half,.5f+Half)));
+@@ -364,5 +367,8 @@
+                     FSlateDrawElement::MakeBox(Out,Layer+4,G.ToPaintGeometry(IconSize+FVector2D(Pad*2),FSlateLayoutTransform(IconAt-FVector2D(Pad))),&IconSlot,
+                         ESlateDrawEffect::None,Dimmed(SlotFill,Dim));
+-                    FSlateDrawElement::MakeBox(Out,Layer+5,G.ToPaintGeometry(IconSize,FSlateLayoutTransform(IconAt)),Icon,
++                    const auto Art = Icon->GetImageSize();
++                    const FVector2D FitSize = Art.X>0 && Art.Y>0
++                        ? FVector2D(Art.X,Art.Y) * (Side/FMath::Max(Art.X,Art.Y)) : IconSize;
++                    FSlateDrawElement::MakeBox(Out,Layer+5,G.ToPaintGeometry(FitSize,FSlateLayoutTransform(IconAt+(IconSize-FitSize)*.5)),Icon,
+                         ESlateDrawEffect::None,!Choice.Unlimited&&Choice.Count==0?FLinearColor(.55f,.55f,.55f,1):FLinearColor::White);
+                 }
+--- a/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
++++ b/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
+@@ -1118,10 +1222,10 @@
+         LoadDataIcon(FName(*FString::Printf(TEXT("elixir_%d"), E)), WitchElixirIconRelPath(E), FVector2D(64.f, 128.f));
+     }
+-    const FSteamAmmoSpec* AmmoSpecs = SteamAmmoCatalog();
+-    for (int32 A = 0; A < SteamAmmoCatalogCount; ++A)
+-    {
+-        if (AmmoSpecs[A].IconRelPath && AmmoSpecs[A].IconRelPath[0])
+-        {
+-            LoadDataIcon(FName(*FString::Printf(TEXT("ammo_%d"), A)), AmmoSpecs[A].IconRelPath, FVector2D(64.f, 64.f));
++    const auto& AmmoSpecs = SteamAmmoCatalog();
++    for (int32 A = 0; A < AmmoSpecs.Num(); ++A)
++    {
++        if (!AmmoSpecs[A].IconRelPath.IsEmpty())
++        {
++            LoadDataIcon(FName(*FString::Printf(TEXT("ammo_%d"), A)), *AmmoSpecs[A].IconRelPath, AmmoSpecs[A].bSpecial ? FVector2D(48.f,48.f) : FVector2D(64.f,48.f));
+         }
+     }
+@@ -1462,5 +1579,5 @@
+                         SNew(SHorizontalBox)
+                         + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)
+-                        [SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("产线 %d · %s（%s）"), S + 1, Spec->DisplayName, *FormatSteamAmmoRecipeCompact(*Spec)))).Font(VFont(12.f, ETextWeight::SemiBold)).ColorAndOpacity(TextPrimary).AutoWrapText(true)]
++                        [SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("产线 %d · %s（%s）"), S + 1, *Spec->DisplayName, *FormatSteamAmmoRecipeCompact(*Spec)))).Font(VFont(12.f, ETextWeight::SemiBold)).ColorAndOpacity(TextPrimary).AutoWrapText(true)]
+                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)
+                         [SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("≤%d发/日"), EffBatches * Spec->BatchOutput))).Font(VFont(11.f, ETextWeight::SemiBold)).ColorAndOpacity(HUDGoldLight).AutoWrapText(false)]
+@@ -1473,5 +1590,5 @@
+             AmmoSummary->AddSlot().AutoHeight()
+             [SNew(SBorder).BorderImage(&V2CardBrush()).Padding(FMargin(10, 8))
+-                [SNew(STextBlock).Text(FText::FromString(TEXT("解锁 Lv.1 后可在左侧轨道下拉菜单自选 23 种火器弹药，成品存入个人背包。"))).Font(VFont(12.f)).ColorAndOpacity(TextTertiary).AutoWrapText(true)]];
++                [SNew(STextBlock).Text(FText::FromString(TEXT("Lv.1 开放普通弹，Lv.3 开放进阶弹，Lv.4 开放穿甲弹与专用弹药。成品存入个人背包。"))).Font(VFont(12.f)).ColorAndOpacity(TextTertiary).AutoWrapText(true)]];
+         }
+         Body->AddSlot().AutoHeight().Padding(0, 14, 0, 0)
+--- a/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
+@@ -2018,5 +2018,5 @@
+     int32 OverflowTypes = 0;
+ 
+-    // 1) Deposit direct daily ordnance ores (tungsten/lead/sulfur) FIRST so they can feed today's ammo press.
++    // 1) Deposit raw ores. The press below consumes finished ingredients only.
+     TArray<VillageOutpostUpgrades::FBonusCargoItem> OreCargo;
+     VillageOutpostUpgrades::BuildDailyBonusCargo(
+@@ -2038,55 +2038,49 @@
+             {
+                 const VillageOutpostUpgrades::FSteamAmmoSpec* Spec = VillageOutpostUpgrades::FindSteamAmmoSpec(AmmoId);
+-                if (!Spec || !AmmoType(AmmoId)) continue;
+-
+-                TArray<FAutoCraftIngredient> Ings;
+-                if (Spec->CopperNeed > 0)   Ings.Add({ TEXT("copperIngot"), Spec->CopperNeed });
+-                if (Spec->LeadNeed > 0)     Ings.Add({ TEXT("leadIngot"), Spec->LeadNeed });
+-                if (Spec->SulfurNeed > 0)   Ings.Add({ TEXT("sulfurCake"), Spec->SulfurNeed });
+-                if (Spec->IronNeed > 0)     Ings.Add({ TEXT("ironIngot"), Spec->IronNeed });
+-                if (Spec->TungstenNeed > 0) Ings.Add({ TEXT("tungstenIngot"), Spec->TungstenNeed });
+-
++                if (!Spec || Spec->Inputs.IsEmpty() || Spec->RequiredAmmoRank()>AmmoRank) continue;
++                const auto* Type = AmmoType(AmmoId);
++                if (!Spec->bSpecial && (!Type || !Type->Enabled)) continue;
+                 int32 Possible = MaxBatchesPerLine;
+-                for (const auto& Ing : Ings)
++                for (const auto& In : Spec->Inputs)
+                 {
+-                    int64 Avail = 0;
++                    int64 Available = 0;
+                     for (const auto& I : P.Items)
+                     {
+-                        if (I.Place == ColdSteelWarehouse::Place && I.Container.IsEmpty() && I.Definition == Ing.Def)
+-                        {
+-                            Avail += FMath::Max<int64>(0, I.Count);
+-                        }
++                        if (I.Place == ColdSteelWarehouse::Place && I.Container.IsEmpty() &&
++                            !I.bIncineratorAmmo && I.Definition == In.Id && I.Count > 0)
++                            Available += I.Count;
+                     }
+-                    Possible = FMath::Min(Possible, static_cast<int32>(Avail / Ing.Need));
+-                    if (Possible <= 0) break;
++                    Possible = int32(FMath::Min<int64>(Possible, Available/In.Count));
++                    if (!Possible) break;
+                 }
+-                // Apply only complete batches that fit. Failed inserts leave materials untouched.
+-                const int64 BatchSize=FMath::Max(1,Spec->BatchOutput);
+-                int64 Room=0;
+-                for(const auto& Stack:P.Items)
+-                    if(Stack.Place==0&&Stack.Definition==AmmoId)Room+=FMath::Max<int64>(0,999-Stack.Count);
+-                const auto Box=CreateItem(AmmoId);
+-                for(int32 Cell=0,End=ColdSteelInventory::BagRows(P.Items)*18;Cell<End&&Room<int64(Possible)*BatchSize;++Cell)
+-                    if(ColdSteelInventory::Fits(P.Items,Box,Cell)){Room+=999;++Cell;}
+-                Possible=int32(FMath::Min<int64>(Possible,Room/BatchSize));
+                 if (Possible <= 0) continue;
+ 
+-                const int64 TotalRounds = int64(Possible) * int64(Spec->BatchOutput);
+-                if (!AddAmmoToState(P, AmmoId, TotalRounds)) continue;
+-
+-                for (const auto& Ing : Ings)
++                // Insert is atomic on failure. Use its actual stack compatibility and grid rules
++                // for both regular boxes and dedicated items, then charge exactly what fit.
++                auto Product = CreateItem(AmmoId);
++                if (Product.Data.IsEmpty()) continue;
++                while (Possible > 0)
+                 {
+-                    int64 NeedTotal = int64(Possible) * int64(Ing.Need);
+-                    for (int32 N = P.Items.Num() - 1; N >= 0 && NeedTotal > 0; --N)
++                    Product.Count = int64(Possible)*Spec->BatchOutput;
++                    if (ColdSteelInventory::Insert(P.Items,Product)) break;
++                    --Possible;
++                }
++                if (Possible <= 0) continue;
++                for (const auto& In : Spec->Inputs)
++                {
++                    int64 Left = int64(Possible)*In.Count;
++                    for (int32 N=P.Items.Num()-1; N>=0 && Left>0; --N)
+                     {
+                         auto& I = P.Items[N];
+-                        if (I.Place != ColdSteelWarehouse::Place || !I.Container.IsEmpty() || I.Definition != Ing.Def) continue;
+-                        const int64 Take = FMath::Min(NeedTotal, I.Count);
++                        if (I.Place != ColdSteelWarehouse::Place || !I.Container.IsEmpty() ||
++                            I.bIncineratorAmmo || I.Definition != In.Id || I.Count <= 0) continue;
++                        const int64 Take = FMath::Min(Left,I.Count);
++                        Left -= Take;
+                         I.Count -= Take;
+-                        NeedTotal -= Take;
++                        if (!I.Count) P.Items.RemoveAt(N,1,EAllowShrinking::No);
+                     }
++                    if (Left > 0) return false; // Discard the uncommitted profile snapshot.
+                 }
+-                P.Items.RemoveAll([](const FColdSteelItem& I) { return I.Count <= 0; });
+-                DepositedParts.Add(FString::Printf(TEXT("压弹→%s×%lld"), Spec->DisplayName, static_cast<long long>(TotalRounds)));
++                DepositedParts.Add(FString::Printf(TEXT("压弹→%s×%lld"),*Spec->DisplayName,static_cast<long long>(Product.Count)));
+             }
+         }
+--- a/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
++++ b/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
+@@ -501,4 +502,5 @@
+ FString AmmoCaliberBadge(const FSteamAmmoSpec& S)
+ {
++    if (S.bSpecial) return S.ShortName;
+     const FString Id(S.Id);
+     if (Id.Contains(TEXT("45acp"))) return TEXT(".45");
+@@ -513,12 +515,8 @@
+ struct FSteamAmmoStockSnapshot
+ {
+-    int64 Copper = 0;
+-    int64 Lead = 0;
+-    int64 Sulfur = 0;
+-    int64 Iron = 0;
+-    int64 Tungsten = 0;
++    TMap<FString,int64> Counts;
+ };
+ 
+-/** Cold Steel V2 23-ammo searchable & tier-filtered dropdown popup (strict 11/12/14px typography, zero dangling owner). */
++/** Search and quote exactly the recipes used by the daily press. */
+ class SSteamAmmoDropdownMenu : public SCompoundWidget
+ {
+@@ -549,5 +547,9 @@
+ 
+         auto FilterRow = SNew(SHorizontalBox);
+-        static constexpr const TCHAR* FilterLabels[4] = { TEXT("全部 23"), TEXT("普通·绿 11"), TEXT("进阶·蓝 7"), TEXT("穿甲·红 5") };
++        int32 Counts[3] = {};
++        for (const auto& Spec : SteamAmmoCatalog()) ++Counts[Spec.Tier];
++        const FString FilterLabels[4] = {
++            FString::Printf(TEXT("全部 %d"),SteamAmmoCatalog().Num()), FString::Printf(TEXT("普通·绿 %d"),Counts[0]),
++            FString::Printf(TEXT("进阶·蓝 %d"),Counts[1]), FString::Printf(TEXT("高阶·红 %d"),Counts[2]) };
+         TSharedRef<TArray<TSharedPtr<SButton>>> FilterButtons = MakeShared<TArray<TSharedPtr<SButton>>>();
+         FilterButtons->SetNum(4);
+@@ -592,13 +594,18 @@
+         }
+ 
+-        const FString StockLine = FString::Printf(
+-            TEXT("主仓库存：铜锭 %lld · 铁锭 %lld · 铅锭 %lld · 硫磺饼 %lld · 钨锭 %lld"),
+-            static_cast<long long>(Stock.Copper), static_cast<long long>(Stock.Iron),
+-            static_cast<long long>(Stock.Lead), static_cast<long long>(Stock.Sulfur),
+-            static_cast<long long>(Stock.Tungsten));
++        TArray<FString> StockText;
++        TSet<FString> ShownMaterials;
++        for (const auto& Spec : SteamAmmoCatalog())
++            for (const auto& In : Spec.Inputs)
++                if (!ShownMaterials.Contains(In.Id))
++                {
++                    ShownMaterials.Add(In.Id);
++                    StockText.Add(FString::Printf(TEXT("%s %lld"),*In.Label,static_cast<long long>(Stock.Counts.FindRef(In.Id))));
++                }
++        const FString StockLine = TEXT("主仓  ") + FString::Join(StockText,TEXT(" · "));
+ 
+         ChildSlot
+         [
+-            SNew(SBox).WidthOverride(492.f).MaxDesiredHeight(440.f)
++            SNew(SBox).WidthOverride(540.f).MaxDesiredHeight(440.f)
+             [
+                 SNew(SBorder).BorderImage(&DropdownMenuShellBrush()).Padding(FMargin(12, 10))
+@@ -654,5 +661,5 @@
+                         [
+                             SNew(STextBlock)
+-                            .Text(OText(StockLine))
++                            .Text(OText(StockLine)).ToolTipText(OText(StockLine))
+                             .Font(OFont(11.f))
+                             .ColorAndOpacity(TextSecondary)
+@@ -718,5 +725,5 @@
+         ListBox->ClearChildren();
+ 
+-        const FSteamAmmoSpec* Specs = SteamAmmoCatalog();
++        const auto& Specs = SteamAmmoCatalog();
+         const int32 MaxTier = SteamAmmoMaxTier(AmmoRank);
+         const FString CurSlotId = CurrentSlots.IsValidIndex(SlotIndex) ? CurrentSlots[SlotIndex] : FString();
+@@ -725,5 +732,5 @@
+         int32 Shown = 0;
+ 
+-        for (int32 I = 0; I < SteamAmmoCatalogCount; ++I)
++        for (int32 I = 0; I < Specs.Num(); ++I)
+         {
+             const FSteamAmmoSpec& S = Specs[I];
+@@ -792,9 +799,6 @@
+                 ++ChipN;
+             };
+-            AddIngChip(TEXT("铜"), S.CopperNeed, Stock.Copper);
+-            AddIngChip(TEXT("铅锭"), S.LeadNeed, Stock.Lead);
+-            AddIngChip(TEXT("硫饼"), S.SulfurNeed, Stock.Sulfur);
+-            AddIngChip(TEXT("铁"), S.IronNeed, Stock.Iron);
+-            AddIngChip(TEXT("钨锭"), S.TungstenNeed, Stock.Tungsten);
++            for (const auto& In : S.Inputs)
++                AddIngChip(*In.Label, In.Count, Stock.Counts.FindRef(In.Id));
+ 
+             const FString RightTag = !bUnlocked
+@@ -829,9 +833,9 @@
+                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)
+                         [
+-                            SNew(SBox).WidthOverride(26.f).HeightOverride(26.f)
++                            SNew(SBox).WidthOverride(44.f).HeightOverride(26.f)
+                             [
+                                 SNew(SBorder).BorderImage(&IconWellBrush(bCurrentHere)).Padding(FMargin(2))
+                                 .HAlign(HAlign_Center).VAlign(VAlign_Center)
+-                                [SNew(SBox).WidthOverride(20.f).HeightOverride(20.f)[IconW]]
++                                [SNew(SBox).WidthOverride(S.bSpecial ? 21.f : 28.f).HeightOverride(21.f)[IconW]]
+                             ]
+                         ]
+@@ -1838,6 +1846,7 @@
+         const FString SlotAmmoId = CurSlots.IsValidIndex(S) ? CurSlots[S] : FString(TEXT("ammo_762"));
+         const int32 SpecIdx = FindSteamAmmoIndex(SlotAmmoId);
+-        const FSteamAmmoSpec& Spec = SteamAmmoCatalog()[SpecIdx != INDEX_NONE ? SpecIdx : 0];
+-        const FSlateBrush* AmmoBrush = GetBrush ? GetBrush(FName(*FString::Printf(TEXT("ammo_%d"), SpecIdx != INDEX_NONE ? SpecIdx : 0))) : nullptr;
++        if (!SteamAmmoCatalog().IsValidIndex(SpecIdx)) continue;
++        const FSteamAmmoSpec& Spec = SteamAmmoCatalog()[SpecIdx];
++        const FSlateBrush* AmmoBrush = GetBrush ? GetBrush(FName(*FString::Printf(TEXT("ammo_%d"), SpecIdx))) : nullptr;
+         TSharedRef<SWidget> IconW = AmmoBrush
+             ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(AmmoBrush))
+@@ -1872,9 +1881,8 @@
+                     if (const auto* C = WeakConv.Get())
+                     {
+-                        Snap.Copper   = C->WarehouseItemCount(TEXT("copperIngot"));
+-                        Snap.Lead     = C->WarehouseItemCount(TEXT("leadIngot"));
+-                        Snap.Sulfur   = C->WarehouseItemCount(TEXT("sulfurCake"));
+-                        Snap.Iron     = C->WarehouseItemCount(TEXT("ironIngot"));
+-                        Snap.Tungsten = C->WarehouseItemCount(TEXT("tungstenIngot"));
++                        for (const auto& Entry : SteamAmmoCatalog())
++                            for (const auto& In : Entry.Inputs)
++                                if (!Snap.Counts.Contains(In.Id))
++                                    Snap.Counts.Add(In.Id,C->WarehouseItemCount(In.Id));
+                     }
+                     return SNew(SSteamAmmoDropdownMenu)
+@@ -1897,5 +1905,5 @@
+                     + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+                     [
+-                        SNew(SBox).WidthOverride(22.f).HeightOverride(22.f)
++                        SNew(SBox).WidthOverride(Spec.bSpecial ? 21.f : 28.f).HeightOverride(21.f)
+                         [IconW]
+                     ]
+@@ -1903,5 +1911,5 @@
+                     [
+                         SNew(STextBlock)
+-                        .Text(OText(FString::Printf(TEXT("%s (×%d)"), Spec.DisplayName, Spec.BatchOutput)))
++                        .Text(OText(FString::Printf(TEXT("%s (×%d)"), *Spec.DisplayName, Spec.BatchOutput)))
+                         .Font(OFont(12.f, ETextWeight::SemiBold))
+                         .ColorAndOpacity(HUDGoldLight)
+@@ -1924,5 +1932,5 @@
+     const FString HeaderRight = bUnlocked
+         ? FString::Printf(TEXT("已开 %d / 3 线 · 每线每日≤%d批（产能 %.2f×）"), MaxSlots, EffBatches, SteamScalePercent(ScaleRank) * 0.01f)
+-        : TEXT("解锁 Lv.1 后可下拉自选 23 种弹药（Lv3 +蓝/2线 · Lv4 +红 · Lv5 3线）");
++        : TEXT("Lv.1 开放排单 · Lv.3 蓝阶与双线 · Lv.4 红阶及专用弹药 · Lv.5 三线");
+ 
+     return SNew(SBorder).BorderImage(&ConfigWellBrush()).Padding(FMargin(10, 8))
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h
+@@ -46,5 +46,5 @@
+  *   Redridge Steam Mechanical Workshop (Outpost 7, rides the 15:15 Redridge Iron Mine Ore Wagon):
+  *    28: SteamScale         (innate Lv1..5) Global workshop output multiplier 100/125/150/175/200% + worker tempo 1.00..1.18x + innate daily leadOre/sulfurOre 2/4/6/8/10
+- *    29: SteamAmmo          (0..5)          Auto-ammo press consuming warehouse materials (23 firearm ammo catalog via Cold Steel dropdown): Lv1..2 1 slot (green) 2/3 batches, Lv3 2 slots (+blue) 3 batches, Lv4 2 slots (+red) 4 batches, Lv5 3 slots 5 batches (scaled by SteamScale)
++ *    29: SteamAmmo          (0..5)          Auto-ammo press consuming warehouse materials (shared gun-bench recipes via Cold Steel dropdown): Lv1..2 1 slot (green) 2/3 batches, Lv3 2 slots (+blue) 3 batches, Lv4 2 slots (+red) 4 batches, Lv5 3 slots 5 batches (scaled by SteamScale)
+  *    30: SteamComponents    (0..5)          Firearm core component machining (search_assembly_component_box & search_precision_mechanism) from warehouse materials: Lv1 box 1, Lv2 both 1/1, Lv3 2/2, Lv4 3/3, Lv5 4/4 (scaled by SteamScale)
+  *    31: SteamOrdnance      (0..5)          Special ordnance ore refining: daily leadOre 3/6/9/12/16, sulfurOre 3/6/9/12/16, tungstenOre 0/0/1/2/4 (scaled by SteamScale)
+@@ -1382,76 +1382,33 @@
+     }
+ 
++    struct FSteamAmmoInput
++    {
++        FString Id, Label;
++        int32 Count = 0;
++    };
+     struct FSteamAmmoSpec
+     {
+-        const TCHAR* Id = TEXT("");
+-        const TCHAR* CaliberGroup = TEXT("");
+-        const TCHAR* ShortName = TEXT("");
+-        const TCHAR* DisplayName = TEXT("");
+-        const TCHAR* IconRelPath = TEXT("");
+-        int32 Tier = 0;         // 0=普通(绿, Lv1), 1=进阶(蓝, Lv3), 2=穿甲(红, Lv4)
+-        int32 BatchOutput = 30; // Exact match with ammo-crafting-recipes.json
+-        int32 CopperNeed = 1;
+-        int32 LeadNeed = 1;
+-        int32 SulfurNeed = 1;
+-        int32 IronNeed = 0;
+-        int32 TungstenNeed = 0;
+-
+-        constexpr int32 RequiredAmmoRank() const { return Tier >= 2 ? 4 : (Tier == 1 ? 3 : 1); }
++        FString Id, CaliberGroup, ShortName, DisplayName, IconRelPath;
++        int32 Tier = 0;
++        int32 BatchOutput = 0;
++        int32 Order = 0;
++        bool bSpecial = false;
++        TArray<FSteamAmmoInput> Inputs;
++
++        int32 RequiredAmmoRank() const { return Tier >= 2 ? 4 : (Tier == 1 ? 3 : 1); }
+     };
+ 
+-    inline constexpr int32 SteamAmmoCatalogCount = 23;
+     inline constexpr int32 SteamAmmoMaxSlotCap = 3;
+-
+-    inline const FSteamAmmoSpec* SteamAmmoCatalog()
+-    {
+-        static constexpr FSteamAmmoSpec Specs[SteamAmmoCatalogCount] = {
+-            // 7.62×39mm
+-            { TEXT("ammo_762"),           TEXT("7.62×39mm"),      TEXT("LP"),     TEXT("7.62×39mm LP"),      TEXT("Icons/Ammo76220260921/762_lp.png"),       0, 30, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_762_ps"),        TEXT("7.62×39mm"),      TEXT("PS"),     TEXT("7.62×39mm PS"),      TEXT("Icons/Ammo76220260921/762_ps.png"),       1, 20, 1, 1, 1, 1, 0 },
+-            { TEXT("ammo_762_ap"),        TEXT("7.62×39mm"),      TEXT("AP"),     TEXT("7.62×39mm AP"),      TEXT("Icons/Ammo76220260921/762_ap.png"),       2, 10, 1, 1, 1, 0, 1 },
+-            // 5.56×45mm
+-            { TEXT("ammo_556"),           TEXT("5.56mm"),         TEXT("M193"),   TEXT("5.56mm M193"),       TEXT("Icons/Ammo55620260921/556_m193.png"),     0, 30, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_556_m855a1"),    TEXT("5.56mm"),         TEXT("M855A1"), TEXT("5.56mm M855A1"),     TEXT("Icons/Ammo55620260921/556_m855a1.png"),   1, 20, 1, 1, 1, 1, 0 },
+-            { TEXT("ammo_556_m995"),      TEXT("5.56mm"),         TEXT("M995"),   TEXT("5.56mm M995"),       TEXT("Icons/Ammo55620260921/556_m995.png"),     2, 10, 1, 1, 1, 0, 1 },
+-            // 5.8×42mm
+-            { TEXT("ammo_58"),            TEXT("5.8mm"),          TEXT("DBP87"),  TEXT("5.8mm DBP87"),       TEXT("Icons/Ammo5820260922/58_dbp87.png"),      0, 30, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_58_dbp10"),      TEXT("5.8mm"),          TEXT("DBP10"),  TEXT("5.8mm DBP10"),       TEXT("Icons/Ammo5820260922/58_dbp10.png"),      1, 20, 1, 1, 1, 1, 0 },
+-            { TEXT("ammo_58_dbp191"),     TEXT("5.8mm"),          TEXT("DBP191"), TEXT("5.8mm DBP191"),      TEXT("Icons/Ammo5820260922/58_dbp191.png"),     2, 10, 1, 1, 1, 0, 1 },
+-            // .45 ACP
+-            { TEXT("ammo_45acp"),         TEXT(".45 ACP"),        TEXT("FMJ"),    TEXT(".45 ACP FMJ"),       TEXT(""),                                        0, 40, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_45acp_p"),       TEXT(".45 ACP"),        TEXT("+P"),     TEXT(".45 ACP +P"),        TEXT(""),                                        1, 20, 1, 1, 1, 1, 0 },
+-            { TEXT("ammo_45acp_ap"),      TEXT(".45 ACP"),        TEXT("AP"),     TEXT(".45 ACP AP"),        TEXT(""),                                        2, 10, 1, 1, 1, 0, 1 },
+-            // .357 MAG
+-            { TEXT("ammo_357"),           TEXT(".357 MAG"),       TEXT("SP"),     TEXT(".357 MAG SP"),       TEXT(""),                                        0, 30, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_357_jhp"),       TEXT(".357 MAG"),       TEXT("JHP"),    TEXT(".357 MAG JHP"),      TEXT(""),                                        1, 20, 1, 1, 1, 1, 0 },
+-            { TEXT("ammo_357_ap"),        TEXT(".357 MAG"),       TEXT("AP"),     TEXT(".357 MAG AP"),       TEXT(""),                                        2, 10, 1, 1, 1, 0, 1 },
+-            // 12 号霰弹
+-            { TEXT("ammo_12g"),           TEXT("12 号霰弹"),       TEXT("00 鹿弹"), TEXT("12号 00 鹿弹"),      TEXT("Icons/Ammo12Gauge20261012/buckshot.png"),  0, 12, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_12g_flechette"), TEXT("12 号霰弹"),       TEXT("箭型弹"),  TEXT("12号 箭型弹"),        TEXT("Icons/Ammo12Gauge20261012/flechette.png"), 1,  8, 1, 0, 1, 1, 0 },
+-            { TEXT("ammo_12g_slug"),      TEXT("12 号霰弹"),       TEXT("独头弹"),  TEXT("12号 独头弹"),        TEXT("Icons/Ammo12Gauge20261012/slug.png"),      1,  8, 1, 1, 1, 0, 0 },
+-            // 单档通用与大口径
+-            { TEXT("ammo_9"),             TEXT("9mm"),            TEXT("普通弹"),  TEXT("9mm 普通弹"),         TEXT("Icons/ammo_9.png"),                        0, 40, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_50ae"),          TEXT(".50 AE"),         TEXT("FMJ"),    TEXT(".50 AE FMJ"),        TEXT(""),                                        0, 28, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_pkm_762x54r"),   TEXT("7.62×54R"),       TEXT("LPS"),    TEXT("7.62×54R LPS"),      TEXT("Icons/ammo_762.png"),                      0, 30, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_m24_762x51"),    TEXT("7.62×51mm NATO"), TEXT("标准弹"),  TEXT("7.62×51 NATO"),      TEXT("Icons/ammo_762.png"),                      0, 20, 1, 1, 1, 0, 0 },
+-            { TEXT("ammo_127"),           TEXT("12.7mm"),         TEXT("普通弹"),  TEXT("12.7mm 普通弹"),      TEXT(""),                                        0, 10, 1, 1, 1, 0, 0 },
+-        };
+-        return Specs;
+-    }
++    // Built once from the gun bench's validated recipes at game-instance startup.
++    const TArray<FSteamAmmoSpec>& SteamAmmoCatalog();
+ 
+     inline int32 FindSteamAmmoIndex(const FString& AmmoId)
+     {
+-        const FSteamAmmoSpec* Specs = SteamAmmoCatalog();
+-        for (int32 I = 0; I < SteamAmmoCatalogCount; ++I)
+-        {
+-            if (AmmoId == Specs[I].Id) return I;
+-        }
+-        return INDEX_NONE;
++        return SteamAmmoCatalog().IndexOfByPredicate([&](const FSteamAmmoSpec& Spec){ return Spec.Id == AmmoId; });
+     }
+ 
+     inline const FSteamAmmoSpec* FindSteamAmmoSpec(const FString& AmmoId)
+     {
+-        const int32 Idx = FindSteamAmmoIndex(AmmoId);
+-        return Idx != INDEX_NONE ? &SteamAmmoCatalog()[Idx] : nullptr;
++        return SteamAmmoCatalog().FindByPredicate([&](const FSteamAmmoSpec& Spec){ return Spec.Id == AmmoId; });
+     }
+ 
+@@ -1459,9 +1416,6 @@
+     {
+         TArray<FString> Parts;
+-        if (S.CopperNeed > 0)   Parts.Add(FString::Printf(TEXT("铜%d"), S.CopperNeed));
+-        if (S.LeadNeed > 0)     Parts.Add(FString::Printf(TEXT("铅锭%d"), S.LeadNeed));
+-        if (S.SulfurNeed > 0)   Parts.Add(FString::Printf(TEXT("硫饼%d"), S.SulfurNeed));
+-        if (S.IronNeed > 0)     Parts.Add(FString::Printf(TEXT("铁%d"), S.IronNeed));
+-        if (S.TungstenNeed > 0) Parts.Add(FString::Printf(TEXT("钨锭%d"), S.TungstenNeed));
++        for (const auto& In : S.Inputs)
++            Parts.Add(FString::Printf(TEXT("%s×%d"),*In.Label,In.Count));
+         return FString::Join(Parts, TEXT(" "));
+     }
+@@ -1489,5 +1443,11 @@
+         {
+             if (Clean.Num() >= KeepCount) break;
+-            if (!Clean.Contains(Fallback)) Clean.Add(Fallback);
++            const auto* Spec = FindSteamAmmoSpec(Fallback);
++            if (Spec && Spec->Tier <= AllowedTier) Clean.AddUnique(FString(Fallback));
++        }
++        for (const auto& Spec : SteamAmmoCatalog())
++        {
++            if (Clean.Num() >= KeepCount) break;
++            if (Spec.Tier == 0) Clean.AddUnique(Spec.Id);
+         }
+         return Clean;
+@@ -1505,5 +1465,5 @@
+             }
+         }
+-        return Labels.IsEmpty() ? FString(TEXT("7.62×39mm LP")) : FString::Join(Labels, TEXT(" / "));
++        return Labels.IsEmpty() ? FString(TEXT("暂无可用配方")) : FString::Join(Labels, TEXT(" / "));
+     }
+ 
+@@ -2268,5 +2228,5 @@
+         case 27: return TEXT("仅影响玩家在翠影湖水深达到 2.4 米时的垂钓。加成计入天气修正后的最终咬钩概率，营地不交付鱼王。");
+         case 28: return TEXT("初始自带 1 级。提升整座蒸汽工坊所有自动产线的每日产量倍率（1.00×→2.00×）与工坊师傅节拍，并每日随 15:15 铁矿马车附带基础铅矿和硫磺矿。");
+-        case 29: return TEXT("按个人排单下拉选择火器弹药（共 23 种），每日从个人主仓按配方取用铜锭、铅锭、铁锭、钨锭及硫磺饼，成品存入背包。材料不足时按整批结算。");
++        case 29: return TEXT("与枪械工作台共用弹药配方，按个人排单从主仓扣料，成品存入背包。Lv.4 开放穿甲弹、智能标记子弹与星陨核心。只结算装得下的整批。");
+         case 30: return TEXT("每日自动消耗个人主仓材料加工枪械组装两大核心组件：装配组件盒（铁锭4+铜锭2+层压木条2）与精密机件组（铁锭3+铜锭3+树脂胶包2），支持个人切换模式。");
+         case 31: return TEXT("随铁矿马车交付铅矿石、硫磺矿及高阶钨矿石，享受蒸汽扩产。先在高炉或硫磺矿场精炼，成品可供后续弹药排单。");
+@@ -2449,5 +2409,5 @@
+                 SteamAmmoMaxSlots(RankValue),
+                 SteamAmmoBaseBatchesPerSlot(RankValue),
+-                RankValue >= 4 ? TEXT("全23种") : (RankValue >= 3 ? TEXT("绿/蓝弹") : TEXT("绿弹")));
++                RankValue >= 4 ? TEXT("全部弹药") : (RankValue >= 3 ? TEXT("绿/蓝弹") : TEXT("绿弹")));
+         case 30:
+             if (RankValue <= 0) return TEXT("未解锁");
+@@ -2635,9 +2595,9 @@
+         case 29:
+             if (RankValue <= 0) return TEXT("未解锁");
+-            if (RankValue == 1) return TEXT("解锁普通弹（绿 11 种）· 自选 1 条产线 · 基础≤2批/日");
++            if (RankValue == 1) return TEXT("解锁普通弹（绿阶）· 自选 1 条产线 · 基础≤2批/日");
+             if (RankValue == 2) return TEXT("普通弹（绿）· 自选 1 条产线 · 基础≤3批/日");
+-            if (RankValue == 3) return TEXT("解锁进阶弹（蓝 +7 种）· 自选 2 条产线 · 每线基础≤3批/日");
+-            if (RankValue == 4) return TEXT("解锁穿甲弹（红 +5 种，全 23 种）· 自选 2 条产线 · 每线基础≤4批/日");
+-            return TEXT("全 23 种弹药 · 自选 3 条产线 · 每线基础≤5批/日（满产能 10 批/线）");
++            if (RankValue == 3) return TEXT("解锁进阶弹（蓝阶）· 自选 2 条产线 · 每线基础≤3批/日");
++            if (RankValue == 4) return TEXT("解锁穿甲弹与专用弹药· 自选 2 条产线 · 每线基础≤4批/日");
++            return TEXT("全部弹药配方 · 自选 3 条产线 · 每线基础≤5批/日（满产能 10 批/线）");
+         case 30:
+             if (RankValue <= 0) return TEXT("未解锁");
+@@ -2743,5 +2703,5 @@
+             if (Next == 2) return TEXT("增至 3批/日");
+             if (Next == 3) return TEXT("解锁蓝弹·2线并行");
+-            if (Next == 4) return TEXT("解锁红弹·4批/线");
++            if (Next == 4) return TEXT("红阶与专用弹·4批/线");
+             return TEXT("3线并行·5批/线");
+         case 30:
+--- a/Tools/DesignDatabase/build_game_database_xlsx.py
++++ b/Tools/DesignDatabase/build_game_database_xlsx.py
+@@ -3494,4 +3618,5 @@
+                     if isinstance(v, dict) and v.get("name"):
+                         extra_names.setdefault(clean_text(k), clean_text(v["name"]))
++    ammo_rows = {}
+     ammo_p = DATA_ROOT / "ammo_types.json"
+     if ammo_p.is_file():
+@@ -3504,4 +3629,5 @@
+                 label = " ".join(x for x in (clean_text(t.get("group_name")), clean_text(t.get("name"))) if x)
+                 extra_names.setdefault(clean_text(t["id"]), label or clean_text(t["id"]))
++                ammo_rows[clean_text(t["id"])] = t
+ 
+     def item_name(iid):
+@@ -3601,8 +3727,7 @@
+         add_recipe("炼金锅", clean_text(r.get("name")) or item_name(out_id), inputs, out_id, out_cnt)
+ 
+-    # Steam lines share the regular gun-workbench batches. Dedicated magic charges stay manual.
++    # The steam press uses the gun bench catalog. Only non-standard items opt in by steam_tier.
+     outpost_text = OUTPOST_HEADER.read_text(encoding="utf-8-sig")
+-    steam_table = outpost_text.split("static constexpr FSteamAmmoSpec Specs[", 1)[1].split("};", 1)[0]
+-    steam_items = set(re.findall(r'\{\s*TEXT\("(ammo_\w+)"\)', steam_table))
++    steam_items = {}
+ 
+     # 4) ammo crafting / crafting / woodworking
+@@ -3624,6 +3749,16 @@
+             out_cnt = _fmt_num(out.get("count", 1))
+             add_recipe(station, item_name(out_id), inputs, out_id, out_cnt)
+-            if fname == "ammo-crafting-recipes.json" and out_id in steam_items:
+-                add_recipe("蒸汽工坊·个人排单", item_name(out_id), inputs, out_id, out_cnt)
++            if fname == "ammo-crafting-recipes.json" and out_id in items:
++                ammo = ammo_rows.get(out_id)
++                if ammo is not None:
++                    if not ammo.get("enabled", True):
++                        continue
++                    tier = {"蓝阶": 1, "红阶": 2}.get(ammo.get("tier_name"), 0)
++                else:
++                    tier = r.get("steam_tier")
++                if tier in (0, 1, 2):
++                    level = (1, 3, 4)[tier]
++                    steam_items[out_id] = level
++                    add_recipe(f"蒸汽工坊·个人排单 Lv.{level}", item_name(out_id), inputs, out_id, out_cnt)
+ 
+     # 5) forging
+@@ -3757,4 +3892,16 @@
+         spoil = _fmt_num(it["spoilDays"]) if it.get("spoilDays") is not None else "—"
+         effect = _summarize_supply_effect(it, cls, typ)
++        if iid in steam_items and iid in ammo_rows:
++            spec = ammo_rows[iid]
++            scale = _fmt_num(spec.get("damage_multiplier", 1))
++            pierce = _fmt_num(100 * spec.get("physical_armor_penetration", 0))
++            fields = [f"弹种伤害 ×{scale}", f"物理护甲穿透 {pierce}%"]
++            if spec.get("target_penetration", 0):
++                fields.append(f"额外穿过目标 {spec['target_penetration']} 个")
++            if spec.get("range_multiplier", 1) != 1:
++                fields.append(f"射程 ×{_fmt_num(spec['range_multiplier'])}")
++            if effect and effect != "—":
++                fields.append(effect)
++            effect = " ｜ ".join(fields)
+         src_parts = []
+         outs = outputs_by_item.get(iid, [])
+@@ -3791,5 +3951,9 @@
+             idx, cls, typ or "—", iid, clean_text(it.get("name")) or iid, rarity_cn,
+             effect, recipe_txt, price, sell, stack, grid, spoil, desc or "—",
+-            icon, mesh, "items.json + VillageOutpostUpgrades.h" if iid in casting_inputs or iid == casting["output"] or iid in steam_items or iid in ("leadIngot","tungstenIngot","sulfurCake","leadOre","tungstenOre","sulfurOre") else "items.json",
++            icon, mesh, ("items.json + ammo-crafting-recipes.json" + (" + ammo_types.json" if iid in ammo_rows else ""))
++            if iid in steam_items else "items.json + VillageOutpostUpgrades.h"
++            if iid in casting_inputs or iid == casting["output"] or iid in ("leadIngot","tungstenIngot","sulfurCake","leadOre","tungstenOre","sulfurOre")
++            else "items.json + ForestStaticTreeHarvest.cpp" if iid == "wood"
++            else "items.json + ProductionOreRocks.cpp" if iid == "stone" else "items.json",
+         ])
+ 

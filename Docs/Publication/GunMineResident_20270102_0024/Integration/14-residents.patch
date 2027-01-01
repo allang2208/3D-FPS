@@ -1,0 +1,952 @@
+--- a/Source/FPSGAME/WorldGeneration/LumberMillWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillWorkerActor.cpp
+@@ -36,9 +36,9 @@
+ 
+     // Workwear sets sharing SKM_Jason_body_Skeleton (heads are driven by FPSWorkerHeadAppearance via SKM_Jason_head_Customizable).
+     const TCHAR* RoleWorkwear[3] = {
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"),
+     };
+     // Resident artisan heads carry complete sculpted hair/beards; omit player FieldHat to avoid hair-crown clipping.
+     const bool RoleUsesHat[3] = { false, false, false };
+@@ -893,6 +893,7 @@
+ void ALumberMillWorker::OnBodyPoseFinalized()
+ {
+     if (GetNetMode() == NM_DedicatedServer || bRestingIndoors || !bAppearanceApplied) return;
++    OutpostLifecycle::PublishWorkwearPose(BodyMesh, WorkwearMesh, ActiveVisualTier);
+     if (static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier) >= OutpostLifecycle::EVisualTier::Far)
+     {
+         if (ToolMesh->IsVisible()) ToolMesh->SetVisibility(false);
+--- a/Source/FPSGAME/WorldGeneration/QuarryWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryWorkerActor.cpp
+@@ -36,9 +36,9 @@
+ 
+     // Workwear sets sharing SKM_Jason_body_Skeleton (heads are driven by FPSWorkerHeadAppearance via SKM_Jason_head_Customizable).
+     const TCHAR* RoleWorkwear[3] = {
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"),
+     };
+ 
+     const TCHAR* IdleAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle.A_WF2_Idle");
+@@ -54,7 +54,7 @@
+     const TCHAR* AlightWagonLAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonL.A_WF2_AlightWagonL");
+     const TCHAR* AlightWagonRAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_AlightWagonR.A_WF2_AlightWagonR");
+ 
+-    const TCHAR* PickaxeSM = TEXT("/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe.SM_RusticPickaxe");
++    const TCHAR* PickaxeSM = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_RusticPickaxe_Mine.SM_RusticPickaxe_Mine");
+     const TCHAR* HammerSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.SM_QRY_MasonHammer");
+     const TCHAR* ChiselSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.SM_QRY_MasonChisel");
+     const TCHAR* CarriedStoneSM = TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.SM_QRY_CarriedStoneBlock");
+@@ -882,6 +882,7 @@
+ void AQuarryWorker::OnBodyPoseFinalized()
+ {
+     if (GetNetMode() == NM_DedicatedServer || bRestingIndoors || !bAppearanceApplied) return;
++    OutpostLifecycle::PublishWorkwearPose(BodyMesh, WorkwearMesh, ActiveVisualTier);
+     if (static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier) >= OutpostLifecycle::EVisualTier::Far)
+     {
+         if (ToolMesh->IsVisible()) ToolMesh->SetVisibility(false);
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.cpp
+@@ -29,9 +29,9 @@
+     //   Role 1 Master B (Maintenance) -> Multi-pocket technician workwear
+     //   Role 2 Owner (Chief Engineer) -> Leather-belted V-neck master artisan tunic
+     const TCHAR* RoleWorkwear[3] = {
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"),
+-        TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"),
++        TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"),
+     };
+ 
+     const TCHAR* IdleAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle.A_WF2_Idle");
+@@ -423,6 +423,11 @@
+         return;
+     }
+ 
++    if (BodyMesh && PoseHandle.IsValid())
++    {
++        BodyMesh->UnregisterOnBoneTransformsFinalizedDelegate(PoseHandle);
++        PoseHandle.Reset();
++    }
+     FPSWorkerHeadAppearance::ReleaseWorkerHead(HeadMesh, HeadGrooms);
+     if (WorkwearMesh)
+     {
+@@ -496,6 +501,9 @@
+     {
+         WorkwearMesh->SetSkeletalMeshAsset(WorkwearSK);
+         WorkwearMesh->SetLeaderPoseComponent(BodyMesh);
++        if (BodyMesh && !PoseHandle.IsValid())
++            PoseHandle=BodyMesh->RegisterOnBoneTransformsFinalizedDelegate(
++                FOnBoneTransformsFinalizedMultiCast::FDelegate::CreateUObject(this,&ASteamWorkshopWorker::PublishWorkwear));
+         WorkwearMesh->SetComponentTickEnabled(false);
+     }
+ 
+@@ -790,3 +798,9 @@
+     const FVector WorldPos = SeatTf.TransformPosition(FVector(-6.0, 0.0, 34.2));
+     SetActorLocationAndRotation(WorldPos, SeatTf.Rotator());
+ }
++
++void ASteamWorkshopWorker::PublishWorkwear()
++{
++    if (!bAppearanceApplied || bHiddenResting || GetNetMode()==NM_DedicatedServer) return;
++    OutpostLifecycle::PublishWorkwearPose(BodyMesh, WorkwearMesh, ActiveVisualTier);
++}
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.h
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.h
+@@ -79,6 +79,8 @@
+     UFUNCTION() void OnRep_WorkerRole();
+     UFUNCTION() void OnRep_WorkState();
+ 
++    FDelegateHandle PoseHandle;
++    void PublishWorkwear();
+     bool bAppearanceApplied = false;
+     uint8 AppliedRole = 255;
+     uint8 PreloadedRole = 255;
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -72,9 +72,9 @@
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms.SK_WF2_Forearms"));
+         Out.Emplace(TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered"));
+         // LumberMillWorkerActor requests the field hat only for roles that wear it.
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"));
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"));
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle.A_WF2_Idle"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Walk.A_WF2_Walk"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/SiteFit/A_Site_ChopTree.A_Site_ChopTree"));
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+@@ -52,7 +52,7 @@
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.SM_QRY_CarriedStoneBlock"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.SM_QRY_MasonHammer"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.SM_QRY_MasonChisel"));
+-        Out.Emplace(TEXT("/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe.SM_RusticPickaxe"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_RusticPickaxe_Mine.SM_RusticPickaxe_Mine"));
+         // Shared R52 running gear & draft horse
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+@@ -70,9 +70,9 @@
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms.SK_WF2_Forearms"));
+         Out.Emplace(TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered"));
+         FPSWorkerHeadAppearance::GatherWorkerHeadAssetPaths(FPSWorkerHeadAppearance::EWorkerSite::Quarry, Out);
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"));
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"));
+-        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Smith_Mine.SK_WF2_Smith_Mine"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Carpenter_Mine.SK_WF2_Carpenter_Mine"));
++        Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Artisan_Mine.SK_WF2_Artisan_Mine"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle.A_WF2_Idle"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Walk.A_WF2_Walk"));
+         Out.Emplace(OutpostSite::Mine);
+--- a/Source/FPSGAME/WorldGeneration/OutpostLifecycle.h
++++ b/Source/FPSGAME/WorldGeneration/OutpostLifecycle.h
+@@ -217,6 +217,19 @@
+ 		}
+ 	}
+ 
++    // Stationary workers still swing tools. Refresh only a real, visible follower
++    // after its leader has finished the pose, without running a second AnimInstance.
++    inline void PublishWorkwearPose(USkeletalMeshComponent* Body, USkeletalMeshComponent* Clothes, uint8 Tier)
++    {
++        if (IsVisibleTier(static_cast<EVisualTier>(Tier)) && Body && Clothes && Clothes->IsVisible() &&
++            Clothes->GetSkeletalMeshAsset() && Clothes->LeaderPoseComponent.Get()==Body)
++        {
++            Clothes->UpdateFollowerComponent();
++            Clothes->ForceMotionVector();
++            Clothes->MarkRenderDynamicDataDirty();
++        }
++    }
++
+ 	/** Unified server dormancy toggle for outpost actors (never forces dormancy on clients). */
+ 	inline void SetActorAuthorityDormant(AActor* Actor, bool bDormant)
+ 	{
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -956,15 +956,7 @@
+ {
+     if (GetNetMode() == NM_DedicatedServer || bRestingIndoors || !bAppearanceApplied) return;
+     const auto Tier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+-    // The rig follows the arm mesh without a separate animation tick. A stationary
+-    // worker can change every bone without changing its component transform.
+-    if (OutpostLifecycle::IsVisibleTier(Tier) && WorkwearMesh && WorkwearMesh->IsVisible() &&
+-        WorkwearMesh->GetSkeletalMeshAsset() && WorkwearMesh->LeaderPoseComponent.Get()==BodyMesh.Get())
+-    {
+-        WorkwearMesh->UpdateFollowerComponent();
+-        WorkwearMesh->ForceMotionVector();
+-        WorkwearMesh->MarkRenderDynamicDataDirty();
+-    }
++    OutpostLifecycle::PublishWorkwearPose(BodyMesh, WorkwearMesh, ActiveVisualTier);
+     if (Tier >= OutpostLifecycle::EVisualTier::Far)
+     {
+         if (ToolMesh->IsVisible()) ToolMesh->SetVisibility(false);
+--- a/Source/FPSGAME/NPC/VillageResidentDetail.cpp
++++ b/Source/FPSGAME/NPC/VillageResidentDetail.cpp
+@@ -1,4 +1,5 @@
+ #include "VillageResidentDetail.h"
++#include "ResidentBudgetSubsystem.h"
+ #include "ProfilingDebugging/CpuProfilerTrace.h"
+ #include "ArtisanDefenseComponent.h"
+ #include "VillageElfApprentice.h"
+@@ -137,11 +138,14 @@
+         }
+         else
+         {
+-            Mesh->SetVisibility(bHasAsset);
+-            Mesh->SetHiddenInGame(!bHasAsset);
++            // A long absence may already have cleared the asset. Leave the
++            // empty component ready for the async dress callback; hiding it
++            // until an asset exists would latch HiddenInGame after return.
++            Mesh->SetVisibility(true);
++            Mesh->SetHiddenInGame(false);
+             Mesh->bPauseAnims = false;
+             // Preserve LeaderPose followers (Head/Workwear) as non-ticking; re-enable tick on leader/standalone bodies.
+-            const bool bShouldTick = bHasAsset && !Mesh->LeaderPoseComponent.IsValid();
++            const bool bShouldTick = (bHasAsset || I==0) && !Mesh->LeaderPoseComponent.IsValid();
+             Mesh->SetComponentTickEnabled(bShouldTick);
+             if (bHasAsset && bShouldTick && Mesh->IsRegistered() && !Mesh->IsRunningParallelEvaluation())
+             {
+@@ -215,13 +219,18 @@
+         : FVillageIndoorQueryResult{};
+     const bool bBuildingHibernated = bIndoorOpt && !bTavernCustom && !bGameplayPose && !Owner->IsHidden()
+         && Indoor.bInsideManagedBuilding && !Indoor.bBuildingAwake;
+-    SetIndoorHibernated(bBuildingHibernated);
++    // A distant listen host must not keep the shop front alive merely because a
++    // remote player is nearby. Keep the gameplay-pose exception for active defense.
++    const bool bCold = !bGameplayPose && (!bHasCamera || Distance>12500.);
++    SetIndoorHibernated(bBuildingHibernated || (bCold && !bTavernCustom));
++    const float Cadence=bCold && (!Owner->HasAuthority()||UResidentBudgetSubsystem::IsQuiet(Owner)) ? .5f : .25f;
++    if(!FMath::IsNearlyEqual(GetComponentTickInterval(),Cadence))SetComponentTickInterval(Cadence);
+ 
+     // Distance includes active optical magnification. A shadow or an unobstructed
+     // view from across the hills must not pin a full-size shopkeeper indefinitely.
+     const bool bBeyondDetail = bHasCamera && Distance > 12500.;
+     const bool bHiddenByIndoorGate = bBuildingHibernated || (bTavernCustom && bIndoorOpt && !Body->IsVisible());
+-    const bool bInView = !bBeyondDetail && !bHiddenByIndoorGate && Body->GetSkeletalMeshAsset() && Body->WasRecentlyRendered(1.25f);
++    const bool bInView = bHasCamera && !bBeyondDetail && !bHiddenByIndoorGate && Body->GetSkeletalMeshAsset() && Body->WasRecentlyRendered(1.25f);
+     if (!bHasCamera && !bGameplayPose && !Load) return;
+ 
+     // P2 indoor release: once hidden inside a closed building beyond 24 m (with 20 m preload ring),
+@@ -231,7 +240,7 @@
+     const bool bSheltered = !bHasCamera || bBeyondDetail || bIndoorReleaseEligible
+         || (!bHiddenByIndoorGate && Distance > 3600. && !bGameplayPose && !bInView &&
+             !CanSeeShop(*World, *Owner, Body->GetComponentLocation()));
+-    const bool bNear = !Owner->IsHidden() && (!bSheltered || bIndoorPreloadRing);
++    const bool bNear = bHasCamera && !Owner->IsHidden() && (!bSheltered || bIndoorPreloadRing);
+     if (bNear || bGameplayPose || bInView) LastNeeded = Now;
+ 
+     const bool bAlwaysURO = Owner->ActorHasTag(TEXT("VillageResident.AlwaysURO"));
+@@ -239,7 +248,7 @@
+     ReducePoseWork(bAlwaysURO || bHiddenByIndoorGate || (!bGameplayPose && (Owner->IsHidden() || !bHasCamera || Distance > 1400.)));
+     const bool bNoRT = Owner->ActorHasTag(TEXT("VillageResident.NoRayTracing"));
+     const double RTBudgetDist = bNoRT ? 0. : VillagePresentationView::BudgetDistance(*World, Body->GetComponentLocation(), 0., &bHasCamera);
+-    const bool bWantRT = !bNoRT && !bHiddenByIndoorGate && (GResidentRTDistCm <= 0.f
++    const bool bWantRT = !bCold && !bNoRT && !bHiddenByIndoorGate && (GResidentRTDistCm <= 0.f
+         || (!Owner->IsHidden() && bHasCamera && RTBudgetDist <= (bRTVisible ? (double(GResidentRTDistCm) + 300.) : double(GResidentRTDistCm))));
+     UpdateRayTracingVisibility(bWantRT);
+ 
+--- a/Source/FPSGAME/NPC/VillageTavernChef.cpp
++++ b/Source/FPSGAME/NPC/VillageTavernChef.cpp
+@@ -1,4 +1,5 @@
+ #include "VillageTavernChef.h"
++#include "ResidentBudgetSubsystem.h"
+ #include "ResidentConversation.h"
+ #include "TavernChefAnimInstance.h"
+ #include "VillageArtisanAppearance.h"
+@@ -405,8 +406,10 @@
+ 
+ 	const double ServerTime = GetChefSyncTime(GetWorld());
+ 
+-	// Dedicated server only updates authoritative world transform along the deterministic patrol circuit.
+-	if (GetNetMode() == NM_DedicatedServer)
++	// The clock alone determines the remote kitchen position. Leave the
++    // interaction reachable and suppress the animation path while unobserved.
++	if (GetNetMode() == NM_DedicatedServer || (UResidentBudgetSubsystem::IsQuiet(this) &&
++        !LocalConversationPlayer.IsValid() && !Body->GetSkeletalMeshAsset()))
+ 	{
+ 		if (bPatrolEnabled)
+ 		{
+@@ -419,7 +422,7 @@
+ 			const FTransform WorldTf = FTransform(FRotator(0., Sample.LocalYaw, 0.), Sample.LocalPos) * TavernShellTransform;
+ 			SetActorLocationAndRotation(WorldTf.GetLocation(), WorldTf.GetRotation().Rotator(), false, nullptr, ETeleportType::TeleportPhysics);
+ 		}
+-		else if (bShellChecked)
++		else if (bShellChecked && GetNetMode()==NM_DedicatedServer)
+ 		{
+ 			SetActorTickEnabled(false);
+ 		}
+--- a/Source/FPSGAME/NPC/ArtisanDefenseComponent.cpp
++++ b/Source/FPSGAME/NPC/ArtisanDefenseComponent.cpp
+@@ -1,4 +1,5 @@
+ #include "ArtisanDefenseComponent.h"
++#include "ResidentBudgetSubsystem.h"
+ #include "../Audio/ColdSteelSpatialAudio.h"
+ #include "ArtisanDefenseArrow.h"
+ #include "SmithHammerTiming.h"
+@@ -286,21 +287,9 @@
+ {
+     if (UNewPlayerTutorialSubsystem::IsTutorialBlacksmith(GetOwner())
+         || UVillageRebuildQuestSubsystem::IsAmbushLawrence(GetOwner())) return false;
+-    bool bAnyPlayerNear = !IsAtWork();
+-    if (!bAnyPlayerNear)
+-    {
+-        const double NearSq = FMath::Square(12000.0);
+-        for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+-        {
+-            const APlayerController* PC = It->Get();
+-            const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+-            if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), Station) <= NearSq)
+-            {
+-                bAnyPlayerNear = true;
+-                break;
+-            }
+-        }
+-    }
++    // Keep the safety scan alive in a quiet village. Raid/guard states and
++    // remote viewers promote the budget independently of the local camera.
++    const bool bAnyPlayerNear=!IsAtWork()||!UResidentBudgetSubsystem::IsQuiet(GetOwner());
+     NextScan = Now + (bAnyPlayerNear ? ArtisanPatrol::ScanInterval : 1.5);
+     const bool bBow = IsBow();
+     const float Radius = bBow ? ArtisanPatrol::CarpenterAlert : ArtisanPatrol::SmithAlert;
+--- a/Source/FPSGAME/NPC/VillageStablemasterMounted.cpp
++++ b/Source/FPSGAME/NPC/VillageStablemasterMounted.cpp
+@@ -19,6 +19,10 @@
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
+ #include "Engine/World.h"
++#include "Engine/AssetManager.h"
++#include "Engine/StreamableManager.h"
++#include "../WorldGeneration/VillagePresentationView.h"
++#include "../WorldGeneration/OutpostLifecycle.h"
+ #include "EngineUtils.h"
+ #include "GameFramework/CharacterMovementComponent.h"
+ #include "GameFramework/PlayerController.h"
+@@ -677,7 +681,88 @@
+         if (HeadMesh) HeadMesh->SetComponentTickEnabled(false);
+         return;
+     }
+-    EnsureVisualsLoaded();
++    UpdateEncounterBudget();
++}
++
++void AVillageStablemasterMounted::EndPlay(EEndPlayReason::Type Reason)
++{
++    ReleaseEncounterArt();
++    Super::EndPlay(Reason);
++}
++
++void AVillageStablemasterMounted::ReleaseEncounterArt()
++{
++    if (VisualPreload)
++    {
++        VisualPreload->CancelHandle();
++        VisualPreload.Reset();
++    }
++    if (!bVisualsLoaded) return;
++    bVisualsLoaded=bLocalPresentation=bCachedBowInLeftHand=false;
++    HeadMesh->SetLeaderPoseComponent(nullptr);
++    HeadMesh->SetSkeletalMeshAsset(nullptr);
++    HeadMesh->SetComponentTickEnabled(false);
++    BowMesh->SetFlexMesh(nullptr);
++    for (auto* Part:{BowGripMesh.Get(),BowRestMesh.Get(),BowStringUpper.Get(),BowStringLower.Get(),NockedArrowMesh.Get()})
++    {
++        Part->SetStaticMesh(nullptr);
++        Part->EmptyOverrideMaterials();
++    }
++    GetMesh()->SetAnimInstanceClass(nullptr);
++    GetMesh()->SetSkeletalMeshAsset(nullptr);
++    GetMesh()->SetComponentTickEnabled(false);
++    AnimBowCarry=AnimBowReady=AnimBowDraw=AnimBowHold=AnimBowRelease=nullptr;
++    BowDrawSound=BowReleaseSound=nullptr;
++}
++
++void AVillageStablemasterMounted::UpdateEncounterBudget()
++{
++    UWorld* W=GetWorld();
++    if (!W || W->bIsTearingDown || bPosePreview) return;
++    const double Now=W->GetTimeSeconds();
++    if (Now<NextPresenceAt) return;
++    NextPresenceAt=Now+.25;
++    const FVector Center=IsValid(MountedHorse)?MountedHorse->GetActorLocation():GetActorLocation();
++    if (HasAuthority())
++        bEncounterObserved=OutpostLifecycle::UpdateAuthorityObserved2D(
++            W,Center,OutpostLifecycle::EActorKind::Worker,bEncounterObserved);
++    if (!PerkinsMountedAssets::IsDedicatedServerActor(this))
++    {
++        bool HasView=false;
++        const double D=VillagePresentationView::Distance(*W,Center,0.,&HasView);
++        const auto Policy=OutpostLifecycle::GetThresholds(OutpostLifecycle::EActorKind::Worker);
++        const bool Warm=HasView && D<=Policy.PreloadMaxCm;
++        const bool Visible=HasView && D<=Policy.FarMaxCm+(bLocalPresentation?Policy.HysteresisCm:0.f);
++        if (Warm)
++        {
++            LastVisualUse=Now;
++            if (!bVisualsLoaded && (!VisualPreload || VisualPreload->WasCanceled()))
++            {
++                TArray<FSoftObjectPath> Paths;
++                GatherAssetPaths(Paths);
++                VisualPreload=UAssetManager::GetStreamableManager().RequestAsyncLoad(MoveTemp(Paths));
++            }
++        }
++        if (Visible && !bVisualsLoaded && VisualPreload && VisualPreload->HasLoadCompleted())
++            EnsureVisualsLoaded();
++        if (bVisualsLoaded && Visible!=bLocalPresentation)
++        {
++            bLocalPresentation=Visible;
++            GetMesh()->SetVisibility(Visible,true);
++            GetMesh()->SetComponentTickEnabled(Visible);
++            if (Visible)
++            {
++                NockedArrowMesh->SetVisibility(false);
++                GetMesh()->MarkRenderDynamicDataDirty();
++            }
++        }
++        if (!Warm && Now-LastVisualUse>=Policy.GraceSec) ReleaseEncounterArt();
++    }
++    // Mounted placement and shots remain authoritative even on a headless server.
++    const bool Live=bLocalPresentation || (HasAuthority() &&
++        (bEncounterObserved||EncounterState==EPerkinsEncounterState::Combat));
++    const float Step=Live?0.f:.25f;
++    if (!FMath::IsNearlyEqual(GetActorTickInterval(),Step)) SetActorTickInterval(Step);
+ }
+ 
+ void AVillageStablemasterMounted::SetRodBetween(UStaticMeshComponent* Rod, const FVector& A, const FVector& B, float RadiusCm) const
+@@ -791,7 +876,11 @@
+ void AVillageStablemasterMounted::ApplyEditorPreviewPose(
+     AStableRidingHorse* InHorse, float InDrawAlpha, float InAimYawWorld, float InAimPitchDeg, float InAimWeight)
+ {
++    bPosePreview=true;
++    bLocalPresentation=true;
+     EnsureVisualsLoaded();
++    GetMesh()->SetVisibility(true,true);
++    GetMesh()->SetComponentTickEnabled(true);
+     MountedHorse = InHorse;
+     const bool bLiveStep = (InAimWeight >= 2.0f);
+     const bool bCombatMode = bLiveStep ? (InAimWeight >= 2.5f) : (InAimWeight > 0.5f);
+@@ -903,6 +992,8 @@
+ {
+     if (!HasAuthority() || EncounterState == NextState) return;
+     EncounterState = NextState;
++    NextPresenceAt=-1.;
++    SetActorTickInterval(0.f);
+     if (NextState == EPerkinsEncounterState::Combat)
+     {
+         ShotCycleTime = 0.25f;
+@@ -1082,7 +1173,7 @@
+ 
+ void AVillageStablemasterMounted::MulticastFireVisualArrow_Implementation(FVector_NetQuantize StartLoc, FVector_NetQuantize EndLoc)
+ {
+-    if (PerkinsMountedAssets::IsDedicatedServerActor(this)) return;
++    if (PerkinsMountedAssets::IsDedicatedServerActor(this) || !bLocalPresentation) return;
+     SpawnTransientFlyingArrow(GetWorld(), NockedArrowMesh ? NockedArrowMesh->GetStaticMesh() : nullptr, StartLoc, EndLoc);
+     if (BowReleaseSound)
+     {
+@@ -1177,7 +1268,9 @@
+ void AVillageStablemasterMounted::Tick(float DeltaSeconds)
+ {
+     Super::Tick(DeltaSeconds);
+-    UpdateMountedPlacement(DeltaSeconds);
+-    TickAuthorityCombat(DeltaSeconds);
+-    TickPresentation(DeltaSeconds);
+-}
++    UpdateEncounterBudget();
++    if (bLocalPresentation || HasAuthority()) UpdateMountedPlacement(DeltaSeconds);
++    if (bEncounterObserved || EncounterState==EPerkinsEncounterState::Combat)
++        TickAuthorityCombat(DeltaSeconds);
++    if (bLocalPresentation && bVisualsLoaded) TickPresentation(DeltaSeconds);
++}
+--- a/Source/FPSGAME/NPC/VillageStablemasterMounted.h
++++ b/Source/FPSGAME/NPC/VillageStablemasterMounted.h
+@@ -156,6 +156,7 @@
+     AVillageStablemasterMounted(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get());
+ 
+     virtual void BeginPlay() override;
++    virtual void EndPlay(EEndPlayReason::Type Reason) override;
+     virtual void Tick(float DeltaSeconds) override;
+     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override { return 0.f; }
+@@ -186,6 +187,14 @@
+     FTransform ComputeBowInLeftHandTransform() const;
+ 
+     bool bVisualsLoaded = false;
++    bool bLocalPresentation = false;
++    bool bEncounterObserved = true;
++    bool bPosePreview = false;
++    double NextPresenceAt = -1.;
++    double LastVisualUse = -100.;
++    TSharedPtr<struct FStreamableHandle> VisualPreload;
++    void UpdateEncounterBudget();
++    void ReleaseEncounterArt();
+     bool bCachedBowInLeftHand = false;
+     FTransform CachedBowInLeftHand = FTransform::Identity;
+ 
+--- a/Source/FPSGAME/Movement/StableRidingHorse.cpp
++++ b/Source/FPSGAME/Movement/StableRidingHorse.cpp
+@@ -12,6 +12,8 @@
+ #include "../Combat/CombatStatusFormula.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../WorldGeneration/VillagePresentationView.h"
++#include "../WorldGeneration/OutpostLifecycle.h"
++#include "Engine/StreamableManager.h"
+ #include "HAL/IConsoleManager.h"
+ #include "Animation/AnimSequence.h"
+ #include "Animation/AnimSingleNodeInstance.h"
+@@ -165,8 +167,7 @@
+     };
+     for(int32 I=0;I<TackSlotCount;++I)
+     {
+-        ConstructorHelpers::FObjectFinder<USkeletalMesh> Found(TackPaths[I]);
+-        if(Found.Succeeded())TackMeshAssets[I]=Found.Object;
++        TackMeshAssets[I]=TSoftObjectPtr<USkeletalMesh>(FSoftObjectPath(TackPaths[I]));
+     }
+ }
+ void AStableRidingHorse::BeginPlay()
+@@ -325,6 +326,7 @@
+ }
+ void AStableRidingHorse::OnRep_Rider(AFPSGAMECharacter* PreviousRider)
+ {
++    if(Rider)WakeHorseVisuals();
+     auto SetIgnore=[&](AFPSGAMECharacter* Target,bool bIgnore)
+     {
+         if(!IsValid(Target))return;
+@@ -711,7 +713,8 @@
+         if(Mane)Mane->UpdateMotion(Delta);
+         return;
+     }
+-    UpdateHorseRayTracingVisibility(false);
++    UpdateHorseResidency();
++    if(!bHorseCold)UpdateHorseRayTracingVisibility(false);
+     if(RecentlyClearedRider.IsValid() && GetWorld())
+         UpdateClearedRiderCollision(GetWorld()->GetTimeSeconds());
+     if(IsRetreating())
+@@ -816,9 +819,9 @@
+             ? int8(4*FMath::RoundToInt(FMath::Clamp(YawRate,-108.f,108.f)/4.f)) : 0;
+         if(Turn!=PivotDegreesPerSecond){PivotDegreesPerSecond=Turn;ForceNetUpdate();}
+     }
+-    UpdateSecondaryMotionTelemetry(Delta);
+-    UpdateGait(Delta);
+-    Mane->UpdateMotion(Delta);
++    if(!bDroppedGait)UpdateSecondaryMotionTelemetry(Delta);
++    if(!bDroppedGait || Leader || bFollowing)UpdateGait(Delta);
++    if(!bHorseCold && Mane)Mane->UpdateMotion(Delta);
+     if(auto* ContactSub=GetWorld()?GetWorld()->GetSubsystem<UEntityContactSubsystem>():nullptr)
+     {
+         if(!ContactSub->IsEntityRegistered(this))
+@@ -829,7 +832,8 @@
+     // Throttle tick cadence for distant, stationary, unmounted horses (>25 m outside RT radius) with zero mount-latency impact.
+     const bool bFarParkedIdle = !Rider && !Leader && !bFollowing && !InJump() && !RecentlyClearedRider.IsValid()
+         && !bHorseRTVisible && GetVelocity().SizeSquared2D() < 1.f;
+-    const float DesiredTick = bFarParkedIdle ? 0.15f : 0.f;
++    const float DesiredTick = bFarParkedIdle && !bHorseObserved ? .50f :
++        (bFarParkedIdle && !HasAuthority() ? .15f : 0.f);
+     if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredTick, 0.01f))
+     {
+         SetActorTickInterval(DesiredTick);
+@@ -993,6 +997,8 @@
+ 
+     // Trigger athletic canter-depart transition (A_Warhorse_RunStart) when accelerating from Idle/Walk into run,
+     // instead of snapping directly into full-speed gallop at phase 0.00 (which froze a straight elevated foreleg).
++    // Following uses canter state in stamina accounting even without a pose.
++    if(bDroppedGait){bPlayingRunStart=false;RunStartTime=0.f;return;}
+     if(bUsingCanterGait && !bWasUsingCanter)
+     {
+         if(RunStartAnimation && !bLandedFromJump)
+@@ -1652,3 +1658,97 @@
+         PlayShowcaseClip(IdleAnimation.Get(),1.f);
+     }
+ }
++
++void AStableRidingHorse::DropHorseVisuals()
++{
++    // Keep the query skeleton, socket attachments and collision. A remote rider,
++    // a moving leader or a network hit must not depend on the host camera.
++    bHorseCold=true;
++    bHorseRTVisible=false;
++    if(TackPreload)TackPreload->CancelHandle();
++    TackPreload.Reset();
++    RequestedTackMask=0;
++    for(auto& T:TackVisuals)
++    {
++        if(!IsValid(T))continue;
++        T->SetLeaderPoseComponent(nullptr);
++        T->EmptyOverrideMaterials();
++        T->SetSkeletalMeshAsset(nullptr);
++        T->DestroyComponent();
++    }
++    TackVisuals.Reset();
++    AppliedTackVisualMask=0xff;
++    if(Mane)Mane->ReleaseStyle();
++    AppliedAppearance.Invalidate();
++    auto* Body=GetMesh();
++    Body->SetVisibleInRayTracing(false);
++    Body->SetVisibility(false,false);
++    Body->EmptyOverrideMaterials();
++}
++
++void AStableRidingHorse::WakeHorseGait()
++{
++    if(!bDroppedGait)return;
++    bDroppedGait=false;
++    GetMesh()->SetComponentTickEnabled(true);
++    GetMesh()->SetAnimInstanceClass(UStableHorseAnimInstance::StaticClass());
++    bHasMotionHistory=false;
++    CurrentClip=nullptr;
++    UpdateGait(0.f);
++}
++void AStableRidingHorse::WakeHorseVisuals()
++{
++    NextHorsePresence=-1.;
++    if(!bHorseCold || !HasActorBegunPlay())return;
++    bHorseCold=false;
++    auto* Body=GetMesh();
++    WakeHorseGait();
++    SetActorTickInterval(0.f);
++    if(GetNetMode()==NM_DedicatedServer)return;
++    ApplyIndividualAppearance();
++    RefreshTackVisuals();
++    Body->SetVisibility(true,false);
++    if(Mane)Mane->SetVisibility(true);
++    UpdateHorseRayTracingVisibility(true);
++}
++
++void AStableRidingHorse::UpdateHorseResidency()
++{
++    auto* W=GetWorld();
++    if(!W||bMarketShowcase)return;
++    const double Now=W->GetTimeSeconds();
++    if(Rider || InJump() || RecentlyClearedRider.IsValid() || IsRetreating() || VisitState!=EStableHorseVisit::Present)
++    {
++        bHorseObserved=true;
++        LastHorseVisible=Now;
++        if(bHorseCold)WakeHorseVisuals();
++        if(GetActorTickInterval()>.01f)SetActorTickInterval(0.f);
++        return;
++    }
++    if(Now<NextHorsePresence)return;
++    NextHorsePresence=Now+.35;
++    const bool Dedicated=GetNetMode()==NM_DedicatedServer;
++    const auto Kind=OutpostLifecycle::EActorKind::Wagon;
++    const auto Cfg=OutpostLifecycle::GetThresholds(Kind);
++    bool View=false;
++    const double D=Dedicated?1.e12:VillagePresentationView::Distance(*W,GetActorLocation(),0.,&View);
++    const bool Near=View && D<=Cfg.PreloadMaxCm+(bHorseCold?0.:Cfg.HysteresisCm);
++    bHorseObserved=Near || (HasAuthority() && OutpostLifecycle::UpdateAuthorityObserved2D(W,GetActorLocation(),Kind,bHorseObserved));
++    if(Near || LastHorseVisible<0.)LastHorseVisible=Now;
++    if(Near && bHorseCold)WakeHorseVisuals();
++    else if(bHorseObserved && bDroppedGait)WakeHorseGait();
++    if(Near)return;
++    if(!bHorseCold && Now-LastHorseVisible>=Cfg.GraceSec)DropHorseVisuals();
++    if(bHorseCold && !bHorseObserved && !bDroppedGait && !bPerkinsMountedHorse &&
++        !GetMesh()->IsRunningParallelEvaluation())
++    {
++        // Navigation, stamina, owner feedback, regeneration and contact keep their
++        // existing clocks. Only the expensive visual gait graph is removed.
++        auto* Body=GetMesh();
++        Body->SetComponentTickEnabled(false);
++        Body->SetAnimInstanceClass(nullptr);
++        Body->AnimationData.AnimToPlay=nullptr;
++        CurrentClip=nullptr;
++        bDroppedGait=true;
++    }
++}
+--- a/Source/FPSGAME/Movement/StableRidingHorse.h
++++ b/Source/FPSGAME/Movement/StableRidingHorse.h
+@@ -184,7 +184,7 @@
+     void RefreshTackVisuals();
+     void SyncCoatMaterialAndFade();
+     static constexpr int32 TackSlotCount=4;
+-    UPROPERTY() TObjectPtr<USkeletalMesh> TackMeshAssets[TackSlotCount];
++    UPROPERTY() TSoftObjectPtr<USkeletalMesh> TackMeshAssets[TackSlotCount];
+     UPROPERTY(Transient) TArray<TObjectPtr<USkeletalMeshComponent>> TackVisuals;
+     uint8 AppliedTackVisualMask=0xFF;
+     float LastHorseFade=0.f;
+@@ -312,5 +312,17 @@
+     void TickShowcase(float Delta);
+     void UpdateHorseRayTracingVisibility(bool bForce = false);
+     bool bHorseRTVisible = true;
++    // Local cosmetics and server-side proximity are independent.
++    bool bHorseCold=false;
++    bool bHorseObserved=true;
++    bool bDroppedGait=false;
++    double NextHorsePresence=-1.;
++    double LastHorseVisible=-1.;
++    void UpdateHorseResidency();
++    void WakeHorseVisuals();
++    void WakeHorseGait();
++    void DropHorseVisuals();
++    TSharedPtr<struct FStreamableHandle> TackPreload;
++    uint8 RequestedTackMask=0;
+     double NextHorseRTCheckAt = -1.;
+ };
+--- a/Source/FPSGAME/Movement/StableHorseIdentity.cpp
++++ b/Source/FPSGAME/Movement/StableHorseIdentity.cpp
+@@ -1,4 +1,6 @@
+ #include "StableRidingHorse.h"
++#include "Engine/AssetManager.h"
++#include "Engine/StreamableManager.h"
+ #include "StableHorseGear.h"
+ #include "StableHorseClaimSave.h"
+ #include "StableHorseAppearance.h"
+@@ -65,7 +67,28 @@
+ 
+ void AStableRidingHorse::RefreshTackVisuals()
+ {
+-    if(GetNetMode()==NM_DedicatedServer)return;
++    if(GetNetMode()==NM_DedicatedServer || bHorseCold)return;
++    if(RequestedTackMask!=EquippedTackMask)
++    {
++        if(TackPreload)TackPreload->CancelHandle();
++        TackPreload.Reset();
++        RequestedTackMask=EquippedTackMask;
++    }
++    TArray<FSoftObjectPath> Missing;
++    for(int32 I=0;I<TackSlotCount;++I)
++        if((EquippedTackMask&(1u<<I)) && !TackMeshAssets[I].IsValid())
++            Missing.AddUnique(TackMeshAssets[I].ToSoftObjectPath());
++    if(!Missing.IsEmpty() && !TackPreload)
++    {
++        const uint8 Expected=EquippedTackMask;
++        TackPreload=UAssetManager::GetStreamableManager().RequestAsyncLoad(
++            MoveTemp(Missing),FStreamableDelegate::CreateWeakLambda(this,[this,Expected]()
++            {
++                if(!bHorseCold && HasActorBegunPlay() && !IsActorBeingDestroyed() &&
++                    GetWorld() && !GetWorld()->bIsTearingDown && EquippedTackMask==Expected)
++                    RefreshTackVisuals();
++            }));
++    }
+     auto* Skin=GetMesh();
+     if(!Skin || !Skin->GetSkeletalMeshAsset())return;
+     const bool bVisibleByFade=LastHorseFade<0.995f;
+@@ -75,12 +98,20 @@
+         const bool bEquipped=(EquippedTackMask&(1u<<Slot))!=0;
+         const bool bShow=bEquipped && bVisibleByFade;
+         USkeletalMeshComponent* Comp=TackVisuals[Slot].Get();
++        if(Comp && !bEquipped)
++        {
++            Comp->SetLeaderPoseComponent(nullptr);
++            Comp->SetSkeletalMeshAsset(nullptr);
++            Comp->DestroyComponent();
++            TackVisuals[Slot]=nullptr;
++            continue;
++        }
+         if(!Comp && bEquipped)
+         {
+             USkeletalMesh* MeshAsset=TackMeshAssets[Slot].Get();
+             if(!MeshAsset)continue;
+             Comp=NewObject<USkeletalMeshComponent>(this,USkeletalMeshComponent::StaticClass(),
+-                FName(*FString::Printf(TEXT("HorseTackSkin_%d"),Slot)));
++                MakeUniqueObjectName(this,USkeletalMeshComponent::StaticClass(),FName(*FString::Printf(TEXT("HorseTackSkin_%d"),Slot))));
+             Comp->SetSkeletalMeshAsset(MeshAsset);
+             Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+             Comp->SetCollisionResponseToAllChannels(ECR_Ignore);
+@@ -119,7 +150,7 @@
+ 
+ void AStableRidingHorse::ApplyIndividualAppearance()
+ {
+-    if(!Mane)return;
++    if(!Mane || bHorseCold)return;
+     // A streamed resident may be visible before the world's identity arrives.
+     const FGuid VisualId=IndividualId.IsValid()?IndividualId:FGuid(0,0,0,0x523330);
+     if(AppliedAppearance==VisualId)return;
+--- a/Source/FPSGAME/Movement/StableHorseVisit.cpp
++++ b/Source/FPSGAME/Movement/StableHorseVisit.cpp
+@@ -78,7 +78,8 @@
+     if(GetNetMode()==NM_DedicatedServer)return;
+     auto* Skin=GetMesh();
+     if(!Skin)return;
+-    const bool bHideOriginalTack=(EquippedTackMask&(1u<<1))!=0;
++    // Keep the base saddle until the requested mounted saddle has actually loaded.
++    const bool bHideOriginalTack=(EquippedTackMask&(1u<<1))!=0 && TackVisuals.IsValidIndex(1) && IsValid(TackVisuals[1]);
+     const bool bNeedMasked=(LastHorseFade>0.f)||bHideOriginalTack;
+     UMaterialInterface* Desired=bNeedMasked?FadedCoatMaterial.Get():CoatMaterial.Get();
+     if(Desired && Skin->GetMaterial(0)!=Desired)Skin->SetMaterial(0,Desired);
+@@ -136,6 +137,7 @@
+ }
+ void AStableRidingHorse::OnRep_Visit()
+ {
++    WakeHorseVisuals();
+     if(IsRetreating())return;
+     SetActorHiddenInGame(false);
+     ApplyHorseFade(VisitState==EStableHorseVisit::Arriving?1.f:0.f);
+--- a/Source/FPSGAME/Movement/StableManeComponent.cpp
++++ b/Source/FPSGAME/Movement/StableManeComponent.cpp
+@@ -3,7 +3,9 @@
+ #include "Engine/SkeletalMesh.h"
+ #include "EngineUtils.h"
+ #include "Materials/MaterialInstanceDynamic.h"
+-#include "UObject/ConstructorHelpers.h"
++#include "Engine/AssetManager.h"
++#include "Engine/StreamableManager.h"
++#include "Engine/World.h"
+ 
+ UStableManeComponent::UStableManeComponent()
+ {
+@@ -11,11 +13,9 @@
+     SetGenerateOverlapEvents(false);
+     SetCanEverAffectNavigation(false);
+     BoundsScale=1.12f;
+-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Crop(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/AppearanceR30/SK_Hair_Crop"));
+-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Sweep(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/AppearanceR30/SK_Hair_Sweep"));
+-    static ConstructorHelpers::FObjectFinder<USkeletalMesh> Parted(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/AppearanceR30/SK_Hair_Parted"));
+-    Styles={Crop.Object,Sweep.Object,Parted.Object};
+-    if(Sweep.Succeeded())SetSkeletalMeshAsset(Sweep.Object);
++    for (const TCHAR* Id:{TEXT("SK_Hair_Crop"),TEXT("SK_Hair_Sweep"),TEXT("SK_Hair_Parted")})
++        Styles.Emplace(FSoftObjectPath(FString::Printf(
++            TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/AppearanceR30/%s.%s"),Id,Id)));
+ }
+ 
+ void UStableManeComponent::BeginPlay()
+@@ -25,22 +25,54 @@
+     if(auto* Body=Cast<USkeletalMeshComponent>(GetAttachParent()))
+     {
+         SetLeaderPoseComponent(Body);
+-        if(!HairMaterial)HairMaterial=CreateDynamicMaterialInstance(0);
++        if(GetSkeletalMeshAsset()&&!HairMaterial)HairMaterial=CreateDynamicMaterialInstance(0);
+     }
+ }
+ 
+ void UStableManeComponent::SetHairStyle(uint8 Style)
+ {
+-    if(!Styles.IsValidIndex(Style)||!Styles[Style])return;
+-    if(GetSkeletalMeshAsset()!=Styles[Style])
++    if(!Styles.IsValidIndex(Style)||GetNetMode()==NM_DedicatedServer)return;
++    if(PendingStyle && RequestedStyle==Style && !PendingStyle->HasLoadCompleted())return;
++    if(PendingStyle)PendingStyle->CancelHandle();
++    PendingStyle.Reset();
++    RequestedStyle=Style;
++    if(!GetWorld()||!GetWorld()->IsGameWorld())Styles[Style].LoadSynchronous();
++    if(Styles[Style].IsValid()){BindStyle(Style);return;}
++    PendingStyle=UAssetManager::GetStreamableManager().RequestAsyncLoad(Styles[Style].ToSoftObjectPath(),
++        FStreamableDelegate::CreateWeakLambda(this,[this,Style]()
++        {
++            if(RequestedStyle==Style && IsRegistered())BindStyle(Style);
++        }));
++}
++
++void UStableManeComponent::BindStyle(uint8 Style)
++{
++    USkeletalMesh* Asset=Styles[Style].Get();
++    if(!Asset)return;
++    if(GetSkeletalMeshAsset()!=Asset)
+     {
+         SetMaterial(0,nullptr);
+-        SetSkeletalMeshAsset(Styles[Style]);
++        SetSkeletalMeshAsset(Asset);
+         if(auto* Body=Cast<USkeletalMeshComponent>(GetAttachParent()))SetLeaderPoseComponent(Body,true);
+         HairMaterial=nullptr;
+         bSampled=false;
+     }
+     if(!HairMaterial)HairMaterial=CreateDynamicMaterialInstance(0);
++}
++
++void UStableManeComponent::ReleaseStyle()
++{
++    RequestedStyle=255;
++    if(PendingStyle)PendingStyle->CancelHandle();
++    PendingStyle.Reset();
++    bSampled=false;
++    Offset=Velocity=FVector::ZeroVector;
++    SetVisibility(false);
++    SetComponentTickEnabled(false);
++    SetLeaderPoseComponent(nullptr);
++    HairMaterial=nullptr;
++    EmptyOverrideMaterials();
++    SetSkeletalMeshAsset(nullptr);
+ }
+ 
+ void UStableManeComponent::UpdateMotion(float Dt)
+--- a/Source/FPSGAME/Movement/StableManeComponent.h
++++ b/Source/FPSGAME/Movement/StableManeComponent.h
+@@ -10,6 +10,7 @@
+     UStableManeComponent();
+     void UpdateMotion(float Dt);
+     void SetHairStyle(uint8 Style);
++    void ReleaseStyle();
+     UPROPERTY(EditAnywhere, Category="Mane Physics",meta=(ClampMin="0.5",ClampMax="10.0")) float FrequencyHz=3.2f;
+     UPROPERTY(EditAnywhere, Category="Mane Physics",meta=(ClampMin="0.1",ClampMax="2.0")) float DampingRatio=.72f;
+     UPROPERTY(EditAnywhere, Category="Mane Physics",meta=(ClampMin="0.0")) float AirDrag=.0065f;
+@@ -18,7 +19,10 @@
+     void BeginPlay() override;
+ private:
+     UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> HairMaterial;
+-    UPROPERTY() TArray<TObjectPtr<USkeletalMesh>> Styles;
++    UPROPERTY() TArray<TSoftObjectPtr<USkeletalMesh>> Styles;
++    TSharedPtr<struct FStreamableHandle> PendingStyle;
++    uint8 RequestedStyle=255;
++    void BindStyle(uint8 Style);
+     TWeakObjectPtr<class AFPSWeatherManager> Weather;
+     double NextWeatherLookup=0.;
+     FVector Offset=FVector::ZeroVector,Velocity=FVector::ZeroVector,LastRoot=FVector::ZeroVector;
+--- a/Source/FPSGAME/NPC/VillageHerbalist.cpp
++++ b/Source/FPSGAME/NPC/VillageHerbalist.cpp
+@@ -13,6 +13,7 @@
+ #include "Engine/World.h"
+ #include "GameFramework/GameStateBase.h"
+ #include "GameFramework/PlayerController.h"
++#include "../WorldGeneration/OutpostLifecycle.h"
+ #include "Net/UnrealNetwork.h"
+ #include "TimerManager.h"
+ 
+@@ -208,18 +209,8 @@
+     const FVector Here = GetActorLocation();
+     if (UWorld* World = GetWorld())
+     {
+-        bool bPlayerNearShop = false;
+-        const double NearSq = FMath::Square(2200.0);
+-        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+-        {
+-            const APlayerController* PC = It->Get();
+-            const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+-            if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), Here) <= NearSq)
+-            {
+-                bPlayerNearShop = true;
+-                break;
+-            }
+-        }
++        // A server-observed camera or spectator can be in the shop without its pawn.
++        const bool bPlayerNearShop=OutpostLifecycle::IsAnyPlayerWithin2D(World,Here,2200.);
+         if (!bPlayerNearShop)
+         {
+             WaitAtStop(3.0f);
+--- a/Source/FPSGAME/NPC/VillageTailorClerk.cpp
++++ b/Source/FPSGAME/NPC/VillageTailorClerk.cpp
+@@ -15,6 +15,7 @@
+ #include "GameFramework/GameStateBase.h"
+ #include "GameFramework/Pawn.h"
+ #include "GameFramework/PlayerController.h"
++#include "../WorldGeneration/OutpostLifecycle.h"
+ #include "Materials/MaterialInstanceDynamic.h"
+ #include "Net/UnrealNetwork.h"
+ #include "TimerManager.h"
+@@ -434,18 +435,8 @@
+     const FVector Here = GetActorLocation();
+     if (UWorld* World = GetWorld())
+     {
+-        bool bPlayerNearShop = false;
+-        const double NearSq = FMath::Square(2200.0);
+-        for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+-        {
+-            const APlayerController* PC = It->Get();
+-            const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+-            if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), Here) <= NearSq)
+-            {
+-                bPlayerNearShop = true;
+-                break;
+-            }
+-        }
++        // A server-observed camera or spectator can be in the shop without its pawn.
++        const bool bPlayerNearShop=OutpostLifecycle::IsAnyPlayerWithin2D(World,Here,2200.);
+         if (!bPlayerNearShop)
+         {
+             WaitAtStop(3.0f);

@@ -1,0 +1,62 @@
+--- a/Config/DefaultGame.ini
++++ b/Config/DefaultGame.ini
+@@ -296,4 +299,7 @@
+ +DirectoriesToAlwaysCook=(Path="/Game/Items/Ammo12Gauge20261012")
+ 
++; Ground pickups resolve carton packages by ammo ID from ColdSteelData/items.json.
+++DirectoriesToAlwaysCook=(Path="/Game/Items/AmmoCartons_20261231")
++
+ +DirectoriesToAlwaysCook=(Path="/Game/Monsters/FacelessReceptionist")
+ 
+--- a/Source/FPSGAME/UI/M4GunsmithArtisanUI.cpp
++++ b/Source/FPSGAME/UI/M4GunsmithArtisanUI.cpp
+@@ -10,4 +10,5 @@
+ #include "SMeleePartIcon.h"
+ #include "../Weapons/GunsmithSystem.h"
++#include "../Weapons/WeaponStatEvaluation.h"
+ #include "../FPSGAMECharacter.h"
+ #include "Engine/GameInstance.h"
+@@ -526,11 +527,6 @@
+     else if (IsMeleeWorkbench())  Cat = FString::Printf(TEXT("近战兵刃 · %d 槽改造"), W->Allowed.Num());
+     else if (W->Ammo == TEXT("ammo_357"))  Cat = TEXT(".357 Magnum");
+-    else if (W->Ammo == TEXT("ammo_45acp")) Cat = TEXT(".45 ACP");
+-    else if (W->Ammo == TEXT("ammo_50ae")) Cat = TEXT(".50 AE");
+-    else if (W->Ammo == TEXT("ammo_9") || W->Ammo == TEXT("ammo_9mm")) Cat = TEXT("9 mm");
+-    else if (W->Ammo == TEXT("ammo_58"))   Cat = TEXT("5.8 mm");
+-    else if (W->Ammo == TEXT("ammo_762"))  Cat = TEXT("7.62 mm");
+     else if (W->Ammo == TEXT("ammo_12g"))  Cat = TEXT("12 Gauge");
+-    else                                   Cat = TEXT("5.56 mm");
++    else Cat = ColdSteelWeaponStats::AmmoName(W->Ammo);
+ 
+     const auto* P = GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
+--- a/Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp
++++ b/Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp
+@@ -242,7 +242,8 @@
+ FString ColdSteelWeaponStats::AmmoName(const FString& Definition)
+ {
+-    static const TMap<FString,FString> Names={{TEXT("ammo_556"),TEXT("5.56 mm")},{TEXT("ammo_762"),TEXT("7.62x39mm")},{TEXT("ammo_pkm_762x54r"),TEXT("7.62x54R mm")},
+-        {TEXT("ammo_58"),TEXT("5.8 mm")},{TEXT("ammo_9mm"),TEXT("9 mm")},{TEXT("ammo_45acp"),TEXT(".45 ACP")},{TEXT("ammo_50ae"),TEXT(".50 AE")},
+-        {TEXT("ammo_12g"),TEXT("12 gauge")},{TEXT("ammo_357"),TEXT(".357 MAG")},{TEXT("ammo_127"),TEXT("12.7 mm")}};
++    static const TMap<FString,FString> Names={{TEXT("ammo_556"),TEXT("5.56 mm")},{TEXT("ammo_762"),TEXT("7.62x39mm")},{TEXT("ammo_pkm_762x54r"),TEXT("7.62×54R mm")},
++        {TEXT("ammo_m24_762x51"),TEXT("7.62×51mm NATO")},
++        {TEXT("ammo_58"),TEXT("5.8 mm")},{TEXT("ammo_9"),TEXT("9 mm")},{TEXT("ammo_9mm"),TEXT("9 mm")},{TEXT("ammo_45acp"),TEXT(".45 ACP")},{TEXT("ammo_50ae"),TEXT(".50 AE")},
++        {TEXT("ammo_12g"),TEXT("12 gauge")},{TEXT("ammo_357"),TEXT(".357 MAG")},{TEXT("ammo_127"),TEXT("12.7×55 mm")}};
+     const auto* Name=Names.Find(Definition);
+     return Name?*Name:Definition.IsEmpty()?FString():TEXT("未知口径");
+--- a/Tools/DesignDatabase/validate_game_database_xlsx.py
++++ b/Tools/DesignDatabase/validate_game_database_xlsx.py
+@@ -759,4 +764,14 @@
+ ammo_ids = {a["id"] for a in json.loads(ammo_file.read_text(encoding="utf-8-sig"))["types"] if a.get("enabled")}
+ ammo_ids.update(("g18_pulse_marker", "astral_orrery_core"))
++for group, blue in (("ammo_9", "p"), ("ammo_50ae", "p"), ("ammo_127", "ps"),
++                    ("ammo_pkm_762x54r", "ps"), ("ammo_m24_762x51", "ps")):
++    for suffix in (blue, "ap"):
++        ammo_id = group+"_"+suffix
++        row = by_id.get(ammo_id)
++        pen, scale = ("20%", "1.05") if suffix == "ap" else ("10%", "1")
++        check(ammo_id in ammo_ids and row is not None and f"弹种伤害 ×{scale}" in str(row[6])
++              and f"物理护甲穿透 {pen}" in str(row[6]) and "蒸汽工坊·个人排单" in str(row[7])
++              and "枪械工作台·弹药制造" in str(row[7]) and f"SM_{ammo_id}." in str(row[15]),
++              f"06 missing tier, recipe or model for {ammo_id}")
+ for recipe in json.loads(ammo_file.with_name("ammo-crafting-recipes.json").read_text(encoding="utf-8-sig"))["recipes"]:
+     output = recipe["output"]["item"]

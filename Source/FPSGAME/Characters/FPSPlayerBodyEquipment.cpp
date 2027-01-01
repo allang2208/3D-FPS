@@ -3,6 +3,7 @@
 #include "../Weapons/AKMFireLanceRotorComponent.h"
 #include "../Weapons/LMG201WeaponAssets.h"
 #include "../Weapons/G18WeaponAssets.h"
+#include "../Weapons/DesertEagleAssets.h"
 #include "../Weapons/HK416WeaponAssets.h"
 #include "../Weapons/FPSMeleeLightningComponent.h"
 #include "../Weapons/A762AmethystComponent.h"
@@ -184,12 +185,17 @@ FFPSBodyWeapon UFPSPlayerBodyComponent::CaptureWeapon(USkeletalMeshComponent* So
         return FPSBodyEquipment::PersistentMaterial(Whirlwind?Whirlwind->EquipmentSurface(Mesh,Slot,false):Mesh->GetMaterial(Slot));
     };
     TArray<USceneComponent*> Children;Source->GetChildrenComponents(true,Children);
-    if(G18WeaponAssets::Matches(Source))
+    if(DesertEagleAssets::Matches(Source)||G18WeaponAssets::Matches(Source))
     {
+        // The FPS reload carries a second copy of the extended magazine on
+        // DE_MagazineB / X13_MagazineB, parked off camera between handoffs. The world rig
+        // animates one magazine on WPN_SOCKET_Magazine. Filter before both
+        // replacement detection and part indexing so clients agree on slots.
+        // The left-hand copy preserves the socket but not the component tag.
         Children.RemoveAll([Source](const USceneComponent* Child)
         {
             for(auto* Part=Child;Part&&Part!=Source;Part=Part->GetAttachParent())
-                if(Part->GetAttachSocketName()==TEXT("X13_MagazineB")||Part->ComponentHasTag(TEXT("X13Reserve")))
+                if(Part->GetAttachSocketName()==TEXT("DE_MagazineB")||Part->GetAttachSocketName()==TEXT("X13_MagazineB")||Part->ComponentHasTag(TEXT("X13Reserve")))
                     return true;
             return false;
         });

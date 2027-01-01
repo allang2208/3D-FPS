@@ -1,0 +1,332 @@
+{
+  "WorkGround_Terrain": {
+    "pkg": "/Game/ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_WorkGround_Terrain",
+    "source_hash": "7c600f09e71198e3dda9122edf2eb0bb4b03d262abbabbee1cccc7e65e6ae0b3",
+    "published_hash": "501e703bb94e1f12a6730ecfd2959b2a63c47252413fa369da8852cfd63bf163",
+    "slots": [
+      [
+        "WorkGroundDisplaced",
+        "M_SM_WorkGround_Displaced",
+        "M_SM_WorkGround_Displaced",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ]
+    ],
+    "old_tris": [
+      84748
+    ],
+    "new_tris": [
+      61019,
+      20747,
+      8543,
+      3357
+    ],
+    "segments": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "WorkerShelter_V3": {
+    "pkg": "/Game/ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_WorkerShelter_V3",
+    "source_hash": "9f7e3de9f191bd7c99afeaf3b1c89c0c7d3780d7214fde60c1fbd9887839ae40",
+    "published_hash": "ba4998f3499e898a907d9d968360267add91dd428dcc9bc00b8bea092ab9a11b",
+    "slots": [
+      [
+        "Footing",
+        "MI_QRY_Arch_Footing",
+        "M_QRY_W_Footing",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "WoodFloor",
+        "M_VillageR2_Oak",
+        "M_VillageR2_Oak",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Stone",
+        "MI_QRY_Arch_Stone",
+        "M_QRY_W_Stone",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "DarkWood",
+        "MI_QRY_Arch_DarkWood",
+        "M_QRY_W_DarkWood",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Lime",
+        "MI_QRY_Arch_Lime",
+        "M_QRY_W_Lime",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "OiledOak",
+        "MI_QRY_Arch_OiledOak",
+        "M_QRY_W_OiledOak",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Flagstone",
+        "MI_QRY_Arch_Flagstone",
+        "M_QRY_W_Flagstone",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "ScaleIron",
+        "M_SmithScaleIron",
+        "M_SmithScaleIron",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Glass",
+        "M_ChapelGlass",
+        "M_ChapelGlass",
+        "<BlendMode.BLEND_TRANSLUCENT: 2>"
+      ],
+      [
+        "WeatheredBed",
+        "MI_QRY_Arch_WeatheredBed",
+        "M_QRY_W_WeatheredBed",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Endgrain",
+        "M_CarpenterCut",
+        "M_CarpenterCut",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Slate",
+        "MI_QRY_Arch_Slate",
+        "M_QRY_W_Slate",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Iron",
+        "M_CarpenterIron",
+        "M_CarpenterIron",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "Oak",
+        "MI_QRY_Arch_Oak",
+        "M_QRY_W_Oak",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ]
+    ],
+    "old_tris": [
+      36228,
+      17390,
+      7970
+    ],
+    "new_tris": [
+      36228,
+      17390,
+      7970,
+      3804
+    ],
+    "segments": [
+      14,
+      12,
+      9,
+      7
+    ]
+  },
+  "MinerDiningSpread_V3": {
+    "pkg": "/Game/ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_MinerDiningSpread_V3",
+    "source_hash": "6d27cdb5a4b0ec60d43fef3e6b138d402f0ce1418249704fcf6b1510ffed9366",
+    "published_hash": "f80615c2c55b04dde0de37cfc10d83796d0ad71ac9eadd04b0ed99bd6ede132f",
+    "slots": [
+      [
+        "M_Din_CarvedOak",
+        "MI_SM_OakIndoor",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_DarkWalnut",
+        "MI_SM_DarkWoodIndoor",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_ForgeIron",
+        "MI_SM_ForgeIronIn",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_KnifeSteel",
+        "MI_SM_Din_KnifeSteel",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_AgedBrass",
+        "MI_SM_Din_AgedBrass",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_TableRunner",
+        "MI_SM_DiningTableRunner",
+        "M_SM_WovenFabric",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_StonewareOlive",
+        "MI_SM_Din_StonewareOlive",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_StonewareCream",
+        "MI_SM_Din_StonewareCream",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_PitcherAmber",
+        "MI_SM_Din_PitcherAmber",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_HeartyStew",
+        "MI_SM_Din_HeartyStew",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_SourdoughCrust",
+        "MI_SM_Din_SourdoughCrust",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_BreadCrumb",
+        "MI_SM_Din_BreadCrumb",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_FrothyAle",
+        "MI_SM_Din_FrothyAle",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_Beeswax",
+        "MI_SM_Din_Beeswax",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Din_CandleFlame",
+        "MI_SM_Din_CandleFlame",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ]
+    ],
+    "old_tris": [
+      14484,
+      6953,
+      3187
+    ],
+    "new_tris": [
+      14484,
+      7097,
+      3041
+    ],
+    "segments": [
+      15,
+      12,
+      9
+    ]
+  },
+  "ForemanAssaySet_V4": {
+    "pkg": "/Game/ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_ForemanAssaySet_V4",
+    "source_hash": "03fc2b4ce448e056348d39ca6303b5e77029c88cf00c4bc2d9976cc80b7b295c",
+    "published_hash": "b88445c98555aff0c5ec4792fdc2698dda73e4a06acec7f29d093a2cc61efdcd",
+    "slots": [
+      [
+        "M_Assay_Walnut",
+        "MI_SM_DarkWoodIndoor",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_AgedBrass",
+        "MI_M_SW_HS_AgedBrass",
+        "M_SW_HS_Master",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_LeatherBrown",
+        "M_EW_Book_leather_brown_PBR_with_micrograin_normal",
+        "M_EW_Book_leather_brown_PBR_with_micrograin_normal",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_LeatherOxblood",
+        "M_EW_Book_leather_oxblood_PBR_with_micrograin_normal",
+        "M_EW_Book_leather_oxblood_PBR_with_micrograin_normal",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_LedgerPages",
+        "MI_SM_LedgerPages",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_PageEdges",
+        "M_EW_Book_paper_layered_cut_edges_with_normal",
+        "M_EW_Book_paper_layered_cut_edges_with_normal",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_SilkRibbon",
+        "MI_SM_AssaySilkRibbon",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_InkGlass",
+        "MI_SM_AssayInkGlass",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_QuillFeather",
+        "MI_SM_AssayQuill",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ],
+      [
+        "M_Assay_SulfurCrystal",
+        "MI_SM_NativeSulfur",
+        "M_SM_SulfurPBR",
+        "<BlendMode.BLEND_OPAQUE: 0>"
+      ]
+    ],
+    "old_tris": [
+      10262,
+      4926,
+      2258
+    ],
+    "new_tris": [
+      10262,
+      5130,
+      2360
+    ],
+    "segments": [
+      10,
+      9,
+      7
+    ]
+  }
+}

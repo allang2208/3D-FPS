@@ -1,0 +1,13 @@
+{
+  "Artisan": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan",
+  "Smith": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith",
+  "Carpenter": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter",
+  "Pick": "/Game/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe",
+  "Ore": "/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone",
+  "Body": "/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms",
+  "Face": "/Game/Characters/ModularOutfit20260924/MaleFaceCustomizer20261129/SKM_Jason_head_Customizable",
+  "T_Body_SRMF": "/Game/AsianMale_Jason/Texture/T_Body_SRMF",
+  "T_Body_N": "/Game/AsianMale_Jason/Texture/T_Body_N",
+  "T_Head_SRMF": "/Game/AsianMale_Jason/Texture/T_Head_SRMF",
+  "T_Head_LOD2_N": "/Game/AsianMale_Jason/Texture/T_Head_LOD2_N"
+}

@@ -1,4 +1,4 @@
-# Pack approved native artwork for the existing Slate outpost card and four square brushes.
+# Pack approved native artwork for the existing Slate outpost card and its three retained atlas brushes.
 param([Parameter(Mandatory)][string]$Source)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot/../..").Path
@@ -7,8 +7,9 @@ Add-Type -AssemblyName System.Drawing
 function Export-OutpostPlate([string]$File,[string]$Dest,[bool]$Atlas) {
     $img=[System.Drawing.Bitmap]::new($File)
     try {
-        $names=@("scale","sorting","refining","freight")
-        $count=if($Atlas){4}else{1}
+        $names=@("scale","sorting","refining")
+        # The fourth slot comes from author_additional_refining.py.
+        $count=if($Atlas){$names.Count}else{1}
         for($i=0;$i -lt $count;$i++){
             if($Atlas){
                 $leaf='sulfurmine_'+$names[$i]+'.png'

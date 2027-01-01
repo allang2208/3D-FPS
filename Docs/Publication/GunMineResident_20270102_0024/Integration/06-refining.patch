@@ -1,0 +1,1241 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
+@@ -996,7 +996,7 @@
+     Model->PostBannerNotice(Title,Detail,TEXT("Icons/alchemy_redvein_extract.png"),5.6f,bQueued?EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
+ }
+ 
+-bool AColdSteelPlayerState::GrantSulfurDelivery(const FGuid& WorldId, uint32 Generation, int32 DeliveryDay)
++bool AColdSteelPlayerState::GrantSulfurDelivery(const FGuid& WorldId, uint32 Generation, int32 DeliveryDay, uint16 SulfurRanks)
+ {
+     if (!HasAuthority() || !WorldId.IsValid() || DeliveryDay<0) return false;
+     auto* PC=Cast<APlayerController>(GetOwner());
+@@ -1006,10 +1006,10 @@
+     {
+         auto* GI=GetGameInstance();
+         auto* Model=GI ? GI->GetSubsystem<UColdSteelStatusModel>():nullptr;
+-        return Model && Model->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,FString(),Summary);
++        return Model && Model->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,SulfurRanks,FString(),Summary);
+     }
+     if (!IsGuestInitialized() || !ShadowModel || SlotName.IsEmpty()) return false;
+-    if (!ShadowModel->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,SlotName,Summary)) return false;
++    if (!ShadowModel->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,SulfurRanks,SlotName,Summary)) return false;
+     if (!Summary.IsEmpty())
+     {
+         NotifyWarehouseUpgradeCommitted();
+@@ -1023,7 +1023,7 @@
+     const auto* PC=Cast<APlayerController>(GetOwner());
+     if (!PC || !PC->IsLocalController() || PC->PlayerState!=this || !GetGameInstance()) return;
+     if (auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
+-        Model->PostBannerNotice(TEXT("硫磺矿场 · 原矿送达"),Summary,TEXT("Icons/sulfurOre.png"),5.5f,
++        Model->PostBannerNotice(TEXT("硫磺矿场 · 物资送达"),Summary,TEXT("Icons/sulfurOre.png"),5.5f,
+             Summary.Contains(TEXT("暂存")) ? EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
+ }
+ 
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
+@@ -131,7 +131,7 @@
+     void GrantWitchHutResearchDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 OutpostRanks=0,int32 ScalePct=100);
+     UFUNCTION(Client,Reliable) void ClientNotifyWitchHutDelivery(int32 DeliveryDay,const FString& Summary,int32 ScalePct);
+     /** Server-side daily Hilltop Hunting Lodge delivery (fresh raw meat/leather/woodland crops) riding the 16:35 Timber Wagon. */
+-    bool GrantSulfurDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay);
++    bool GrantSulfurDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint16 SulfurRanks);
+     UFUNCTION(Client,Reliable) void ClientNotifySulfurDelivery(const FString& Summary);
+     bool GrantFishingDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 RanksExt);
+     UFUNCTION(Client,Reliable) void ClientNotifyFishingDelivery(const FString& Summary);
+--- a/Source/FPSGAME/NPC/ChapelDialogueComponent.cpp
++++ b/Source/FPSGAME/NPC/ChapelDialogueComponent.cpp
+@@ -959,7 +1028,9 @@
+     LastNunAction=FName(*FString::Printf(TEXT("outpost.%d"),TrackIndex));
+     Message=TEXT("正在结算据点升级…");
+     OnChanged.Broadcast();
+-    ServerBuyOutpostUpgrade(LocalSession,TrackIndex,ExpectedRank,IronMineQuestState().Generation);
++    const uint32 Generation = VillageOutpostUpgrades::IsSulfurTrack(TrackIndex) && Hills.IsValid()
++        ? Hills->GetSulfurGeneration() : IronMineQuestState().Generation;
++    ServerBuyOutpostUpgrade(LocalSession,TrackIndex,ExpectedRank,Generation);
+ }
+ void UChapelDialogueComponent::ServerBuyOutpostUpgrade_Implementation(uint32 Session,int32 TrackIndex,int32 ExpectedRank,uint32 MineGeneration)
+ {
+@@ -968,6 +1039,8 @@
+     auto* Village=Nun?Cast<ATemperateHillsWorld>(Nun->GetParentActor()):nullptr;
+     if(!Session || Session!=AuthoritySession || !PC || PC->GetPawn()!=AuthorityConversationPawn.Get() || !Village || !InReach(Nun))
+     {ClientResult(Session,false,TEXT("请靠近修女重新交谈。"));return;}
++    if (VillageOutpostUpgrades::IsSulfurTrack(TrackIndex) && MineGeneration != Village->GetSulfurGeneration())
++    { ClientResult(Session,false,TEXT("硫磺矿场进度已变化，请刷新后重试。")); return; }
+     if (TrackIndex == VillageOutpostUpgrades::CastingTrack && MineGeneration != Village->GetIronMineQuestState().Generation)
+     { ClientResult(Session,false,TEXT("赤岭铁矿场进度已变化，请刷新后重试。")); return; }
+     FText Reason;
+@@ -978,8 +1051,11 @@
+     const bool bWitchTrack = VillageOutpostUpgrades::IsWitchHutTrack(TrackIndex);
+     const bool bSteamTrack = VillageOutpostUpgrades::IsSteamWorkshopTrack(TrackIndex);
+     const TCHAR* TrackName = VillageOutpostUpgrades::TrackTitle(TrackIndex);
+-    const int32 NewRank = VillageOutpostUpgrades::RankSplit(Village->GetOutpostUpgradeRanks(), Village->GetOutpostUpgradeRanksExt(), TrackIndex, Village->GetIronCastingRank());
+-    const FString Msg = Bought && TrackIndex == VillageOutpostUpgrades::CastingTrack
++    const int32 NewRank = VillageOutpostUpgrades::RankSplit(Village->GetOutpostUpgradeRanks(), Village->GetOutpostUpgradeRanksExt(), TrackIndex, Village->GetIronCastingRank(), Village->GetSulfurUpgradeRanks());
++    const FString Msg = Bought && VillageOutpostUpgrades::IsSulfurTrack(TrackIndex)
++        ? FString::Printf(TEXT("「%s」已升至 Lv.%d，营地等级全村共享。%s"),TrackName,NewRank,
++            TrackIndex == 35 ? TEXT("请按需开启个人提纯。") : TEXT("下次交付按新等级结算。"))
++        : Bought && TrackIndex == VillageOutpostUpgrades::CastingTrack
+         ? FString::Printf(TEXT("「合金坯铸造」已升至 Lv.%d，全村共享等级。每人可单独开启或暂停。"),NewRank)
+         : Bought && VillageOutpostUpgrades::IsFishingTrack(TrackIndex)
+         ? FString::Printf(TEXT("「%s」已升至 Lv.%d，全村共享。风干开关按个人保存。"), TrackName, NewRank)
+@@ -996,14 +1072,17 @@
+         : (Reason.IsEmpty() ? TEXT("升级失败，请稍后重试。") : Reason.ToString());
+     ClientOutpostUpgradeResult(Session,Bought,Village->GetOutpostUpgradeRanks(),Village->GetOutpostUpgradeRanksExt(),
+         Village->GetIronCastingRank(),Village->GetIronMineQuestState().Generation,
++        Village->GetSulfurUpgradeRanks(),Village->GetSulfurGeneration(),
+         Wallet?Wallet->ProfileView().ServerSoulCredits:0,
+         Wallet?Wallet->ProfileView().ServerSoulDebits:0,Msg);
+ }
+-void UChapelDialogueComponent::ClientOutpostUpgradeResult_Implementation(uint32 Session,bool Success,uint64 Ranks,uint64 RanksExt,uint8 CastingRank,uint32 MineGeneration,int64 Credits,int64 Debits,const FString& Result)
++void UChapelDialogueComponent::ClientOutpostUpgradeResult_Implementation(uint32 Session,bool Success,uint64 Ranks,uint64 RanksExt,uint8 CastingRank,uint32 MineGeneration,uint16 SulfurLevels,uint32 SulfurGeneration,int64 Credits,int64 Debits,const FString& Result)
+ {
+     if(Session!=LocalSession || !LocalNun.IsValid())return;
+     ConfirmedOutpostRanks=Ranks;
+     ConfirmedOutpostRanksExt=RanksExt;
++    ConfirmedSulfurRanks=SulfurLevels;
++    SulfurRankGeneration=SulfurGeneration;
+     ConfirmedCastingRank=CastingRank;
+     CastingRankGeneration=MineGeneration;
+     ConfirmedWorkshopCredits=Credits;
+--- a/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp
++++ b/Source/FPSGAME/UI/ColdSteelNpcDialogueQuests.cpp
+@@ -379,18 +379,23 @@
+         P.bKeepWhole = true;
+         Passages.Add(MoveTemp(P));
+     };
+-    if (bEarlyReport)
+-    {
+-        AddParagraph(TEXT("村东林道尽头那座旧伐木场荒废许久，一直被两只毒巫、四只感染犬和一头手脑盘踞着，正愁存木见底、人手抽不开身……听村口的人说，你刚从林道那边回来？"));
++    if (Conversation.IsValid() && !Conversation->BuildingRepaired(TEXT("tavern")) &&
++        (bEarlyReport || Stage == ELumberMillQuestStage::ReportToNun))
++    {
++        AddParagraph(TEXT("伐木场已经清理干净了。先用 20 块木材和 20 块石块把酒馆修好，让工人们有地方过夜。到时再来找我，就能安排复工了。"));
++    }
++    else if (bEarlyReport)
++    {
++        AddParagraph(TEXT("村东林道尽头那座旧伐木场荒废许久，一直被六只森林狼和一头精英灰熊盘踞着，正愁存木见底、人手抽不开身……听村口的人说，你刚从林道那边回来？"));
+     }
+     else if (Stage == ELumberMillQuestStage::TalkToNun)
+     {
+-        AddParagraph(TEXT("木工工坊刚修好，村里的存木却见了底。要想稳住木料供应，得重启村东林道尽头那座旧伐木场——可院里已被两只毒巫、四只感染犬和一头手脑占了窝。"));
++        AddParagraph(TEXT("村里的存木快见底了。要想稳住木料供应，得重启村东林道尽头那座旧伐木场——可院里已被六只森林狼和一头精英灰熊占了窝。"));
+         AddParagraph(TEXT("请你沿东边林道走一趟，将盘踞在那里的怪物尽数清除。事成回来告诉我，我便带木匠和村里人过去把伐木场修起来。"));
+     }
+     else if (Stage == ELumberMillQuestStage::ClearMonsters)
+     {
+-        AddParagraph(TEXT("旧伐木场就在村东林道尽头。巫婆会远程掷毒，感染犬扑咬极快，院中的手脑只在咆哮时暴露弱点——请务必当心，清剿完毕立刻回来告诉我。"));
++        AddParagraph(TEXT("旧伐木场就在村东林道尽头。六只森林狼会从林道两侧围过来，院中还有一头精英灰熊。避开它的横扫和飞扑，清完再来找我。"));
+     }
+     else if (Stage == ELumberMillQuestStage::ReportToNun)
+     {
+@@ -445,15 +450,19 @@
+     const FLumberMillQuestState State = Conversation->LumberMillQuestState();
+     const ELumberMillQuestStage Stage = State.GetStage();
+     const bool bPending = Conversation->IsPending();
+-    const int32 Witches = LumberMillQuest::WitchesDefeated(State.DefeatedMask);
+-    const int32 Dogs = LumberMillQuest::DogsDefeated(State.DefeatedMask);
+-    const int32 Brain = LumberMillQuest::HandBrainDefeated(State.DefeatedMask);
++    const int32 Wolves = LumberMillQuest::WolvesDefeated(State.DefeatedMask);
++    const int32 Bears = LumberMillQuest::BearsDefeated(State.DefeatedMask);
+ 
+     FString Note;
+     bool bNoteGold = false;
+     bool bShowAction = false;
+     FString ActionText;
+-    if (Conversation->CanReportEarlyLumberMill())
++    if (!Conversation->BuildingRepaired(TEXT("tavern")) &&
++        (Conversation->CanReportEarlyLumberMill() || Stage == ELumberMillQuestStage::ReportToNun))
++    {
++        Note = TEXT("清剿已记录 · 请先在「村庄建设 → 生活」重建酒馆");
++    }
++    else if (Conversation->CanReportEarlyLumberMill())
+     {
+         Note = TEXT("伐木场怪物已提前全部清除，告知修女即可直接完成并恢复伐木场");
+         bNoteGold = true;
+@@ -467,8 +476,8 @@
+     }
+     else if (Stage == ELumberMillQuestStage::ClearMonsters)
+     {
+-        Note = FString::Printf(TEXT("进度：巫婆 %d/%d · 感染犬 %d/%d · 手脑 %d/%d"),
+-            Witches, LumberMillQuest::WitchCount, Dogs, LumberMillQuest::DogCount, Brain, LumberMillQuest::HandBrainCount);
++        Note = FString::Printf(TEXT("清剿进度 · 森林狼 %d/%d · 精英灰熊 %d/%d"),
++            Wolves, LumberMillQuest::WolfCount, Bears, LumberMillQuest::BearCount);
+     }
+     else if (Stage == ELumberMillQuestStage::ReportToNun)
+     {
+@@ -514,18 +523,23 @@
+         P.bKeepWhole = true;
+         Passages.Add(MoveTemp(P));
+     };
+-    if (bEarlyReport)
+-    {
+-        AddParagraph(TEXT("村南石道尽头的白崖采石场早已荒废，一直被两只毒巫、四只感染犬和一头手脑占着窝……你方才可是从采石场那边回来的？"));
++    if (Conversation.IsValid() && !Conversation->BuildingRepaired(TEXT("tavern")) &&
++        (bEarlyReport || Stage == EQuarryQuestStage::ReportToNun))
++    {
++        AddParagraph(TEXT("采石场已经清理干净了。先用 20 块木材和 20 块石块把酒馆修好，让工人们有地方过夜。到时再来找我，就能安排复工了。"));
++    }
++    else if (bEarlyReport)
++    {
++        AddParagraph(TEXT("村南石道尽头的白崖采石场早已荒废，一直被六只森林狼和一头精英灰熊占着窝……你方才可是从采石场那边回来的？"));
+     }
+     else if (Stage == EQuarryQuestStage::TalkToNun)
+     {
+-        AddParagraph(TEXT("围墙刚补齐，村里的存石却所剩无几。若想日后加筑高墙与箭塔，必须重开村南石道尽头的白崖采石场——可惜那儿如今盘踞着两只毒巫、四只感染犬和一头手脑。"));
++        AddParagraph(TEXT("围墙刚补齐，村里的存石却所剩无几。若想日后加筑高墙与箭塔，必须重开村南石道尽头的白崖采石场——可惜那儿如今盘踞着六只森林狼和一头精英灰熊。"));
+         AddParagraph(TEXT("请你沿村南石道前往白崖采石场，把盘踞的怪物彻底清除。事成回来告诉我，我便召集石匠重修营地、恢复每日运石入村。"));
+     }
+     else if (Stage == EQuarryQuestStage::ClearMonsters)
+     {
+-        AddParagraph(TEXT("白崖采石场就在村南石道尽头。巫婆擅长远掷毒瓶，感染犬速度极快，崖下的手脑只在咆哮时暴露弱点——请多加小心，清剿完毕立刻回来汇报。"));
++        AddParagraph(TEXT("白崖采石场就在村南石道尽头。六只森林狼在石堆间游荡，场子中央还有一头精英灰熊。小心别让狼群堵住退路。"));
+     }
+     else if (Stage == EQuarryQuestStage::ReportToNun)
+     {
+@@ -580,15 +594,19 @@
+     const FQuarryQuestState State = Conversation->QuarryQuestState();
+     const EQuarryQuestStage Stage = State.GetStage();
+     const bool bPending = Conversation->IsPending();
+-    const int32 Witches = QuarryQuest::WitchesDefeated(State.DefeatedMask);
+-    const int32 Dogs = QuarryQuest::DogsDefeated(State.DefeatedMask);
+-    const int32 Brain = QuarryQuest::HandBrainDefeated(State.DefeatedMask);
++    const int32 Wolves = QuarryQuest::WolvesDefeated(State.DefeatedMask);
++    const int32 Bears = QuarryQuest::BearsDefeated(State.DefeatedMask);
+ 
+     FString Note;
+     bool bNoteGold = false;
+     bool bShowAction = false;
+     FString ActionText;
+-    if (Conversation->CanReportEarlyQuarry())
++    if (!Conversation->BuildingRepaired(TEXT("tavern")) &&
++        (Conversation->CanReportEarlyQuarry() || Stage == EQuarryQuestStage::ReportToNun))
++    {
++        Note = TEXT("清剿已记录 · 请先在「村庄建设 → 生活」重建酒馆");
++    }
++    else if (Conversation->CanReportEarlyQuarry())
+     {
+         Note = TEXT("采石场怪物已提前全部清除，告知修女即可直接完成并修复采石场");
+         bNoteGold = true;
+@@ -602,8 +620,8 @@
+     }
+     else if (Stage == EQuarryQuestStage::ClearMonsters)
+     {
+-        Note = FString::Printf(TEXT("进度：巫婆 %d/%d · 感染犬 %d/%d · 手脑 %d/%d"),
+-            Witches, QuarryQuest::WitchCount, Dogs, QuarryQuest::DogCount, Brain, QuarryQuest::HandBrainCount);
++        Note = FString::Printf(TEXT("清剿进度 · 森林狼 %d/%d · 精英灰熊 %d/%d"),
++            Wolves, QuarryQuest::WolfCount, Bears, QuarryQuest::BearCount);
+     }
+     else if (Stage == EQuarryQuestStage::ReportToNun)
+     {
+--- a/Source/FPSGAME/UI/ColdSteelToastRailWidget.cpp
++++ b/Source/FPSGAME/UI/ColdSteelToastRailWidget.cpp
+@@ -403,6 +403,7 @@
+         { 1u << 12, TEXT("林道伐木场"),     TEXT("野外营地"), TEXT("已修复 · 开启每日木材车队与狩猎小屋"), TEXT("已开放伐木场与狩猎小屋营地升级"),   TEXT("ColdSteelUI/OutpostUpgrades/LumberMill.jpg") },
+         { 1u << 13, TEXT("白崖采石场"),     TEXT("野外营地"), TEXT("已修复 · 开启每日石材与矿石马车"),     TEXT("已开放采石场营地升级项目"),         TEXT("ColdSteelUI/OutpostUpgrades/QuarryCamp.jpg") },
+         { 1u << 14, TEXT("赤岭铁矿场"),     TEXT("野外营地"), TEXT("已修复 · 开启每日铁矿与伴生矿车队"),   TEXT("已开放铁矿场营地升级项目"),         TEXT("ColdSteelUI/OutpostUpgrades/IronMineCamp.jpg") },
++        { 1u << 17, TEXT("硫磺矿场"), TEXT("野外营地"), TEXT("已修复 · 14:30 发车"), TEXT("已开放硫磺矿场四项升级"), TEXT("ColdSteelUI/OutpostUpgrades/SulfurMineCamp.jpg") },
+         { 1u << 15, TEXT("赤岭蒸汽工坊"),   TEXT("野外营地"), TEXT("已投入运行 · 开启自动压弹与组件产线"), TEXT("已开放蒸汽工坊营地升级项目"),       TEXT("ColdSteelUI/OutpostUpgrades/SteamWorkshopCamp.jpg") },
+         { 1u << 16, TEXT("山顶天文台"),     TEXT("野外营地"), TEXT("科研站已启用 · 开启灵魂共鸣与天象预报"), TEXT("已开放天文台营地升级项目"),       TEXT("ColdSteelUI/OutpostUpgrades/ObservatoryCamp.jpg") },
+     };
+@@ -437,6 +438,7 @@
+         case EOutpost::Observatory:   return (NewlyRepairedBuildingsMask & (1u << 16)) != 0;
+         case EOutpost::IronMine:      return (NewlyRepairedBuildingsMask & (1u << 14)) != 0;
+         case EOutpost::FishingCabin:  return (NewlyRepairedBuildingsMask & (1u << 11)) != 0;
++        case EOutpost::SulfurMine: return (NewlyRepairedBuildingsMask & (1u << 17)) != 0;
+         case EOutpost::SteamWorkshop: return (NewlyRepairedBuildingsMask & (1u << 15)) != 0;
+         default: return false;
+         }
+@@ -1074,6 +1076,7 @@
+     if (Hills.IsIronMineRepaired())              B |= (1u << 14);
+     if (Hills.IsSteamWorkshopOperational())      B |= (1u << 15);
+     if (Hills.IsScientistRescueQuestCompleted()) B |= (1u << 16);
++    if (Hills.IsSulfurMineRepaired()) B |= (1u << 17);
+     S.BuildingMask = B;
+ 
+     uint8 D = 0;
+@@ -1094,6 +1097,7 @@
+     S.OutpostRanks = Hills.GetOutpostUpgradeRanks();
+     S.OutpostRanksExt = Hills.GetOutpostUpgradeRanksExt();
+     S.IronCastingRank = Hills.GetIronCastingRank();
++    S.SulfurRanks = Hills.GetSulfurUpgradeRanks();
+     return S;
+ }
+ 
+@@ -1223,12 +1227,12 @@
+     }
+ 
+     // 5. Field Outpost Upgrades (8 outposts, 32 packed tracks plus iron casting in VillageOutpostUpgrades)
+-    if (Before.OutpostRanks != After.OutpostRanks || Before.OutpostRanksExt != After.OutpostRanksExt || Before.IronCastingRank != After.IronCastingRank)
++    if (Before.OutpostRanks != After.OutpostRanks || Before.OutpostRanksExt != After.OutpostRanksExt || Before.IronCastingRank != After.IronCastingRank || Before.SulfurRanks != After.SulfurRanks)
+     {
+         for (int32 Idx = 0; Idx < VillageOutpostUpgrades::TrackCount; ++Idx)
+         {
+-            const int32 OldR = VillageOutpostUpgrades::RankSplit(Before.OutpostRanks, Before.OutpostRanksExt, Idx, Before.IronCastingRank);
+-            const int32 NewR = VillageOutpostUpgrades::RankSplit(After.OutpostRanks, After.OutpostRanksExt, Idx, After.IronCastingRank);
++            const int32 OldR = VillageOutpostUpgrades::RankSplit(Before.OutpostRanks, Before.OutpostRanksExt, Idx, Before.IronCastingRank, Before.SulfurRanks);
++            const int32 NewR = VillageOutpostUpgrades::RankSplit(After.OutpostRanks, After.OutpostRanksExt, Idx, After.IronCastingRank, After.SulfurRanks);
+             if (NewR <= OldR) continue;
+ 
+             // Suppress redundant base Lv.1 track card when its parent outpost just got repaired on the exact same tick.
+--- a/Source/FPSGAME/UI/ColdSteelToastRailWidget.h
++++ b/Source/FPSGAME/UI/ColdSteelToastRailWidget.h
+@@ -138,6 +138,7 @@
+         uint64 OutpostRanks = 0;
+         uint64 OutpostRanksExt = 0;
+         uint8 IronCastingRank = 0;
++        uint16 SulfurRanks = 0;
+     };
+ 
+     void DrainModelQueue();
+--- a/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
++++ b/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
+@@ -136,7 +136,7 @@
+             TEXT("修复后的酒馆向所有玩家开放，开放餐酒买卖、厨师厨艺修炼与灶台烹饪，并可接纳伐木场等外围营地的工作人员傍晚入村歇脚，推进主线「收复伐木场」。")},
+         {TEXT("sulfur_mine"), TEXT("community"), TEXT("修复硫磺矿场"), TEXT("硫"), TEXT("外围据点"),
+             TEXT("清理天文台南麓的废墟，恢复矿道、装货场与工人宿舍，派驻三名采矿工和一名运输工。"),
+-            FString::Printf(TEXT("每日 14:30 发车，到酒馆西侧卸货过夜，次晨 09:20 起清剿后返矿。每位在线玩家的主仓收到硫磺矿×%d，满仓暂存。错过当日班次则次日开运。"), SulfurMine::DailyOre),
++            FString::Printf(TEXT("每日 14:30 发车，到酒馆西侧卸货过夜，次晨 09:20 起清剿后返矿。初始每人每日硫磺矿×%d，满仓暂存。可在「外围据点」扩产与提纯。错过当日班次则次日开运。"), SulfurMine::DailyOre),
+             false, TEXT("tavern")},
+         {TEXT("stable"), TEXT("community"), TEXT("修复马厩"), TEXT("马"), TEXT("村庄生活"),
+             TEXT("无需任何材料或灵魂消耗，立即清理东门马厩废墟、扶正桁架与马栏栅栏，迎回马厩管理员·珀金斯与走散的马群。"),
+@@ -293,8 +293,6 @@
+         if (Group == TEXT("outposts"))
+         {
+             using namespace VillageOutpostUpgrades;
+-            const uint64 Ranks = Conversation.IsValid() ? Conversation->OutpostUpgradeRanks() : uint64(0);
+-            const uint64 RanksExt = Conversation.IsValid() ? Conversation->OutpostUpgradeRanksExt() : uint64(0);
+             const int64 Souls = Conversation.IsValid() ? Conversation->WorkshopBalance() : int64(0);
+             const int64 Strips = Conversation.IsValid() ? Conversation->HeldLaminatedStripCount() : int64(0);
+             const int64 StoneMat = Conversation.IsValid() ? Conversation->HeldStoneMaterialCount() : int64(0);
+@@ -304,16 +302,12 @@
+             const bool bSteam = Conversation.IsValid() && Conversation->BuildingRepaired(TEXT("steam_workshop"));
+             const bool bWitch = Conversation.IsValid() && Conversation->BuildingRepaired(TEXT("witch_hut_outpost"));
+             const bool bObs = Conversation.IsValid() && (Conversation->ScientistRescueQuestState().bScientistRescued || Conversation->ScientistRescueQuestState().IsCompleted());
++            const bool bFish = Conversation.IsValid() && Conversation->BuildingRepaired(TEXT("fishing_cabin"));
++            const bool bSulfur = Conversation.IsValid() && Conversation->BuildingRepaired(TEXT("sulfur_mine"));
++            const int32 Open = int32(bLumber)*2 + int32(bQuarry) + int32(bIron) + int32(bSteam) +
++                int32(bWitch) + int32(bObs) + int32(bFish) + int32(bSulfur);
+             return FText::FromString(FString::Printf(
+-                TEXT("伐木 %d/%d · 采石 %d/%d · 铁矿 %d/%d · 工坊 %d/%d · 研究 %d/%d · 天文 %d/%d · 狩猎 %d/%d · 渔业 %d/%d · ✦ %s · 木条 %lld · 石材 %lld"),
+-                bLumber ? OutpostTotalRank(Ranks, EOutpost::LumberMill) : 0, OutpostMaxTotalRank(EOutpost::LumberMill),
+-                bQuarry ? OutpostTotalRank(Ranks, EOutpost::Quarry) : 0, OutpostMaxTotalRank(EOutpost::Quarry),
+-                bIron ? OutpostTotalRank(RanksExt, EOutpost::IronMine, Conversation->IronCastingRank()) : 0, OutpostMaxTotalRank(EOutpost::IronMine),
+-                bSteam ? OutpostTotalRank(RanksExt, EOutpost::SteamWorkshop) : 0, OutpostMaxTotalRank(EOutpost::SteamWorkshop),
+-                bWitch ? OutpostTotalRank(Ranks, EOutpost::WitchHut) : 0, OutpostMaxTotalRank(EOutpost::WitchHut),
+-                bObs ? OutpostTotalRank(Ranks, EOutpost::Observatory) : 0, OutpostMaxTotalRank(EOutpost::Observatory),
+-                bLumber ? OutpostTotalRank(RanksExt, EOutpost::HunterLodge) : 0, OutpostMaxTotalRank(EOutpost::HunterLodge),
+-                Conversation.IsValid() && Conversation->BuildingRepaired(TEXT("fishing_cabin")) ? OutpostTotalRank(RanksExt,EOutpost::FishingCabin) : 0, OutpostMaxTotalRank(EOutpost::FishingCabin),
++                TEXT("已启用据点 %d/%d · 灵魂 %s · 层压木条 %lld · 石材 %lld"), Open, OutpostCount,
+                 *FText::AsNumber(Souls).ToString(),
+                 static_cast<long long>(Strips),
+                 static_cast<long long>(StoneMat)));
+@@ -419,6 +413,7 @@
+     LoadOne(TEXT("plate_observatory"), OutpostPlateFile(EOutpost::Observatory), FVector2D(672.f, 322.f));
+     LoadOne(TEXT("plate_hunterlodge"), OutpostPlateFile(EOutpost::HunterLodge), FVector2D(672.f, 322.f));
+     LoadOne(TEXT("plate_fishing"), OutpostPlateFile(EOutpost::FishingCabin), FVector2D(672.f, 322.f));
++    LoadOne(TEXT("plate_sulfur"), OutpostPlateFile(EOutpost::SulfurMine), FVector2D(672.f, 322.f));
+     LoadOne(TEXT("plate_steamworkshop"), OutpostPlateFile(EOutpost::SteamWorkshop), FVector2D(672.f, 322.f));
+     for (int32 Idx = 0; Idx < TrackCount; ++Idx)
+     {
+@@ -551,7 +546,8 @@
+     const uint8 ForageMask = Conversation.IsValid() ? Conversation->HunterForageCropMask() : uint8(0x01u);
+     const uint8 ElixirMask = Conversation.IsValid() ? Conversation->WitchElixirMask() : uint8(0x01u);
+     const bool bFishing=Outpost==EOutpost::FishingCabin;
+-    const bool bRepaired = Conversation.IsValid() && (bSteam ? Conversation->BuildingRepaired(TEXT("steam_workshop")) : bFishing ? Conversation->BuildingRepaired(TEXT("fishing_cabin")) : bHunterLodge
++    const bool bSulfur = Outpost == EOutpost::SulfurMine;
++    const bool bRepaired = Conversation.IsValid() && (bSulfur ? Conversation->BuildingRepaired(TEXT("sulfur_mine")) : bSteam ? Conversation->BuildingRepaired(TEXT("steam_workshop")) : bFishing ? Conversation->BuildingRepaired(TEXT("fishing_cabin")) : bHunterLodge
+         ? Conversation->LumberMillQuestState().bRepaired
+         : (bIronMine
+             ? Conversation->IronMineQuestState().bRepaired
+@@ -561,7 +557,7 @@
+                     : (bQuarry ? Conversation->QuarryQuestState().bRepaired : Conversation->LumberMillQuestState().bRepaired)))));
+     const bool bPending = Conversation.IsValid() && Conversation->IsPending();
+ 
+-    const int32 EffectiveRank = RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0);
++    const int32 EffectiveRank = RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0, Conversation.IsValid() ? Conversation->SulfurRanks() : 0);
+     const int32 DisplayRank = bRepaired ? EffectiveRank : 0;
+     const int32 Cap = MaxRank(TrackIdx);
+     const bool bMaxed = bRepaired && EffectiveRank >= Cap;
+@@ -583,7 +579,8 @@
+             [ColdSteelTreePanel::Label(TrackGlyph(TrackIdx), 36, (bRepaired || DisplayRank > 0) ? HUDGoldLight : TextPrimary, true)]);
+ 
+     const FString Breadcrumb = OutpostDisplayName(Outpost);
+-    const FString ProgressNote = bSteam && !bRepaired ? TEXT("需先修复赤岭蒸汽工坊")
++    const FString ProgressNote = bSulfur && !bRepaired ? TEXT("需先在「村庄建设 · 生活」修复硫磺矿场")
++        : bSteam && !bRepaired ? TEXT("需先修复赤岭蒸汽工坊")
+         : bFishing && !bRepaired ? TEXT("先修复翠影湖钓鱼小屋")
+         : !bRepaired
+         ? (bHunterLodge ? TEXT("需先完成主线「收复伐木场」贯通运木马车")
+@@ -885,7 +895,9 @@
+     // Concise 2-line Convoy / Settlement Summary
+     const int32 ConvoyRank = (bIronMine || bSteam) ? RankExt(RanksExt, 19) : Rank(Ranks, bQuarry ? 7 : 3);
+     const FString EtaStr = OutpostEtaText(Outpost, ConvoyRank);
+-    const FString ScheduleLine = bSteam
++    const FString ScheduleLine = bSulfur
++        ? FString(TEXT("14:30 发车 · 约 16:37 入仓 · 酒馆西侧过夜，次晨 09:20 起清剿后返矿"))
++        : bSteam
+         ? FString::Printf(TEXT("13:35 工坊主步行赴铁矿场 → 15:15 搭车预计 %s 抵酒馆交付（先入弹料，再自动压弹与加工组件）"), *EtaStr)
+         : bFishing
+         ? FString(TEXT("06:00 骑马返岗 · 18:00 抵达酒馆，渔获送入个人主仓。满仓先暂存。"))
+@@ -968,7 +982,9 @@
+                 if (bSteamConfigTrack && !Conversation->NunActionMessage(TEXT("outpost.steam")).IsEmpty())
+                     return FText::FromString(Conversation->NunActionMessage(TEXT("outpost.steam")));
+             }
+-        if (TrackIdx == VillageOutpostUpgrades::CastingTrack)
++            if (Outpost==EOutpost::SulfurMine)
++                return FText::FromString(bRepaired ? TEXT("全村共享升级等级。提纯开关按个人保存，主仓满时暂存。") : TEXT("重建酒馆后，在村庄建设的生活分组中修复硫磺矿场。"));
++            if (TrackIdx == VillageOutpostUpgrades::CastingTrack)
+             return FText::FromString(bRepaired ? TEXT("全村共享等级，开关与用料按个人结算。仓满时暂存，腾位后补发。") : TEXT("请先完成「重夺赤岭铁矿场」。"));
+             if (Outpost==EOutpost::SteamWorkshop)
+                 return FText::FromString(bRepaired ? TEXT("工坊等级全村共享；弹药排单、组件模式与仓储均按个人独立结算。"):TEXT("需先修复赤岭蒸汽工坊。"));
+--- a/Source/FPSGAME/UI/ColdSteelWorldMapData.h
++++ b/Source/FPSGAME/UI/ColdSteelWorldMapData.h
+@@ -168,6 +168,7 @@
+     FString ActiveIronMineWagonLabel;
+     FString ActiveIronMineWagonSubtitle;
+ 
++    FString SulfurDeliveryText;
+     TArray<FVector2D> SulfurRoute;
+     TArray<double> SulfurCumulativeCm;
+     double SulfurTotalCm = 0.;
+--- a/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
++++ b/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
+@@ -3736,7 +3736,7 @@
+                     TipLines.Add(TEXT("14:30 发车 · 约 16:37 抵达酒馆西侧 · 次晨 09:20 起清剿后返矿"));
+                     TipLines.Add(FString::Printf(TEXT("满载 %.2f 米/秒 · 空车 %.2f 米/秒"),
+                         SulfurMine::LoadedSpeed*.01f,SulfurMine::ReturnSpeed*.01f));
+-                    TipLines.Add(FString::Printf(TEXT("每人每日硫磺矿×%d · 主仓满时暂存"),SulfurMine::DailyOre));
++                    TipLines.Add(FString::Printf(TEXT("个人日供 · %s · 满仓暂存"),*Data.SulfurDeliveryText));
+                     if (Data.bSulfurBlocked) TipLines.Add(TEXT("待城门外的入侵者清除后恢复通行"));
+                     TipFooterLeft = FString::Printf(TEXT("行程 %.0f m"),(Data.SulfurTotalCm-SulfurMine::StartCm-SulfurMine::StopInsetCm)*.01);
+                     TipAction = bHoverSulfur ? TEXT("左键追踪") : TEXT("左键全览");
+--- a/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
++++ b/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
+@@ -635,7 +635,9 @@
+     const bool bObservatoryUnlocked = Conv && (Conv->ScientistRescueQuestState().bScientistRescued || Conv->ScientistRescueQuestState().IsCompleted());
+     const bool bHunterLodgeRepaired = bLumberRepaired;
+     const bool bCabinReady = Conv && Conv->BuildingRepaired(TEXT("fishing_cabin"));
+-    const bool bActiveRepaired = ActiveOutpost == EOutpost::SteamWorkshop ? bSteamRepaired
++    const bool bSulfurRepaired = Conv && Conv->BuildingRepaired(TEXT("sulfur_mine"));
++    const bool bActiveRepaired = ActiveOutpost == EOutpost::SulfurMine ? bSulfurRepaired
++        : ActiveOutpost == EOutpost::SteamWorkshop ? bSteamRepaired
+         : (ActiveOutpost == EOutpost::FishingCabin ? bCabinReady
+         : (ActiveOutpost == EOutpost::HunterLodge) ? bHunterLodgeRepaired
+         : ((ActiveOutpost == EOutpost::IronMine) ? bIronMineRepaired
+@@ -656,31 +658,35 @@
+     }
+ 
+     auto Body = SNew(SVerticalBox)
+-        // 1) Row 1: 4 Industrial / Resource Supply Camps (Lumber Mill / Quarry / Iron Mine / Steam Workshop)
+         + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 7)
+         [
+             SNew(SHorizontalBox)
+             + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 4, 0)
+-            [BuildCampCard(EOutpost::LumberMill, Ranks, RanksExt, bLumberRepaired, 114.f)]
++            [BuildCampCard(EOutpost::Quarry, Ranks, RanksExt, bQuarryRepaired, 105.f)]
+             + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 4, 0)
+-            [BuildCampCard(EOutpost::Quarry, Ranks, RanksExt, bQuarryRepaired, 114.f)]
+-            + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 4, 0)
+-            [BuildCampCard(EOutpost::IronMine, Ranks, RanksExt, bIronMineRepaired, 114.f)]
++            [BuildCampCard(EOutpost::IronMine, Ranks, RanksExt, bIronMineRepaired, 105.f)]
+             + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 0, 0)
+-            [BuildCampCard(EOutpost::SteamWorkshop, Ranks, RanksExt, bSteamRepaired, 114.f)]
++            [BuildCampCard(EOutpost::SulfurMine, Ranks, RanksExt, bSulfurRepaired, 105.f)]
+         ]
+-        // 1b) Row 2: Specialty and research outposts, including the independent lakeside cabin.
+-        + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)
++        + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 7)
+         [
+             SNew(SHorizontalBox)
+             + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 4, 0)
+-            [BuildCampCard(EOutpost::WitchHut, Ranks, RanksExt, bWitchHutOccupied, 112.f)]
++            [BuildCampCard(EOutpost::LumberMill, Ranks, RanksExt, bLumberRepaired, 105.f)]
+             + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 4, 0)
+-            [BuildCampCard(EOutpost::Observatory, Ranks, RanksExt, bObservatoryUnlocked, 112.f)]
++            [BuildCampCard(EOutpost::HunterLodge, Ranks, RanksExt, bHunterLodgeRepaired, 105.f)]
++            + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 0, 0)
++            [BuildCampCard(EOutpost::FishingCabin, Ranks, RanksExt, bCabinReady, 105.f)]
++        ]
++        + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 7)
++        [
++            SNew(SHorizontalBox)
++            + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 4, 0)
++            [BuildCampCard(EOutpost::SteamWorkshop, Ranks, RanksExt, bSteamRepaired, 105.f)]
+             + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 4, 0)
+-            [BuildCampCard(EOutpost::HunterLodge, Ranks, RanksExt, bHunterLodgeRepaired, 112.f)]
++            [BuildCampCard(EOutpost::WitchHut, Ranks, RanksExt, bWitchHutOccupied, 105.f)]
+             + SHorizontalBox::Slot().FillWidth(1).Padding(4, 0, 0, 0)
+-            [BuildCampCard(EOutpost::FishingCabin, Ranks, RanksExt, bCabinReady, 112.f)]
++            [BuildCampCard(EOutpost::Observatory, Ranks, RanksExt, bObservatoryUnlocked, 105.f)]
+         ]
+         // 2) Telemetry Strip + Multi-Resource Inventory Pills
+         + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 12)
+@@ -753,10 +759,11 @@
+     const bool bIronMine = (Outpost == EOutpost::IronMine);
+     const bool bHunterLodge = (Outpost == EOutpost::HunterLodge);
+     const bool bSteam = (Outpost == EOutpost::SteamWorkshop);
+-    const int32 TotalLv = bRepaired ? OutpostTotalRankSplit(Ranks, RanksExt, Outpost, Conversation.IsValid() ? Conversation->IronCastingRank() : 0) : 0;
++    const int32 TotalLv = bRepaired ? OutpostTotalRankSplit(Ranks, RanksExt, Outpost, Conversation.IsValid() ? Conversation->IronCastingRank() : 0, Conversation.IsValid() ? Conversation->SulfurRanks() : 0) : 0;
+     const int32 MaxLv = OutpostMaxTotalRank(Outpost);
+ 
+-    const FName PlateKey = bSteam ? FName(TEXT("plate_steamworkshop"))
++    const FName PlateKey = Outpost==EOutpost::SulfurMine ? FName(TEXT("plate_sulfur"))
++        : bSteam ? FName(TEXT("plate_steamworkshop"))
+         : Outpost==EOutpost::FishingCabin ? FName(TEXT("plate_fishing"))
+         : bHunterLodge ? FName(TEXT("plate_hunterlodge"))
+         : (bIronMine ? FName(TEXT("plate_ironmine"))
+@@ -769,7 +776,7 @@
+     for (int32 P = 0; P < DisplayTrackCount(Outpost); ++P)
+     {
+         const int32 TrackIdx = DisplayTrackAt(Outpost, P);
+-        const int32 R = bRepaired ? RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0) : 0;
++        const int32 R = bRepaired ? RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0, Conversation.IsValid() ? Conversation->SulfurRanks() : 0) : 0;
+         const int32 Cap = MaxRank(TrackIdx);
+         const FSlateBrush* Pip = (R >= Cap) ? &PipGoldBrush() : (R > 0 ? &PipMidBrush() : &PipEmptyBrush());
+         PipsRow->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(P == 0 ? 0.f : 2.5f, 0, 0, 0)
+@@ -777,7 +784,9 @@
+     }
+ 
+     const FString Name = OutpostDisplayName(Outpost);
+-    const FString Subtitle = bSteam
++    const FString Subtitle = Outpost==EOutpost::SulfurMine
++        ? (bRepaired ? TEXT("14:30 发车 · 原矿 / 铅钨 / 硫磺饼") : TEXT("重建酒馆后修复硫磺矿场"))
++        : bSteam
+         ? (bRepaired ? TEXT("15:15 搭车 · 全局产能 / 自动压弹 / 枪械组件 / 弹料") : TEXT("待修复赤岭蒸汽工坊"))
+         : Outpost==EOutpost::FishingCabin
+         ? (bRepaired ? TEXT("18:00 入仓 · 鲜鱼 / 风干 / 鱼王") : TEXT("修复钓鱼小屋后渔夫入驻"))
+@@ -1500,7 +1531,7 @@
+ 
+ TSharedRef<SWidget> SOutpostUpgradePanel::BuildTrackOfferRow(int32 TrackIdx, uint64 Ranks, uint64 RanksExt, int64 Souls, int64 HeldStrips, int64 HeldStoneMat, uint8 ForageMask, uint8 ElixirMask, bool bRepaired, bool bPending)
+ {
+-    const int32 EffectiveRank = RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0);
++    const int32 EffectiveRank = RankSplit(Ranks, RanksExt, TrackIdx, Conversation.IsValid() ? Conversation->IronCastingRank() : 0, Conversation.IsValid() ? Conversation->SulfurRanks() : 0);
+     const int32 DisplayRank = bRepaired ? EffectiveRank : 0;
+     const int32 Cap = MaxRank(TrackIdx);
+     const bool bMaxed = bRepaired && EffectiveRank >= Cap;
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
+@@ -203,12 +203,13 @@
+         Save->IronMineQuestGeneration=IronMineQuest.Generation;
+         Save->IronMineLastSettledDay=IronMineLastSettledDay;
+     }
+-    if(OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || HunterLodgeLastSettledDay>=0)
++    if(OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || SulfurUpgradeRanks!=0 || HunterLodgeLastSettledDay>=0)
+     {
+         Save->OutpostUpgradeVersion=FMath::Max(UTemperateHillsSave::CurrentOutpostUpgradeVersion,Save->OutpostUpgradeVersion);
+         Save->OutpostUpgradeRanks=OutpostUpgradeRanks;
+         Save->OutpostUpgradeRanksExt=OutpostUpgradeRanksExt;
+         Save->IronCastingRank=IronCastingRank;
++        Save->SulfurUpgradeRanks=SulfurUpgradeRanks;
+         Save->HunterLodgeLastSettledDay=HunterLodgeLastSettledDay;
+     }
+     if(MageRescueQuest.Stage!=0 || MageRescueQuest.bWitchDefeated || MageRescueQuest.bCaptivesRescued || MageRescueQuest.Generation!=0)
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
+@@ -506,6 +506,8 @@
+         }
+         OutpostUpgradeRanks=(Saved->OutpostUpgradeVersion>=1)?Saved->OutpostUpgradeRanks:uint64(0);
+         OutpostUpgradeRanksExt=(Saved->OutpostUpgradeVersion>=1)?Saved->OutpostUpgradeRanksExt:uint64(0);
++        SulfurUpgradeRanks=Saved->OutpostUpgradeVersion>=7 && Saved->bSulfurMineRepaired && Saved->SulfurUpgradeRanks
++            ? VillageOutpostUpgrades::MergeSulfurRanks(Saved->SulfurUpgradeRanks,0) : 0;
+         IronCastingRank=Saved->OutpostUpgradeVersion>=6 ? uint8(VillageOutpostUpgrades::CastingLimit(Saved->IronCastingRank)) : 0;
+         // v1/v2 only allocated bits 0..31 of the extended word; v3/v4 allocated bits 0..47.
+         if (Saved->OutpostUpgradeVersion<3) OutpostUpgradeRanksExt &= 0xffffffffULL;
+@@ -782,6 +784,7 @@
+     DOREPLIFETIME(ATemperateHillsWorld,OutpostUpgradeRanks);
+     DOREPLIFETIME(ATemperateHillsWorld,OutpostUpgradeRanksExt);
+     DOREPLIFETIME(ATemperateHillsWorld,IronCastingRank);
++    DOREPLIFETIME(ATemperateHillsWorld,SulfurUpgradeRanks);
+     DOREPLIFETIME(ATemperateHillsWorld,LumberMillQuest);
+     DOREPLIFETIME(ATemperateHillsWorld,QuarryQuest);
+     DOREPLIFETIME(ATemperateHillsWorld,IronMineQuest);
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+@@ -330,11 +330,12 @@
+     UPROPERTY() uint32 ScientistRescueQuestGeneration = 0;
+     UPROPERTY() int32 ScientistSoulLastSettledDay = -1;
+     // Independent schema for world-shared outpost upgrades (v5 adds Steam Workshop on Ext bits 48..63).
+-    static constexpr int32 CurrentOutpostUpgradeVersion = 6; // v6 adds IronCastingRank without repacking v1-v5.
++    static constexpr int32 CurrentOutpostUpgradeVersion = 7; // v7 retains both packed words and v6 iron casting.
+     UPROPERTY() int32 OutpostUpgradeVersion = 0;
+     UPROPERTY() uint64 OutpostUpgradeRanks = 0;
+     UPROPERTY() uint64 OutpostUpgradeRanksExt = 0;
+     UPROPERTY() uint8 IronCastingRank = 0;
++    UPROPERTY() uint16 SulfurUpgradeRanks = 0;
+     UPROPERTY() int32 HunterLodgeLastSettledDay = -1;
+     // Independent schema for Main Quest Chapter 1 ("重建村庄" - Parts 1-6: Crystal, Workshops, Stone/Wall, Stable, Lumber Mill, Mine Cavern).
+     static constexpr int32 CurrentVillageRebuildQuestVersion = 6;
+@@ -456,6 +457,7 @@
+     uint64 GetOutpostUpgradeRanks() const { return OutpostUpgradeRanks; }
+     uint64 GetOutpostUpgradeRanksExt() const { return OutpostUpgradeRanksExt; }
+     uint8 GetIronCastingRank() const { return IronCastingRank; }
++    uint16 GetSulfurUpgradeRanks() const { return SulfurUpgradeRanks; }
+     bool PurchaseOutpostUpgrade(APawn* Payer,int32 TrackIndex,int32 ExpectedRank,FText& Failure);
+     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsVillageBlacksmithRepaired() const { return bVillageBlacksmithRepaired; }
+     /** Quest completion entry; commits the restored shop before enabling its forge. */
+@@ -885,6 +887,7 @@
+     UPROPERTY(ReplicatedUsing=OnRep_OutpostUpgrades) uint64 OutpostUpgradeRanks=0;
+     UPROPERTY(ReplicatedUsing=OnRep_OutpostUpgrades) uint64 OutpostUpgradeRanksExt=0;
+     UPROPERTY(ReplicatedUsing=OnRep_OutpostUpgrades) uint8 IronCastingRank=0;
++    UPROPERTY(ReplicatedUsing=OnRep_OutpostUpgrades) uint16 SulfurUpgradeRanks=0;
+     int32 HunterLodgeLastSettledDay=-1;
+     UFUNCTION() void OnRep_OutpostUpgrades();
+     bool bPurchasingOutpostUpgrade=false;
+--- a/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
+@@ -740,12 +740,13 @@
+         Save->VillageRebuildQuestGeneration=NextRebuildGen;
+     }
+     Save->ConvoyRescues.Reset();
+-    if(IsForestVillage() || Save->OutpostUpgradeVersion>0 || OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || HunterLodgeLastSettledDay>=0)
++    if(IsForestVillage() || Save->OutpostUpgradeVersion>0 || OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || SulfurUpgradeRanks!=0 || HunterLodgeLastSettledDay>=0)
+     {
+         Save->OutpostUpgradeVersion=UTemperateHillsSave::CurrentOutpostUpgradeVersion;
+         Save->OutpostUpgradeRanks=0;
+         Save->OutpostUpgradeRanksExt=0;
+         Save->IronCastingRank=0;
++        Save->SulfurUpgradeRanks=0;
+         Save->HunterLodgeLastSettledDay=-1;
+     }
+     if(!WriteWorldSave(Save))
+@@ -813,11 +814,12 @@
+     SetVillageSiegeRanks(Loaded);
+     for(TActorIterator<AVillageDefenseSection> It(GetWorld()); It; ++It)
+         if(IsValid(*It) && It->GetOwner()==this) It->RefreshFortificationDurability(Loaded);
+-    if(OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || HunterLodgeLastSettledDay>=0)
++    if(OutpostUpgradeRanks!=0 || OutpostUpgradeRanksExt!=0 || IronCastingRank!=0 || SulfurUpgradeRanks!=0 || HunterLodgeLastSettledDay>=0)
+     {
+         OutpostUpgradeRanks=0;
+         OutpostUpgradeRanksExt=0;
+         IronCastingRank=0;
++        SulfurUpgradeRanks=0;
+         HunterLodgeLastSettledDay=-1;
+         OnRep_OutpostUpgrades();
+     }
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+@@ -56,6 +56,7 @@
+                 Save->OutpostUpgradeRanks = OutpostUpgradeRanks;
+                 Save->OutpostUpgradeRanksExt = OutpostUpgradeRanksExt;
+                 Save->IronCastingRank = IronCastingRank;
++                Save->SulfurUpgradeRanks = SulfurUpgradeRanks;
+                 Save->HunterLodgeLastSettledDay = FMath::Max(HunterLodgeLastSettledDay, ForfeitDay);
+             }
+         }
+@@ -95,6 +96,7 @@
+     Save->OutpostUpgradeRanksExt = OutpostUpgradeRanksExt;
+     Save->HunterLodgeLastSettledDay = Day;
+     Save->IronCastingRank = IronCastingRank;
++    Save->SulfurUpgradeRanks = SulfurUpgradeRanks;
+     if (!WriteWorldSave(Save))
+     {
+         UE_LOG(LogTemp, Error, TEXT("HUNTER_OUTPOST failed saving HunterLodgeLastSettledDay=%d"), Day);
+@@ -288,7 +290,16 @@
+     }
+ 
+     const EOutpost Outpost = OutpostOfTrack(TrackIndex);
+-    if (Outpost == EOutpost::SteamWorkshop)
++    const bool bSulfur = Outpost == EOutpost::SulfurMine;
++    if (bSulfur)
++    {
++        if (!IsSulfurMineRepaired())
++        {
++            Failure=FText::FromString(TEXT("先在村庄建设中修复硫磺矿场，再升级采运项目。"));
++            return false;
++        }
++    }
++    else if (Outpost == EOutpost::SteamWorkshop)
+     {
+         if (!IsSteamWorkshopOperational())
+         {
+@@ -350,7 +361,7 @@
+         return false;
+     }
+ 
+-    const int32 CurrentRank = RankSplit(OutpostUpgradeRanks, OutpostUpgradeRanksExt, TrackIndex, IronCastingRank);
++    const int32 CurrentRank = RankSplit(OutpostUpgradeRanks, OutpostUpgradeRanksExt, TrackIndex, IronCastingRank, SulfurUpgradeRanks);
+     if (CurrentRank != ExpectedRank)
+     {
+         Failure = FText::FromString(TEXT("该项目等级已变更，请按最新报价重新确认。"));
+@@ -390,6 +401,8 @@
+     }
+ 
+     if (Save->OutpostUpgradeVersion>UTemperateHillsSave::CurrentOutpostUpgradeVersion ||
++        (bSulfur && (!Save->bSulfurMineRepaired || Save->SulfurGeneration != SulfurGeneration ||
++            (Save->OutpostUpgradeVersion >= 7 && MergeSulfurRanks(Save->SulfurUpgradeRanks,0) != MergeSulfurRanks(SulfurUpgradeRanks,0)))) ||
+         (Outpost==EOutpost::FishingCabin && (!Save->bFishingCabinRepaired || Save->FishingGeneration!=FishingGeneration)))
+     {
+         Failure=FText::FromString(TEXT("营地进度已变化，请重新打开升级面板。"));
+@@ -492,20 +505,25 @@
+         Failure = FText::FromString(TEXT("铁矿场进度已变化，请刷新后再升级。"));
+         return false;
+     }
+-    const uint64 NextRanks = (bExtTrack || bCasting) ? OutpostUpgradeRanks : SetRank(OutpostUpgradeRanks, TrackIndex, CurrentRank + 1);
++    const uint16 NextSulfur = bSulfur ? SetSulfurRank(SulfurUpgradeRanks,TrackIndex,CurrentRank+1) : SulfurUpgradeRanks;
++    const uint64 NextRanks = (bExtTrack || bCasting || bSulfur) ? OutpostUpgradeRanks : SetRank(OutpostUpgradeRanks, TrackIndex, CurrentRank + 1);
+     const uint64 NextRanksExt = bExtTrack ? SetRankExt(OutpostUpgradeRanksExt, TrackIndex, CurrentRank + 1) : OutpostUpgradeRanksExt;
+     const bool bFishing = Outpost == EOutpost::FishingCabin;
+-    const bool bWorldFirst = bFishing || bCasting;
+-    const FString ReceiptKey = bFishing
++    const bool bWorldFirst = bFishing || bCasting || bSulfur;
++    const FString ReceiptKey = bSulfur
++        ? FString::Printf(TEXT("OutpostUpg_%s_T%d_R%d"),*SulfurLedger(WorldId,SulfurGeneration),TrackIndex,CurrentRank+1)
++        : bFishing
+         ? FString::Printf(TEXT("OutpostUpg_%s_T%d_R%d"),*FishLedger(WorldId,FishingGeneration),TrackIndex,CurrentRank+1)
+         : FString::Printf(TEXT("OutpostUpg_%s_T%d_R%d"),*WorldId.ToString(EGuidFormats::Digits),TrackIndex,CurrentRank+1);
+     const int32 OldVersion=Save->OutpostUpgradeVersion;
+     const uint64 OldBase=Save->OutpostUpgradeRanks, OldExt=Save->OutpostUpgradeRanksExt;
+     const uint8 OldCasting=Save->IronCastingRank;
++    const uint16 OldSulfur=Save->SulfurUpgradeRanks;
+     Save->OutpostUpgradeVersion = UTemperateHillsSave::CurrentOutpostUpgradeVersion;
+     Save->OutpostUpgradeRanks = NextRanks;
+     Save->OutpostUpgradeRanksExt = NextRanksExt;
+     Save->IronCastingRank = NextCasting;
++    Save->SulfurUpgradeRanks = NextSulfur;
+     // Fishing and casting stage the world first. Neither the UI nor replication sees the new level
+     // until both writes finish. A failed world write must never debit the buyer.
+     if (bWorldFirst && !WriteWorldSave(Save))
+@@ -514,6 +532,7 @@
+         Save->OutpostUpgradeRanks=OldBase;
+         Save->OutpostUpgradeRanksExt=OldExt;
+         Save->IronCastingRank=OldCasting;
++        Save->SulfurUpgradeRanks=OldSulfur;
+         Failure=FText::FromString(TEXT("营地进度保存失败，未扣除升级费用。"));
+         return false;
+     }
+@@ -525,6 +544,7 @@
+             Save->OutpostUpgradeRanks=OldBase;
+             Save->OutpostUpgradeRanksExt=OldExt;
+             Save->IronCastingRank=OldCasting;
++            Save->SulfurUpgradeRanks=OldSulfur;
+             if (!WriteWorldSave(Save))
+             {
+                 UE_LOG(LogTemp,Error,TEXT("OUTPOST_UPG rollback failed, world=%s track=%d"),*WorldId.ToString(),TrackIndex);
+@@ -544,6 +564,7 @@
+     OutpostUpgradeRanks = NextRanks;
+     OutpostUpgradeRanksExt = NextRanksExt;
+     IronCastingRank = NextCasting;
++    SulfurUpgradeRanks = NextSulfur;
+     OnRep_OutpostUpgrades();
+     ForceNetUpdate();
+     if (bGuest && PS)
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h
+@@ -2,4 +2,5 @@
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "../Items/EnchantmentScrolls.h"
+ #include "../Items/ItemDisplayTerms.h"
+@@ -66,9 +67,12 @@
+         HunterLodge = 5,
+         FishingCabin = 6,
+-        SteamWorkshop = 7
++        SteamWorkshop = 7,
++        SulfurMine = 8
+     };
+ 
+     inline FString DeliveryReceiptKey(EOutpost Outpost, const FGuid& WorldId, uint32 Generation, int32 Day, bool bRescue)
+     {
++        if (Outpost == EOutpost::SulfurMine)
++            return FString::Printf(TEXT("SulfurMine_%s_%u_Day%d"), *WorldId.ToString(EGuidFormats::Digits), Generation, Day);
+         if (Outpost == EOutpost::FishingCabin)
+             return FString::Printf(TEXT("FishingCabin_%s_%u_Day%d"), *WorldId.ToString(EGuidFormats::Digits), Generation, Day);
+@@ -116,10 +120,27 @@
+         SteamAmmo = 29,        // 自动弹药压装 (0..5)
+         SteamComponents = 30,  // 枪械核心组件加工 (0..5)
+-        SteamOrdnance = 31     // 特种弹料精炼 (0..5)
++        SteamOrdnance = 31,    // 特种弹料精炼 (0..5)
++        IronMineCasting = 32,  // v6 independent level
++        SulfurScale = 33,
++        SulfurSorting = 34,
++        SulfurRefining = 35,
++        SulfurMetalRefining = 36
+     };
+ 
+-    constexpr int32 OutpostCount = 8;
++    constexpr int32 OutpostCount = 9;
+     constexpr int32 BaseTrackCount = 16;
+-    constexpr int32 TrackCount = 32;
++    constexpr int32 PackedTrackCount = 32;
++    constexpr int32 CastingTrack = static_cast<int32>(ETrack::IronMineCasting);
++    constexpr int32 FirstSulfurTrack = static_cast<int32>(ETrack::SulfurScale);
++    constexpr int32 TrackCount = static_cast<int32>(ETrack::SulfurMetalRefining) + 1;
++    constexpr bool IsSulfurTrack(int32 Idx) { return Idx >= FirstSulfurTrack && Idx < TrackCount; }
++    constexpr int32 CastingIron = 3;
++    constexpr int32 CastingCopper = 1;
++    inline constexpr const TCHAR* CastingOutput = TEXT("search_forging_alloy_blank");
++    constexpr int32 CastingLimit(int32 Level) { return Level < 0 ? 0 : (Level > 5 ? 5 : Level); }
++    inline FString CastingLedger(const FGuid& WorldId, uint32 Generation)
++    {
++        return FString::Printf(TEXT("IronCasting_%s_%u"), *WorldId.ToString(EGuidFormats::Digits), Generation);
++    }
+     constexpr int32 TracksPerOutpost = 4;
+     constexpr int32 BitsPerTrack = 4;
+@@ -131,17 +152,18 @@
+     constexpr bool IsWitchHutTrack(int32 Idx) { return Idx >= TracksPerOutpost * 2 && Idx < TracksPerOutpost * 3; }
+     constexpr bool IsObservatoryTrack(int32 Idx) { return Idx >= TracksPerOutpost * 3 && Idx < BaseTrackCount; }
+-    constexpr bool IsIronMineTrack(int32 Idx) { return Idx >= BaseTrackCount && Idx < BaseTrackCount + TracksPerOutpost; }
++    constexpr bool IsIronMineTrack(int32 Idx) { return Idx == CastingTrack || (Idx >= BaseTrackCount && Idx < BaseTrackCount + TracksPerOutpost); }
+     constexpr bool IsHunterLodgeTrack(int32 Idx) { return Idx >= BaseTrackCount + TracksPerOutpost && Idx < BaseTrackCount + 2 * TracksPerOutpost; }
+     constexpr bool IsFishingTrack(int32 Idx) { return Idx >= 24 && Idx < 28; }
+     constexpr bool IsSteamWorkshopTrack(int32 Idx) { return Idx >= 28 && Idx < 32; }
+-    static_assert(TrackCount == OutpostCount * TracksPerOutpost && (TrackCount - BaseTrackCount) * BitsPerTrack <= 64);
+-    constexpr bool IsExtTrack(int32 Idx) { return Idx >= BaseTrackCount && Idx < TrackCount; }
++    static_assert(PackedTrackCount == (OutpostCount - 1) * TracksPerOutpost && (PackedTrackCount - BaseTrackCount) * BitsPerTrack <= 64);
++    constexpr bool IsExtTrack(int32 Idx) { return Idx >= BaseTrackCount && Idx < PackedTrackCount; }
+     constexpr bool IsExtOutpost(EOutpost Outpost) { return Outpost == EOutpost::IronMine || Outpost == EOutpost::HunterLodge || Outpost == EOutpost::FishingCabin || Outpost == EOutpost::SteamWorkshop; }
+-    constexpr int32 OutpostBaseTrack(EOutpost Outpost) { return static_cast<int32>(Outpost) * TracksPerOutpost; }
++    constexpr int32 OutpostBaseTrack(EOutpost Outpost) { return Outpost == EOutpost::SulfurMine ? FirstSulfurTrack : static_cast<int32>(Outpost) * TracksPerOutpost; }
++    constexpr int32 DisplayTrackCount(EOutpost Outpost) { return TracksPerOutpost + (Outpost == EOutpost::IronMine ? 1 : 0); }
+ 
+     /** Tracks that start at Lv.1 inherently once the outpost is unlocked/repaired (4 paid upgrades: Lv1->Lv5). */
+     constexpr bool HasInnateLevel1(int32 Idx)
+     {
+-        return Idx == 0 || Idx == 4 || Idx == 8 || Idx == 12 || Idx == 16 || Idx == 20 || Idx == 24 || Idx == 28;
++        return Idx == 0 || Idx == 4 || Idx == 8 || Idx == 12 || Idx == 16 || Idx == 20 || Idx == 24 || Idx == 28 || Idx == FirstSulfurTrack;
+     }
+ 
+@@ -165,4 +188,5 @@
+     constexpr EOutpost OutpostOfTrack(int32 Idx)
+     {
++        if (IsSulfurTrack(Idx)) return EOutpost::SulfurMine;
+         if (IsSteamWorkshopTrack(Idx)) return EOutpost::SteamWorkshop;
+         if (IsFishingTrack(Idx)) return EOutpost::FishingCabin;
+@@ -177,4 +201,5 @@
+     constexpr int32 MaxRank(int32 Idx)
+     {
++        if (IsSulfurTrack(Idx)) return Idx == static_cast<int32>(ETrack::SulfurMetalRefining) ? 2 : 5;
+         if (IsFishingTrack(Idx) || IsSteamWorkshopTrack(Idx)) return 5;
+         switch (Idx)
+@@ -247,6 +274,36 @@
+     }
+ 
+-    constexpr int32 RankSplit(uint64 BaseRanks, uint64 ExtRanks, int32 Idx)
+-    {
++    // v7 keeps four independent 4-bit ranks and never shifts either legacy 64-bit word.
++    static_assert(FirstSulfurTrack == CastingTrack + 1 && (TrackCount - FirstSulfurTrack) * BitsPerTrack == 16);
++    constexpr int32 SulfurRank(uint16 Ranks, int32 Idx)
++    {
++        if (!IsSulfurTrack(Idx)) return 0;
++        const int32 Value = (Ranks >> ((Idx - FirstSulfurTrack) * BitsPerTrack)) & 15;
++        return Value < MinRank(Idx) ? MinRank(Idx) : Value > MaxRank(Idx) ? MaxRank(Idx) : Value;
++    }
++
++    constexpr uint16 SetSulfurRank(uint16 Ranks, int32 Idx, int32 Value)
++    {
++        if (!IsSulfurTrack(Idx)) return Ranks;
++        const int32 Shift = (Idx - FirstSulfurTrack) * BitsPerTrack;
++        const int32 Bounded = Value < 0 ? 0 : Value > MaxRank(Idx) ? MaxRank(Idx) : Value;
++        return uint16((Ranks & ~(15 << Shift)) | (Bounded << Shift));
++    }
++
++    constexpr uint16 MergeSulfurRanks(uint16 First, uint16 Second)
++    {
++        uint16 Result = 0;
++        for (int32 I=FirstSulfurTrack; I<TrackCount; ++I)
++        {
++            const int32 A = SulfurRank(First,I), B = SulfurRank(Second,I);
++            Result = SetSulfurRank(Result,I,A > B ? A : B);
++        }
++        return Result;
++    }
++
++    constexpr int32 RankSplit(uint64 BaseRanks, uint64 ExtRanks, int32 Idx, int32 CastingLevel = 0, uint16 SulfurRanks = 0)
++    {
++        if (IsSulfurTrack(Idx)) return SulfurRank(SulfurRanks,Idx);
++        if (Idx == CastingTrack) return CastingLimit(CastingLevel);
+         return IsExtTrack(Idx) ? RankExt(ExtRanks, Idx) : Rank(BaseRanks, Idx);
+     }
+@@ -326,17 +383,22 @@
+     }
+ 
+-    constexpr int32 OutpostTotalRank(uint64 Ranks, EOutpost Outpost)
++    constexpr int32 OutpostTotalRank(uint64 Ranks, EOutpost Outpost, int32 CastingLevel = 0)
+     {
+         const int32 Base = OutpostBaseTrack(Outpost);
++        if (Outpost == EOutpost::SulfurMine)
++            return SulfurRank(uint16(Ranks), Base) + SulfurRank(uint16(Ranks), Base+1)
++                + SulfurRank(uint16(Ranks), Base+2) + SulfurRank(uint16(Ranks), Base+3);
+         if (IsExtOutpost(Outpost))
+         {
+-            return RankExt(Ranks, Base) + RankExt(Ranks, Base + 1) + RankExt(Ranks, Base + 2) + RankExt(Ranks, Base + 3);
++            return RankExt(Ranks, Base) + RankExt(Ranks, Base + 1) + RankExt(Ranks, Base + 2) + RankExt(Ranks, Base + 3)
++                + (Outpost == EOutpost::IronMine ? CastingLimit(CastingLevel) : 0);
+         }
+         return Rank(Ranks, Base) + Rank(Ranks, Base + 1) + Rank(Ranks, Base + 2) + Rank(Ranks, Base + 3);
+     }
+ 
+-    constexpr int32 OutpostTotalRankSplit(uint64 BaseRanks, uint64 ExtRanks, EOutpost Outpost)
+-    {
+-        return OutpostTotalRank(IsExtOutpost(Outpost) ? ExtRanks : BaseRanks, Outpost);
++    constexpr int32 OutpostTotalRankSplit(uint64 BaseRanks, uint64 ExtRanks, EOutpost Outpost, int32 CastingLevel = 0, uint16 SulfurRanks = 0)
++    {
++        if (Outpost == EOutpost::SulfurMine) return OutpostTotalRank(SulfurRanks,Outpost);
++        return OutpostTotalRank(IsExtOutpost(Outpost) ? ExtRanks : BaseRanks, Outpost, CastingLevel);
+     }
+ 
+@@ -389,4 +451,5 @@
+         case 3:  // 重装运木车队 (Lv0..2): 灵魂 1000/2000, 木条 50/100
+         case 7:  // 重型运石车队 (Lv0..2)
++        case 36: // 附加精炼工程
+         case 19: // 重装运铁车队 (Lv0..2)
+         {
+@@ -467,4 +530,5 @@
+         }
+         // --- Redridge Iron Mine & Hilltop Hunting Lodge ---
++        case 33: // 硫磺开采规模
+         case 16: // 深坑采矿规模 (innate Lv1..5): 灵魂 0/400/600/1000/2000, 木条 0/10/20/30/50, 石材 0/5/10/15/30
+         case 24: // Fishing cabin follows the matching lodge price tier.
+@@ -476,4 +540,7 @@
+             return T[TargetIdx];
+         }
++        case 34: // 伴生矿分拣
++        case 35: // 硫磺提纯
++        case CastingTrack: // 合金坯铸造与冶炼工人培训共用升级费用
+         case 17: // 冶炼工人培训 (Lv0..5): 灵魂 500/1000/1500/2000/3000, 木条 0/20/40/80/150, 石材 0/10/20/30/50
+         case 18: // 伴生物开采 (Lv0..5): 同上
+@@ -548,4 +615,40 @@
+         if (Cost.StoneMaterials > 0) Parts.Add(FString::Printf(TEXT("石材×%d"), Cost.StoneMaterials));
+         return FString::Join(Parts, TEXT(" · "));
++    }
++
++    // The physical surface rocks are independent. Only a settled convoy uses these quantities.
++    constexpr int32 SulfurBaseOre(int32 Scale)
++    {
++        return 40 + 20 * (Scale < 1 ? 0 : Scale > 5 ? 4 : Scale-1);
++    }
++    constexpr int32 SulfurTungsten(int32 Sorting) { return Sorting < 3 ? 0 : 2*(Sorting-2); }
++    constexpr int32 SulfurCakeLimit(int32 Rank) { return 20 * FMath::Clamp(Rank,0,5); }
++    constexpr int32 SulfurIngotLimit(int32 Rank) { return 10 * FMath::Clamp(Rank,0,2); }
++    constexpr int32 OrePerRefinedItem = 2; // smelt_sulfur, smelt_lead, smelt_tungsten
++    inline FString SulfurLedger(const FGuid& Id,uint32 Generation)
++    {
++        return FString::Printf(TEXT("SulfurMine_%s_%u"),*Id.ToString(EGuidFormats::Digits),Generation);
++    }
++    struct FSulfurCargo
++    {
++        int32 Ore, Lead, Tungsten, CakeLimit, IngotLimit;
++    };
++    // Cargo is the incoming raw load. Each recipient settles against their own main warehouse.
++    constexpr FSulfurCargo SulfurCargo(uint16 Ranks, bool bRefine, bool bMetals)
++    {
++        const int32 Sorting = SulfurRank(Ranks,34);
++        return { SulfurBaseOre(SulfurRank(Ranks,33)), Sorting*4, SulfurTungsten(Sorting),
++            bRefine ? SulfurCakeLimit(SulfurRank(Ranks,35)) : 0,
++            bMetals ? SulfurIngotLimit(SulfurRank(Ranks,36)) : 0 };
++    }
++    inline FString SulfurManifest(uint16 Ranks, bool bRefine, bool bMetals=false)
++    {
++        const auto Load = SulfurCargo(Ranks,bRefine,bMetals);
++        FString Text = FString::Printf(TEXT("硫磺矿×%d"),Load.Ore);
++        if (Load.Lead) Text += FString::Printf(TEXT(" · 铅矿×%d"),Load.Lead);
++        if (Load.Tungsten) Text += FString::Printf(TEXT(" · 钨矿×%d"),Load.Tungsten);
++        if (Load.CakeLimit) Text += FString::Printf(TEXT(" · 饼≤%d"),Load.CakeLimit);
++        if (Load.IngotLimit) Text += FString::Printf(TEXT(" · 铅钨锭各≤%d"),Load.IngotLimit);
++        return Text;
+     }
+ 
+@@ -1429,5 +1532,5 @@
+     constexpr float LumberLoadedSpeedCmPerSec(uint64 Ranks)
+     {
+-        constexpr float Table[3] = { 340.f, 410.f, 445.f };
++        constexpr float Table[3] = { OutpostConvoyHours::StandardLoaded, 410.f, 445.f };
+         return Table[Rank(Ranks, static_cast<int32>(ETrack::LumberConvoy))];
+     }
+@@ -1435,5 +1538,5 @@
+     constexpr float LumberEmptySpeedCmPerSec(uint64 Ranks)
+     {
+-        constexpr float Table[3] = { 385.f, 455.f, 490.f };
++        constexpr float Table[3] = { OutpostConvoyHours::StandardEmpty, 455.f, 490.f };
+         return Table[Rank(Ranks, static_cast<int32>(ETrack::LumberConvoy))];
+     }
+@@ -1441,5 +1544,5 @@
+     constexpr float QuarryLoadedSpeedCmPerSec(uint64 Ranks)
+     {
+-        constexpr float Table[3] = { 340.f, 425.f, 460.f };
++        constexpr float Table[3] = { OutpostConvoyHours::StandardLoaded, 425.f, 460.f };
+         return Table[Rank(Ranks, static_cast<int32>(ETrack::QuarryConvoy))];
+     }
+@@ -1447,5 +1550,5 @@
+     constexpr float QuarryEmptySpeedCmPerSec(uint64 Ranks)
+     {
+-        constexpr float Table[3] = { 385.f, 470.f, 505.f };
++        constexpr float Table[3] = { OutpostConvoyHours::StandardEmpty, 470.f, 505.f };
+         return Table[Rank(Ranks, static_cast<int32>(ETrack::QuarryConvoy))];
+     }
+@@ -1466,5 +1569,5 @@
+     constexpr bool HasEmergencyConvoy(uint64 Ranks, EOutpost Outpost)
+     {
+-        if (Outpost == EOutpost::FishingCabin) return false;
++        if (Outpost == EOutpost::FishingCabin || Outpost == EOutpost::SulfurMine) return false;
+         if (Outpost == EOutpost::IronMine || Outpost == EOutpost::SteamWorkshop)
+         {
+@@ -1876,4 +1979,5 @@
+         case EOutpost::FishingCabin: return TEXT("翠影湖钓鱼小屋");
+         case EOutpost::SteamWorkshop: return TEXT("赤岭蒸汽工坊");
++        case EOutpost::SulfurMine: return TEXT("硫磺矿场");
+         default:                    return TEXT("野外营地");
+         }
+@@ -1904,4 +2008,9 @@
+         case 18: return TEXT("伴生物开采");
+         case 19: return TEXT("重装运铁车队");
++        case 33: return TEXT("硫磺开采规模");
++        case 34: return TEXT("伴生矿分拣");
++        case 35: return TEXT("硫磺提纯");
++        case 36: return TEXT("附加精炼工程");
++        case CastingTrack: return TEXT("合金坯铸造");
+         case 20: return TEXT("狩猎规模");
+         case 21: return TEXT("精切制革");
+@@ -1922,4 +2031,9 @@
+     inline const TCHAR* TrackCategory(int32 Idx)
+     {
++        if (Idx == 33) return TEXT("矿场扩产");
++        if (Idx == 34) return TEXT("伴生矿物");
++        if (Idx == 35) return TEXT("矿物加工");
++        if (Idx == 36) return TEXT("金属精炼");
++        if (Idx == CastingTrack) return TEXT("合金加工");
+         if (IsSteamWorkshopTrack(Idx))
+         {
+@@ -2010,4 +2124,9 @@
+         case 18: return TEXT("伴");
+         case 19: return TEXT("车");
++        case 33: return TEXT("硫");
++        case 34: return TEXT("筛");
++        case 35: return TEXT("炼");
++        case 36: return TEXT("铸");
++        case CastingTrack: return TEXT("坯");
+         case 20: return TEXT("弓");
+         case 21: return TEXT("革");
+@@ -2028,4 +2147,5 @@
+     inline const TCHAR* OutpostPlateFile(EOutpost Outpost)
+     {
++        if (Outpost == EOutpost::SulfurMine) return TEXT("SulfurMineCamp.jpg");
+         if (Outpost == EOutpost::SteamWorkshop) return TEXT("SteamWorkshopCamp.jpg");
+         if (Outpost == EOutpost::FishingCabin) return TEXT("FishingCabinCamp.jpg");
+@@ -2061,4 +2181,9 @@
+         case 18: return TEXT("ironmine_alloys.png");
+         case 19: return TEXT("ironmine_convoy.png");
++        case 33: return TEXT("sulfurmine_scale.png");
++        case 34: return TEXT("sulfurmine_sorting.png");
++        case 35: return TEXT("sulfurmine_refining.png");
++        case 36: return TEXT("sulfurmine_metals.png");
++        case CastingTrack: return TEXT("ironmine_smelting.png"); // Furnace fallback for upgrade notifications
+         case 20: return TEXT("hunterlodge_scale.png");
+         case 21: return TEXT("hunterlodge_tanning.png");
+@@ -2079,4 +2204,5 @@
+     inline FString OutpostEtaText(EOutpost Outpost, int32 ConvoyRank)
+     {
++        if (Outpost == EOutpost::SulfurMine) return TEXT("16:37");
+         if (Outpost == EOutpost::FishingCabin) return TEXT("18:00");
+         if (Outpost == EOutpost::IronMine || Outpost == EOutpost::SteamWorkshop)
+@@ -2099,5 +2225,5 @@
+         const float GameHours = (RouteMeters / (Speed * 0.01f)) / 90.0f;
+         const int32 TravelMins = FMath::RoundToInt(GameHours * 60.0f) + 4;
+-        const int32 StartMins = bQuarry ? (14 * 60 + 0) : (16 * 60 + 45);
++        const int32 StartMins = bQuarry ? (14 * 60 + 0) : OutpostConvoyHours::TimberMinute;
+         const int32 ArrMins = StartMins + TravelMins;
+         return FString::Printf(TEXT("%02d:%02d"), (ArrMins / 60) % 24, ArrMins % 60);
+@@ -2128,4 +2254,9 @@
+         case 18: return TEXT("勘采深层伴生金属矿脉，每日随车交付铜矿、银矿与金矿。");
+         case 19: return TEXT("提升运铁马车车速（15:15 发车）；满级解锁夜袭次日午前 70% 补发。");
++        case 33: return TEXT("扩建硫磺采掘台地，提高每班交付的基础原矿数量。修复后自带 1 级，工人不会消耗玩家可采的矿脉。");
++        case 34: return TEXT("筛选碎矿，额外送达铅矿石。3 级起还可分出钨矿石。分拣不扣减硫磺矿。");
++        case 35: return TEXT("2 份硫磺矿提纯为 1 块硫磺饼。先用当日新矿，不足从个人主仓补足。免燃料，个人默认关闭。");
++        case 36: return TEXT("铅矿石、钨矿石同步精炼，每种 2 矿铸 1 锭，额度独立。新矿优先，不足用个人主仓库存。免燃料，默认关闭。");
++        case CastingTrack: return TEXT("运铁马车交付时，冶炼后自动从个人主仓扣除铁锭 ×3、铜锭 ×1，铸造锻造合金坯 ×1。免燃料，按现有材料加工，默认关闭。");
+         case 20: return TEXT("初始自带 1 级。提升每日小生肉块与大生肉排日产（含 3 日保鲜）与猎人巡猎节拍。");
+         case 21: return TEXT("扩建晾革架与剥皮台，每日随车交付五阶精制皮革（廉价/次级/普通/优质/特级）。");
+@@ -2136,8 +2267,8 @@
+         case 26: return TEXT("每份风干咸鱼消耗当天银鳟 1 尾和个人主仓细海盐 1 份。默认关闭，盐不足时剩余鲜鱼照常入仓。");
+         case 27: return TEXT("仅影响玩家在翠影湖水深达到 2.4 米时的垂钓。加成计入天气修正后的最终咬钩概率，营地不交付鱼王。");
+-        case 28: return TEXT("初始自带 1 级。提升整座蒸汽工坊所有自动产线的每日产量倍率（1.00×→2.00×）与工坊师傅节拍，并每日随 15:15 铁矿马车附带基础铅/硫弹料。");
+-        case 29: return TEXT("按个人排单下拉选择火器弹药（共 23 种），每日消耗个人主仓金属与弹料自动压装并直入弹药袋（各领各选；材料不足按可凑批数结算）。");
++        case 28: return TEXT("初始自带 1 级。提升整座蒸汽工坊所有自动产线的每日产量倍率（1.00×→2.00×）与工坊师傅节拍，并每日随 15:15 铁矿马车附带基础铅矿和硫磺矿。");
++        case 29: return TEXT("按个人排单下拉选择火器弹药（共 23 种），每日从个人主仓按配方取用铜锭、铅锭、铁锭、钨锭及硫磺饼，成品存入背包。材料不足时按整批结算。");
+         case 30: return TEXT("每日自动消耗个人主仓材料加工枪械组装两大核心组件：装配组件盒（铁锭4+铜锭2+层压木条2）与精密机件组（铁锭3+铜锭3+树脂胶包2），支持个人切换模式。");
+-        case 31: return TEXT("精炼弹药专用矿料，每日随 15:15 铁矿马车稳定交付铅矿石、硫磺矿与高阶钨矿石（先入仓、再供当日弹药自动压装；同享蒸汽动力扩产倍率）。");
++        case 31: return TEXT("随铁矿马车交付铅矿石、硫磺矿及高阶钨矿石，享受蒸汽扩产。先在高炉或硫磺矿场精炼，成品可供后续弹药排单。");
+         default: return TEXT("");
+         }
+@@ -2153,4 +2284,13 @@
+     inline FString TrackValueShort(int32 Idx, int32 RankValue, uint8 HunterForageCropMask = 0x01u, uint8 WitchElixirMask = 0x01u)
+     {
++        if (IsSulfurTrack(Idx))
++        {
++            if (RankValue <= 0) return TEXT("未解锁");
++            if (Idx == 33) return FString::Printf(TEXT("硫磺矿×%d/日"),SulfurBaseOre(RankValue));
++            if (Idx == 34) return RankValue<3 ? FString::Printf(TEXT("铅矿×%d"),RankValue*4)
++                : FString::Printf(TEXT("铅矿×%d · 钨矿×%d"),RankValue*4,SulfurTungsten(RankValue));
++            if (Idx == 35) return FString::Printf(TEXT("硫磺饼≤%d/日"),SulfurCakeLimit(RankValue));
++            return FString::Printf(TEXT("铅锭、钨锭各≤%d/日"),SulfurIngotLimit(RankValue));
++        }
+         if (IsFishingTrack(Idx) && RankValue<=0) return TEXT("未解锁");
+         if (Idx==24) return FString::Printf(TEXT("银鳟×%d / 日"),SilverQuota(RankValue));
+@@ -2325,4 +2466,9 @@
+     inline FString TrackTierEffect(int32 Idx, int32 RankValue)
+     {
++        if (Idx==33) return FString::Printf(TEXT("基础硫磺矿 ×%d / 日%s"),SulfurBaseOre(RankValue),RankValue==1?TEXT("（修复即得）"):TEXT(""));
++        if (Idx==34) return RankValue < 3 ? FString::Printf(TEXT("额外铅矿石 ×%d / 日"),RankValue*4)
++            : FString::Printf(TEXT("铅矿石 ×%d · 钨矿石 ×%d / 日"),RankValue*4,SulfurTungsten(RankValue));
++        if (Idx==35) return FString::Printf(TEXT("每日最多 %d 饼 · 满产消耗 %d 份硫磺矿"),SulfurCakeLimit(RankValue),OrePerRefinedItem*SulfurCakeLimit(RankValue));
++        if (Idx==36) return FString::Printf(TEXT("每日铅锭、钨锭各最多 %d 块"),SulfurIngotLimit(RankValue));
+         if (Idx==24) return FString::Printf(TEXT("每日溪流银鳟 × %d%s"),SilverQuota(RankValue), RankValue==1 ? TEXT("（修复即得）"):TEXT(""));
+         if (Idx==25) return FString::Printf(TEXT("每日额外翠影湖鳟 × %d"),RankValue);
+@@ -2350,7 +2496,7 @@
+                 : FString::Printf(TEXT("每日直供层压木条×%d"), DailyDirectLaminatedStrips(RankValue));
+         case 3:
+-            if (RankValue <= 0) return TEXT("340 cm/s · 16:45 发车 · 约 18:01 抵城");
+-            if (RankValue == 1) return TEXT("410 cm/s (+21%) · 预计 17:49 抵城");
+-            return TEXT("445 cm/s (+31%) · 17:44 抵城 · 夜袭次日午前补发 70%");
++            if (RankValue <= 0) return TEXT("340 cm/s · 16:35 发车 · 约 17:51 抵城");
++            if (RankValue == 1) return TEXT("410 cm/s (+21%) · 预计 17:39 抵城");
++            return TEXT("445 cm/s (+31%) · 17:34 抵城 · 夜袭次日午前补发 70%");
+         case 4:
+             return FString::Printf(TEXT("每日石块×%d · 节拍 %.2f×%s"),
+@@ -2516,4 +2663,8 @@
+         if (EffRank >= Cap) return TEXT("满级生效");
+         const int32 Next = EffRank + 1;
++        if (Idx==33) return TEXT("+20 硫磺矿/日");
++        if (Idx==34) return Next>=3 ? TEXT("+4 铅矿 · +2 钨矿") : TEXT("+4 铅矿/日");
++        if (Idx==35) return FString::Printf(TEXT("上限 +%d 饼/日"),SulfurCakeLimit(Next)-SulfurCakeLimit(EffRank));
++        if (Idx==36) return FString::Printf(TEXT("铅锭、钨锭各 +%d/日"),SulfurIngotLimit(Next)-SulfurIngotLimit(EffRank));
+         if (Idx==24) return TEXT("+2 银鳟/日");
+         if (Idx==25) return TEXT("+1 湖鳟/日");
+@@ -2610,4 +2762,5 @@
+     inline FString OutpostDailyManifestSummary(EOutpost Outpost, uint64 Ranks, uint8 HunterForageCropMask = 0x01u, uint8 WitchElixirMask = 0x01u)
+     {
++        if (Outpost==EOutpost::SulfurMine) return SulfurManifest(uint16(Ranks),false);
+         if (Outpost==EOutpost::FishingCabin)
+         {
+--- a/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
+@@ -1626,4 +1664,128 @@
+ }
+ 
++bool UColdSteelStatusModel::SulfurRefiningEnabled(const FGuid& WorldId, uint32 Generation, bool bMetals) const
++{
++    if (!WorldId.IsValid()) return false;
++    const FString Key = VillageOutpostUpgrades::SulfurLedger(WorldId, Generation) + (bMetals ? TEXT(".Metals") : TEXT(""));
++    return Current.CampfireWorldReceipts.FindRef(Key + TEXT(".On")) >
++           Current.CampfireWorldReceipts.FindRef(Key + TEXT(".Off"));
++}
++
++bool UColdSteelStatusModel::SetSulfurRefining(const FGuid& WorldId, uint32 Generation, bool bEnabled, const FString& GuestSlot, bool bMetals)
++{
++    if (!WorldId.IsValid() || IsStagingNetworkContainer() || HasUnconfirmedTransactionSave()) return false;
++    SyncRuntime();
++    if (SulfurRefiningEnabled(WorldId, Generation, bMetals) == bEnabled) return true;
++    const FString Key = VillageOutpostUpgrades::SulfurLedger(WorldId, Generation) + (bMetals ? TEXT(".Metals") : TEXT("")) + (bEnabled ? TEXT(".On") : TEXT(".Off"));
++    if (!CommitCampfireState(Snapshot(), Key, GuestSlot)) return false;
++    OnChanged.Broadcast();
++    return true;
++}
++
++bool UColdSteelStatusModel::ReceiveSulfurDelivery(const FGuid& WorldId, uint32 Generation, int32 Day, uint16 SulfurRanks,
++    const FString& GuestSlot, FString& Summary)
++{
++    Summary.Reset();
++    if (!WorldId.IsValid() || Day < 0 || IsStagingNetworkContainer() || HasUnconfirmedTransactionSave()) return false;
++    const FString Key = VillageOutpostUpgrades::SulfurLedger(WorldId,Generation);
++    const FString Through = Key + TEXT(".Through");
++    if (Current.CampfireWorldReceipts.FindRef(Through) > Day) return true;
++    SyncRuntime();
++    auto P = Snapshot();
++    if (P.CampfireWorldReceipts.FindRef(Through) > Day) return true;
++    using namespace VillageOutpostUpgrades;
++    const auto Load = SulfurCargo(SulfurRanks, SulfurRefiningEnabled(WorldId,Generation),
++        SulfurRefiningEnabled(WorldId,Generation,true));
++    const int32 Cap = WarehouseCapacity();
++    const int32 Percent = VillageWarehouseUpgrades::StackMultiplierPercentFromRanks(P.WarehouseUpgradeRanks);
++    const double Rate = VillageWarehouseUpgrades::SpoilageRateFromRanks(P.WarehouseUpgradeRanks);
++    const auto Clock = ColdSteelFood::Clock(this);
++    TArray<FString> Parts, Overflow;
++    // Each ore has an independent quota. Debit only the shortfall, in the same candidate
++    // inventory as the finished stack. Never put the truck load in PendingOutpostItems.
++    auto SettleOre = [&](const TCHAR* Raw, const TCHAR* RawName, int32 Fresh,
++                         const TCHAR* Product, const TCHAR* ProductName, int32 Limit) -> bool
++    {
++        const auto Eligible = [Raw](const FColdSteelItem& I)
++        {
++            return I.Place == ColdSteelWarehouse::Place && I.Container.IsEmpty() &&
++                !I.bIncineratorAmmo && I.Definition == Raw && I.Count > 0;
++        };
++        const int32 Shortfall = FMath::Max(0, Limit*OrePerRefinedItem - Fresh);
++        int32 Stock = 0;
++        if (Shortfall > 0)
++            for (const auto& I : P.Items)
++                if (Eligible(I))
++                {
++                    Stock += int32(FMath::Min<int64>(Shortfall-Stock,I.Count));
++                    if (Stock == Shortfall) break;
++                }
++
++        int32 Make = FMath::Min(Limit, (Fresh + Stock) / OrePerRefinedItem);
++        if (Make > 0)
++        {
++            auto Output = CreateItem(Product, Make);
++            if (Output.Definition != Product) return false;
++            Output.Container.Empty();
++            // Emptying an ore stack can itself make room for an ingot. Try full
++            // production first, then just the quantity fitting the existing stacks.
++            auto TryMake = [&](int32 Count)
++            {
++                auto Trial = P.Items;
++                int32 Need = FMath::Max(0, Count*OrePerRefinedItem - Fresh);
++                for (int32 N=Trial.Num()-1; N>=0 && Need>0; --N)
++                {
++                    auto& I = Trial[N];
++                    if (!Eligible(I)) continue;
++                    const int32 Used = int32(FMath::Min<int64>(Need,I.Count));
++                    I.Count -= Used;
++                    Need -= Used;
++                    if (!I.Count) Trial.RemoveAt(N);
++                }
++                Output.Count = Count;
++                if (Need || !ColdSteelWarehouse::Insert(Trial,Output,Cap,-1,Percent,Rate,Clock)) return false;
++                P.Items = MoveTemp(Trial);
++                return true;
++            };
++            if (!TryMake(Make))
++            {
++                Make = int32(FMath::Min<int64>(Make-1,RemainingMainCapacityInSnapshot(P.Items,Output,Cap,Percent)));
++                if (Make > 0 && !TryMake(Make)) Make = 0;
++            }
++            if (Make > 0) Parts.Add(FString::Printf(TEXT("%s×%d"),ProductName,Make));
++        }
++        const int32 Left = FMath::Max(0, Fresh-Make*OrePerRefinedItem);
++        if (Left > 0)
++        {
++            auto Ore = CreateItem(Raw, Left);
++            if (Ore.Definition != Raw) return false;
++            Ore.Container.Empty();
++            const int32 Fits = int32(FMath::Min<int64>(Left,RemainingMainCapacityInSnapshot(P.Items,Ore,Cap,Percent)));
++            Ore.Count = Fits;
++            if (Fits > 0)
++            {
++                if (!ColdSteelWarehouse::Insert(P.Items,Ore,Cap,-1,Percent,Rate,Clock)) return false;
++                Parts.Add(FString::Printf(TEXT("%s×%d"),RawName,Fits));
++            }
++            if (Left > Fits) Overflow.Add(FString::Printf(TEXT("%s×%d"),RawName,Left-Fits));
++        }
++        return true;
++    };
++    if (!SettleOre(TEXT("sulfurOre"),TEXT("硫磺矿"),Load.Ore,TEXT("sulfurCake"),TEXT("硫磺饼"),Load.CakeLimit) ||
++        !SettleOre(TEXT("leadOre"),TEXT("铅矿"),Load.Lead,TEXT("leadIngot"),TEXT("铅锭"),Load.IngotLimit) ||
++        !SettleOre(TEXT("tungstenOre"),TEXT("钨矿"),Load.Tungsten,TEXT("tungstenIngot"),TEXT("钨锭"),Load.IngotLimit))
++        return false;
++
++    P.CampfireWorldReceipts.Add(Through, int64(Day) + 1);
++    if (!CommitCampfireState(MoveTemp(P), Key + TEXT(".Delivery"), GuestSlot)) return false;
++    Summary = Parts.IsEmpty() ? FString(TEXT("主仓已满")) : FString::Join(Parts,TEXT("、"));
++    if (!Overflow.IsEmpty()) Summary += FString::Printf(TEXT(" · %s 未入仓，当日不补发"),*FString::Join(Overflow,TEXT("、")));
++    OnChanged.Broadcast();
++    if (GuestSlot.IsEmpty())
++        PostBannerNotice(TEXT("硫磺矿场 · 当日结算"),Summary,TEXT("Icons/sulfurOre.png"),5.5f,
++            Overflow.IsEmpty() ? EColdSteelNoticeTone::Success : EColdSteelNoticeTone::Warning);
++    return true;
++}
++
+ bool UColdSteelStatusModel::ReceiveFishingDelivery(const FGuid& WorldId, uint32 Generation, int32 Day,
+     uint64 RanksExt, const FString& GuestSlot, FString& Summary)

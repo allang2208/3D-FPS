@@ -1,0 +1,1822 @@
+--- a/Source/FPSGAME/Movement/FPSFurnitureRestComponent.cpp
++++ b/Source/FPSGAME/Movement/FPSFurnitureRestComponent.cpp
+@@ -8,6 +8,7 @@
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../UI/ColdSteelWorldInteraction.h"
+ #include "../WorldGeneration/LumberMillTimberWagon.h"
++#include "../WorldGeneration/ConvoyTavern.h"
+ #include "Components/StaticMeshComponent.h"
+ #include "Components/InstancedStaticMeshComponent.h"
+ #include "Components/SkeletalMeshComponent.h"
+@@ -174,7 +175,7 @@
+ }
+ bool UFPSFurnitureRestComponent::IsResting(const AActor* Actor)
+ {const auto* Rest=Actor?Actor->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr;return Rest&&Rest->IsResting();}
+-bool UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor)
++bool UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor,bool bLocalOnly)
+ {
+     if(!World||!IsValid(MountActor))return false;
+     if(const AGameStateBase* GS=World->GetGameState())
+@@ -182,6 +183,7 @@
+         for(const APlayerState* PS:GS->PlayerArray)
+         {
+             const APawn* P=PS?PS->GetPawn():nullptr;
++            if (bLocalOnly && (!P || !P->IsLocallyControlled())) continue;
+             const auto* Rest=P?P->FindComponentByClass<UFPSFurnitureRestComponent>():nullptr;
+             if(Rest&&Rest->IsMovingSeat()&&IsValid(Rest->State.MountComponent)&&Rest->State.MountComponent->GetOwner()==MountActor)
+                 return true;
+@@ -442,6 +444,9 @@
+         !Profile->FittedComponentTags.ContainsByPredicate([Mesh](FName Tag){return Mesh->ComponentHasTag(Tag);}))return false;
+     float Best=TNumericLimits<float>::Max(),BestFree=Best;Slot=INDEX_NONE;int32 FreeSlot=INDEX_NONE;
+     TBitArray<TInlineAllocator<1>> Occupied(false,Profile->Slots.Num());
++    if (Mesh->ComponentHasTag(TEXT("VillageTavern.RestStool")) &&
++        ConvoyTavern::Reserved(GetWorld(),Transform.GetLocation()))
++        Occupied.Init(true,Profile->Slots.Num());
+     const bool bAuthority=GetOwner()->HasAuthority();
+     const auto RecordOccupied=[&](const UFPSFurnitureRestComponent* Other)
+     {
+--- a/Source/FPSGAME/Movement/FPSFurnitureRestComponent.h
++++ b/Source/FPSGAME/Movement/FPSFurnitureRestComponent.h
+@@ -62,7 +62,7 @@
+     float SanityLossRate(float AmbientLoss,float DefaultBedGain,float StepSeconds) const;
+     bool HasRaisedCover() const { return IsResting() && State.CoverLiftCm>0.f; }
+     static bool IsResting(const AActor* Actor);
+-    static bool HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor);
++    static bool HasSeatedPlayerOnActor(const UWorld* World,const AActor* MountActor,bool bLocalOnly=false);
+     /** Called by the same HUD cadence and E dispatch as searchable containers. */
+     FString UpdateFocus(bool bAllowed);
+     /** Structured title/seat/action hint for the unified Cold Steel interaction card. */
+--- a/Source/FPSGAME/NPC/HunterLodgeNpc.cpp
++++ b/Source/FPSGAME/NPC/HunterLodgeNpc.cpp
+@@ -755,7 +755,7 @@
+     NextProximityCheckAt = Now + ((!bProximityRenderActive && !bAppearanceApplied && !MountedWagon.IsValid()) ? 0.50 : 0.20);
+ 
+     bool bHasView = false;
+-    const double ViewDist = VillagePresentationView::Distance(*World, GetActorLocation(), 90.0, &bHasView);
++    const double ViewDist = VillagePresentationView::BudgetDistance(*World, MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation(), 90.0, &bHasView);
+     const bool bMounted = MountedWagon.IsValid();
+     const OutpostLifecycle::EActorKind Kind = bMounted ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker;
+     const OutpostLifecycle::EVisualTier PrevTier = static_cast<OutpostLifecycle::EVisualTier>(VisualTier);
+@@ -771,7 +771,7 @@
+             ReleaseAppearanceAndAnims();
+             bProximityInitialized = true;
+         }
+-        const float DesiredIdleTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.f : 0.50f);
++        const float DesiredIdleTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.25f : 0.50f);
+         if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredIdleTick, 0.01f))
+         {
+             SetActorTickInterval(DesiredIdleTick);
+@@ -871,7 +871,7 @@
+     }
+     else if (bStateChanged)
+     {
+-        const float DesiredHiddenTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.f : 0.35f);
++        const float DesiredHiddenTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.2f : 0.35f);
+         SetActorTickInterval(DesiredHiddenTick);
+         BodyMesh->bPauseAnims = true;
+         BodyMesh->SetComponentTickEnabled(false);
+@@ -1264,7 +1264,7 @@
+ {
+     Super::Tick(DeltaSeconds);
+ 
+-    UpdateMountedSeatTransform();
++    if (!bAuthorityDormant) UpdateMountedSeatTransform();
+     if (!MountedWagon.IsValid() && !HasAuthority() && bHasClientRepTarget)
+     {
+         const FVector NewLoc = FMath::VInterpTo(GetActorLocation(), ClientRepTargetLoc, DeltaSeconds, 12.f);
+--- a/Source/FPSGAME/NPC/WitchHutResearcher.cpp
++++ b/Source/FPSGAME/NPC/WitchHutResearcher.cpp
+@@ -465,7 +465,7 @@
+     NextProximityCheckAt = Now + ((!bProximityRenderActive && !bAppearanceApplied && !MountedWagon.IsValid()) ? 0.50 : 0.20);
+ 
+     bool bHasView = false;
+-    const double ViewDist = VillagePresentationView::Distance(*World, GetActorLocation(), 90.0, &bHasView);
++    const double ViewDist = VillagePresentationView::BudgetDistance(*World, MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation(), 90.0, &bHasView);
+     const bool bMounted = MountedWagon.IsValid();
+     const OutpostLifecycle::EActorKind Kind = bMounted ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker;
+     const OutpostLifecycle::EVisualTier PrevTier = static_cast<OutpostLifecycle::EVisualTier>(VisualTier);
+@@ -481,7 +481,7 @@
+             ReleaseAppearanceAndAnims();
+             bProximityInitialized = true;
+         }
+-        const float DesiredIdleTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.f : 0.50f);
++        const float DesiredIdleTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.25f : 0.50f);
+         if (!FMath::IsNearlyEqual(GetActorTickInterval(), DesiredIdleTick, 0.01f))
+         {
+             SetActorTickInterval(DesiredIdleTick);
+@@ -547,7 +547,7 @@
+     }
+     else if (bStateChanged)
+     {
+-        const float DesiredHiddenTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.f : 0.35f);
++        const float DesiredHiddenTick = bAuthorityDormant ? 1.0f : (bMounted ? 0.2f : 0.35f);
+         SetActorTickInterval(DesiredHiddenTick);
+         BodyMesh->bPauseAnims = true;
+         BodyMesh->SetComponentTickEnabled(false);
+@@ -636,7 +636,7 @@
+ {
+     Super::Tick(DeltaSeconds);
+ 
+-    UpdateMountedSeatTransform();
++    if (!bAuthorityDormant) UpdateMountedSeatTransform();
+     if (!MountedWagon.IsValid() && !HasAuthority() && bHasClientRepTarget)
+     {
+         const FVector NewLoc = FMath::VInterpTo(GetActorLocation(), ClientRepTargetLoc, DeltaSeconds, 12.f);
+--- a/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.cpp
++++ b/Source/FPSGAME/WorldGeneration/FPSWorkerHeadAppearance.cpp
+@@ -823,14 +823,15 @@
+ 	bool bHiddenResting,
+ 	double& InOutLastNeededAt)
+ {
+-	if (!FPSWorkerHeadAppearance::IsOutpostLifecycleEnabled() || !bHasView || bForceKeepFull)
++	if (!FPSWorkerHeadAppearance::IsOutpostLifecycleEnabled() || bForceKeepFull)
+ 	{
+ 		InOutLastNeededAt = NowSec;
+ 		return EVisualTier::Full;
+ 	}
+ 
+ 	const FTierThresholds Cfg = GetThresholds(Kind);
+-	if (bHiddenResting)
++	// Missing camera during login or travel must not hydrate every camp at distance zero.
++	if (!bHasView || bHiddenResting)
+ 	{
+ 		if (bCurrentlyLoaded)
+ 		{
+--- a/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "HunterLodgeOutpostSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "OutpostLifecycle.h"
+ #include "ForestVillageMap.h"
+ #include "../Movement/FPSFurnitureRestComponent.h"
+@@ -882,7 +883,7 @@
+     H->SetActorLocation(ComputeRearWagonStagingSpot(Wagon, ForecourtAisleSouth));
+     H->NotifyMovedForHeadGrooms();
+ 
+-    Waypoints = { ForecourtAisleSouth, ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++    Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Hunter, FVector::ZeroVector, SeatPos, true);
+     WaypointIdx = 0;
+     TargetSpot = SeatPos;
+     TargetYaw = SeatYaw;
+@@ -902,7 +903,7 @@
+ 
+     // Never teleport through the Tavern wall: join nearest inward leg from Hunter's exact current position!
+     const FVector Cur = H->GetActorLocation();
+-    const TArray<FVector> FullInward = { ForecourtAisleSouth, ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++    const TArray<FVector> FullInward = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Hunter, FVector::ZeroVector, SeatPos, true);
+     int32 BestIdx = 0;
+     double BestDistSq = TNumericLimits<double>::Max();
+     for (int32 I = 0; I < FullInward.Num(); ++I)
+@@ -930,7 +931,7 @@
+ 
+     float StageYaw = 84.f;
+     const FVector BoardSpot = ComputeRearWagonStagingSpot(Wagon, ForecourtAisleSouth, &StageYaw);
+-    Waypoints = { Aisle, DoorInner, DoorOuter, ForecourtTurn, ForecourtAisleSouth, BoardSpot };
++    Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Hunter, BoardSpot, SeatPos, false);
+     WaypointIdx = 0;
+     TargetSpot = BoardSpot;
+     TargetYaw = StageYaw;
+@@ -1022,6 +1023,14 @@
+     const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+     if (OutboundHoldStartedAt < 0.0) OutboundHoldStartedAt = Now;
+     return (Now - OutboundHoldStartedAt) < OutboundHoldTimeoutSec;
++}
++
++bool UHunterLodgeOutpostSubsystem::NeedsDoorLead() const
++{
++    if (!Hunter.IsValid() || !GetWorld()) return false;
++    if (Step == EHunterStep::SittingInTavern) return true;
++    return Step == EHunterStep::WalkingOutOfTavern && MorningHoldStartedAt >= 0. &&
++        GetWorld()->GetTimeSeconds()-MorningHoldStartedAt < 2.5;
+ }
+ 
+ bool UHunterLodgeOutpostSubsystem::IsHoldingWagonForMorningBoarding(int32 CurrentDay, float CurrentHour)
+@@ -1149,6 +1158,17 @@
+     ALumberMillTimberWagon* Wagon = LumberOps ? LumberOps->GetActiveWagon() : nullptr;
+     const ELumberWagonPhase WPhase = IsValid(Wagon) ? Wagon->GetPhase() : ELumberWagonPhase::ParkedAtMill;
+ 
++    if (WPhase == ELumberWagonPhase::ParkedAtTavern && TavernArrivalDay < 0 &&
++        LumberOps && LumberOps->GetTavernArrivalDay() >= 0)
++    {
++        TavernArrivalDay = LumberOps->GetTavernArrivalDay();
++        FVector ForecourtAisleSouth, ForecourtTurn, DoorOuter, DoorInner, Aisle;
++        ComputeTavernAccessPoints(ForecourtAisleSouth, ForecourtTurn, DoorOuter, DoorInner, Aisle, TargetSpot, TargetYaw);
++        Step = EHunterStep::SittingInTavern;
++        H->SetServerPresentation(EHunterNpcAnimState::SitTavern,0.f,nullptr);
++        H->SetActorLocationAndRotation(TargetSpot,FRotator(0.f,TargetYaw,0.f));
++    }
++
+     // Evaluate multi-zone observation (Hunting Lodge / Woods / LumberMill Wagon / Tavern) across ALL connected players.
+     const double NowSec = World->GetTimeSeconds();
+     if (NextPresenceCheckAt < 0.0 || NowSec >= NextPresenceCheckAt)
+@@ -1405,8 +1425,7 @@
+             ReturnCleanlyToLodge();
+             return;
+         }
+-        const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-            (CurrentDay > TavernArrivalDay || TavernArrivalDay < 0 || CurrentHour < 16.0f) &&
++        const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Hunter, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.30f) &&
+             !bInvasionBlocked;
+         if (bNextMorningReady)
+         {
+--- a/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
+@@ -53,6 +53,7 @@
+     void OnLumberConvoySettled(int32 DeliveryDay, bool bCatchUp, int32 ScalePct = 100);
+     void NotifyOutpostStateChanged(ATemperateHillsWorld* WorldActor);
+ 
++    bool NeedsDoorLead() const;
+     AHunterLodgeNpc* GetHunter() const { return Hunter.Get(); }
+ 
+ private:
+--- a/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "IronMineOperationsSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "OutpostLifecycle.h"
+ #include "FPSWorkerHeadAppearance.h"
+ #include "../Movement/FPSFurnitureRestComponent.h"
+@@ -906,6 +907,16 @@
+     if (!bSettledInitialDayBaseline)
+     {
+         bSettledInitialDayBaseline = true;
++        // An actual arrival is distinct from an initial day mark, missed load or raid loss.
++        const int32 Arrived = Hills->GetIronMineArrivalDay();
++        if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++        {
++            TavernArrivalDay = Arrived;
++            WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
++            Wagon->SetAuthoritativeState(EIronMineWagonPhase::ParkedAtTavern,false,WagonDistanceCm,0.f);
++            SyncDormantWorkerToSchedule(2,CurrentHour,false);
++        }
+         if (Hills->GetIronMineLastSettledDay() < 0)
+         {
+             const int32 InitialSettled = (CurrentHour >= DispatchHour) ? CurrentDay : (CurrentDay - 1);
+@@ -968,7 +979,7 @@
+             }
+             else if (WPhase == EIronMineWagonPhase::ParkedAtTavern)
+             {
+-                bObserveRole = bTavernObserved;
++                bObserveRole = bTavernObserved || bWagonObserved;
+             }
+             else
+             {
+@@ -1321,8 +1332,7 @@
+             return;
+         }
+ 
+-        const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-            (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 13.5f);
++        const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Iron, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour);
+         if (bNextMorningReady)
+         {
+             USteamWorkshopOperationsSubsystem* WorkshopOps = GetWorld() ? GetWorld()->GetSubsystem<USteamWorkshopOperationsSubsystem>() : nullptr;
+@@ -1415,7 +1425,7 @@
+     const uint64 ExtRanks = Hills->GetOutpostUpgradeRanksExt();
+     const int32 BaseQuota = VillageOutpostUpgrades::ScaledCount(VillageOutpostUpgrades::DailyIronOreQuota(ExtRanks), ScalePct);
+ 
+-    if (!bRescue && !Hills->CommitIronMineLastSettledDay(DeliveryDay))
++    if (!bRescue && !Hills->CommitIronMineLastSettledDay(DeliveryDay, !bCatchUp))
+     {
+         UE_LOG(LogTemp, Warning, TEXT("IRONMINE_OPS aborted credit for Day %d: failed saving IronMineLastSettledDay"), DeliveryDay);
+         return;
+@@ -1576,8 +1586,7 @@
+         if (WPhase == EIronMineWagonPhase::ParkedAtTavern)
+         {
+             const int32 CurrentDay = Weather.IsValid() ? Weather->GetScheduleDay() : 0;
+-            const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-                (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 13.5f) &&
++            const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Iron, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.30f) &&
+                 !bInvasionBlocked;
+ 
+             if (Plan.Step == EWorkerStep::SittingInTavern && !bNextMorningReady)
+@@ -1629,7 +1638,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Iron, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+                 return;
+@@ -1644,7 +1653,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Iron, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+             }
+@@ -1669,7 +1678,7 @@
+                 TavernPass.Close(false);
+                 Plan.Step = EWorkerStep::WalkingOutOfTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { Aisle, DoorInner, DoorOuter, ForecourtTurn, StageLoc };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Iron, StageLoc, SeatPos, false);
+             }
+ 
+             if (Plan.Step == EWorkerStep::WalkingOutOfTavern)
+@@ -1678,7 +1687,7 @@
+                 {
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Iron, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+@@ -1710,7 +1719,7 @@
+                     Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Iron, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+--- a/Source/FPSGAME/WorldGeneration/IronMineOreWagon.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineOreWagon.cpp
+@@ -81,7 +81,7 @@
+ 
+     ChassisMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChassisMesh"));
+     ChassisMesh->SetupAttachment(WagonRoot);
+-    SetupMesh(ChassisMesh, true);
++    SetupMesh(ChassisMesh, false);
+ 
+     OreLoadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("OreLoadMesh"));
+     OreLoadMesh->SetupAttachment(WagonRoot);
+@@ -106,6 +106,12 @@
+         Box->SetHiddenInGame(true);
+         return Box;
+     };
++    // Original SM_QRY_StoneWagon_Chassis KBoxElem centers and half sizes, independent of
++    // the local renderer. A guest may stand on the wagon while the host is far away.
++    BedCollision = MakeRearWalkBox(TEXT("BedCollision"), FVector(-28.,0.,96.), FVector(116.,69.,56.));
++    CabCollision = MakeRearWalkBox(TEXT("CabCollision"), FVector(126.,0.,114.), FVector(40.,66.,55.));
++    for (auto* Box : { BedCollision.Get(), CabCollision.Get() })
++        Box->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+     RearFootrestStep = MakeRearWalkBox(TEXT("RearFootrestStep"), FVector(-203.f, 0.f, 46.75f), FVector(12.f, 58.f, 1.75f));
+     RearBenchDeck = MakeRearWalkBox(TEXT("RearBenchDeck"), FVector(-167.f, 0.f, 91.f), FVector(20.5f, 61.f, 6.f));
+ 
+@@ -192,14 +198,10 @@
+     PassengerSeatAnchor->SetupAttachment(WagonRoot);
+     PassengerSeatAnchor->SetRelativeLocation(FVector(IronMineWagonGeom::DriverSeatX, IronMineWagonGeom::DualSeatHalfSpacingY, IronMineWagonGeom::DriverSeatZ));
+ 
+-    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+-    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     auto InitRein = [&](TObjectPtr<UStaticMeshComponent>& Comp, const TCHAR* Name)
+     {
+         Comp = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+         Comp->SetupAttachment(WagonRoot);
+-        if (ReinUnit) Comp->SetStaticMesh(ReinUnit);
+-        if (ReinMat) Comp->SetMaterial(0, ReinMat);
+         SetupMesh(Comp, false);
+         Comp->SetCastShadow(false);
+         Comp->SetVisibility(false);
+@@ -230,13 +232,6 @@
+     EnsureRouteAndTerrain();
+     if (GetNetMode() == NM_DedicatedServer)
+     {
+-        if (ChassisMesh && !ChassisMesh->GetStaticMesh())
+-        {
+-            if (auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.SM_QRY_StoneWagon_Chassis")))
+-            {
+-                ChassisMesh->SetStaticMesh(ChassisSM);
+-            }
+-        }
+         if (HorseMesh)
+         {
+             HorseMesh->SetSkeletalMeshAsset(nullptr);
+@@ -274,6 +269,8 @@
+     if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+     TArray<FSoftObjectPath> Paths;
+     Paths.Reserve(17);
++    Paths.Emplace(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.SM_QRY_StoneWagon_Chassis"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+@@ -300,6 +297,13 @@
+ void AIronMineOreWagon::LoadAndApplyLocalAssets()
+ {
+     if (GetNetMode() == NM_DedicatedServer || bAssetsBound) return;
++    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
++    for (auto* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
++    {
++        Rein->SetStaticMesh(ReinUnit);
++        Rein->SetMaterial(0, ReinMat);
++    }
+     UStaticMesh* ChassisSM = ChassisMesh ? ChassisMesh->GetStaticMesh().Get() : nullptr;
+     if (!ChassisSM)
+     {
+@@ -357,7 +361,7 @@
+         HorseMesh->SetVisibleInRayTracing(false);
+         HorseMesh->SetComponentTickEnabled(false);
+     }
+-    // Release ALL meshes including ChassisMesh when unloaded (>140 m + 8 s -> 0 VRAM / 0 draw calls).
++    // Release ALL meshes including ChassisMesh when unloaded (>140 m + 8 s -> release local asset references).
+     if (OreLoadMesh) OreLoadMesh->EmptyOverrideMaterials();
+     for (UStaticMeshComponent* Comp : { ChassisMesh.Get(), OreLoadMesh.Get(), FrontAxleMesh.Get(),
+         RearLeftWheel.Get(), RearRightWheel.Get(), FrontLeftWheel.Get(), FrontRightWheel.Get(), HarnessMesh.Get() })
+@@ -366,7 +370,12 @@
+     }
+     for (UStaticMeshComponent* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+     {
+-        if (Rein) Rein->SetVisibility(false);
++        if (Rein)
++        {
++            Rein->SetVisibility(false);
++            Rein->EmptyOverrideMaterials();
++            Rein->SetStaticMesh(nullptr);
++        }
+     }
+     HorseIdleClip = nullptr;
+     HorseWalkClip = nullptr;
+@@ -438,8 +447,8 @@
+     NextVisualResidencyCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+-    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this);
++    const double Dist = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
++    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this, true);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+         OutpostLifecycle::EActorKind::Wagon, Now, Dist, bHasView, bAssetsBound, PrevTier,
+@@ -529,11 +538,18 @@
+     {
+         bInDataOnly = false;
+     }
+-    if (bDataOnlyMode == bInDataOnly) return;
++    if (bDataOnlyMode == bInDataOnly)
++    {
++        // The vehicle can park while already data-only. Sleep after the final position update.
++        if (bDataOnlyMode && !IsInTransit() && bParkedPoseSettled)
++            OutpostLifecycle::SetActorAuthorityDormant(this,true);
++        return;
++    }
+     bDataOnlyMode = bInDataOnly;
+ 
+     const ECollisionEnabled::Type SolidCol = bInDataOnly ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics;
+-    if (ChassisMesh) ChassisMesh->SetCollisionEnabled(SolidCol);
++    BedCollision->SetCollisionEnabled(SolidCol);
++    CabCollision->SetCollisionEnabled(SolidCol);
+     if (RearFootrestStep) RearFootrestStep->SetCollisionEnabled(SolidCol);
+     if (RearBenchDeck) RearBenchDeck->SetCollisionEnabled(SolidCol);
+     if (RearPassengerSeatBox)
+@@ -635,7 +651,7 @@
+     HoofAttenuation = HoofAtten;
+     bAssetsBound = true;
+ 
+-    OreLoadMesh->SetVisibility(NetState.bLoaded);
++    OreLoadMesh->SetVisibility(NetState.bLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+     const bool bMovingNow = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+     bHorseWalking = bMovingNow;
+     UAnimSequence* InitClip = bMovingNow ? HorseWalkClip.Get() : HorseIdleClip.Get();
+@@ -701,6 +717,7 @@
+     const double Now = GetWorld() && GetWorld()->GetGameState()
+         ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+         : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
++    if (bPhaseChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.Phase = NextPhase;
+     NetState.bLoaded = bInLoaded;
+     NetState.DistanceCm = ClampedDist;
+@@ -708,7 +725,7 @@
+     NetState.ServerWorldTime = Now;
+     if (GetNetMode() != NM_DedicatedServer)
+     {
+-        OreLoadMesh->SetVisibility(bInLoaded);
++        OreLoadMesh->SetVisibility(bInLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+     }
+ 
+     const float DesiredNetHz = (bInTransit && !bDataOnlyMode) ? 12.f : 0.5f;
+@@ -737,6 +754,7 @@
+     const bool bChanged = (NetState.bSupplyBlocked != bInBlocked) ||
+         (NetState.bNightInvasion != bInNightInvasion) ||
+         (NetState.RemainingRaiders != ClampedRaiders);
++    if (bChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.bSupplyBlocked = bInBlocked;
+     NetState.bNightInvasion = bInNightInvasion;
+     NetState.RemainingRaiders = ClampedRaiders;
+@@ -799,10 +817,11 @@
+ 
+ void AIronMineOreWagon::OnRep_NetState()
+ {
+-    SetActorTickInterval(0.f);
++    const bool bLocalVisual = OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorTickInterval(bLocalVisual ? 0.f : (IsInTransit() ? .25f : .5f));
+     if (GetNetMode() != NM_DedicatedServer)
+     {
+-        OreLoadMesh->SetVisibility(NetState.bLoaded);
++        OreLoadMesh->SetVisibility(NetState.bLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+     }
+     RefreshDualSeatLayout();
+     EnsureRouteAndTerrain();
+@@ -826,7 +845,8 @@
+         {
+             bHasInitialNetSync = true;
+             const bool bRet = (GetPhase() == EIronMineWagonPhase::ReturningToIronMine);
+-            ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            if (bLocalVisual) ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            else ApplyDataOnlyPosition(VisualDistanceCm, bRet);
+             LastAppliedDistanceCm = VisualDistanceCm;
+             bLastAppliedReturning = bRet;
+             bParkedPoseSettled = !bMoving;
+--- a/Source/FPSGAME/WorldGeneration/IronMineOreWagon.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineOreWagon.h
+@@ -97,6 +97,8 @@
+     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> WagonRoot;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ChassisMesh;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> OreLoadMesh;
++    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> BedCollision;
++    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> CabCollision;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearFootrestStep;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearBenchDeck;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearPassengerSeatBox;
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -226,6 +226,8 @@
+ void AIronMineWorker::InitializeRole(EIronMineWorkerRole InRole, uint8 InSulfurLook)
+ {
+     if (!HasAuthority()) return;
++    if (SulfurLook != InSulfurLook && (bAppearanceApplied || VisualLoadHandle.IsValid()))
++        ReleaseAppearanceAndAnims();
+     SulfurLook = InSulfurLook;
+     WorkerRole = static_cast<uint8>(InRole);
+     bAlwaysRelevant = false;
+@@ -649,9 +651,11 @@
+     PrevActionPhase = -1.f;
+     StopMasonFragments();
+     OutpostSite::Stop(MineChips, MineStart);
+-    const bool bVisible = !bRestingIndoors;
+-    SetActorHiddenInGame(!bVisible);
+-    Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
++    // Replicated activity cannot override the local camera's hidden/preload tier.
++    const bool bActive = !bRestingIndoors;
++    const bool bVisible = bActive && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorHiddenInGame(!bActive);
++    Capsule->SetCollisionEnabled(bActive ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+     if (GetNetMode() == NM_DedicatedServer || !bAppearanceApplied) return;
+ 
+     BodyMesh->SetComponentTickEnabled(bVisible);
+@@ -722,18 +726,14 @@
+     NextWorkerRTCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
++    const FVector DistAnchor = MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation();
++    const double Dist = VillagePresentationView::BudgetDistance(*World, DistAnchor, 0., &bHasView);
+     const uint8 ClampedRole = FMath::Clamp<uint8>(WorkerRole, 0, 2);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+-        OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
++        MountedWagon.IsValid() ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
+         /*bForceKeepFull=*/false, bRestingIndoors, LastVisualNeededAt);
+ 
+-    if (!bHasView && !bAppearanceApplied && !MountedWagon.IsValid())
+-    {
+-        SetActorTickInterval(.25f);
+-        return;
+-    }
+     if (Tier == OutpostLifecycle::EVisualTier::Unloaded)
+     {
+         ReleaseAppearanceAndAnims();
+@@ -791,6 +791,7 @@
+     ActiveVisualTier = static_cast<uint8>(Tier);
+     if (bWasHiddenTier && !bRestingIndoors)
+     {
++        ApplyToolAndVisibility();
+         BodyMesh->SetVisibility(true);
+         WorkwearMesh->SetVisibility(true);
+         FPSWorkerHeadAppearance::SetWorkerHeadVisibility(HeadMesh, HeadGrooms, true, false);
+@@ -802,7 +803,7 @@
+         return;
+     }
+ 
+-    const double PhysDist = bHasView ? VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0.) : Dist;
++    const double PhysDist = Dist;
+     static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.ResidentRayTracingDistCm"));
+     const float LimitCm = FMath::Min(RTDistCVar ? RTDistCVar->GetFloat() : 1800.f, 800.f);
+     bool bWantRT = !bRestingIndoors && Tier == OutpostLifecycle::EVisualTier::Full;
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "LumberMillOperationsSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "OutpostLifecycle.h"
+ #include "OutpostSiteFit.h"
+ #include "FPSWorkerHeadAppearance.h"
+@@ -529,7 +530,8 @@
+         bGateAutoOpenedForPass = true;
+ 
+         // If gate is still opening when horse nears threshold (-700..+120 cm), smoothly hold wagon until wide open!
+-        if (!bIsOpen && SignedAlong >= -700.0 && SignedAlong <= 120.0)
++        // Horse nose is up to 470 cm ahead. Leave a full 0.65s scheduling step at 515 cm/s.
++        if (!bIsOpen && SignedAlong >= -950.0 && SignedAlong <= 120.0)
+         {
+             return true;
+         }
+@@ -792,6 +794,16 @@
+     if (!bSettledInitialDayBaseline)
+     {
+         bSettledInitialDayBaseline = true;
++        // An actual arrival is distinct from an initial day mark, missed load or raid loss.
++        const int32 Arrived = Hills->GetLumberMillArrivalDay();
++        if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++        {
++            TavernArrivalDay = Arrived;
++            WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
++            Wagon->SetAuthoritativeState(ELumberWagonPhase::ParkedAtTavern,false,WagonDistanceCm,0.f);
++            SyncDormantWorkerToSchedule(2,CurrentHour,false);
++        }
+         if (Hills->GetLumberMillLastSettledDay() < 0)
+         {
+             const int32 InitialSettled = (CurrentHour >= WagonDepartureHour) ? CurrentDay : (CurrentDay - 1);
+@@ -849,7 +861,7 @@
+             }
+             else if (WPhase == ELumberWagonPhase::ParkedAtTavern)
+             {
+-                bObserveRole = bTavernObserved;
++                bObserveRole = bTavernObserved || bWagonObserved;
+             }
+             else
+             {
+@@ -1143,20 +1155,20 @@
+ 
+     if (Phase == ELumberWagonPhase::ParkedAtTavern)
+     {
+-        const bool bNextMorningReached = (CurrentHour >= MorningClearHour) &&
+-            (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 16.0f);
++        const bool bNextMorningReached = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Wood, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour);
+         if (bNextMorningReached && bInvasionBlocked && !bNightRaid && LivingRaiders > 0 && BlockedNoticeDay != CurrentDay)
+         {
+             BlockedNoticeDay = CurrentDay;
+             BroadcastSupplyBlockedNotice(bNightRaid, LivingRaiders);
+         }
+ 
+-        const bool bReadyToReturn = bNextMorningReached && !bInvasionBlocked;
++        const bool bReadyToReturn = !bInvasionBlocked && CurrentHour >= MorningClearHour && CurrentHour < 10.f &&
++            (TavernArrivalDay < 0 || CurrentDay > TavernArrivalDay);
+         FWorkerPlan& DriverPlan = Plans[2];
+         UWitchHutOutpostSubsystem* WitchOps = GetWorld() ? GetWorld()->GetSubsystem<UWitchHutOutpostSubsystem>() : nullptr;
+         UHunterLodgeOutpostSubsystem* HunterOps = GetWorld() ? GetWorld()->GetSubsystem<UHunterLodgeOutpostSubsystem>() : nullptr;
+         const bool bPureDataReturn = !bTavernObserved && !bWagonObserved;
+-        const bool bHoldingForResearcher = (!bPureDataReturn && bReadyToReturn && WitchOps)
++        const bool bHoldingForResearcher = (!bPureDataReturn && bReadyToReturn && WitchOps && (!HunterOps || !HunterOps->NeedsDoorLead()))
+             ? WitchOps->IsHoldingWagonForMorningBoarding(CurrentDay, CurrentHour)
+             : false;
+         const bool bHoldingForHunter = (!bPureDataReturn && bReadyToReturn && HunterOps)
+@@ -1164,7 +1176,7 @@
+             : false;
+         const bool bDriverBoarded = bPureDataReturn || !Workers[2].IsValid()
+             || (DriverPlan.Step == EWorkerStep::BoardingAtTavern && DriverPlan.StepTimer <= 0.f);
+-        if (bReadyToReturn && !bHoldingForResearcher && !bHoldingForHunter && bDriverBoarded)
++        if (bReadyToReturn && (bPureDataReturn || bNextMorningReached) && !bHoldingForResearcher && !bHoldingForHunter && bDriverBoarded)
+         {
+             if (bPureDataReturn)
+             {
+@@ -1249,7 +1261,7 @@
+     const uint64 OutpostRanks = Hills->GetOutpostUpgradeRanks();
+     const int32 BaseQuota = VillageOutpostUpgrades::ScaledCount(VillageOutpostUpgrades::DailyWoodQuota(OutpostRanks), ScalePct);
+ 
+-    if (!bRescue && !Hills->CommitLumberMillLastSettledDay(DeliveryDay))
++    if (!bRescue && !Hills->CommitLumberMillLastSettledDay(DeliveryDay, !bCatchUp))
+     {
+         UE_LOG(LogTemp, Warning, TEXT("LUMBER_OPS aborted credit for Day %d: failed saving LastSettledDay"), DeliveryDay);
+         return;
+@@ -1399,8 +1411,7 @@
+         if (WPhase == ELumberWagonPhase::ParkedAtTavern)
+         {
+             const int32 CurrentDay = Weather.IsValid() ? Weather->GetScheduleDay() : 0;
+-            const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-                (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 16.0f) &&
++            const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Wood, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.26f) &&
+                 !bInvasionBlocked;
+ 
+             // Fast-path when already seated overnight: skip per-frame Tavern waypoint/height recalculation & SetActorLocation!
+@@ -1454,7 +1465,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Wood, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+                 return;
+@@ -1470,7 +1481,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Wood, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+             }
+@@ -1498,7 +1509,7 @@
+                 {
+                     Plan.Step = EWorkerStep::WalkingOutOfTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { Aisle, DoorInner, DoorOuter, ForecourtTurn, StageLoc };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Wood, StageLoc, SeatPos, false);
+                 }
+                 else
+                 {
+@@ -1514,7 +1525,7 @@
+                 {
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Wood, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+@@ -1546,7 +1557,7 @@
+                     Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Wood, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+--- a/Source/FPSGAME/WorldGeneration/LumberMillTimberWagon.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillTimberWagon.cpp
+@@ -216,14 +216,10 @@
+     HerbCargoCrateMesh->SetVisibility(false);
+ 
+     // 2-segment articulated leather reins per side: Driver Hand -> Harness Brass ReinTerret Ring -> Horse Mouth Bit (0.0 cm detachment!).
+-    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+-    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     auto InitRein = [&](TObjectPtr<UStaticMeshComponent>& Comp, const TCHAR* Name)
+     {
+         Comp = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+         Comp->SetupAttachment(WagonRoot);
+-        if (ReinUnit) Comp->SetStaticMesh(ReinUnit);
+-        if (ReinMat) Comp->SetMaterial(0, ReinMat);
+         SetupMesh(Comp, false);
+         Comp->SetVisibility(false);
+     };
+@@ -290,6 +286,8 @@
+     if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+     TArray<FSoftObjectPath> Paths;
+     Paths.Reserve(16);
++    Paths.Emplace(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.SM_LM_TimberWagon_Chassis"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+@@ -319,6 +317,13 @@
+ void ALumberMillTimberWagon::LoadAndApplyLocalAssets()
+ {
+     if (GetNetMode() == NM_DedicatedServer || bAssetsBound) return;
++    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
++    for (auto* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
++    {
++        Rein->SetStaticMesh(ReinUnit);
++        Rein->SetMaterial(0, ReinMat);
++    }
+     auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.SM_LM_TimberWagon_Chassis"));
+     auto* FrontAxleSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     auto* WheelSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+@@ -380,7 +385,12 @@
+     if (HerbCargoCrateMesh) HerbCargoCrateMesh->SetVisibility(false);
+     for (UStaticMeshComponent* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+     {
+-        if (Rein) Rein->SetVisibility(false);
++        if (Rein)
++        {
++            Rein->SetVisibility(false);
++            Rein->EmptyOverrideMaterials();
++            Rein->SetStaticMesh(nullptr);
++        }
+     }
+     HorseIdleClip = nullptr;
+     HorseWalkClip = nullptr;
+@@ -458,8 +468,8 @@
+     NextVisualResidencyCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+-    const bool bForceKeep = !TrackedRiderMovements.IsEmpty() || UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this);
++    const double Dist = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
++    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this, true);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+         OutpostLifecycle::EActorKind::Wagon, Now, Dist, bHasView, bAssetsBound, PrevTier,
+@@ -549,7 +559,13 @@
+     {
+         bInDataOnly = false;
+     }
+-    if (bDataOnlyMode == bInDataOnly) return;
++    if (bDataOnlyMode == bInDataOnly)
++    {
++        // The vehicle can park while already data-only. Sleep after the final position update.
++        if (bDataOnlyMode && !IsInTransit() && bParkedPoseSettled)
++            OutpostLifecycle::SetActorAuthorityDormant(this,true);
++        return;
++    }
+     bDataOnlyMode = bInDataOnly;
+ 
+     const ECollisionEnabled::Type BoxCol = bInDataOnly ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics;
+@@ -598,7 +614,7 @@
+ {
+     if (TimberLoadMesh)
+     {
+-        TimberLoadMesh->SetVisibility(bLoaded);
++        TimberLoadMesh->SetVisibility(bLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+         TimberLoadMesh->SetCollisionEnabled(bLoaded ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+         TimberLoadMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+         if (bLoaded)
+@@ -608,6 +624,7 @@
+     }
+     if (!BedWalkDeck) return;
+ 
++    if (bWalkDeckLoaded == bLoaded) return;
+     const bool bRisingOntoLogs = (!bWalkDeckLoaded && bLoaded);
+     bWalkDeckLoaded = bLoaded;
+ 
+@@ -626,7 +643,7 @@
+ 
+     // If timber logs load while a player is standing inside the empty cargo bed, smoothly lift them onto the logs
+     // (NEVER lift players seated on the rear tailboard passenger bench!).
+-    if (bRisingOntoLogs && GetWorld())
++    if (bRisingOntoLogs && HasAuthority() && GetWorld())
+     {
+         const FTransform WagonTf = GetActorTransform();
+         for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+@@ -830,6 +847,7 @@
+     const double Now = GetWorld() && GetWorld()->GetGameState()
+         ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+         : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
++    if (bPhaseChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.Phase = NextPhase;
+     NetState.bLoaded = bInLoaded;
+     NetState.DistanceCm = ClampedDist;
+@@ -864,6 +882,7 @@
+     const bool bChanged = (NetState.bSupplyBlocked != bInBlocked) ||
+         (NetState.bNightInvasion != bInNightInvasion) ||
+         (NetState.RemainingRaiders != ClampedRaiders);
++    if (bChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.bSupplyBlocked = bInBlocked;
+     NetState.bNightInvasion = bInNightInvasion;
+     NetState.RemainingRaiders = ClampedRaiders;
+@@ -969,7 +988,7 @@
+             }
+             // Sit cleanly in the 36 cm forward deck pocket behind the Researcher's seat (0.0 cm clip with logs X<=51 or rear passenger bench!)
+             HerbCargoCrateMesh->SetRelativeLocation(FVector(69.f, 26.f, 95.1f));
+-            HerbCargoCrateMesh->SetVisibility(bHasHerbCargo);
++            HerbCargoCrateMesh->SetVisibility(bHasHerbCargo && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+         }
+         else
+         {
+@@ -980,7 +999,8 @@
+ 
+ void ALumberMillTimberWagon::OnRep_NetState()
+ {
+-    SetActorTickInterval(0.f);
++    const bool bLocalVisual = OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorTickInterval(bLocalVisual ? 0.f : (IsInTransit() ? .25f : .5f));
+     UpdateWalkDeckForLoadState(NetState.bLoaded);
+     RefreshDualSeatLayout();
+     EnsureRouteAndTerrain();
+@@ -1005,7 +1025,8 @@
+         {
+             bHasInitialNetSync = true;
+             const bool bRet = (GetPhase() == ELumberWagonPhase::ReturningToMill);
+-            ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            if (bLocalVisual) ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            else ApplyDataOnlyPosition(VisualDistanceCm, bRet);
+             LastAppliedDistanceCm = VisualDistanceCm;
+             bLastAppliedReturning = bRet;
+             bParkedPoseSettled = !bMoving;
+--- a/Source/FPSGAME/WorldGeneration/LumberMillWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillWorkerActor.cpp
+@@ -661,9 +661,11 @@
+             Slot.bActive = false;
+             if (Slot.Comp) Slot.Comp->SetVisibility(false);
+         }
+-    const bool bVisible = !bRestingIndoors;
+-    SetActorHiddenInGame(!bVisible);
+-    Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
++    // Replicated activity cannot override the local camera's hidden/preload tier.
++    const bool bActive = !bRestingIndoors;
++    const bool bVisible = bActive && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorHiddenInGame(!bActive);
++    Capsule->SetCollisionEnabled(bActive ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+     if (GetNetMode() == NM_DedicatedServer || !bAppearanceApplied) return;
+ 
+     BodyMesh->SetComponentTickEnabled(bVisible);
+@@ -705,18 +707,14 @@
+     NextWorkerRTCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
++    const FVector DistAnchor = MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation();
++    const double Dist = VillagePresentationView::BudgetDistance(*World, DistAnchor, 0., &bHasView);
+     const uint8 ClampedRole = FMath::Clamp<uint8>(WorkerRole, 0, 2);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+-        OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
++        MountedWagon.IsValid() ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
+         /*bForceKeepFull=*/false, bRestingIndoors, LastVisualNeededAt);
+ 
+-    if (!bHasView && !bAppearanceApplied && !MountedWagon.IsValid())
+-    {
+-        SetActorTickInterval(.25f);
+-        return;
+-    }
+     if (Tier == OutpostLifecycle::EVisualTier::Unloaded)
+     {
+         ReleaseAppearanceAndAnims();
+@@ -774,6 +772,7 @@
+     ActiveVisualTier = static_cast<uint8>(Tier);
+     if (bWasHiddenTier && !bRestingIndoors)
+     {
++        ApplyToolAndVisibility();
+         BodyMesh->SetVisibility(true);
+         WorkwearMesh->SetVisibility(true);
+         HatMesh->SetVisibility(LumberWorkerAssets::RoleUsesHat[ClampedRole]);
+@@ -788,7 +787,7 @@
+ 
+     // Keep RT BLAS off beyond 8 m (uses physical BudgetDistance, never ADS-inflated) and keep HeadMesh out of RT BLAS
+     // so workers inside Tavern don't refit dynamic HWRT BLAS every frame (matches TavernKeeper/TavernBard).
+-    const double PhysDist = bHasView ? VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0.) : Dist;
++    const double PhysDist = Dist;
+     static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.ResidentRayTracingDistCm"));
+     const float LimitCm = FMath::Min(RTDistCVar ? RTDistCVar->GetFloat() : 1800.f, 800.f);
+     bool bWantRT = !bRestingIndoors && Tier == OutpostLifecycle::EVisualTier::Full;
+--- a/Source/FPSGAME/WorldGeneration/OutpostLifecycle.h
++++ b/Source/FPSGAME/WorldGeneration/OutpostLifecycle.h
+@@ -3,19 +3,20 @@
+ #include "CoreMinimal.h"
+ #include "Engine/World.h"
+ #include "GameFramework/Pawn.h"
++#include "GameFramework/SpectatorPawn.h"
+ #include "GameFramework/PlayerController.h"
+ #include "Components/SkeletalMeshComponent.h"
+ #include "Components/StaticMeshComponent.h"
+ #include "GroomComponent.h"
+ 
+ /**
+- * Unified 5-tier distance lifecycle for all 7 field outposts (15 workers/NPCs + 3 supply wagons):
++ * Shared distance lifecycle for field workers, passengers and all four supply wagons:
+  *   - Client visual tiers (evaluated against local camera view):
+  *       Full          : Near close-up full rendering (LOD0 head/grooms <=9.5m, HWRT <=8m/22m, full tools/VFX/SFX/shadows)
+  *       Mid           : Mid-range simplified (auto LOD, Grooms/HWRT off, URO on, shadows kept, distant VFX/SFX skipped)
+  *       Far           : Far ultra-simplified silhouette (lowest LOD forced, CastShadow=false, head tick off, tools/props/reins hidden, ~6.6 Hz tick)
+  *       HiddenPreload : Beyond visible range inside async warm ring (hidden, preloading or holding during grace)
+- *       Unloaded      : Released meshes, anims, grooms, SkinCache, static meshes & streamable handles (0 VRAM / 0 GPU draw calls)
++ *       Unloaded      : Released meshes, anims, grooms, SkinCache, static meshes & streamable handles (local visual references released for GC)
+  *   - Server authority tiers (evaluated against ALL connected player pawns for Listen + Dedicated Server):
+  *       Active        : Within wake bubble (<=135 m camps / <=150 m wagons) — full AI, doors, ground traces, 3D wagon poses
+  *       Dormant       : Beyond sleep bubble (>150 m camps / >165 m wagons) — camp workers paused & DORM_DormantAll;
+@@ -35,7 +36,7 @@
+ 	enum class EActorKind : uint8
+ 	{
+ 		Worker = 0, // Humanoid outpost workers, researchers, hunter, fisher, scientist, assistants
+-		Wagon = 1,  // Horse-drawn timber / stone / iron ore supply wagons
++		Wagon = 1,  // Horse-drawn timber / stone / iron / sulfur supply wagons
+ 	};
+ 
+ 	struct FTierThresholds
+@@ -79,7 +80,14 @@
+ 		for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+ 		{
+ 			const APlayerController* PC = It->Get();
+-			const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
++			if (!IsValid(PC)) continue;
++			const APawn* Pawn = PC->GetPawn();
++			// Spectating or driving a remote camera need not move the possessed pawn.
++			const AActor* Target = PC->GetViewTarget();
++			if (IsValid(Target) && Target != PC && Target != Pawn &&
++				FVector::DistSquared2D(Target->GetActorLocation(), Center) <= RadSq) return true;
++			const APawn* Spectator = PC->GetSpectatorPawn();
++			if (IsValid(Spectator) && FVector::DistSquared2D(Spectator->GetActorLocation(), Center) <= RadSq) return true;
+ 			if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), Center) <= RadSq)
+ 			{
+ 				return true;
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "QuarryOperationsSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "OutpostLifecycle.h"
+ #include "FPSWorkerHeadAppearance.h"
+ #include "../Movement/FPSFurnitureRestComponent.h"
+@@ -586,7 +587,8 @@
+         AutoControlledGate = EastGate;
+         bGateAutoOpenedForPass = true;
+ 
+-        if (!bIsOpen && SignedAlong >= -700.0 && SignedAlong <= 120.0)
++        // Horse nose is up to 470 cm ahead. Leave a full 0.65s scheduling step at 515 cm/s.
++        if (!bIsOpen && SignedAlong >= -950.0 && SignedAlong <= 120.0)
+         {
+             return true;
+         }
+@@ -1077,6 +1079,16 @@
+     if (!bSettledInitialDayBaseline)
+     {
+         bSettledInitialDayBaseline = true;
++        // An actual arrival is distinct from an initial day mark, missed load or raid loss.
++        const int32 Arrived = Hills->GetQuarryArrivalDay();
++        if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++        {
++            TavernArrivalDay = Arrived;
++            WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
++            Wagon->SetAuthoritativeState(EQuarryWagonPhase::ParkedAtTavern,false,WagonDistanceCm,0.f);
++            SyncDormantWorkerToSchedule(2,CurrentHour,false);
++        }
+         if (Hills->GetQuarryLastSettledDay() < 0)
+         {
+             const int32 InitialSettled = (CurrentHour >= DispatchHour) ? CurrentDay : (CurrentDay - 1);
+@@ -1139,7 +1151,7 @@
+             }
+             else if (WPhase == EQuarryWagonPhase::ParkedAtTavern)
+             {
+-                bObserveRole = bTavernObserved;
++                bObserveRole = bTavernObserved || bWagonObserved;
+             }
+             else
+             {
+@@ -1452,8 +1464,7 @@
+             return;
+         }
+ 
+-        const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-            (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 13.5f);
++        const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Stone, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour);
+         if (bNextMorningReady)
+         {
+             const bool bPureDataReturn = !bTavernObserved && !bWagonObserved;
+@@ -1536,7 +1547,7 @@
+     const uint64 OutpostRanks = Hills->GetOutpostUpgradeRanks();
+     const int32 BaseQuota = VillageOutpostUpgrades::ScaledCount(VillageOutpostUpgrades::DailyStoneQuota(OutpostRanks), ScalePct);
+ 
+-    if (!bRescue && !Hills->CommitQuarryLastSettledDay(DeliveryDay))
++    if (!bRescue && !Hills->CommitQuarryLastSettledDay(DeliveryDay, !bCatchUp))
+     {
+         UE_LOG(LogTemp, Warning, TEXT("QUARRY_OPS aborted credit for Day %d: failed saving LastSettledDay"), DeliveryDay);
+         return;
+@@ -1687,8 +1698,7 @@
+         if (WPhase == EQuarryWagonPhase::ParkedAtTavern)
+         {
+             const int32 CurrentDay = Weather.IsValid() ? Weather->GetScheduleDay() : 0;
+-            const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-                (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 13.5f) &&
++            const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Stone, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.24f) &&
+                 !bInvasionBlocked;
+ 
+             // Fast-path while seated inside Tavern overnight: zero redundant access-point traces or actor-transform dirties!
+@@ -1741,7 +1751,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Stone, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+                 return;
+@@ -1756,7 +1766,7 @@
+                 Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                 Plan.Step = EWorkerStep::WalkingIntoTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Stone, StageLoc, SeatPos, true);
+                 Plan.WorkSpot = SeatPos;
+                 Plan.WorkYaw = SeatYaw;
+             }
+@@ -1781,7 +1791,7 @@
+                 CloseAutoControlledTavernDoorIfAny(false);
+                 Plan.Step = EWorkerStep::WalkingOutOfTavern;
+                 Plan.WaypointIdx = 0;
+-                Plan.Waypoints = { Aisle, DoorInner, DoorOuter, ForecourtTurn, StageLoc };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Stone, StageLoc, SeatPos, false);
+             }
+ 
+             if (Plan.Step == EWorkerStep::WalkingOutOfTavern)
+@@ -1790,7 +1800,7 @@
+                 {
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Stone, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+@@ -1822,7 +1832,7 @@
+                     Worker->SetActorLocationAndRotation(StageLoc, StageRot);
+                     Plan.Step = EWorkerStep::WalkingIntoTavern;
+                     Plan.WaypointIdx = 0;
+-                    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos };
++                    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Stone, StageLoc, SeatPos, true);
+                     Plan.WorkSpot = SeatPos;
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+--- a/Source/FPSGAME/WorldGeneration/QuarryStoneWagon.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryStoneWagon.cpp
+@@ -75,7 +75,7 @@
+ 
+     ChassisMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ChassisMesh"));
+     ChassisMesh->SetupAttachment(WagonRoot);
+-    SetupMesh(ChassisMesh, true);
++    SetupMesh(ChassisMesh, false);
+ 
+     StoneLoadMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StoneLoadMesh"));
+     StoneLoadMesh->SetupAttachment(WagonRoot);
+@@ -100,6 +100,12 @@
+         Box->SetHiddenInGame(true);
+         return Box;
+     };
++    // Original SM_QRY_StoneWagon_Chassis KBoxElem centers and half sizes, independent of
++    // the local renderer. A guest may stand on the wagon while the host is far away.
++    BedCollision = MakeRearWalkBox(TEXT("BedCollision"), FVector(-28.,0.,96.), FVector(116.,69.,56.));
++    CabCollision = MakeRearWalkBox(TEXT("CabCollision"), FVector(126.,0.,114.), FVector(40.,66.,55.));
++    for (auto* Box : { BedCollision.Get(), CabCollision.Get() })
++        Box->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+     RearFootrestStep = MakeRearWalkBox(TEXT("RearFootrestStep"), FVector(-203.f, 0.f, 46.75f), FVector(12.f, 58.f, 1.75f));
+     RearBenchDeck = MakeRearWalkBox(TEXT("RearBenchDeck"), FVector(-167.f, 0.f, 91.f), FVector(20.5f, 61.f, 6.f));
+ 
+@@ -182,14 +188,10 @@
+     DriverSeatAnchor->SetupAttachment(WagonRoot);
+     DriverSeatAnchor->SetRelativeLocation(FVector(QuarryWagonGeom::DriverSeatX, 0.f, QuarryWagonGeom::DriverSeatZ));
+ 
+-    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+-    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     auto InitRein = [&](TObjectPtr<UStaticMeshComponent>& Comp, const TCHAR* Name)
+     {
+         Comp = CreateDefaultSubobject<UStaticMeshComponent>(Name);
+         Comp->SetupAttachment(WagonRoot);
+-        if (ReinUnit) Comp->SetStaticMesh(ReinUnit);
+-        if (ReinMat) Comp->SetMaterial(0, ReinMat);
+         SetupMesh(Comp, false);
+         Comp->SetVisibility(false);
+     };
+@@ -213,13 +215,6 @@
+     EnsureRouteAndTerrain();
+     if (GetNetMode() == NM_DedicatedServer)
+     {
+-        if (ChassisMesh && !ChassisMesh->GetStaticMesh())
+-        {
+-            if (auto* ChassisSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.SM_QRY_StoneWagon_Chassis")))
+-            {
+-                ChassisMesh->SetStaticMesh(ChassisSM);
+-            }
+-        }
+         if (HorseMesh)
+         {
+             HorseMesh->SetSkeletalMeshAsset(nullptr);
+@@ -256,6 +251,8 @@
+     if (GetNetMode() == NM_DedicatedServer || VisualLoadHandle.IsValid()) return;
+     TArray<FSoftObjectPath> Paths;
+     Paths.Reserve(16);
++    Paths.Emplace(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.SM_QRY_StoneWagon_Chassis"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+@@ -281,6 +278,13 @@
+ void AQuarryStoneWagon::LoadAndApplyLocalAssets()
+ {
+     if (GetNetMode() == NM_DedicatedServer || bAssetsBound) return;
++    UStaticMesh* ReinUnit = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
++    UMaterialInterface* ReinMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/PropsR43/Materials/M_StableHarnessLeather.M_StableHarnessLeather"));
++    for (auto* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
++    {
++        Rein->SetStaticMesh(ReinUnit);
++        Rein->SetMaterial(0, ReinMat);
++    }
+     UStaticMesh* ChassisSM = ChassisMesh ? ChassisMesh->GetStaticMesh().Get() : nullptr;
+     if (!ChassisSM)
+     {
+@@ -336,7 +340,7 @@
+         HorseMesh->SetVisibleInRayTracing(false);
+         HorseMesh->SetComponentTickEnabled(false);
+     }
+-    // Release ALL meshes including ChassisMesh when unloaded (>140 m + 8 s -> 0 VRAM / 0 draw calls).
++    // Release ALL meshes including ChassisMesh when unloaded (>140 m + 8 s -> release local asset references).
+     for (UStaticMeshComponent* Comp : { ChassisMesh.Get(), StoneLoadMesh.Get(), FrontAxleMesh.Get(),
+         RearLeftWheel.Get(), RearRightWheel.Get(), FrontLeftWheel.Get(), FrontRightWheel.Get(), HarnessMesh.Get() })
+     {
+@@ -344,7 +348,12 @@
+     }
+     for (UStaticMeshComponent* Rein : { ReinLeftRearMesh.Get(), ReinLeftFrontMesh.Get(), ReinRightRearMesh.Get(), ReinRightFrontMesh.Get() })
+     {
+-        if (Rein) Rein->SetVisibility(false);
++        if (Rein)
++        {
++            Rein->SetVisibility(false);
++            Rein->EmptyOverrideMaterials();
++            Rein->SetStaticMesh(nullptr);
++        }
+     }
+     HorseIdleClip = nullptr;
+     HorseWalkClip = nullptr;
+@@ -416,8 +425,8 @@
+     NextVisualResidencyCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
+-    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this);
++    const double Dist = VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0., &bHasView);
++    const bool bForceKeep = UFPSFurnitureRestComponent::HasSeatedPlayerOnActor(World, this, true);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+         OutpostLifecycle::EActorKind::Wagon, Now, Dist, bHasView, bAssetsBound, PrevTier,
+@@ -507,11 +516,18 @@
+     {
+         bInDataOnly = false;
+     }
+-    if (bDataOnlyMode == bInDataOnly) return;
++    if (bDataOnlyMode == bInDataOnly)
++    {
++        // The vehicle can park while already data-only. Sleep after the final position update.
++        if (bDataOnlyMode && !IsInTransit() && bParkedPoseSettled)
++            OutpostLifecycle::SetActorAuthorityDormant(this,true);
++        return;
++    }
+     bDataOnlyMode = bInDataOnly;
+ 
+     const ECollisionEnabled::Type SolidCol = bInDataOnly ? ECollisionEnabled::NoCollision : ECollisionEnabled::QueryAndPhysics;
+-    if (ChassisMesh) ChassisMesh->SetCollisionEnabled(SolidCol);
++    BedCollision->SetCollisionEnabled(SolidCol);
++    CabCollision->SetCollisionEnabled(SolidCol);
+     if (RearFootrestStep) RearFootrestStep->SetCollisionEnabled(SolidCol);
+     if (RearBenchDeck) RearBenchDeck->SetCollisionEnabled(SolidCol);
+     if (RearPassengerSeatBox)
+@@ -608,7 +624,7 @@
+     HoofAttenuation = HoofAtten;
+     bAssetsBound = true;
+ 
+-    StoneLoadMesh->SetVisibility(NetState.bLoaded);
++    StoneLoadMesh->SetVisibility(NetState.bLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+     const bool bMovingNow = IsInTransit() && FMath::Abs(NetState.SpeedCmPerSec) > 5.f;
+     bHorseWalking = bMovingNow;
+     UAnimSequence* InitClip = bMovingNow ? HorseWalkClip.Get() : HorseIdleClip.Get();
+@@ -672,12 +688,13 @@
+     const double Now = GetWorld() && GetWorld()->GetGameState()
+         ? GetWorld()->GetGameState()->GetServerWorldTimeSeconds()
+         : (GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0);
++    if (bPhaseChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.Phase = NextPhase;
+     NetState.bLoaded = bInLoaded;
+     NetState.DistanceCm = ClampedDist;
+     NetState.SpeedCmPerSec = InSpeedCmPerSec;
+     NetState.ServerWorldTime = Now;
+-    StoneLoadMesh->SetVisibility(bInLoaded);
++    StoneLoadMesh->SetVisibility(bInLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+ 
+     const float DesiredNetHz = (bInTransit && !bDataOnlyMode) ? 12.f : 0.5f;
+     if (!FMath::IsNearlyEqual(GetNetUpdateFrequency(), DesiredNetHz, 0.1f))
+@@ -705,6 +722,7 @@
+     const bool bChanged = (NetState.bSupplyBlocked != bInBlocked) ||
+         (NetState.bNightInvasion != bInNightInvasion) ||
+         (NetState.RemainingRaiders != ClampedRaiders);
++    if (bChanged && NetDormancy == DORM_DormantAll) FlushNetDormancy();
+     NetState.bSupplyBlocked = bInBlocked;
+     NetState.bNightInvasion = bInNightInvasion;
+     NetState.RemainingRaiders = ClampedRaiders;
+@@ -730,8 +748,9 @@
+ 
+ void AQuarryStoneWagon::OnRep_NetState()
+ {
+-    SetActorTickInterval(0.f);
+-    StoneLoadMesh->SetVisibility(NetState.bLoaded);
++    const bool bLocalVisual = OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorTickInterval(bLocalVisual ? 0.f : (IsInTransit() ? .25f : .5f));
++    StoneLoadMesh->SetVisibility(NetState.bLoaded && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier)));
+     EnsureRouteAndTerrain();
+     bParkedPoseSettled = false;
+ 
+@@ -753,7 +772,8 @@
+         {
+             bHasInitialNetSync = true;
+             const bool bRet = (GetPhase() == EQuarryWagonPhase::ReturningToQuarry);
+-            ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            if (bLocalVisual) ApplyRoutePose(VisualDistanceCm, bRet, 0.f);
++            else ApplyDataOnlyPosition(VisualDistanceCm, bRet);
+             LastAppliedDistanceCm = VisualDistanceCm;
+             bLastAppliedReturning = bRet;
+             bParkedPoseSettled = !bMoving;
+--- a/Source/FPSGAME/WorldGeneration/QuarryStoneWagon.h
++++ b/Source/FPSGAME/WorldGeneration/QuarryStoneWagon.h
+@@ -95,6 +95,8 @@
+     UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> WagonRoot;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> ChassisMesh;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> StoneLoadMesh;
++    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> BedCollision;
++    UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> CabCollision;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearFootrestStep;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearBenchDeck;
+     UPROPERTY(VisibleAnywhere) TObjectPtr<UBoxComponent> RearPassengerSeatBox;
+--- a/Source/FPSGAME/WorldGeneration/QuarrySupplyRoute.h
++++ b/Source/FPSGAME/WorldGeneration/QuarrySupplyRoute.h
+@@ -120,7 +120,7 @@
+     // Village-local street knots (cm) from East Gate into Dedicated 3-Wagon Forecourt Bay 2 (Center Bay,
+     // WagonRoot=(-650, 1642), HorseEnd=(-612.4, 2000), Yaw=84 deg). Centered cleanly between LumberMill Bay 1
+     // (+106.5cm chassis / +88.1cm hub walkway) and IronMine Bay 3 (+102.2cm chassis / +83.8cm hub walkway),
+-    // with +101.5cm static clearance from FeedCrib_W and +53.3cm articulated sweep clearance vs Bay 3.
++    // with a westward approach to allow for lag in the steering linkage.
+     inline const FVector2D VillageStreetLocalCm[] = {
+         {5550.0, 500.0},
+         {4600.0, 500.0},
+@@ -134,10 +134,11 @@
+         {-1075.0, 200.0},
+         {-1205.0, 615.0},
+         {-1245.0, 940.0},
+-        {-1045.0, 1055.0},
+-        {-865.0, 1140.0},
+-        {-745.0, 1235.0},
+-        {-692.0, 1335.0},
++        // Clear the east cart as the horse steers into the center bay.
++        {-1092.0, 1055.0},
++        {-912.0, 1140.0},
++        {-792.0, 1235.0},
++        {-739.0, 1335.0},
+         {-673.0, 1423.2},
+         {-650.0, 1642.0},
+         {-612.4, 2000.0},
+--- a/Source/FPSGAME/WorldGeneration/QuarryWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryWorkerActor.cpp
+@@ -627,9 +627,11 @@
+     PrevActionPhase = -1.f;
+     StopMasonFragments();
+     OutpostSite::Stop(MineChips,MineStart);
+-    const bool bVisible = !bRestingIndoors;
+-    SetActorHiddenInGame(!bVisible);
+-    Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
++    // Replicated activity cannot override the local camera's hidden/preload tier.
++    const bool bActive = !bRestingIndoors;
++    const bool bVisible = bActive && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorHiddenInGame(!bActive);
++    Capsule->SetCollisionEnabled(bActive ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+     if (GetNetMode() == NM_DedicatedServer || !bAppearanceApplied) return;
+ 
+     BodyMesh->SetComponentTickEnabled(bVisible);
+@@ -681,18 +683,14 @@
+     NextWorkerRTCheckAt = Now + 0.45;
+ 
+     bool bHasView = false;
+-    const double Dist = VillagePresentationView::Distance(*World, GetActorLocation(), 0., &bHasView);
++    const FVector DistAnchor = MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation();
++    const double Dist = VillagePresentationView::BudgetDistance(*World, DistAnchor, 0., &bHasView);
+     const uint8 ClampedRole = FMath::Clamp<uint8>(WorkerRole, 0, 2);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+-        OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
++        MountedWagon.IsValid() ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
+         /*bForceKeepFull=*/false, bRestingIndoors, LastVisualNeededAt);
+ 
+-    if (!bHasView && !bAppearanceApplied && !MountedWagon.IsValid())
+-    {
+-        SetActorTickInterval(.25f);
+-        return;
+-    }
+     if (Tier == OutpostLifecycle::EVisualTier::Unloaded)
+     {
+         ReleaseAppearanceAndAnims();
+@@ -750,6 +748,7 @@
+     ActiveVisualTier = static_cast<uint8>(Tier);
+     if (bWasHiddenTier && !bRestingIndoors)
+     {
++        ApplyToolAndVisibility();
+         BodyMesh->SetVisibility(true);
+         WorkwearMesh->SetVisibility(true);
+         FPSWorkerHeadAppearance::SetWorkerHeadVisibility(HeadMesh, HeadGrooms, true, false);
+@@ -761,7 +760,7 @@
+         return;
+     }
+ 
+-    const double PhysDist = bHasView ? VillagePresentationView::BudgetDistance(*World, GetActorLocation(), 0.) : Dist;
++    const double PhysDist = Dist;
+     static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.ResidentRayTracingDistCm"));
+     const float LimitCm = FMath::Min(RTDistCVar ? RTDistCVar->GetFloat() : 1800.f, 800.f);
+     bool bWantRT = !bRestingIndoors && Tier == OutpostLifecycle::EVisualTier::Full;
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "SteamWorkshopOperationsSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "FPSWorkerHeadAppearance.h"
+ #include "ForestVillageMap.h"
+ #include "ForestVillageRegion.h"
+@@ -1106,7 +1107,7 @@
+     float SeatYaw = 0.f;
+     ComputeTavernAccessPoints(ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos, SeatYaw);
+ 
+-    Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos };
++    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Steam, FVector::ZeroVector, SeatPos, true);
+     Plan.WaypointIdx = 0;
+     Plan.TargetSpot = SeatPos;
+     Plan.TargetYaw = SeatYaw;
+@@ -1143,7 +1144,7 @@
+             else if (Local.Y <= -740.0 || Local.X >= 380.0)
+             {
+                 // Down in Wagon Forecourt / Bay 3: stay in Bay 2<->3 pedestrian aisle via ForecourtTurn (zero wagon/horse clip!).
+-                Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos };
++                Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Steam, FVector::ZeroVector, SeatPos, true);
+             }
+             else
+             {
+@@ -1155,7 +1156,7 @@
+     }
+     if (!bBuiltContextRoute)
+     {
+-        Plan.Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos };
++        Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Steam, FVector::ZeroVector, SeatPos, true);
+     }
+ 
+     Plan.WaypointIdx = 0;
+@@ -1173,7 +1174,7 @@
+     ComputeTavernAccessPoints(ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos, SeatYaw);
+     const FVector BoardSpot = ComputeWagonBoardingSpot(Wagon, DoorOuter);
+ 
+-    Plan.Waypoints = { Aisle2, Aisle1, DoorInner, DoorOuter, ForecourtTurn, BoardSpot };
++    Plan.Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Steam, BoardSpot, SeatPos, false);
+     Plan.WaypointIdx = 0;
+     Plan.TargetSpot = BoardSpot;
+     Plan.TargetYaw = IsValid(Wagon) ? FRotator::NormalizeAxis(Wagon->GetActorRotation().Yaw - 90.f) : 0.f;
+@@ -1688,8 +1689,7 @@
+ 
+         if (WPhase == EIronMineWagonPhase::ParkedAtTavern && !bInvasionBlocked)
+         {
+-            const bool bMorningReady = (CurrentHour >= MorningClearHour)
+-                && (CurrentDay > TavernArrivalDay || TavernArrivalDay < 0 || CurrentHour < 13.5f);
++            const bool bMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Steam, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.30f);
+             if (bMorningReady)
+             {
+                 BeginOwnerExitTavern(Wagon);
+@@ -2003,6 +2003,9 @@
+     const double NowSec = World->GetTimeSeconds();
+     AIronMineOreWagon* Wagon = FindActiveIronMineWagon();
+     const auto* IronOps = World->GetSubsystem<UIronMineOperationsSubsystem>();
++    if (TavernArrivalDay < 0 && IronOps && IronOps->GetTavernArrivalDay() >= 0 && IsValid(Wagon) &&
++        Wagon->GetPhase() == EIronMineWagonPhase::ParkedAtTavern)
++        SyncDormantWorkerToSchedule(2, CurrentHour, bInvasionBlocked);
+ 
+     if (NextPresenceCheckAt < 0.0 || NowSec >= NextPresenceCheckAt)
+     {
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopWorkerActor.cpp
+@@ -532,9 +532,11 @@
+ 
+ void ASteamWorkshopWorker::ApplyVisibilityState()
+ {
+-    const bool bVisible = !bHiddenResting;
+-    SetActorHiddenInGame(!bVisible);
+-    Capsule->SetCollisionEnabled(bVisible ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
++    // Replicated activity cannot override the local camera's hidden/preload tier.
++    const bool bActive = !bHiddenResting;
++    const bool bVisible = bActive && OutpostLifecycle::IsVisibleTier(static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier));
++    SetActorHiddenInGame(!bActive);
++    Capsule->SetCollisionEnabled(bActive ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+     NextVisualCheckAt = -1.;
+     if (SteamWorkshopWorkerAssets::IsDedicatedServerNoVisuals(this) || !bAppearanceApplied) return;
+ 
+@@ -567,18 +569,13 @@
+ 
+     bool bHasView = false;
+     const FVector DistAnchor = MountedWagon.IsValid() ? MountedWagon->GetActorLocation() : GetActorLocation();
+-    const double Dist = VillagePresentationView::Distance(*World, DistAnchor, 0., &bHasView);
++    const double Dist = VillagePresentationView::BudgetDistance(*World, DistAnchor, 0., &bHasView);
+     const uint8 ClampedRole = FMath::Clamp<uint8>(WorkerRole, 0, 2);
+     const auto PrevTier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
+     const auto Tier = OutpostLifecycle::EvaluateVisualTier(
+-        OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
++        MountedWagon.IsValid() ? OutpostLifecycle::EActorKind::Wagon : OutpostLifecycle::EActorKind::Worker, Now, Dist, bHasView, bAppearanceApplied, PrevTier,
+         /*bForceKeepFull=*/false, bHiddenResting, LastVisualNeededAt);
+ 
+-    if (!bHasView && !bAppearanceApplied && !MountedWagon.IsValid())
+-    {
+-        SetActorTickInterval(0.25f);
+-        return;
+-    }
+     if (Tier == OutpostLifecycle::EVisualTier::Unloaded)
+     {
+         ReleaseAppearanceAndAnims();
+@@ -634,6 +631,7 @@
+     ActiveVisualTier = static_cast<uint8>(Tier);
+     if (bWasHiddenTier && !bHiddenResting)
+     {
++        ApplyVisibilityState();
+         BodyMesh->SetVisibility(true);
+         WorkwearMesh->SetVisibility(true);
+         FPSWorkerHeadAppearance::SetWorkerHeadVisibility(HeadMesh, HeadGrooms, true, false);
+@@ -645,7 +643,7 @@
+         return;
+     }
+ 
+-    const double PhysDist = bHasView ? VillagePresentationView::BudgetDistance(*World, DistAnchor, 0.) : Dist;
++    const double PhysDist = Dist;
+     static const auto* RTDistCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("fps.Hills.ResidentRayTracingDistCm"));
+     const float LimitCm = FMath::Min(RTDistCVar ? RTDistCVar->GetFloat() : 1800.f, 800.f);
+     bool bWantRT = !bHiddenResting && Tier == OutpostLifecycle::EVisualTier::Full;
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
+@@ -171,6 +171,9 @@
+     Save->SulfurGeneration=SulfurGeneration;
+     Save->SulfurLastDay=SulfurLastDay;
+     Save->SulfurArrivalDay=SulfurArrivalDay;
++    Save->QuarryArrivalDay=QuarryArrivalDay;
++    Save->LumberMillArrivalDay=LumberMillArrivalDay;
++    Save->IronMineArrivalDay=IronMineArrivalDay;
+     Save->bGarrisonMechanics=bGarrisonMechanics;
+     Save->VillageDefenseGeneration=VillageDefenseGeneration;
+     if(LumberMillQuest.Stage!=0 || LumberMillQuest.DefeatedMask!=0 || LumberMillQuest.bRepaired || LumberMillQuest.Generation!=0 || LumberMillLastSettledDay>=0)
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
+@@ -426,6 +426,9 @@
+         SulfurGeneration=Saved->SulfurGeneration;
+         SulfurLastDay=Saved->SulfurLastDay;
+         SulfurArrivalDay=Saved->SulfurArrivalDay;
++        QuarryArrivalDay=Saved->QuarryArrivalDay;
++        LumberMillArrivalDay=Saved->LumberMillArrivalDay;
++        IronMineArrivalDay=Saved->IronMineArrivalDay;
+         WitchHutLastSettledDay=(Saved->VillagePlanVersion>=13)?Saved->WitchHutLastSettledDay:-1;
+         bVillageTailorShopRepaired=Saved->VillagePlanVersion>=14 && Saved->bVillageTailorShopRepaired;
+         // Veteran worlds that predated Chapter 1 (Stage==0 & PlanVersion<15) keep an intact stable;
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+@@ -289,6 +289,7 @@
+     UPROPERTY() bool bLumberMillRepaired = false;
+     UPROPERTY() uint32 LumberMillQuestGeneration = 0;
+     UPROPERTY() int32 LumberMillLastSettledDay = -1;
++    UPROPERTY() int32 LumberMillArrivalDay = -1;
+     // Independent schema for the L_ForestPathVillage "Rebuild Quarry" quest line
+     // (leaves VillagePlanVersion == 11 and LumberMillQuestVersion == 2 intact).
+     static constexpr int32 CurrentQuarryQuestVersion = 1;
+@@ -298,6 +299,7 @@
+     UPROPERTY() bool bQuarryRepaired = false;
+     UPROPERTY() uint32 QuarryQuestGeneration = 0;
+     UPROPERTY() int32 QuarryLastSettledDay = -1;
++    UPROPERTY() int32 QuarryArrivalDay = -1;
+     // Independent schema for the L_ForestPathVillage "Rebuild Redridge Iron Mine" quest line.
+     static constexpr int32 CurrentIronMineQuestVersion = 1;
+     UPROPERTY() int32 IronMineQuestVersion = 0;
+@@ -306,6 +308,7 @@
+     UPROPERTY() bool bIronMineRepaired = false;
+     UPROPERTY() uint32 IronMineQuestGeneration = 0;
+     UPROPERTY() int32 IronMineLastSettledDay = -1;
++    UPROPERTY() int32 IronMineArrivalDay = -1;
+     UPROPERTY() TArray<FHillsConvoyRescue> ConvoyRescues;
+     // Independent schema for the L_ForestPathVillage "Rescue the Mage" quest line
+     // (unlocks Repair Magic Supplies Shop upon completion; leaves existing schemas untouched).
+@@ -500,7 +504,8 @@
+             && LumberMillQuest::AreAllMonstersDefeated(LumberMillQuest.DefeatedMask);
+     }
+     int32 GetLumberMillLastSettledDay() const { return LumberMillLastSettledDay; }
+-    bool CommitLumberMillLastSettledDay(int32 Day);
++    bool CommitLumberMillLastSettledDay(int32 Day, bool bArrived = false);
++    int32 GetLumberMillArrivalDay() const { return LumberMillArrivalDay; }
+     bool AdvanceLumberMillBriefing(FText& FailureReason);
+     bool DiscoverLumberMillQuest();
+     bool MarkLumberMillMonsterDefeated(int32 SlotIndex);
+@@ -515,7 +520,8 @@
+             && QuarryQuest::AreAllMonstersDefeated(QuarryQuest.DefeatedMask);
+     }
+     int32 GetQuarryLastSettledDay() const { return QuarryLastSettledDay; }
+-    bool CommitQuarryLastSettledDay(int32 Day);
++    bool CommitQuarryLastSettledDay(int32 Day, bool bArrived = false);
++    int32 GetQuarryArrivalDay() const { return QuarryArrivalDay; }
+     bool RecordConvoyForfeit(bool bQuarry, int32 Day, bool bRescueEligible, bool bIronMine = false);
+     bool AdvanceQuarryBriefing(FText& FailureReason);
+     bool DiscoverQuarryQuest();
+@@ -531,7 +537,8 @@
+             && IronMineQuest::AreAllMonstersDefeated(IronMineQuest.DefeatedMask);
+     }
+     int32 GetIronMineLastSettledDay() const { return IronMineLastSettledDay; }
+-    bool CommitIronMineLastSettledDay(int32 Day);
++    bool CommitIronMineLastSettledDay(int32 Day, bool bArrived = false);
++    int32 GetIronMineArrivalDay() const { return IronMineArrivalDay; }
+     bool AdvanceIronMineBriefing(FText& FailureReason);
+     bool DiscoverIronMineQuest();
+     bool MarkIronMineMonsterDefeated(int32 SlotIndex);
+@@ -879,11 +886,13 @@
+     bool bPurchasingOutpostUpgrade=false;
+     UPROPERTY(ReplicatedUsing=OnRep_LumberMillQuest) FLumberMillQuestState LumberMillQuest;
+     int32 LumberMillLastSettledDay = -1;
++    int32 LumberMillArrivalDay = -1;
+     UFUNCTION() void OnRep_LumberMillQuest();
+     bool CommitLumberMillQuestState(const FLumberMillQuestState& Next, const TCHAR* SaveError, FText& FailureReason);
+     void TriggerLumberMillQuestIfEligible();
+     UPROPERTY(ReplicatedUsing=OnRep_QuarryQuest) FQuarryQuestState QuarryQuest;
+     int32 QuarryLastSettledDay = -1;
++    int32 QuarryArrivalDay = -1;
+     TArray<FHillsConvoyRescue> ConvoyRescues;
+     double NextConvoyReceiptAttempt = 0.;
+     void UpdateConvoyRescues();
+@@ -893,6 +902,7 @@
+     void TriggerQuarryQuestIfEligible();
+     UPROPERTY(ReplicatedUsing=OnRep_IronMineQuest) FIronMineQuestState IronMineQuest;
+     int32 IronMineLastSettledDay = -1;
++    int32 IronMineArrivalDay = -1;
+     UFUNCTION() void OnRep_IronMineQuest();
+     bool CommitIronMineQuestState(const FIronMineQuestState& Next, const TCHAR* SaveError, FText& FailureReason);
+     void TriggerIronMineQuestIfEligible();
+--- a/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
+@@ -686,6 +686,7 @@
+         Save->bLumberMillRepaired=false;
+         Save->LumberMillQuestGeneration=NextLumberGen;
+         Save->LumberMillLastSettledDay=-1;
++        Save->LumberMillArrivalDay=-1;
+     }
+     const uint32 NextQuarryGen=QuarryQuest.Generation+1u;
+     if(IsForestVillage() || Save->QuarryQuestVersion>0)
+@@ -696,6 +697,7 @@
+         Save->bQuarryRepaired=false;
+         Save->QuarryQuestGeneration=NextQuarryGen;
+         Save->QuarryLastSettledDay=-1;
++        Save->QuarryArrivalDay=-1;
+     }
+     const uint32 NextIronMineGen=IronMineQuest.Generation+1u;
+     if(IsForestVillage() || Save->IronMineQuestVersion>0)
+@@ -706,6 +708,7 @@
+         Save->bIronMineRepaired=false;
+         Save->IronMineQuestGeneration=NextIronMineGen;
+         Save->IronMineLastSettledDay=-1;
++        Save->IronMineArrivalDay=-1;
+     }
+     const uint32 NextMageGen=MageRescueQuest.Generation+1u;
+     if(IsForestVillage() || Save->MageRescueQuestVersion>0)
+@@ -822,6 +825,7 @@
+         LumberMillQuest.Generation=NextLumberGen;
+         LumberMillQuest.Revision=1;
+         LumberMillLastSettledDay=-1;
++        LumberMillArrivalDay=-1;
+         OnRep_LumberMillQuest();
+     }
+     if(IsForestVillage() || QuarryQuest.Stage!=0 || QuarryQuest.DefeatedMask!=0 || QuarryQuest.bRepaired || QuarryLastSettledDay>=0)
+@@ -830,6 +834,7 @@
+         QuarryQuest.Generation=NextQuarryGen;
+         QuarryQuest.Revision=1;
+         QuarryLastSettledDay=-1;
++        QuarryArrivalDay=-1;
+         OnRep_QuarryQuest();
+     }
+     if(IsForestVillage() || IronMineQuest.Stage!=0 || IronMineQuest.DefeatedMask!=0 || IronMineQuest.bRepaired || IronMineLastSettledDay>=0)
+@@ -838,6 +843,7 @@
+         IronMineQuest.Generation=NextIronMineGen;
+         IronMineQuest.Revision=1;
+         IronMineLastSettledDay=-1;
++        IronMineArrivalDay=-1;
+         OnRep_IronMineQuest();
+     }
+     if(IsForestVillage() || MageRescueQuest.Stage!=0 || MageRescueQuest.bWitchDefeated || MageRescueQuest.bCaptivesRescued)
+@@ -925,7 +931,7 @@
+     return true;
+ }
+ 
+-bool ATemperateHillsWorld::CommitLumberMillLastSettledDay(int32 Day)
++bool ATemperateHillsWorld::CommitLumberMillLastSettledDay(int32 Day, bool bArrived)
+ {
+     if(!HasAuthority() || !IsForestVillage() || Slot.IsEmpty() || !WorldId.IsValid()) return false;
+     if(Day < LumberMillLastSettledDay) return true;
+@@ -941,13 +947,19 @@
+     Save->LumberMillDefeatedMask=LumberMillQuest.DefeatedMask;
+     Save->bLumberMillRepaired=LumberMillQuest.bRepaired;
+     Save->LumberMillQuestGeneration=LumberMillQuest.Generation;
++    const int32 PreviousDay = Save->LumberMillLastSettledDay;
++    const int32 PreviousArrival = Save->LumberMillArrivalDay;
+     Save->LumberMillLastSettledDay=Day;
++    if (bArrived) Save->LumberMillArrivalDay=Day;
+     if(!WriteWorldSave(Save))
+     {
++        Save->LumberMillLastSettledDay=PreviousDay;
++        Save->LumberMillArrivalDay=PreviousArrival;
+         UE_LOG(LogTemp,Error,TEXT("LUMBER_OPS failed saving LastSettledDay=%d"),Day);
+         return false;
+     }
+     LumberMillLastSettledDay=Day;
++    LumberMillArrivalDay=Save->LumberMillArrivalDay;
+     return true;
+ }
+ 
+@@ -1124,7 +1136,7 @@
+     return true;
+ }
+ 
+-bool ATemperateHillsWorld::CommitQuarryLastSettledDay(int32 Day)
++bool ATemperateHillsWorld::CommitQuarryLastSettledDay(int32 Day, bool bArrived)
+ {
+     if(!HasAuthority() || !IsForestVillage() || Slot.IsEmpty() || !WorldId.IsValid()) return false;
+     if(Day < QuarryLastSettledDay) return true;
+@@ -1140,13 +1152,19 @@
+     Save->QuarryDefeatedMask=QuarryQuest.DefeatedMask;
+     Save->bQuarryRepaired=QuarryQuest.bRepaired;
+     Save->QuarryQuestGeneration=QuarryQuest.Generation;
++    const int32 PreviousDay = Save->QuarryLastSettledDay;
++    const int32 PreviousArrival = Save->QuarryArrivalDay;
+     Save->QuarryLastSettledDay=Day;
++    if (bArrived) Save->QuarryArrivalDay=Day;
+     if(!WriteWorldSave(Save))
+     {
++        Save->QuarryLastSettledDay=PreviousDay;
++        Save->QuarryArrivalDay=PreviousArrival;
+         UE_LOG(LogTemp,Error,TEXT("QUARRY_OPS failed saving LastSettledDay=%d"),Day);
+         return false;
+     }
+     QuarryLastSettledDay=Day;
++    QuarryArrivalDay=Save->QuarryArrivalDay;
+     return true;
+ }
+ 
+@@ -1313,7 +1331,7 @@
+     return true;
+ }
+ 
+-bool ATemperateHillsWorld::CommitIronMineLastSettledDay(int32 Day)
++bool ATemperateHillsWorld::CommitIronMineLastSettledDay(int32 Day, bool bArrived)
+ {
+     if(!HasAuthority() || !IsForestVillage() || Slot.IsEmpty() || !WorldId.IsValid()) return false;
+     if(Day < IronMineLastSettledDay) return true;
+@@ -1329,13 +1347,19 @@
+     Save->IronMineDefeatedMask=IronMineQuest.DefeatedMask;
+     Save->bIronMineRepaired=IronMineQuest.bRepaired;
+     Save->IronMineQuestGeneration=IronMineQuest.Generation;
++    const int32 PreviousDay = Save->IronMineLastSettledDay;
++    const int32 PreviousArrival = Save->IronMineArrivalDay;
+     Save->IronMineLastSettledDay=Day;
++    if (bArrived) Save->IronMineArrivalDay=Day;
+     if(!WriteWorldSave(Save))
+     {
++        Save->IronMineLastSettledDay=PreviousDay;
++        Save->IronMineArrivalDay=PreviousArrival;
+         UE_LOG(LogTemp,Error,TEXT("IRONMINE_OPS failed saving LastSettledDay=%d"),Day);
+         return false;
+     }
+     IronMineLastSettledDay=Day;
++    IronMineArrivalDay=Save->IronMineArrivalDay;
+     return true;
+ }
+ 
+--- a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
+@@ -1,4 +1,5 @@
+ #include "WitchHutOutpostSubsystem.h"
++#include "ConvoyTavern.h"
+ #include "OutpostLifecycle.h"
+ #include "ForestVillageMap.h"
+ #include "../Movement/FPSFurnitureRestComponent.h"
+@@ -1049,7 +1050,7 @@
+     TransferTimer = 0.f;
+     R->SetServerPresentation(EResearcherAnimState::Walk, EResearcherProp::None, 138.f, nullptr);
+     R->SetActorLocation(ComputeWagonBoardingSpot(Wagon, DoorOuter));
+-    Waypoints = { ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos };
++    Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Herbs, FVector::ZeroVector, SeatPos, true);
+     WaypointIdx = 0;
+     TargetSpot = SeatPos;
+     TargetYaw = SeatYaw;
+@@ -1070,7 +1071,7 @@
+     // Keep Researcher's exact current world position (NEVER teleport back outside through the Tavern wall!).
+     // Pick the nearest remaining inward leg so she turns back cleanly through the doorway or down the aisle!
+     const FVector Cur = R->GetActorLocation();
+-    const TArray<FVector> FullInward = { ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos };
++    const TArray<FVector> FullInward = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Herbs, FVector::ZeroVector, SeatPos, true);
+     int32 BestIdx = 0;
+     double BestDistSq = TNumericLimits<double>::Max();
+     for (int32 I = 0; I < FullInward.Num(); ++I)
+@@ -1102,7 +1103,7 @@
+     ComputeTavernAccessPoints(ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, SeatPos, SeatYaw);
+ 
+     const FVector BoardSpot = ComputeWagonBoardingSpot(Wagon, DoorOuter);
+-    Waypoints = { Aisle2, Aisle1, DoorInner, DoorOuter, ForecourtTurn, BoardSpot };
++    Waypoints = ConvoyTavern::Walk(Hills.Get(), ConvoyTavern::EStaff::Herbs, BoardSpot, SeatPos, false);
+     WaypointIdx = 0;
+     TargetSpot = BoardSpot;
+     TargetYaw = 0.f;
+@@ -1335,6 +1336,17 @@
+     ULumberMillOperationsSubsystem* LumberOps = World->GetSubsystem<ULumberMillOperationsSubsystem>();
+     ALumberMillTimberWagon* Wagon = LumberOps ? LumberOps->GetActiveWagon() : nullptr;
+     const ELumberWagonPhase WPhase = IsValid(Wagon) ? Wagon->GetPhase() : ELumberWagonPhase::ParkedAtMill;
++
++    if (WPhase == ELumberWagonPhase::ParkedAtTavern && TavernArrivalDay < 0 &&
++        LumberOps && LumberOps->GetTavernArrivalDay() >= 0)
++    {
++        TavernArrivalDay = LumberOps->GetTavernArrivalDay();
++        FVector ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2;
++        ComputeTavernAccessPoints(ForecourtTurn, DoorOuter, DoorInner, Aisle1, Aisle2, TargetSpot, TargetYaw);
++        Step = EResearcherStep::SittingInTavern;
++        R->SetServerPresentation(EResearcherAnimState::SitTavern,EResearcherProp::None,0.f,nullptr);
++        R->SetActorLocationAndRotation(TargetSpot,FRotator(0.f,TargetYaw,0.f));
++    }
+ 
+     // Evaluate multi-zone observation (Hut / Footpath / LumberMill Wagon / Tavern) across ALL connected players.
+     const double NowSec = World->GetTimeSeconds();
+@@ -1594,8 +1606,7 @@
+             StationTimer = 18.f;
+             return;
+         }
+-        const bool bNextMorningReady = (CurrentHour >= MorningClearHour) &&
+-            (CurrentDay > TavernArrivalDay || (TavernArrivalDay < 0) || CurrentHour < 16.0f) &&
++        const bool bNextMorningReady = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Herbs, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour - 0.26f) &&
+             !bInvasionBlocked;
+         if (bNextMorningReady)
+         {

@@ -1,0 +1,813 @@
+{
+  "recipes": [
+    {
+      "id": "craft_ammo_762",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_762",
+        "count": 30
+      }
+    },
+    {
+      "id": "craft_ammo_762_ps",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_762_ps",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_762_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_762_ap",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_556",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_556",
+        "count": 30
+      }
+    },
+    {
+      "id": "craft_ammo_556_m855a1",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_556_m855a1",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_556_m995",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_556_m995",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_58",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_58",
+        "count": 30
+      }
+    },
+    {
+      "id": "craft_ammo_58_dbp10",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_58_dbp10",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_58_dbp191",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_58_dbp191",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_45acp",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_45acp",
+        "count": 40
+      }
+    },
+    {
+      "id": "craft_ammo_45acp_p",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_45acp_p",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_45acp_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_45acp_ap",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_357",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_357",
+        "count": 30
+      }
+    },
+    {
+      "id": "craft_ammo_357_jhp",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_357_jhp",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_357_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_357_ap",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_127",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_127",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_127_ps",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_127_ps",
+        "count": 6
+      }
+    },
+    {
+      "id": "craft_ammo_127_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_127_ap",
+        "count": 3
+      }
+    },
+    {
+      "id": "craft_ammo_9",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_9",
+        "count": 40
+      }
+    },
+    {
+      "id": "craft_ammo_9_p",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_9_p",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_9_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_9_ap",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_pkm_762x54r",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_pkm_762x54r",
+        "count": 30
+      }
+    },
+    {
+      "id": "craft_ammo_pkm_762x54r_ps",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_pkm_762x54r_ps",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_pkm_762x54r_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_pkm_762x54r_ap",
+        "count": 10
+      }
+    },
+    {
+      "id": "craft_ammo_12g",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_12g",
+        "count": 12
+      }
+    },
+    {
+      "id": "craft_ammo_12g_flechette",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_12g_flechette",
+        "count": 8
+      }
+    },
+    {
+      "id": "craft_ammo_12g_slug",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_12g_slug",
+        "count": 8
+      }
+    },
+    {
+      "id": "craft_ammo_m24_762x51",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_m24_762x51",
+        "count": 20
+      }
+    },
+    {
+      "id": "craft_ammo_m24_762x51_ps",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_m24_762x51_ps",
+        "count": 12
+      }
+    },
+    {
+      "id": "craft_ammo_m24_762x51_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_m24_762x51_ap",
+        "count": 6
+      }
+    },
+    {
+      "id": "craft_g18_pulse_marker",
+      "steam_tier": 2,
+      "inputs": [
+        {
+          "item": "magic_dust",
+          "count": 6
+        },
+        {
+          "item": "magicCrystalIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "g18_pulse_marker",
+        "count": 3
+      }
+    },
+    {
+      "id": "craft_astral_orrery_core",
+      "steam_tier": 2,
+      "inputs": [
+        {
+          "item": "magic_dust",
+          "count": 10
+        },
+        {
+          "item": "magicCrystalIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "astral_orrery_core",
+        "count": 1
+      }
+    },
+    {
+      "id": "craft_ammo_50ae",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_50ae",
+        "count": 28
+      }
+    },
+    {
+      "id": "craft_ammo_50ae_p",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "ironIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_50ae_p",
+        "count": 18
+      }
+    },
+    {
+      "id": "craft_ammo_50ae_ap",
+      "inputs": [
+        {
+          "item": "copperIngot",
+          "count": 1
+        },
+        {
+          "item": "leadIngot",
+          "count": 1
+        },
+        {
+          "item": "sulfurCake",
+          "count": 1
+        },
+        {
+          "item": "tungstenIngot",
+          "count": 1
+        }
+      ],
+      "output": {
+        "item": "ammo_50ae_ap",
+        "count": 9
+      }
+    }
+  ]
+}

@@ -1,0 +1,1806 @@
+--- a/Source/FPSGAME/Characters/FPSBodyDualPistolSource.inl
++++ b/Source/FPSGAME/Characters/FPSBodyDualPistolSource.inl
+@@ -68,15 +68,25 @@
+ 
+ void FControls::BlendDualSourceTransition(FPoseContext& Out)
+ {
+-    if(!bDualPistolReference||FPSBodyPoses::Traversing(State.Motion)||State.Action==EFPSBodyAction::Dead)
++    // A two-handed single switches between the donor and a relative strike.
++    // Cache the final arm chains on both sides, including the last reload IK,
++    // so the donor cannot snap straight to idle when the executor releases.
++    const bool Single=!State.bDual&&(FPSBodyPistolMotion::IsRightSingle(State)||FPSBodyPistolMotion::HasRightSupport(State))
++        &&State.Motion==EFPSBodyMotion::Ground&&State.ConsumeHands==0
++        &&(State.Action==EFPSBodyAction::None||State.Action==EFPSBodyAction::Reload||
++            State.Action==EFPSBodyAction::ReloadEmpty||State.Action==EFPSBodyAction::GunBash);
++    if((!bDualPistolReference&&!Single)||FPSBodyPoses::Traversing(State.Motion)||State.Action==EFPSBodyAction::Dead)
+     {
+         for(int32 Side=0;Side<2;++Side){DualSourceLast[Side].Reset();DualSourceEntry[Side].Reset();}
+         return;
+     }
+     for(int32 Side=0;Side<2;++Side)
+     {
+-        const FName Channel=FPSBodyPistolMotion::HandChannel(State,Side);
+-        const FString& Instance=Side==0?State.WeaponInstance:State.OffhandInstance;
++        const FName Channel=Single?(State.Action==EFPSBodyAction::GunBash?FName(TEXT("SingleStrike")):
++            FPSBodyPistolMotion::IsSingleReload(State)?FName(TEXT("SingleReload")):FName(TEXT("SingleCarry")))
++            :FPSBodyPistolMotion::HandChannel(State,Side);
++        const FString& Instance=Single?(FPSBodyPistolMotion::IsRightSingle(State)?State.WeaponInstance:State.OffhandInstance):
++            Side==0?State.WeaponInstance:State.OffhandInstance;
+         const int32 Count=DualSourceBones[Side].Num();
+         const bool History=DualSourceInstance[Side]==Instance&&DualSourceLast[Side].Num()==Count;
+         if(!History)
+@@ -86,11 +96,13 @@
+             DualSourceEntry[Side]=DualSourceLast[Side];
+             // Cast/food/traversal already own their entrance blend. On returning
+             // to a pistol, blend the entire arm instead of only chasing a wrist.
+-            DualSourceAge[Side]=FPSBodyPistolMotion::IsPistolChannel(Channel)?0.f:1.f;
++            DualSourceAge[Side]=Single?(Channel==TEXT("SingleReload")?1.f:0.f):
++                FPSBodyPistolMotion::IsPistolChannel(Channel)?0.f:1.f;
+         }
+         DualSourceInstance[Side]=Instance;DualSourceChannel[Side]=Channel;
+         DualSourceAge[Side]+=Delta;
+-        const float Weight=Ease(DualSourceAge[Side]/.12f);
++        const float Seconds=Single?(Channel==TEXT("SingleStrike")?.075f:.18f):.12f;
++        const float Weight=Ease(DualSourceAge[Side]/Seconds);
+         DualSourceLast[Side].SetNum(Count,EAllowShrinking::No);
+         for(int32 I=0;I<Count;++I)
+         {
+--- a/Source/FPSGAME/Characters/FPSBodyGunAim.cpp
++++ b/Source/FPSGAME/Characters/FPSBodyGunAim.cpp
+@@ -1,7 +1,7 @@
+ #include "FPSBodyGunAim.h"
+ #include "../Weapons/G18Pulse18.h"
+ #include "../Weapons/A762WeaponAssets.h"
+-#include "../Weapons/OverUnder725Assets.h"
++#include "../Weapons/OverUnder725Fittings.h"
+ #include "../Weapons/AKMSovietCalibration.h"
+ #include "../Weapons/LegendaryIronSightAssets.h"
+ #include "../Weapons/M1911DeadeyeBounty.h"
+@@ -33,6 +33,14 @@
+     if(!Asset||!Weapon.DoesSocketExist(TEXT("WPN_root"))||
+         !Weapon.DoesSocketExist(TEXT("WPN_FrontSight"))||!Weapon.DoesSocketExist(TEXT("WPN_RearSight")))return false;
+     const FString Path=Asset->GetPathName();
++    if(OverUnder725::IsMesh(Path)&&Weapon.DoesSocketExist(OverUnder725::BarrelJoint)
++        &&Weapon.DoesSocketExist(TEXT("WPN_SOCKET_Muzzle")))
++    {
++        FVector Pivot,Direction,Vertical;
++        OverUnder725::PresentationFrame(Weapon,RTS_Component,Pivot,Direction,Vertical);
++        Frame=FTransform(FRotationMatrix::MakeFromXZ(Direction,Vertical).ToQuat(),Pivot);
++        return !Frame.ContainsNaN();
++    }
+     const bool SVCH=Path.StartsWith(TEXT("/Game/Weapons/SVCH/"));
+     const bool M249=Path==M249WeaponAssets::MeshPath;
+     const bool Saiga=Path.StartsWith(TEXT("/Game/Weapons/Saiga12K/"));
+--- a/Source/FPSGAME/Characters/FPSBodyPistolPose.inl
++++ b/Source/FPSGAME/Characters/FPSBodyPistolPose.inl
+@@ -212,15 +212,32 @@
+     }
+ }
+ 
++void FControls::FitStrikeSupport(FCSPose<FCompactPose>& Pose,FTransform (&Targets)[2],int32 Primary) const
++{
++    if(State.Action!=EFPSBodyAction::GunBash)return;
++    // The off-screen FPS hand is no longer a grip once the palm releases.
++    // Keep it beside its own shoulder instead of forcing an unreachable
++    // two-hand span onto the firing hand or a camera-space wrist.
++    const int32 Support=1-Primary;
++    const double Span=FVector::Distance(Targets[Support].GetLocation(),Targets[Primary].GetLocation());
++    const double Free=FMath::SmoothStep(23.,42.,Span);
++    if(Free<=.001)return;
++    const auto& Bones=Pose.GetPose().GetBoneContainer();
++    const auto Shoulder=Bones.GetParentBoneIndex(Bones.GetParentBoneIndex(Hands[Support].GetCompactPoseIndex(Bones)));
++    const FVector Guard=Pose.GetComponentSpaceTransform(Shoulder).GetLocation()+
++        FVector(Support?6.:-6.,28.,-20.)*PoseScale;
++    Targets[Support].SetLocation(FMath::Lerp(Targets[Support].GetLocation(),Guard,Free));
++}
++
+ void FControls::FitSinglePistolCarry(FCSPose<FCompactPose>& Pose,FTransform (&Targets)[2],int32 Primary)
+ {
+     const auto Torso=Pose.GetComponentSpaceTransform(Spine.GetCompactPoseIndex(Pose.GetPose().GetBoneContainer()));
+     const FVector Forward=(Torso.GetRotation()*PistolTorsoBind.Inverse()).RotateVector(FVector::RightVector);
+     float Shift=0.f;
+     for(const auto& Hand:Targets)
+-        Shift=FMath::Max(Shift,float((FPSBodyPistolMotion::IsSingleReload(State)?26.:24.)*PoseScale.Y-FVector::DotProduct(Hand.GetLocation()-Torso.GetLocation(),Forward)));
++        Shift=FMath::Max(Shift,float((FPSBodyPistolMotion::IsSingleReload(State)?26.:24.)*PoseScale.Y+ChestArmorBulkCm*.78-FVector::DotProduct(Hand.GetLocation()-Torso.GetLocation(),Forward)));
+     for(const FVector& Point:PistolClearanceInHand[Primary])
+-        Shift=FMath::Max(Shift,float(16.*PoseScale.Y-FVector::DotProduct(Targets[Primary].TransformPosition(Point)-Torso.GetLocation(),Forward)));
++        Shift=FMath::Max(Shift,float(16.*PoseScale.Y+ChestArmorBulkCm*.78-FVector::DotProduct(Targets[Primary].TransformPosition(Point)-Torso.GetLocation(),Forward)));
+     FitHandPair(Pose,Targets,Forward,Shift,true);
+ }
+ 
+@@ -230,13 +247,14 @@
+     const auto& Reference=Bones.GetReferenceSkeleton().GetRefBonePose();
+     const bool Reload=FPSBodyPistolMotion::IsSingleReload(State);
+     Targets[0]=RightGrip*Targets[1];
++    FitStrikeSupport(Pose,Targets,1);
+     if(Reload)FitSinglePistolReload(Pose,Targets,1);
+     else FitSinglePistolCarry(Pose,Targets,1);
+ 
+     for(const int32 Side:{1,0})
+     {
+         FitSinglePistolArm(Pose,Targets[Side],Side,Reload);
+-        if(Side==1)Targets[0]=RightGrip*Pose.GetComponentSpaceTransform(Hands[Side].GetCompactPoseIndex(Bones));
++        if(Side==1&&State.Action!=EFPSBodyAction::GunBash)Targets[0]=RightGrip*Pose.GetComponentSpaceTransform(Hands[Side].GetCompactPoseIndex(Bones));
+     }
+ }
+ 
+@@ -266,7 +284,7 @@
+     FVector Bend=FVector::VectorPlaneProject(SourceLower.GetLocation()-Center,Axis).GetSafeNormal();
+     if(Reload)Bend=FVector::VectorPlaneProject(Frame.RotateVector(FVector(Side==0?-30.:30.,20.,-35.)*PoseScale),Axis).GetSafeNormal();
+     const FVector Normals[2]={Frame.RotateVector(FVector(Side==0?-1.:1.,0,0)),Forward};
+-    const double Clearance[2]={12.*PoseScale.X,18.*PoseScale.Y};
++    const double Clearance[2]={12.*PoseScale.X+ChestArmorBulkCm*.42,18.*PoseScale.Y+ChestArmorBulkCm*.78};
+     TArray<FVector,TInlineAllocator<5>> Candidates;Candidates.Add(Bend);
+     for(int32 I=0;I<2&&Radius>UE_SMALL_NUMBER;++I)
+     {
+--- a/Source/FPSGAME/Characters/FPSBodyRifleArmSolver.inl
++++ b/Source/FPSGAME/Characters/FPSBodyRifleArmSolver.inl
+@@ -1,7 +1,7 @@
+ // Anatomical two-handed rifle / LMG / shotgun arm solver for third-person MetaHuman bodies (V2).
+ // - Progressive radius-ulna forearm twist distribution (lowerarm 14% -> twist_02 52% -> twist_01 90% -> hand 100%)
+ //   using exact 2D forearm-plane palm-across projection (immune to wrist flexion & ±180° flips).
+-// - True ribcage ellipse clearance + natural low tactical elbow preference (zero chicken-winging, zero torso clip).
++// - Shoulder-width and armor dependent clearance proxy. Skin depth is measured separately.
+ // - Preserves coupled two-hand FitHandPair whenever physically reachable; only clamps free pouch reach when
+ //   two-arm span is exceeded (e.g. Kaitlin belt-pouch retrieval on M4/HK416/M16).
+ struct FRifleArmSolver
+@@ -23,6 +23,10 @@
+     FTransform Torso = FTransform::Identity;
+     FVector2D Radius = FVector2D(15.0, 11.0);
+     double TorsoCenterY = 0.0;
++    FVector ShoulderMid = FVector::ZeroVector;
++    FVector AcrossShoulders = FVector::ForwardVector;
++    FVector ChestFront = FVector::RightVector;
++    double ShoulderRadius = 0.;
+     double ArmorBulk = 0.0;
+     double Bottom = -45.0, Top = 22.0, TopIdle = 30.0, ShoulderZAvg = 26.0;
+ 
+@@ -125,6 +129,11 @@
+         Torso = FTransform((Chest.GetRotation() * ChestBind.Inverse()).GetNormalized(), Chest.GetLocation());
+         const double HalfWidth = FVector::Distance(RightShoulder, LeftShoulder) * 0.5;
+         ArmorBulk = FMath::Clamp(InArmorBulkCm, 0.0, 6.5);
++        ShoulderMid = (RightShoulder + LeftShoulder)*.5;
++        const FVector ChestUp=Torso.GetUnitAxis(EAxis::Z);
++        AcrossShoulders=FVector::VectorPlaneProject(LeftShoulder-RightShoulder,ChestUp).GetSafeNormal();
++        ChestFront=FVector::CrossProduct(ChestUp,AcrossShoulders).GetSafeNormal();
++        ShoulderRadius=HalfWidth+ArmorBulk*.34;
+         // spine_03 lies near the back third of the ribcage: shift the collision ellipse forward in +Y
+         // so it matches the true anterior chest/bust/ballistic-vest envelope without pushing natural
+         // low shoulders outward into a chicken-wing.
+@@ -180,6 +189,54 @@
+         return FMath::Clamp((FrontY - P.Y) * ZWeight * BackWeight, 0.0, 12.0);
+     }
+ 
++    // The minimum reach correction for a long handguard can pull the firing
++    // wrist back inside the vest even when the nominal shoulder seat is clear.
++    // Measure the *fitted* pair. Use a soft plane so losing a few millimetres
++    // of reach cannot teleport the entire weapon to the sphere tangent.
++    double ContactClearance(const FTransform (&Targets)[2]) const
++    {
++        double Shift = 0.;
++        for (int32 Side=0; Side<2; ++Side)
++        {
++            const FVector Wrist=Targets[Side].GetLocation();
++            const FVector Palm=Wrist+Targets[Side].GetRotation().RotateVector(PalmAxisLocal[Side])*6.;
++            for (const FVector& Point : {Wrist,Palm})
++            {
++                const FVector P=Torso.InverseTransformPosition(Point);
++                const double Depth=InsideTorso(Point,5.6,1.);
++                if (Depth<=0.) continue;
++                // A free hand reaching behind the flank should go to the
++                // pouch, not carry the entire gun through the chest.
++                const double Front=FMath::SmoothStep(-6.,4.,P.Y-TorsoCenterY);
++                const double Height=FMath::SmoothStep(Bottom+6.,Bottom+15.,P.Z);
++                Shift=FMath::Max(Shift,FMath::Min(Depth*1.35,10.)*Front*Height);
++            }
++        }
++        return Shift;
++    }
++
++    // Long stock-to-grip distances can use the entire right arm before
++    // the elbow has any room to bend. Correct both palms as a rigid group
++    // in the firing plane; the caller projects back into both arm reaches.
++    FVector FiringHandOffset(const FVector& Shoulder,const FVector& Wrist,const FVector& Aim,
++        double Reach,double Carry) const
++    {
++        const FVector Forward=Aim.GetSafeNormal2D();
++        if (Forward.IsNearlyZero() || Reach<1.) return FVector::ZeroVector;
++        const FVector Right=FVector::CrossProduct(FVector::UpVector,Forward);
++        const FVector FromShoulder=Wrist-Shoulder;
++        const double LongReach=FMath::SmoothStep(.72,.94,FromShoulder.Size()/Reach);
++        const double Side=FVector::DotProduct(Wrist-ShoulderMid,Right);
++        const double Depth=FVector::DotProduct(Wrist-ShoulderMid,Forward);
++        const double Recess=FMath::Clamp(23.+ArmorBulk*.7-Depth,0.,22.);
++        const double NearCenter=1.-FMath::SmoothStep(5.,20.+ArmorBulk*.5,FMath::Abs(Side));
++        const double Outer=FMath::Max(0.,ShoulderRadius+1.-Side);
++        const double Retract=FMath::Clamp(FVector::DotProduct(FromShoulder,Forward)-Reach*.62,0.,12.);
++        return (Right*(FMath::Min(Outer,10.)*LongReach)
++            -Forward*(Retract*LongReach))*Carry
++            +Forward*(Recess*NearCenter);
++    }
++
+     FVector ForwardDirection() const
+     {
+         return Torso.GetRotation().RotateVector(FVector::RightVector).GetSafeNormal();
+@@ -340,6 +397,27 @@
+                 const double MinLateralFrac = FMath::Lerp(IdleLateralFrac, 0.45, ReloadW);
+                 Cost += FMath::Lerp(135.0, 85.0, ReloadW) * FMath::Square(FMath::Max(0.0, Radius.X * MinLateralFrac - JointLocal.X * SideSign));
+                 Cost += FMath::Lerp(340.0, 260.0, ReloadW) * FMath::Square(FMath::Max(0.0, JointLocal.Z - (ShoulderLocal.Z - 14.0)));
++                // The rifle idle twists spine_04/05 and protracts one clavicle.
++                // A spine_03-only ellipse can then put a bent upper arm behind
++                // its own shoulder, especially while looking up. Keep a lane
++                // outside the live shoulder line until the elbow clears the ribs.
++                const FVector Offset=Joint-ShoulderMid;
++                const double Outward=SideSign*FVector::DotProduct(Offset,AcrossShoulders);
++                const double Ahead=FVector::DotProduct(Offset,ChestFront);
++                const double NearRibs=1.-FMath::SmoothStep(8.+ArmorBulk,26.+ArmorBulk,Ahead);
++                const double SideLimit=(ShoulderRadius+5.5)*NearRibs;
++                Cost+=650.*FMath::Square(FMath::Max(0.,SideLimit-Outward));
++                Cost+=120.*FMath::Square(FMath::Max(0.,-10.-Ahead));
++                // On strongly bladed frames the firing elbow can sneak
++                // through the front of the shoulder-line capsule. Keep the
++                // mid-biceps and elbow clear of the upper chest as well.
++                const FVector ShoulderToJoint = Joint-H;
++                const FVector Out = (H-ShoulderMid).GetSafeNormal2D();
++                const double Fold = FVector::DotProduct(ShoulderToJoint,Out);
++                Cost+=350.*FMath::Square(FMath::Max(0.,2.-Fold))*NearRibs;
++                // Avoid choosing the reflected high-elbow branch on a
++                // pitched or strongly yawed spine, including armored ADS.
++                Cost+=520.*FMath::Square(FMath::Max(0.,Joint.Z-H.Z+5.));
+                 // Gentle gravity bias favoring lower natural elbows when clearance and wrist angles are comparable.
+                 Cost += FMath::Lerp(2.4, 1.5, ReloadW) * FMath::Max(0.0, JointLocal.Z - (ShoulderLocal.Z - 26.0));
+ 
+@@ -349,22 +427,19 @@
+                 const double UpW = FMath::Lerp(620.0, 280.0, ReloadW);
+                 const double ElbowW = FMath::Lerp(860.0, 580.0, ReloadW);
+ 
+-                // Check forearm (K=1..5) and upperarm (K=2 weighted by IdleW, K=3..5 always).
++                // Keep the proximal biceps outside the vest during actions too.
++                // The shoulder socket itself belongs to the torso, so start at 40% of the arm.
+                 for (int32 K = 1; K <= 5; ++K)
+                 {
+                     const double Alpha = K / 5.0;
+-                    const double DFore = InsideTorso(FMath::Lerp(Joint, NewWrist, Alpha), ForePad, IdleW);
++                    const double DFore = InsideTorso(FMath::Lerp(Joint, NewWrist, Alpha), ForePad, .65+.35*IdleW);
+                     if (DFore > 0.0) Cost += ForeW * DFore * DFore;
+                     if (K >= 2)
+                     {
+-                        const double SampleWeight = (K == 2) ? IdleW : 1.0;
+-                        if (SampleWeight > 0.01)
+-                        {
+-                            const double IdleUpPad = FMath::Lerp(3.2, 4.9, double(K - 2) / 3.0) + ArmorBulk * 0.22;
+-                            const double UpPad = FMath::Lerp(IdleUpPad, 3.4 + ArmorBulk * 0.12, ReloadW);
+-                            const double DUp = InsideTorso(FMath::Lerp(H, Joint, Alpha), UpPad, IdleW);
+-                            if (DUp > 0.0) Cost += (UpW * SampleWeight) * DUp * DUp;
+-                        }
++                        const double UpPad = FMath::Lerp(4.6,5.5,double(K-2)/3.)
++                            +ArmorBulk*(Side==0?FMath::Lerp(1.08,.35,double(K-2)/3.):.22);
++                        const double DUp = InsideTorso(FMath::Lerp(H, Joint, Alpha), UpPad, .65+.35*IdleW);
++                        if (DUp > 0.0) Cost += UpW * DUp * DUp;
+                     }
+                 }
+                 // Check elbow joint itself directly.
+@@ -403,7 +478,24 @@
+                     // reload swings so 3P elbows track crisp bolt-catch slaps and rebounds without lagging.
+                     const double MaxDegPerSec = FMath::Lerp(540.0, 960.0, ReloadW);
+                     const double MaxStep = FMath::DegreesToRadians(MaxDegPerSec * double(Delta));
+-                    Best = FQuat(Axis, FMath::Clamp(Change, -MaxStep, MaxStep)).RotateVector(Prev);
++                    const FVector Limited = FQuat(Axis, FMath::Clamp(Change, -MaxStep, MaxStep)).RotateVector(Prev);
++                    // A fast change of wrist axis can rotate the transported
++                    // old pole through the chest. Relax the speed cap only
++                    // when the limited pole is actually worse for clearance.
++                    const auto Penetration = [&](const FVector& Pole)
++                    {
++                        const FVector Joint=Center+Pole*CircleRadius;
++                        return FMath::Max3(InsideTorso(Joint,5.5,1.),
++                            InsideTorso(FMath::Lerp(H,Joint,.60),5.,1.),
++                            InsideTorso(FMath::Lerp(Joint,NewWrist,.5),5.3,1.));
++                    };
++                    if (FMath::Abs(Change)>MaxStep && Penetration(Limited)>1.)
++                    {
++                        const double Extra = FMath::SmoothStep(.3,3.,Penetration(Limited)-Penetration(Best));
++                        const double Limit = MaxStep*(1.+Extra);
++                        Best = FQuat(Axis,FMath::Clamp(Change,-Limit,Limit)).RotateVector(Prev);
++                    }
++                    else Best = Limited;
+                 }
+             }
+             HasBend[Side] = true;
+--- a/Source/FPSGAME/Characters/FPSBodyRifleMotion.h
++++ b/Source/FPSGAME/Characters/FPSBodyRifleMotion.h
+@@ -5,8 +5,10 @@
+ {
+ inline bool UsesSourceBash(const FFPSBodyState& State)
+ {
+-    return State.Family==TEXT("Rifle")&&(State.Weapon==TEXT("ue_svch")||State.Weapon==TEXT("ue_m24"))
+-        &&State.Action==EFPSBodyAction::GunBash;
++    // All two-handed firearms publish a native grip pair. Shield, book
++    // and offhand strikes are separate executors even when a gun is equipped.
++    return State.Family==TEXT("Rifle")&&!State.bDual&&State.Action==EFPSBodyAction::GunBash
++        &&State.ActionVariant==TEXT("RifleBash");
+ }
+ // These rifle wrists are sampled relative to the native hold, then placed on
+ // the world torso. Camera-space contacts remain reserved for other executors.
+--- a/Source/FPSGAME/Characters/FPSBodySinglePistolSupport.inl
++++ b/Source/FPSGAME/Characters/FPSBodySinglePistolSupport.inl
+@@ -6,7 +6,7 @@
+     TArray<FHelper> Helpers[2];
+     FTransform Torso=FTransform::Identity;
+     FVector2D Radius=FVector2D(18.,12.);
+-    double Bottom=-45.,Top=25.;
++    double Bottom=-45.,Top=25.,FrontOffset=0.;
+     bool bReload=false;
+     bool bLongGrip=false;
+     float ReloadPostureWeight=1.f;
+@@ -25,11 +25,11 @@
+     double Inside(const FVector& Point,double Padding) const
+     {
+         const FVector P=Torso.InverseTransformPosition(Point);
+-        const double CapPadding=bLongGrip?Padding:0.;
++        const double CapPadding=bLongGrip||FrontOffset>0.?Padding:0.;
+         if(P.Z<Bottom-CapPadding||P.Z>Top+CapPadding)return 0.;
+         const double X=Radius.X+Padding,Y=Radius.Y+Padding;
+-        const double Radial=FMath::Max(0.,1.-FMath::Sqrt(FMath::Square(P.X/X)+FMath::Square(P.Y/Y)))*FMath::Min(X,Y);
+-        return bLongGrip?FMath::Min(Radial,FMath::Min(P.Z-Bottom+Padding,Top+Padding-P.Z)):Radial;
++        const double Radial=FMath::Max(0.,1.-FMath::Sqrt(FMath::Square(P.X/X)+FMath::Square((P.Y-FrontOffset)/Y)))*FMath::Min(X,Y);
++        return bLongGrip||FrontOffset>0.?FMath::Min(Radial,FMath::Min(P.Z-Bottom+Padding,Top+Padding-P.Z)):Radial;
+     }
+     FTransform ClearFreeHand(FTransform Goal) const
+     {
+@@ -44,7 +44,7 @@
+     {
+         const FVector P=Torso.InverseTransformPosition(Point);
+         if(P.Z<Bottom||P.Z>Top||FMath::Abs(P.X)>Radius.X+9.)return 0.;
+-        return FMath::Max(0.,(Radius.Y+9.)*FMath::Sqrt(FMath::Max(0.,1.-FMath::Square(P.X/(Radius.X+9.))))-P.Y);
++        return FMath::Max(0.,FrontOffset+(Radius.Y+9.)*FMath::Sqrt(FMath::Max(0.,1.-FMath::Square(P.X/(Radius.X+9.))))-P.Y);
+     }
+     void Initialize(const FBoneContainer& Bones)
+     {
+@@ -114,7 +114,8 @@
+             for(int32 I=0;I<=5;++I)
+             {
+                 Cost+=200.*FMath::Square(Inside(FMath::Lerp(Joint,NewWrist,I/5.),5.5));
+-                if(bLongGrip)Cost+=200.*FMath::Square(Inside(FMath::Lerp(H,Joint,I/5.),4.5));
++                if(bLongGrip||(FrontOffset>0.&&I>=2))
++                    Cost+=200.*FMath::Square(Inside(FMath::Lerp(H,Joint,I/5.),4.5));
+             }
+             return Cost;
+         };
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp
+@@ -47,6 +47,7 @@
+ #include "../Skills/FPSFireballComponent.h"
+ #include "../Skills/FPSAbsoluteZeroComponent.h"
+ #include "../Skills/FPSQuickCombatComponent.h"
++#include "../Skills/QuickCombatRifleMotion.h"
+ #include "../Weapons/DualPistolQuickCombatMotion.h"
+ #include "../Weapons/Unarmed/FPSUnarmedIdleComponent.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+@@ -547,9 +548,16 @@
+                 PistolFamilyR3::SupportsPair(*Pawn->DualPistols->Hand(1).Item.Definition));
+         const bool bIndependentStrike=Bash->GetStyle()==EQuickCombatStyle::DualPistol ||
+             Bash->GetStyle()==EQuickCombatStyle::StaffOffhandPistol;
++        const bool RifleStrike=Bash->GetStyle()==EQuickCombatStyle::Rifle||Bash->GetStyle()==EQuickCombatStyle::M4ReferenceRifle;
+         Timed(EFPSBodyAction::GunBash,Bash->GetActionAge(),Bash->GetSourceLength(),
+-            (bV9Single || bIndependentStrike)?Bash->GetActionRate():1.f);
++            (RifleStrike||bV9Single||bIndependentStrike)?Bash->GetActionRate():1.f);
+         State.ContactFraction=Bash->GetContactFraction();
++        if(RifleStrike&&Pawn->bUseASH12)
++        {
++            if(Bash->IsImpactPaused())State.ActionProgressRate=0.f;
++            else State.ActionProgressRate*=State.ActionProgress<State.ContactFraction
++                ?QuickCombatRifleMotion::ASH12EntryRate:QuickCombatRifleMotion::ASH12RecoveryRate;
++        }
+         State.ActionVariant=State.Family==TEXT("Rifle")?TEXT("RifleBash"):TEXT("PistolBash");
+         if(State.bDual)State.ActionVariant=DualPistolQuickCombatMotion::StrikingHand(Bash->GetActionSerial())==1?TEXT("PistolBashLeft"):TEXT("PistolBashRight");
+         if(Pawn->IsLoneLeftHandRig())State.ActionVariant=TEXT("PistolBashLeft");
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp
+@@ -422,6 +422,7 @@
+     FTransform DualStanceHands[2];
+     FVector DualStanceElbows[2];
+     FVector RifleAimDirection=FVector(0,1,0);
++    FVector PistolBore[2]={FVector::ZeroVector,FVector::ZeroVector};
+     FControls()
+     {
+         Pelvis.BoneName=TEXT("pelvis");Spine.BoneName=TEXT("spine_03");
+@@ -658,6 +659,7 @@
+     void FitLeftPistolCarryFromRight(FCSPose<FCompactPose>& Pose,const FQuat& NativeWrist);
+     void FitSinglePistolReload(FCSPose<FCompactPose>& Pose,FTransform (&Targets)[2],int32 Primary);
+     void FitSinglePistolCarry(FCSPose<FCompactPose>& Pose,FTransform (&Targets)[2],int32 Primary);
++    void FitStrikeSupport(FCSPose<FCompactPose>& Pose,FTransform (&Targets)[2],int32 Primary) const;
+     FVector SinglePistolElbow(FCSPose<FCompactPose>& Pose,const FTransform& Target,int32 Side,bool Reload) const;
+     void FitSinglePistolArm(FCSPose<FCompactPose>& Pose,const FTransform& Target,int32 Side,bool Reload,const FVector* AuthoredPole=nullptr);
+     void BlendOffhandKukriCarry(FPoseContext& Out,FCSPose<FCompactPose>& Pose);
+@@ -1086,7 +1088,7 @@
+         const bool Warhammer=State.Family==TEXT("Tool")&&State.Weapon==TEXT("warhammer");
+         const bool HammerLeftCast=Warhammer&&State.Action==EFPSBodyAction::Cast&&State.Contacts.Channel!=TEXT("StaffCast")&&!Traversing;
+         const float ViewPitch=Warhammer||State.bDual?0.f:FMath::Clamp(State.AimPitch,-70.f,70.f);
+-        const float Pitch=bSinglePistolReference?ViewPitch*(1.f-Sprint):
++        const float Pitch=bSinglePistolReference?ViewPitch*(1.f-Sprint)*(ViewPitch>0.f?.40f:1.f):
+             ViewPitch*(State.Family==TEXT("Rifle")?.35f:.65f)-4.f*Shot*(State.bDual?0.f:1.f)-6.f*Crouch+MotionPitch*PostureWeight;
+         const bool bRifleStanceBlade=State.Family==TEXT("Rifle")&&bLeftGrip&&!State.bDual&&!Traversing
+             &&State.Action==EFPSBodyAction::None
+@@ -1207,7 +1209,17 @@
+                         FMath::DegreesToRadians(1.5f*Shot)).RotateVector(AimForward);
+                     const FQuat Barrel=FRotationMatrix::MakeFromXZ(Forward,FVector::UpVector).ToQuat();
+                     const FQuat Wrist=(Barrel*RifleHold.BarrelInHand.Inverse()).GetNormalized();
+-                    RifleAnchor=FTransform(Wrist,Seat-Wrist.RotateVector(RifleHold.StockInHand));
++                    FVector PalmOffset=-Wrist.RotateVector(RifleHold.StockInHand);
++                    if(State.Weapon==TEXT("ue_725"))
++                    {
++                        // The 725 carrier/short barrel may use a different
++                        // root frame from the R6 heel. A shoulder seat must
++                        // put the wrist in front of and below the heel.
++                        const FVector InBarrel=Barrel.UnrotateVector(PalmOffset);
++                        PalmOffset=Barrel.RotateVector(FVector(FMath::Clamp(InBarrel.X,19.,32.),
++                            FMath::Clamp(InBarrel.Y,-5.,5.),FMath::Clamp(InBarrel.Z,-12.,-3.)));
++                    }
++                    RifleAnchor=FTransform(Wrist,Seat+PalmOffset);
+                 }
+             }
+             FVector SwordAnchorOffset=FVector::ZeroVector;
+@@ -1325,7 +1337,47 @@
+             }
+             if(RifleAction)
+             {
+-                Targets[0]=ActionHands[0]*RifleAnchor;
++                FTransform HandDelta=ActionHands[0];
++                if(State.Family==TEXT("Rifle")&&State.bHasActionProgress&&State.ActionDuration>0.f&&
++                    (FPSBodyRifleMotion::UsesSourceBash(State)||State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty))
++                {
++                    // The source viewmodel can still be leaving ADS/draw at
++                    // entry or retain its last pose while a mag is parked.
++                    // Fade the carry-relative motion, never the magazine clock.
++                    const float Length=State.ActionDuration;
++                    const bool Bash=FPSBodyRifleMotion::UsesSourceBash(State);
++                    const float In=FMath::Min(Length*.20f,Bash?.085f:.16f);
++                    const float OutTime=FMath::Min(Length*.24f,Bash?.145f:.22f);
++                    const float Envelope=Ease(State.ActionProgress*Length/In)*Ease((1.f-State.ActionProgress)*Length/OutTime);
++                    HandDelta.Blend(FTransform::Identity,ActionHands[0],Envelope);
++                    if(Bash)
++                    {
++                        // Transfer the strike arc, not the entire camera-space
++                        // backswing. The 1P miss takes can pass through the
++                        // actor and reverse roll on the way into recovery.
++                        const FQuat Swing=HandDelta.GetRotation();
++                        const double Angle=FQuat::Identity.AngularDistance(Swing);
++                        constexpr double Limit=1.55;
++                        if(Angle>Limit)
++                            HandDelta.SetRotation(FQuat::Slerp(FQuat::Identity,Swing,Limit/Angle).GetNormalized());
++                        HandDelta.SetLocation(HandDelta.GetLocation().GetClampedToMaxSize(32.));
++                    }
++                }
++                Targets[0]=HandDelta*RifleAnchor;
++                if(FPSBodyRifleMotion::UsesSourceBash(State))
++                {
++                    const FVector Front=RifleAimDirection.GetSafeNormal2D();
++                    const FVector Right=FVector::CrossProduct(FVector::UpVector,Front);
++                    const FVector Mid=(RifleArms[0].Hip+RifleArms[1].Hip)*.5;
++                    const FVector FromMid=Targets[0].GetLocation()-Mid;
++                    const double Side=FVector::DotProduct(FromMid,Right);
++                    const double Depth=FVector::DotProduct(FromMid,Front);
++                    const double Drive=Ease(State.ActionProgress/.10f)*Ease((1.f-State.ActionProgress)/.18f);
++                    const FVector Correction=Front*FMath::Max(0.,25.+ChestArmorBulkCm-Depth)
++                        +Right*(FMath::Clamp(Side,8.,34.)-Side)
++                        +FVector::UpVector*(FMath::Clamp(FromMid.Z,-30.,6.)-FromMid.Z);
++                    Targets[0].AddToTranslation(Correction*Drive);
++                }
+                 if(bCoupledActionWrists&&ActionWristMask==3)Targets[1]=ActionHands[1].GetRelativeTransform(ActionHands[0])*Targets[0];
+             }
+             if(SwordPair)for(auto& Target:Targets)Target.AddToTranslation(SwordAnchorOffset);
+@@ -1372,7 +1424,7 @@
+                     Pose.GetComponentSpaceTransform(RightShoulderIdx).GetLocation(),
+                     Pose.GetComponentSpaceTransform(LeftShoulderIdx).GetLocation(),
+                     double(ChestArmorBulkCm));
+-                if(RifleArmSolver.LastWeaponInstance!=State.WeaponInstance)
++                if(!bHadRiflePair||RifleArmSolver.LastWeaponInstance!=State.WeaponInstance)
+                 {
+                     RifleArmSolver.Reset();
+                     RifleArmSolver.LastWeaponInstance=State.WeaponInstance;
+@@ -1386,6 +1438,31 @@
+             {
+                 Targets[1]=(RiflePair?CoupledLeftFromRight:(ActionWristMask==3?DynamicLeftFromRight:LeftGrip))*Targets[0];
+                 const bool bRifleReload=(RifleAction&&(State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty));
++                const bool RifleStrike=RiflePair&&FPSBodyRifleMotion::UsesSourceBash(State);
++                if(RifleStrike)
++                {
++                    // A released FPS palm can move off camera or even swap
++                    // sides within one frame. Resolve it in the body's guard
++                    // space. Keep a genuinely attached support hand rigid.
++                    const double Separation=FVector::Distance(CoupledLeftFromRight.GetLocation(),SingleContact.Ready.GetLocation());
++                    const double Free=FMath::SmoothStep(6.,20.,Separation);
++                    const FVector Forward=RifleAimDirection.GetSafeNormal2D();
++                    const FVector Left=FVector::CrossProduct(Forward,FVector::UpVector);
++                    const FVector Guard=RifleArms[1].Hip+Forward*(27.+ChestArmorBulkCm*.6)+Left*8.-FVector::UpVector*15.;
++                    FVector Support=FMath::Lerp(Targets[1].GetLocation(),Guard,Free);
++                    if(bHasHandHistory&&bHadRiflePair&&Delta>0.f&&Delta<.1f&&Free>.001)
++                    {
++                        const FVector Previous=LastHands[1].GetLocation();
++                        Support=Previous+(Support-Previous).GetClampedToMaxSize(430.*Delta);
++                    }
++                    Targets[1].SetLocation(Support);
++                    if(Free>0.)
++                    {
++                        const FQuat GuardWrist=(SingleContact.Ready*RifleAnchor).GetRotation();
++                        Targets[1].SetRotation(FQuat::Slerp(Targets[1].GetRotation(),GuardWrist,Free).GetNormalized());
++                    }
++                    CoupledLeftFromRight=Targets[1].GetRelativeTransform(Targets[0]);
++                }
+                 if(RiflePair&&bRifleReload)
+                     bRifleReloadFreePouch=RifleArmSolver.HandleUnreachableReloadSpan(Pose,Hands,Targets);
+                 if(!bRifleReloadFreePouch)
+@@ -1404,17 +1481,85 @@
+                     {
+                         FitHandPair(Pose,Targets);
+                     }
+-                    else if(RiflePair&&bRifleReload)
++                    else if(RiflePair&&(bRifleReload||RifleStrike))
+                     {
+                         const FVector ChestForward=RifleArmSolver.ForwardDirection();
+                         const FVector LeftPalm=Targets[1].GetLocation()+Targets[1].GetRotation().RotateVector(RifleArmSolver.PalmAxisLocal[1])*6.0;
+                         const double MinFront=FMath::Max(
+                             RifleArmSolver.FrontShiftForPoint(Targets[1].GetLocation(),8.5),
+                             RifleArmSolver.FrontShiftForPoint(LeftPalm,7.5));
+-                        if(MinFront>0.01)FitHandPair(Pose,Targets,ChestForward,float(MinFront),true);
++                        if(MinFront>0.01)FitHandPair(Pose,Targets,ChestForward,float(MinFront),false,5.f);
+                         else FitHandPair(Pose,Targets);
+                     }
+                     else FitHandPair(Pose,Targets);
++                    if(RiflePair&&State.Family==TEXT("Rifle"))
++                    {
++                        const FVector Shoulder=RifleArms[0].Hip;
++                        const auto W=Hands[0].GetCompactPoseIndex(Bones);
++                        const FVector E=Pose.GetComponentSpaceTransform(Bones.GetParentBoneIndex(W)).GetLocation();
++                        const double Reach=FVector::Distance(Shoulder,E)+FVector::Distance(E,Pose.GetComponentSpaceTransform(W).GetLocation());
++                        const FVector Offset=RifleArmSolver.FiringHandOffset(Shoulder,Targets[0].GetLocation(),
++                            RifleAimDirection,Reach,1.-.65*RifleReloadSolverAlpha);
++                        if(!Offset.IsNearlyZero(.01))
++                        {
++                            for(auto& Target:Targets)Target.AddToTranslation(Offset);
++                            FitHandPair(Pose,Targets);
++                        }
++                        const double Clearance=RifleArmSolver.ContactClearance(Targets);
++                        if(Clearance>.01)FitHandPair(Pose,Targets,RifleArmSolver.ForwardDirection(),float(Clearance),false,4.f);
++                        // Near the sternum, project the pair forward in the
++                        // aim plane, not along a sprinting torso's lateral
++                        // swing. This also guards the receiver end of a bash.
++                        const FVector Forward=RifleAimDirection.GetSafeNormal2D();
++                        const FVector Across=FVector::CrossProduct(Forward,FVector::UpVector);
++                        double Extra=0.;
++                        for(const auto& Target:Targets)
++                        {
++                            const FVector Local=Target.GetLocation()-RifleArmSolver.ShoulderMid;
++                            const double Distance=FMath::Abs(FVector::DotProduct(Local,Across));
++                            const double Near=1.-FMath::SmoothStep(8.,24.+ChestArmorBulkCm,Distance);
++                            const double Depth=FVector::DotProduct(Local,Forward);
++                            const double Height=FMath::SmoothStep(-60.,-38.,Local.Z);
++                            const double Safe=(RifleStrike?27.:21.)+ChestArmorBulkCm*.85;
++                            Extra=FMath::Max(Extra,(Safe-Depth)*Near*Height);
++                        }
++                        if(Extra>.01)
++                            FitHandPair(Pose,Targets,Forward,float(FMath::Min(Extra,38.)),false,12.f);
++                        if(RifleStrike)
++                        {
++                            // A rigid translation for the stock must not drag
++                            // a released palm back across the sternum.
++                            const double Free=FMath::SmoothStep(6.,20.,FVector::Distance(DynamicLeftFromRight.GetLocation(),
++                                SingleContact.Ready.GetLocation()));
++                            const FVector Palm=Targets[1].GetLocation();
++                            const FVector Local=Palm-RifleArms[1].Hip;
++                            const FVector Correction=Forward*FMath::Max(0.,23.+ChestArmorBulkCm*.7-FVector::DotProduct(Local,Forward))
++                                +Across*FMath::Max(0.,3.-FVector::DotProduct(Local,Across));
++                            Targets[1].SetLocation(Palm+Correction*Free);
++                            CoupledLeftFromRight=Targets[1].GetRelativeTransform(Targets[0]);
++                        }
++                        if(ChestArmorBulkCm>.01f)
++                        {
++                            // On a bladed stance the rear arm can cut across
++                            // the outer vest panel even with a clear wrist.
++                            // Keep the grip outside the sternum while reserving
++                            // the support hand's reach and its magazine frame.
++                            const double Lateral=FVector::DotProduct(Targets[0].GetLocation()-RifleArmSolver.ShoulderMid,Across);
++                            const double Armor=FMath::Clamp(double(ChestArmorBulkCm)/4.8,0.,1.);
++                            const double Shift=FMath::Clamp(16.+Lateral,0.,8.)*Armor;
++                            if(Shift>.01)FitHandPair(Pose,Targets,-Across,float(Shift),false,4.f);
++                        }
++                        if(Sprint>.001f&&ActionWristMask==0)
++                        {
++                            // Long belt-fed guns can exhaust the left arm's
++                            // reach. A forward-only push then has no solution
++                            // and the right wrist ends up behind the vest.
++                            const FVector Wrist=Targets[0].GetLocation()-RifleArmSolver.ShoulderMid;
++                            const double Rear=1.-FMath::SmoothStep(12.,27.+ChestArmorBulkCm,FVector::DotProduct(Wrist,Forward));
++                            const double Outward=FMath::Max(0.,13.+ChestArmorBulkCm*.5+FVector::DotProduct(Wrist,Across));
++                            if(Rear*Outward>.01)FitHandPair(Pose,Targets,-Across,float(Rear*Outward*Sprint),false,9.f);
++                        }
++                    }
+                 }
+             }
+             if(LeftSinglePair)FitLeftSinglePistol(Pose,Targets);
+@@ -1426,7 +1571,7 @@
+                     continue;
+                 }
+                 if(I==1&&!(ActionWristMask&2)&&bLeftGrip&&!FreeLeft&&!OffhandPistol&&!PistolBash&&State.Action!=EFPSBodyAction::Cast&&!(Traversing&&MotionWeight>ZERO_ANIMWEIGHT_THRESH))
+-                    Targets[1]=LeftGrip*Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones));
++                    Targets[1]=(RiflePair?CoupledLeftFromRight:LeftGrip)*Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones));
+                 if(I==1&&bCoupledActionWrists&&ActionWristMask==3&&!Traversing&&!bRifleReloadFreePouch)
+                     Targets[1]=(RiflePair?CoupledLeftFromRight:DynamicLeftFromRight)*Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones));
+                 FVector ElbowPole=FVector(I==0?-65:65,10,105-40*Crouch)*PoseScale;
+@@ -1547,18 +1692,28 @@
+             FTransform Targets[2];
+             Targets[Primary]=Pose.GetComponentSpaceTransform(Hands[Primary].GetCompactPoseIndex(Bones));
+             Targets[Support]=(LeftPrimary?RightGrip:LeftGrip)*Targets[Primary];
++            FitStrikeSupport(Pose,Targets,Primary);
+             // Fit the whole gun/grip group into both native arm reaches. Solving
+             // only the support arm clamps it short of the pistol/foregrip.
+             const bool ReloadClearance=FPSBodyPistolMotion::IsSingleReload(State);
+             if(ReloadClearance)FitSinglePistolReload(Pose,Targets,Primary);
+             else FitSinglePistolCarry(Pose,Targets,Primary);
+             FitSinglePistolArm(Pose,Targets[Primary],Primary,ReloadClearance);
+-            Targets[Support]=(LeftPrimary?RightGrip:LeftGrip)*Pose.GetComponentSpaceTransform(Hands[Primary].GetCompactPoseIndex(Bones));
++            if(State.Action!=EFPSBodyAction::GunBash)
++                Targets[Support]=(LeftPrimary?RightGrip:LeftGrip)*Pose.GetComponentSpaceTransform(Hands[Primary].GetCompactPoseIndex(Bones));
+             FitSinglePistolArm(Pose,Targets[Support],Support,ReloadClearance);
+             for(int32 I=0;I<2;++I)LastHands[I]=Pose.GetComponentSpaceTransform(Hands[I].GetCompactPoseIndex(Bones));
+         }
+-        if(bSinglePistolReference&&SingleContact.bReady)
+-        {
++        if(bSinglePistolReference)
++        {
++            if(!SingleContact.bReady&&Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
++            {
++                // Invalid equipment spans must not disable magazine insertion.
++                // Keep the donor's current two-hand relation for this frame.
++                const int32 Main=FPSBodySinglePistolSource::Primary(State);
++                SingleContact.Ready=Pose.GetComponentSpaceTransform(Hands[1-Main].GetCompactPoseIndex(Bones))
++                    .GetRelativeTransform(Pose.GetComponentSpaceTransform(Hands[Main].GetCompactPoseIndex(Bones)));
++            }
+             const int32 Primary=FPSBodySinglePistolSource::Primary(State),Support=1-Primary;
+             const FString Instance=State.WeaponInstance+(Primary?TEXT("/left"):TEXT("/right"));
+             if(SingleContactInstance!=Instance)
+@@ -1591,11 +1746,47 @@
+                 SingleSupportFit.Configure(Pose.GetComponentSpaceTransform(Spine.GetCompactPoseIndex(Bones)),PistolTorsoBind,
+                     Pose.GetComponentSpaceTransform(Pelvis.GetCompactPoseIndex(Bones)).GetLocation(),
+                     Pose.GetComponentSpaceTransform(RightShoulder).GetLocation(),Pose.GetComponentSpaceTransform(LeftShoulder).GetLocation());
++                SingleSupportFit.Radius+=FVector2D(.42,.78)*double(ChestArmorBulkCm);
++                SingleSupportFit.FrontOffset=3.+ChestArmorBulkCm*.55;
++                SingleSupportFit.Top+=7.;
+                 SingleSupportFit.bReload=Reload.Active;SingleSupportFit.Delta=Delta;
+                 SingleSupportFit.bLongGrip=SingleContact.Ready.GetLocation().Size()>20.;
+                 SingleSupportFit.ReloadPostureWeight=1.f-SingleReadyContactWeight;
+                 FTransform Holding=Pose.GetComponentSpaceTransform(PrimaryWrist);
+                 const auto& NativeHand=Primary?State.LeftHand:State.RightHand;
++                if(!Reload.Active&&!State.bSprinting&&State.Action==EFPSBodyAction::None&&
++                    !PistolBore[Primary].IsNearlyZero()&&State.AimPitch>0.f)
++                {
++                    // Let both arms contribute to upward aim before the final
++                    // spine correction. Rotating the entire torso by the full
++                    // elevation previously put the elbows behind the vest.
++                    const FVector Axis=Holding.TransformVectorNoScale(PistolBore[Primary]).GetSafeNormal();
++                    const double Elevation=FMath::Asin(FMath::Clamp(Axis.Z,-1.,1.));
++                    const double Desired=FMath::Asin(FMath::Clamp(RifleAimDirection.Z,-1.,1.));
++                    const double Raise=FMath::Clamp(Desired-Elevation,0.,.68)*FMath::SmoothStep(0.,12.,double(State.AimPitch));
++                    const FVector PitchAxis=FVector::CrossProduct(Axis,FVector::UpVector).GetSafeNormal();
++                    if(Raise>.001&&!PitchAxis.IsNearlyZero())
++                    {
++                        const FQuat Turn(PitchAxis,Raise);
++                        const FVector Pivot=Pose.GetComponentSpaceTransform(Primary?LeftShoulder:RightShoulder).GetLocation();
++                        Holding.SetLocation(Pivot+Turn.RotateVector(Holding.GetLocation()-Pivot));
++                        Holding.SetRotation((Turn*Holding.GetRotation()).GetNormalized());
++                        SingleSupportFit.Apply(Pose,Hands[Primary],Primary,Holding,1.f);
++                        Holding=Pose.GetComponentSpaceTransform(PrimaryWrist);
++                    }
++                }
++                if(Reload.Active&&NativeHand.bRevolver)
++                {
++                    // Clear the cylinder hand before deriving the loading palm.
++                    // Keep the contact pair intact through ejection and seating.
++                    const double Shift=SingleSupportFit.FrontShift(Holding.GetLocation());
++                    if(Shift>.01)
++                    {
++                        Holding.AddToTranslation(SingleSupportFit.Torso.GetUnitAxis(EAxis::Y)*FMath::Min(Shift,9.));
++                        SingleSupportFit.Apply(Pose,Hands[Primary],Primary,Holding,1.f);
++                        Holding=Pose.GetComponentSpaceTransform(PrimaryWrist);
++                    }
++                }
+                 if(Reload.Active&&!NativeHand.bRevolver&&(ActionWristMask&(1<<Primary)))
+                 {
+                     // The revolver donor's downward loading palm is unsuitable
+@@ -1644,7 +1835,13 @@
+                         const double SideShift=FMath::Max(0.,SingleSupportFit.Radius.X*.45-PrimaryInTorso.X*Sign);
+                         FitHandPair(Pose,Pair,Lateral,float(SideShift),true);
+                     }
+-                    else FitHandPair(Pose,Pair);
++                    else
++                    {
++                        const FVector Forward=SingleSupportFit.Torso.GetUnitAxis(EAxis::Y);
++                        const double Space=FMath::Max(SingleSupportFit.FrontShift(Pair[Primary].GetLocation()),
++                            SingleSupportFit.FrontShift(Pair[Support].GetLocation()));
++                        FitHandPair(Pose,Pair,Forward,float(Space),false,4.f);
++                    }
+                     // A foregrip pulls the entire gun back into reach at ready.
+                     // Release that carry offset over withdrawal, independently
+                     // of the support palm letting go; otherwise the gun jumps
+@@ -2095,7 +2292,11 @@
+                 return true;
+             };
+             bHasHammerLocomotion=HasLocomotion(TEXT("Warhammer"));
+-            bHasRifleLocomotion=HasLocomotion(TEXT("Rifle"));
++            const bool RifleReady=HasLocomotion(TEXT("Rifle"));
++            // A remote/cold equip can spend its first frames on Unarmed.Idle.
++            // Never keep that torso reference for the lifetime of this gun.
++            if(RifleReady!=bHasRifleLocomotion)Controls.bHasRifleRest=false;
++            bHasRifleLocomotion=RifleReady;
+             bHasHammerSourceCarry=false;
+             if(const auto* Carry=Clip(TEXT("Warhammer.Idle")))
+                 for(const auto& Marker:Carry->AuthoredSyncMarkers)
+@@ -2302,7 +2503,13 @@
+         Set(Action,ActionClip?ActionClip:IdleClip,Fraction*(ActionClip?ActionClip->GetPlayLength():0.f),false);
+         Upper.Weight=ActionClip&&!D->BodyState.bDual&&!FPSBodyPistolMotion::IsSingleReload(D->BodyState)?D->UpperAlpha:0.f;
+         const bool NativeSingle=D->UsesNativeSinglePistolSource();
+-        Controls.bSinglePistolReference=NativeSingle;SingleSource.Weight=NativeSingle?1.f:0.f;SingleSource.Delta=Dt;
++        // Retain the same upper-body donor under the independent strike.
++        // Switching to the generic pistol spine for one bash rotates both
++        // shoulders again on return and can move the free hand a full arm span.
++        const bool SingleStrike=D->BodyState.Action==EFPSBodyAction::GunBash&&
++            (FPSBodyPistolMotion::IsRightSingle(D->BodyState)||FPSBodyPistolMotion::HasRightSupport(D->BodyState))&&
++            D->BodyState.Motion==EFPSBodyMotion::Ground&&Clip(TEXT("SinglePistol.Source.Idle"));
++        Controls.bSinglePistolReference=NativeSingle;SingleSource.Weight=(NativeSingle||SingleStrike)?1.f:0.f;SingleSource.Delta=Dt;
+         const FString SinglePrefix=TEXT("SinglePistol.Source.");
+         const bool SingleCrouched=D->CrouchAlpha>.5f;
+         const FString ReadyRole=(SingleCrouched?TEXT("Crouch."):TEXT(""))+FString(D->Speed>10.f?TEXT("Walk"):TEXT("Idle"));
+@@ -2419,6 +2626,7 @@
+         for(int32 Side=0;Side<2;++Side)
+         {
+             GunAim.Guns[Side]=D->GunAimFrames[Side];
++            Controls.PistolBore[Side]=GunAim.Guns[Side].bValid?GunAim.Guns[Side].Forward:FVector::ZeroVector;
+             const auto& Hand=Side==0?GunState.RightHand:GunState.LeftHand;
+             // The other pistol may still aim while its partner reloads. Paired
+             // grips yield the entire upper body to reload/cast/interaction takes.
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyLaser.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyLaser.cpp
+@@ -16,10 +16,13 @@
+     for(int32 Rig=0;Rig<LocalWeapons.Num()&&Rig<2;++Rig)
+     {
+         const auto& Weapon=LocalWeapons[Rig];
+-        if(Weapon.GunInstance.IsEmpty())continue;
++        const FString& Instance=Weapon.AttachHand==1?DisplayState.OffhandInstance:DisplayState.WeaponInstance;
++        if(Weapon.GunInstance.IsEmpty()||Weapon.GunInstance!=Instance||!HasMatchingMotionRig(Rig)
++            ||!DisplayState.Contacts.Rigs[Rig].Visible||ConsumableStowsTacticalEffects(Rig))continue;
+         for(int32 Part=0;Part<Weapon.SourceTacticalDevices.Num()&&Part<64;++Part)
+             if(const auto* Device=Weapon.SourceTacticalDevices[Part].Get())
+             {
++                if(!DisplayState.Contacts.Rigs[Rig].VisibleParts.IsValidIndex(Part)||!DisplayState.Contacts.Rigs[Rig].VisibleParts[Part])continue;
+                 FFPSBodyLaserSample Sample;
+                 if(!Device->ReadLaserSample(Sample))continue;
+                 Sample.RigIndex=Rig;Sample.PartIndex=Part;Sample.Schema=Weapon.MotionSchema;
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyMotion.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyMotion.cpp
+@@ -71,14 +71,16 @@
+     USkeletalMeshComponent*& WorldHost,UStaticMeshComponent*& WorldPart) const
+ {
+     WorldHost=nullptr;WorldPart=nullptr;
++    if(!Source||!SourcePart)return false;
+     for(int32 I=0;I<LocalWeapons.Num();++I)
+     {
+-        if(LocalWeapons[I].Source.Get()!=Source||!MotionBindings.IsValidIndex(I))continue;
++        if(LocalWeapons[I].Source.Get()!=Source||!HasMatchingMotionRig(I))continue;
+         const int32 Part=LocalWeapons[I].SourceParts.IndexOfByPredicate([&](const auto& P){return P.Get()==SourcePart;});
+         const auto& Binding=MotionBindings[I];
+         if(!Binding.Parts.IsValidIndex(Part))return false;
+         WorldHost=Binding.Mesh.Get();WorldPart=Binding.Parts[Part].Get();
+-        return Drawn(WorldHost)&&Drawn(WorldPart);
++        return Drawn(WorldHost)&&Drawn(WorldPart)&&WorldPart->GetStaticMesh()==SourcePart->GetStaticMesh()
++            &&!IsWorldWeaponStowed(WorldHost);
+     }
+     return false;
+ }
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp
+@@ -1,5 +1,6 @@
+ #include "FPSPlayerBodyComponent.h"
+ #include "../Weapons/PolymerMagazine.h"
++#include "../Weapons/OverUnder725Fittings.h"
+ #include "../Weapons/WeaponMagazineDrop.h"
+ #include "../Weapons/M1911MagazineVisual.h"
+ #include "../Weapons/Kukri/GhostScytheMist.h"
+@@ -75,7 +76,7 @@
+     const FString& Instance=Offhand?DisplayState.OffhandInstance:DisplayState.WeaponInstance;
+     const FString& Expected=!Weapon.ItemInstance.IsEmpty()?Weapon.ItemInstance:Weapon.GunInstance;
+     return Rig.Valid&&Rig.Schema==Weapon.MotionSchema&&Rig.Bones.Num()==Weapon.MotionBones.Num()
+-        &&Rig.Parts.Num()==Binding.Parts.Num()&&(Expected.IsEmpty()||Expected==Instance);
++        &&Rig.Parts.Num()==Binding.Parts.Num()&&Rig.VisibleParts.Num()==Rig.Parts.Num()&&(Expected.IsEmpty()||Expected==Instance);
+ }
+ 
+ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
+@@ -88,7 +89,11 @@
+     const bool SameChannel=SmoothedContacts.Channel==Incoming.Channel;
+     BodyAnimation->ActionFingerMask=Incoming.Fingers;BodyAnimation->ActionWristMask=Incoming.Wrists;
+     BodyAnimation->bCoupledActionWrists=Incoming.CoupledWrists;
+-    if(FPSBodyPistolMotion::UsesPrimaryReload(DisplayState)&&!HasMatchingMotionRig(0))
++    // Do not interpret a relative rifle wrist as an absolute position while
++    // the matching equipment/parts are in flight, or a support sample is missing.
++    const bool RelativeRifle=FPSBodyRifleMotion::UsesHoldSpace(DisplayState);
++    if((RelativeRifle&&(!HasMatchingMotionRig(0)||!Incoming.CoupledWrists||!Incoming.HasSupportGrip||Incoming.Wrists!=3))
++        ||(FPSBodyPistolMotion::UsesPrimaryReload(DisplayState)&&!HasMatchingMotionRig(0)))
+     {BodyAnimation->ActionFingerMask=BodyAnimation->ActionWristMask=0;BodyAnimation->bCoupledActionWrists=false;}
+     for(int32 I=0;I<MotionBindings.Num();++I)
+     {
+@@ -145,6 +150,11 @@
+     else if(RightSupport)BodyAnimation->RightGripFromLeft=BaseRightSupportGrip;
+     else if(SmoothedContacts.HasSupportGrip)BodyAnimation->LeftGripFromRight=BaseSupportGrip;
+     SmoothedContacts.HasSupportGrip=SupportReady;
++    // Interpolating two absolute wrists independently shortens the grip
++    // across fast rotations. Recompose from the same live support frame used
++    // by the magazine solver, including the first sample after a channel change.
++    if(RelativeRifle&&BodyAnimation->bCoupledActionWrists&&SupportReady)
++        BodyAnimation->ActionHands[1]=BodyAnimation->LeftGripFromRight*BodyAnimation->ActionHands[0];
+     // Ready clips can change their actual support palm for ADS and fitted
+     // foregrips. Capture those contacts while holding, then retain the last
+     // ready contact across reload retrieval and the independent sprint clip.
+@@ -152,8 +162,15 @@
+         DisplayState.Action==EFPSBodyAction::None&&!DisplayState.bSprinting&&
+         !DisplayState.RightHand.bReloading&&!DisplayState.LeftHand.bReloading)
+     {
+-        BodyAnimation->SinglePistolContact.Ready=SmoothedContacts.SupportGrip;
+-        BodyAnimation->SinglePistolContact.bReady=true;
++        // A stowed/off-screen hand in a draw or tactical overlay can be
++        // 80+ cm from the firing palm. Never promote it to a persistent
++        // ready grip. Keep the installed two-hand bind during the overlay.
++        const FTransform& Base=RightSupport?BaseRightSupportGrip:BaseSupportGrip;
++        const FTransform& Live=SmoothedContacts.SupportGrip;
++        const bool NearGun=Live.GetLocation().SizeSquared()<FMath::Square(32.);
++        const FTransform& Ready=NearGun?Live:Base;
++        BodyAnimation->SinglePistolContact.Ready=Ready;
++        BodyAnimation->SinglePistolContact.bReady=Ready.GetLocation().SizeSquared()<FMath::Square(32.);
+     }
+     const auto& Ref=GetBodyMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
+     if(MotionFingerAsset!=GetBodyMesh()->GetSkeletalMeshAsset())
+@@ -430,7 +447,17 @@
+             {
+                 const auto& Definition=Binding.Definition;
+                 FTransform Muzzle=Definition.GunMuzzleInRoot*Mesh->GetSocketTransform(TEXT("WPN_root"),RTS_Component);
+-                if(Binding.Parts.IsValidIndex(Definition.MuzzlePart))
++                // The 725 barrels pivot independently of WPN_root. A muzzle
++                // captured during draw/open is not the closed rifle's aim.
++                // Read the published barrel on both the owner and observers.
++                if(Definition.GunDefinition==OverUnder725::Id&&Mesh->DoesSocketExist(OverUnder725::BarrelJoint))
++                {
++                    FVector Pivot,Axis,Up;
++                    OverUnder725::PresentationFrame(*Mesh,RTS_Component,Pivot,Axis,Up);
++                    Muzzle=FTransform(FRotationMatrix::MakeFromXZ(Axis,Up).ToQuat(),
++                        Mesh->GetSocketTransform(TEXT("WPN_SOCKET_Muzzle"),RTS_Component).GetLocation());
++                }
++                else if(Binding.Parts.IsValidIndex(Definition.MuzzlePart))
+                     if(const auto* Part=Binding.Parts[Definition.MuzzlePart].Get())
+                     {
+                         // Same fitted muzzle attachment and axis as world gun FX.
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyNetwork.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyNetwork.cpp
+@@ -1,6 +1,7 @@
+ #include "FPSPlayerBodyComponent.h"
+ #include "../Weapons/PolymerMagazine.h"
+ #include "FPSBodyHighlandMotion.h"
++#include "FPSBodyRifleMotion.h"
+ #include "FPSBodyWarhammerMotion.h"
+ #include "FPSBodyKukriMotion.h"
+ #include "FPSBodyConsumeMotion.h"
+@@ -56,7 +57,8 @@
+             &&FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate))
+         ||(ShadowStep::IsBodyVariant(A.ActionVariant)&&A.ActionVariant==B.ActionVariant
+             &&FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate))
+-        ||(FPSBodyWarhammerMotion::UsesQuickMeleeWrists(A)&&B.Action==A.Action&&B.ActionVariant==A.ActionVariant
++        ||((FPSBodyWarhammerMotion::UsesQuickMeleeWrists(A)||FPSBodyRifleMotion::UsesSourceBash(A))
++            &&B.Action==A.Action&&B.ActionVariant==A.ActionVariant
+             &&FMath::IsNearlyZero(A.ActionProgressRate)!=FMath::IsNearlyZero(B.ActionProgressRate))
+         ||A.bHasHandholds!=B.bHasHandholds||A.bDual!=B.bDual||A.bOffhandPistol!=B.bOffhandPistol
+         ||A.RightHand.bReloading!=B.RightHand.bReloading||A.LeftHand.bReloading!=B.LeftHand.bReloading
+@@ -104,7 +106,7 @@
+             // The knife executor supplies its exact haste / hit-stop rate.
+             // Finite differencing would advance a just-paused contact remotely.
+             if(!FPSBodyKukriMotion::HasExecutorClock(DisplayState)&&!FPSBodyHighlandMotion::IsSweep(DisplayState.ActionVariant)&&!ChainSlashMotion::IsVariant(DisplayState.ActionVariant)&&!LeapStrike::IsBodyVariant(DisplayState.ActionVariant)&&!ShadowStep::IsBodyVariant(DisplayState.ActionVariant)&&DisplayState.Action!=EFPSBodyAction::Consume
+-                &&!FPSBodyWarhammerMotion::UsesQuickMeleeWrists(DisplayState)
++                &&!FPSBodyWarhammerMotion::UsesQuickMeleeWrists(DisplayState)&&!FPSBodyRifleMotion::UsesSourceBash(DisplayState)
+                 &&!(DisplayState.Action==EFPSBodyAction::GunBash &&
+                    (DisplayState.ActionVariant==TEXT("PistolBash") || DisplayState.ActionVariant==TEXT("PistolBashRight") ||
+                     DisplayState.ActionVariant==TEXT("PistolBashLeft") || DisplayState.ActionVariant==TEXT("StaffOffhandBash"))))
+--- a/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
++++ b/Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp
+@@ -1,4 +1,5 @@
+ #include "FPSPlayerBodyComponent.h"
++#include "../Weapons/OverUnder725Fittings.h"
+ #include "../Weapons/WeaponOwnershipPreloadSubsystem.h"
+ #include "../Weapons/AKMBodyExterior.h"
+ #include "../Weapons/QBZ191HeatComponent.h"
+@@ -588,8 +589,18 @@
+             GetOwner()->AddInstanceComponent(Part);Part->SetStaticMesh(AssetPart);
+             const bool RigidGrip=DefinitionPart.Socket==TEXT("WPN_root")&&LMG
+                 &&DefinitionPart.Mesh.ToSoftObjectPath().GetLongPackageName()==LMGStabilityGrip::MeshPath(GunId);
+-            Part->SetupAttachment(Weapon,RigidGrip?DefinitionPart.Socket:NAME_None);
+-            Part->SetRelativeTransform((RigidGrip||DefinitionPart.Socket.IsNone())?DefinitionPart.RelativeTransform
++            // Keep the 725 clamp on the same mechanical bone as the visible
++            // barrels. Interpolating an independent part pose across a break
++            // action can otherwise leave its emitter in the draw pose.
++            // RaisedIronPoints interprets the Falcon's local transform in
++            // WPN_root units. Flattening its parent here would apply the
++            // animated weapon-root rotation twice when computing the sights.
++            const bool FalconExterior=AssetPart->GetPathName()==AKMBlackFalcon::MeshPath;
++            const bool FollowSocket=RigidGrip||(FalconExterior&&DefinitionPart.Socket==TEXT("WPN_root"))
++                ||(DefinitionPart.Socket==OverUnder725::BarrelJoint
++                &&!DefinitionPart.TacticalKind.IsNone()&&OverUnder725::Matches(Weapon));
++            Part->SetupAttachment(Weapon,FollowSocket?DefinitionPart.Socket:NAME_None);
++            Part->SetRelativeTransform((FollowSocket||DefinitionPart.Socket.IsNone())?DefinitionPart.RelativeTransform
+                 :DefinitionPart.RelativeTransform*Weapon->GetSocketTransform(DefinitionPart.Socket,RTS_Component));
+             WorldEquipmentHands.Add(Part,static_cast<uint8>(Side));
+             if(BodyAnimation)BodyAnimation->HeldWeaponHands|=static_cast<uint8>(1u<<Side);
+@@ -608,7 +619,7 @@
+             }
+             if(DefinitionPart.TacticalKind==FName(SecondaryShield::Id))
+                 Part->ComponentTags.AddUnique(SecondaryShield::DeviceTag);
+-            if(AssetPart->GetPathName()==AKMBlackFalcon::MeshPath)
++            if(FalconExterior)
+                 Part->ComponentTags.AddUnique(TEXT("AKM.BlackFalcon"));
+             if(LMG&&!DefinitionPart.bVisible)
+             {
+--- a/Source/FPSGAME/Weapons/RifleReload3PAudit.cpp
++++ b/Source/FPSGAME/Weapons/RifleReload3PAudit.cpp
+@@ -712,12 +712,12 @@
+                     Clip = bEmpty ? Pawn->DrumReloadEmptyAnimation.Get() : Pawn->DrumReloadAnimation.Get();
+                 if (Pawn->HasLMG201ClothBox())
+                     Clip = bEmpty ? Pawn->LMG201ClothReloadEmptyAnimation.Get() : Pawn->LMG201ClothReloadAnimation.Get();
+-                if (FString(C.Weapon) == TEXT("ue_m4a1") && !Pawn->bDrumInstalled && (FString(C.Mag) == TEXT("false") || FString(C.Mag) == TEXT("ext_mag")))
++                if (!Pawn->UsesMW19RifleMotion() && FString(C.Weapon) == TEXT("ue_m4a1") && !Pawn->bDrumInstalled && (FString(C.Mag) == TEXT("false") || FString(C.Mag) == TEXT("ext_mag")))
+                 {
+                     if (auto* Ext = LoadObject<UAnimSequence>(nullptr, bEmpty ? TEXT("/Game/Weapons/ExtMagContact20260919/A_M4_ExtContact_reload_empty") : TEXT("/Game/Weapons/ExtMagContact20260919/A_M4_ExtContact_reload")))
+                         if (Ext->GetSkeleton() == Source->GetSkeletalMeshAsset()->GetSkeleton()) Clip = Ext;
+                 }
+-                else if (FString(C.Weapon) == TEXT("ue_akm") && FString(C.Mag) == TEXT("ext_mag") && AKMSoviet::Matches(Source))
++                else if (!Pawn->UsesMW19RifleMotion() && FString(C.Weapon) == TEXT("ue_akm") && FString(C.Mag) == TEXT("ext_mag") && AKMSoviet::Matches(Source))
+                 {
+                     if (auto* Ext = LoadObject<UAnimSequence>(nullptr, bEmpty ? TEXT("/Game/Weapons/ExtMagContact20260919/A_AKM_ExtContact_reload_empty") : TEXT("/Game/Weapons/ExtMagContact20260919/A_AKM_ExtContact_reload")))
+                         if (Ext->GetSkeleton() == Source->GetSkeletalMeshAsset()->GetSkeleton()) Clip = Ext;
+--- a/Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp
++++ b/Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp
+@@ -1,6 +1,9 @@
+ #include "TacticalDeviceComponent.h"
+ #include "Throwables/FPSThrowableComponent.h"
+ #include "../WorldGeneration/VillageOilCarry.h"
++#include "../Movement/HorseRiderComponent.h"
++#include "../Movement/FPSFurnitureRestComponent.h"
++#include "../Movement/PlayerKnockdownComponent.h"
+ #include "TacticalDeviceVariants.h"
+ #include "RedLaserAssets.h"
+ #include "OverUnder725Fittings.h"
+@@ -367,12 +370,37 @@
+     if(bWorldPresentation||!Part||Part!=Body||!Part->GetStaticMesh()||!TacticalDeviceVariants::IsDevice(Kind))return false;
+     Variant=FName(*Kind);bAuthoredAxis=bUseAuthoredEmitterAxis;return true;
+ }
++bool UTacticalDeviceComponent::CanEmit(const AFPSGAMECharacter* Pawn,const UFPSPlayerBodyComponent* WorldBody) const
++{
++    // Beam, spot and light are independent primitives. OwnerNoSee alone also
++    // hides the viewmodel for scopes/F6, so use hand ownership and view state.
++    if(!Pawn||!WorldBody||bPresentationHidden||Pawn->IsHidden()||Pawn->IsLocallyControlled()==bWorldPresentation
++        ||!IsValid(Host)||!Host->IsVisible()||Host->bHiddenInGame||!IsValid(Body)
++        ||!Body->IsVisible()||Body->bHiddenInGame||!Body->GetStaticMesh())return false;
++    const auto& State=WorldBody->CurrentBodyState();
++    if(State.Action==EFPSBodyAction::Dead||State.Motion==EFPSBodyMotion::Vault||State.Motion==EFPSBodyMotion::Mantle
++        ||WorldBody->IsWorkstationIdle()||UHorseRiderComponent::IsRiding(Pawn)
++        ||UFPSFurnitureRestComponent::IsResting(Pawn)||UPlayerKnockdownComponent::IsKnockedDownOrPending(Pawn)
++        ||UVillageOilCarry::IsStowingEquipment(Pawn)||UFPSThrowableComponent::IsStowingEquipment(Pawn)
++        ||(HK416SilentHunter::InstalledOn(Host)&&UHK416SilentHunterPulseComponent::IsStealthedActor(Pawn)))return false;
++    if(bWorldPresentation)return !WorldBody->ConsumableStowsTacticalEffects(WorldRigIndex);
++    const auto* PC=Pawn->GetController<APlayerController>();
++    const AActor* View=PC?PC->GetViewTarget():nullptr;
++    if(!PC||!Pawn->FirstPersonCamera||PC->HiddenActors.Contains(Pawn)||(View&&View!=Pawn&&View!=PC)
++        ||(!Pawn->HasInventoryWeapon()&&!Pawn->HasOffhandPistol())||Pawn->IsTraversing()
++        ||ConsumableStowsTacticalEffects(Pawn,Host))return false;
++    if(auto* GI=Pawn->GetGameInstance())if(auto* G=GI->GetSubsystem<UGunsmithSystem>();G&&G->IsOpen())return false;
++    return true;
++}
++
+ bool UTacticalDeviceComponent::ReadLaserSample(FFPSBodyLaserSample& Out) const
+ {
+-    if(bWorldPresentation||bPresentationHidden||!bLaserSampleValid||!IsComponentTickEnabled()
+-        ||ConsumableStowsTacticalEffects(GetOwner(),Host)||UVillageOilCarry::IsStowingEquipment(GetOwner())
+-        ||UFPSThrowableComponent::IsStowingEquipment(GetOwner())
+-        ||!GetWorld()||GetWorld()->GetTimeSeconds()-LaserSampleAt>.15)return false;
++    if(bWorldPresentation||!bLaserSampleValid||!IsComponentTickEnabled()||!GetWorld()
++        ||GetWorld()->GetTimeSeconds()-LaserSampleAt>.15)return false;
++    // Body snapshots run before the post-update device tick. Do not send the
++    // previous frame's still-valid hit on the first frame of a stow.
++    const auto* Pawn=Cast<AFPSGAMECharacter>(GetOwner());
++    if(!Pawn||!CanEmit(Pawn,Pawn->FindComponentByClass<UFPSPlayerBodyComponent>()))return false;
+     Out.End=LaserSampleEnd;Out.Normal=LaserSampleNormal;Out.bDot=bLaserSampleDot;return true;
+ }
+ void UTacticalDeviceComponent::ConfigureWorld(const FString& Variant,USkeletalMeshComponent* Rifle,UStaticMeshComponent* Device,
+@@ -699,49 +727,23 @@
+     // Keep visible primitives registered between frames so their previous
+     // transforms survive for velocity/temporal reconstruction. Visibility is
+     // resolved once below, or cleared immediately by an inactive/occluded path.
+-    if(bPresentationHidden){HideEffects();return;}
+     const auto* C=Cast<AFPSGAMECharacter>(GetOwner());
+-    if(!C||(!bWorldPresentation&&!C->IsLocallyControlled())){HideEffects();return;}
+-    // Food/drinks lower the offhand pistol or, for two-hand food, the whole rig.
+-    // Beam/dot/light are independent world primitives and do not inherit it.
+-    // Keep the configured switch state; normal emission resumes after recovery.
+-    if(ConsumableStowsTacticalEffects(C,Host)||UVillageOilCarry::IsStowingEquipment(C)||UFPSThrowableComponent::IsStowingEquipment(C)){HideEffects();return;}
+-    // Workbench views hide the pawn through PlayerController::HiddenActors, which
+-    // does not change AActor::IsHidden(). Beam/dot/light are independent world
+-    // primitives, so they must be hidden explicitly or a gold laser stays drawn
+-    // across the alchemy table (and the other first-person workbenches).
+-    if(const auto* PC=C?C->GetController<APlayerController>():nullptr;PC&&PC->HiddenActors.Contains(C)){HideEffects();return;}
+-    // Preview and dropped-weapon rigs keep geometry, never illuminate the live world.
+-    if(C->IsHidden()||!Host||!Host->IsVisible()||Host->bHiddenInGame||!Body||!Body->IsVisible()||Body->bHiddenInGame||!Body->GetStaticMesh()){HideEffects();return;}
+-    // Independent light and beam primitives do not inherit the mesh's cloak MID.
+-    if(HK416SilentHunter::InstalledOn(Host)&&UHK416SilentHunterPulseComponent::IsStealthedActor(C)){HideEffects();return;}
+-    if(!bWorldPresentation&&(!C->GetController()||!C->FirstPersonCamera||(!C->HasInventoryWeapon()&&!C->HasOffhandPistol())||C->IsTraversing())){HideEffects();return;}
+-    if(!bWorldPresentation)if(auto* GI=C->GetGameInstance())if(auto* G=GI->GetSubsystem<UGunsmithSystem>();G&&G->IsOpen()){HideEffects();return;}
++    const auto* WorldBody=C?C->FindComponentByClass<UFPSPlayerBodyComponent>():nullptr;
++    if(!CanEmit(C,WorldBody)){HideEffects();return;}
+     USkeletalMeshComponent* VisibleHost=Host;
+     UStaticMeshComponent* VisibleDevice=Body;
+-    const auto* WorldBody=C->FindComponentByClass<UFPSPlayerBodyComponent>();
+-    // Remote flashlights return before ResolveLaserSample and have no active
+-    // local consumable executor. Gate all world effects on the shared body state.
+-    if(bWorldPresentation)
+-    {
+-        if(!WorldBody||WorldBody->IsWorkstationIdle()||WorldBody->ConsumableStowsTacticalEffects(WorldRigIndex))
+-        {HideEffects();return;}
+-        const auto& State=WorldBody->CurrentBodyState();
+-        if(State.Action==EFPSBodyAction::Dead||State.Motion==EFPSBodyMotion::Vault||State.Motion==EFPSBodyMotion::Mantle)
+-        {HideEffects();return;}
+-    }
+     const bool ThirdPerson=bWorldPresentation||(WorldBody&&WorldBody->IsThirdPersonViewEnabled());
+     if(ThirdPerson&&!bWorldPresentation&&!WorldBody->ResolveWorldWeaponPart(Host,Body,VisibleHost,VisibleDevice))
+     {HideEffects();return;}
+     if(ThirdPerson)VisibleHost->UpdateChildTransforms();
+     if(!VisibleDevice->DoesSocketExist(TEXT("Emitter"))){HideEffects();return;}
+-    // F6 changes only the visible emitter, not the gameplay ray or shared dot.
+-    const bool NativeRay=!bWorldPresentation&&TacticalDeviceVariants::IsLaser(Kind);
+-    auto* RayDevice=NativeRay?Body.Get():VisibleDevice;
+-    auto* RayHost=NativeRay?Host.Get():VisibleHost;
++    // Both sockets must come from the same posed rail. A hidden sprint
++    // viewmodel may point vertically while the world rifle is shouldered.
++    auto* RayDevice=VisibleDevice;
++    auto* RayHost=VisibleHost;
+     // M24 stays in ADS during its shot/bolt clip. The laser follows the fitted
+     // rail through both magazine reloads and that clip, even while aim is allowed.
+-    const bool bFollowM24Action=NativeRay&&(C->IsM24Weapon()||C->Is725Weapon())&&(C->IsReloading()||C->IsRevolverFireActionPlaying());
++    const bool bFollowM24Action=!ThirdPerson&&TacticalDeviceVariants::IsLaser(Kind)&&(C->IsM24Weapon()||C->Is725Weapon())&&(C->IsReloading()||C->IsRevolverFireActionPlaying());
+     FTransform PosedDeviceWorld;
+     if(bFollowM24Action)PosedDeviceWorld=RayDevice->GetRelativeTransform()*RayHost->GetSocketTransform(RayDevice->GetAttachSocketName());
+     const auto RaySocket=[&](FName Socket)
+@@ -752,7 +754,6 @@
+         return RayDevice->GetSocketLocation(Socket);
+     };
+     const FVector Origin=RaySocket(TEXT("Emitter"));
+-    const FVector RenderOrigin=VisibleDevice==RayDevice?Origin:VisibleDevice->GetSocketLocation(TEXT("Emitter"));
+     FVector LocalForward;
+     FVector Direction;
+     if(bUseAuthoredEmitterAxis && RayDevice->DoesSocketExist(TEXT("AimGuide")))
+@@ -767,8 +768,7 @@
+     FVector Eye=bWorldPresentation?C->GetPawnViewLocation():C->FirstPersonCamera->GetComponentLocation();
+     // An emitter clipping through a wall must not light or lase the far side.
+     if(Direction.IsNearlyZero()||Direction.ContainsNaN()||Origin.ContainsNaN()){HideEffects();return;}
+-    if((!bWorldPresentation||Kind==TEXT("flashlight"))
+-        &&GetWorld()->LineTraceSingleByChannel(Hit,Eye,Origin,ECC_Visibility,Params)){HideEffects();return;}
++    if(GetWorld()->LineTraceSingleByChannel(Hit,Eye,Origin,ECC_Visibility,Params)){HideEffects();return;}
+     if(Kind==TEXT("flashlight"))
+     {
+         // Possession can complete after the equipment was configured.
+@@ -800,26 +800,29 @@
+     Beam->SetCustomPrimitiveDataFloat(0,ScopeAlpha);
+     // The emitter follows the posed gun even across ADS, recoil and cover edges.
+     // Only its own trace can shorten the ray. A near/far change under the camera
+-    // reticle must never change the beam direction. Observers reuse the owner's hit.
++    // reticle must never change the beam direction. A fresh, matching
++    // owner sample authorizes the remote beam, never a stale world endpoint.
+     FFPSBodyLaserSample WorldSample;
+     if(bWorldPresentation&&(!WorldBody||!WorldBody->ResolveLaserSample(WorldRigIndex,WorldPartIndex,WorldSchema,WorldSample)))
+     {HideEffects();return;}
+     bool bShowDot=false;
+     FVector Normal=FVector::UpVector;
+     FVector End=Origin+Direction*Range;
+-    if(bWorldPresentation)
+-    {
+-        End=WorldSample.End;Normal=WorldSample.Normal;bShowDot=WorldSample.bDot;
+-    }
+-    else if(GetWorld()->LineTraceSingleByChannel(Hit,Origin,End,ECC_Visibility,Params))
+-    {
++    if(GetWorld()->LineTraceSingleByChannel(Hit,Origin,End,ECC_Visibility,Params))
++    {
++        if(Hit.bStartPenetrating){HideEffects();return;}
+         End=Hit.ImpactPoint;
+         Normal=Hit.ImpactNormal.GetSafeNormal();
+         // A volumetric sphere can protrude through thin receivers or walls.
+         // Keep the entire shallow spot on the struck side of the surface.
++        // Do not re-use a dot behind local cover. Keep the owner's surface
++        // sample when it still coincides with this ray within the dot radius.
++        if(bWorldPresentation&&WorldSample.bDot&&FVector::DistSquared(End,WorldSample.End)<.64
++            &&FVector::DotProduct(Normal,WorldSample.Normal)>.99)
++            Normal=WorldSample.Normal;
+         const FVector Spot=End+Normal*.03f;
+         FHitResult Occlusion;
+-        bShowDot=!Hit.bStartPenetrating&&FVector::DotProduct(Normal,Eye-End)>0.f&&
++        bShowDot=FVector::DotProduct(Normal,Eye-End)>0.f&&
+             !GetWorld()->LineTraceSingleByChannel(Occlusion,Eye,Spot,ECC_Visibility,Params);
+     }
+     if(bShowDot)
+@@ -848,19 +851,14 @@
+         bLaserSampleValid=true;LaserSampleAt=GetWorld()->GetTimeSeconds();
+         LaserSampleEnd=End;LaserSampleNormal=Normal;bLaserSampleDot=bShowDot;
+     }
+-    // Clip a differently positioned world/F6 beam at its own obstruction, but
+-    // never replace the shared surface spot with a second observer-only hit.
+-    FVector BeamEnd=End;
+-    if((bWorldPresentation||(NativeRay&&ThirdPerson))
+-        &&GetWorld()->LineTraceSingleByChannel(Hit,RenderOrigin,End,ECC_Visibility,Params))BeamEnd=Hit.ImpactPoint;
+-    const float Length=FVector::Distance(RenderOrigin,BeamEnd);
++    const float Length=FVector::Distance(Origin,End);
+     const bool bShowBeam=Length>.1f&&ScopeAlpha<1.f;
+     if(bShowBeam)
+     {
+         // Physical centimetres keep the subtle flowing threads the same size
+         // as the ray shortens at walls; GPU time drives motion without CPU particles.
+         if(Kind==TacticalDeviceVariants::BlessedLaser)Beam->SetCustomPrimitiveDataFloat(1,Length);
+-        Beam->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(BeamEnd-RenderOrigin).ToQuat(),(RenderOrigin+BeamEnd)*.5f,
++        Beam->SetWorldTransform(FTransform(FRotationMatrix::MakeFromZ(Direction).ToQuat(),(Origin+End)*.5f,
+             FVector(.004f,.004f,Length/100.f)));
+     }
+     Beam->SetVisibility(bShowBeam);
+--- a/Source/FPSGAME/Weapons/TacticalDeviceComponent.h
++++ b/Source/FPSGAME/Weapons/TacticalDeviceComponent.h
+@@ -11,6 +11,7 @@
+     GENERATED_BODY()
+ public:
+     UTacticalDeviceComponent();
++    friend class UShotgunAttachmentAuditCommandlet;
+ #if WITH_EDITOR
+     static int32 ExportRailSources(const FString& Directory);
+ #endif
+@@ -40,6 +41,7 @@
+     UPROPERTY(Transient) TObjectPtr<class UStaticMeshComponent> Beam;
+     UPROPERTY(Transient) TObjectPtr<class USpotLightComponent> Light;
+     UPROPERTY(Transient) TObjectPtr<class USkeletalMeshComponent> Host;
++    bool CanEmit(const class AFPSGAMECharacter* Pawn,const class UFPSPlayerBodyComponent* WorldBody) const;
+     void HideEffects();
+     void InitializeEffects();
+     UPROPERTY(Transient) TObjectPtr<class UMaterialInterface> BlessedDotMaterial;
+--- a/Source/FPSGAME/Weapons/ThirdPersonAuditProbe.cpp
++++ b/Source/FPSGAME/Weapons/ThirdPersonAuditProbe.cpp
+@@ -115,17 +115,23 @@
+ void FFullArmTorsoProbe::AddTri(const FVector& A, const FVector& B, const FVector& C)
+     {
+         const int32 Idx = Tris.Add(FTri{ A, B, C });
+-        const FIntPoint Lo = Cell(A.ComponentMin(B).ComponentMin(C));
+-        const FIntPoint Hi = Cell(A.ComponentMax(B).ComponentMax(C));
+-        for (int32 X = Lo.X; X <= Hi.X; ++X)
+-            for (int32 Z = Lo.Y; Z <= Hi.Y; ++Z)
+-                Grid.FindOrAdd(FIntPoint(X, Z)).Add(Idx);
++        const auto Index=[&](TMap<FIntPoint,TArray<int32>>& Cells,int32 U,int32 V)
++        {
++            const FVector Lo=A.ComponentMin(B).ComponentMin(C),Hi=A.ComponentMax(B).ComponentMax(C);
++            const int32 X0=FMath::FloorToInt(Lo[U]/4.),X1=FMath::FloorToInt(Hi[U]/4.);
++            const int32 Y0=FMath::FloorToInt(Lo[V]/4.),Y1=FMath::FloorToInt(Hi[V]/4.);
++            for (int32 X=X0;X<=X1;++X)
++                for (int32 Y=Y0;Y<=Y1;++Y)Cells.FindOrAdd(FIntPoint(X,Y)).Add(Idx);
++        };
++        Index(Grid,0,2);
++        Index(SideGrid,1,2);
++        Index(HeightGrid,0,1);
+     }
+ 
+ void FFullArmTorsoProbe::Update(USkeletalMeshComponent* Body, USkeletalMeshComponent* OptionalVest)
+     {
+         FPistolReloadSkinProbe::Skin(Body, BodyVerts);
+-        Tris.Reset(); Grid.Reset();
++        Tris.Reset(); Grid.Reset(); SideGrid.Reset(); HeightGrid.Reset();
+         for (int32 I = 0; I < TorsoIndices.Num(); I += 3)
+             AddTri(FVector(BodyVerts[TorsoIndices[I]]), FVector(BodyVerts[TorsoIndices[I + 1]]), FVector(BodyVerts[TorsoIndices[I + 2]]));
+ 
+@@ -172,25 +178,27 @@
+         }
+     }
+ 
+-double FFullArmTorsoProbe::DepthAt(const FVector& P) const
+-    {
+-        const auto* Candidates = Grid.Find(Cell(P));
++double FFullArmTorsoProbe::DepthAt(const FVector& P, int32 Axis) const
++    {
++        const int32 I0=Axis==0?1:0,I1=Axis==2?1:2;
++        const auto& Cells=Axis==0?SideGrid:Axis==2?HeightGrid:Grid;
++        const auto* Candidates=Cells.Find(FIntPoint(FMath::FloorToInt(P[I0]/4.),FMath::FloorToInt(P[I1]/4.)));
+         if (!Candidates) return 0.0;
+         double Front = -DBL_MAX, Back = DBL_MAX;
+         for (int32 I : *Candidates)
+         {
+             const auto& T = Tris[I];
+             const FVector AB = T.B - T.A, AC = T.C - T.A, AP = P - T.A;
+-            const double D = AB.X * AC.Z - AB.Z * AC.X;
++            const double D = AB[I0] * AC[I1] - AB[I1] * AC[I0];
+             if (FMath::Abs(D) < 1e-8) continue;
+-            const double U = (AP.X * AC.Z - AP.Z * AC.X) / D;
+-            const double V = (AB.X * AP.Z - AB.Z * AP.X) / D;
++            const double U = (AP[I0] * AC[I1] - AP[I1] * AC[I0]) / D;
++            const double V = (AB[I0] * AP[I1] - AB[I1] * AP[I0]) / D;
+             if (U < 0.0 || V < 0.0 || U + V > 1.0) continue;
+-            const double Y = T.A.Y + U * AB.Y + V * AC.Y;
++            const double Y = T.A[Axis] + U * AB[Axis] + V * AC[Axis];
+             Front = FMath::Max(Front, Y);
+             Back = FMath::Min(Back, Y);
+         }
+-        return Front > Back ? FMath::Max(0.0, FMath::Min(Front - P.Y, P.Y - Back)) : 0.0;
++        return Front > Back ? FMath::Max(0.0, FMath::Min(Front - P[Axis], P[Axis] - Back)) : 0.0;
+     }
+ 
+ FFullArmTorsoProbe::FArmClip FFullArmTorsoProbe::MeasureArm(int32 Side) const
+@@ -204,6 +212,14 @@
+             if (G != UpGrp && G != LoGrp) continue;
+             const double D = DepthAt(FVector(BodyVerts[V]));
+             if (D <= 0.2) continue;
++            // Keep the old Y diagnostic; store corroborated overlap on
++            // all three axes separately. Do not infer a signed distance.
++            if(D>R.CrossDepth)
++            {
++                const FVector Point(BodyVerts[V]);
++                const double Both=FMath::Min(D,DepthAt(Point,0));
++                if(Both>R.CrossDepth)R.CrossDepth=FMath::Max(R.CrossDepth,FMath::Min(Both,DepthAt(Point,2)));
++            }
+             if (G == UpGrp) { ++R.UpperVerts; R.UpperDepth = FMath::Max(R.UpperDepth, D); }
+             else { ++R.LowerVerts; R.LowerDepth = FMath::Max(R.LowerDepth, D); }
+         }
+--- a/Source/FPSGAME/Weapons/ThirdPersonAuditProbe.h
++++ b/Source/FPSGAME/Weapons/ThirdPersonAuditProbe.h
+@@ -19,6 +19,7 @@
+     {
+         int32 UpperVerts = 0; double UpperDepth = 0.0;
+         int32 LowerVerts = 0; double LowerDepth = 0.0;
++        double CrossDepth = 0.;
+         double MaxDepth() const { return FMath::Max(UpperDepth, LowerDepth); }
+         int32 TotalVerts() const { return UpperVerts + LowerVerts; }
+     };
+@@ -27,7 +28,7 @@
+     TArray<uint8> BodyGroups; // 1=torso, 2=distal_upper_r, 3=lower_r, 4=distal_upper_l, 5=lower_l
+     TArray<int32> TorsoIndices;
+     TArray<FTri> Tris;
+-    TMap<FIntPoint, TArray<int32>> Grid;
++    TMap<FIntPoint, TArray<int32>> Grid,SideGrid,HeightGrid;
+ 
+     static FIntPoint Cell(const FVector& P) { return FIntPoint(FMath::FloorToInt(P.X / 4.0), FMath::FloorToInt(P.Z / 4.0)); }
+     void InitializeBody(USkeletalMeshComponent* Body);
+@@ -35,6 +36,6 @@
+     FArmClip MeasureArm(int32 Side) const;
+ private:
+     void AddTri(const FVector& A, const FVector& B, const FVector& C);
+-    double DepthAt(const FVector& P) const;
++    double DepthAt(const FVector& P, int32 Axis=1) const;
+ };
+ }
+--- a/Source/FPSGAME/Weapons/ThirdPersonAuditSession.h
++++ b/Source/FPSGAME/Weapons/ThirdPersonAuditSession.h
+@@ -45,6 +45,7 @@
+     static void TickPose(USkeletalMeshComponent* Mesh, float Delta = 0.f);
+     static int32 CheckPistolTiming();
+     void InspectGloves(FRows& GloveRows, FRows& GloveAnomalies);
++    TArray<FString> FirearmIds() const;
+     void InspectIdle(FRows& IdleRows);
+     void InspectReload(FRows& ReloadMatchRows);
+ };
+--- a/Source/FPSGAME/Weapons/ThirdPersonIdleAndGlovesAudit.cpp
++++ b/Source/FPSGAME/Weapons/ThirdPersonIdleAndGlovesAudit.cpp
+@@ -4,6 +4,7 @@
+ #include "M4EnergyAccelerator.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
++#include "../Characters/FPSBodyClipGroups.h"
+ #include "../Characters/FPSBodyWeaponMeshComponent.h"
+ #include "../Characters/FPSPlayerBodyMeshComponent.h"
+ #include "../Characters/FPSModularOutfitComponent.h"
+@@ -87,6 +88,9 @@
+     AFPSGAMECharacter* InPawn, UFPSModularOutfitComponent* InOutfit, UFPSPlayerBodyComponent* InBody, UWorld*)
+ {
+     if (!InPawn || !InOutfit || !InBody) return;
++    // The isolated pawn deliberately does not tick. Mirror the gameplay
++    // clip group binding here or a cold run measures the unarmed fallback.
++    InBody->EnsureClipGroupBound(InPawn->IsPistolWeapon() ? EFPSBodyClipGroup::Pistol : EFPSBodyClipGroup::Rifle, true);
+     InOutfit->RefreshInventory();
+     InOutfit->RefreshSources(true);
+     for (int32 Iter = 0; Iter < 6; ++Iter)
+@@ -106,6 +110,18 @@
+     Mesh->TickAnimation(Delta, false);
+     Mesh->RefreshBoneTransforms();
+     Mesh->UpdateChildTransforms();
++}
++
++TArray<FString> UShotgunAttachmentAuditCommandlet::FIdleAudit::FirearmIds() const
++{
++    FString Json;
++    TSharedPtr<FJsonObject> Catalog;
++    TArray<FString> Ids;
++    if (FFileHelper::LoadFileToString(Json, *(FPaths::ProjectContentDir() / TEXT("ColdSteelData/gunsmith.json"))) &&
++        FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Catalog) && Catalog)
++        for (const auto& Entry : Catalog->GetArrayField(TEXT("weapons")))
++            Ids.AddUnique(Entry->AsObject()->GetStringField(TEXT("id")));
++    return Ids;
+ }
+ 
+ int32 UShotgunAttachmentAuditCommandlet::RunThirdPersonIdleAndGlovesAudit(const FString& Params)
+@@ -189,6 +205,7 @@
+ 
+     FIdleAudit Audit{World,Model,Pawn,PC,Body,Outfit,Tuning,Capture,RT,Seed,Bodies,
+                      OutDir,ModeParam,bRenderShots,bPistolHands,bViperHands};
++    if (ModeParam.StartsWith(TEXT("gun_"))) PC->SetViewTarget(Pawn);
+     Audit.InspectGloves(GloveRows, GloveAnomalies);
+ 
+     Audit.InspectIdle(IdleRows);
+--- a/Source/FPSGAME/Weapons/ThirdPersonIdleAudit.cpp
++++ b/Source/FPSGAME/Weapons/ThirdPersonIdleAudit.cpp
+@@ -2,6 +2,12 @@
+ #include "ThirdPersonAuditCapture.h"
+ #include "ThirdPersonAuditProbe.h"
+ #include "M4EnergyAccelerator.h"
++#include "TacticalDeviceComponent.h"
++#include "M24Attachments.h"
++#include "TacticalDeviceVariants.h"
++#include "AKMBodyExterior.h"
++#include "../Movement/HorseRiderComponent.h"
++#include "UObject/UnrealType.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
+ #include "../Characters/FPSPlayerBodyAnimInstance.h"
+@@ -24,11 +30,12 @@
+     // =========================================================================
+     // PART B: 3P TWO-HANDED FIREARM IDLE ARM-BODY & ARM-VEST CLIPPING AUDIT
+     // =========================================================================
+-    if (ModeParam.Equals(TEXT("all"), ESearchCase::IgnoreCase) || ModeParam.Equals(TEXT("idle"), ESearchCase::IgnoreCase))
++    const bool Matrix = ModeParam == TEXT("gun_matrix") || ModeParam == TEXT("gun_idle");
++    if (Matrix || ModeParam.Equals(TEXT("all"), ESearchCase::IgnoreCase) || ModeParam.Equals(TEXT("idle"), ESearchCase::IgnoreCase))
+     {
+         if (Tuning) Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView, true, PC);
+         struct FIdleWeapon { const TCHAR* Def; const TCHAR* BodyPart; const TCHAR* Tag; };
+-        const FIdleWeapon IdleWeapons[] = {
++        TArray<FIdleWeapon> IdleWeapons = {
+             {TEXT("ue_m4a1"), M4EnergyAccelerator::Id, TEXT("M4_EnergyAccel")},
+             {TEXT("ue_m4a1"), TEXT(""), TEXT("M4_Factory")},
+             {TEXT("ue_hk416"), TEXT(""), TEXT("HK416")},
+@@ -47,13 +54,21 @@
+             {TEXT("ue_m249"), TEXT(""), TEXT("M249")},
+             {TEXT("ue_lmg201"), TEXT(""), TEXT("LMG201")},
+         };
+-        struct FStance { const TCHAR* Name; bool bAim; bool bCrouch; float Pitch; };
++        const TArray<FString> Catalog = FirearmIds();
++        if (Matrix)
++        {
++            IdleWeapons.Reset();
++            for (const auto& Id : Catalog) IdleWeapons.Add(FIdleWeapon{*Id, TEXT(""), *Id});
++            IdleWeapons.Add(FIdleWeapon{TEXT("ue_akm"),AKMBlackFalcon::Id,TEXT("ue_akm")});
++        }
++        struct FStance { const TCHAR* Name; bool bAim; bool bCrouch; float Pitch; bool Run=false; };
+         const FStance Stances[] = {
+             {TEXT("HipIdle"), false, false, 0.f},
+             {TEXT("ADSIdle"), true, false, 0.f},
+             {TEXT("CrouchIdle"), false, true, 0.f},
+             {TEXT("LookDown30"), false, false, -30.f},
+             {TEXT("LookUp30"), false, false, 30.f},
++            {TEXT("Sprint"), false, false, 0.f, true},
+         };
+ 
+         for (FName BodyId : Bodies)
+@@ -87,7 +102,7 @@
+ 
+             for (bool bArmored : { false, true })
+             {
+-                for (int32 WIdx = 0; WIdx < UE_ARRAY_COUNT(IdleWeapons); ++WIdx)
++                for (int32 WIdx = 0; WIdx < IdleWeapons.Num(); ++WIdx)
+                 {
+                     const auto& IW = IdleWeapons[WIdx];
+                     Model->Current = Seed;
+@@ -109,7 +124,23 @@
+                     Pawn->bInventoryWeaponReady = true;
+                     Pawn->bIsAiming = false; Pawn->WeaponADSFactor = 0.f;
+                     Pawn->UpdateActionPose(0.f);
++                    const FString LaserType = bArmored ? TEXT("blessed_laser") : TEXT("laser");
++                    if (Matrix && Pawn->IsM24Weapon()) Pawn->SetGunsmithHandstop(M24Attachments::AdvancedAction);
++                    const bool Second = TacticalDeviceVariants::SupportsSecondary(IW.Def) &&
++                        (FString(IW.Def)!=TEXT("ue_akm")||AKMBlackFalcon::InstalledOn(Pawn->AKMViewmodel));
++                    if (Matrix) Pawn->SetGunsmithTactical(LaserType, Second ?
++                        FString(bArmored ? TEXT("laser") : TEXT("blessed_laser")) : FString());
+                     SettleModularOutfit(Pawn, Outfit, Body, World);
++                    if (Matrix && Pawn->AKMViewmodel)
++                    {
++                        // Warm the outgoing draw blend with nonzero animation
++                        // deltas before taking a ready-hand measurement.
++                        for (int32 Step=0; Step<18; ++Step)
++                        {
++                            Pawn->UpdateActionPose(1.f/60.f);
++                            TickPose(Pawn->AKMViewmodel,1.f/60.f);
++                        }
++                    }
+ 
+                     auto* WorldWeapon = PrimaryWeapon();
+                     if (!WorldWeapon) continue;
+@@ -120,14 +151,15 @@
+                     {
+                         TArray<USceneComponent*> Kids; BodyMesh->GetChildrenComponents(false, Kids);
+                         for (auto* K : Kids)
+-                            if (auto* Sk = Cast<USkeletalMeshComponent>(K); Sk && Sk->GetSkeletalMeshAsset() && Sk->GetSkeletalMeshAsset()->GetName().Contains(TEXT("HeavyVest")))
++                            if (auto* Sk = Cast<USkeletalMeshComponent>(K); Sk && Sk->GetSkeletalMeshAsset() && (Sk->GetSkeletalMeshAsset()->GetName().Contains(TEXT("HeavyVest")) ||
++                                Sk->GetSkeletalMeshAsset()->GetName().StartsWith(TEXT("SK_Ease_heavy_tactical_"))))
+                             { VestComp = Sk; break; }
+                     }
+ 
+                     for (int32 SIdx = 0; SIdx < UE_ARRAY_COUNT(Stances); ++SIdx)
+                     {
+                         // For armored mode test all stances on first 5 guns + HipIdle/ADSIdle on all 17!
+-                        if (bArmored && WIdx >= 5 && SIdx >= 2) continue;
++                        if (!Matrix && ((bArmored && WIdx >= 5 && SIdx >= 2) || Stances[SIdx].Run)) continue;
+                         const auto& St = Stances[SIdx];
+ 
+                         Pawn->bIsAiming = St.bAim;
+@@ -138,6 +170,7 @@
+                         auto State = Body->SampleLocalState();
+                         State.Action = EFPSBodyAction::None;
+                         State.bAiming = St.bAim;
++                        State.bSprinting = St.Run;
+                         State.bCrouched = St.bCrouch;
+                         State.AimPitch = St.Pitch;
+                         State.AimYaw = 0.f;
+@@ -148,8 +181,8 @@
+                         Anim->AimAlpha = St.bAim ? 1.f : 0.f;
+                         Anim->CrouchAlpha = St.bCrouch ? 1.f : 0.f;
+                         Anim->UpperAlpha = 0.f;
+-                        Anim->SprintAlpha = 0.f;
+-                        Anim->Speed = 0.f;
++                        Anim->SprintAlpha = St.Run ? 1.f : 0.f;
++                        Anim->Speed = St.Run ? 550.f : 0.f;
+                         Anim->Clock = 2.0f;
+                         for (int32 Step = 0; Step < 20; ++Step)
+                         {
+@@ -199,6 +232,105 @@
+                         Row->SetNumberField(TEXT("wrist_twist_r"), TwistR);
+                         Row->SetNumberField(TEXT("wrist_twist_l"), TwistL);
+                         Row->SetNumberField(TEXT("hand_l_err_cm"), HandLErr);
++                        if (Matrix)
++                        {
++                            Row->SetStringField(TEXT("equipped"), State.Weapon.ToString());
++                            Row->SetStringField(TEXT("receiver"),IW.BodyPart);
++                            Row->SetNumberField(TEXT("cross_r_cm"),ClipR.CrossDepth);
++                            Row->SetNumberField(TEXT("cross_l_cm"),ClipL.CrossDepth);
++                            for (const TCHAR* Bone : {TEXT("spine_03"), TEXT("upperarm_r"), TEXT("upperarm_l"),
++                                TEXT("lowerarm_r"), TEXT("lowerarm_l"), TEXT("hand_r"), TEXT("hand_l")})
++                                Row->SetStringField(Bone, BodyMesh->GetSocketTransform(Bone,RTS_Component).GetLocation().ToString());
++                            Row->SetStringField(TEXT("mesh"), GetPathNameSafe(WorldWeapon->GetSkeletalMeshAsset()));
++                            Row->SetStringField(TEXT("vest"), VestComp ? GetPathNameSafe(VestComp->GetSkeletalMeshAsset()) : FString());
++                            Row->SetStringField(TEXT("laser"), LaserType);
++                            Row->SetBoolField(TEXT("left_grip"), Anim->bHasLeftGrip);
++                            Row->SetBoolField(TEXT("ready"), Anim->SinglePistolContact.bReady);
++                            Row->SetNumberField(TEXT("ready_cm"),Anim->SinglePistolContact.Ready.GetLocation().Size());
++                            Row->SetNumberField(TEXT("hand_span_cm"),FVector::Distance(CS[HdR].GetLocation(),CS[HdL].GetLocation()));
++                            Row->SetNumberField(TEXT("base_cm"),Body->BaseSupportGrip.GetLocation().Size());
++                            if (auto* Device = Pawn->TacticalDevice.Get())
++                            {
++                                Device->TickComponent(1.f/60.f, LEVELTICK_All, nullptr);
++                                FFPSBodyLaserSample Hit;
++                                USkeletalMeshComponent* Gun = nullptr;
++                                UStaticMeshComponent* Rail = nullptr;
++                                const bool Resolved = Body->ResolveWorldWeaponPart(Pawn->AKMViewmodel, Device->GetBodyMesh(), Gun, Rail);
++                                const bool Emitted = Device->bLaserSampleValid && Device->Beam && Device->Beam->IsVisible();
++                                Row->SetBoolField(TEXT("readable"), Device->ReadLaserSample(Hit));
++                                Row->SetBoolField(TEXT("can_emit"), Device->CanEmit(Pawn, Body));
++                                Row->SetBoolField(TEXT("tick"), Device->IsComponentTickEnabled());
++                                Row->SetStringField(TEXT("view"), GetNameSafe(PC->GetViewTarget()));
++                                Row->SetBoolField(TEXT("third_person"), Body->IsThirdPersonViewEnabled());
++                                Row->SetBoolField(TEXT("local"), Pawn->IsLocallyControlled());
++                                Row->SetBoolField(TEXT("resolved"), Resolved);
++                                Row->SetBoolField(TEXT("emitted"), Emitted);
++                                if (Resolved && Emitted)
++                                {
++                                    const FVector Origin = Rail->GetSocketLocation(TEXT("Emitter"));
++                                    const FVector Ray = Device->Beam->GetComponentQuat().GetUpVector();
++                                    const FVector Start = Device->Beam->GetComponentLocation() - Ray * (Device->Beam->GetComponentScale().Z * 50.);
++                                    Row->SetNumberField(TEXT("origin_cm"), FVector::Distance(Start,Origin));
++                                    const FVector Guide = (Rail->GetSocketLocation(TEXT("AimGuide"))-Origin).GetSafeNormal();
++                                    if (Rail->DoesSocketExist(TEXT("AimGuide")))
++                                        Row->SetNumberField(TEXT("guide_deg"), FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Ray|Guide,-1.,1.))));
++                                    if (Anim->GunAimFrames[0].bValid)
++                                    {
++                                        const FVector Barrel = BodyMesh->GetSocketTransform(TEXT("hand_r")).TransformVectorNoScale(Anim->GunAimFrames[0].Forward);
++                                        const FRotator Look(St.Pitch,Pawn->GetActorRotation().Yaw,0.f);
++                                        Row->SetNumberField(TEXT("aim_deg"), FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Barrel|Look.Vector(),-1.,1.))));
++                                        Row->SetNumberField(TEXT("barrel_deg"), FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Ray|Barrel,-1.,1.))));
++                                    }
++                                }
++                                auto* Secondary = Second ? Pawn->SecondaryTacticalDevice.Get() : nullptr;
++                                if (Secondary)
++                                {
++                                    Secondary->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                    Row->SetBoolField(TEXT("secondary"),Secondary->ReadLaserSample(Hit));
++                                }
++                                if (St.Run)
++                                {
++                                    // Isolated audit pawn only. Exercise the actual rider predicate
++                                    // without spawning a mount or touching any ownership transaction.
++                                    auto* Ride=Pawn->FindComponentByClass<UHorseRiderComponent>();
++                                    const auto* RideProp=FindFProperty<FStructProperty>(UHorseRiderComponent::StaticClass(),TEXT("State"));
++                                    const auto Visible=[](const UTacticalDeviceComponent* Test)
++                                    {
++                                        FFPSBodyLaserSample Sample;
++                                        return Test&&(Test->ReadLaserSample(Sample)||(Test->Beam&&Test->Beam->IsVisible())
++                                            ||(Test->Dot&&Test->Dot->IsVisible()));
++                                    };
++                                    if(Ride&&RideProp&&RideProp->Struct==FHorseRideState::StaticStruct())
++                                    {
++                                        auto* RideState=RideProp->ContainerPtrToValuePtr<FHorseRideState>(Ride);
++                                        const auto OldPhase=RideState->Phase;
++                                        int32 Off=0, Restored=0;
++                                        for(auto Phase : {ERiderPhase::Mounting,ERiderPhase::Seated,ERiderPhase::Dismounting})
++                                        {
++                                            RideState->Phase=Phase;
++                                            const bool Stale=Device->ReadLaserSample(Hit)||(Secondary&&Secondary->ReadLaserSample(Hit));
++                                            Device->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                            if(Secondary)Secondary->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                            if(!Stale&&!Visible(Device)&&!Visible(Secondary))++Off;
++                                            RideState->Phase=OldPhase;
++                                            Device->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                            if(Secondary)Secondary->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                            if(Visible(Device)&&(!Secondary||Visible(Secondary)))++Restored;
++                                        }
++                                        Row->SetNumberField(TEXT("ride_off"),Off);
++                                        Row->SetNumberField(TEXT("ride_restore"),Restored);
++                                    }
++                                    Body->BeginWorkstationIdle(PC);
++                                    Row->SetBoolField(TEXT("stale_sample"), Device->ReadLaserSample(Hit));
++                                    Device->TickComponent(1.f/60.f, LEVELTICK_All, nullptr);
++                                    if(Secondary)Secondary->TickComponent(1.f/60.f,LEVELTICK_All,nullptr);
++                                    Row->SetBoolField(TEXT("secondary_residual"),Visible(Secondary));
++                                    Body->EndWorkstationIdle(PC);
++                                    Row->SetBoolField(TEXT("residual"), Device->ReadLaserSample(Hit) ||
++                                        (Device->Beam && Device->Beam->IsVisible()) || (Device->Dot && Device->Dot->IsVisible()));
++                                }
++                            }
++                        }
+                         IdleRows.Add(MakeShared<FJsonValueObject>(Row));
+ 
+                         if (SIdx == 0 || ClipR.MaxDepth() > 0.3 || ClipL.MaxDepth() > 0.3)
+--- a/Source/FPSGAME/Weapons/ThirdPersonReloadMatchAudit.cpp
++++ b/Source/FPSGAME/Weapons/ThirdPersonReloadMatchAudit.cpp
+@@ -2,6 +2,9 @@
+ #include "ThirdPersonAuditCapture.h"
+ #include "ThirdPersonAuditProbe.h"
+ #include "FPSGunplayAnimInstance.h"
++#include "PistolFamilyMelee.h"
++#include "TacticalDeviceComponent.h"
++#include "OverUnder725Fittings.h"
+ #include "M4EnergyAccelerator.h"
+ #include "HK416SilentHunter.h"
+ #include "../FPSGAMECharacter.h"
+@@ -26,11 +29,12 @@
+     // =========================================================================
+     // PART C: 3P IDLE <-> RELOAD TRANSITION CONTINUITY & M4/HK416 MATCH AUDIT
+     // =========================================================================
+-    if (ModeParam.Equals(TEXT("reload_match"), ESearchCase::IgnoreCase))
++    const bool Matrix = ModeParam == TEXT("gun_matrix") || ModeParam == TEXT("gun_action");
++    if (Matrix || ModeParam.Equals(TEXT("reload_match"), ESearchCase::IgnoreCase))
+     {
+         if (Tuning) Tuning->SetEnabled(EDevelopmentTuningOption::ThirdPersonView, true, PC);
+-        struct FReloadCase { const TCHAR* Def; const TCHAR* BodyPart; bool bEmpty; const TCHAR* Tag; bool bShot; };
+-        const FReloadCase RCases[] = {
++        struct FReloadCase { const TCHAR* Def; const TCHAR* BodyPart; bool bEmpty; const TCHAR* Tag; bool bShot; bool Bash=false; };
++        TArray<FReloadCase> RCases = {
+             {TEXT("ue_m4a1"),  M4EnergyAccelerator::Id, false, TEXT("M4_EnergyAccel_Tac"),   true},
+             {TEXT("ue_m4a1"),  M4EnergyAccelerator::Id, true,  TEXT("M4_EnergyAccel_Empty"), true},
+             {TEXT("ue_hk416"), HK416SilentHunter::Id,   false, TEXT("HK416_SH_Tac"),         false},
+@@ -41,6 +45,17 @@
+             {TEXT("ue_pkm_lowpoly"),TEXT(""),           false, TEXT("PKM_Tac"),              false},
+         };
+ 
++        const TArray<FString> Catalog = FirearmIds();
++        if (Matrix)
++        {
++            RCases.Reset();
++            for (const auto& Id : Catalog)
++            {
++                RCases.Add(FReloadCase{*Id, TEXT(""), false, TEXT("reload"), false});
++                RCases.Add(FReloadCase{*Id, TEXT(""), true, TEXT("empty"), false});
++                RCases.Add(FReloadCase{*Id, TEXT(""), false, TEXT("bash"), false, true});
++            }
++        }
+         for (const FName BodyId : Bodies)
+         {
+             if (const auto* Cfg = Body->BodyConfigurations.Find(BodyId))
+@@ -73,6 +88,7 @@
+                     Model->Current = Seed;
+                     Model->Current.Items.Reset();
+                     Model->Current.Items.Add(MakeGunItem(RC.Def, RC.BodyPart));
++                    if (Matrix) Model->Current.Items.Last().Magazine = RC.bEmpty ? 0 : 1;
+                     if (bArmored)
+                     {
+                         Model->Current.Items.Add(MakeEquipItem(TEXT("ue_heavy_tactical_gloves"), 3));
+@@ -85,6 +101,7 @@
+                     Pawn->bInventoryWeaponReady = true;
+                     Pawn->bIsAiming = false; Pawn->WeaponADSFactor = 0.f;
+                     Pawn->UpdateActionPose(0.f);
++                    if(Matrix && Pawn->Is725Weapon())Pawn->SetGunsmithTactical(TEXT("laser"));
+                     SettleModularOutfit(Pawn, Outfit, Body, World);
+ 
+                     auto* Source = Pawn->AKMViewmodel.Get();
+@@ -106,22 +123,48 @@
+                     {
+                         TArray<USceneComponent*> BKids; BodyMesh->GetChildrenComponents(false, BKids);
+                         for (auto* K : BKids)
+-                            if (auto* Sk = Cast<USkeletalMeshComponent>(K); Sk && Sk->ComponentHasTag(TEXT("ModularOutfit")) && Sk->GetSkeletalMeshAsset() && Sk->GetSkeletalMeshAsset()->GetName().Contains(TEXT("Vest")))
++                            if (auto* Sk = Cast<USkeletalMeshComponent>(K); Sk && Sk->ComponentHasTag(TEXT("ModularOutfit")) && Sk->GetSkeletalMeshAsset() && (Sk->GetSkeletalMeshAsset()->GetName().Contains(TEXT("Vest")) ||
++                                Sk->GetSkeletalMeshAsset()->GetName().StartsWith(TEXT("SK_Ease_heavy_tactical_"))))
+                             { VestComp = Sk; break; }
+                     }
+ 
+                     // Select exact runtime reload clip matching FPSGAMECharacterReloadInput
+                     UAnimSequence* Clip = RC.bEmpty ? Pawn->ReloadEmptyAnimation.Get() : Pawn->ReloadAnimation.Get();
+-                    if (FString(RC.Def) == TEXT("ue_m4a1") && !Pawn->bDrumInstalled)
++                    if (Matrix)
++                    {
++                        Clip = nullptr;
++                        if (RC.Bash)
++                        {
++                            if (!Pawn->IsPistolWeapon()) Clip = Pawn->RifleQuickCombatClip(Pawn->ResolveRifleGripProfile());
++                            else if (Pawn->UsesBasiliskMotion() && Pawn->DW715Strikes.IsValidIndex(0)) Clip = Pawn->DW715Strikes[0];
++                            else if (Pawn->IsDesertEagleWeapon() || Pawn->UsesNightjarMotion())
++                                Clip = LoadObject<UAnimSequence>(nullptr,*PistolFamilyMelee::ClipPath(FName(RC.Def),false,1,false,false));
++                            else if (Pawn->IsG18Weapon()) Clip = Pawn->LoadAKMAnimation(TEXT("melee_miss_01"));
++                            else Clip = Pawn->QuickCombatAnimation;
++                        }
++                        else
++                        {
++                            // Ask the isolated pawn for the installed clip. This includes
++                            // segmented tubes, fast sniper reloads and cylinder counts.
++                            Pawn->MagazineAmmo = RC.bEmpty ? 0 : FMath::Max(1, Pawn->MagazineCapacity-1);
++                            Pawn->ReserveAmmo = 100;
++                            Pawn->ReloadPressed();
++                            if (Pawn->IsReloading()) Clip = Pawn->ActiveActionAnimation;
++                        }
++                        if (!Clip)
++                            UE_LOG(LogTemp, Warning, TEXT("GUN_MATRIX_NO_CLIP %s %s"), RC.Def, RC.Tag);
++                    }
++                    else if (!Pawn->UsesMW19RifleMotion() && FString(RC.Def) == TEXT("ue_m4a1") && !Pawn->bDrumInstalled)
+                     {
+                         if (auto* Ext = LoadObject<UAnimSequence>(nullptr, RC.bEmpty ? TEXT("/Game/Weapons/ExtMagContact20260919/A_M4_ExtContact_reload_empty") : TEXT("/Game/Weapons/ExtMagContact20260919/A_M4_ExtContact_reload")))
+                             if (Ext->GetSkeleton() == Source->GetSkeletalMeshAsset()->GetSkeleton()) Clip = Ext;
+                     }
+                     if (!Clip) continue;
+                     const float ClipLen = FMath::Max(0.1f, Clip->GetPlayLength());
++                    const float Duration = Matrix && !RC.Bash ? FMath::Max(.01f,Pawn->WeaponStateDuration) : ClipLen;
+                     const float Dt = 1.f / 60.f;
+                     const int32 PreIdleFrames = 24;
+-                    const int32 ReloadFrames = FMath::Max(12, FMath::RoundToInt(ClipLen * 60.f));
++                    const int32 ReloadFrames = FMath::Max(12, FMath::RoundToInt(Duration * 60.f));
+                     const int32 PostIdleFrames = 24;
+                     const int32 TotalFrames = PreIdleFrames + ReloadFrames + PostIdleFrames;
+ 
+@@ -159,6 +202,10 @@
+                     double SlapMaxHL = 0.0, SlapMaxEL = 0.0, SlapMaxWpnDeg = 0.0;
+                     double PeakClipR = 0.0, PeakClipL = 0.0, PeakTwR = 0.0, PeakTwL = 0.0, PeakHandLErr = 0.0;
+                     int32 ShotMask = 0;
++                    int32 SampledFrames = 0, WristFrames = 0, PairedFrames = 0;
++                    double MaxRightAt = 0., MaxLeftAt = 0., CrossR = 0., CrossL = 0.;
++                    int32 BarrelSamples = 0;
++                    double MaxBarrelError = 0.;
+ 
+                     for (int32 F = 0; F < TotalFrames; ++F)
+                     {
+@@ -166,15 +213,15 @@
+                         const float RelPhase = bInReload ? FMath::Clamp(float(F - PreIdleFrames) / float(FMath::Max(1, ReloadFrames - 1)), 0.f, 1.f) : 0.f;
+                         if (bInReload)
+                         {
+-                            Pawn->WeaponState = RC.bEmpty ? EAKMWeaponState::ReloadingEmpty : EAKMWeaponState::Reloading;
++                            Pawn->WeaponState = RC.Bash ? EAKMWeaponState::QuickCombat : RC.bEmpty ? EAKMWeaponState::ReloadingEmpty : EAKMWeaponState::Reloading;
+                             Pawn->bPendingEmptyReload = RC.bEmpty;
+                             Pawn->ActiveActionAnimation = Clip;
+-                            Pawn->ActionPlayRate = 1.f;
++                            Pawn->ActionPlayRate = ClipLen / Duration;
+                             Pawn->ActionStartPosition = 0.f;
+-                            Pawn->WeaponStateDuration = Pawn->ActionDuration = ClipLen;
+-                            Pawn->WeaponStateElapsed = Pawn->ActionElapsed = RelPhase * ClipLen;
++                            Pawn->WeaponStateDuration = Pawn->ActionDuration = Duration;
++                            Pawn->WeaponStateElapsed = Pawn->ActionElapsed = RelPhase * Duration;
+                             Pawn->UpdateActionPose(0.f);
+-                            if (Pawn->GunplayAnimation)
++                            if (Pawn->GunplayAnimation && !Matrix)
+                             {
+                                 Pawn->GunplayAnimation->ActionClip = Clip;
+                                 Pawn->GunplayAnimation->ActionTime = RelPhase * ClipLen;
+@@ -192,21 +239,48 @@
+                                 Pawn->GunplayAnimation->ActionAlpha = 0.f;
+                             }
+                         }
+-                        TickPose(Source, 0.f);
++                        TickPose(Source, Matrix ? Dt : 0.f);
+ 
+                         auto State = Body->SampleLocalState();
+                         State.Action = bInReload ? (RC.bEmpty ? EFPSBodyAction::ReloadEmpty : EFPSBodyAction::Reload) : EFPSBodyAction::None;
+                         State.bHasActionProgress = bInReload;
+-                        State.ActionDuration = bInReload ? ClipLen : 0.f;
++                        State.ActionDuration = bInReload ? Duration : 0.f;
++                        if (bInReload && RC.Bash)
++                        {
++                            State.Action = EFPSBodyAction::GunBash;
++                            State.ActionVariant = Pawn->IsPistolWeapon() ? TEXT("PistolBash") : TEXT("RifleBash");
++                        }
+                         State.ActionProgress = bInReload ? RelPhase : 0.f;
+                         Body->CaptureMotion(State);
+                         Body->DisplayState = State;
+-                        Anim->BodyState = Anim->UpperState = Anim->MotionState = State;
+-                        Anim->AimAlpha = 0.f; Anim->CrouchAlpha = 0.f; Anim->UpperAlpha = bInReload ? 1.f : 0.f;
++                        Anim->BodyState = Anim->MotionState = State;
++                        Anim->AimAlpha = 0.f; Anim->CrouchAlpha = 0.f;
++                        // NativeUpdateAnimation owns the upper-body handoff. Forcing
++                        // weight 1 here makes GunBash run a phantom Equip overlay.
++                        if (!Matrix) { Anim->UpperState = State; Anim->UpperAlpha = bInReload ? 1.f : 0.f; }
+                         Anim->SprintAlpha = 0.f; Anim->Speed = 0.f; Anim->Clock = 2.f + F * Dt;
+                         Body->ApplyMotion(Dt);
++                        if (bInReload)
++                        {
++                            ++SampledFrames;
++                            WristFrames += Anim->ActionWristMask != 0;
++                            PairedFrames += Anim->bCoupledActionWrists && Anim->ActionWristMask == 3;
++                        }
+                         TickPose(BodyMesh, Dt);
+                         WorldWeapon->UpdateComponentToWorld();
++                        if(Matrix && bInReload && Pawn->Is725Weapon() && Pawn->TacticalDevice)
++                        {
++                            auto* Device=Pawn->TacticalDevice.Get();
++                            Device->TickComponent(Dt,LEVELTICK_All,nullptr);
++                            if(Device->bLaserSampleValid && Device->Beam && Device->Beam->IsVisible())
++                            {
++                                FVector Pivot,Axis,Up;
++                                OverUnder725::PresentationFrame(*WorldWeapon,RTS_World,Pivot,Axis,Up);
++                                const FVector BeamDir=Device->Beam->GetComponentQuat().GetUpVector();
++                                MaxBarrelError=FMath::Max(MaxBarrelError,FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Axis|BeamDir,-1.,1.))));
++                                ++BarrelSamples;
++                            }
++                        }
+ 
+                         const auto& CS = BodyMesh->GetComponentSpaceTransforms();
+                         const FVector CurHR = CS[HdR].GetLocation();
+@@ -264,11 +338,15 @@
+                         PrevHR = CurHR; PrevHL = CurHL; PrevER = CurER; PrevEL = CurEL; PrevWpnFwd = CurWpnFwd; bHasPrev = true;
+ 
+                         // Sample skinning & wrist metrics every 4th frame during reload
+-                        if (bInReload && ((F - PreIdleFrames) % 4 == 0))
++                        if (bInReload && ((F - PreIdleFrames) % (Matrix ? FMath::Max(1,ReloadFrames/12) : 4) == 0))
+                         {
+                             Probe.Update(BodyMesh, VestComp);
+                             const auto ClipR = Probe.MeasureArm(0);
+                             const auto ClipL = Probe.MeasureArm(1);
++                            CrossR = FMath::Max(CrossR,ClipR.CrossDepth);
++                            CrossL = FMath::Max(CrossL,ClipL.CrossDepth);
++                            if (ClipR.MaxDepth()>PeakClipR) MaxRightAt = RelPhase;
++                            if (ClipL.MaxDepth()>PeakClipL) MaxLeftAt = RelPhase;
+                             PeakClipR = FMath::Max(PeakClipR, ClipR.MaxDepth());
+                             PeakClipL = FMath::Max(PeakClipL, ClipL.MaxDepth());
+                             if (TwR1 != INDEX_NONE)
+@@ -328,6 +406,24 @@
+                     Row->SetBoolField(TEXT("armored"), bArmored);
+                     Row->SetStringField(TEXT("case"), RC.Tag);
+                     Row->SetStringField(TEXT("clip"), Clip->GetName());
++                    if (Matrix)
++                    {
++                        Row->SetStringField(TEXT("weapon"), RC.Def);
++                        Row->SetStringField(TEXT("equipped"), Pawn->ActiveInventoryWeaponDefinition);
++                        Row->SetStringField(TEXT("path"), Clip->GetPathName());
++                        Row->SetNumberField(TEXT("frames"), SampledFrames);
++                        Row->SetNumberField(TEXT("wrist_frames"), WristFrames);
++                        Row->SetNumberField(TEXT("paired_frames"), PairedFrames);
++                        if(Pawn->Is725Weapon())
++                        {
++                            Row->SetNumberField(TEXT("barrel_samples"),BarrelSamples);
++                            Row->SetNumberField(TEXT("barrel_deg"),MaxBarrelError);
++                        }
++                        Row->SetNumberField(TEXT("cross_r_cm"),CrossR);
++                        Row->SetNumberField(TEXT("cross_l_cm"),CrossL);
++                        Row->SetNumberField(TEXT("r_peak_phase"), MaxRightAt);
++                        Row->SetNumberField(TEXT("l_peak_phase"), MaxLeftAt);
++                    }
+                     Row->SetNumberField(TEXT("entry_max_hr_cm"), EntryMaxHR);
+                     Row->SetNumberField(TEXT("entry_max_hl_cm"), EntryMaxHL);
+                     Row->SetNumberField(TEXT("entry_max_er_cm"), EntryMaxER);

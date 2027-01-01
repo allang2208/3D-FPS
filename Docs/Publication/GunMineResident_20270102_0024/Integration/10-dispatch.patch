@@ -1,0 +1,355 @@
+--- a/Source/FPSGAME/Development/OutpostPaymentWire.cpp
++++ b/Source/FPSGAME/Development/OutpostPaymentWire.cpp
+@@ -1,8 +1,15 @@
+ #include "OutpostPaymentWire.h"
+ #include "../UI/ColdSteelSaveSlots.h"
++#if WITH_EDITOR
++#include "../UI/ColdSteelPickup.h"
++#include "../Production/ProductionHarvestAssets.h"
++#include "Components/BoxComponent.h"
++#include "Components/StaticMeshComponent.h"
++#endif
+ #include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/ColdSteelProfilePersistence.h"
+ #include "../Multiplayer/ColdSteelProfileMerge.h"
+ #include "../WorldGeneration/VillageOutpostRepairs.h"
++#include "../WorldGeneration/VillageOutpostUpgrades.h"
+ #include "../FPSGAMECharacter.h"
+ #include "Kismet/GameplayStatics.h"
+@@ -140,4 +147,75 @@
+ }
+ 
++bool AOutpostReviewSite::CheckSulfurDispatch(UColdSteelStatusModel* Guest,bool bRejoined)
++{
++#if WITH_EDITOR
++    using namespace VillageOutpostUpgrades;
++    if (!OutpostPaymentWire::Enabled() || !HasAuthority() || !Guest) return false;
++    constexpr int32 Day=10;
++    const FGuid GuestId=Guest->ProfileView().NetworkProfileId;
++    const FString Through=SulfurLedger(WorldId,SulfurGeneration)+TEXT(".Through");
++    const FString SteamKey=DeliveryReceiptKey(EOutpost::SteamWorkshop,WorldId,IronMineQuest.Generation,Day,false);
++    const auto GuestReceived=[&]{
++        const auto& Receipts=Guest->ProfileView().CampfireWorldReceipts;
++        return Receipts.FindRef(Through)==Day+1 && Receipts.Contains(SteamKey);
++    };
++    const auto Retry=[&](int32 Today){
++        NextConvoyReceiptAttempt=0.;
++        UpdateConvoyRescues(Today);
++    };
++    if (!bRejoined)
++    {
++        auto* Start=LoadWorldSave();
++        if(!Start)return false;
++        bSulfurMineRepaired=Start->bSulfurMineRepaired=true;
++        bSteamWorkshopRepaired=Start->bSteamWorkshopRepaired=true;
++        SteamFirstDay=Start->SteamFirstDay=Day;
++        SulfurUpgradeRanks=Start->SulfurUpgradeRanks=SetSulfurRank(0,33,2);
++        if (!WriteWorldSave(Start))return false;
++        Guest->SetCampfireInventoryPending(true);
++        const bool Saved=SaveSulfurDeliveryDay(Day,true);
++        Guest->SetCampfireInventoryPending(false);
++        // Deliberately upgrade before reconnect. This must not change the frozen load.
++        SulfurUpgradeRanks=SetSulfurRank(SulfurUpgradeRanks,33,5);
++        const auto* Disk=LoadWorldSave();
++        return Saved && Disk && Disk->SulfurArrivalDay==Day && Disk->SulfurLastDay==Day &&
++            Disk->ConvoyRescues.Num()==1 && Disk->ConvoyRescues[0].bSulfurMine &&
++            Disk->ConvoyRescues[0].bSteamWorkshop && Disk->ConvoyRescues[0].Recipients.Num()==1 &&
++            Disk->ConvoyRescues[0].Recipients.Contains(GuestId) &&
++            Guest->ProfileView().CampfireWorldReceipts.FindRef(Through)<=Day &&
++            !Guest->ProfileView().CampfireWorldReceipts.Contains(SteamKey);
++    }
++    const auto* Disk=LoadWorldSave();
++    if(!Disk || Disk->ConvoyRescues.Num()!=1 || !Disk->ConvoyRescues[0].Recipients.Contains(GuestId))return false;
++    const auto Pending=Disk->ConvoyRescues;
++    // The player who is online now cannot replace a different absent recipient.
++    ConvoyRescues=Pending;
++    ConvoyRescues[0].Recipients[0]=FGuid::NewGuid();
++    const int64 Before=Guest->InventoryRevision();
++    Retry(Day);
++    if(!OutpostPaymentWire::Note(TEXT("sulfur_no_late_substitution"),Guest->InventoryRevision()==Before &&
++        ConvoyRescues.Num()==1 && ConvoyRescues[0].Recipients.Num()==1))return false;
++    ConvoyRescues=Pending;
++    Retry(Day);
++    int64 Ore=0;
++    for(const auto& Item:Guest->Items())
++        if(Item.Place==4 && Item.Container.IsEmpty() && Item.Definition==TEXT("sulfurOre"))Ore+=Item.Count;
++    const int64 Want=SulfurBaseOre(2)+SteamDailyLeadSulfurTotal(RankExt(Pending[0].RanksExt,28),RankExt(Pending[0].RanksExt,31));
++    UE_LOG(LogTemp,Display,TEXT("CAMPWIRE sulfur raw=%lld expected=%lld remaining=%d received=%d rev=%lld"),Ore,Want,ConvoyRescues.Num(),int32(GuestReceived()),Guest->InventoryRevision());
++    if(!OutpostPaymentWire::Note(TEXT("sulfur_rejoin_frozen_and_workshop"),GuestReceived() && Ore==Want && ConvoyRescues.IsEmpty()))return false;
++    const int64 After=Guest->InventoryRevision();
++    ConvoyRescues=Pending;
++    Retry(Day);
++    if(!OutpostPaymentWire::Note(TEXT("sulfur_receipt_replay"),Guest->InventoryRevision()==After && ConvoyRescues.IsEmpty()))return false;
++    ConvoyRescues=Pending;
++    ConvoyRescues[0].Day=Day+1;
++    Retry(Day+2);
++    return OutpostPaymentWire::Note(TEXT("sulfur_no_next_day_backlog"),ConvoyRescues.IsEmpty() &&
++        Guest->InventoryRevision()==After && GuestReceived());
++#else
++    return false;
++#endif
++}
++
+ bool AOutpostReviewSite::RecoveryProbe(UColdSteelStatusModel* Model,const FString& ProfileKey,bool Guest)
+ {
+@@ -186,4 +264,34 @@
+     PayId=FGuid::NewGuid();
+     if(!Site.IsValid() || !Site->Prepare()){Finish(false);return;}
++#if WITH_EDITOR
++    if (GetNetMode()==NM_DedicatedServer)
++    {
++        // Real pickup initialization on a cold authority, without giving a player inventory.
++        auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>();
++        if (!Model){Finish(false);return;}
++        for (const TCHAR* Def : {TEXT("sulfurOre"),TEXT("leadOre"),TEXT("tungstenOre"),TEXT("leadIngot"),TEXT("tungstenIngot"),TEXT("sulfurCake")})
++        {
++            auto Item=Model->CreateItem(Def,1);
++            const auto Path=ProductionHarvestAssets::PickupMesh(Item.Definition,0);
++            const auto* Prior=Path.ResolveObject();
++            auto* Drop=GetWorld()->SpawnActor<AColdSteelPickup>();
++            if(!Drop){Finish(false);return;}
++            Drop->InitializeItem(Item);
++            const FVector Expected=Item.Definition.EndsWith(TEXT("Ore")) ? FVector(8.583697,10.332070,12) :
++                (Item.Definition==TEXT("sulfurCake") ? FVector(12,6.226198,3) : FVector(12,4.473178,3));
++            const FVector Actual=Drop->Body->GetUnscaledBoxExtent();
++            const float Mass=Drop->Body->GetMass();
++            bool NoRenderMesh=true;
++            TInlineComponentArray<UStaticMeshComponent*> Parts(Drop);
++            for (const auto* Part:Parts) NoRenderMesh &= Part->GetStaticMesh()==nullptr;
++            UE_LOG(LogTemp,Display,TEXT("CAMPWIRE box=%s half=%s mass=%.3f loaded_before=%d loaded_after=%d visual=%d"),
++                Def,*Actual.ToString(),Mass,int32(Prior!=nullptr),int32(Path.ResolveObject()!=nullptr),int32(!NoRenderMesh));
++            const bool Valid=Item.Definition==Def && Actual.Equals(Expected,.0001) && FMath::IsNearlyEqual(Mass,.8f,.001f) &&
++                Drop->Body->IsSimulatingPhysics() && NoRenderMesh && Path.ResolveObject()==Prior;
++            Drop->Destroy();
++            if(!OutpostPaymentWire::Note(*FString::Printf(TEXT("dedicated_box_%s"),Def),Valid)){Finish(false);return;}
++        }
++    }
++#endif
+     UE_LOG(LogTemp,Display,TEXT("CAMPWIRE ready"));
+ }
+@@ -252,4 +360,5 @@
+         PS->ShadowModel->AttachPawn(GuestPawn);
+         if(!OutpostPaymentWire::Note(TEXT("rejoin_wallet"),OutpostPaymentWire::Stock(PS->GetShadowModel(),0,0,1200))){Finish(false);return;}
++        if(!OutpostPaymentWire::Note(TEXT("sulfur_delivery_reconnect"),Site->CheckSulfurDispatch(PS->GetShadowModel(),true))){Finish(false);return;}
+         Phase=4;
+     }
+@@ -305,4 +414,5 @@
+     }
+     Ok&=Note(TEXT("convoy_pending_retry_duplicate"),Site->RetryDelivery(G));
++    if(Ok)Ok&=Note(TEXT("sulfur_pending_at_disconnect"),Site->CheckSulfurDispatch(G,false));
+     if(!Ok){Finish(false);return;}
+     Phase=2;
+--- a/Source/FPSGAME/Development/OutpostPaymentWire.h
++++ b/Source/FPSGAME/Development/OutpostPaymentWire.h
+@@ -18,4 +18,5 @@
+     bool Prepare();
+     bool RetryDelivery(UColdSteelStatusModel* Guest);
++    bool CheckSulfurDispatch(UColdSteelStatusModel* Guest,bool bRejoined);
+     bool RecoveryProbe(UColdSteelStatusModel* Model, const FString& ProfileKey, bool Guest);
+ };
+--- a/Source/FPSGAME/UI/ColdSteelPickup.h
++++ b/Source/FPSGAME/UI/ColdSteelPickup.h
+@@ -79,5 +79,5 @@
+     bool BuildProductionTool(const FColdSteelItem& Item);
+     bool BuildProductionMaterial(const FColdSteelItem& Item);
+-    void InstallProductionMaterial(class UStaticMesh* Asset,bool Wood,const FString& Definition=FString());
++    void InstallProductionMaterial(class UStaticMesh* Asset,bool Wood,const FString& Definition,const FVector& HalfExtent);
+     void TickProductionMaterial(float Delta);
+     /** Voxel blocks drop as the 20 cm cube of their palette material, so the pickup matches the build. */
+--- a/Source/FPSGAME/UI/ColdSteelPickupMaterial.cpp
++++ b/Source/FPSGAME/UI/ColdSteelPickupMaterial.cpp
+@@ -15,35 +15,71 @@
+ {
+     if(!ProductionHarvestAssets::IsMaterial(Item.Definition))return false;
+-    bProductionMaterial=true;SetActorTickInterval(.15f);
++    bProductionMaterial=true;bProductionMaterialReady=false;SetActorTickInterval(.15f);
+     Body->SetSimulatePhysics(false);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);Mesh->SetStaticMesh(nullptr);
+     const bool Wood=Item.Definition==TEXT("wood");
+     const bool bDedServer=GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer();
+-    const auto Path=ProductionHarvestAssets::PickupMesh(Item.Definition,GetTypeHash(Item.InstanceId)%3);
++    auto Path=ProductionHarvestAssets::PickupMesh(Item.Definition,GetTypeHash(Item.InstanceId)%3);
++    // Only loose ore uses the reduced shape. Keep gameplay pickup bounds independent of render LOD.
++    static const FSoftObjectPath Ore(TEXT("/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.SM_enhancement_stone"));
++    static const FVector OreHalf(5.007156372,6.027040720,7.0);
++    const bool bLooseOre=Path==Ore;
++    if (bDedServer)
++    {
++        // Saved mesh bounds (cm), before scale. Key by mesh so distinct authored
++        // variants still go through the asset path. See GunMineAmmoCloseout_20270101.
++        static const FSoftObjectPath Ingot(TEXT("/Game/Items/Smelting/Ingot/SM_Ingot.SM_Ingot"));
++        static const FSoftObjectPath Cake(TEXT("/Game/Items/Smelting/Ingot/SM_SulfurCake.SM_SulfurCake"));
++        FVector Half=FVector::ZeroVector;
++        if (bLooseOre) Half=OreHalf;
++        else if (Path==Ingot) Half=FVector(11.963579178,4.459600925,2.5);
++        else if (Path==Cake) Half=FVector(13.539214611,7.024819136,2.25);
++        if (!Half.IsZero())
++        {
++            InstallProductionMaterial(nullptr,Wood,Item.Definition,Half);
++            return true;
++        }
++    }
++    else if (bLooseOre)
++    {
++        static const FSoftObjectPath PickupOre(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_enhancement_stone_Mine.SM_enhancement_stone_Mine"));
++        // One collision contract on all peers. A cold material load must not hold
++        // an authoritative ore drop at spawn height, or reset it once it has settled.
++        InstallProductionMaterial(nullptr,false,Item.Definition,OreHalf);
++        Path=PickupOre;
++    }
+     const auto MatPath=bDedServer?FSoftObjectPath():ProductionHarvestAssets::PickupMaterial(Item.Definition);   // 矿石/金属锭的分种材质（2026-09-24 建模接入）；专服跳过纯视觉材质加载
+     const bool bMatReady=!MatPath.IsValid()||MatPath.ResolveObject()!=nullptr;
+-    if(auto* Asset=Cast<UStaticMesh>(Path.ResolveObject());Asset&&bMatReady)InstallProductionMaterial(Asset,Wood,Item.Definition);
++    auto Install=[this,Path,Wood,bLooseOre,Def=Item.Definition,Instance=Item.InstanceId]()
++    {
++        if (ItemId!=Instance) return;
++        if (auto* Asset=Cast<UStaticMesh>(Path.ResolveObject()))
++            InstallProductionMaterial(Asset,Wood,Def,bLooseOre?OreHalf:Asset->GetBounds().BoxExtent);
++    };
++    if (Path.ResolveObject() && bMatReady) Install();
+     else
+-    {   TArray<FSoftObjectPath> Wants={Path};if(MatPath.IsValid())Wants.Add(MatPath);   // 网格与材质一次批量预载
+-        ProductionToolLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Wants,
+-            FStreamableDelegate::CreateWeakLambda(this,[this,Path,Wood,Def=Item.Definition]()
+-            {if(auto* Asset=Cast<UStaticMesh>(Path.ResolveObject()))InstallProductionMaterial(Asset,Wood,Def);}));   }
++    {
++        TArray<FSoftObjectPath> Wants={Path};
++        if (MatPath.IsValid()) Wants.Add(MatPath);
++        ProductionToolLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(
++            Wants,FStreamableDelegate::CreateWeakLambda(this,MoveTemp(Install)));
++    }
+     return true;
+ }
+-void AColdSteelPickup::InstallProductionMaterial(UStaticMesh* Asset,bool Wood,const FString& Definition)
++void AColdSteelPickup::InstallProductionMaterial(UStaticMesh* Asset,bool Wood,const FString& Definition,const FVector& HalfExtent)
+ {
+-    const auto Bounds=Asset->GetBounds();
+     // Authored timber variants already carry their real 73-80 cm dimensions.
+-    const float Scale=Wood?1.f:24.f/FMath::Max(1.f,2.f*float(Bounds.BoxExtent.GetMax()));
++    const float Scale=Wood?1.f:24.f/FMath::Max(1.f,2.f*float(HalfExtent.GetMax()));
+     const bool bDedServer=GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer();
+-    if(!bDedServer)
++    if(!bDedServer && Asset)
+     {
+-        Mesh->SetStaticMesh(Asset);Mesh->SetRelativeScale3D(FVector(Scale));Mesh->SetRelativeLocation(-Bounds.Origin*Scale);
++        Mesh->SetStaticMesh(Asset);Mesh->SetRelativeScale3D(FVector(Scale));Mesh->SetRelativeLocation(-Asset->GetBounds().Origin*Scale);
+         if(const auto MPath=ProductionHarvestAssets::PickupMaterial(Definition);MPath.IsValid())
+             if(auto* Mat=Cast<UMaterialInterface>(MPath.ResolveObject()))Mesh->SetMaterial(0,Mat);   // 已随网格一并预载
+     }
+     else { Mesh->SetStaticMesh(nullptr); }
+-    Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(3)));
++    if (Asset && bProductionMaterialReady) return; // Attaching delayed art only.
++    Body->SetBoxExtent((HalfExtent*Scale).ComponentMax(FVector(3)));
+     Body->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);Body->SetCollisionResponseToChannel(ECC_PhysicsBody,ECR_Ignore);
+-    const FVector Size=Bounds.BoxExtent*(2*Scale);
++    const FVector Size=HalfExtent*(2*Scale);
+     ProductionMassKg=Wood?FMath::Clamp(float(Size.X*Size.Y*Size.Z)*.000001f*.7854f*550.f,4.f,40.f):.8f;
+     Body->SetLinearDamping(Wood?.7f:1.8f);Body->SetAngularDamping(Wood?1.2f:4.f);
+@@ -70,4 +106,5 @@
+     Body->SetPhysicsLinearVelocity(FVector::ZeroVector);Body->SetPhysicsAngularVelocityInDegrees(FVector::ZeroVector);
+     Body->SetSimulatePhysics(false);Body->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
++    if (IsSharedPickup()) ForceNetUpdate();
+     // If terrain collision was streaming during the release, restore to its analytic surface.
+     for(TActorIterator<ATemperateHillsWorld> It(GetWorld());It;++It)
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+@@ -212,4 +212,9 @@
+     // value. Missing fields in previous saves are emergency deliveries.
+     UPROPERTY() bool bStandard = false;
++    // Sulfur retries are restricted to the arrival day, including workshop freight.
++    // Absent on legacy saves, so older timber/stone/iron entries keep their routes.
++    UPROPERTY() bool bSulfurMine = false;
++    UPROPERTY() uint16 SulfurRanks = 0;
++    UPROPERTY() uint32 SulfurGeneration = 0;
+     UPROPERTY() uint64 Ranks = 0;
+     UPROPERTY() uint64 RanksExt = 0;
+@@ -964,6 +969,6 @@
+     TArray<FHillsConvoyRescue> ConvoyRescues;
+     double NextConvoyReceiptAttempt = 0.;
+-    void RecordStandardDispatch(UTemperateHillsSave& Save,int32 Day,bool bQuarry,bool bIronMine) const;
+-    void UpdateConvoyRescues();
++    void RecordStandardDispatch(UTemperateHillsSave& Save,int32 Day,bool bQuarry,bool bIronMine,bool bSulfurMine=false) const;
++    void UpdateConvoyRescues(int32 ScheduleDay=INDEX_NONE);
+     bool SaveConvoyRescues(TArray<FHillsConvoyRescue> Next, bool bQuarry = false, int32 ForfeitDay = -1, bool bIronMine = false);
+     UFUNCTION() void OnRep_QuarryQuest();
+--- a/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
++++ b/Source/FPSGAME/WorldGeneration/VillageOutpostPersistence.cpp
+@@ -347,5 +347,5 @@
+ }
+ 
+-void ATemperateHillsWorld::RecordStandardDispatch(UTemperateHillsSave& Save,int32 Day,bool bQuarry,bool bIronMine) const
++void ATemperateHillsWorld::RecordStandardDispatch(UTemperateHillsSave& Save,int32 Day,bool bQuarry,bool bIronMine,bool bSulfurMine) const
+ {
+     FHillsConvoyRescue Dispatch;
+@@ -355,7 +355,10 @@
+     Dispatch.bQuarry=bQuarry;
+     Dispatch.bIronMine=bIronMine;
+-    Dispatch.bSteamWorkshop=bIronMine && SteamShipmentDue(Day,true);
+-    Dispatch.bResearch=!bQuarry && !bIronMine && IsWitchHutOccupied() && Day>WitchHutLastSettledDay;
+-    Dispatch.bHunterLodge=!bQuarry && !bIronMine && CanDeliverHunterLodge(Day) && Day>HunterLodgeLastSettledDay;
++    Dispatch.bSulfurMine=bSulfurMine;
++    Dispatch.SulfurRanks=bSulfurMine ? SulfurUpgradeRanks : 0;
++    Dispatch.SulfurGeneration=bSulfurMine ? SulfurGeneration : 0;
++    Dispatch.bSteamWorkshop=(bIronMine || bSulfurMine) && SteamShipmentDue(Day,bIronMine);
++    Dispatch.bResearch=!bSulfurMine && !bQuarry && !bIronMine && IsWitchHutOccupied() && Day>WitchHutLastSettledDay;
++    Dispatch.bHunterLodge=!bSulfurMine && !bQuarry && !bIronMine && CanDeliverHunterLodge(Day) && Day>HunterLodgeLastSettledDay;
+     Dispatch.Ranks=OutpostUpgradeRanks;
+     Dispatch.RanksExt=OutpostUpgradeRanksExt;
+@@ -376,5 +379,5 @@
+ }
+ 
+-void ATemperateHillsWorld::UpdateConvoyRescues()
++void ATemperateHillsWorld::UpdateConvoyRescues(int32 ScheduleDay)
+ {
+     using namespace VillageOutpostUpgrades;
+@@ -385,5 +388,10 @@
+     const auto* Raid = bWaiting ? World->GetSubsystem<UHillsNightRaidSubsystem>() : nullptr;
+     if (bWaiting && (!SkyWeather.IsValid() || (Raid && !Raid->GetVillageAlert().IsSet()))) return;
+-    const int32 Today = bWaiting ? SkyWeather->GetScheduleDay() : 0;
++    const int32 Today = SkyWeather.IsValid() ? SkyWeather->GetScheduleDay() : ScheduleDay;
++    const auto StaleSulfur = [this,Today](const FHillsConvoyRescue& R)
++    {
++        return R.bSulfurMine && (R.SulfurGeneration!=SulfurGeneration || !bSulfurMineRepaired ||
++            Today>R.Day || !R.bStandard || !R.bReleased || R.Recipients.IsEmpty());
++    };
+     const float Hour = bWaiting ? SkyWeather->NormalizedDayTime * 24.f : 0.f;
+     const bool bBlocked = Raid && Raid->HasUnresolvedInvasion();
+@@ -399,5 +407,5 @@
+     const bool bTransition = ConvoyRescues.ContainsByPredicate([&](const auto& R)
+     {
+-        return !R.bReleased && (Expired(R) || Earned(R));
++        return StaleSulfur(R) || (!R.bReleased && (Expired(R) || Earned(R)));
+     });
+     if (!bTransition && (Now < NextConvoyReceiptAttempt ||
+@@ -425,5 +433,5 @@
+     {
+         auto Next = ConvoyRescues;
+-        Next.RemoveAll([&](const auto& R) { return !R.bReleased && Expired(R); });
++        Next.RemoveAll([&](const auto& R) { return StaleSulfur(R) || (!R.bReleased && Expired(R)); });
+         for (auto& R : Next)
+         {
+@@ -446,4 +454,25 @@
+         auto& R = Next[I];
+         if (!R.bReleased || R.Recipients.IsEmpty()) continue;
++        if (R.bSulfurMine)
++        {
++            if (R.Day!=Today) continue;
++            const FString WorkshopKey=DeliveryReceiptKey(EOutpost::SteamWorkshop,WorldId,IronMineQuest.Generation,R.Day,false);
++            for (int32 P=R.Recipients.Num()-1; P>=0; --P)
++            {
++                const auto* Peer=Online.Find(R.Recipients[P]);
++                if (!Peer || Peer->Model->HasUnconfirmedTransactionSave() || Peer->Model->IsStagingNetworkContainer()) continue;
++                // A previously settled personal .Through watermark also returns true. Never
++                // consume the player's stocked ore a second time for a workshop-only retry.
++                if (!Peer->Player->GrantSulfurDelivery(WorldId,R.SulfurGeneration,R.Day,R.SulfurRanks)) continue;
++                if (R.bSteamWorkshop && !Peer->Model->ProfileView().CampfireWorldReceipts.Contains(WorkshopKey))
++                {
++                    Peer->Player->GrantSteamWorkshopDelivery(WorldId,IronMineQuest.Generation,R.Day,R.RanksExt,100);
++                    if (!Peer->Model->ProfileView().CampfireWorldReceipts.Contains(WorkshopKey)) continue;
++                }
++                R.Recipients.RemoveAtSwap(P);
++                bChanged=true;
++            }
++            continue;
++        }
+         const auto Route = R.bIronMine ? EOutpost::IronMine : (R.bQuarry ? EOutpost::Quarry : EOutpost::LumberMill);
+         const uint32 Generation = R.bIronMine ? IronMineQuest.Generation : (R.bQuarry ? QuarryQuest.Generation : LumberMillQuest.Generation);

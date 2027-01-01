@@ -1,0 +1,1883 @@
+--- a/Source/FPSGAME/Movement/FPSFurnitureRestComponent.cpp
++++ b/Source/FPSGAME/Movement/FPSFurnitureRestComponent.cpp
+@@ -352,6 +352,7 @@
+     {
+         if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))*OutCaption=TEXT("运木马车");
+         else if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))*OutCaption=TEXT("运石马车");
++        else if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.Sulfur")))*OutCaption=TEXT("运硫马车");
+         else if(Comp->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))*OutCaption=TEXT("运铁马车");
+         else *OutCaption=TEXT("运输马车");
+     }
+@@ -509,6 +510,7 @@
+             {
+                 if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))WagonTitle=TEXT("运木马车");
+                 else if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))WagonTitle=TEXT("运石马车");
++                else if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.Sulfur")))WagonTitle=TEXT("运硫马车");
+                 else if(State.MountComponent->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))WagonTitle=TEXT("运铁马车");
+                 else WagonTitle=TEXT("运输马车");
+             }
+@@ -791,6 +793,7 @@
+     FString WagonCaption=TEXT("运输马车");
+     if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.Lumber")))WagonCaption=TEXT("运木马车");
+     else if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.Quarry")))WagonCaption=TEXT("运石马车");
++    else if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.Sulfur")))WagonCaption=TEXT("运硫马车");
+     else if(TargetMount->ComponentHasTag(TEXT("Wagon.PlayerSeat.IronMine")))WagonCaption=TEXT("运铁马车");
+ 
+     SavedTransform=Pawn->GetActorTransform();
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp
+@@ -995,6 +995,37 @@
+     Model->PostBannerNotice(Title,Detail,TEXT("Icons/alchemy_redvein_extract.png"),5.6f,bQueued?EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
+ }
+ 
++bool AColdSteelPlayerState::GrantSulfurDelivery(const FGuid& WorldId, uint32 Generation, int32 DeliveryDay)
++{
++    if (!HasAuthority() || !WorldId.IsValid() || DeliveryDay<0) return false;
++    auto* PC=Cast<APlayerController>(GetOwner());
++    if (!PC || PC->PlayerState!=this) return false;
++    FString Summary;
++    if (PC->IsLocalController())
++    {
++        auto* GI=GetGameInstance();
++        auto* Model=GI ? GI->GetSubsystem<UColdSteelStatusModel>():nullptr;
++        return Model && Model->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,FString(),Summary);
++    }
++    if (!IsGuestInitialized() || !ShadowModel || SlotName.IsEmpty()) return false;
++    if (!ShadowModel->ReceiveSulfurDelivery(WorldId,Generation,DeliveryDay,SlotName,Summary)) return false;
++    if (!Summary.IsEmpty())
++    {
++        NotifyWarehouseUpgradeCommitted();
++        ClientNotifySulfurDelivery(Summary);
++    }
++    return true;
++}
++
++void AColdSteelPlayerState::ClientNotifySulfurDelivery_Implementation(const FString& Summary)
++{
++    const auto* PC=Cast<APlayerController>(GetOwner());
++    if (!PC || !PC->IsLocalController() || PC->PlayerState!=this || !GetGameInstance()) return;
++    if (auto* Model=GetGameInstance()->GetSubsystem<UColdSteelStatusModel>())
++        Model->PostBannerNotice(TEXT("硫磺矿场 · 原矿送达"),Summary,TEXT("Icons/sulfurOre.png"),5.5f,
++            Summary.Contains(TEXT("暂存")) ? EColdSteelNoticeTone::Warning:EColdSteelNoticeTone::Success);
++}
++
+ bool AColdSteelPlayerState::GrantFishingDelivery(const FGuid& WorldId, uint32 Generation, int32 DeliveryDay, uint64 RanksExt)
+ {
+     if (!HasAuthority() || !WorldId.IsValid() || DeliveryDay<0) return false;
+--- a/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
++++ b/Source/FPSGAME/Multiplayer/ColdSteelPlayerState.h
+@@ -130,7 +130,9 @@
+     /** Server-side daily Witch's Hut Research Outpost delivery (herbs/potions/magic_dust/scrolls) to host & clients. */
+     void GrantWitchHutResearchDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 OutpostRanks=0,int32 ScalePct=100);
+     UFUNCTION(Client,Reliable) void ClientNotifyWitchHutDelivery(int32 DeliveryDay,const FString& Summary,int32 ScalePct);
+-    /** Server-side daily Hilltop Hunting Lodge delivery (fresh raw meat/leather/woodland crops) riding the 16:45 Timber Wagon. */
++    /** Server-side daily Hilltop Hunting Lodge delivery (fresh raw meat/leather/woodland crops) riding the 16:35 Timber Wagon. */
++    bool GrantSulfurDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay);
++    UFUNCTION(Client,Reliable) void ClientNotifySulfurDelivery(const FString& Summary);
+     bool GrantFishingDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 RanksExt);
+     UFUNCTION(Client,Reliable) void ClientNotifyFishingDelivery(const FString& Summary);
+     void GrantHunterLodgeDelivery(const FGuid& WorldId,uint32 Generation,int32 DeliveryDay,uint64 OutpostRanksExt=0,int32 ScalePct=100);
+--- a/Source/FPSGAME/NPC/ChapelDialogueComponent.cpp
++++ b/Source/FPSGAME/NPC/ChapelDialogueComponent.cpp
+@@ -1451,6 +1451,7 @@
+     if(Plan==TEXT("magic_shop"))return Hills->IsMagicShopRepaired();
+     if(Plan==TEXT("tailor_shop"))return Hills->IsTailorShopRepaired();
+     if(Plan==TEXT("stable"))return Hills->IsStableRepaired();
++    if(Plan==TEXT("sulfur_mine"))return Hills->IsSulfurMineRepaired();
+     if(Plan==TEXT("fishing_cabin"))return Hills->IsFishingCabinRepaired();
+     if(Plan==TEXT("steam_workshop"))return Hills->IsSteamWorkshopOperational();
+     if(Plan==TEXT("witch_hut_outpost"))return Hills->IsWitchHutOccupied();
+@@ -1780,7 +1781,8 @@
+         |(BuildingRepaired(TEXT("witch_hut_outpost"))?(1<<26):0)
+         |(BuildingRepaired(TEXT("tailor_shop"))?(1<<27):0)
+         |(BuildingRepaired(TEXT("stable"))?(1<<28):0)
+-        |(BuildingRepaired(TEXT("fishing_cabin"))?(1<<29):0);
++        |(BuildingRepaired(TEXT("fishing_cabin"))?(1<<29):0)
++        |(BuildingRepaired(TEXT("sulfur_mine"))?(1<<30):0);
+     const int32 QuarryPacked=(static_cast<int32>(QState.Stage & 0x7u))
+         |(static_cast<int32>(QState.DefeatedMask & 0x7Fu)<<3)
+         |(QState.bRepaired?(1<<10):0)
+@@ -2299,7 +2301,7 @@
+     if(Action==TEXT("wall")||Action==TEXT("blacksmith")||Action==TEXT("carpenter")||Action==TEXT("tavern")||
+         Action==TEXT("herbalist")||Action==TEXT("village_construction")||Action==TEXT("high_wall")||Action==TEXT("windmill")||
+         Action==TEXT("bakery")||Action==TEXT("gunshop")||Action==TEXT("garrison_mechanics")||Action==TEXT("magic_shop")||
+-        Action==TEXT("tailor_shop")||Action==TEXT("stable")||Action==TEXT("witch_hut_outpost"))
++        Action==TEXT("tailor_shop")||Action==TEXT("stable")||Action==TEXT("witch_hut_outpost")||Action==TEXT("sulfur_mine"))
+     {
+         auto* Village=Cast<ATemperateHillsWorld>(Nun->GetParentActor());
+         if(!Village && GetWorld())
+@@ -2380,6 +2382,7 @@
+             else if(Action==TEXT("magic_shop"))Result=TEXT("魔法用品商店已修复并全面开放。");
+             else if(Action==TEXT("tailor_shop"))Result=TEXT("服装店已扩建修复并开放，可使用店内一楼的服装裁剪工作台。");
+             else if(Action==TEXT("stable"))Result=TEXT("东门马厩已免费修复并全面复原！马厩管理员·珀金斯已归位，前往马厩与她交谈即可完成任务。");
++            else if(Action==TEXT("sulfur_mine"))Result=TEXT("硫磺矿场已修复。三名矿工和一名运输工已入驻，硫磺矿由午后的马车送至个人主仓。");
+             else if(Action==TEXT("witch_hut_outpost"))Result=TEXT("女巫小屋已改建为林间研究站，研究员已驻守并连通通往伐木场的小路；可在「外围据点」中继续升级。");
+             else Result=(NeedWood > 0 && NeedStone > 0)
+                 ? TEXT("已消耗 20 木材与 20 石块，酒馆重建完成！外围营地工作人员终于有了歇脚之所，返回与修女交谈即可开启收复伐木场行动。")
+--- a/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
++++ b/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
+@@ -13,6 +13,7 @@
+ #include "Widgets/Layout/SBorder.h"
+ #include "Widgets/Layout/SBox.h"
+ #include "Widgets/SBoxPanel.h"
++#include "../WorldGeneration/SulfurMine.h"
+ #include "Widgets/Text/STextBlock.h"
+ 
+ using namespace ColdSteelUI;
+@@ -42,6 +43,8 @@
+         {
+             return Conversation && Conversation->BuildingRepaired(TEXT("magic_shop")) && Conversation->LumberMillQuestState().bRepaired;
+         }
++        if (Id == TEXT("sulfur_mine"))
++            return Conversation && Conversation->IsForestVillage() && Conversation->BuildingRepaired(TEXT("tavern"));
+         if (Id == TEXT("stable"))
+         {
+             if (Conversation && !Conversation->IsForestVillage()) return true;
+@@ -73,6 +76,7 @@
+     const TCHAR* StateLabel(bool bComplete,bool bAvailable=true) const
+     {
+         if(Id==TEXT("village"))return bComplete ? TEXT("已解锁 · 供电中") : TEXT("待交回魔晶块");
++        if(Id==TEXT("sulfur_mine"))return bComplete ? TEXT("已开采") : bAvailable ? TEXT("可免费修复") : TEXT("需先重建酒馆");
+         if(!bComplete&&!bAvailable&&Prerequisite.IsNone()&&Id!=TEXT("magic_shop")&&Id!=TEXT("witch_hut_outpost"))
+             return TEXT("需先完成「修复水晶」");
+         if(Id==TEXT("high_wall"))return bComplete ? TEXT("已升级") : bAvailable ? TEXT("可升级") : TEXT("需先修复城墙");
+@@ -130,6 +134,10 @@
+         {TEXT("tavern"), TEXT("community"), TEXT("重建酒馆"), TEXT("酒"), TEXT("村庄生活"),
+             TEXT("消耗 20 块木材与 20 块石块把木工工坊旁的长屋修成酒馆，重新架好梁柱、石灶、吧台、桌椅与客房，为收复外围营地后的工作人员提供食宿歇脚之所。"),
+             TEXT("修复后的酒馆向所有玩家开放，开放餐酒买卖、厨师厨艺修炼与灶台烹饪，并可接纳伐木场等外围营地的工作人员傍晚入村歇脚，推进主线「收复伐木场」。")},
++        {TEXT("sulfur_mine"), TEXT("community"), TEXT("修复硫磺矿场"), TEXT("硫"), TEXT("外围据点"),
++            TEXT("清理天文台南麓的废墟，恢复矿道、装货场与工人宿舍，派驻三名采矿工和一名运输工。"),
++            FString::Printf(TEXT("每日 13:15 发车，到酒馆西侧卸货过夜，次晨 07:00 返矿。每位在线玩家的主仓收到硫磺矿×%d，满仓暂存。错过当日班次则次日开运。"), SulfurMine::DailyOre),
++            false, TEXT("tavern")},
+         {TEXT("stable"), TEXT("community"), TEXT("修复马厩"), TEXT("马"), TEXT("村庄生活"),
+             TEXT("无需任何材料或灵魂消耗，立即清理东门马厩废墟、扶正桁架与马栏栅栏，迎回马厩管理员·珀金斯与走散的马群。"),
+             TEXT("东门马厩全面复原，马厩管理员·珀金斯正式归位营业，开放每日马市购马与东门骑兵马具补给，并衔接主线终幕对话。")},
+@@ -138,7 +146,7 @@
+             TEXT("隐藏残破屋体与瓦砾，启用双层魔法用品商店、交互双开门、六扇开合窗、满架秘典、定制法杖陈列与二楼星象办公室。")},
+         {TEXT("witch_hut_outpost"), TEXT("arcane"), TEXT("占领女巫小屋"), TEXT("研"), TEXT("村庄奥术"),
+             TEXT("清理山林女巫小屋的毒锅、骸骨图腾与铁笼法阵，改建为「林间研究站」，派驻专职研究员日常采集炼金草药与魔导物资，并铺设一条通往林道伐木场的林间石板小路。"),
+-            TEXT("女巫小屋转为安全据点并开放修女「外围据点」四项研究站升级（初始自带草药采集 Lv.1）；研究员每日 15:35 沿林间小路赶往伐木场，16:45 与运木工同乘马车返村送货入仓，夜宿酒馆同桌，次晨清剿后同车返回。"),
++            TEXT("女巫小屋转为安全据点并开放修女「外围据点」四项研究站升级（初始自带草药采集 Lv.1）；研究员每日 15:25 沿林间小路赶往伐木场，16:35 与运木工同乘马车返村送货入仓，夜宿酒馆同桌，次晨清剿后同车返回。"),
+             false, TEXT("magic_shop")}
+     };
+     return Data;
+@@ -495,6 +503,8 @@
+             UTexture2D* Texture = nullptr;
+             if (ArtworkId == TEXT("village") && FPaths::FileExists(CrystalArt))
+                 Texture = FImageUtils::ImportFileAsTexture2D(CrystalArt);
++            else if (ArtworkId == TEXT("sulfur_mine"))
++                Texture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/ColdSteelData/Icons/sulfurOre.sulfurOre"));
+             else if (ArtworkId == TEXT("bakery"))
+                 Texture = LoadObject<UTexture2D>(nullptr, TEXT("/Game/ColdSteelData/Icons/bread.bread"));
+             else if (FPaths::FileExists(File))
+@@ -867,11 +877,11 @@
+         : bObservatory
+         ? FString(TEXT("科学家全天候驻守二楼书房 · 每日 08:00 结算灵魂/粉尘/卷轴 · 夜间 18:00–06:00 全图生效"))
+         : (bHunterLodge
+-            ? FString::Printf(TEXT("15:40 步行下山赴伐木场 → 16:45 搭车预计 %s 抵酒馆入仓（鲜肉含 3 日保鲜）"), *EtaStr)
++            ? FString::Printf(TEXT("15:30 步行下山赴伐木场 → 16:35 搭车预计 %s 抵酒馆入仓（鲜肉含 3 日保鲜）"), *EtaStr)
+             : (bWitch
+-                ? FString::Printf(TEXT("15:35 步行赴伐木场 → 16:45 搭车预计 %s 抵酒馆入仓"), *EtaStr)
++                ? FString::Printf(TEXT("15:25 步行赴伐木场 → 16:35 搭车预计 %s 抵酒馆入仓"), *EtaStr)
+                 : FString::Printf(TEXT("%s 发车 → 预计 %s 抵酒馆入仓"),
+-                    bIronMine ? TEXT("15:15") : (bQuarry ? TEXT("14:00") : TEXT("16:45")), *EtaStr)));
++                    bIronMine ? TEXT("15:15") : (bQuarry ? TEXT("14:00") : TEXT("16:35")), *EtaStr)));
+     auto ConvoyBox = SNew(SBorder)
+         .BorderImage(bRepaired ? &TreeStyle.RowMetBrush : &TreeStyle.RowBrush)
+         .Padding(FMargin(10, 7))
+@@ -992,6 +1002,7 @@
+         Available ? TEXT("前置条件与材料均已满足，可立即建设。") :
+         (Conversation.IsValid() && !Conversation->IsEnergyCrystalUnlocked()) ? TEXT("需先完成「修复水晶」唤醒村庄能源中枢。") :
+         Selected==TEXT("magic_shop") ? TEXT("需先完成「营救魔法师」任务。") :
++        Selected==TEXT("sulfur_mine") ? TEXT("需在丘陵村庄重建酒馆，开放马车卸货点。") :
+         Selected==TEXT("stable") ? TEXT("需先前往东原旷野解救失踪的马厩管理员·珀金斯。") :
+         Selected==TEXT("witch_hut_outpost") ? TEXT("需同时完成「修复魔法商店」与主线「收复伐木场」。") :
+         TEXT("需先完成前置建设。");
+@@ -1098,7 +1109,8 @@
+         (!Done && StoneCost > 0 && !bStoneMet) ? FString::Printf(TEXT("石块不足（缺 %lld 块）"), static_cast<long long>(StoneCost - HeldStone)) :
+         P.bResearchOnly ? (Done ? TEXT("已解锁")+P.Name : Pending ? FString(TEXT("正在解锁…")) : TEXT("解锁")+P.Name) :
+         Done ? TEXT("已完成修复") : Pending ? TEXT("正在修复…") :
+-        (Selected == TEXT("stable") ? FString(TEXT("免费修复马厩")) :
++        (Selected == TEXT("sulfur_mine") ? FString(TEXT("免费修复硫磺矿场")) :
++         Selected == TEXT("stable") ? FString(TEXT("免费修复马厩")) :
+          (WoodCost > 0 && StoneCost > 0) ? FString::Printf(TEXT("消耗 %d 木材与 %d 石块并修复"), WoodCost, StoneCost) :
+          WoodCost > 0 ? FString::Printf(TEXT("消耗 %d 木材并修复"), WoodCost) :
+          StoneCost > 0 ? FString::Printf(TEXT("消耗 %d 石块并修复"), StoneCost) :
+--- a/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWarehouseModel.cpp
+@@ -1,5 +1,6 @@
+ #include "../Weapons/WoodenTorchItem.h"
+ #include "ColdSteelStatusModel.h"
++#include "../WorldGeneration/SulfurMine.h"
+ #include "ColdSteelCurrency.h"
+ #include "ColdSteelItemRarity.h"
+ #include "ColdSteelWarehouseRules.h"
+--- a/Source/FPSGAME/UI/ColdSteelWorldMapData.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWorldMapData.cpp
+@@ -1,4 +1,6 @@
+ #include "ColdSteelWorldMapData.h"
++#include "../WorldGeneration/SulfurMineRoute.h"
++#include "../WorldGeneration/IronMineOreWagon.h"
+ #include "../WorldGeneration/ForestVillageMap.h"
+ #include "../WorldGeneration/ForestVillageRegion.h"
+ #include "../WorldGeneration/LumberMillOperationsSubsystem.h"
+@@ -601,7 +603,7 @@
+         const int32 MaxLv = VillageOutpostUpgrades::OutpostMaxTotalRank(VillageOutpostUpgrades::EOutpost::LumberMill);
+         const FString Manifest = VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::LumberMill, OutpostUpgradeRanks);
+         Caption = TotalLv > 0 ? FString::Printf(TEXT("伐木场 · Lv %d/%d"), TotalLv, MaxLv) : TEXT("伐木场");
+-        Subtitle = FString::Printf(TEXT("已修复 · 16:45 发车（%.0f m）· 每日：%s"),
++        Subtitle = FString::Printf(TEXT("已修复 · 16:35 发车（%.0f m）· 每日：%s"),
+             LumberSupplyTotalCm * 0.01, *Manifest);
+         bHighlightGold = true;
+         Kind = EColdSteelMapLandmarkKind::LumberMill;
+@@ -1291,7 +1293,7 @@
+     const FVector2D HutXY = WitchHutSupplyFootpath::WitchHutOriginCm;
+     const FVector Target(HutXY.X, HutXY.Y, Terrain->Height(HutXY.X, HutXY.Y));
+     const FString Caption = TotalLv > 0 ? FString::Printf(TEXT("林间研究站 · Lv %d/%d"), TotalLv, MaxLv) : TEXT("林间研究站");
+-    const FString Subtitle = FString::Printf(TEXT("已占领 · 15:35 步行赴伐木场搭车（%.0f m）· 每日：%s"),
++    const FString Subtitle = FString::Printf(TEXT("已占领 · 15:25 步行赴伐木场搭车（%.0f m）· 每日：%s"),
+         WitchHutFootpathTotalCm * 0.01, *Manifest);
+ 
+     FColdSteelMapLandmark* Pin = Landmarks.FindByPredicate([](const FColdSteelMapLandmark& Mark) { return Mark.bWitchHutOutpost; });
+@@ -1414,10 +1416,21 @@
+     Hash |= uint32(IMQuest.bRepaired) << 23;
+     Hash |= uint32(Terrain->CanReportEarlyIronMine()) << 24;
+     Hash |= (uint32(HunterTotalLv) & 0x1Fu) << 25;
++    Hash |= uint32(Terrain->IsSulfurMineRepaired()) << 30;
+     Hash = HashCombine(Hash, uint32(HunterForageCropMask));
+     Hash = HashCombine(Hash, uint32(WitchElixirMask));
+     if (Hash == VillageFacilityHash) return false;
+     VillageFacilityHash = Hash;
++    if (Terrain->IsSulfurMineRepaired())
++        SulfurMine::BuildRoute(Terrain->GetVillageSite(),SulfurRoute,SulfurCumulativeCm,SulfurTotalCm,&SulfurGate);
++    else
++    {
++        SulfurRoute.Reset();
++        SulfurCumulativeCm.Reset();
++        SulfurWagon.Reset();
++        NextSulfurLookup = -1.;
++        bSulfurMoving = bSulfurBlocked = bSulfurReturning = false;
++    }
+ 
+     Landmarks.RemoveAll([](const FColdSteelMapLandmark& M) { return M.bVillageFacility; });
+ 
+@@ -1472,7 +1485,7 @@
+         ? FString::Printf(TEXT("狩猎小屋 · Lv %d/%d"), HunterTotalLv, HunterMaxLv)
+         : TEXT("狩猎小屋");
+     const FString HunterSub = Terrain->IsHunterLodgeOperational()
+-        ? FString::Printf(TEXT("16:45 搭车抵城 · 每日：%s"),
++        ? FString::Printf(TEXT("16:35 搭车抵城 · 每日：%s"),
+             *VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::HunterLodge, OutpostUpgradeRanksExt, HunterForageCropMask))
+         : TEXT("伐木场北侧高台狩猎营地 · 修复伐木场后开启每日鲜肉与皮革运抵");
+     AddFacility(HunterLodgeSupplyRoute::TerraceCenterCm, *HunterCaption, *HunterSub,
+@@ -1498,6 +1511,11 @@
+                     AddFacility(FVector2D(It->FishingCabinOrigin), TEXT("钓鱼小屋"), *FishingSub,
+                         EColdSteelMapLandmarkKind::Facility, true, 84, 0.0);
+                 }
++                const FString SulfurSub = Terrain->IsSulfurMineRepaired()
++                    ? FString::Printf(TEXT("13:15 发车 · 酒馆西侧过夜 · 次晨 07:00 返矿 · 每日硫磺矿×%d"), SulfurMine::DailyOre)
++                    : FString(TEXT("尚未修复 · 重建酒馆后找修女修复硫磺矿场"));
++                AddFacility(FVector2D(SulfurMine::Origin), TEXT("硫磺矿场"), *SulfurSub,
++                    EColdSteelMapLandmarkKind::Facility, Terrain->IsSulfurMineRepaired(), 84, 0.0);
+                 if (!It->SteamWorkshopLevel.IsNull())
+                 {
+                     AddFacility(FVector2D(It->SteamWorkshopOrigin), TEXT("蒸汽机械工坊"),
+@@ -1756,6 +1774,29 @@
+     if (auto* Terrain=Hills.Get())
+     {
+         bChanged|=RefreshWorldClock(Terrain->GetWorld());
++        if (!SulfurRoute.IsEmpty() && Terrain->GetWorld())
++        {
++            const double Now = Terrain->GetWorld()->GetTimeSeconds();
++            if (!SulfurWagon.IsValid() && Now >= NextSulfurLookup)
++            {
++                NextSulfurLookup = Now + 1.;
++                for (TActorIterator<ASulfurOreWagon> It(Terrain->GetWorld()); It; ++It) { SulfurWagon = *It; break; }
++            }
++            const ASulfurOreWagon* W = SulfurWagon.Get();
++            const bool Moving = W && W->IsInTransit();
++            const bool Returning = W && W->GetPhase() == EIronMineWagonPhase::ReturningToIronMine;
++            const bool Blocked = W && W->IsSupplyBlocked();
++            const FVector2D XY = Moving ? FVector2D(W->GetActorLocation()) : FVector2D::ZeroVector;
++            if (Moving != bSulfurMoving || Returning != bSulfurReturning || Blocked != bSulfurBlocked ||
++                FVector2D::DistSquared(XY,SulfurXY) > 16.)
++            {
++                bSulfurMoving = Moving;
++                bSulfurReturning = Returning;
++                bSulfurBlocked = Blocked;
++                SulfurXY = XY;
++                bChanged = true;
++            }
++        }
+         bool bNextWagon = false;
+         FVector2D NextXY = FVector2D::ZeroVector;
+         FString NextLabel, NextSub;
+--- a/Source/FPSGAME/UI/ColdSteelWorldMapData.h
++++ b/Source/FPSGAME/UI/ColdSteelWorldMapData.h
+@@ -167,6 +167,17 @@
+     FVector2D ActiveIronMineWagonXY = FVector2D::ZeroVector;
+     FString ActiveIronMineWagonLabel;
+     FString ActiveIronMineWagonSubtitle;
++
++    TArray<FVector2D> SulfurRoute;
++    TArray<double> SulfurCumulativeCm;
++    double SulfurTotalCm = 0.;
++    int32 SulfurGate = 0;
++    TWeakObjectPtr<class ASulfurOreWagon> SulfurWagon;
++    double NextSulfurLookup = -1.;
++    bool bSulfurBlocked = false;
++    bool bSulfurReturning = false;
++    bool bSulfurMoving = false;
++    FVector2D SulfurXY = FVector2D::ZeroVector;
+ 
+     // Active "Rescue the Mage" fuzzy search zone (offset from the real Witch's Hut so the player explores).
+     bool bMageSearchZoneActive = false;
+--- a/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
++++ b/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
+@@ -8,6 +8,7 @@
+ #include "../WorldGeneration/LumberMillSupplyRoute.h"
+ #include "../WorldGeneration/QuarrySupplyRoute.h"
+ #include "../WorldGeneration/IronMineSupplyRoute.h"
++#include "../WorldGeneration/SulfurMine.h"
+ #include "../WorldGeneration/VillageOutpostUpgrades.h"
+ #include "../WorldGeneration/WitchHutSupplyFootpath.h"
+ #include "../Dungeons/DungeonRoomSubsystem.h"
+@@ -449,14 +450,15 @@
+         bool HasWorldClock() const { return Data.bHasWorldClock; }
+         bool HasLumberSupplyRoute() const { return !Data.bDungeon && Data.bLumberSupplyRouteActive && Data.LumberSupplyRoute.Num() >= 2; }
+         bool HasQuarrySupplyRoute() const { return !Data.bDungeon && Data.bQuarrySupplyRouteActive && Data.QuarrySupplyRoute.Num() >= 2; }
++        bool HasSulfurRoute() const { return !Data.bDungeon && Data.SulfurRoute.Num() >= 2; }
+         bool HasIronMineSupplyRoute() const { return !Data.bDungeon && Data.bIronMineSupplyRouteActive && Data.IronMineSupplyRoute.Num() >= 2; }
+         bool HasWitchHutFootpath() const { return !Data.bDungeon && Data.bWitchHutFootpathActive && Data.WitchHutFootpathRoute.Num() >= 2; }
+         bool HasHunterLodgeRoute() const { return !Data.bDungeon && Data.bHunterLodgeRouteActive && Data.HunterLodgeRoute.Num() >= 2; }
+-        bool HasSupplyRoute() const { return HasLumberSupplyRoute() || HasQuarrySupplyRoute() || HasIronMineSupplyRoute() || HasWitchHutFootpath() || HasHunterLodgeRoute(); }
++        bool HasSupplyRoute() const { return HasSulfurRoute() || HasLumberSupplyRoute() || HasQuarrySupplyRoute() || HasIronMineSupplyRoute() || HasWitchHutFootpath() || HasHunterLodgeRoute(); }
+         bool IsLumberRouteBlocked() const { return HasLumberSupplyRoute() && Data.bLumberSupplyBlocked; }
+         bool IsQuarryRouteBlocked() const { return HasQuarrySupplyRoute() && Data.bQuarrySupplyBlocked; }
+         bool IsIronMineRouteBlocked() const { return HasIronMineSupplyRoute() && Data.bIronMineSupplyBlocked; }
+-        bool IsSupplyRouteBlocked() const { return IsLumberRouteBlocked() || IsQuarryRouteBlocked() || IsIronMineRouteBlocked(); }
++        bool IsSupplyRouteBlocked() const { return (HasSulfurRoute() && Data.bSulfurBlocked) || IsLumberRouteBlocked() || IsQuarryRouteBlocked() || IsIronMineRouteBlocked(); }
+         bool IsSupplyBlockedByNight() const { return Data.bLumberBlockedByNight; }
+         int32 SupplyBlockedRaiders() const { return Data.LumberBlockingRaiders; }
+         const FString& SupplyBlockedReason() const { return Data.LumberSupplyBlockedReason; }
+@@ -577,6 +579,7 @@
+             if (HasLumberSupplyRoute()) FrameRoutePoints(Data.LumberSupplyRoute);
+             else if (HasQuarrySupplyRoute()) FrameRoutePoints(Data.QuarrySupplyRoute);
+             else if (HasIronMineSupplyRoute()) FrameRoutePoints(Data.IronMineSupplyRoute);
++            else if (HasSulfurRoute()) FrameRoutePoints(Data.SulfurRoute);
+             else if (HasWitchHutFootpath()) FrameRoutePoints(Data.WitchHutFootpathRoute);
+             else if (HasHunterLodgeRoute()) FrameRoutePoints(Data.HunterLodgeRoute);
+         }
+@@ -698,6 +701,7 @@
+         uint32 MarkerRevision = MAX_uint32, MarkerUIRevision = MAX_uint32;
+         bool bFollowPosition = false, bFollowPlayerFloor = true, bDragging = false;
+         bool bSmoothCamera = false, bPendingScoutAutoFrame = false, bMouseInside = false, bHoverSupplyRoute = false, bHoverWagon = false;
++        bool bHoverSulfur = false, bHoverSulfurRoute = false;
+         bool bHoverQuarryRoute = false, bHoverQuarryWagon = false, bHoverIronMineRoute = false, bHoverIronMineWagon = false;
+         bool bHoverWitchHutFootpath = false, bHoverHunterLodgeRoute = false, bHoverMageSearchZone = false, bHoverStableSearchZone = false;
+         bool bObservedRouteActive = false, bObservedQuarryRouteActive = false, bObservedIronMineRouteActive = false;
+@@ -1393,6 +1397,7 @@
+             bHoverQuarryWagon = false;
+             bHoverIronMineRoute = false;
+             bHoverIronMineWagon = false;
++            bHoverSulfur = bHoverSulfurRoute = false;
+             bHoverWitchHutFootpath = false;
+             bHoverHunterLodgeRoute = false;
+             bHoverMageSearchZone = false;
+@@ -1423,6 +1428,12 @@
+                     bHoverQuarryWagon = true;
+                     return;
+                 }
++            }
++            if (HasSulfurRoute() && Session->bShowSupplyRoute && Data.bSulfurMoving &&
++                FVector2D::Distance(Local, Project(Data.SulfurXY,Size)) <= 18.)
++            {
++                bHoverSulfur = true;
++                return;
+             }
+             if (HasIronMineSupplyRoute() && Session->bShowSupplyRoute && Data.bActiveIronMineWagon)
+             {
+@@ -1482,6 +1493,17 @@
+                         if (PointToSegmentDistSq(Local, A, B) <= MaxD2)
+                         {
+                             bHoverIronMineRoute = true;
++                            return;
++                        }
++                    }
++                }
++                if (HasSulfurRoute())
++                {
++                    for (int32 I=1; I<Data.SulfurRoute.Num(); ++I)
++                    {
++                        if (PointToSegmentDistSq(Local, Project(Data.SulfurRoute[I-1],Size), Project(Data.SulfurRoute[I],Size)) <= MaxD2)
++                        {
++                            bHoverSulfurRoute = true;
+                             return;
+                         }
+                     }
+@@ -1606,6 +1628,7 @@
+             bHoverQuarryWagon = false;
+             bHoverIronMineRoute = false;
+             bHoverIronMineWagon = false;
++            bHoverSulfur = bHoverSulfurRoute = false;
+             bHoverWitchHutFootpath = false;
+             bHoverHunterLodgeRoute = false;
+             bHoverMageSearchZone = false;
+@@ -1636,6 +1659,12 @@
+                     {
+                         ColdSteelUIAudio::PlayFromSlate(ColdSteelUIAudio::ECue::Slot);
+                         FocusWorldPoint(Data.ActiveQuarryWagonXY, Floor, 2.25);
++                    }
++                    else if (bHoverSulfur || bHoverSulfurRoute)
++                    {
++                        ColdSteelUIAudio::PlayFromSlate(ColdSteelUIAudio::ECue::Slot);
++                        if (bHoverSulfur && Data.bSulfurMoving) FocusWorldPoint(Data.SulfurXY,Floor,2.25);
++                        else FrameRoutePoints(Data.SulfurRoute);
+                     }
+                     else if (bHoverIronMineWagon && Data.bActiveIronMineWagon)
+                     {
+@@ -1806,7 +1835,7 @@
+                 bSplitWagonTransit = (WagonU > 0.03f && WagonU < 0.95f);
+             }
+ 
+-            const bool bFeederBranch = (OutpostKind >= 3);
++            const bool bFeederBranch = (OutpostKind == 3 || OutpostKind == 4);
+             const float BranchScale = bFeederBranch ? 0.78f : 1.0f;
+             const float WaveOffset = (OutpostKind == 1) ? 0.25f
+                 : ((OutpostKind == 2) ? 0.50f
+@@ -2922,6 +2951,13 @@
+                         bHoverIronMineRoute, bHoverIronMineWagon, 2, bIMShield);
+                     bDrewGateShield = bDrewGateShield || bIMShield;
+                 }
++                if (HasSulfurRoute())
++                {
++                    PaintSupplyRoute(G,Out,L+3,Size,Data.SulfurRoute,Data.SulfurCumulativeCm,Data.SulfurTotalCm,
++                        1.,Data.SulfurGate,Data.bSulfurBlocked,false,0,Data.bSulfurMoving,Data.SulfurXY,
++                        Data.bSulfurReturning ? TEXT("运硫马车 · 返矿") : TEXT("运硫马车"),
++                        bHoverSulfurRoute,bHoverSulfur,5,Data.bSulfurBlocked && !bDrewGateShield);
++                }
+             }
+ 
+             // "Rescue the Mage" Fuzzy Arcane Search Area Circle (intentionally offset — NO center pinpoint!).
+@@ -3688,6 +3724,22 @@
+                     TipAction = TEXT("左键追踪");
+                     bHasTip = true;
+                 }
++                else if ((bHoverSulfur || bHoverSulfurRoute) && HasSulfurRoute())
++                {
++                    bGoldCard = !Data.bSulfurBlocked;
++                    TipAccent = Data.bSulfurBlocked ? ColdSteelUI::Danger : ColdSteelUI::HUDGoldLight;
++                    TipCategory = TEXT("矿场补给");
++                    TipStatus = Data.bSulfurBlocked ? TEXT("道路警戒") : Data.bSulfurReturning ? TEXT("返矿中")
++                        : Data.bSulfurMoving ? TEXT("运送中") : TEXT("已停靠");
++                    TipStatusTint = TipAccent;
++                    TipTitle = bHoverSulfur ? TEXT("运硫马车") : TEXT("硫磺矿场补给线");
++                    TipLines.Add(TEXT("13:15 发车 · 酒馆西侧卸货过夜 · 次晨 07:00 返矿"));
++                    TipLines.Add(FString::Printf(TEXT("每人每日硫磺矿×%d · 主仓满时暂存"),SulfurMine::DailyOre));
++                    if (Data.bSulfurBlocked) TipLines.Add(TEXT("待城门外的入侵者清除后恢复通行"));
++                    TipFooterLeft = FString::Printf(TEXT("行程 %.0f m"),(Data.SulfurTotalCm-SulfurMine::StartCm-SulfurMine::StopInsetCm)*.01);
++                    TipAction = bHoverSulfur ? TEXT("左键追踪") : TEXT("左键全览");
++                    bHasTip = true;
++                }
+                 else if (bHoverIronMineWagon && HasIronMineSupplyRoute() && Data.bActiveIronMineWagon)
+                 {
+                     const bool bBlocked = Data.bIronMineSupplyBlocked;
+@@ -3808,7 +3860,7 @@
+                     }
+                     else
+                     {
+-                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 16:45 发车（%.0f cm/s）· 次晨返营"), WoodSpeed));
++                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 16:35 发车（%.0f cm/s）· 次晨返营"), WoodSpeed));
+                         TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::LumberMill, OutRanks));
+                         if (bWoodRescue) TipLines.Add(TEXT("应急护卫：次日 12:00 前清剿残敌自动抢运补发 70%"));
+                     }
+@@ -3894,7 +3946,7 @@
+                     TipStatus = bBlocked ? TEXT("受阻待清剿") : TEXT("已贯通");
+                     TipStatusTint = bBlocked ? ColdSteelUI::Danger : ColdSteelUI::HUDGoldLight;
+                     TipTitle = bBlocked ? TEXT("林间研究小路（马车受阻）") : TEXT("林间研究小路（通往伐木场）");
+-                    TipLines.Add(TEXT("每日作息：15:35 研究员沿林间石径步行至伐木场，16:45 同乘运木马车入城"));
++                    TipLines.Add(TEXT("每日作息：15:25 研究员沿林间石径步行至伐木场，16:35 同乘运木马车入城"));
+                     TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::WitchHut, OutRanks, 0x01u, Data.WitchElixirMask));
+                     TipLines.Add(TEXT("夜间休整：抵城后随运木/运石工同桌夜宿酒馆，次晨返程回站"));
+                     TipFooterLeft = FString::Printf(TEXT("路线全长 %.0f m"), Data.WitchHutFootpathTotalCm * 0.01);
+@@ -3911,7 +3963,7 @@
+                     TipStatus = bBlocked ? TEXT("受阻待清剿") : TEXT("已贯通");
+                     TipStatusTint = bBlocked ? ColdSteelUI::Danger : ColdSteelUI::HUDGoldLight;
+                     TipTitle = bBlocked ? TEXT("狩猎小屋林道（马车受阻）") : TEXT("狩猎小屋补给林道（通往伐木场）");
+-                    TipLines.Add(TEXT("每日作息：08:30 出林狩猎 · 15:40 步行下山赴伐木场，16:45 同乘运木马车入城"));
++                    TipLines.Add(TEXT("每日作息：08:30 出林狩猎 · 15:30 步行下山赴伐木场，16:35 同乘运木马车入城"));
+                     TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::HunterLodge, ExtRanks, Data.HunterForageCropMask));
+                     TipLines.Add(TEXT("夜间休整：抵城后与各据点工匠同桌夜宿酒馆，次晨 06:00 返程上山"));
+                     TipFooterLeft = FString::Printf(TEXT("路线全长 %.0f m"), Data.HunterLodgeRouteTotalCm * 0.01);
+--- a/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
++++ b/Source/FPSGAME/UI/SOutpostUpgradePanel.cpp
+@@ -782,11 +782,11 @@
+         : Outpost==EOutpost::FishingCabin
+         ? (bRepaired ? TEXT("18:00 入仓 · 鲜鱼 / 风干 / 鱼王") : TEXT("修复钓鱼小屋后渔夫入驻"))
+         : bRepaired
+-        ? (bHunterLodge ? TEXT("16:45 搭车 · 鲜肉 / 五阶皮革 / 自选食材 / 树脂")
++        ? (bHunterLodge ? TEXT("16:35 搭车 · 鲜肉 / 五阶皮革 / 自选食材 / 树脂")
+             : (bIronMine ? TEXT("15:15 发车 · 铁矿 / 伴生矿 / 自动冶炼")
+                 : (bObservatory ? TEXT("08:00 结算 · 灵魂 / 夜增 / 预报 / 粉尘 / 卷轴")
+-                    : (bWitch ? TEXT("16:45 搭车 · 草药 / 自动蒸馏 / 触媒 / 自选灵药")
+-                        : (bQuarry ? TEXT("14:00 发车 · 石块 / 矿脉 / 石匠精切") : TEXT("16:45 发车 · 木材 / 五阶木芯 / 锯木加工"))))))
++                    : (bWitch ? TEXT("16:35 搭车 · 草药 / 自动蒸馏 / 触媒 / 自选灵药")
++                        : (bQuarry ? TEXT("14:00 发车 · 石块 / 矿脉 / 石匠精切") : TEXT("16:35 发车 · 木材 / 五阶木芯 / 锯木加工"))))))
+         : (bHunterLodge ? TEXT("待完成主线「收复伐木场」贯通运木马车")
+             : (bIronMine ? TEXT("待完成「重夺赤岭铁矿场」")
+                 : (bObservatory ? TEXT("待完成「拯救科学家」")
+@@ -1028,7 +1028,7 @@
+             ? FString::Printf(TEXT("铁矿×%d"), BaseQuota)
+             : (bWitch ? FString::Printf(TEXT("草药×%d/基液×%d"), BaseQuota, DailyBaseFluidFromHarvestRank(ScaleRank))
+                 : (bQuarry ? FString::Printf(TEXT("石×%d"), BaseQuota) : FString::Printf(TEXT("木×%d"), BaseQuota))));
+-    const TCHAR* DepartStr = (bIronMine || bSteam) ? TEXT("15:15") : (bQuarry ? TEXT("14:00") : TEXT("16:45"));
++    const TCHAR* DepartStr = (bIronMine || bSteam) ? TEXT("15:15") : (bQuarry ? TEXT("14:00") : TEXT("16:35"));
+ 
+     return SNew(SBorder)
+         .BorderImage(&StripNormalBrush())
+--- a/Source/FPSGAME/WorldGeneration/ForestVillageGrassCover.cpp
++++ b/Source/FPSGAME/WorldGeneration/ForestVillageGrassCover.cpp
+@@ -9,6 +9,7 @@
+ #include "SteamWorkshopOperationsSubsystem.h"
+ #include "TemperateHillsWorld.h"
+ #include "IronMineSupplyRoute.h"
++#include "SulfurMine.h"
+ #include "WitchHutSupplyFootpath.h"
+ #include "HunterLodgeSupplyRoute.h"
+ #include "VillageChimneySmoke.h"
+@@ -66,7 +67,7 @@
+ TAutoConsoleVariable<int32> CVarSulfurMinePreviewRestored(
+     TEXT("fps.SulfurMine.PreviewRestored"),
+     0,
+-    TEXT("0 = Destroyed/ruined Sulfur Mine (default, awaiting repair quest); 1 = Preview restored V5 Sulfur Mine."),
++    TEXT("0 = Saved repair state. 1 = Standalone art preview only, no production."),
+     ECVF_Default);
+ 
+ const FVector2D SteamWorkshopRoadKnotsCm[] = {
+@@ -735,8 +736,15 @@
+ {
+     ULevel* LevelNow = GetLevel();
+     if (!LevelNow) return;
+-    const bool Restored = CVarSulfurMinePreviewRestored.GetValueOnGameThread() > 0;
+-    if (bSulfurMineStateInitialized && bSulfurMineRestored == Restored) return;
++    if (!GrassSettlement.IsValid())
++    {
++        for (TActorIterator<ATemperateHillsWorld> It(GetWorld()); It; ++It)
++            if (It->IsForestVillage()) { GrassSettlement = *It; break; }
++    }
++    const bool Operational = GrassSettlement.IsValid() && GrassSettlement->IsSulfurMineRepaired();
++    const bool Restored = Operational || (GetNetMode() == NM_Standalone && IsSulfurMineRestoredMode());
++    if (bSulfurMineStateInitialized && bSulfurMineRestored == Restored && bSulfurMineOperational == Operational) return;
++    bSulfurMineOperational = Operational;
+     bSulfurMineStateInitialized = true;
+     bSulfurMineRestored = Restored;
+     const bool ServerOnly = GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer();
+@@ -778,7 +786,11 @@
+                 }
+                 continue;
+             }
+-            const bool Shown = Ruin ? !Restored : Restored;
++            // The baked display wagon has eight restored meshes, including its loose cargo.
++            // Keep it for art preview only. The replicated hauler owns this bay in play.
++            const bool DisplayWagon = Operational && IsRestoredTag && Part->IsA<UStaticMeshComponent>()
++                && FVector::DistSquared2D(Part->GetComponentLocation(), SulfurMine::Origin + FVector(-2380.,560.,0.)) < FMath::Square(175.);
++            const bool Shown = (Ruin ? !Restored : Restored) && !DisplayWagon;
+             const bool Render = Shown && !ServerOnly;
+             Part->SetHiddenInGame(!Render, false);
+             Part->SetVisibility(Render, false);
+--- a/Source/FPSGAME/WorldGeneration/ForestVillageRegion.h
++++ b/Source/FPSGAME/WorldGeneration/ForestVillageRegion.h
+@@ -288,6 +288,7 @@
+     bool bSteamWorkshopRestored=false;
+     bool bSulfurMineStateInitialized=false;
+     bool bSulfurMineRestored=false;
++    bool bSulfurMineOperational=false;
+     FTimerHandle SulfurMineTimer;
+     FTimerHandle QuarryTimer;
+     UPROPERTY(Transient) TObjectPtr<class ULevelStreamingDynamic> QuarryStreaming;
+--- a/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.cpp
+@@ -630,7 +630,7 @@
+     const double RealSecPerDay = Weather.IsValid() ? FMath::Max(240.0, double(Weather->RealSecondsPerGameDay)) : 2160.0;
+     const double RealSecPerHour = RealSecPerDay / 24.0;
+     const float NeedHours = float(NeedSec / RealSecPerHour);
+-    return FMath::Clamp(WagonDepartHour - NeedHours, 15.00f, 16.40f);
++    return FMath::Clamp(WagonDepartHour - NeedHours, WagonDepartHour - 1.75f, WagonDepartHour - .35f);
+ }
+ 
+ int32 UHunterLodgeOutpostSubsystem::PickNextHuntStation(float CurrentHour, bool bWagonAvailable) const
+@@ -1138,7 +1138,7 @@
+     const float CurrentHour = FMath::Clamp(Weather->NormalizedDayTime * 24.f, 0.f, 24.f);
+     if (Hills->IsHunterLodgeOperational() && Hills->GetHunterLodgeLastSettledDay() < 0)
+     {
+-        // Align first settled day with the Lumber Mill ledger so existing saves settle cleanly starting from the next 16:45 wagon.
++        // Align first settled day with the Lumber Mill ledger so existing saves settle cleanly starting from the next 16:35 wagon.
+         const int32 InitialSettled = FMath::Max(Hills->GetLumberMillLastSettledDay(), CurrentHour >= 18.25f ? CurrentDay : (CurrentDay - 1));
+         Hills->CommitHunterLodgeLastSettledDay(InitialSettled);
+     }
+@@ -1177,7 +1177,7 @@
+     if (IsValid(Wagon))
+     {
+         // Reserve rear right bench slot (Slot 1, Y=+28) across Host & Clients during Hunter's entire commute/boarding/overnight window
+-        // so a player boarding at 16:30 never collides with the Hunter climbing aboard at 16:45!
++        // so a player boarding at 16:30 never collides with the Hunter climbing aboard at 16:35!
+         const bool bReserveRearSeat = (Step == EHunterStep::WalkingToMill
+             || Step == EHunterStep::WaitingAtMillWagon
+             || Step == EHunterStep::BoardingAtMill
+@@ -1541,7 +1541,7 @@
+ 
+     if (Step == EHunterStep::BoardingAtMill)
+     {
+-        if (!IsValid(Wagon) || WPhase != ELumberWagonPhase::ParkedAtMill || bInvasionBlocked || CurrentHour >= 18.92f || CurrentHour < 14.9f)
++        if (!IsValid(Wagon) || WPhase != ELumberWagonPhase::ParkedAtMill || bInvasionBlocked || CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 14.9f)
+         {
+             TransferMode = EWagonTransferMode::Seated;
+             TransferStartServerTime = -1.f;
+@@ -1550,7 +1550,7 @@
+             H->SetServerPresentation(EHunterNpcAnimState::Idle, 0.f, nullptr);
+             H->SetActorLocation(ComputeRearWagonStagingSpot(Wagon, MillLocalToWorld(-28.0, 52.0, 88.0)));
+             H->NotifyMovedForHeadGrooms();
+-            if (CurrentHour >= 18.92f || CurrentHour < 14.9f)
++            if (CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 14.9f)
+             {
+                 BeginReturnToLodge();
+             }
+@@ -1575,7 +1575,7 @@
+     }
+ 
+     // -------------------------------------------------------------------------
+-    // 2. 90.49 m Ridge Road Commute (15:40 Outbound -> Wait -> Return)
++    // 2. 90.49 m Ridge Road Commute (15:30 Outbound -> Wait -> Return)
+     // -------------------------------------------------------------------------
+     if (Step == EHunterStep::WalkingToMill)
+     {
+@@ -1592,7 +1592,7 @@
+     {
+         H->SetActorRotation(FMath::RInterpTo(H->GetActorRotation(), FRotator(0.f, TargetYaw, 0.f), DeltaSeconds, 6.f));
+         H->SetServerPresentation(EHunterNpcAnimState::Idle, 0.f, nullptr);
+-        if (CurrentHour >= 18.92f || CurrentHour < 14.9f)
++        if (CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 14.9f)
+         {
+             BeginReturnToLodge();
+         }
+@@ -1614,7 +1614,7 @@
+ 
+     // -------------------------------------------------------------------------
+     // 3. Dynamic Evening Commute Trigger (computed from Hunter's live distance to Lumber Mill!)
+-    //    Guarantees early arrival before the 16:45 Timber Wagon from ANY of the 8 wide woodland glades
++    //    Guarantees early arrival before the 16:35 Timber Wagon from ANY of the 8 wide woodland glades
+     //    while still letting an active bow shot or prey harvest finish gracefully!
+     // -------------------------------------------------------------------------
+     const bool bMidActiveShotOrHarvest = (Step == EHunterStep::DrawingBowAndPreyFadeIn
+@@ -1624,7 +1624,7 @@
+     const bool bWagonAvailable = Hills->IsLumberMillRepaired() && IsValid(Wagon) && WPhase == ELumberWagonPhase::ParkedAtMill;
+     const bool bAlreadyRodeToday = (CompletedRideDay >= CurrentDay) || (CurrentDay <= Hills->GetLumberMillLastSettledDay());
+     const float DynCommuteHour = ComputeRequiredCommuteDepartHour(H->GetActorLocation());
+-    const float HardCommuteHour = FMath::Min(16.48f, DynCommuteHour + 0.14f);
++    const float HardCommuteHour = FMath::Min(WagonDepartHour - .27f, DynCommuteHour + 0.14f);
+     const bool bShouldCommuteToMill = bWagonAvailable && !bInvasionBlocked && !bAlreadyRodeToday
+         && (CurrentHour >= DynCommuteHour && CurrentHour < 18.4f)
+         && (!bMidActiveShotOrHarvest || CurrentHour >= HardCommuteHour);
+--- a/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
+ #include "../NPC/HunterLodgeNpc.h"
+@@ -14,16 +15,16 @@
+ /**
+  * Authoritative WorldSubsystem driving the Hilltop Hunting Lodge Hunter NPC (AHunterLodgeNpc)
+  * in L_ForestPathVillage:
+- *  - Daytime (08:30..15:40): patrols woodland glades outside the Hunting Lodge Antler Gate,
++ *  - Daytime (08:30..15:30): patrols woodland glades outside the Hunting Lodge Antler Gate,
+  *    draws the official Hunter's Longbow while wildlife prey (Deer Doe / Deer Stag / Fox)
+  *    smoothly dithers in, fires a real arrow to fell the prey, walks to the downed carcass,
+  *    kneels to harvest it while the corpse dithers out and vanishes.
+- *  - Evening commute (15:40): walks down the 90.49 m HunterLodgeSupplyRoute + Lumber Mill
++ *  - Evening commute (15:30): walks down the 90.49 m HunterLodgeSupplyRoute + Lumber Mill
+  *    north meadow trail into the Lumber Mill courtyard (arrives ~16:35, ~10 s early), stages
+  *    behind the parked ALumberMillTimberWagon rear tailboard, climbs aboard via A_Hunter_BoardRear,
+  *    and rides Slot 1 (Y=+28, Yaw=180) of the extended Rear Tailboard Passenger Bench (leaving
+  *    Slot 0 free for the Player!).
+- *  - Village Tavern overnight (~18:01..06:00): dismounts cleanly via A_Hunter_AlightRear,
++ *  - Village Tavern overnight (~17:51..06:00): dismounts cleanly via A_Hunter_AlightRear,
+  *    walks down the Bay 1<->Bay 2 pedestrian aisle, opens/waits for the Tavern front doors,
+  *    and sits overnight on East-Front Table Stool 3 (+348.3, -331.9, Yaw=+77 deg).
+  *  - Morning return (06:00 post-raid clear): exits Tavern, holds wagon briefly while boarding
+@@ -56,10 +57,10 @@
+ 
+ private:
+     static constexpr float HuntStartHour = 8.5f;
+-    // Dynamic commute deadline anchored to the 16:45 (16.75 h) Timber Wagon departure:
++    // Dynamic commute deadline anchored to the 16:35 Timber Wagon departure:
+     // computes exact remaining walking distance from Hunter's current forest position to Lumber Mill rear bay
+     // at 165 cm/s + 28 s early-arrival safety margin so he can hunt far through the woods and ALWAYS catch the wagon!
+-    static constexpr float WagonDepartHour = 16.75f;
++    static constexpr float WagonDepartHour = OutpostConvoyHours::TimberHour;
+     static constexpr float CommuteWalkSpeedCmPerSec = 165.0f;
+     static constexpr float CommuteSafetyMarginSec = 28.0f;
+     static constexpr float AfternoonSweepHour = 14.25f;
+--- a/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
+@@ -6,6 +6,7 @@
+ #include "HighVillageDefense.h"
+ #include "HillsNightRaidSubsystem.h"
+ #include "IronMineOreWagon.h"
++#include "VillageConvoyTraffic.h"
+ #include "IronMineSupplyRoute.h"
+ #include "IronMineWorkerActor.h"
+ #include "LumberMillTimberWagon.h"
+@@ -120,8 +121,8 @@
+ 
+ void UIronMineOperationsSubsystem::Deinitialize()
+ {
+-    CloseAutoControlledGateIfAny();
+-    CloseAutoControlledTavernDoorIfAny(true);
++    GatePass.Close();
++    TavernPass.Close(true);
+     CloseAutoControlledShelterDoorIfAny(true);
+     DespawnCampOperations();
+     UnregisterPrePhysicsTick();
+@@ -741,8 +742,8 @@
+ 
+ void UIronMineOperationsSubsystem::DespawnCampOperations()
+ {
+-    CloseAutoControlledGateIfAny();
+-    CloseAutoControlledTavernDoorIfAny(true);
++    GatePass.Close();
++    TavernPass.Close(true);
+     CloseAutoControlledShelterDoorIfAny(true);
+     if (AIronMineOreWagon* W = Wagon.Get())
+     {
+@@ -767,8 +768,8 @@
+     TavernArrivalDay = -1;
+     BlockedNoticeDay = -1;
+     WagonDistanceCm = 0.f;
+-    CachedEastGate.Reset();
+-    CachedTavernDoor.Reset();
++    GatePass = FMineWagonGate{};
++    TavernPass = FMineTavernDoor{};
+     CachedIronMineCompound.Reset();
+     CachedShelterDoor.Reset();
+ }
+@@ -818,277 +819,6 @@
+     }
+ 
+     TickAuthoritySchedule(FMath::Clamp(DeltaTime, 0.f, 0.65f));
+-}
+-
+-bool UIronMineOperationsSubsystem::IsAnyOtherSupplyWagonNearGate(const AVillageDefenseSection* Gate) const
+-{
+-    UWorld* World = GetWorld();
+-    if (!World || !IsValid(Gate)) return false;
+-    const FVector GateLoc = Gate->GetActorLocation();
+-    const double KeepOpenDistSq = FMath::Square(1850.0);
+-    for (TActorIterator<ALumberMillTimberWagon> It(World); It; ++It)
+-    {
+-        if (IsValid(*It) && !It->IsActorBeingDestroyed() && It->IsInTransit() &&
+-            FVector::DistSquared2D(It->GetActorLocation(), GateLoc) <= KeepOpenDistSq)
+-        {
+-            return true;
+-        }
+-    }
+-    for (TActorIterator<AQuarryStoneWagon> It(World); It; ++It)
+-    {
+-        if (IsValid(*It) && !It->IsActorBeingDestroyed() && It->IsInTransit() &&
+-            FVector::DistSquared2D(It->GetActorLocation(), GateLoc) <= KeepOpenDistSq)
+-        {
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+-
+-void UIronMineOperationsSubsystem::CloseAutoControlledGateIfAny()
+-{
+-    if (!bGateAutoOpenedForPass) return;
+-    if (AVillageDefenseSection* Gate = AutoControlledGate.Get())
+-    {
+-        if (IsAnyOtherSupplyWagonNearGate(Gate))
+-        {
+-            bGateAutoOpenedForPass = false;
+-            AutoControlledGate.Reset();
+-            return;
+-        }
+-        if (Gate->GetHealth() > 0.f)
+-        {
+-            if (auto* WoodGate = Cast<AVillageDefenseGate>(Gate)) WoodGate->SetDoorOpen(false);
+-            else if (auto* IronGate = Cast<AHighVillageGate>(Gate)) IronGate->SetDoorOpen(false);
+-        }
+-    }
+-    bGateAutoOpenedForPass = false;
+-    AutoControlledGate.Reset();
+-}
+-
+-bool UIronMineOperationsSubsystem::TickEastGateForWagon(AIronMineOreWagon* W, bool bReturning)
+-{
+-    UWorld* World = GetWorld();
+-    if (!World || !IsValid(W) || !Hills.IsValid() || !Hills->GetVillageSite().bPlaced) return false;
+-
+-    const auto& Village = Hills->GetVillageSite();
+-    const FVector2D EastGateXY = Village.World(Village.WallHalfSize().X, Village.GateY(1.0));
+-    if (!bWagonObserved && !OutpostLifecycle::IsAnyPlayerWithin2D(World, FVector(EastGateXY.X, EastGateXY.Y, 0.0), 22000.0))
+-    {
+-        CloseAutoControlledGateIfAny();
+-        return false;
+-    }
+-    const FVector2D InwardDir(-Village.Axis.X, -Village.Axis.Y);
+-    const FVector2D TravelDir = bReturning ? Village.Axis : InwardDir;
+-    const FVector2D SideDir(-TravelDir.Y, TravelDir.X);
+-
+-    AVillageDefenseSection* EastGate = CachedEastGate.Get();
+-    if (!IsValid(EastGate) || EastGate->IsActorBeingDestroyed() || EastGate->GetHealth() <= 0.f)
+-    {
+-        EastGate = nullptr;
+-        CachedEastGate.Reset();
+-        const double Now = World->GetTimeSeconds();
+-        if (Now >= NextEastGateScanAt)
+-        {
+-            NextEastGateScanAt = Now + 1.0;
+-            double BestDistSq = FMath::Square(1200.0);
+-            auto ConsiderGate = [&](AVillageDefenseSection* Candidate)
+-            {
+-                if (!IsValid(Candidate) || Candidate->IsActorBeingDestroyed() || Candidate->GetHealth() <= 0.f) return;
+-                const FVector Loc = Candidate->GetActorLocation();
+-                const double DSq = FVector2D::DistSquared(FVector2D(Loc.X, Loc.Y), EastGateXY);
+-                if (DSq < BestDistSq)
+-                {
+-                    BestDistSq = DSq;
+-                    EastGate = Candidate;
+-                }
+-            };
+-            for (TActorIterator<AVillageDefenseGate> It(World); It; ++It) ConsiderGate(*It);
+-            for (TActorIterator<AHighVillageGate> It(World); It; ++It) ConsiderGate(*It);
+-            CachedEastGate = EastGate;
+-        }
+-    }
+-
+-    if (!EastGate)
+-    {
+-        bGateAutoOpenedForPass = false;
+-        AutoControlledGate.Reset();
+-        return false;
+-    }
+-
+-    const FVector GateLoc = EastGate->GetActorLocation();
+-    const FVector WagonLoc = W->GetActorLocation();
+-    const FVector2D Delta(WagonLoc.X - GateLoc.X, WagonLoc.Y - GateLoc.Y);
+-    const double SignedAlong = FVector2D::DotProduct(Delta, TravelDir);
+-    const double Lateral = FMath::Abs(FVector2D::DotProduct(Delta, SideDir));
+-
+-    if (SignedAlong >= -1600.0 && SignedAlong <= 1050.0 && Lateral <= 700.0)
+-    {
+-        bool bIsOpen = true;
+-        if (auto* WoodGate = Cast<AVillageDefenseGate>(EastGate))
+-        {
+-            WoodGate->SetDoorOpen(true);
+-            bIsOpen = WoodGate->IsDoorOpen() && !WoodGate->BlocksPassage();
+-        }
+-        else if (auto* IronGate = Cast<AHighVillageGate>(EastGate))
+-        {
+-            IronGate->SetDoorOpen(true);
+-            bIsOpen = IronGate->IsDoorOpen() && !IronGate->BlocksPassage();
+-        }
+-        AutoControlledGate = EastGate;
+-        bGateAutoOpenedForPass = true;
+-
+-        if (!bIsOpen && SignedAlong >= -700.0 && SignedAlong <= 120.0)
+-        {
+-            return true;
+-        }
+-        return false;
+-    }
+-
+-    if (bGateAutoOpenedForPass && (SignedAlong > 1050.0 || Delta.SizeSquared() > FMath::Square(1850.0)))
+-    {
+-        CloseAutoControlledGateIfAny();
+-    }
+-    return false;
+-}
+-
+-AColdSteelDoubleDoor* UIronMineOperationsSubsystem::FindTavernFrontDoor() const
+-{
+-    UWorld* World = GetWorld();
+-    if (!World || !Hills.IsValid()) return nullptr;
+-    if (AColdSteelDoubleDoor* Cached = CachedTavernDoor.Get())
+-    {
+-        if (!Cached->IsActorBeingDestroyed() && Cached->IsRepairAvailable()) return Cached;
+-        CachedTavernDoor.Reset();
+-    }
+-    const double Now = World->GetTimeSeconds();
+-    if (Now < NextTavernDoorScanAt) return nullptr;
+-    NextTavernDoorScanAt = Now + 1.0;
+-
+-    AActor* Tavern = Hills->GetStreamedTavern();
+-    if (!IsValid(Tavern)) return nullptr;
+-    const FVector ExpectedLoc = Tavern->GetActorTransform().TransformPosition(FVector(0.0, -427.0, 0.0));
+-    AColdSteelDoubleDoor* Best = nullptr;
+-    double BestDistSq = FMath::Square(260.0);
+-    for (TActorIterator<AColdSteelDoubleDoor> It(World); It; ++It)
+-    {
+-        AColdSteelDoubleDoor* Door = *It;
+-        if (!IsValid(Door) || Door->IsActorBeingDestroyed() || !Door->IsRepairAvailable()) continue;
+-        const double DSq = FVector::DistSquared2D(Door->GetActorLocation(), ExpectedLoc);
+-        if (DSq < BestDistSq)
+-        {
+-            BestDistSq = DSq;
+-            Best = Door;
+-        }
+-    }
+-    CachedTavernDoor = Best;
+-    return Best;
+-}
+-
+-void UIronMineOperationsSubsystem::CloseAutoControlledTavernDoorIfAny(bool bForce)
+-{
+-    if (!bTavernDoorAutoOpened) return;
+-    UWorld* World = GetWorld();
+-    AColdSteelDoubleDoor* Door = AutoControlledTavernDoor.Get();
+-    if (!IsValid(Door))
+-    {
+-        bTavernDoorAutoOpened = false;
+-        AutoControlledTavernDoor.Reset();
+-        return;
+-    }
+-    if (!bForce && World)
+-    {
+-        const FVector DoorLoc = Door->GetActorLocation();
+-        for (FConstPlayerControllerIterator It = World->GetPlayerControllerIterator(); It; ++It)
+-        {
+-            const APlayerController* PC = It->Get();
+-            const APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+-            if (IsValid(Pawn) && FVector::DistSquared2D(Pawn->GetActorLocation(), DoorLoc) < FMath::Square(185.0))
+-            {
+-                return;
+-            }
+-        }
+-        for (TActorIterator<ALumberMillWorker> It(World); It; ++It)
+-        {
+-            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+-            {
+-                return;
+-            }
+-        }
+-        for (TActorIterator<AQuarryWorker> It(World); It; ++It)
+-        {
+-            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+-            {
+-                return;
+-            }
+-        }
+-        for (TActorIterator<AWitchHutResearcher> It(World); It; ++It)
+-        {
+-            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+-            {
+-                return;
+-            }
+-        }
+-        for (TActorIterator<AHunterLodgeNpc> It(World); It; ++It)
+-        {
+-            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+-            {
+-                return;
+-            }
+-        }
+-        for (TActorIterator<ASteamWorkshopWorker> It(World); It; ++It)
+-        {
+-            if (IsValid(*It) && FVector::DistSquared2D(It->GetActorLocation(), DoorLoc) < FMath::Square(220.0))
+-            {
+-                return;
+-            }
+-        }
+-    }
+-    Door->SetDoorOpenAuto(false, 1.f, !bForce);
+-    bTavernDoorAutoOpened = false;
+-    AutoControlledTavernDoor.Reset();
+-}
+-
+-bool UIronMineOperationsSubsystem::TickTavernDoorForWorker(AIronMineWorker* Worker, bool bEntering)
+-{
+-    UWorld* World = GetWorld();
+-    if (!World || !IsValid(Worker)) return false;
+-
+-    AColdSteelDoubleDoor* Door = AutoControlledTavernDoor.Get();
+-    if (!IsValid(Door)) Door = FindTavernFrontDoor();
+-    if (!IsValid(Door)) return false;
+-
+-    const FVector Local = Door->GetActorTransform().InverseTransformPosition(Worker->GetActorLocation());
+-    const float TravelSign = bEntering ? 1.f : -1.f;
+-    const float SignedAlong = float(Local.X) * TravelSign;
+-    const float Lateral = FMath::Abs(float(Local.Y));
+-    const double Now = World->GetTimeSeconds();
+-
+-    if (SignedAlong >= -220.f && SignedAlong <= 155.f && Lateral <= 170.f)
+-    {
+-        if (!Door->IsWindowOpen())
+-        {
+-            if (Door->SetDoorOpenAuto(true, TravelSign, true))
+-            {
+-                AutoControlledTavernDoor = Door;
+-                bTavernDoorAutoOpened = true;
+-                TavernDoorOpenedAt = Now;
+-            }
+-        }
+-        const bool bDoorStillSwinging = !Door->IsDoorSwingClear() || (bTavernDoorAutoOpened && (Now - TavernDoorOpenedAt) < 0.72);
+-        if (bDoorStillSwinging && SignedAlong >= -145.f && SignedAlong <= 30.f)
+-        {
+-            Worker->SetServerPresentation(EQuarryWorkerAnimState::Idle, EIronMineWorkerTool::None, 0.f, false, FVector::ZeroVector, nullptr);
+-            return true;
+-        }
+-        return false;
+-    }
+-
+-    if (bTavernDoorAutoOpened && (SignedAlong > 165.f || FVector::DistSquared2D(Worker->GetActorLocation(), Door->GetActorLocation()) > FMath::Square(250.0)))
+-    {
+-        CloseAutoControlledTavernDoorIfAny(false);
+-    }
+-    return false;
+ }
+ 
+ void UIronMineOperationsSubsystem::ComputeTavernAccessPoints(
+@@ -1219,7 +949,7 @@
+         }
+         if (bWasTavernObserved && !bTavernObserved)
+         {
+-            CloseAutoControlledTavernDoorIfAny(true);
++            TavernPass.Close(true);
+         }
+     }
+ 
+@@ -1459,7 +1189,7 @@
+                 return;
+             }
+ 
+-            if (CurrentHour < IronMineOpsPaths::DispatchCutoffHour)
++            if (CurrentHour < OutpostConvoyHours::IronLastRelease)
+             {
+                 // Wait for Role 2 (and Steam Workshop Owner passenger if restored) to board when observed;
+                 // when completely unobserved, launch directly in pure-data mode!
+@@ -1518,15 +1248,17 @@
+             return;
+         }
+ 
+-        const bool bWaitGate = TickEastGateForWagon(W, false);
++        const bool bWaitGate = GatePass.Tick(Hills.Get(), W, false, bWagonObserved);
+         bool bYieldConvoy = false;
+         if (!bWaitGate && GetWorld())
+         {
++            for (TActorIterator<ASulfurOreWagon> It(GetWorld()); It; ++It)
++                if (It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 3)) { bYieldConvoy = true; break; }
+             for (TActorIterator<AQuarryStoneWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 1, 0)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 0)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<ALumberMillTimberWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 1, 2)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 2)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1544,7 +1276,7 @@
+             ActiveDeliveryDay = -1;
+             W->SetDriverWorker(nullptr);
+             W->SetAuthoritativeState(EIronMineWagonPhase::ParkedAtTavern, false, WagonDistanceCm, 0.f);
+-            CloseAutoControlledGateIfAny();
++            GatePass.Close();
+             if (!bTavernObserved)
+             {
+                 FVector ForecourtTurn, DoorOuter, DoorInner, Aisle, SeatPos;
+@@ -1624,15 +1356,17 @@
+ 
+     if (Phase == EIronMineWagonPhase::ReturningToIronMine)
+     {
+-        const bool bWaitGate = TickEastGateForWagon(W, true);
++        const bool bWaitGate = GatePass.Tick(Hills.Get(), W, true, bWagonObserved);
+         bool bYieldConvoy = false;
+         if (!bWaitGate && GetWorld())
+         {
++            for (TActorIterator<ASulfurOreWagon> It(GetWorld()); It; ++It)
++                if (It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 3)) { bYieldConvoy = true; break; }
+             for (TActorIterator<AQuarryStoneWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 1, 0)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 0)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<ALumberMillTimberWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 1, 2)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 1, 2)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1647,7 +1381,7 @@
+             ActiveDeliveryDay = -1;
+             W->SetDriverWorker(nullptr);
+             W->SetAuthoritativeState(EIronMineWagonPhase::ParkedAtIronMine, false, WagonDistanceCm, 0.f);
+-            CloseAutoControlledGateIfAny();
++            GatePass.Close();
+             if (!bCampObserved && !bWagonObserved)
+             {
+                 Plans[2].Step = EWorkerStep::WalkingOutOfShelter;
+@@ -1848,7 +1582,7 @@
+ 
+             if (Plan.Step == EWorkerStep::SittingInTavern && !bNextMorningReady)
+             {
+-                CloseAutoControlledTavernDoorIfAny(false);
++                TavernPass.Close(false);
+                 if (FVector::DistSquared(Worker->GetActorLocation(), Plan.WorkSpot) > 4.0)
+                 {
+                     Worker->SetActorLocationAndRotation(Plan.WorkSpot, FRotator(0.f, Plan.WorkYaw, 0.f));
+@@ -1917,13 +1651,13 @@
+ 
+             if (Plan.Step == EWorkerStep::WalkingIntoTavern)
+             {
+-                if (!TickTavernDoorForWorker(Worker, true))
++                if (!TavernPass.Tick(Hills.Get(),Worker, true))
+                 {
+                     MoveWorkerAlongWaypoints(2, DeltaSeconds, 138.f, false, true);
+                 }
+                 if (Plan.WaypointIdx >= Plan.Waypoints.Num())
+                 {
+-                    CloseAutoControlledTavernDoorIfAny(false);
++                    TavernPass.Close(false);
+                     Plan.Step = EWorkerStep::SittingInTavern;
+                     Worker->SetActorLocationAndRotation(Plan.WorkSpot, FRotator(0.f, Plan.WorkYaw, 0.f));
+                 }
+@@ -1932,7 +1666,7 @@
+ 
+             if (Plan.Step == EWorkerStep::SittingInTavern)
+             {
+-                CloseAutoControlledTavernDoorIfAny(false);
++                TavernPass.Close(false);
+                 Plan.Step = EWorkerStep::WalkingOutOfTavern;
+                 Plan.WaypointIdx = 0;
+                 Plan.Waypoints = { Aisle, DoorInner, DoorOuter, ForecourtTurn, StageLoc };
+@@ -1949,13 +1683,13 @@
+                     Plan.WorkYaw = SeatYaw;
+                     return;
+                 }
+-                if (!TickTavernDoorForWorker(Worker, false))
++                if (!TavernPass.Tick(Hills.Get(),Worker, false))
+                 {
+                     MoveWorkerAlongWaypoints(2, DeltaSeconds, 145.f, false, true);
+                 }
+                 if (Plan.WaypointIdx >= Plan.Waypoints.Num())
+                 {
+-                    CloseAutoControlledTavernDoorIfAny(false);
++                    TavernPass.Close(false);
+                     Plan.Step = EWorkerStep::BoardingAtTavern;
+                     Plan.TransferMode = EWagonTransferMode::BoardLeft;
+                     Plan.TransferStartServerTime = GetServerNow();
+@@ -2042,7 +1776,7 @@
+                 (Plan.Step == EWorkerStep::WalkingOutOfShelter && Plan.WaypointIdx < Plan.Waypoints.Num()));
+             const bool bDueToBoard = !bInsideShelter &&
+                 Hills.IsValid() && (CurrentDay > Hills->GetIronMineLastSettledDay()) &&
+-                (CurrentHour >= DispatchHour - 0.12f) && (CurrentHour < IronMineOpsPaths::DispatchCutoffHour) && !bInvasionBlocked;
++                (CurrentHour >= DispatchHour - 0.12f) && (CurrentHour < OutpostConvoyHours::IronLastRelease) && !bInvasionBlocked;
+             if (bDueToBoard)
+             {
+                 if (Plan.Step == EWorkerStep::BoardingAtIronMine)
+@@ -2660,6 +2394,7 @@
+                 NextClientWagonScanAt = Now + 0.5;
+                 for (TActorIterator<AIronMineOreWagon> It(World); It; ++It)
+                 {
++                    if (It->IsSulfurHauler()) continue;
+                     W = *It;
+                     Wagon = W;
+                     break;
+--- a/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.h
+@@ -3,6 +3,7 @@
+ #include "CoreMinimal.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
++#include "MineWagonGate.h"
+ #include "IronMineOperationsSubsystem.generated.h"
+ 
+ class ATemperateHillsWorld;
+@@ -51,7 +52,7 @@
+ 
+     static constexpr int32 DailyBaseIronOreQuota = 40;
+     static constexpr float ShiftStartHour = 9.0f;
+-    static constexpr float DispatchHour = 15.25f;     // 2nd convoy: departs 15:15 -> 665 m @ 360/435/470 cm/s -> arrives Tavern Bay 3 ~17:22 / 17:01 / 16:53 (strictly after Quarry 15:47-16:24 & before LumberMill 17:44-18:01!)
++    static constexpr float DispatchHour = 15.25f;     // 2nd convoy: departs 15:15 -> 665 m @ 360/435/470 cm/s -> arrives Tavern Bay 3 ~17:22 / 17:01 / 16:53 (strictly after Quarry 15:47-16:24 & before LumberMill 17:34-17:51!)
+     static constexpr float MorningClearHour = 6.667f; // 06:40 morning return (staggered 20 min after Quarry 06:20 & 40 min after Lumber 06:00)
+ 
+ private:
+@@ -124,16 +125,9 @@
+     int32 BlockedNoticeDay = -1;
+     float WagonDistanceCm = 0.f;
+ 
+-    TWeakObjectPtr<AVillageDefenseSection> CachedEastGate;
+-    double NextEastGateScanAt = -1.0;
+-    TWeakObjectPtr<AVillageDefenseSection> AutoControlledGate;
+-    bool bGateAutoOpenedForPass = false;
++    FMineWagonGate GatePass;
+ 
+-    mutable TWeakObjectPtr<AColdSteelDoubleDoor> CachedTavernDoor;
+-    mutable double NextTavernDoorScanAt = -1.0;
+-    TWeakObjectPtr<AColdSteelDoubleDoor> AutoControlledTavernDoor;
+-    bool bTavernDoorAutoOpened = false;
+-    double TavernDoorOpenedAt = -1.0;
++    FMineTavernDoor TavernPass;
+ 
+     mutable TWeakObjectPtr<AActor> CachedIronMineCompound;
+     mutable double NextCompoundScanAt = -1.0;
+@@ -161,12 +155,6 @@
+     void SyncDormantWorkerToSchedule(int32 RoleIdx, float CurrentHour, bool bInvasionBlocked);
+     void MoveWorkerAlongWaypoints(int32 RoleIdx, float DeltaSeconds, float SpeedCmPerSec, bool bCarryingOre, bool bUseWaypointZ = false);
+     void SettleDeliveryDayForAllPlayers(int32 DeliveryDay, bool bCatchUp, int32 ScalePct = 100);
+-    bool TickEastGateForWagon(AIronMineOreWagon* W, bool bReturning);
+-    void CloseAutoControlledGateIfAny();
+-    bool IsAnyOtherSupplyWagonNearGate(const AVillageDefenseSection* Gate) const;
+-    AColdSteelDoubleDoor* FindTavernFrontDoor() const;
+-    bool TickTavernDoorForWorker(AIronMineWorker* Worker, bool bEntering);
+-    void CloseAutoControlledTavernDoorIfAny(bool bForce = false);
+     bool IsAnyPlayerNearIronMine(float RadiusCm) const;
+     AActor* FindIronMineCompoundActor() const;
+     AColdSteelDoubleDoor* FindShelterFrontDoor() const;
+--- a/Source/FPSGAME/WorldGeneration/IronMineOreWagon.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineOreWagon.cpp
+@@ -3,6 +3,7 @@
+ #include "FPSWorkerHeadAppearance.h"
+ #include "OutpostLifecycle.h"
+ #include "IronMineSupplyRoute.h"
++#include "SulfurMineRoute.h"
+ #include "TemperateHillsWorld.h"
+ #include "VillagePresentationView.h"
+ #include "WagonTransferMotion.h"
+@@ -220,6 +221,11 @@
+ void AIronMineOreWagon::BeginPlay()
+ {
+     Super::BeginPlay();
++    if (IsSulfurHauler())
++    {
++        RearPassengerSeatBox->ComponentTags.Remove(TEXT("Wagon.PlayerSeat.IronMine"));
++        RearPassengerSeatBox->ComponentTags.AddUnique(TEXT("Wagon.PlayerSeat.Sulfur"));
++    }
+     WagonTransfer::RegisterWagonOrNpcCollisionIgnore(this, true);
+     EnsureRouteAndTerrain();
+     if (GetNetMode() == NM_DedicatedServer)
+@@ -272,7 +278,7 @@
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.SM_QRY_StoneWagon_StoneLoad"));
+-    Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/Materials/MI_IM_OreHeap_CrushedIron.MI_IM_OreHeap_CrushedIron"));
++    Paths.Emplace(IsSulfurHauler() ? SulfurMine::OreMaterial : TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/Materials/MI_IM_OreHeap_CrushedIron.MI_IM_OreHeap_CrushedIron"));
+     Paths.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
+     Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
+     Paths.Emplace(TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
+@@ -302,7 +308,7 @@
+     auto* FrontAxleSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.SM_LM_TimberWagon_FrontAxle"));
+     auto* WheelSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.SM_LM_TimberWagon_Wheel"));
+     auto* LoadSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.SM_QRY_StoneWagon_StoneLoad"));
+-    auto* LoadMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/Materials/MI_IM_OreHeap_CrushedIron.MI_IM_OreHeap_CrushedIron"));
++    auto* LoadMat = LoadObject<UMaterialInterface>(nullptr, IsSulfurHauler() ? SulfurMine::OreMaterial : TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/Materials/MI_IM_OreHeap_CrushedIron.MI_IM_OreHeap_CrushedIron"));
+     auto* HarnessSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.SM_LM_HorseHarness"));
+     auto* HorseSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/SK_StableWarhorse.SK_StableWarhorse"));
+     auto* ManeSK = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/WorldGeneration/TemperateHills/VillageStable/Horses/ManeR16/SK_Warhorse_Mane.SK_Warhorse_Mane"));
+@@ -657,7 +663,10 @@
+     }
+     if (Hills.IsValid() && Hills->GetVillageSite().bPlaced)
+     {
+-        IronMineSupplyRoute::BuildWorldPolyline(Hills->GetVillageSite(), RoutePoints, RouteCumulativeCm, RouteTotalCm);
++        if (IsSulfurHauler())
++            SulfurMine::BuildRoute(Hills->GetVillageSite(), RoutePoints, RouteCumulativeCm, RouteTotalCm);
++        else
++            IronMineSupplyRoute::BuildWorldPolyline(Hills->GetVillageSite(), RoutePoints, RouteCumulativeCm, RouteTotalCm);
+         bRouteBuilt = (RoutePoints.Num() >= 2 && RouteTotalCm > 100.0);
+     }
+ }
+@@ -830,7 +839,8 @@
+     const double BaseZ = Hills.IsValid() ? Hills->Height(XY.X, XY.Y) : GetActorLocation().Z;
+     // Inside the Redridge Iron Mine compound (within 32 m of (3800, -3900)), trace against SM_IM_WorkGround_Terrain
+     // so wagon wheels & horse hooves rest 0.0 mm flush on the sculpted compound ground mesh (zero float/sink).
+-    if (FVector2D::DistSquared(XY, FVector2D(3800.0, -3900.0)) <= FMath::Square(3200.0))
++    const FVector2D Yard = IsSulfurHauler() ? FVector2D(SulfurMine::Origin) : FVector2D(3800.0, -3900.0);
++    if (FVector2D::DistSquared(XY, Yard) <= FMath::Square(3200.0))
+     {
+         if (UWorld* World = GetWorld())
+         {
+--- a/Source/FPSGAME/WorldGeneration/IronMineOreWagon.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineOreWagon.h
+@@ -73,6 +73,7 @@
+     float GetCurrentDistanceCm() const { return VisualDistanceCm; }
+     float GetRouteTotalCm() const { return float(RouteTotalCm); }
+     bool IsInTransit() const;
++    virtual bool IsSulfurHauler() const { return false; }
+ 
+     USceneComponent* GetDriverSeatAnchor() const { return DriverSeatAnchor; }
+     USceneComponent* GetPassengerSeatAnchor() const { return PassengerSeatAnchor; }
+@@ -170,3 +171,12 @@
+     void TryPlayHoofSound(float SpeedCmPerSec);
+     double SampleGroundZ(const FVector2D& XY) const;
+ };
++
++// The replicated actor class identifies the route before BeginPlay, including late joins.
++UCLASS()
++class FPSGAME_API ASulfurOreWagon final : public AIronMineOreWagon
++{
++    GENERATED_BODY()
++public:
++    virtual bool IsSulfurHauler() const override { return true; }
++};
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -1,4 +1,5 @@
+ #include "IronMineWorkerActor.h"
++#include "SulfurMine.h"
+ #include "FPSWorkerHeadAppearance.h"
+ #include "OutpostLifecycle.h"
+ #include "IronMineOreWagon.h"
+@@ -39,6 +40,14 @@
+         TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"),
+     };
+ 
++    struct FLook
++    {
++        FPSWorkerHeadAppearance::EWorkerSite Site;
++        uint8 Head;
++        const TCHAR* Wear;
++        const TCHAR* Material;
++    };
++
+     const TCHAR* IdleAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Idle.A_WF2_Idle");
+     const TCHAR* WalkAnim = TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/A_WF2_Walk.A_WF2_Walk");
+     // Role 0 retains R8 low-vein downward open-pit strike calibrated to pit-floor iron ore outcrops (f=24/48, Z=31.8 cm).
+@@ -61,6 +70,14 @@
+     const TCHAR* IronOreMat = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/Materials/MI_IM_OreHeap_CrushedIron.MI_IM_OreHeap_CrushedIron");
+     const TCHAR* PickaxeHitSfx = OutpostSite::Pick;
+ 
++    inline FLook ResolveLook(uint8 Role, uint8 Variant)
++    {
++        using ESite = FPSWorkerHeadAppearance::EWorkerSite;
++        if (Variant >= 27) return {ESite::IronMine, Role, RoleWorkwear[Role], IronOreMat};
++        constexpr ESite Sites[] = {ESite::LumberMill, ESite::Quarry, ESite::IronMine};
++        return {Sites[Variant / 9], uint8((Variant / 3) % 3), RoleWorkwear[Variant % 3], SulfurMine::OreMaterial};
++    }
++
+     constexpr float PickaxeHitPhase = 0.50f;
+     constexpr float PickaxeDuration = 48.f / 30.f;
+     constexpr float MaxDrawDistCm = 16000.f;
+@@ -152,6 +169,7 @@
+ {
+     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+     DOREPLIFETIME(AIronMineWorker, WorkerRole);
++    DOREPLIFETIME_CONDITION(AIronMineWorker, SulfurLook, COND_InitialOnly);
+     DOREPLIFETIME(AIronMineWorker, ReplicatedAnimState);
+     DOREPLIFETIME(AIronMineWorker, ReplicatedTool);
+     DOREPLIFETIME(AIronMineWorker, MotionStartServerTime);
+@@ -205,9 +223,10 @@
+     Super::EndPlay(EndPlayReason);
+ }
+ 
+-void AIronMineWorker::InitializeRole(EIronMineWorkerRole InRole)
++void AIronMineWorker::InitializeRole(EIronMineWorkerRole InRole, uint8 InSulfurLook)
+ {
+     if (!HasAuthority()) return;
++    SulfurLook = InSulfurLook;
+     WorkerRole = static_cast<uint8>(InRole);
+     bAlwaysRelevant = false;
+     SetNetCullDistanceSquared(FMath::Square(16500.f));
+@@ -344,6 +363,12 @@
+     }
+ }
+ 
++void AIronMineWorker::OnRep_SulfurLook()
++{
++    ReleaseAppearanceAndAnims();
++    OnRep_WorkerRole();
++}
++
+ void AIronMineWorker::OnRep_WorkerRole()
+ {
+     ActionRateScale = IronMineWorkerAssets::RoleBaseActionRate(WorkerRole);
+@@ -387,15 +412,16 @@
+     if (VisualLoadHandle) VisualLoadHandle->CancelHandle();
+     VisualLoadHandle.Reset();
+     PreloadedRole = ClampedRole;
++    const auto Look = IronMineWorkerAssets::ResolveLook(ClampedRole, SulfurLook);
+ 
+     TArray<FSoftObjectPath> Paths;
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::BodySK));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::CoveredMat));
+-    Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::RoleWorkwear[ClampedRole]));
++    Paths.AddUnique(FSoftObjectPath(Look.Wear));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::IdleAnim));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::WalkAnim));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::SitTavernAnim));
+-    Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::IronOreMat));
++    Paths.AddUnique(FSoftObjectPath(Look.Material));
+     if (ClampedRole == 0)
+     {
+         Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::PickaxeMineAnim));
+@@ -422,7 +448,7 @@
+         Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::CarriedOreSM));
+     }
+     FPSWorkerHeadAppearance::GatherWorkerRoleHeadAssetPaths(
+-        FPSWorkerHeadAppearance::EWorkerSite::IronMine, ClampedRole, Paths);
++        Look.Site, Look.Head, Paths);
+ 
+     VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+         MoveTemp(Paths),
+@@ -524,8 +550,9 @@
+         return;
+     }
+ 
++    const auto Look = IronMineWorkerAssets::ResolveLook(ClampedRole, SulfurLook);
+     USkeletalMesh* BodySK = LoadObject<USkeletalMesh>(nullptr, IronMineWorkerAssets::BodySK);
+-    USkeletalMesh* WearSK = LoadObject<USkeletalMesh>(nullptr, IronMineWorkerAssets::RoleWorkwear[ClampedRole]);
++    USkeletalMesh* WearSK = LoadObject<USkeletalMesh>(nullptr, Look.Wear);
+     if (!BodySK)
+     {
+         UE_LOG(LogTemp, Error, TEXT("IRONMINE_WORKER role=%u missing BodySK"), ClampedRole);
+@@ -587,9 +614,9 @@
+     }
+     FPSWorkerHeadAppearance::ApplyWorkerHead(
+         this, BodyMesh, HeadMesh, HeadGrooms,
+-        FPSWorkerHeadAppearance::EWorkerSite::IronMine, ClampedRole, IronMineWorkerAssets::MaxDrawDistCm);
+-
+-    IronOreMatAsset = LoadObject<UMaterialInterface>(nullptr, IronMineWorkerAssets::IronOreMat);
++        Look.Site, Look.Head, IronMineWorkerAssets::MaxDrawDistCm);
++
++    IronOreMatAsset = LoadObject<UMaterialInterface>(nullptr, Look.Material);
+     if (ClampedRole == 0)
+     {
+         PickaxeMeshAsset = LoadObject<UStaticMesh>(nullptr, IronMineWorkerAssets::PickaxeSM);
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.h
+@@ -58,7 +58,7 @@
+     virtual void OnRep_ReplicatedMovement() override;
+     virtual bool IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const override;
+ 
+-    void InitializeRole(EIronMineWorkerRole InRole);
++    void InitializeRole(EIronMineWorkerRole InRole, uint8 InSulfurLook = 255);
+     void SetServerPresentation(EQuarryWorkerAnimState InAnim, EIronMineWorkerTool InTool, float InSpeedCmPerSec,
+         bool bInRestingIndoors, const FVector& InImpactPoint, AIronMineOreWagon* InMountedWagon,
+         EWagonTransferMode InTransferMode = EWagonTransferMode::Seated, float InTransferStartServerTime = -1.f);
+@@ -79,6 +79,9 @@
+     UPROPERTY(Transient) TArray<TObjectPtr<UGroomComponent>> HeadGrooms;
+ 
+     UPROPERTY(ReplicatedUsing=OnRep_WorkerRole) uint8 WorkerRole = 0;
++    // 3 site collections x 3 fitted faces x 3 work suits. 255 keeps the original iron role.
++    UPROPERTY(ReplicatedUsing=OnRep_SulfurLook) uint8 SulfurLook = 255;
++    UFUNCTION() void OnRep_SulfurLook();
+     UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedAnimState = 0;
+     UPROPERTY(ReplicatedUsing=OnRep_WorkState) uint8 ReplicatedTool = 0;
+     // World clock origin. Replicate on state changes, never per bone or per frame.
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -11,6 +11,7 @@
+ #include "LumberMillTimberWagon.h"
+ #include "LumberMillWorkerActor.h"
+ #include "IronMineOreWagon.h"
++#include "VillageConvoyTraffic.h"
+ #include "IronMineWorkerActor.h"
+ #include "QuarryStoneWagon.h"
+ #include "TemperateHillsWorld.h"
+@@ -787,7 +788,7 @@
+     const float CurrentHour = FMath::Clamp(Weather->NormalizedDayTime * 24.f, 0.f, 24.f);
+ 
+     // Initialize baseline once on first activation after repair so repairing at 22:00 starts cleanly next morning at 09:00,
+-    // while repairing before 16:45 runs today's 16:45 timber wagon!
++    // while repairing before 16:35 runs today's 16:35 timber wagon!
+     if (!bSettledInitialDayBaseline)
+     {
+         bSettledInitialDayBaseline = true;
+@@ -1005,7 +1006,7 @@
+ 
+     const int32 UpdatedSettled = Hills->GetLumberMillLastSettledDay();
+ 
+-    // 2. Live 16:45 Timber Wagon Departure -> Auto East Gate -> Tavern Forecourt Overnight -> Morning Post-Invasion Return!
++    // 2. Live 16:35 Timber Wagon Departure -> Auto East Gate -> Tavern Forecourt Overnight -> Morning Post-Invasion Return!
+     if (Phase == ELumberWagonPhase::ParkedAtMill)
+     {
+         const bool bDueToday = (CurrentDay > UpdatedSettled) && (CurrentHour >= WagonDepartureHour);
+@@ -1024,7 +1025,7 @@
+                 }
+                 return;
+             }
+-            if (CurrentHour < 18.85f)
++            if (CurrentHour < OutpostConvoyHours::TimberLastRelease)
+             {
+                 UWitchHutOutpostSubsystem* WitchOps = GetWorld() ? GetWorld()->GetSubsystem<UWitchHutOutpostSubsystem>() : nullptr;
+                 UHunterLodgeOutpostSubsystem* HunterOps = GetWorld() ? GetWorld()->GetSubsystem<UHunterLodgeOutpostSubsystem>() : nullptr;
+@@ -1061,7 +1062,7 @@
+                 {
+                     HunterOps->OnWagonStartedOutbound(W, ActiveDeliveryDay);
+                 }
+-                UE_LOG(LogTemp, Display, TEXT("LUMBER_OPS Day %d 16:45 timber wagon departed Lumber Mill (%.1fm to Tavern, %.0f cm/s)"),
++                UE_LOG(LogTemp, Display, TEXT("LUMBER_OPS Day %d 16:35 timber wagon departed Lumber Mill (%.1fm to Tavern, %.0f cm/s)"),
+                     ActiveDeliveryDay, RouteTotalCm / 100.0, LoadedSpeedCm);
+             }
+             else
+@@ -1085,10 +1086,10 @@
+         if (!bWaitGate && GetWorld())
+         {
+             for (TActorIterator<AQuarryStoneWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 2, 0)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 2, 0)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<AIronMineOreWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 2, 1)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 2, It->IsSulfurHauler() ? 3 : 1)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1198,10 +1199,10 @@
+         if (!bWaitGate && GetWorld())
+         {
+             for (TActorIterator<AQuarryStoneWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 2, 0)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 2, 0)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<AIronMineOreWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 2, 1)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 2, It->IsSulfurHauler() ? 3 : 1)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1609,7 +1610,7 @@
+ 
+             const int32 CurrentDay = Weather.IsValid() ? Weather->GetScheduleDay() : 0;
+             const bool bDueToBoard = Hills.IsValid() && (CurrentDay > Hills->GetLumberMillLastSettledDay()) &&
+-                (CurrentHour >= WagonDepartureHour - 0.12f) && (CurrentHour < 18.85f) && !bInvasionBlocked;
++                (CurrentHour >= WagonDepartureHour - 0.12f) && (CurrentHour < OutpostConvoyHours::TimberLastRelease) && !bInvasionBlocked;
+             if (bDueToBoard)
+             {
+                 if (Plan.Step == EWorkerStep::BoardingAtMill)
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
+ #include "LumberMillOperationsSubsystem.generated.h"
+@@ -14,8 +15,8 @@
+ /**
+  * Manages the restored Lumber Mill daily economy & living camp simulation in L_ForestPathVillage:
+  *  - Activates automatically once ATemperateHillsWorld::IsLumberMillRepaired() == true
+- *  - 09:00..16:45: 3 distinct lumberjacks run tree-felling, stump-splitting, crosscut sawing & log hauling
+- *  - 16:45: Loaded horse-drawn Timber Wagon (driven by Worker 2, + Witch's Hut Researcher) travels the 367 m LumberMillSupplyRoute to Village Hub (~18:01 arrival)
++ *  - 09:00..16:35: 3 distinct lumberjacks run tree-felling, stump-splitting, crosscut sawing & log hauling
++ *  - 16:35: Loaded horse-drawn Timber Wagon (driven by Worker 2, + Witch's Hut Researcher) travels the 367 m LumberMillSupplyRoute to Village Hub (~17:51 arrival)
+  *  - On arrival (or day-skip catch-up): credits +50 wood to the personal main warehouse of Host AND every connected client
+  *  - Publishes live moving golden wagon coordinates for the M-key World Map
+  */
+@@ -42,8 +43,8 @@
+     void GetSupplyRouteStatus(bool& bOutBlocked, bool& bOutNightInvasion, int32& OutRemainingRaiders, FString& OutBlockedReason) const;
+ 
+     // Shared wagon coordination accessors (consumed by UWitchHutOutpostSubsystem).
+-    // 367.2 m travel @ 340/410/445 cm/s -> departs 16:45, clears East Gate ~17:42 (staggered behind Quarry & IronMine), arrives Tavern ~18:01 / 17:49 / 17:44 (59m before 19:00 raid!)
+-    static constexpr float WagonDepartureHour = 16.75f;
++    // 367.2 m travel @ 340/410/445 cm/s -> departs 16:35, clears East Gate ~17:32 (staggered behind Quarry & IronMine), arrives Tavern ~17:51 / 17:39 / 17:34 (69m before 19:00 raid!)
++    static constexpr float WagonDepartureHour = OutpostConvoyHours::TimberHour;
+     ALumberMillTimberWagon* GetActiveWagon() const { return Wagon.Get(); }
+     int32 GetActiveDeliveryDay() const { return ActiveDeliveryDay; }
+     int32 GetTavernArrivalDay() const { return TavernArrivalDay; }
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+@@ -8,6 +8,7 @@
+ #include "LumberMillTimberWagon.h"
+ #include "LumberMillWorkerActor.h"
+ #include "IronMineOreWagon.h"
++#include "VillageConvoyTraffic.h"
+ #include "IronMineWorkerActor.h"
+ #include "QuarryStoneWagon.h"
+ #include "QuarrySupplyRoute.h"
+@@ -1328,7 +1329,7 @@
+                 return;
+             }
+ 
+-            if (CurrentHour < 18.85f)
++            if (CurrentHour < OutpostConvoyHours::QuarryLastRelease)
+             {
+                 // Wait for Role 2 to walk up and finish climbing onto the driver seat when camp is observed;
+                 // when completely unobserved, launch directly in pure-data mode!
+@@ -1385,10 +1386,10 @@
+         if (!bWaitGate && GetWorld())
+         {
+             for (TActorIterator<AIronMineOreWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 0, 1)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 0, It->IsSulfurHauler() ? 3 : 1)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<ALumberMillTimberWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 0, 2)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 0, 2)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1483,10 +1484,10 @@
+         if (!bWaitGate && GetWorld())
+         {
+             for (TActorIterator<AIronMineOreWagon> It(GetWorld()); It; ++It)
+-                if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 0, 1)) { bYieldConvoy = true; break; }
++                if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 0, It->IsSulfurHauler() ? 3 : 1)) { bYieldConvoy = true; break; }
+             if (!bYieldConvoy)
+                 for (TActorIterator<ALumberMillTimberWagon> It(GetWorld()); It; ++It)
+-                    if (IsValid(*It) && It->IsInTransit() && WagonTransfer::ShouldYieldToMovingWagon2D(W, *It, 0, 2)) { bYieldConvoy = true; break; }
++                    if (IsValid(*It) && It->IsInTransit() && VillageConvoyTraffic::Yield(W, *It, 0, 2)) { bYieldConvoy = true; break; }
+         }
+         if (bWaitGate || bYieldConvoy)
+         {
+@@ -1883,7 +1884,7 @@
+ 
+             const int32 CurrentDay = Weather.IsValid() ? Weather->GetScheduleDay() : 0;
+             const bool bDueToBoard = Hills.IsValid() && (CurrentDay > Hills->GetQuarryLastSettledDay()) &&
+-                (CurrentHour >= DispatchHour - 0.12f) && (CurrentHour < 18.85f) && !bInvasionBlocked;
++                (CurrentHour >= DispatchHour - 0.12f) && (CurrentHour < OutpostConvoyHours::QuarryLastRelease) && !bInvasionBlocked;
+             if (bDueToBoard)
+             {
+                 if (Plan.Step == EWorkerStep::BoardingAtQuarry)
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.cpp
+@@ -5,6 +5,7 @@
+ #include "HillsNightRaidSubsystem.h"
+ #include "IronMineOperationsSubsystem.h"
+ #include "IronMineOreWagon.h"
++#include "OutpostConvoyHours.h"
+ #include "IronMineWorkerActor.h"
+ #include "LumberMillWorkerActor.h"
+ #include "OutpostLifecycle.h"
+@@ -362,7 +363,7 @@
+     }
+     for (TActorIterator<AIronMineOreWagon> It(World); It; ++It)
+     {
+-        if (IsValid(*It) && !It->IsActorBeingDestroyed()) return *It;
++        if (IsValid(*It) && !It->IsActorBeingDestroyed() && !It->IsSulfurHauler()) return *It;
+     }
+     return nullptr;
+ }
+@@ -1492,7 +1493,7 @@
+     if (Plan.Step == EWorkerStep::WalkingToIronMine)
+     {
+         const bool bIronDeliveryAlreadySettledToday = Hills.IsValid() && (CurrentDay <= Hills->GetIronMineLastSettledDay());
+-        if (!bHasWagon || bInvasionBlocked || bIronDeliveryAlreadySettledToday || CurrentHour >= 18.85f ||
++        if (!bHasWagon || bInvasionBlocked || bIronDeliveryAlreadySettledToday || CurrentHour >= OutpostConvoyHours::IronLastRelease ||
+             WPhase == EIronMineWagonPhase::ParkedAtTavern || WPhase == EIronMineWagonPhase::ReturningToIronMine)
+         {
+             BeginOwnerWalkHomeFromIronMine();
+@@ -1532,7 +1533,7 @@
+     if (Plan.Step == EWorkerStep::WaitingAtIronMineWagon)
+     {
+         const bool bIronDeliveryAlreadySettledToday = Hills.IsValid() && (CurrentDay <= Hills->GetIronMineLastSettledDay());
+-        if (!bHasWagon || bInvasionBlocked || bIronDeliveryAlreadySettledToday || CurrentHour >= 18.85f || WPhase != EIronMineWagonPhase::ParkedAtIronMine)
++        if (!bHasWagon || bInvasionBlocked || bIronDeliveryAlreadySettledToday || CurrentHour >= OutpostConvoyHours::IronLastRelease || WPhase != EIronMineWagonPhase::ParkedAtIronMine)
+         {
+             BeginOwnerWalkHomeFromIronMine();
+             return;
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsTerrain.cpp
+@@ -167,6 +167,10 @@
+     Save->bFishingCabinRepaired=bFishingCabinRepaired;
+     Save->FishingLastDay=FishingLastDay;
+     Save->FishingGeneration=FishingGeneration;
++    Save->bSulfurMineRepaired=bSulfurMineRepaired;
++    Save->SulfurGeneration=SulfurGeneration;
++    Save->SulfurLastDay=SulfurLastDay;
++    Save->SulfurArrivalDay=SulfurArrivalDay;
+     Save->bGarrisonMechanics=bGarrisonMechanics;
+     Save->VillageDefenseGeneration=VillageDefenseGeneration;
+     if(LumberMillQuest.Stage!=0 || LumberMillQuest.DefeatedMask!=0 || LumberMillQuest.bRepaired || LumberMillQuest.Generation!=0 || LumberMillLastSettledDay>=0)
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.cpp
+@@ -422,6 +422,10 @@
+         bFishingCabinRepaired=Saved->bFishingCabinRepaired;
+         FishingLastDay=Saved->FishingLastDay;
+         FishingGeneration=Saved->FishingGeneration;
++        bSulfurMineRepaired=Saved->bSulfurMineRepaired;
++        SulfurGeneration=Saved->SulfurGeneration;
++        SulfurLastDay=Saved->SulfurLastDay;
++        SulfurArrivalDay=Saved->SulfurArrivalDay;
+         WitchHutLastSettledDay=(Saved->VillagePlanVersion>=13)?Saved->WitchHutLastSettledDay:-1;
+         bVillageTailorShopRepaired=Saved->VillagePlanVersion>=14 && Saved->bVillageTailorShopRepaired;
+         // Veteran worlds that predated Chapter 1 (Stage==0 & PlanVersion<15) keep an intact stable;
+@@ -765,6 +769,8 @@
+     DOREPLIFETIME(ATemperateHillsWorld,bWitchHutOccupied);
+     DOREPLIFETIME(ATemperateHillsWorld,bFishingCabinRepaired);
+     DOREPLIFETIME(ATemperateHillsWorld,FishingGeneration);
++    DOREPLIFETIME(ATemperateHillsWorld,bSulfurMineRepaired);
++    DOREPLIFETIME(ATemperateHillsWorld,SulfurGeneration);
+     DOREPLIFETIME(ATemperateHillsWorld,bGarrisonMechanics);
+     DOREPLIFETIME(ATemperateHillsWorld,SiegeRanks);
+     DOREPLIFETIME(ATemperateHillsWorld,SiegeExtraRanks);
+--- a/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
++++ b/Source/FPSGAME/WorldGeneration/TemperateHillsWorld.h
+@@ -261,6 +261,10 @@
+     UPROPERTY() bool bFishingCabinRepaired = false; // No implicit unlock on old saves.
+     UPROPERTY() int32 FishingLastDay = MIN_int32;
+     UPROPERTY() uint32 FishingGeneration = 0;
++    UPROPERTY() bool bSulfurMineRepaired = false;
++    UPROPERTY() int32 SulfurLastDay = MIN_int32;
++    UPROPERTY() int32 SulfurArrivalDay = -1;
++    UPROPERTY() uint32 SulfurGeneration = 0;
+     UPROPERTY() int32 WitchHutLastSettledDay = -1;
+     UPROPERTY() uint8 VillagePlansUnlocked = 0;
+     uint8 SavedVillagePlans() const
+@@ -474,6 +478,12 @@
+     int32 GetFishingLastDay() const {return FishingLastDay;}
+     uint32 GetFishingGeneration() const {return FishingGeneration;}
+     bool SaveFishingDeliveryDay(int32 Day);
++    UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsSulfurMineRepaired() const { return bSulfurMineRepaired; }
++    int32 GetSulfurLastDay() const { return SulfurLastDay; }
++    uint32 GetSulfurGeneration() const { return SulfurGeneration; }
++    bool CommitSulfurMineRepair(FText& FailureReason);
++    bool SaveSulfurDeliveryDay(int32 Day, bool bArrived);
++    int32 GetSulfurArrivalDay() const { return SulfurArrivalDay; }
+     int32 GetWitchHutLastSettledDay() const { return WitchHutLastSettledDay; }
+     bool CommitWitchHutLastSettledDay(int32 Day);
+     UFUNCTION(BlueprintPure, Category="Hills|Village") bool IsHunterLodgeOperational() const { return IsLumberMillRepaired(); }
+@@ -845,6 +855,11 @@
+     UPROPERTY(Replicated) uint32 FishingGeneration=0;
+     int32 FishingLastDay=MIN_int32;
+     UFUNCTION() void OnRep_FishingCabinRepair();
++    UPROPERTY(ReplicatedUsing=OnRep_SulfurMineRepair) bool bSulfurMineRepaired=false;
++    UPROPERTY(Replicated) uint32 SulfurGeneration=0;
++    int32 SulfurLastDay=MIN_int32;
++    int32 SulfurArrivalDay=-1;
++    UFUNCTION() void OnRep_SulfurMineRepair();
+     int32 WitchHutLastSettledDay=-1;
+     UFUNCTION() void OnRep_WitchHutOccupied();
+     UPROPERTY(Replicated) bool bGarrisonMechanics=false;
+--- a/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
++++ b/Source/FPSGAME/WorldGeneration/TemperateVillagePlans.cpp
+@@ -57,6 +57,7 @@
+ }
+ bool ATemperateHillsWorld::IsVillagePlanUnlocked(FName Plan) const
+ {
++    if (Plan==TEXT("sulfur_mine")) return IsSulfurMineRepaired();
+     const uint16 Bit=VillagePlanBit(Plan);
+     // Older worlds may own the former all-recipes plan before rebuilding their perimeter.
+     // Keep that purchase on disk and activate it as soon as the high wall is complete.
+@@ -72,6 +73,7 @@
+ }
+ bool ATemperateHillsWorld::UnlockVillagePlan(FName Plan,FText& FailureReason)
+ {
++    if (Plan==TEXT("sulfur_mine")) return CommitSulfurMineRepair(FailureReason);
+     const uint16 Bit=VillagePlanBit(Plan);FailureReason=FText::GetEmpty();
+     if(!HasAuthority()||!Bit||Slot.IsEmpty()||!WorldId.IsValid()||!VillageSite.bPlaced)
+     {FailureReason=FText::FromString(TEXT("当前村庄尚未准备好。"));return false;}
+@@ -665,6 +667,10 @@
+     Save->bFishingCabinRepaired=false;
+     Save->FishingLastDay=MIN_int32;
+     Save->FishingGeneration=FishingGeneration+1u;
++    Save->bSulfurMineRepaired=false;
++    Save->SulfurGeneration=SulfurGeneration+1u;
++    Save->SulfurLastDay=MIN_int32;
++    Save->SulfurArrivalDay=-1;
+     Save->bWitchHutOccupied=false;
+     Save->WitchHutLastSettledDay=-1;
+     Save->bGarrisonMechanics=false;
+@@ -776,6 +782,14 @@
+     }
+     FishingLastDay=MIN_int32;
+     FishingGeneration=Save->FishingGeneration;
++    SulfurGeneration=Save->SulfurGeneration;
++    SulfurLastDay=MIN_int32;
++    SulfurArrivalDay=-1;
++    if(bSulfurMineRepaired)
++    {
++        bSulfurMineRepaired=false;
++        OnRep_SulfurMineRepair();
++    }
+     if(bFishingCabinRepaired)
+     {
+         bFishingCabinRepaired=false;
+--- a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.cpp
+@@ -995,7 +995,7 @@
+     TargetYaw = 180.f; // Face -X toward the parked Timber Wagon passenger seat!
+     OutboundHoldStartedAt = -1.0;
+     Step = EResearcherStep::WalkingToMill;
+-    UE_LOG(LogTemp, Display, TEXT("WITCH_OUTPOST researcher departed Witch's Hut at 15:35 along 153m winding dirt trail toward Lumber Mill"));
++    UE_LOG(LogTemp, Display, TEXT("WITCH_OUTPOST researcher departed Witch's Hut at 15:25 along 153m winding dirt trail toward Lumber Mill"));
+ }
+ 
+ void UWitchHutOutpostSubsystem::BeginFootpathToHut()
+@@ -1755,7 +1755,7 @@
+ 
+     if (Step == EResearcherStep::BoardingAtMill)
+     {
+-        if (!IsValid(Wagon) || WPhase != ELumberWagonPhase::ParkedAtMill || bInvasionBlocked || CurrentHour >= 18.92f || CurrentHour < 15.2f)
++        if (!IsValid(Wagon) || WPhase != ELumberWagonPhase::ParkedAtMill || bInvasionBlocked || CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 15.2f)
+         {
+             TransferMode = EWagonTransferMode::Seated;
+             TransferStartServerTime = -1.f;
+@@ -1767,7 +1767,7 @@
+             }
+             R->SetServerPresentation(EResearcherAnimState::Idle, EResearcherProp::None, 0.f, nullptr);
+             R->SetActorLocation(ComputeWagonBoardingSpot(Wagon, MillLocalToWorld(134.0, 448.0, 88.0)));
+-            if (CurrentHour >= 18.92f || CurrentHour < 15.2f)
++            if (CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 15.2f)
+             {
+                 BeginFootpathToHut();
+             }
+@@ -1793,7 +1793,7 @@
+     }
+ 
+     // -------------------------------------------------------------------------
+-    // 2. 153 m Forest Footpath Commute (15:35 Outbound -> Waiting -> Return)
++    // 2. 153 m Forest Footpath Commute (15:25 Outbound -> Waiting -> Return)
+     // -------------------------------------------------------------------------
+     if (Step == EResearcherStep::WalkingToMill)
+     {
+@@ -1810,8 +1810,8 @@
+     {
+         R->SetActorRotation(FMath::RInterpTo(R->GetActorRotation(), FRotator(0.f, TargetYaw, 0.f), DeltaSeconds, 6.f));
+         R->SetServerPresentation(EResearcherAnimState::StudyScroll, EResearcherProp::FieldScroll, 0.f, nullptr);
+-        // If raid prevented 16:45 departure and evening cutoff passed (18:55), walk home to Witch's Hut!
+-        if (CurrentHour >= 18.92f || CurrentHour < 15.2f)
++        // If raid prevented 16:35 departure and last release passed (16:42), walk home to Witch's Hut!
++        if (CurrentHour >= OutpostConvoyHours::TimberLastRelease || CurrentHour < 15.2f)
+         {
+             BeginFootpathToHut();
+         }
+@@ -1833,7 +1833,7 @@
+     }
+ 
+     // -------------------------------------------------------------------------
+-    // 3. Witch's Hut Research Outpost Daily Routine (09:00..15:35 + Off-Duty)
++    // 3. Witch's Hut Research Outpost Daily Routine (09:00..15:25 + Off-Duty)
+     // -------------------------------------------------------------------------
+     const bool bShouldDepartForMill =
+         Hills->IsLumberMillRepaired() &&
+--- a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
+ #include "WitchHutOutpostSubsystem.generated.h"
+@@ -17,9 +18,9 @@
+  *  - Host & Clients: toggles WitchHut.Wild vs WitchHut.Occupied visuals/collision/lights/VFX
+  *    on WitchHut_Compound and WitchHut_OutpostFootpath (142.1 m woodland stepping-stone trail).
+  *  - Authority: spawns & simulates the Field Researcher (AWitchHutResearcher):
+- *      * 09:00..15:35: rotates across Outdoor Cauldron, Dais Specimen Table, and Interior Desk
+- *      * 15:35: walks the 153 m forest footpath to Lumber Mill courtyard wagon staging bay (arrives ~16:36)
+- *      * 16:45: rides PassengerSeatAnchor (+Y side) of ALumberMillTimberWagon with herb cargo crate (~18:01 Tavern arrival)
++ *      * 09:00..15:25: rotates across Outdoor Cauldron, Dais Specimen Table, and Interior Desk
++ *      * 15:25: walks the 153 m forest footpath to Lumber Mill courtyard wagon staging bay (arrives ~16:26)
++ *      * 16:35: rides PassengerSeatAnchor (+Y side) of ALumberMillTimberWagon with herb cargo crate (~17:51 Tavern arrival)
+  *      * Evening: dismounts at Tavern, opens front doors, sits overnight on Center Table T4_C 3rd stool
+  *                 (+159.50, +178.13, yaw -115 deg) alongside LumberMill & Quarry drivers
+  *      * 06:00 (after raid clears): holds wagon briefly while exiting Tavern, rides back to Lumber Mill,
+@@ -57,9 +58,9 @@
+ 
+ private:
+     static constexpr float ShiftStartHour = 9.0f;
+-    // 15:35 = 70 in-game min (105 real s at 2160 s/day) before 16:45 Timber Wagon -> completes ~178 m walk (~91 s)
++    // 15:25 = 70 in-game min (105 real s at 2160 s/day) before 16:35 Timber Wagon -> completes ~178 m walk (~91 s)
+     // and stages visibly beside the passenger seat ~14 s before departure (zero mid-trail teleport!).
+-    static constexpr float CommuteDepartHour = 15.583f;
++    static constexpr float CommuteDepartHour = OutpostConvoyHours::ResearcherHour;
+     static constexpr float MorningClearHour = 6.0f;
+     static constexpr float OutboundHoldTimeoutSec = 15.0f;
+     static constexpr float MorningHoldTimeoutSec = 26.0f;

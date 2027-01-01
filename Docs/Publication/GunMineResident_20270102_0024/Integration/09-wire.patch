@@ -1,0 +1,71 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelGenericLaunch.cpp
+@@ -179,5 +179,10 @@
+     Launch.ReadyAt=Now+Interval;GenericLaunchReadyAt=Launch.ReadyAt;
+     const bool bSolarBurst=Solar && Solar->Launch(Sequence,ColdSteelSkills::Snapshot(Pawn,Item,true),Pawn->DamagePerShot);
+-    if(bCaptureBody || bSolarBurst || ASH12Eclipse::IsRose(Item->Definition,Installed)
++    // One paid round must reserve each contacted target before its damage is applied.
++    // Use the launch-time penetration budget even for plain rifles and belt-fed guns.
++    // A shared ledger would incorrectly collapse separate pellets or volley projectiles.
++    const bool bSingleProjectile=!bAstralVolley && Item->Definition!=TEXT("ue_saiga12k")
++        && ShadowModel->AmmoProjectileCount(*Item,1)==1;
++    if(bSingleProjectile || bCaptureBody || bSolarBurst || ASH12Eclipse::IsRose(Item->Definition,Installed)
+         || (Item->Definition==AKMRedRidge::Weapon&&Installed.FindRef(AKMRedRidge::Slot)==AKMRedRidge::Id))
+     {
+--- a/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
++++ b/Source/FPSGAME/Weapons/ShotgunWireAudit.cpp
+@@ -49,6 +49,16 @@
+ {
+     auto State=Model->Snapshot();State.Items.Reset();State.ActiveWeaponSlot=6;State.ActiveProductionTool.Reset();State.DungeonRun={};
+-    State.AmmoPouch.Add(TEXT("ammo_12g"),100);State.AmmoPouch.Add(TEXT("ammo_12g_slug"),100);State.CampfireInventoryRevision=0;
+-    if(Session29Wire::Enabled()){Session29Wire::Equip(State,Model,Id,Case);return State;}
++    State.AmmoPouch.Reset();State.AmmoPouchVersion=2;State.CampfireInventoryRevision=0;
++    auto GiveShells=[&]()
++    {
++        int32 Cell=0;
++        for(const TCHAR* Type:{TEXT("ammo_12g"),TEXT("ammo_12g_slug")})
++        {
++            auto Stack=Model->CreateItem(Type,100);
++            Stack.InstanceId=Id+TEXT("_")+Type;Stack.Place=0;Stack.Cell=Cell;Cell+=2;
++            State.Items.Add(MoveTemp(Stack));
++        }
++    };
++    if(Session29Wire::Enabled()){Session29Wire::Equip(State,Model,Id,Case);GiveShells();return State;}
+     auto Item=Model->CreateItem(Definition());Item.InstanceId=Id;Item.Place=1;Item.Cell=6;
+     Item.Magazine=Tube(Case)?10:7;Item.VirtualMagazineAmmo=0;Item.LoadedAmmoType=Case==2?TEXT("ammo_12g_slug"):TEXT("ammo_12g");
+@@ -58,5 +68,5 @@
+     if(M870()&&Case>=3)Parts->SetStringField(TEXT("trigger"),TEXT("m870_lightweight_trigger_kit"));
+     Data->SetObjectField(TEXT("gunsmith_parts"),Parts);Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));
+-    State.Items={Item};return State;
++    State.Items={Item};GiveShells();return State;
+ }
+ }
+@@ -125,4 +135,5 @@
+ {
+     if(TickPulseWire(Delta))return;
++    if(TickTierAmmo(Delta))return;
+     if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+@@ -269,4 +280,5 @@
+ {
+     if(TickPulseWire(Delta))return;
++    if(TickTierAmmo(Delta))return;
+     if(TickGenericAmmo(Delta))return;
+     if(TickMealReceipt(Delta))return;
+--- a/Source/FPSGAME/Weapons/ShotgunWireAudit.h
++++ b/Source/FPSGAME/Weapons/ShotgunWireAudit.h
+@@ -52,4 +52,7 @@
+     bool bObservedPulse=false,bAuthorityBurst=false;
+     TWeakObjectPtr<class ARuneboundReviewTarget> PulseTarget;
++    UFUNCTION(Client,Reliable) void ClientTierSetup(int32 Phase,const FString& Key);
++    UFUNCTION(Server,Reliable) void ServerTierResult(int32 Phase,const FString& Ledger,int32 Sequence,bool OwnerOK);
++    bool TickTierAmmo(float Delta);
+     UFUNCTION(Client,Reliable) void ClientMagazineSetup(int32 Phase,const FString& Instance);
+     UFUNCTION(Server,Reliable) void ServerMagazineResult(int32 Phase,int32 Count,int32 VirtualCount,int64 Reserve,const FString& Ammo,bool OK);
+@@ -104,4 +107,6 @@
+     bool TickGenericAmmo(float Delta);
+     bool TickPulseWire(float Delta);
++    bool TickTierAmmo(float Delta);
++    bool CheckTierProduction(AShotgunWireAuditController* Peer);
+     int32 PresentationConnections=0;
+     bool bPresentationPassed=true;

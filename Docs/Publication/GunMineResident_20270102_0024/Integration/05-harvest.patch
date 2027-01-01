@@ -1,0 +1,585 @@
+--- a/Source/FPSGAME/Multiplayer/ColdSteelHarvestAuthority.cpp
++++ b/Source/FPSGAME/Multiplayer/ColdSteelHarvestAuthority.cpp
+@@ -199,7 +199,7 @@
+             {
+                 FString Ore;
+                 if(ProductionOreRocks::ShoreRock(C->GetStaticMesh())!=ProductionOreRocks::EShoreRock::None ||
+-                   (ProductionOreRocks::ParseMineralFromMesh(C->GetStaticMesh(),Ore) && Ore.IsEmpty()))continue;
++                   (ProductionOreRocks::ParseMineralFromMesh(C->GetStaticMesh(),Ore) && (Ore.IsEmpty() || Ore==TEXT("sulfurOre"))))continue;
+             }
+             if(!Points&&ForestStaticTreeHarvest::IsStaticTreeMesh(C->GetStaticMesh())&&
+                 (!C->GetOwner()||!C->GetOwner()->IsA<ATemperateHillsWorld>()))
+--- a/Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp
++++ b/Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp
+@@ -715,7 +715,7 @@
+     const UColdSteelStatusModel* HarvestModel=UColdSteelSharedInventorySubsystem::HarvestModel(Hills.Get());
+     const UColdSteelStatusModel* RespawnModel=HarvestModel?HarvestModel:LocalModel;
+     const FGuid ProfileId=LocalModel?LocalModel->ProfileView().NetworkProfileId:FGuid();
+-    const double RespawnDays=UColdSteelStatusModel::RockRespawnDays();
++    constexpr double RespawnDays=ForestOreHarvest::MineRespawnDays;
+ 
+     TArray<FForestOrePileLiveState> Buckets;
+     Buckets.SetNum(PileCount);
+@@ -852,7 +852,7 @@
+         else Comp=FString::Printf(TEXT("石块×%d"),StoneCnt);
+ 
+         const FString Title=FString::Printf(TEXT("发现固定矿点 · %s"),Info.Name);
+-        const FString Detail=FString::Printf(TEXT("已永久登记至 M 键大地图 · %s · 采尽后 7 游戏日再生"),*Comp);
++        const FString Detail=FString::Printf(TEXT("已永久登记至 M 键大地图 · %s · 采尽后 %d 游戏日再生"),*Comp,ForestOreHarvest::MineRespawnDays);
+         const FString Icon=bIron?TEXT("iron_ore"):TEXT("stone");
+         LocalModel->PostBannerNotice(Title,Detail,Icon,4.8f,EColdSteelNoticeTone::Info);
+     }
+--- a/Source/FPSGAME/Production/ProductionHarvestSubsystem.h
++++ b/Source/FPSGAME/Production/ProductionHarvestSubsystem.h
+@@ -61,7 +61,9 @@
+     bool RemoveGrowingTreeAtLocation(const FVector& Location,TArray<class UMaterialInterface*>* OutStaticMaterials=nullptr);
+     /** 树桩被劈开（2026-09-28）：标记树桩表脏，让下一次刷新收走渲染与碰撞；不动幼树。 */
+     void InvalidateStumps(const FProductionResource& Resource);
+-    /** 丘陵地表矿脉采尽通知：清理已生成掩码，待满 7 游戏日且全员 >45 m 外后自动再生。 */
++    /** Use the generated mine catalogue to distinguish quarry stone from ordinary river stones. */
++    bool IsFixedMineRock(uint64 CandidateId) const { return ForestOreIndexByCandidate.Contains(CandidateId); }
++    /** 清理采尽掩码。到期后仍需全员离开 45 米保护区。 */
+     void OnForestOreDepleted(uint64 CandidateId);
+     bool OwnsSceneStone(const class UStaticMeshComponent* Part,uint64 CandidateId) const;
+     /** 联机客户端收到采集镜像时标记地表矿脉同步脏位。 */
+@@ -70,7 +72,7 @@
+     bool FindNearestLiveForestIron(const FVector2D& From,FVector& OutPoint,uint64& OutCandidateId) const;
+     /** 查询河流 PCG 中距 From 最近的未采尽溪流石块位置（用于主线任务三引导光柱）。 */
+     bool FindNearestLiveStreamStone(const FVector2D& From,FVector& OutPoint) const;
+-    /** 汇总丘陵 14 处固定石/铁矿场的实时状态（供 M 键大地图矿点图标与持镐 28 m 感知复用）。 */
++    /** 汇总丘陵固定石/铁矿堆的实时状态（供 M 键大地图矿点图标与持镐 28 m 感知复用）。 */
+     bool GatherForestOrePileStates(TArray<FForestOrePileLiveState>& OutStates) const;
+     /** 无头 QA 入口：在当前 L_ForestPathVillage 世界运行完整地表矿脉生成与安全审计，返回 JSON。 */
+     UFUNCTION(BlueprintCallable, Category="Production|Audit", meta=(WorldContext="WorldContextObject"))
+--- a/Source/FPSGAME/UI/ColdSteelProductionTools.cpp
++++ b/Source/FPSGAME/UI/ColdSteelProductionTools.cpp
+@@ -227,7 +227,7 @@
+ }
+ 
+ /**
+- * 岩块剩余生命比例（2026-09-30 与树木统一为伤害驱动；2026-12-04 接入地表 7 游戏日再生）：
++ * 岩块剩余生命比例（2026-09-30 与树木统一为伤害驱动；按资源类型分开计算地表再生）：
+  * 存档只存比例（`RockHealth`），采尽时间记入 `RockDepletedDay`；读档比例优先，只有
+  * 「比例 0 ＋ 已满再生周期」才当作满血的新岩块，防止再生后敲了一半的岩块被重算回满血。
+  */
+@@ -460,7 +460,7 @@
+     if(!Harvest->Ready(false)){Message=TEXT("正在准备采集物模型，稍后再挥动一次");return false;}
+     TArray<FString> Drops;
+     if(!StageProductionDrops(P,Target,Drops,ToolStats))return false;
+-    // 生命归零与采尽时间一起写：地表矿岩满 7 游戏日自动再生，白崖矿洞副本仅存内存不写档。
++    // 生命归零与采尽时间一起写：矿场与散石按各自周期再生，白崖矿洞副本仅存内存不写档。
+     if (!bTemporary)
+     {
+         P.RockHealth.Add(Target.Id,0.f);
+--- a/Source/FPSGAME/UI/ColdSteelStatusModel.h
++++ b/Source/FPSGAME/UI/ColdSteelStatusModel.h
+@@ -614,9 +614,9 @@
+     int32 HarvestProgress(const FString& Id) const;
+     /** 树木剩余生命比例（0..1）：缺省满血；旧档按累计命中换算；成熟的重生树读作满血。 */
+     float TreeHealthRatio(const FString& Id) const;
+-    /** 岩块剩余生命比例（0..1）：缺省满血；旧档按累计命中（1..3）换算；地表采尽满 7 游戏日后自动再生为满血。 */
++    /** 岩块剩余生命比例（0..1）：缺省满血；旧档按累计命中（1..3）换算；矿场与普通散石各自按采尽时间再生。 */
+     float RockHealthRatio(const FString& Id) const;
+-    /** 地表岩块/矿脉采尽后的再生周期（默认 7 游戏日，可用 fps.Harvest.RockRespawnDays 调节）。 */
++    /** 普通散石再生周期（默认 7 游戏日）；矿场独立使用 ForestOreHarvest::MineRespawnDays。 */
+     static double RockRespawnDays();
+     bool HasRockDepletionRecord(const FString& Id) const;
+     bool IsRockRespawned(const FString& Id) const;
+--- a/Source/FPSGAME/UI/ColdSteelTreeGrowth.cpp
++++ b/Source/FPSGAME/UI/ColdSteelTreeGrowth.cpp
+@@ -1,5 +1,6 @@
+ #include "ColdSteelStatusModel.h"
+ #include "../FPSWeatherManager.h"
++#include "../Production/ProductionHarvestSubsystem.h"
+ #include "Engine/World.h"
+ #include "EngineUtils.h"
+ #include "HAL/IConsoleManager.h"
+@@ -8,7 +9,7 @@
+ {
+     static TAutoConsoleVariable<float> CVarRockRespawnDays(
+         TEXT("fps.Harvest.RockRespawnDays"), 7.f,
+-        TEXT("地表岩块与矿脉采尽后的再生周期（游戏日，默认 7 天＝1 周）。白崖矿洞副本每次进入自动刷新，不受本值影响。"));
++        TEXT("普通地表散石采尽后的再生周期（游戏日，默认 7 天）。矿场和矿洞副本独立结算。"));
+ }
+ 
+ double UColdSteelStatusModel::RockRespawnDays()
+@@ -24,7 +25,15 @@
+ bool UColdSteelStatusModel::IsRockRespawned(const FString& Id) const
+ {
+     const double* DepletedAt = Current.RockDepletedDay.Find(Id);
+-    return DepletedAt && (Current.TreeGrowthDay - *DepletedAt) >= RockRespawnDays();
++    if (!DepletedAt) return false;
++
++    const double Interval = ForestOreHarvest::RespawnInterval(Id,RockRespawnDays(),[this](uint64 Candidate)
++    {
++        const auto* World = GetWorld();
++        const auto* Harvest = World ? World->GetSubsystem<UProductionHarvestSubsystem>() : nullptr;
++        return Harvest && Harvest->IsFixedMineRock(Candidate);
++    });
++    return Current.TreeGrowthDay - *DepletedAt >= Interval;
+ }
+ 
+ bool UColdSteelStatusModel::HasTreeGrowth(const FString& Id) const
+--- a/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
++++ b/Source/FPSGAME/UI/ColdSteelVillageTree.cpp
+@@ -136,7 +136,7 @@
+             TEXT("修复后的酒馆向所有玩家开放，开放餐酒买卖、厨师厨艺修炼与灶台烹饪，并可接纳伐木场等外围营地的工作人员傍晚入村歇脚，推进主线「收复伐木场」。")},
+         {TEXT("sulfur_mine"), TEXT("community"), TEXT("修复硫磺矿场"), TEXT("硫"), TEXT("外围据点"),
+             TEXT("清理天文台南麓的废墟，恢复矿道、装货场与工人宿舍，派驻三名采矿工和一名运输工。"),
+-            FString::Printf(TEXT("每日 13:15 发车，到酒馆西侧卸货过夜，次晨 07:00 返矿。每位在线玩家的主仓收到硫磺矿×%d，满仓暂存。错过当日班次则次日开运。"), SulfurMine::DailyOre),
++            FString::Printf(TEXT("每日 14:30 发车，到酒馆西侧卸货过夜，次晨 09:20 起清剿后返矿。每位在线玩家的主仓收到硫磺矿×%d，满仓暂存。错过当日班次则次日开运。"), SulfurMine::DailyOre),
+             false, TEXT("tavern")},
+         {TEXT("stable"), TEXT("community"), TEXT("修复马厩"), TEXT("马"), TEXT("村庄生活"),
+             TEXT("无需任何材料或灵魂消耗，立即清理东门马厩废墟、扶正桁架与马栏栅栏，迎回马厩管理员·珀金斯与走散的马群。"),
+@@ -940,7 +955,7 @@
+                     || (bSteamConfigTrack && !Conversation->NunActionMessage(TEXT("outpost.steam")).IsEmpty()));
+             return FSlateColor(bHasMsg ? HUDGoldLight : TextTertiary);
+         })
+-        .Text_Lambda([this, MsgKey, bForageTrack, bElixirTrack, bSteamConfigTrack, bRepaired, bMaxed, bObservatory, bHunterLodge, Outpost]
++        .Text_Lambda([this, MsgKey, bForageTrack, bElixirTrack, bSteamConfigTrack, bRepaired, bMaxed, bObservatory, bHunterLodge, Outpost, TrackIdx]
+         {
+             if (Conversation.IsValid())
+             {
+@@ -953,6 +968,8 @@
+                 if (bSteamConfigTrack && !Conversation->NunActionMessage(TEXT("outpost.steam")).IsEmpty())
+                     return FText::FromString(Conversation->NunActionMessage(TEXT("outpost.steam")));
+             }
++        if (TrackIdx == VillageOutpostUpgrades::CastingTrack)
++            return FText::FromString(bRepaired ? TEXT("全村共享等级，开关与用料按个人结算。仓满时暂存，腾位后补发。") : TEXT("请先完成「重夺赤岭铁矿场」。"));
+             if (Outpost==EOutpost::SteamWorkshop)
+                 return FText::FromString(bRepaired ? TEXT("工坊等级全村共享；弹药排单、组件模式与仓储均按个人独立结算。"):TEXT("需先修复赤岭蒸汽工坊。"));
+             if (Outpost==EOutpost::FishingCabin)
+--- a/Source/FPSGAME/UI/ColdSteelWorldMapData.cpp
++++ b/Source/FPSGAME/UI/ColdSteelWorldMapData.cpp
+@@ -1513,7 +1515,7 @@
+                         EColdSteelMapLandmarkKind::Facility, true, 84, 0.0);
+                 }
+                 const FString SulfurSub = Terrain->IsSulfurMineRepaired()
+-                    ? FString::Printf(TEXT("13:15 发车 · 酒馆西侧过夜 · 次晨 07:00 返矿 · 每日硫磺矿×%d"), SulfurMine::DailyOre)
++                    ? FString::Printf(TEXT("14:30 发车 · 酒馆西侧过夜 · 次晨 09:20 起清剿后返矿 · 每日硫磺矿×%d"), SulfurMine::DailyOre)
+                     : FString(TEXT("尚未修复 · 重建酒馆后找修女修复硫磺矿场"));
+                 AddFacility(FVector2D(SulfurMine::Origin), TEXT("硫磺矿场"), *SulfurSub,
+                     EColdSteelMapLandmarkKind::Facility, Terrain->IsSulfurMineRepaired(), 84, 0.0);
+--- a/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
++++ b/Source/FPSGAME/UI/SColdSteelWorldMap.cpp
+@@ -3733,7 +3733,9 @@
+                         : Data.bSulfurMoving ? TEXT("运送中") : TEXT("已停靠");
+                     TipStatusTint = TipAccent;
+                     TipTitle = bHoverSulfur ? TEXT("运硫马车") : TEXT("硫磺矿场补给线");
+-                    TipLines.Add(TEXT("13:15 发车 · 酒馆西侧卸货过夜 · 次晨 07:00 返矿"));
++                    TipLines.Add(TEXT("14:30 发车 · 约 16:37 抵达酒馆西侧 · 次晨 09:20 起清剿后返矿"));
++                    TipLines.Add(FString::Printf(TEXT("满载 %.2f 米/秒 · 空车 %.2f 米/秒"),
++                        SulfurMine::LoadedSpeed*.01f,SulfurMine::ReturnSpeed*.01f));
+                     TipLines.Add(FString::Printf(TEXT("每人每日硫磺矿×%d · 主仓满时暂存"),SulfurMine::DailyOre));
+                     if (Data.bSulfurBlocked) TipLines.Add(TEXT("待城门外的入侵者清除后恢复通行"));
+                     TipFooterLeft = FString::Printf(TEXT("行程 %.0f m"),(Data.SulfurTotalCm-SulfurMine::StartCm-SulfurMine::StopInsetCm)*.01);
+@@ -3860,7 +3862,7 @@
+                     }
+                     else
+                     {
+-                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 16:35 发车（%.0f cm/s）· 次晨返营"), WoodSpeed));
++                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 16:35 发车（%.0f cm/s）· 08:20 返营"), WoodSpeed));
+                         TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::LumberMill, OutRanks));
+                         if (bWoodRescue) TipLines.Add(TEXT("应急护卫：次日 12:00 前清剿残敌自动抢运补发 70%"));
+                     }
+@@ -3893,7 +3895,7 @@
+                     }
+                     else
+                     {
+-                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 14:00 发车（%.0f cm/s）· 06:20 返营"), StoneSpeed));
++                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 14:00 发车（%.0f cm/s）· 08:40 返营"), StoneSpeed));
+                         TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::Quarry, OutRanks));
+                         if (bStoneRescue) TipLines.Add(TEXT("应急护卫：次日 12:00 前清剿残敌自动抢运补发 70%"));
+                     }
+@@ -3928,7 +3930,7 @@
+                     }
+                     else
+                     {
+-                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 15:15 发车（%.0f cm/s · 约 %s 抵城）· 06:40 返营"), OreSpeed, *EtaStr));
++                        TipLines.Add(FString::Printf(TEXT("每日作息：09:00 开工 · 15:15 发车（%.0f cm/s · 约 %s 抵城）· 09:00 返营"), OreSpeed, *EtaStr));
+                         TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::IronMine, ExtRanks));
+                         if (bOreRescue) TipLines.Add(TEXT("应急护卫：次日 12:00 前清剿残敌自动抢运补发 70%"));
+                     }
+@@ -3948,7 +3950,7 @@
+                     TipTitle = bBlocked ? TEXT("林间研究小路（马车受阻）") : TEXT("林间研究小路（通往伐木场）");
+                     TipLines.Add(TEXT("每日作息：15:25 研究员沿林间石径步行至伐木场，16:35 同乘运木马车入城"));
+                     TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::WitchHut, OutRanks, 0x01u, Data.WitchElixirMask));
+-                    TipLines.Add(TEXT("夜间休整：抵城后随运木/运石工同桌夜宿酒馆，次晨返程回站"));
++                    TipLines.Add(TEXT("夜间休整：抵城后随运木/运石工同桌夜宿酒馆，次晨 08:20 起返程回站"));
+                     TipFooterLeft = FString::Printf(TEXT("路线全长 %.0f m"), Data.WitchHutFootpathTotalCm * 0.01);
+                     TipAction = TEXT("左键全览");
+                     bHasTip = true;
+@@ -3965,7 +3967,7 @@
+                     TipTitle = bBlocked ? TEXT("狩猎小屋林道（马车受阻）") : TEXT("狩猎小屋补给林道（通往伐木场）");
+                     TipLines.Add(TEXT("每日作息：08:30 出林狩猎 · 15:30 步行下山赴伐木场，16:35 同乘运木马车入城"));
+                     TipLines.Add(TEXT("日常产出：") + VillageOutpostUpgrades::OutpostDailyManifestSummary(VillageOutpostUpgrades::EOutpost::HunterLodge, ExtRanks, Data.HunterForageCropMask));
+-                    TipLines.Add(TEXT("夜间休整：抵城后与各据点工匠同桌夜宿酒馆，次晨 06:00 返程上山"));
++                    TipLines.Add(TEXT("夜间休整：抵城后与各据点工匠同桌夜宿酒馆，次晨 08:20 起返程上山"));
+                     TipFooterLeft = FString::Printf(TEXT("路线全长 %.0f m"), Data.HunterLodgeRouteTotalCm * 0.01);
+                     TipAction = TEXT("左键全览");
+                     bHasTip = true;
+--- a/Source/FPSGAME/WorldGeneration/ForestOreHarvest.cpp
++++ b/Source/FPSGAME/WorldGeneration/ForestOreHarvest.cpp
+@@ -13,6 +13,7 @@
+ #if WITH_EDITOR
+ #include "../Production/ProductionTreeHealth.h"
+ #include "../Production/ProductionToolStats.h"
++#include "../UI/ColdSteelStatusModel.h"
+ #endif
+ #include "../Tasks/LumberMillQuestTypes.h"
+ #include "../Tasks/MageRescueQuestTypes.h"
+@@ -836,6 +837,25 @@
+     return true;
+ }
+ 
++double RespawnInterval(const FString& ResourceId, double OtherDays, TFunctionRef<bool(uint64)> IsFixedMine)
++{
++    // Keep the original GUID:v1:1:xxxxxxxxxxxxxxxx key, including old saves.
++    constexpr int32 GuidLength = 32;
++    constexpr int32 PrefixLength = 6;
++    constexpr int32 HexDigits = 16;
++    if (ResourceId.Len() != GuidLength + PrefixLength + HexDigits ||
++        FCString::Strncmp(*ResourceId + GuidLength,TEXT(":v1:1:"),PrefixLength) != 0) return OtherDays;
++    const TCHAR* Hex = *ResourceId + GuidLength + PrefixLength;
++    TCHAR* End = nullptr;
++    const uint64 Candidate = FCString::Strtoui64(Hex,&End,16);
++    uint8 Mineral = 0;
++    FVector2D XY;
++    if (End != Hex + HexDigits || !DecodeCandidateId(Candidate,Mineral,XY)) return OtherDays;
++    if (Mineral == MineralIron || Mineral == MineralSulfur || (Mineral == MineralStone && IsFixedMine(Candidate)))
++        return MineRespawnDays;
++    return OtherDays;
++}
++
+ FString OreDefinitionForMineral(uint8 MineralId)
+ {
+     switch (MineralId)
+@@ -954,9 +974,12 @@
+         return Out;
+     }
+ 
++    // Match GenerateWorldSites. Sulfur is authored in the level and has no generic rock variants.
++    const uint32 Minerals = SurfaceMineralMask(true,true);
+     UStaticMesh* LoadedMeshes[MineralCount][ProductionOreRocks::ShapeCount] = {};
+     for (uint8 M = 0; M < MineralCount; ++M)
+     {
++        if (!(Minerals & (1u << M))) continue;
+         const FString Def = (M == MineralStone) ? TEXT("stone") : OreDefinitionForMineral(M);
+         for (int32 S = 0; S < ProductionOreRocks::ShapeCount; ++S)
+         {
+@@ -1041,6 +1064,32 @@
+         Root->SetNumberField(TEXT("world_seed"),Ctx.WorldSeed);
+         Root->SetNumberField(TEXT("rock_health_scale"),ProductionTreeHealth::RockHealthScale());
+         Root->SetNumberField(TEXT("shore_min_span_cm"),ProductionOreRocks::ShoreMinSpanCm);
++        TSet<uint64> MineIds;
++        for (const FForestOreSite& Site : Sites) MineIds.Add(Site.CandidateId);
++        const auto Interval = [&](uint64 Id)
++        {
++            const FString Key = FString::Printf(TEXT("%s:v1:1:%016llx"),*FGuid().ToString(EGuidFormats::Digits),Id);
++            return RespawnInterval(Key, UColdSteelStatusModel::RockRespawnDays(),
++                [&MineIds](uint64 Value){ return MineIds.Contains(Value); });
++        };
++        // Sulfur uses authored components. Keep these separate from the river balance sheet.
++        TArray<TSharedPtr<FJsonValue>> Sulfur;
++        for (TActorIterator<AActor> It(Scene); It; ++It)
++        {
++            if (!It->ActorHasTag(TEXT("SulfurMine.Compound"))) continue;
++            for (const auto* Part : TInlineComponentArray<UStaticMeshComponent*>(*It))
++            {
++                FString Def;
++                if (!ProductionOreRocks::ParseMineralFromMesh(Part->GetStaticMesh(),Def) || Def != TEXT("sulfurOre")) continue;
++                const uint64 Id = EncodeCandidateId(MineralSulfur,Part->GetComponentLocation());
++                auto Row = MakeShared<FJsonObject>();
++                Row->SetStringField(TEXT("id"),FString::Printf(TEXT("%016llx"),Id));
++                Row->SetStringField(TEXT("mesh"),Part->GetStaticMesh()->GetName());
++                Row->SetNumberField(TEXT("respawn_days"),Interval(Id));
++                Sulfur.Add(MakeShared<FJsonValueObject>(Row));
++            }
++        }
++        Root->SetArrayField(TEXT("sulfur_sites"),Sulfur);
+         TArray<TSharedPtr<FJsonValue>> Points;
+         auto Record=[&](const UStaticMesh& Mesh,const FTransform& Pose,uint8 Mineral,int32 Pile,bool Hero)
+         {
+@@ -1050,7 +1099,9 @@
+             const double HP=ProductionTreeHealth::RockHealthForSize(Size,Ore);
+             auto Row=MakeShared<FJsonObject>();
+             Row->SetStringField(TEXT("mesh"),Mesh.GetPathName());
+-            Row->SetStringField(TEXT("id"),FString::Printf(TEXT("%016llx"),EncodeCandidateId(Mineral,P)));
++            const uint64 Id=EncodeCandidateId(Mineral,P);
++            Row->SetStringField(TEXT("id"),FString::Printf(TEXT("%016llx"),Id));
++            Row->SetNumberField(TEXT("respawn_days"),Interval(Id));
+             Row->SetNumberField(TEXT("x"),P.X);
+             Row->SetNumberField(TEXT("y"),P.Y);
+             Row->SetNumberField(TEXT("z"),P.Z);
+@@ -1066,6 +1117,7 @@
+             {
+                 const auto& Spec=FixedOrePiles[Pile];
+                 Row->SetStringField(TEXT("pile"),Spec.Code);
++
+                 Row->SetStringField(TEXT("zone"),Spec.Zone);
+                 Row->SetBoolField(TEXT("restored_only"),Spec.RequiredOutpostState!=0);
+                 Row->SetBoolField(TEXT("hero"),Hero);
+--- a/Source/FPSGAME/WorldGeneration/ForestOreHarvest.h
++++ b/Source/FPSGAME/WorldGeneration/ForestOreHarvest.h
+@@ -35,9 +35,9 @@
+  * 丘陵林道村庄场景（L_ForestPathVillage）地表固定地标矿场模块（方案 A：仅石矿与铁矿）。
+  *
+  * 设计契约：
+- * - 14 处固定地标矿场（H01..H14，全部位于主丘陵路侧视野与开阔坡地，仅产出石块与铁矿；铜/银/金专属白崖矿洞）；
++ * - 白崖 Q01..Q04、赤岭 M01..M04 为固定矿堆；硫磺场使用场景矿脉和晶簇；
+  * - 1 块高大主矿柱（1.9–2.2 m，高于灌木线）+ 3–4 块紧密伴生块（2.7–5.2 m 紧簇成堆）；
+- * - 64 位无损 CandidateId：[Tag 0xB(4b) | MineralId(4b) | X_cm(28b) | Y_cm(28b)]，7 游戏日原位再生；
++ * - 64 位无损 CandidateId：[Tag 0xB(4b) | MineralId(4b) | X_cm(28b) | Y_cm(28b)]，矿场采尽后按 MineRespawnDays 原位再生；
+  * - 走近 <=35 m 自动发现并永久登记至客户端大地图（Saved/SaveGames/ForestOreDiscovery.json，不改联机档案布局）。
+  */
+ namespace ForestOreHarvest
+@@ -49,8 +49,9 @@
+     inline constexpr uint8 MineralGold = 4;
+     inline constexpr uint8 MineralSulfur = 5;
+     inline constexpr int32 MineralCount = 6;
++    inline constexpr int32 MineRespawnDays = 3;
+ 
+-    /** 固定地标矿场目录查询（H01..H14）。 */
++    /** 固定地标矿场目录查询（Q01..Q04，M01..M04）。 */
+     int32 GetFixedPileCount();
+     bool GetFixedPileInfo(int32 Index, FFixedOrePileInfo& OutInfo);
+ 
+@@ -60,10 +61,12 @@
+ 
+     /** Tag 0xB 无损编解码（±1342 km，1 cm 精度；与静态树 0xA / 白崖 0x5 / 铁脉 0x4956 互不冲突）。 */
+     uint64 EncodeCandidateId(uint8 MineralId, const FVector& WorldLocation);
++    /** Use exact site identity, not proximity to a mine. Shore stones also use MineralStone. */
++    double RespawnInterval(const FString& ResourceId, double OtherDays, TFunctionRef<bool(uint64)> IsFixedMine);
+     bool IsForestOreCandidate(uint64 CandidateId);
+     bool DecodeCandidateId(uint64 CandidateId, uint8& OutMineralId, FVector2D& OutLocationXY);
+ 
+-    /** MineralId <-> 资源定义字符串（0 -> ""，1 -> "iron_ore"，2 -> "copper_ore"，3 -> "silver_ore"，4 -> "gold_ore"）。 */
++    /** MineralId <-> 资源定义字符串（0 -> ""，1 -> "iron_ore"，2 -> "copper_ore"，3 -> "silver_ore"，4 -> "gold_ore"，5 -> "sulfurOre"）。 */
+     FString OreDefinitionForMineral(uint8 MineralId);
+     uint8 MineralIdForDefinition(const FString& OreDefinition);
+     uint8 MineralIdForMesh(const UStaticMesh* Mesh, bool& bOutRecognized);
+--- a/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/HunterLodgeOutpostSubsystem.h
+@@ -24,10 +24,10 @@
+  *    behind the parked ALumberMillTimberWagon rear tailboard, climbs aboard via A_Hunter_BoardRear,
+  *    and rides Slot 1 (Y=+28, Yaw=180) of the extended Rear Tailboard Passenger Bench (leaving
+  *    Slot 0 free for the Player!).
+- *  - Village Tavern overnight (~17:51..06:00): dismounts cleanly via A_Hunter_AlightRear,
++ *  - Village Tavern overnight (~17:51..08:20): dismounts cleanly via A_Hunter_AlightRear,
+  *    walks down the Bay 1<->Bay 2 pedestrian aisle, opens/waits for the Tavern front doors,
+  *    and sits overnight on East-Front Table Stool 3 (+348.3, -331.9, Yaw=+77 deg).
+- *  - Morning return (06:00 post-raid clear): exits Tavern, holds wagon briefly while boarding
++ *  - Morning return (08:20 post-raid clear): exits Tavern, holds wagon briefly while boarding
+  *    the rear bench, rides back to Lumber Mill, dismounts, and walks uphill home to hunt.
+  *  - Grounding: samples walkable WorldStatic + terrain height at every step so capsule boots
+  *    contact real surfaces with zero floating and zero mid-air stalling.
+@@ -65,7 +65,7 @@
+     static constexpr float CommuteWalkSpeedCmPerSec = 165.0f;
+     static constexpr float CommuteSafetyMarginSec = 28.0f;
+     static constexpr float AfternoonSweepHour = 14.25f;
+-    static constexpr float MorningClearHour = 6.0f;
++    static constexpr float MorningClearHour = OutpostConvoyHours::TimberReturn;
+     static constexpr float OutboundHoldTimeoutSec = 16.0f;
+     static constexpr float MorningHoldTimeoutSec = 28.0f;
+ 
+--- a/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.cpp
+@@ -910,7 +910,8 @@
+         // An actual arrival is distinct from an initial day mark, missed load or raid loss.
+         const int32 Arrived = Hills->GetIronMineArrivalDay();
+         if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
+-            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 &&
++                (CurrentHour < MorningClearHour || (Raid && Raid->HasUnresolvedInvasion())))))
+         {
+             TavernArrivalDay = Arrived;
+             WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
+@@ -1552,7 +1553,7 @@
+     Worker->SetWorkTempoScale(WorkerTempo);
+     FWorkerPlan& Plan = Plans[RoleIdx];
+ 
+-    // Role 2 (OreHaulerAndDriver): grounded boarding, wagon driving, alighting, Tavern overnight sit on East-front stool, 06:30 return!
++    // Role 2 (OreHaulerAndDriver): grounded boarding, wagon driving, alighting, Tavern overnight sit on East-front stool, 09:00 return!
+     if (RoleIdx == 2 && Wagon.IsValid())
+     {
+         auto GetServerNow = [this]() -> float
+@@ -2494,7 +2495,7 @@
+         else
+         {
+             OutLabel = TEXT("运铁马车 · 停靠酒馆");
+-            OutSubtitle = TEXT("铁矿已入仓 · 运输工在酒馆休整，次晨 06:30 返营");
++            OutSubtitle = TEXT("铁矿已入仓 · 次晨 09:00 起清剿后返营");
+         }
+     }
+     else
+--- a/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineOperationsSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
+ #include "MineWagonGate.h"
+@@ -22,7 +23,7 @@
+  *  - Dispatches the loaded Heavy Iron Ore Wagon at 15:50 along the meandering ~665 m IronMineSupplyRoute
+  *    at 360/435/470 cm/s -> arrives at Village Tavern Bay 3 around 18:00 every day (~17:57 / 17:36 / 17:28, 63m before 19:00 raid!)
+  *  - Credits daily iron_ore (+ upgraded forged ingots & alloy ores) to Host and ALL connected clients' personal warehouses
+- *  - Role 2 dismounts & sits inside the Village Tavern on an unoccupied East-Front table stool overnight until 06:30 morning clear
++ *  - Role 2 dismounts & sits inside the Village Tavern on an unoccupied East-Front table stool overnight until 09:00 morning clear
+  *  - Coordinates shared East Gate & Tavern front door across LumberMill, Quarry, WitchHut, and IronMine commuters
+  *  - Exposes live Iron Ore Wagon position & supply blockage state for the M-key World Map
+  */
+@@ -53,7 +54,7 @@
+     static constexpr int32 DailyBaseIronOreQuota = 40;
+     static constexpr float ShiftStartHour = 9.0f;
+     static constexpr float DispatchHour = 15.25f;     // 2nd convoy: departs 15:15 -> 665 m @ 360/435/470 cm/s -> arrives Tavern Bay 3 ~17:22 / 17:01 / 16:53 (strictly after Quarry 15:47-16:24 & before LumberMill 17:34-17:51!)
+-    static constexpr float MorningClearHour = 6.667f; // 06:40 morning return (staggered 20 min after Quarry 06:20 & 40 min after Lumber 06:00)
++    static constexpr float MorningClearHour = OutpostConvoyHours::IronReturn;
+ 
+ private:
+     enum class EWorkerStep : uint8
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -797,7 +797,8 @@
+         // An actual arrival is distinct from an initial day mark, missed load or raid loss.
+         const int32 Arrived = Hills->GetLumberMillArrivalDay();
+         if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
+-            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 &&
++                (CurrentHour < MorningClearHour || (Raid && Raid->HasUnresolvedInvasion())))))
+         {
+             TavernArrivalDay = Arrived;
+             WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
+@@ -1156,13 +1157,14 @@
+     if (Phase == ELumberWagonPhase::ParkedAtTavern)
+     {
+         const bool bNextMorningReached = ConvoyTavern::ReadyToLeave(GetWorld(), ConvoyTavern::EStaff::Wood, CurrentDay, TavernArrivalDay, CurrentHour, MorningClearHour);
+-        if (bNextMorningReached && bInvasionBlocked && !bNightRaid && LivingRaiders > 0 && BlockedNoticeDay != CurrentDay)
++        if (CurrentHour >= MorningClearHour && CurrentDay > TavernArrivalDay &&
++            bInvasionBlocked && !bNightRaid && LivingRaiders > 0 && BlockedNoticeDay != CurrentDay)
+         {
+             BlockedNoticeDay = CurrentDay;
+             BroadcastSupplyBlockedNotice(bNightRaid, LivingRaiders);
+         }
+ 
+-        const bool bReadyToReturn = !bInvasionBlocked && CurrentHour >= MorningClearHour && CurrentHour < 10.f &&
++        const bool bReadyToReturn = !bInvasionBlocked && CurrentHour >= MorningClearHour && CurrentHour < OutpostConvoyHours::ReturnCutoff &&
+             (TavernArrivalDay < 0 || CurrentDay > TavernArrivalDay);
+         FWorkerPlan& DriverPlan = Plans[2];
+         UWitchHutOutpostSubsystem* WitchOps = GetWorld() ? GetWorld()->GetSubsystem<UWitchHutOutpostSubsystem>() : nullptr;
+@@ -2112,8 +2114,8 @@
+         {
+             OutLabel = TEXT("运木马车 · 停靠酒馆");
+             OutSubtitle = (Hills.IsValid() && Hills->IsWitchHutOccupied())
+-                ? TEXT("木材与研究物资已入仓 · 运输工与研究员同桌夜宿酒馆，次晨返营")
+-                : TEXT("木材已入仓 · 运输工在酒馆休整，次晨入侵结束后返营");
++                ? TEXT("木材与研究物资已入仓 · 次晨 08:20 起清剿后返营")
++                : TEXT("木材已入仓 · 次晨 08:20 起清剿后返营");
+         }
+     }
+     else
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.h
+@@ -52,9 +52,9 @@
+ private:
+     static constexpr int32 DailyWoodQuota = 50;
+     static constexpr float ShiftStartHour = 9.0f;
+-    static constexpr float MorningClearHour = 6.0f;
+-    static constexpr float WagonLoadedSpeedCmPerSec = 340.0f;
+-    static constexpr float WagonEmptySpeedCmPerSec = 385.0f;
++    static constexpr float MorningClearHour = OutpostConvoyHours::TimberReturn;
++    static constexpr float WagonLoadedSpeedCmPerSec = OutpostConvoyHours::StandardLoaded;
++    static constexpr float WagonEmptySpeedCmPerSec = OutpostConvoyHours::StandardEmpty;
+ 
+     enum class EWorkerStep : uint8
+     {
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.cpp
+@@ -1082,7 +1082,8 @@
+         // An actual arrival is distinct from an initial day mark, missed load or raid loss.
+         const int32 Arrived = Hills->GetQuarryArrivalDay();
+         if (Wagon.IsValid() && Arrived >= 0 && TavernArrivalDay < 0 &&
+-            (Arrived == CurrentDay || (Arrived == CurrentDay-1 && CurrentHour < MorningClearHour)))
++            (Arrived == CurrentDay || (Arrived == CurrentDay-1 &&
++                (CurrentHour < MorningClearHour || (Raid && Raid->HasUnresolvedInvasion())))))
+         {
+             TavernArrivalDay = Arrived;
+             WagonDistanceCm = float(Wagon->GetRouteTotalCm()) - 360.f;
+@@ -2480,7 +2481,7 @@
+         else
+         {
+             OutLabel = TEXT("运石马车 · 停靠酒馆");
+-            OutSubtitle = TEXT("石料已入仓 · 运输工在酒馆休整，次晨入侵结束后返营");
++            OutSubtitle = TEXT("石料已入仓 · 次晨 08:40 起清剿后返营");
+         }
+     }
+     else
+--- a/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/QuarryOperationsSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "WagonTransferMotion.h"
+ #include "QuarryOperationsSubsystem.generated.h"
+@@ -50,7 +51,7 @@
+     static constexpr int32 DailyStoneQuota = 50;
+     static constexpr float ShiftStartHour = 9.0f;
+     static constexpr float DispatchHour = 14.00f;     // 1st convoy: departs 14:00 -> 712 m @ 340/425/460 cm/s -> arrives Tavern Bay 2 ~16:24 / 15:56 / 15:47 (zero overlap with IronMine/LumberMill!)
+-    static constexpr float MorningClearHour = 6.333f; // 06:20 morning return (20 min after LumberMill 06:00, 20 min before IronMine 06:40)
++    static constexpr float MorningClearHour = OutpostConvoyHours::QuarryReturn;
+ 
+ private:
+     enum class EWorkerStep : uint8
+--- a/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/SteamWorkshopOperationsSubsystem.h
+@@ -1,6 +1,7 @@
+ #pragma once
+ 
+ #include "CoreMinimal.h"
++#include "OutpostConvoyHours.h"
+ #include "Subsystems/WorldSubsystem.h"
+ #include "SteamWorkshopWorkerAnimInstance.h"
+ #include "WagonTransferMotion.h"
+@@ -27,7 +28,7 @@
+  *        and departs at 13:55 so he arrives ~16 min early beside AIronMineOreWagon's right passenger seat before its 15:15 departure.
+  *      * Boards right PassengerSeatAnchor (Y=+26 cm), rides together to Village Tavern Bay 3, dismounts, opens Tavern front doors,
+  *        and sits overnight on unoccupied East-Front Table Stool 1 (+443.4, -213.7, Yaw -154 deg) alongside IronMine Driver & Hunter.
+- *      * Next morning at 06:40 (after night raid clears), holds wagon briefly while exiting Tavern, rides back to Redridge Iron Mine,
++ *      * Next morning at 09:00 (after night raid clears), holds wagon briefly while exiting Tavern, rides back to Redridge Iron Mine,
+  *        and walks the mud road back to the Steam Workshop.
+  *      * Graceful fallback: if Iron Mine is not yet repaired (no active wagon), Owner stays on shift at the Workshop overnight.
+  *  - Unified 5-tier OutpostLifecycle client visual residency + multi-zone server authority dormancy (DORM_DormantAll).
+@@ -59,7 +60,7 @@
+ 
+     // 13:35 departure -> ~200 m Workshop+MudRoad+IronMine walk @ 175 cm/s (~114 s real / ~76 in-game min) -> arrives ~14:51, ~24 min (~35 s real) before 15:15 Iron Mine wagon dispatch.
+     static constexpr float CommuteDepartHour = 13.583f;
+-    static constexpr float MorningClearHour = 6.667f; // Matches UIronMineOperationsSubsystem::MorningClearHour (06:40)
++    static constexpr float MorningClearHour = OutpostConvoyHours::IronReturn;
+     static constexpr float OutboundHoldTimeoutSec = 16.0f;
+     static constexpr float MorningHoldTimeoutSec = 26.0f;
+ 
+--- a/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.h
++++ b/Source/FPSGAME/WorldGeneration/WitchHutOutpostSubsystem.h
+@@ -23,7 +23,7 @@
+  *      * 16:35: rides PassengerSeatAnchor (+Y side) of ALumberMillTimberWagon with herb cargo crate (~17:51 Tavern arrival)
+  *      * Evening: dismounts at Tavern, opens front doors, sits overnight on Center Table T4_C 3rd stool
+  *                 (+159.50, +178.13, yaw -115 deg) alongside LumberMill & Quarry drivers
+- *      * 06:00 (after raid clears): holds wagon briefly while exiting Tavern, rides back to Lumber Mill,
++ *      * 08:20 (after raid clears): holds wagon briefly while exiting Tavern, rides back to Lumber Mill,
+  *                 and walks the 142.1 m footpath home to Witch's Hut
+  *  - Economy: synchronized with ULumberMillOperationsSubsystem daily arrival, catch-up, invasion forfeit,
+  *             and Lv2 next-morning 70% emergency rescue to credit herbs, potions, magic dust & scrolls.
+@@ -61,7 +61,7 @@
+     // 15:25 = 70 in-game min (105 real s at 2160 s/day) before 16:35 Timber Wagon -> completes ~178 m walk (~91 s)
+     // and stages visibly beside the passenger seat ~14 s before departure (zero mid-trail teleport!).
+     static constexpr float CommuteDepartHour = OutpostConvoyHours::ResearcherHour;
+-    static constexpr float MorningClearHour = 6.0f;
++    static constexpr float MorningClearHour = OutpostConvoyHours::TimberReturn;
+     static constexpr float OutboundHoldTimeoutSec = 15.0f;
+     static constexpr float MorningHoldTimeoutSec = 26.0f;
+ 

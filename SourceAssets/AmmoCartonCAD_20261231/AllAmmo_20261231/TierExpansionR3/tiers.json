@@ -1,0 +1,7 @@
+[
+  {"group":"ammo_9",           "caliber":"9 mm",       "blue":"+P", "batch":[20,10]},
+  {"group":"ammo_50ae",        "caliber":".50 AE",     "blue":"+P", "batch":[18,9]},
+  {"group":"ammo_127",         "caliber":"12.7×55 mm", "blue":"PS", "batch":[6,3]},
+  {"group":"ammo_pkm_762x54r", "caliber":"7.62×54R",   "blue":"PS", "batch":[20,10]},
+  {"group":"ammo_m24_762x51",  "caliber":"7.62×51",    "blue":"PS", "batch":[12,6]}
+]

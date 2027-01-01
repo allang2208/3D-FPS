@@ -1,0 +1,204 @@
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.cpp
+@@ -17,6 +17,7 @@
+ #include "Engine/AssetManager.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
++#include "Engine/Texture2D.h"
+ #include "Engine/StreamableManager.h"
+ #include "Engine/World.h"
+ #include "EngineUtils.h"
+@@ -34,6 +35,15 @@
+     const TCHAR* BodySK = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SK_WF2_Forearms_Mine.SK_WF2_Forearms_Mine");
+     // Only this actor uses the miner material, independent of the randomized face's source camp.
+     const TCHAR* FaceMI = TEXT("/Game/ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/MI_Jason_FullFace_Mine.MI_Jason_FullFace_Mine");
++    static constexpr const TCHAR* CommonArms=TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms.SK_WF2_Forearms");
++    static constexpr const TCHAR* CommonFace=TEXT("/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/MI_Jason_FullFace.MI_Jason_FullFace");
++    // Never cause an original texture to stream in to make this decision. Only
++    // reuse a complete pair already at the same resolution as the miner copies.
++    static bool Ready(const TCHAR* Path,int32 Mips)
++    {
++        const UTexture2D* T=FindObject<UTexture2D>(nullptr,Path);
++        return IsValid(T) && T->GetResource() && T->GetNumResidentMips()==Mips;
++    }
+     const TCHAR* CoveredMat = TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered");
+ 
+     // Distinct Refit_20261220 outfit permutation vs LumberMill & Quarry, sharing SKM_Jason_body_Skeleton.
+@@ -420,7 +430,11 @@
+     const auto Look = IronMineWorkerAssets::ResolveLook(ClampedRole, SulfurLook);
+ 
+     TArray<FSoftObjectPath> Paths;
+-    Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::BodySK));
++    bReuseResidentBody=IronMineWorkerAssets::Ready(TEXT("/Game/AsianMale_Jason/Texture/T_Body_N.T_Body_N"),12) &&
++        IronMineWorkerAssets::Ready(TEXT("/Game/AsianMale_Jason/Texture/T_Body_SRMF.T_Body_SRMF"),12);
++    bReuseResidentFace=IronMineWorkerAssets::Ready(TEXT("/Game/AsianMale_Jason/Texture/T_Head_LOD2_N.T_Head_LOD2_N"),11) &&
++        IronMineWorkerAssets::Ready(TEXT("/Game/AsianMale_Jason/Texture/T_Head_SRMF.T_Head_SRMF"),12);
++    Paths.AddUnique(FSoftObjectPath(bReuseResidentBody?IronMineWorkerAssets::CommonArms:IronMineWorkerAssets::BodySK));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::CoveredMat));
+     Paths.AddUnique(FSoftObjectPath(Look.Wear));
+     Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::IdleAnim));
+@@ -453,7 +467,7 @@
+         Paths.AddUnique(FSoftObjectPath(IronMineWorkerAssets::CarriedOreSM));
+     }
+     FPSWorkerHeadAppearance::GatherWorkerRoleHeadAssetPaths(
+-        Look.Site, Look.Head, Paths, IronMineWorkerAssets::FaceMI);
++        Look.Site, Look.Head, Paths, bReuseResidentFace?IronMineWorkerAssets::CommonFace:IronMineWorkerAssets::FaceMI);
+ 
+     VisualLoadHandle = UAssetManager::GetStreamableManager().RequestAsyncLoad(
+         MoveTemp(Paths),
+@@ -474,6 +488,7 @@
+         VisualLoadHandle.Reset();
+     }
+     PreloadedRole = 255;
++    bReuseResidentBody = bReuseResidentFace = false;
+     if (!bAppearanceApplied && HeadGrooms.IsEmpty()) return;
+ 
+     if (MasonChips)
+@@ -556,7 +571,7 @@
+     }
+ 
+     const auto Look = IronMineWorkerAssets::ResolveLook(ClampedRole, SulfurLook);
+-    USkeletalMesh* BodySK = LoadObject<USkeletalMesh>(nullptr, IronMineWorkerAssets::BodySK);
++    USkeletalMesh* BodySK = LoadObject<USkeletalMesh>(nullptr, bReuseResidentBody?IronMineWorkerAssets::CommonArms:IronMineWorkerAssets::BodySK);
+     USkeletalMesh* WearSK = LoadObject<USkeletalMesh>(nullptr, Look.Wear);
+     if (!BodySK)
+     {
+@@ -619,7 +634,7 @@
+     }
+     FPSWorkerHeadAppearance::ApplyWorkerHead(
+         this, BodyMesh, HeadMesh, HeadGrooms,
+-        Look.Site, Look.Head, IronMineWorkerAssets::MaxDrawDistCm, IronMineWorkerAssets::FaceMI);
++        Look.Site, Look.Head, IronMineWorkerAssets::MaxDrawDistCm, bReuseResidentFace?IronMineWorkerAssets::CommonFace:IronMineWorkerAssets::FaceMI);
+ 
+     IronOreMatAsset = LoadObject<UMaterialInterface>(nullptr, Look.Material);
+     if (ClampedRole == 0)
+@@ -886,6 +901,15 @@
+ 
+     if (!bAppearanceApplied || !bVisibleTier) return;
+ 
++    // Offscreen animation can stop before an equipment/LOD change reaches a
++    // new hand pose. Never let the previous world-space tool flash on reentry.
++    if (ReplicatedTool!=0 && BodyMesh->VisibilityBasedAnimTickOption==EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered &&
++        !BodyMesh->WasRecentlyRendered(.35f))
++    {
++        if(ToolMesh->IsVisible())ToolMesh->SetVisibility(false);
++        if(OffhandToolMesh->IsVisible())OffhandToolMesh->SetVisibility(false);
++    }
++
+     // Sample the analytic heightfield at a bounded rate while carrying ore blocks across sloped yard terrain (skip in Far tier).
+     const bool bCarry = (Tier != OutpostLifecycle::EVisualTier::Far) &&
+         ReplicatedAnimState == static_cast<uint8>(EQuarryWorkerAnimState::CarryStoneWalk);
+@@ -928,6 +952,15 @@
+ {
+     if (GetNetMode() == NM_DedicatedServer || bRestingIndoors || !bAppearanceApplied) return;
+     const auto Tier = static_cast<OutpostLifecycle::EVisualTier>(ActiveVisualTier);
++    // The rig follows the arm mesh without a separate animation tick. A stationary
++    // worker can change every bone without changing its component transform.
++    if (OutpostLifecycle::IsVisibleTier(Tier) && WorkwearMesh && WorkwearMesh->IsVisible() &&
++        WorkwearMesh->GetSkeletalMeshAsset() && WorkwearMesh->LeaderPoseComponent.Get()==BodyMesh.Get())
++    {
++        WorkwearMesh->UpdateFollowerComponent();
++        WorkwearMesh->ForceMotionVector();
++        WorkwearMesh->MarkRenderDynamicDataDirty();
++    }
+     if (Tier >= OutpostLifecycle::EVisualTier::Far)
+     {
+         if (ToolMesh->IsVisible()) ToolMesh->SetVisibility(false);
+--- a/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.h
++++ b/Source/FPSGAME/WorldGeneration/IronMineWorkerActor.h
+@@ -120,6 +120,9 @@
+     bool bAppearanceApplied = false;
+     uint8 AppliedRole = 255;
+     uint8 PreloadedRole = 255;
++    // Local only. Keep the preload and bind choices stable until this appearance is released.
++    bool bReuseResidentBody = false;
++    bool bReuseResidentFace = false;
+     TSharedPtr<FStreamableHandle> VisualLoadHandle;
+     double LastVisualNeededAt = -100.;
+     float PrevActionPhase = -1.f;
+--- a/Source/FPSGAME/WorldGeneration/QuarryWorkerAnimInstance.cpp
++++ b/Source/FPSGAME/WorldGeneration/QuarryWorkerAnimInstance.cpp
+@@ -19,6 +19,7 @@
+     FPSBodyAnimation::FStrideTiming WalkStride{nullptr};
+     FPSBodyAnimation::FStrideTiming CarryStride{nullptr};
+     bool bStridesBuilt = false;
++    bool bIronPick = false;
+ 
+     EQuarryWorkerAnimState ActiveState = EQuarryWorkerAnimState::Idle;
+     EQuarryWorkerAnimState PrevState = EQuarryWorkerAnimState::Idle;
+@@ -61,6 +62,8 @@
+         auto* Owner = Cast<UQuarryWorkerAnimInstance>(InAnimInstance);
+         if (!Owner) return;
+ 
++        static const FName PickLoop(TEXT("A_IM_PickaxeMine_Loop"));
++        bIronPick=Owner->PickaxeMineClip && Owner->PickaxeMineClip->GetFName()==PickLoop;
+         Clips[static_cast<int32>(EQuarryWorkerAnimState::Idle)] = Owner->IdleClip;
+         Clips[static_cast<int32>(EQuarryWorkerAnimState::Walk)] = Owner->WalkClip;
+         Clips[static_cast<int32>(EQuarryWorkerAnimState::PickaxeMine)] = Owner->PickaxeMineClip;
+@@ -161,6 +164,57 @@
+             const float Len = FMath::Max(Cur->GetPlayLength(), SMALL_NUMBER);
+             OutNormalizedPhase = FMath::Frac(ActiveTime / Len);
+         }
++    }
++
++    // During the downswing, slide the rear hand toward the head along the
++    // authored handle, preserving wrist orientation, bone lengths and the
++    // right-hand socket (the pick point and the timed impact stay untouched).
++    static void RearGrip(FCompactPose& Pose,float Phase,float Blend)
++    {
++        const double W=FMath::SmoothStep(.305f,.435f,Phase)*(1.f-FMath::SmoothStep(.545f,.695f,Phase))*Blend;
++        if(W<.001)return;
++        const auto& Bones=Pose.GetBoneContainer();
++        auto Bone=[&](FName Name)
++        {
++            const int32 Id=Bones.GetPoseBoneIndexForBoneName(Name);
++            return Id<0?FCompactPoseBoneIndex(INDEX_NONE):Bones.MakeCompactPoseIndex(FMeshPoseBoneIndex(Id));
++        };
++        const auto L=Bone(TEXT("hand_l")),R=Bone(TEXT("hand_r"));
++        if(L==INDEX_NONE||R==INDEX_NONE)return;
++        const auto E=Bones.GetParentBoneIndex(L);if(E==INDEX_NONE)return;
++        const auto U=Bones.GetParentBoneIndex(E);if(U==INDEX_NONE)return;
++        const auto Parent=[&](FCompactPoseBoneIndex Node)
++        {
++            FTransform Acc=FTransform::Identity;
++            for(auto I=Bones.GetParentBoneIndex(Node);I!=INDEX_NONE;I=Bones.GetParentBoneIndex(I))Acc*=Pose[I];
++            return Acc;
++        };
++        const FTransform Root=Parent(U);
++        FTransform Upper=Pose[U]*Root,Lower=Pose[E]*Upper,Hand=Pose[L]*Lower;
++        const FTransform Right=Pose[R]*Parent(R);
++        static const FQuat HandleInHand=FQuat(-.338,.118653,.877201,-.319682).GetNormalized();
++        const auto Axis=Right.GetRotation().RotateVector(HandleInHand.GetAxisZ());
++        const FVector H=Upper.GetLocation(),Elbow=Lower.GetLocation(),P=Hand.GetLocation();
++        const double A=(Elbow-H).Size(),B=(P-Elbow).Size();
++        if(A<1.||B<1.)return;
++        const double Along=(P-H).Dot(Axis);
++        const double RadiusSq=FMath::Square(A+B-.05)-(P-H).SizeSquared()+Along*Along;
++        const double Travel=FMath::Min(11.8*W,FMath::Sqrt(FMath::Max(0.,RadiusSq))-Along);
++        if(Travel<=.001)return;
++        const FVector Target=P+Axis*Travel;
++        const double D=(Target-H).Size();
++        if(D<=FMath::Abs(A-B)+.05||D>=A+B)return;
++        const FVector X=(Target-H)/D;
++        FVector Bend=FVector::VectorPlaneProject(Elbow-H,X).GetSafeNormal();
++        if(Bend.IsNearlyZero())return;
++        const double Dist=(A*A-B*B+D*D)/(2.*D);
++        const FVector NewE=H+X*Dist+Bend*FMath::Sqrt(FMath::Max(0.,A*A-Dist*Dist));
++        Upper.SetRotation((FQuat::FindBetweenVectors(Elbow-H,NewE-H)*Upper.GetRotation()).GetNormalized());
++        Lower.SetRotation((FQuat::FindBetweenVectors(P-Elbow,Target-NewE)*Lower.GetRotation()).GetNormalized());
++        Lower.SetLocation(NewE);Hand.SetLocation(Target);
++        Pose[U]=Upper.GetRelativeTransform(Root);
++        Pose[E]=Lower.GetRelativeTransform(Upper);
++        Pose[L]=Hand.GetRelativeTransform(Lower);
+     }
+ 
+     virtual bool Evaluate(FPoseContext& Output) override
+@@ -207,6 +261,8 @@
+                     OutpostArmClearance::Apply(Output.Pose,SmoothAlpha);
+             }
+         }
++        if(bIronPick && ActiveState==EQuarryWorkerAnimState::PickaxeMine)
++            RearGrip(Output.Pose,OutNormalizedPhase,FMath::SmoothStep(0.f,1.f,BlendAlpha));
+         return true;
+     }
+ };
