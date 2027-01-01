@@ -116,6 +116,11 @@ void UFPSPlayerBodyComponent::SendBodyPresentation(float Delta)
             DisplayState.MotionProgressRate=Rate(DisplayState.MotionProgress,P.MotionProgress,Delta);
         const auto HandRate=[&](FFPSBodyHandState& Hand,const FFPSBodyHandState& Before)
         {
+            // A dual reload already carries the owner's per-hand source rate.
+            // Never differentiate across a different feed or a new hand clock.
+            if(DisplayState.bDual&&Hand.bReloading&&
+                (!P.bDual||Hand.bRevolver!=Before.bRevolver||Hand.bSpeedloaderReload!=Before.bSpeedloaderReload||
+                 !FMath::IsNearlyEqual(Hand.ReloadSourceLength,Before.ReloadSourceLength)||Hand.Progress<Before.Progress))return;
             if(Hand.bReloading==Before.bReloading&&Hand.bEquipping==Before.bEquipping&&Hand.Progress+.08f>=Before.Progress
                 &&(!Hand.bReloading||FMath::IsNearlyEqual(Hand.ReloadStartedAt,Before.ReloadStartedAt,.01f)))
                 Hand.ProgressRate=Rate(Hand.Progress,Before.Progress,Delta);

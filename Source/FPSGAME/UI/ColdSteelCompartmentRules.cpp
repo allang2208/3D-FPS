@@ -1,5 +1,6 @@
 #include "ColdSteelInventoryTypes.h"
 #include "ColdSteelWarehouseRules.h"
+#include "ColdSteelPistolPairRules.h"
 #include "ColdSteelSwapPlacement.h"
 #include "../Items/FoodSpoilage.h"
 using namespace ColdSteelInventory;
@@ -53,7 +54,7 @@ FColdSteelProposal Transfer(const TArray<FColdSteelItem>& Items,const FString& I
     Moving.Container.Empty();Moving.Map.Empty();Moving.Position=FVector::ZeroVector;
     auto Complete=[&]()
     {
-        R.Items=MoveTemp(Work);R.bValid=true;R.Reason.Empty();return R;
+        R.Items=MoveTemp(Work);PistolPair::Finish(R,Items);return R;
     };
     // Reuse the backpack's bounded joint placement search with the source grid's
     // column count. Equipment return permits rotation; explicit grid swaps do not.

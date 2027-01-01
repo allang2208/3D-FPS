@@ -165,5 +165,257 @@
       "sourceLF": "4dc48874942ee6092ec3cf90082fe6dee810977c1c315a8fd0b8e995b61b3c4e",
       "resultLF": "5b57742a15fea131877ecd0309f84f6b223b03c7f4c34ee0ba99057bdc32a5a2"
     }
+  },
+  "mainline": {
+    "base": "7e093bcd467efb71ba06ad7ba690c4304b2c0e86",
+    "source": "Source/FPSGAME/",
+    "patchHistory": "7e093bcd467efb71ba06ad7ba690c4304b2c0e86:Docs/Publication/CloseoutPI20270101/PistolIntegration.patch",
+    "mode": "Ported against remote runtime. Do not apply the historical patch again.",
+    "inputs": {
+      "body": 20,
+      "mesh": 12,
+      "clip": 368,
+      "pulse": 2,
+      "fiveArgRpcSites": 9
+    },
+    "members": {
+      "Source/FPSGAME/Characters/FPSBodyDualPistolSource.inl": {
+        "originLF": "d1fb3579f552dacf2a877ddef049bf6b92e9ec5aa2f1bad7c39de30b2031987f",
+        "resultLF": "fee176aab11de30d44e322bb1050d5804d7797660fe49393d82b2f245570236f",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyActions.cpp": {
+        "originLF": "829f83cb7216b96746a1db8ab241090b447f84e770d44c10f0af631ce6cc2887",
+        "resultLF": "b56d50eb87fa3436f936da493356605044003f94246c6adf6483b770faf589ca",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp": {
+        "originLF": "d6b56a4ff2781df3ad30135a00a8775322e22e75fcc646fcd71750aabe39a4ab",
+        "resultLF": "2bedef6338f6985b8ec3dc32930800895c05c0e7767205ff905cb92946ef95bb",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.h": {
+        "originLF": "c8c62edde02a56cb9b6df4450dc42ce316429c86483adeb814ddcfae3505adaa",
+        "resultLF": "370b5bd77da30b7deeaa6d9a0b89194abfa08c625ee2becbec06779e680bcf9b",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyLaser.cpp": {
+        "originLF": "d485ec7bed43b6474e67ae3a0c72aee6ee091e86da919e663ddc1405d083d42e",
+        "resultLF": "615c8db046136f8981b78c3bf292b98ce72d06bbd88c04dba8beb0617f8006df",
+        "patchApplies": true,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyMotionApply.cpp": {
+        "originLF": "c9e0e11a1718815e2727b7093bae817a584bca6489fe239d49744efc0869ee71",
+        "resultLF": "48ceee234cab1a30e555680e635c21817cbc60a25b14dec224bc08f9e77d7463",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyNetwork.cpp": {
+        "originLF": "d61c46d964a7c714532888acc713eede67dc9b7482df2a8bfa48c3687acd5879",
+        "resultLF": "34580b1be9a985fd4e1fbb6c5eaef6addc8ef12f4b21a8c56b7e8ca86d49c1d2",
+        "patchApplies": true,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Characters/FPSPlayerBodyRevolverReload.cpp": {
+        "originLF": "471e5ba67f1a0f8df6c8faaec6bc830c4d6006207c0d14b177b5764997bc32b1",
+        "resultLF": "b76bea87165236938be746bcf07d51427f6c36ceabcf4474bac18f12e338d330",
+        "patchApplies": true,
+        "basis": "same base",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/UI/ColdSteelCompartmentRules.cpp": {
+        "originLF": "73ee2786a88452f4f2d326b6f26f95f46e14fb73ee495bb182a0bab9a2816a3a",
+        "resultLF": "443b0fd1263b5b7914df95785b1854f45fa054961bd2b44a9dc5b65b56900e79",
+        "patchApplies": true,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": {
+        "originLF": "aaf61ae499f7b01a992d07db7d09c0fb973fd2b802eb39eb685981c41d5c829a",
+        "resultLF": "203cf628fa13c434130ad656fe0a88c35f7a7df8e3af413776486da653c9848a",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/UI/ColdSteelPistolPairRules.h": {
+        "originLF": null,
+        "resultLF": "eb75ed302dd51b100ba24746b82eb152b51263895820ce822ce4a8069284932c",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/UI/ColdSteelProfileItems.cpp": {
+        "originLF": "e68804e010672c4b4299a4667a31ebba0ab9a9cdad3e478324bb17564c6eda13",
+        "resultLF": "29282b4a8e0918be5b789f6b370ed4cf7af39ea75844c8113ffe7b446e7913cb",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/UI/ColdSteelWarehouseRules.cpp": {
+        "originLF": "50907cc8098764ceedfc7aad5a1c1c2ff51c06ec34efdf53817e5a991a4ca3ef",
+        "resultLF": "b798d6fbe46481d7f00d648cafc79b45aec78bc9c07258504cb3d150e8597ab2",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/DualPistolStandardsReview.inl": {
+        "originLF": "af0df33d1f93c6e2e5132087c2341e59babd8d7183c45688a8224334f0034da0",
+        "resultLF": "69a1f16048862d642e61644517c598048c90c37444b3066f2cffbbed67fb3f49",
+        "patchApplies": true,
+        "basis": "same base",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolAmmoAudit.cpp": {
+        "originLF": "9669dc9fd98169f0ab2323d4d5feb9e5dc4d3e2777a7b84bd4620548f1808e1a",
+        "resultLF": "b1ac0fe12eeab834093d6599ac80d94b0e872099d1c0c800558ffa169cdd239e",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolAmmoWireAudit.cpp": {
+        "originLF": "8f596583dab5700a0c75d8b75b6d7dcd04523b98307a27f248865154d0784f1f",
+        "resultLF": "192811a4eb9cb19e3cda94ca5b9c3c716d0ac1426ef78aa717f4e248c08b8625",
+        "patchApplies": true,
+        "basis": "same base",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolBookGateR4.inl": {
+        "originLF": null,
+        "resultLF": "0a1d87bb7ccbb1719f8e43cac7baa754bef0ef2dc0892201913c842a4ebac83e",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolCasesR2.inl": {
+        "originLF": null,
+        "resultLF": "624190ca899bd7fd948266c038a17c7436f02edffc9a4c0eeed63678d015a372",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolCheckFixtureR2.h": {
+        "originLF": null,
+        "resultLF": "2b7f4654ba028076996298049aa443bfaeaed0f829ea77594b0af5cca9e6e0b4",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolCompletionReview.inl": {
+        "originLF": "8452a69d5a4ef545eca1d73b629b0d9e638c7a32218c7dd28fef4c5e1eb3d109",
+        "resultLF": "1d17f710dc40d02f75f640cdd06fc6a20c4e392445c15d239db13ecbbfa0bfae",
+        "patchApplies": true,
+        "basis": "same base",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolDualReview.cpp": {
+        "originLF": null,
+        "resultLF": "e18681bac81585a64521d367df79d2af07ddcd29577fd3380358f9f2952713f2",
+        "patchApplies": false,
+        "basis": "missing predecessor",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolFullBagR5.inl": {
+        "originLF": null,
+        "resultLF": "91d46e5eb8b87e8bc08d15a1cfc43121d69dbd9227ee5ab251499ea62ac39f1b",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolPairPlaybackReview.inl": {
+        "originLF": null,
+        "resultLF": "7bac53fb71dcd6982ac5146edff24f127fafceb1c130f08756a52f7efce8cbfd",
+        "patchApplies": false,
+        "basis": "missing predecessor",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolPartsR2.inl": {
+        "originLF": null,
+        "resultLF": "d9c1a03562c9ff882c916a168264718b7ba8d59a228a850dfab256a94cac51ea",
+        "patchApplies": true,
+        "basis": "new",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolPresentationWireAudit.cpp": {
+        "originLF": "a32f359fe8ce32d3226ae803db38260c292f15533b8b5339f7e464a100dffcf5",
+        "resultLF": "c468e0698da33ccf5d5c7069b6d436b3f4f1e8ee04204f919a0044607c9524d8",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      },
+      "Source/FPSGAME/Weapons/PistolReviewSession.h": {
+        "originLF": null,
+        "resultLF": "c4d851e7805aacfd00f1202bdd751a24b752e8abdee28a27ae1251cf22d356be",
+        "patchApplies": false,
+        "basis": "missing predecessor",
+        "normalizedMatch": true
+      },
+      "Source/FPSGAME/Weapons/PistolThirdPersonReview.cpp": {
+        "originLF": "58cc2383f051271263bd117f05af5ea24c0b50764f2621654c7b5a15596f5af0",
+        "resultLF": "76ea16584ca79c08c17048efc87215480694b5d74018eccd3d9ecac5f444fe11",
+        "patchApplies": false,
+        "basis": "different base",
+        "normalizedMatch": false
+      }
+    },
+    "support": {
+      "Source/FPSGAME/Weapons/ShotgunAttachmentAuditCommandlet.h": {
+        "originLF": "71a230e4013e06da0519dde31b91b8c827206d91c269a279a5b88a441bc2f854",
+        "resultLF": "37dda541c36112d95067e1c26eceb52adf09c3960dfc9a00dfe55422b0ba2d56"
+      },
+      "Source/FPSGAME/Weapons/PistolPairReview.cpp": {
+        "originLF": null,
+        "resultLF": "cc52687a3a4b34486042599f7bc38605ec62a8f26b26e9e91a2586b84fd95c2f"
+      },
+      "Source/FPSGAME/Weapons/PistolKnifeReview.cpp": {
+        "originLF": null,
+        "resultLF": "8d36acd1516aa44f7d47e16af3a0978f12327402f65ba154594053ba489bd253"
+      },
+      "Source/FPSGAME/Weapons/PistolDualWieldComponent.h": {
+        "originLF": "54fafce1ded3caf9c87d479a91befbeabd3092c2470fd8bae3d061679a8dbf4c",
+        "resultLF": "6ee36361e39efbf98665c3b9c118f22a97bc9b84e50238974f4fa23bbe024090"
+      },
+      "Source/FPSGAME/Weapons/PistolDualWieldComponent.cpp": {
+        "originLF": "1c4cf5186bef915a716f096ed56f37423b5dcaaffbb416b00a020b1ab92c38f9",
+        "resultLF": "1d1908d38fc71d4bd988b5555a2b99001c4d9885871ea772a7edf5c0dfde7bca"
+      },
+      "Source/FPSGAME/Weapons/PistolDualWieldCombat.cpp": {
+        "originLF": "06eeaefd422f575149916f550bc115198e1f6b09370f7bcbde1877c3a6abd5a0",
+        "resultLF": "19fb95885dfc801e8ca905952f7064d9d19c1a96cc6229eebbc052afe9bce453"
+      },
+      "Source/FPSGAME/Weapons/PistolDualEquipment.cpp": {
+        "originLF": "58f603940f98974ff89bebe689b87bf8f5f02a7e905912f6db695a2be8f2378d",
+        "resultLF": "7a88d78258db6715343dbf344eb99a2e43be17a4ef8654e1aa92f05bef68ed0d"
+      },
+      "Source/FPSGAME/Weapons/G18Pulse18.h": {
+        "originLF": "8748790b0b9b02437a0ec4688488d7c856382831517785fddedbfacbf6109d10",
+        "resultLF": "dbd096f78a7146f80cee1cc7f2b5301e9532d92acb54cadc1a33c4b75483661c"
+      },
+      "Source/FPSGAME/Weapons/SmartMarkerLauncher.cpp": {
+        "originLF": null,
+        "resultLF": "2372a9c4c60e832ef6646a423748bd16563adbfbdb8c7f8461c019c4ce585dc1"
+      }
+    },
+    "notRun": [
+      "UE build of Git candidate",
+      "playback",
+      "multiplayer"
+    ],
+    "separatePrerequisites": [
+      "G18HuntComponent marker cycle",
+      "Ferro projectile RPC",
+      "profile-wide carried ammunition V2 migration"
+    ]
   }
 }

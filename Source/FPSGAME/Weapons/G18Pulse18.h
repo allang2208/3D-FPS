@@ -18,6 +18,12 @@ namespace G18Pulse18
     inline const FVector Rear(0.,-.05020758,.043164);
     inline const FVector Front(0.,.09097576,.043164);
 
+    inline const TCHAR* AkimboHand(int32 Side)
+    {
+        return Side
+            ? TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_MW19_l.SK_G18_Pulse18_MW19_l")
+            : TEXT("/Game/Weapons/G18/Pulse18_20261229/SK_G18_Pulse18_MW19_r.SK_G18_Pulse18_MW19_r");
+    }
     inline bool Companion(const FString& Key,const FString& Value) {return Key==TEXT("optic") && Value==OpticId;}
     inline void Unlock(TMap<FString,TSet<FString>>& Parts)
     {

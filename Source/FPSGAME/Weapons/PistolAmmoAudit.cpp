@@ -4,8 +4,15 @@
 #include "../Multiplayer/PistolAmmoHelpers.h"
 #include "../Skills/SkillNetworkAuditCommandlet.h"
 #include "../UI/ColdSteelStatusModel.h"
+#include "../UI/ColdSteelQuickEquip.h"
+#include "../UI/ColdSteelWarehouseRules.h"
+#include "../UI/ColdSteelPistolPairRules.h"
 #include "GunsmithSystem.h"
+#include "PistolCheckFixtureR2.h"
 #include "PistolDualWieldComponent.h"
+#include "DesertEagleFerro.h"
+#include "../Skills/ColdSteelSkillRules.h"
+#include "../Multiplayer/ColdSteelPreparedHit.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -14,6 +21,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
 #include "Serialization/JsonSerializer.h"
+#include "Kismet/GameplayStatics.h"
 
 int32 UShotgunAttachmentAuditCommandlet::RunPistolAmmoAudit(const FString& Params)
 {
@@ -31,17 +39,35 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolAmmoAudit(const FString& Param
     int32 Failures=0;TArray<TSharedPtr<FJsonValue>> Rows,Skipped;uint32 Control=0,Shot=0;
     const auto Check=[&](bool Pass,const FString& Name)
     {auto Row=MakeShared<FJsonObject>();Row->SetStringField(TEXT("case"),Name);Row->SetBoolField(TEXT("passed"),Pass);Rows.Add(MakeShared<FJsonValueObject>(Row));Failures+=!Pass;UE_LOG(LogTemp,Display,TEXT("PISTOL_AMMO_AUDIT %s %s"),Pass?TEXT("PASS"):TEXT("FAIL"),*Name);};
-    const auto Configure=[&](TArray<FColdSteelItem> Items,int32 Reserve)
+    const auto Configure=[&](TArray<FColdSteelItem> Items,int32 Reserve,int32 ActiveGroup=6)
     {
         PS->StopPistolAuthority();PS->ServerGunLedgers.Reset();PS->RegisteredPistolShots.Reset();
         PS->PistolPouchDelta.Reset();PS->PistolPouchHistory.Reset();PS->PistolAmmoRevision=0;PS->IncomingPistolAmmoRevision=0;
-        auto P=Seed;P.Items=MoveTemp(Items);P.AmmoPouch.Reset();
-        for(const auto& Type:Model->AmmoCatalog())if(Type.Enabled)P.AmmoPouch.Add(Type.Id,Reserve);
+        auto P=Seed;P.ActiveWeaponSlot=ActiveGroup;P.Items=MoveTemp(Items);
+        Check(PistolCheckR2::SeedReserves(Model,P,Reserve),TEXT("fixture/inventory ammo inserted"));
+        for(const auto& I:P.Items)if(ColdSteelInventory::IsDualPistol(I))
+            Check(PistolCheckR2::Reserve(P,Model->AmmoDefinitionFor(I))==Reserve,I.Definition+TEXT("/fixture inventory reserve"));
         Shadow->AdoptNetMirror(P);Pawn->ApplyColdSteelProfile(Shadow);
     };
     const auto Complete=[&](const FString& Id)
     {if(auto* R=PS->PistolReloads.Find(Id);R&&R->Active){R->Started=World->GetTimeSeconds()-R->Duration-.02;PS->TickPistolAuthority();}};
-    const TCHAR* Definitions[]={TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")};
+    if(FParse::Param(*Params,TEXT("Ferro")))
+        Check(false,TEXT("Ferro authority requires the separate pellet RPC revision"));
+    else if(FParse::Param(*Params,TEXT("PistolFullBagR5")))
+    {
+#include "PistolFullBagR5.inl"
+    }
+    else if(FParse::Param(*Params,TEXT("PistolBookGateR4")))
+    {
+#include "PistolBookGateR4.inl"
+    }
+    else if(FParse::Param(*Params,TEXT("OrderedAuthority")))
+    {
+#include "PistolCasesR2.inl"
+    }
+    else
+    {
+    const TCHAR* Definitions[]={DesertEagleFerro::Weapon,TEXT("ue_m1911"),TEXT("ue_g18"),TEXT("ue_pit_viper2011"),TEXT("ue_dan_wesson715"),TEXT("ue_rsh12")};
     for(const auto* Definition:Definitions)for(const int32 Cell:{6,8})
     {
         auto Gun=Model->CreateItem(Definition);Gun.Place=1;Gun.Cell=Cell;Gun.Magazine=2;Gun.VirtualMagazineAmmo=0;
@@ -59,7 +85,9 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolAmmoAudit(const FString& Param
         PS->ServerRememberPistolShot_Implementation(Shot,Gun.InstanceId,6,1,Pawn);
         Check(Shadow->FindItem(Gun.InstanceId)->Magazine==Count,Prefix+TEXT("duplicate shot is not charged twice"));
         auto OldUpload=Before;PS->IncomingPistolAmmoRevision=0;PS->IncomingPistolIntent=0;
-        Check(PS->RebasePistolUpload(OldUpload,Shadow->Snapshot(),false)&&OldUpload.Items[0].Magazine==Count&&OldUpload.AmmoPouch.FindRef(Ammo)==Shadow->PouchCount(Ammo),Prefix+TEXT("old upload cannot restore fired rounds or reserves"));
+        const bool Rebased=PS->RebasePistolUpload(OldUpload,Shadow->Snapshot(),false);
+        const auto* RebasedItem=OldUpload.Items.FindByPredicate([&](const auto& I){return I.InstanceId==Gun.InstanceId;});
+        Check(Rebased&&RebasedItem&&RebasedItem->Magazine==Count&&PistolCheckR2::Reserve(OldUpload,Ammo)==Shadow->PouchCount(Ammo),Prefix+TEXT("old upload cannot restore fired rounds or reserves"));
         FString Other;
         for(const auto& Type:Model->AmmoCatalog())if(Type.Enabled&&Type.Group==Model->AmmoGroupFor(Gun)&&Type.Id!=Ammo){Other=Type.Id;break;}
         if(Other.IsEmpty())Skipped.Add(MakeShared<FJsonValueString>(Prefix+TEXT("catalog has only one enabled ammo type")));
@@ -80,6 +108,7 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolAmmoAudit(const FString& Param
         {
             PS->ServerPistolReload_Implementation(++Control,Gun.InstanceId,TEXT(""),6,Pawn);
             auto& Partial=PS->PistolReloads.FindChecked(Gun.InstanceId);
+            Check(Partial.Active&&Partial.Seats.Num()>0,Prefix+TEXT("partial reload has physical contacts"));
             if(Partial.Seats.Num()>0)
             {
                 Partial.Started=World->GetTimeSeconds()-Partial.Seats[0]-.01;PS->TickPistolAuthority();
@@ -136,6 +165,7 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolAmmoAudit(const FString& Param
     Check(PS->PistolProcessedControl==AcceptedControl&&PS->PistolReloads.FindChecked(Left.InstanceId).Active,
         TEXT("request from a different pawn cannot alter a live reload"));
     OtherPawn->Destroy();
+    }
     auto Root=MakeShared<FJsonObject>();Root->SetNumberField(TEXT("failures"),Failures);Root->SetBoolField(TEXT("passed"),Failures==0);
     Root->SetStringField(TEXT("scope"),TEXT("isolated production authority handlers, not UDP transport"));Root->SetArrayField(TEXT("checks"),Rows);
     Root->SetArrayField(TEXT("not_applicable"),Skipped);

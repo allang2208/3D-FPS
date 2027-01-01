@@ -1,4 +1,5 @@
 #include "FPSPlayerBodyComponent.h"
+#include "FPSBodyPistolMotion.h"
 #include "../Weapons/PolymerMagazine.h"
 #include "../Weapons/WeaponBipodDeploymentComponent.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
@@ -85,6 +86,27 @@ FFPSBodyState UFPSPlayerBodyComponent::SampleLocalState() const
     // right-hand presentation byte, never a replicated gameplay ammo field.
     if(PolymerMagazine::SupportsName(State.Weapon)&&PolymerMagazine::IsOption(Pawn->MagazineAttachmentId))
         State.RightHand.LiveRounds=static_cast<uint8>(FMath::Clamp(Pawn->MagazineAmmo,0,PolymerMagazine::MaxVisible));
+    if(FPSBodyPistolMotion::IsRightSingle(State))
+    {
+        // Reuse the existing per-hand presentation packet for the primary
+        // single too. Its library reload samples the same mechanical clock;
+        // this carries no new ammo transaction or gameplay ownership.
+        auto& Hand=State.RightHand;Hand.LastShotAt=State.LastShotAt;
+        Hand.bReloading=State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty;
+        Hand.bEquipping=State.Action==EFPSBodyAction::Equip;
+        Hand.Progress=State.ActionProgress;Hand.ProgressRate=State.ActionProgressRate;
+        Hand.ReloadSourceLength=Hand.bReloading&&Pawn->ActiveActionAnimation?Pawn->ActiveActionAnimation->GetPlayLength():0.f;
+        // Reload identity belongs to the action's actual start, not to its
+        // current playback sample. A held/paused source frame must not become
+        // a new reliable transition every frame or re-arm dropped magazines.
+        Hand.ReloadStartedAt=Hand.bReloading?Now-float(LocalNow-Pawn->WeaponActionStartedAt):-100.f;
+        Hand.bRevolver=State.Weapon==TEXT("ue_dan_wesson715")||State.Weapon==TEXT("ue_rsh12");
+        Hand.bSpeedloaderReload=Hand.bRevolver&&!Pawn->bRevolverSingleReload;
+        Hand.ReloadStart=FMath::Clamp(Pawn->RevolverReloadStartLive,0,6);
+        Hand.ReloadCount=FMath::Clamp(Pawn->RevolverReloadCount,0,6);
+        const int32 RoundLimit = (!Hand.bRevolver && State.Weapon==TEXT("ue_m1911")) ? 10 : 6;
+        Hand.LiveRounds=FMath::Clamp(Pawn->MagazineAmmo,0,RoundLimit);Hand.Cartridges=FMath::Clamp(Pawn->RevolverCaseCount,0,6);
+    }
     if(State.bOffhandPistol&&Pawn->DualPistols)
     {
         if(State.bDual)State.Family=TEXT("Pistol");
@@ -94,13 +116,42 @@ FFPSBodyState UFPSPlayerBodyComponent::SampleLocalState() const
             auto& BodyHand=I==0?State.RightHand:State.LeftHand;
             BodyHand.LastShotAt=Now-static_cast<float>(LocalNow-Hand.LastShot);
             BodyHand.bReloading=Hand.Reloading;
-            BodyHand.bEquipping=Hand.Action&&Hand.Action==Hand.Clips.FindRef(TEXT("equip"));
+            BodyHand.bEquipping=Hand.Action&&(Hand.Action==Hand.Clips.FindRef(TEXT("equip"))||
+                Hand.Action==Hand.Clips.FindRef(TEXT("equip_empty"))||
+                Hand.Action==Hand.Clips.FindRef(TEXT("equip_first"))||
+                Hand.Action==Hand.Clips.FindRef(TEXT("equip_first_empty")));
             BodyHand.Progress=Hand.Action?FMath::Clamp(Hand.ActionTime/FMath::Max(.01f,Hand.Action->GetPlayLength()),0.f,1.f):0.f;
             BodyHand.ProgressRate=Hand.Action?Hand.ActionRate/FMath::Max(.01f,Hand.Action->GetPlayLength()):0.f;
+            BodyHand.ReloadSourceLength=Hand.Reloading?Hand.SourceLength:0.f;
+            BodyHand.ReloadStartedAt=Hand.Reloading?Now-static_cast<float>(LocalNow-Hand.ActionStarted):-100.f;
+            if(State.bDual&&Hand.Reloading&&bHasLocalPresentation&&PreviousLocalPresentation.bDual)
+            {
+                // Server time is periodically corrected on the owning client.
+                // Convert a reload's start once, then keep that epoch while the
+                // same hand continues it. Never infer time from the warped clip.
+                const auto& Prev=PreviousLocalPresentation;
+                const auto& Old=I?Prev.LeftHand:Prev.RightHand;
+                const FString& Id=I?State.OffhandInstance:State.WeaponInstance;
+                const bool NewAction=Hand.ActionStarted>=GetWorld()->GetTimeSeconds()-GetWorld()->GetDeltaSeconds();
+                if(!NewAction&&Old.bReloading&&!Id.IsEmpty()&&Id==Hand.Item.InstanceId&&
+                    Id==(I?Prev.OffhandInstance:Prev.WeaponInstance)&&
+                    Old.bSpeedloaderReload==Hand.ReloadSpeedloader&&Old.bRevolver==Hand.Revolver&&
+                    FMath::IsNearlyEqual(Old.ReloadSourceLength,BodyHand.ReloadSourceLength)&&
+                    BodyHand.Progress+UE_KINDA_SMALL_NUMBER>=Old.Progress)
+                    BodyHand.ReloadStartedAt=Old.ReloadStartedAt;
+            }
+            BodyHand.bRevolver=Hand.Revolver;
+            BodyHand.bSpeedloaderReload=Hand.ReloadSpeedloader;
+            BodyHand.bDiscardReloadRounds=Hand.ReloadSpeedloader||!Hand.PendingAmmoType.IsEmpty();
+            BodyHand.ReloadStart=FMath::Clamp(Hand.ReloadStart,0,6);BodyHand.ReloadCount=FMath::Clamp(Hand.ReloadCount,0,6);
+            const int32 HandRoundLimit = (!Hand.Revolver && Hand.Item.Definition==TEXT("ue_m1911")) ? 10 : 6;
+            BodyHand.LiveRounds=FMath::Clamp(Hand.Rounds,0,HandRoundLimit);BodyHand.Cartridges=FMath::Clamp(Hand.Cases,0,6);
             State.LastShotAt=FMath::Max(State.LastShotAt,BodyHand.LastShotAt);
         }
-        // The two hands are evaluated independently; never play a two-handed reload.
-        if(State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty)State.Action=EFPSBodyAction::None;
+        // Dual equipment, reload and idle never borrow the single-pistol
+        // two-hand upper layer. Each hand above publishes its own clock.
+        if(State.Action==EFPSBodyAction::Reload||State.Action==EFPSBodyAction::ReloadEmpty||
+            (State.bDual&&(State.Action==EFPSBodyAction::Equip||State.Action==EFPSBodyAction::Inspect)))State.Action=EFPSBodyAction::None;
     }
     if(const auto* Sword=Pawn->FindComponentByClass<URuneSwordComponent>();Sword&&Sword->IsEquipped())
     {

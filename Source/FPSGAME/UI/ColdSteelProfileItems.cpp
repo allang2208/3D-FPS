@@ -3,6 +3,7 @@
 #include "AfternoonNotebookReader.h"
 #include "../Building/CookingSystem.h"
 #include "ColdSteelQuickEquip.h"
+#include "ColdSteelPistolPairRules.h"
 #include "../Weapons/MagicCrystalMana.h"
 #include "../Weapons/Staff/StaffCatalog.h"
 #include "../Skills/ColdSteelSkillTree.h"
@@ -650,8 +651,8 @@ static ColdSteelInventory::FQuickWeaponTarget WeaponTargetInGroup(const UColdSte
             (Left && IsAlchemySpellbook(*Left) && Main && !IsAlchemySpellbook(*Main))))
             return {Off,!Left};
     }
-    if(CanEquip(Item,Active))return {Active,false};
-    if(CanEquip(Item,Off))return {Off,IsShield(Item) && !Locked(Model.Items(),Off)};
+    if(CanEquip(Item,Active)&&!PistolPair::BlocksTarget(Model.Items(),Item,Active))return {Active,false};
+    if(CanEquip(Item,Off)&&!PistolPair::BlocksTarget(Model.Items(),Item,Off))return {Off,IsShield(Item) && !Locked(Model.Items(),Off)};
     return {};
 }
 
@@ -674,7 +675,7 @@ int32 ColdSteelInventory::QuickEquipSlot(const UColdSteelStatusModel& Model,cons
     }
     const auto AutoSlot=[&](int32 S)
     {
-        if(!CanEquip(I,S)||Locked(Model.Items(),S))return false;
+        if(!CanEquip(I,S)||Locked(Model.Items(),S)||PistolPair::BlocksTarget(Model.Items(),I,S))return false;
         if((!UsesKukriMoveset(I)&&!IsWoodenTorch(I))||(S!=8&&S!=11))return true;
         const auto* Paired=Model.Equipped(S==8?6:9);
         return Paired&&(IsDualPistol(*Paired)||UsesKukriMoveset(*Paired)||UsesStaffMelee(*Paired)||(IsWoodenTorch(I)&&IsAlchemySpellbook(*Paired)));

@@ -571,7 +571,7 @@ ASH-12 蚀日与蔷薇线的枪身、配件、空仓动作、联机效果及 C �
 
 ## 存储资料
 
-- **武器、怪物与收束工作流（2027-01-01）**　[发布范围及手枪集成补丁](../Publication/CloseoutPI20270101/README.md) · [统一收束入口](../../skills/fpsgame-storage-cleanup/references/closeout.md) · [台账协作](CloseoutWorkflow.md) · [沙鹰标准动作源](DesertEagle-B02-20270101/README.md)。工作表、备份卷与 UE 包由项目本机保管。
+- **武器、怪物与收束工作流（2027-01-01）**　[发布范围及手枪主线依赖](../Publication/CloseoutPI20270101/README.md) · [统一收束入口](../../skills/fpsgame-storage-cleanup/references/closeout.md) · [台账协作](CloseoutWorkflow.md) · [沙鹰标准动作源](DesertEagle-B02-20270101/README.md)。工作表、备份卷与 UE 包由项目本机保管。
 
 专项盘点、归档或收束母版时，按[清理标准工作流](../../skills/fpsgame-storage-cleanup/SKILL.md)区分只读范围和获准清退范围。参见[唯一源方法](../../skills/fpsgame-storage-cleanup/references/unique-source.md)、[历批取用与恢复](../../Tools/AssetHygiene/SourceConsolidation/README.md)和[暂停事项](../Backlog.md)。
 

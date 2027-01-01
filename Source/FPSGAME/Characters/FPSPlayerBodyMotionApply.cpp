@@ -80,6 +80,7 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
 {
     if(!BodyAnimation||!GetBodyMesh()||!GetBodyMesh()->GetSkeletalMeshAsset())return;
     for(auto& Points:BodyAnimation->PistolClearanceInHand)Points.Reset();
+    BodyAnimation->SeatedG18DrumHands=0;
     const auto& Incoming=DisplayState.Contacts;
     const bool Local=Character.IsValid()&&Character->IsLocallyControlled();
     const float Alpha=Local||!bMotionSampleValid?1.f:1.f-FMath::Exp(-35.f*Delta);
@@ -385,6 +386,8 @@ void UFPSPlayerBodyComponent::ApplyMotion(float Delta)
                     // A released magazine cannot pull the holding arm after
                     // itself. Fit the gun with its seated drum dimensions;
                     // the separate third-person magazine path is fitted above.
+                    if(Binding.Definition.AttachHand<2)
+                        BodyAnimation->SeatedG18DrumHands|=uint8(1u<<Binding.Definition.AttachHand);
                     const FTransform Seat=Binding.FrozenParts[P].GetRelativeTransform(
                         BodyMotionRigidTransform(Binding.FrozenPose[Binding.NativeWeaponRoot]));
                     ClearancePose=Seat*BodyMotionRigidTransform(Binding.Mesh->GetSocketTransform(TEXT("WPN_root"),RTS_Component));

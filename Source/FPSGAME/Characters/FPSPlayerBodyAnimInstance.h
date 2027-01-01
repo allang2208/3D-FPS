@@ -5,6 +5,8 @@
 #include "FPSPlayerBodyTypes.h"
 #include "FPSBodyReactionState.h"
 #include "FPSBodyRifleHold.h"
+#include "FPSBodyGunAimTypes.h"
+#include "FPSBodySinglePistolContact.h"
 #include "FPSPlayerBodyAnimInstance.generated.h"
 
 /** Independent third-person graph. Explicit samples never execute gameplay notifies. */
@@ -20,6 +22,13 @@ public:
     FFPSBodyReactionState Reactions;
     FTransform LeftGripFromRight = FTransform::Identity;
     bool bHasLeftGrip = false;
+    FTransform RightGripFromLeft = FTransform::Identity;
+    bool bHasRightGrip = false;
+    FFPSBodySinglePistolContact SinglePistolContact;
+    FFPSBodyGunAimFrame GunAimFrames[2];
+    TArray<FVector> PistolClearanceInHand[2];
+    uint8 SeatedG18DrumHands=0;
+    bool UsesNativeSinglePistolSource() const;
     FFPSBodyRifleHold RifleHold;
     float Clock = 0.f;
     float Speed = 0.f;

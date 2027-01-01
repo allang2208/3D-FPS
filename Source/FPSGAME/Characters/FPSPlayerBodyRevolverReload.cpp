@@ -101,8 +101,11 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
     if(!Reload.bPrepared)return;
     const auto& Hand=Binding.Definition.AttachHand==0?DisplayState.RightHand:DisplayState.LeftHand;
     const bool Active=DisplayState.bDual&&Hand.bReloading&&Hand.ReloadSourceLength>0.f;
-    Reload.HoldWeight=FMath::FInterpConstantTo(Reload.HoldWeight,Active?1.f:0.f,Delta,10.f);
-    if(!DisplayState.bDual)Reload.HoldWeight=0.f;
+    // The source arm already blends the whole chain back to carry. Once this
+    // hand leaves reload its live wrist-space gun (and its parts) owns the
+    // grip immediately. A second blend from the frozen loader pose slides
+    // the receiver through the fingers when the action is interrupted.
+    Reload.HoldWeight=Active?FMath::FInterpConstantTo(Reload.HoldWeight,1.f,Delta,10.f):0.f;
     if(Reload.HoldWeight<=0.f){HideProps();Reload.StartedAt=-100.f;return;}
     const int32 Gun=Binding.NativeWeaponRoot;
     const FTransform OriginalGun=FPSBodyRevolver::Rigid(Pose[Gun]);
@@ -115,8 +118,6 @@ void UFPSPlayerBodyComponent::UpdateRevolverReload(FFPSBodyMotionBinding& Bindin
         Reload.PresentedParts[PartIndex]=Binding.Smoothed.Parts[PartIndex].GetRelativeTransform(OriginalGun)*StableGun;
     for(int32 Bone:Reload.LoaderBones)Pose[Bone].SetScale3D(FVector::ZeroVector);
     if(auto* Prop=Binding.ReloadProp.Get()){Prop->SetVisibility(false);Prop->SetHiddenInGame(true);}
-    if(!Active){HideProps();Reload.StartedAt=-100.f;return;}
-
     const float Time=Hand.Progress*Hand.ReloadSourceLength;
     const float LoaderScale=3.85f/NormalReload;
     const bool RSH=Binding.Definition.GunDefinition==TEXT("ue_rsh12");

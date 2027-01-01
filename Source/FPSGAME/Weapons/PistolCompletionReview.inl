@@ -12,35 +12,78 @@ DropFloor->SetBoxExtent(FVector(2000,2000,5));DropFloor->SetCollisionObjectType(
 DropFloor->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);DropFloor->SetCollisionResponseToAllChannels(ECR_Block);
 DropFloor->RegisterComponent();DropFloor->SetWorldLocation(FVector(0,0,395));
 uint32 Sequence=100;
-for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
+const bool FeedParts=FParse::Param(*Params,TEXT("PistolFeedDelta"));
+TArray<PistolBodyReview::FVariant> Coverage;
+if(FeedParts)
 {
-    const auto& V=Variants[ModelIndex];const bool Revolver=ModelIndex>=3;const int32 Capacity=ModelIndex==4?5:6;
+    Coverage={
+        {TEXT("ue_m1911"),TEXT("magazine"),TEXT("ext_mag")},
+        {TEXT("ue_m1911"),TEXT("magazine"),TEXT("m1911_polymer_mag")},
+        {TEXT("ue_m1911"),TEXT("magazine"),TEXT("m1911_polymer_ext_mag")},
+        {TEXT("ue_pit_viper2011"),TEXT("magazine"),TEXT("ext_mag")},
+        {TEXT("ue_g18"),TEXT("magazine"),TEXT("ext_mag")},
+        {TEXT("ue_g18"),TEXT("magazine"),TEXT("g18_drum_50")},
+        {TEXT("ue_desert_eagle"),TEXT("magazine"),TEXT("ext_mag")},
+        {TEXT("ue_dan_wesson715"),TEXT("reload_device"),TEXT("dw715_speedloader")},
+        {TEXT("ue_rsh12"),TEXT("reload_device"),TEXT("rsh12_speedloader_5")}};
+}
+else for(int32 Index:BaseVariants)Coverage.Add(Variants[Index]);
+for(const auto& V:Coverage)
+{
+    const FString Scope=FString(V.Definition)+(FeedParts?FString(TEXT("/"))+V.Part:FString());
+    const bool Revolver=DualAkimboMW19Assets::IsRevolver(FName(V.Definition));
+    const int32 Capacity=FString(V.Definition)==TEXT("ue_rsh12")?5:6;
     auto R=Model->CreateItem(V.Definition),L=Model->CreateItem(V.Definition);
-    R.Place=L.Place=1;R.Cell=6;L.Cell=8;R.Magazine=L.Magazine=Revolver?Capacity:8;
+    R.Place=L.Place=1;R.Cell=6;L.Cell=8;R.Magazine=L.Magazine=Revolver?Capacity:5;
+    if(FeedParts)
+        for(auto* I:{&R,&L})
+        {
+            TSharedPtr<FJsonObject> Data;
+            FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(I->Data),Data);
+            if(!Data)Data=MakeShared<FJsonObject>();
+            auto Parts=MakeShared<FJsonObject>();Parts->SetStringField(V.Slot,V.Part);
+            Data->SetObjectField(TEXT("gunsmith_parts"),Parts);
+            I->Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&I->Data));
+        }
     Model->Current=Seed;Model->Current.Items={R,L};Pawn->ApplyColdSteelProfile(Model);
+    if(FeedParts)for(int32 Side=0;Side<2;++Side)
+    {
+        const auto& H=Pawn->DualPistols->Hand(Side);
+        auto* Shop=Pawn->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+        Check(Scope+FString::Printf(TEXT("/installed %d"),Side),Shop&&Shop->Installed(H.Item).FindRef(V.Slot)==V.Part&&(!Revolver||H.Speedloader));
+    }
     Pawn->DualPistols->InterruptActions();Pawn->WeaponState=EAKMWeaponState::Idle;Pawn->ActiveActionAnimation=nullptr;
     for(int32 Side=0;Side<2;++Side){Pawn->DualPistols->Hands[Side].Mesh->SetComponentTickEnabled(false);Pawn->DualPistols->Pose(Side,0.f);TickPose(Pawn->DualPistols->Hands[Side].Mesh);}
     Body->DisplayState=Body->SampleLocalState();Body->CaptureEquipment();
-    Check(FString(V.Definition)+TEXT("/dual equipment"),Body->MotionBindings.Num()==2);if(Body->MotionBindings.Num()!=2)continue;
+    Check(Scope+TEXT("/dual equipment"),Body->MotionBindings.Num()==2);if(Body->MotionBindings.Num()!=2)continue;
     const TArray<FString> Roles=Revolver?TArray<FString>{TEXT("speed_0"),TEXT("single_0_1"),TEXT("single_1_1")}:
         TArray<FString>{TEXT("reload"),TEXT("reload_empty")};
     for(const FString& Role:Roles)
     {
-        const FString Prefix=FString(V.Definition)+TEXT("/")+Role;
+        if(FeedParts && Revolver && Role!=TEXT("speed_0"))continue;
+        const FString Prefix=Scope+TEXT("/")+Role;
         const bool Speed=Role.StartsWith(TEXT("speed_"));const bool Partial=Role==TEXT("single_1_1");
-        const float Length=Revolver?(Speed?3.85f:DanWesson715WeaponAssets::SingleDuration(1,!Partial)):Role==TEXT("reload_empty")?2.25f:1.75f;
-        const float Eject=Revolver?(Speed?DanWesson715WeaponAssets::Eject/3.6f*3.85f:
-            Partial?DanWesson715WeaponAssets::Open+.06f:ModelIndex==4?DanWesson715WeaponAssets::Eject:DanWesson715WeaponAssets::EmptyCaseClear):.3167f;
+        const bool Empty=Role==TEXT("reload_empty");
+        const float Length=Revolver?DualAkimboMW19Assets::RevolverReloadSourceLength(Speed,Speed?Capacity:1):
+            DualAkimboMW19Assets::ReloadSourceLength(Empty);
+        if(!Pawn->DualPistols->Hands[0].Clips.FindRef(Role)||!Pawn->DualPistols->Hands[1].Clips.FindRef(Role))
+        {
+            Check(Prefix+TEXT("/missing installed action"),false);
+            continue;
+        }
         for(int32 Side=0;Side<2;++Side)
         {
             auto& H=Pawn->DualPistols->Hands[Side];Pawn->DualPistols->StartAction(Side,Role,1.f);
             H.Reloading=true;H.ReloadSpeedloader=Speed;H.SourceLength=Length;
-            H.ReloadStart=Partial?1:0;H.ReloadCount=Revolver?(Speed?Capacity:1):8;
-            H.Rounds=H.ReloadStart;H.Cases=Capacity;H.ActionStarted=World->GetTimeSeconds();
+            H.ReloadStart=Revolver?(Partial?1:0):(Empty?0:H.Stats.Capacity-1);
+            H.ReloadCount=Revolver?(Speed?Capacity:1):H.Stats.Capacity-H.ReloadStart;
+            H.MagazineDropped=Revolver;H.ReloadCasesReleased=!Revolver;H.CasesCleared=!Revolver;
+            H.Seated=0;
+            H.Rounds=H.ReloadStart;H.Cases=Revolver?Capacity:H.Rounds;H.ActionStarted=World->GetTimeSeconds();
             Body->MotionBindings[Side].Revolver.StartedAt=-100.f;Body->MotionBindings[Side].MagazineReloadStartedAt=-100.f;
         }
         TSet<TWeakObjectPtr<AActor>> OldDrops;
-        if(Revolver)for(const auto& Drop:Body->DroppedRevolverCases)OldDrops.Add(Drop);
+        if(Revolver)for(const auto& Drop:PistolCheckR2::CaseActors(Pawn))OldDrops.Add(Drop);
         else for(const auto& Drop:Body->DroppedPistolMagazines)OldDrops.Add(Drop);
         bool Props=true,ReleaseClock=true,Finite=true;double Depth=0.,SeatError=0.,Mechanical=0.;
         const int32 Steps=FMath::CeilToInt(Length*30.f);
@@ -51,8 +94,11 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
             {
                 auto& H=Pawn->DualPistols->Hands[Side];H.ActionTime=Time/Length*H.Action->GetPlayLength();
                 H.ActionBlendStarted=World->GetTimeSeconds()-1.f;H.ActionRate=0.f;
-                const float Seat=Revolver?(Speed?DanWesson715WeaponAssets::Seat/3.6f*3.85f:DanWesson715WeaponAssets::SingleSeatTime(0,!Partial)):1.05f;
-                H.Rounds=(Partial?1:0)+(Time>=Seat?H.ReloadCount:0);H.Cases=Time<Eject?Capacity:H.Rounds;
+                const auto Contacts=PistolCheckR2::Timing(Side,Revolver,Speed,Empty);
+                H.Seated=Time>=Contacts.Seat?H.ReloadCount:0;
+                H.Rounds=H.ReloadStart+H.Seated;
+                H.Cases=Revolver&&Time<Contacts.Release?Capacity:H.Rounds;
+                H.CasesCleared=!Revolver||Time>=Contacts.Release;
                 Pawn->DualPistols->Pose(Side,0.f);TickPose(H.Mesh);
             }
             auto State=Body->SampleLocalState();State.LastShotAt=State.LeftHand.LastShotAt=State.RightHand.LastShotAt=-100.f;
@@ -74,14 +120,16 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
                     for(const auto& Part:B.Revolver.IncomingRounds)SkinProbe.Part(Loose,Part.Get(),Body->GetBodyMesh()->GetComponentTransform());
                     SkinProbe.Part(Loose,B.Revolver.Loader.Get(),Body->GetBodyMesh()->GetComponentTransform());Depth=FMath::Max(Depth,Loose.Depth);
                 }
+                const auto Contacts=PistolCheckR2::Timing(Side,Revolver,Speed,Empty);
+                const auto& ClockHand=Side?State.LeftHand:State.RightHand;
+                const float SourceTime=ClockHand.Progress*ClockHand.ReloadSourceLength;
+                Check(Prefix+FString::Printf(TEXT("/side %d frame %d clock"),Side,Step),FMath::Abs(SourceTime-Time)<.002f,SourceTime-Time);
                 if(Revolver)
                 {
                     const auto& RR=B.Revolver;Props&=RR.bPrepared;
-                    ReleaseClock&=RR.bDropped==(Time>=Eject);
+                    ReleaseClock&=RR.bDropped==(SourceTime>=Contacts.Release);
                     int32 VisibleRounds=0;for(const auto& Part:RR.IncomingRounds)if(Part.IsValid()&&Part->IsVisible()&&!Part->bHiddenInGame)++VisibleRounds;
-                    const float Seat=Speed?DanWesson715WeaponAssets::Seat/3.6f*3.85f:DanWesson715WeaponAssets::SingleSeatTime(0,!Partial);
-                    const float Appear=Speed?DanWesson715WeaponAssets::RoundsVisible/3.6f*3.85f:Seat-.48f;
-                    Props&=VisibleRounds==((Time>=Appear&&Time<Seat)?(Speed?Capacity:1):0);
+                    Props&=VisibleRounds==((SourceTime>=Contacts.Appear&&SourceTime<Contacts.Seat)?(Speed?Capacity:1):0);
                     Row->SetNumberField(Side?TEXT("left_rounds"):TEXT("right_rounds"),VisibleRounds);
                     Row->SetBoolField(Side?TEXT("left_dropped"):TEXT("right_dropped"),RR.bDropped);
                     const auto* Native=Pawn->DualPistols->Hands[Side].Mesh.Get();
@@ -91,9 +139,9 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
                 }
                 else
                 {
-                    Props&=B.bMagazineOverride&&B.bMagazineHidden==(Time>=.3167f&&Time<.78f);
-                    ReleaseClock&=B.bMagazineDropped==(Time>=.3167f);
-                    if(Time>=1.05f)
+                    Props&=B.bMagazineOverride&&B.bMagazineHidden==(SourceTime>=Contacts.Release&&SourceTime<Contacts.Appear);
+                    ReleaseClock&=B.bMagazineDropped==(SourceTime>=Contacts.Release);
+                    if(SourceTime>=Contacts.Seat)
                     {
                         const auto Seat=B.FrozenPose[B.MagazineBone].GetRelativeTransform(Rigid(B.FrozenPose[B.NativeWeaponRoot]))*Rigid(Root);
                         const auto Displayed=Weapon->GetSocketTransform(TEXT("WPN_SOCKET_Magazine"),RTS_Component);
@@ -119,15 +167,19 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
         Check(Prefix+TEXT("/finite gun transform"),Finite);Check(Prefix+TEXT("/skin torso depth cm"),Depth<=.2,Depth);
         Check(Prefix+TEXT("/seated magazine cm"),SeatError<.1,SeatError);Check(Prefix+TEXT("/cylinder relative to gun cm"),Mechanical<.1,Mechanical);
         const int32 ExpectedDrops=Revolver?2*(Capacity-(Partial?1:0)):2;
-        int32 ActualDrops=0;
-        if(Revolver)for(const auto& Drop:Body->DroppedRevolverCases)ActualDrops+=!OldDrops.Contains(Drop);
-        else for(const auto& Drop:Body->DroppedPistolMagazines)ActualDrops+=!OldDrops.Contains(Drop);
-        Check(Prefix+TEXT("/one release per hand"),ActualDrops==ExpectedDrops,ActualDrops);
-        for(int32 Settle=0;Settle<30;++Settle){++GFrameCounter;World->Tick(LEVELTICK_All,1.f/60.f);}
-        bool OnGround=ActualDrops==ExpectedDrops;
+        TArray<TWeakObjectPtr<AActor>> NewDrops;
+        const auto CaptureDrop=[&](const TWeakObjectPtr<AActor>& Drop)
+        {
+            if(Drop.IsValid()&&!OldDrops.Contains(Drop))NewDrops.AddUnique(Drop);
+        };
+        if(Revolver)for(const auto& Drop:PistolCheckR2::CaseActors(Pawn))CaptureDrop(Drop);
+        else for(const auto& Drop:Body->DroppedPistolMagazines)CaptureDrop(Drop);
+        Check(Prefix+TEXT("/one release per hand"),NewDrops.Num()==ExpectedDrops,NewDrops.Num());
+        for(int32 Settle=0;Settle<60;++Settle){++GFrameCounter;World->Tick(LEVELTICK_All,1.f/60.f);}
+        bool OnGround=true;
         const auto CheckDrop=[&](const TWeakObjectPtr<AActor>& Drop)
         {
-            if(OldDrops.Contains(Drop)||!Drop.IsValid())return;
+            if(!Drop.IsValid()){OnGround=false;return;}
             const auto* Physics=Cast<UBoxComponent>(Drop->GetRootComponent());FVector Center,Extent;Drop->GetActorBounds(true,Center,Extent);
             OnGround&=Physics&&Physics->IsSimulatingPhysics()&&FMath::Abs(Center.Z-Extent.Z-400.)<2.;
             auto Ground=MakeShared<FJsonObject>();Ground->SetStringField(TEXT("case"),Prefix+TEXT("/ground"));
@@ -135,9 +187,8 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
             Ground->SetNumberField(TEXT("bottom_cm"),Center.Z-Extent.Z);Ground->SetBoolField(TEXT("simulating"),Physics&&Physics->IsSimulatingPhysics());
             Observations.Add(MakeShared<FJsonValueObject>(Ground));
         };
-        if(Revolver)for(const auto& Drop:Body->DroppedRevolverCases)CheckDrop(Drop);
-        else for(const auto& Drop:Body->DroppedPistolMagazines)CheckDrop(Drop);
-        Check(Prefix+TEXT("/dropped props land on static floor"),OnGround);
+        for(const auto& Drop:NewDrops)CheckDrop(Drop);
+        if(NewDrops.Num())Check(Prefix+TEXT("/observed drops land on static floor"),OnGround);
 
         auto Packet=Body->DisplayState;Packet.PresentationSampledAt=Body->ServerClock();
         Body->AcceptBodyPresentation(Packet,++Sequence);
@@ -163,6 +214,7 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
          Hidden&=!B.Revolver.Loader.IsValid()||!B.Revolver.Loader->IsVisible()||B.Revolver.Loader->bHiddenInGame;}
         Check(Prefix+TEXT("/equipment visibility cannot revive reload props"),Hidden);
     }
+    if(FeedParts)continue;
     for(int32 Active:{6,9})
     {
         auto Lone=Model->CreateItem(V.Definition);Lone.Place=1;Lone.Cell=Active==6?8:11;Lone.Magazine=Revolver?1:0;
@@ -177,7 +229,9 @@ for(int32 ModelIndex=0;ModelIndex<5;++ModelIndex)
         if(Revolver)
         {
             Pawn->DualPistols->InterruptActions();Pawn->bInventoryWeaponReady=true;
-            Model->Current.AmmoPouch.Add(Model->AmmoDefinitionFor(Lone),Capacity);
+            const bool Stocked=PistolCheckR2::SeedReserves(Model,Model->Current,Capacity);
+            Check(FString(V.Definition)+TEXT("/partial fixture physical reserve"),Stocked&&Model->PouchCount(Model->AmmoDefinitionFor(Lone))==Capacity);
+            if(!Stocked)continue;
             Pawn->DualPistols->BeginReload(1);auto& H=Pawn->DualPistols->Hands[1];
             const FString Label=FString(V.Definition)+FString::Printf(TEXT("/set_%d real partial reload/"),Active);
             Check(Label+TEXT("does not skip spent cases"),H.Reloading&&!H.CasesCleared);

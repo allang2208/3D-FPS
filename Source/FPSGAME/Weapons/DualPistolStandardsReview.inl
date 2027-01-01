@@ -15,20 +15,48 @@ for(const TCHAR* Key:{TEXT("DualPistol.Upper.Idle"),TEXT("DualPistol.Upper.Walk"
     Check(FString(Key)+TEXT(" asset loaded"),Body->BodyAnimation->Clips.FindRef(Key)!=nullptr);
 if(ReloadReview)for(const TCHAR* Key:{TEXT("DualPistol.Source.Idle"),TEXT("DualPistol.Source.Walk"),TEXT("DualPistol.Source.Sprint")})
     Check(FString(Key)+TEXT(" actual source loaded"),Body->BodyAnimation->Clips.FindRef(Key)!=nullptr);
-for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5;++Left)
+const bool EagleOnly=FParse::Param(*Params,TEXT("DualEagleDelta"));
+const bool FullActions=FParse::Param(*Params,TEXT("DualOrderedActions"));
+const bool BasePairsOnly=FParse::Param(*Params,TEXT("DualBasePairsOnly"));
+const bool DrumFit=FParse::Param(*Params,TEXT("DualDrumFitR4"));
+int32 DrumFilter=INDEX_NONE;FParse::Value(*Params,TEXT("DrumTrial="),DrumFilter);
+int32 CompletedEaglePairs=0;
+int32 DrumIndex=0;
+for(int32 DrumMode=DrumFit?1:0;DrumMode<=(DrumFit?6:0);++DrumMode)
+for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left:BaseVariants)
 {
-    if(Quick&&(Right>=5||(Right!=Left&&OnlyLeft==INDEX_NONE)))continue;
+    const bool Modified=*Variants[Right].Part!=0;
+    const int32 DrumMask=DrumMode?1+(DrumMode-1)%3:0;
+    if(DrumFit)
+    {
+        if(Modified||((DrumMask&1)&&Right!=1)||((DrumMask&2)&&Left!=1))continue;
+        ++DrumIndex;
+        if(DrumFilter!=INDEX_NONE&&DrumFilter!=DrumIndex)continue;
+    }
+    if(BasePairsOnly&&Modified)continue;
+    if(EagleOnly && (Modified || (Right!=EagleIndex && Left!=EagleIndex)))continue;
+    if(Quick&&(Modified||(Right!=Left&&OnlyLeft==INDEX_NONE)))continue;
     if(OnlyVariant!=INDEX_NONE&&Right!=OnlyVariant)continue;
     if(Right>MaximumVariant)continue;
     if(OnlyLeft!=INDEX_NONE&&Left!=OnlyLeft)continue;
-    if(Right>=5&&Left!=(Right==5?1:4))continue;
-    if(EquipOnly&&Right<5&&Right!=Left)continue;
-    if(FixesOnly&&Right<5&&Right!=Left)continue;
-    if(ArmSupport&&Right<5&&Right!=Left&&!(Right==0&&Left==2))continue;
-    if(ReloadReview&&Right<5&&Right!=Left&&!(Right>=3&&Left>=3&&(!QuickReload||OnlyLeft!=INDEX_NONE)))continue;
+    if(Modified&&Left!=(Right==5?1:4))continue;
+    if(EquipOnly&&!Modified&&Right!=Left)continue;
+    if(FixesOnly&&!Modified&&Right!=Left)continue;
+    if(ArmSupport&&!Modified&&Right!=Left&&!(Right==0&&Left==2))continue;
+    if(ReloadReview&&!Modified&&Right!=Left&&!((Right==3||Right==4)&&(Left==3||Left==4)&&(!QuickReload||OnlyLeft!=INDEX_NONE)))continue;
     const auto& RV=Variants[Right];const auto& LV=Variants[Left];
     auto RItem=Model->CreateItem(RV.Definition),LItem=Model->CreateItem(LV.Definition);
     RItem.Place=LItem.Place=1;RItem.Cell=6;LItem.Cell=8;RItem.Magazine=LItem.Magazine=5;
+    if(DrumFit)for(int32 Side=0;Side<2;++Side)if(DrumMask&(1<<Side))
+    {
+        auto& Item=Side?LItem:RItem;
+        TSharedPtr<FJsonObject> Data;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Item.Data),Data);
+        if(!Data)Data=MakeShared<FJsonObject>();
+        auto Parts=MakeShared<FJsonObject>();Parts->SetStringField(TEXT("magazine"),TEXT("g18_drum_50"));
+        if(DrumMode>3)Parts->SetStringField(TEXT("body"),TEXT("g18_pulse18"));
+        Data->SetObjectField(TEXT("gunsmith_parts"),Parts);Data->SetNumberField(TEXT("gunsmith_version"),1);
+        Item.Data.Reset();FJsonSerializer::Serialize(Data.ToSharedRef(),TJsonWriterFactory<>::Create(&Item.Data));
+    }
     if(*RV.Slot)
     {
         TSharedPtr<FJsonObject> Data;FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(RItem.Data),Data);
@@ -42,12 +70,15 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
     Pawn->ActiveActionAnimation=nullptr;Pawn->bIsAiming=false;Pawn->WeaponADSFactor=0;
     for(int32 Side=0;Side<2;++Side){Pawn->DualPistols->Pose(Side,0);TickPose(Pawn->DualPistols->Hands[Side].Mesh);}
     FlushAsyncLoading();Body->DisplayState=Body->SampleLocalState();Body->CaptureEquipment();
-    const FString Prefix=FString::Printf(TEXT("%s+%s/%s/"),RV.Definition,LV.Definition,*RV.Part?RV.Part:TEXT("base"));
+    const FString Prefix=DrumFit?FString::Printf(TEXT("%02d/%s+%s/%s/%d/"),DrumIndex,RV.Definition,LV.Definition,
+        DrumMode>3?TEXT("pulse18"):TEXT("factory"),DrumMask):
+        FString::Printf(TEXT("%s+%s/%s/"),RV.Definition,LV.Definition,*RV.Part?RV.Part:TEXT("base"));
     Check(Prefix+TEXT(" two native independent guns"),Pawn->IsDualWieldingPistols()&&Body->MotionBindings.Num()==2&&
         !Body->BodyAnimation->bHasLeftGrip&&!Body->BodyAnimation->bHasRightGrip);
     if(Body->MotionBindings.Num()!=2)continue;
     for(int32 Side=0;Side<2;++Side)Check(Prefix+FString::Printf(TEXT("hand %d socket"),Side),
         Body->MotionBindings[Side].Mesh->GetAttachSocketName()==FName(Side?TEXT("hand_l"):TEXT("hand_r")));
+    if(!Modified && (Right==EagleIndex || Left==EagleIndex))++CompletedEaglePairs;
     struct FCase {FString Name,Role;uint8 Hands=0;float Speed=0,Direction=0,Pitch=0,Yaw=0;bool Crouch=false,Run=false;
         FString LeftRole;float LeftDelay=0.f,StopFraction=1.f;bool Return=false;};
     TArray<FCase> Cases={
@@ -66,7 +97,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
     };
     // All ordered loadouts get locomotion/aim and independent fire. Complete
     // action trajectories use each same-gun pair and every explicit variant.
-    if(Right==Left||Right>=5)
+    if(Right==Left||Modified||FullActions)
     {
         for(uint8 Mask:{uint8(1),uint8(2),uint8(3)})
         {
@@ -127,6 +158,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
     }
     for(const auto& C:Cases)
     {
+        if(DrumFit&&!C.Run)continue;
         if(!ReloadCase.IsEmpty()&&C.Name!=ReloadCase)continue;
         if(EquipOnly&&C.Role!=TEXT("equip"))continue;
         if(FixesOnly&&Right!=5&&C.Role!=TEXT("equip"))continue;
@@ -173,7 +205,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
         }
         // Use the real action dispatcher to select private grip/profile layers.
         // The old fixture cleared ActionPoseProfile and missed fitted/revolver paths.
-        if(ReloadReview)for(int32 Side=0;Side<2;++Side)
+        for(int32 Side=0;Side<2;++Side)
         {
             auto& H=Pawn->DualPistols->Hands[Side];
             Pawn->DualPistols->StartAction(Side,Roles[Side],1.f);
@@ -186,8 +218,9 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                 TArray<FString> Fields;Roles[Side].ParseIntoArray(Fields,TEXT("_"));
                 H.ReloadStart=FCString::Atoi(*Fields[1]);H.ReloadCount=FCString::Atoi(*Fields[2]);
             }
-            H.SourceLength=H.Revolver?(H.ReloadSpeedloader?3.85f:DanWesson715WeaponAssets::SingleDuration(H.ReloadCount,H.ReloadStart==0)):
-                Roles[Side]==TEXT("reload_empty")?2.25f:1.75f;
+            H.SourceLength=H.Revolver?DualAkimboMW19Assets::RevolverReloadSourceLength(H.ReloadSpeedloader,H.ReloadCount):
+                DualAkimboMW19Assets::ReloadSourceLength(Roles[Side]==TEXT("reload_empty"));
+            H.MagazineDropped=H.Revolver;H.ReloadCasesReleased=!H.Revolver;
             H.Rounds=H.ReloadStart;H.Cases=H.Stats.Capacity;H.Seated=0;
             if(!(C.Hands&(1<<Side))||Roles[Side]==TEXT("fire"))H.Rounds=H.Stats.Capacity;
         }
@@ -196,7 +229,8 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
         if(C.LeftDelay>0.f)Duration=FMath::Max(Duration,LeftStart+Clips[1]->GetPlayLength());
         if(C.Return)Duration=SourceDuration*C.StopFraction+.3f;
         const bool LookSweep=ArmSupport&&C.Name==TEXT("look_sweep");
-        const int32 Steps=Fine||LookSweep?FMath::CeilToInt(Duration*60.f):C.Hands?(Quick?20:40):(Quick||ArmSupport?4:8);
+        const int32 Steps=DrumFit?64:Fine||LookSweep?FMath::CeilToInt(Duration*60.f):C.Hands?(Quick?20:40):(Quick||ArmSupport?4:8);
+        bool DrumSidesValid=true;
         for(int32 Sample=0;Sample<=Steps;++Sample)
         {
             const float Fraction=float(Sample)/Steps;
@@ -217,14 +251,12 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                         H.ActionTime=0.f; // Sample the warped production clock, not max(linear, warped).
                         H.ActionTime=Pawn->DualPistols->SampleActionTime(Side);
                         const float SourceTime=H.ActionTime/Clips[Side]->GetPlayLength()*H.SourceLength;
-                        const float EjectAt=H.ReloadSpeedloader?DanWesson715WeaponAssets::Eject/3.6f*3.85f:
-                            H.Item.Definition==TEXT("ue_rsh12")?(H.ReloadStart==0?DanWesson715WeaponAssets::Eject:DanWesson715WeaponAssets::Open+.06f):DanWesson715WeaponAssets::EmptyCaseClear;
-                        H.ReloadCasesReleased=SourceTime>=EjectAt;
+                        const auto Contacts=PistolCheckR2::Timing(Side,H.Revolver,H.ReloadSpeedloader,H.ReloadStart==0);
+                        H.ReloadCasesReleased=SourceTime>=Contacts.Release;
                         H.Seated=0;
-                        if(!H.Revolver)H.Seated=SourceTime>=1.05f?H.ReloadCount:0;
-                        else if(H.ReloadSpeedloader)H.Seated=SourceTime>=DanWesson715WeaponAssets::Seat/3.6f*3.85f?H.ReloadCount:0;
+                        if(!H.Revolver||H.ReloadSpeedloader)H.Seated=SourceTime>=Contacts.Seat?H.ReloadCount:0;
                         else for(int32 Round=0;Round<H.ReloadCount;++Round)
-                            H.Seated+=SourceTime>=DanWesson715WeaponAssets::SingleSeatTime(Round,H.ReloadStart==0);
+                            H.Seated+=SourceTime>=DualAkimboMW19Assets::RevolverSingleSeatSource(Side,Round);
                         H.Rounds=H.ReloadSpeedloader?(H.ReloadCasesReleased?H.Seated:H.ReloadStart):H.ReloadStart+H.Seated;
                         H.Cases=H.ReloadCasesReleased?H.Rounds:H.Stats.Capacity;
                     }
@@ -243,6 +275,16 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
             Anim->Speed=C.Speed;Anim->Direction=C.Direction;Anim->AimAlpha=0;
             Anim->UpperAlpha=Anim->MotionAlpha=Anim->AirAlpha=0;Anim->bFalling=false;
             TickPose(Body->GetBodyMesh(),Sample==0&&!ReloadReview?.2f:Duration/Steps);
+            if(DrumFit)
+            {
+                DrumSidesValid&=Anim->SeatedG18DrumHands==DrumMask;
+                for(int32 HandIndex=0;HandIndex<2;++HandIndex)if(DrumMask&(1<<HandIndex))
+                {
+                    const auto* GunMesh=Pawn->DualPistols->Hands[HandIndex].Mesh.Get();
+                    const FString Path=GunMesh?GetPathNameSafe(GunMesh->GetSkeletalMeshAsset()):FString();
+                    DrumSidesValid&=Path.Contains(TEXT("Pulse18"))==(DrumMode>3);
+                }
+            }
             SkinProbe.Update(Body->GetBodyMesh());
             auto Row=MakeShared<FJsonObject>();Row->SetStringField(TEXT("case"),Prefix+C.Name);Row->SetNumberField(TEXT("fraction"),Fraction);
             Row->SetNumberField(TEXT("time"),Fraction*Duration);
@@ -300,6 +342,14 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                 }
                 Contact=FMath::Max(Contact,FVector::Distance(Expected.GetLocation(),Actual.GetLocation()));
                 ContactAngle=FMath::Max(ContactAngle,FMath::RadiansToDegrees(Expected.GetRotation().AngularDistance(Actual.GetRotation())));
+                if(BasePairsOnly&&C.Return)
+                {
+                    const FString Key=Side?TEXT("left_"):TEXT("right_");
+                    Row->SetNumberField(Key+TEXT("grip_cm"),FVector::Distance(Expected.GetLocation(),Actual.GetLocation()));
+                    Row->SetNumberField(Key+TEXT("grip_deg"),FMath::RadiansToDegrees(Expected.GetRotation().AngularDistance(Actual.GetRotation())));
+                    Row->SetNumberField(Key+TEXT("hold"),Binding.Revolver.HoldWeight);
+                    Row->SetBoolField(Key+TEXT("reloading"),Pawn->DualPistols->Hands[Side].Reloading);
+                }
                 Finite&=!Actual.ContainsNaN()&&Actual.GetScale3D().GetMin()>0;
                 const auto Arm=SkinProbe.Arm(Side),Gun=SkinProbe.Weapon(Weapon,Body->GetBodyMesh()->GetComponentTransform());
                 FPistolReloadSkinProbe::FResult Parts;
@@ -315,7 +365,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                     Row->SetStringField(Side?TEXT("left_inside_bone_transform"):TEXT("right_inside_bone_transform"),Weapon->GetSocketTransform(Gun.Bone,RTS_Component).ToString());
                 }
                 Row->SetNumberField(Side?TEXT("left_part_depth"):TEXT("right_part_depth"),Parts.Depth);
-                if(Right==5)
+                if(Right==5||DrumFit)
                 {
                     Row->SetStringField(Side?TEXT("left_part_inside_point"):TEXT("right_part_inside_point"),Parts.Point.ToString());
                     Row->SetStringField(Side?TEXT("left_wrist_transform"):TEXT("right_wrist_transform"),Body->GetBodyMesh()->GetSocketTransform(Wrist,RTS_Component).ToString());
@@ -351,7 +401,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                 const auto WristPose=Body->GetBodyMesh()->GetSocketTransform(Wrist,RTS_Component);
                 const auto ElbowPose=Body->GetBodyMesh()->GetSocketTransform(Side?TEXT("lowerarm_l"):TEXT("lowerarm_r"),RTS_Component);
                 const auto& Skeleton=Body->GetBodyMesh()->GetSkeletalMeshAsset()->GetRefSkeleton();
-                if(ReloadReview)
+                if(ReloadReview||BasePairsOnly)
                 {
                     const int32 ElbowBone=Skeleton.FindBoneIndex(Side?TEXT("lowerarm_l"):TEXT("lowerarm_r"));
                     const int32 WristBone=Skeleton.FindBoneIndex(Wrist);
@@ -375,6 +425,7 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
             HadPrevious=true;Observations.Add(MakeShared<FJsonValueObject>(Row));
         }
         const FString Label=Prefix+C.Name;
+        if(DrumFit)Check(Label+TEXT("/seated drum hands and body"),DrumSidesValid);
         for(int32 I=0;I<4;++I)Check(Label+FString::Printf(TEXT("/depth %d"),I),Worst[I]<=.2,Worst[I]);
         Check(Label+TEXT("/gun attachment cm"),Contact<.5,Contact);
         Check(Label+TEXT("/gun attachment degrees"),ContactAngle<2.,ContactAngle);
@@ -390,8 +441,8 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
                 Check(Label+TEXT("/magazine seated contact cm"),MagazineSeatSamples>0&&MagazineSeatError<.1,MagazineSeatError);
             }
         }
-        if(ReloadReview)Check(Label+TEXT("/native bone lengths cm"),BoneLengthError<.1,BoneLengthError);
-        else Check(Label+TEXT("/native bent arms"),MaxReach<.97,MaxReach);
+        if(ReloadReview||BasePairsOnly)Check(Label+TEXT("/native bone lengths cm"),BoneLengthError<.1,BoneLengthError);
+        if(!ReloadReview)Check(Label+TEXT("/native bent arms"),MaxReach<.97,MaxReach);
         Check(Label+TEXT("/wrist bend degrees"),MaxWrist<(C.Hands?90.:60.),MaxWrist);
         if(ArmSupport)
         {
@@ -411,3 +462,6 @@ for(int32 Right=0;Right<UE_ARRAY_COUNT(Variants);++Right)for(int32 Left=0;Left<5
         if(Fine||LookSweep)Check(Label+TEXT("/60Hz wrist step cm"),MaxStep<5.,MaxStep);
     }
 }
+
+if(EagleOnly && OnlyVariant==INDEX_NONE && OnlyLeft==INDEX_NONE && !Quick && !EquipOnly && !FixesOnly && !ArmSupport && !ReloadReview)
+    Check(TEXT("DE50 eleven ordered pairs"),CompletedEaglePairs==11,CompletedEaglePairs);

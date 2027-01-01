@@ -6,6 +6,10 @@
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "DualPistolReloadTiming.h"
+#include "DualAkimboMW19Assets.h"
+#include "DesertEagleAssets.h"
+#include "DesertEagleFerro.h"
+#include "G18Pulse18.h"
 #include "FullAutoTrigger.h"
 #include "TacticalDeviceVariants.h"
 #include "G18WeaponAssets.h"
@@ -122,9 +126,11 @@ FPistolWieldSlots ResolvePistolSlots(const UColdSteelStatusModel* Model)
 void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
 {
     auto& H=Hands[Index];H.Item=Item;H.Revolver=(Item.Definition==TEXT("ue_dan_wesson715")||Item.Definition==TEXT("ue_rsh12"));
+    const bool Desert=Item.Definition==DesertEagleAssets::Definition;
+    H.bMW19Akimbo=IsPair() && DualAkimboMW19Assets::Supports(*Item.Definition);
     const bool G18=Item.Definition==G18WeaponAssets::Definition;
     const bool PitViper=Item.Definition==PitViper2011WeaponAssets::Definition;
-    const FString Base=PitViper?PitViper2011WeaponAssets::DualRoot(Index):G18?G18WeaponAssets::DualRoot(Index):Root(H.Revolver,Index),Name=PitViper?PitViper2011WeaponAssets::DualStem(Index):G18?G18WeaponAssets::DualStem(Index):Stem(H.Revolver,Index);
+    const FString Base=Desert?DesertEagleAssets::DualRoot(Index):PitViper?PitViper2011WeaponAssets::DualRoot(Index):G18?G18WeaponAssets::DualRoot(Index):Root(H.Revolver,Index),Name=Desert?DesertEagleAssets::DualStem(Index):PitViper?PitViper2011WeaponAssets::DualStem(Index):G18?G18WeaponAssets::DualStem(Index):Stem(H.Revolver,Index);
     if(Index==0)H.Mesh=Player->AKMViewmodel;
     else if(!H.Mesh)
     {
@@ -139,11 +145,18 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
         H.Mesh->AddTickPrerequisiteActor(Player);
     }
     H.Mesh->EmptyOverrideMaterials();
-    const FString Body=PitViper ? PitViperVenomBite::Receiver(Item,Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>()) : FString();
-    if(PitViperVenomBite::Extended(Body))
-        H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,PitViperVenomBite::Hand(Index,false,bTwoHandedLone,false,false,Body)));
-    else
-        H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*(bTwoHandedLone?FString(LonePistolTwoHandAssets::Mesh(Item.Definition)):Item.Definition==RSH12WeaponAssets::Definition ? RSH12WeaponAssets::DualMeshPath(Index) : Base+TEXT("/SK_")+Name)));
+    const auto* Catalog=Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+    const FString Body=PitViper?PitViperVenomBite::Receiver(Item,Catalog):FString();
+    const bool Pulse=G18&&Catalog&&Catalog->Installed(Item).FindRef(G18Pulse18::Slot)==G18Pulse18::Id;
+    const FString PathForHand=PitViperVenomBite::Extended(Body)
+        ?FString(PitViperVenomBite::Hand(Index,H.bMW19Akimbo,bTwoHandedLone,false,false,Body))
+        :H.bMW19Akimbo&&Desert&&DesertEagleFerro::InstalledOnItem(Item,Catalog)?FString(DesertEagleFerro::DualMeshPath(Index))
+        :H.bMW19Akimbo&&Pulse?FString(G18Pulse18::AkimboHand(Index))
+        :H.bMW19Akimbo?DualAkimboMW19Assets::MeshPath(*Item.Definition,Index)
+        :bTwoHandedLone?FString(LonePistolTwoHandAssets::Mesh(Item.Definition))
+        :Item.Definition==RSH12WeaponAssets::Definition?RSH12WeaponAssets::DualMeshPath(Index)
+        :Base+TEXT("/SK_")+Name;
+    H.Mesh->SetSkeletalMesh(LoadObject<USkeletalMesh>(nullptr,*PathForHand));
     if(PitViper)UVectorCalibrationScreens::Bind(Player,H.Mesh,Item.InstanceId);
     H.Mesh->SetBoundsScale(7.f);
     if(auto* CastMesh=Cast<UFPSCastingMeshComponent>(H.Mesh))CastMesh->bApplyLeftHandCast=Index==1;
@@ -190,8 +203,20 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
     };
     auto Clip=[&](const FString& Kind)
     {
+        if(H.bMW19Akimbo)
+        {
+            FString Role=Kind;
+            if(G18 && (Role.StartsWith(TEXT("reload")) || Role.StartsWith(TEXT("inspect"))))
+            {
+                const auto* System=Player->GetGameInstance()->GetSubsystem<UGunsmithSystem>();
+                Role=G18WeaponAssets::Variant(Role,System->Installed(Item).FindRef(TEXT("magazine")));
+            }
+            H.Clips.Add(Kind,LoadObject<UAnimSequence>(nullptr,*DualAkimboMW19Assets::AnimationPath(*Item.Definition,Index,Role)));
+            return;
+        }
         if(bTwoHandedLone){H.Clips.Add(Kind,LoadObject<UAnimSequence>(nullptr,*LonePistolTwoHandAssets::Animation(Item.Definition,Kind)));return;}
         if(auto* Shared=SharedQuickClip(Kind)){H.Clips.Add(Kind,Shared);return;}
+        if(Desert){H.Clips.Add(Kind,LoadObject<UAnimSequence>(nullptr,*DesertEagleAssets::DualAnimationPath(Index,Kind)));return;}
         if(PitViper){H.Clips.Add(Kind,LoadObject<UAnimSequence>(nullptr,*PitViper2011WeaponAssets::DualAnimationPath(Index,Kind)));return;}
         if(G18){H.Clips.Add(Kind,LoadObject<UAnimSequence>(nullptr,*G18WeaponAssets::DualAnimationPath(Index,Kind)));return;}
         const TCHAR* Revision=Kind.StartsWith(TEXT("sprint"))?TEXT("/SprintSmoothV5/Animations/A_"):TEXT("/NaturalAimV3/Animations/A_");
@@ -201,6 +226,12 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
     };
     for(const TCHAR* Kind:{TEXT("idle"),TEXT("sprint"),TEXT("fire"),TEXT("equip")})Clip(Kind);
     if(bTwoHandedLone)Clip(TEXT("equip_empty"));
+    if(H.bMW19Akimbo)
+    {
+        for(const TCHAR* Role:{TEXT("inspect"),TEXT("yield"),TEXT("holster")})Clip(Role);
+        if(!H.Revolver)for(const TCHAR* Role:{TEXT("equip_empty"),TEXT("inspect_empty"),
+            TEXT("yield_empty"),TEXT("holster_empty")})Clip(Role);
+    }
     if(H.Revolver)
     {
         Clip(TEXT("speed_0"));
@@ -211,6 +242,11 @@ void UPistolDualWieldComponent::LoadHand(int32 Index,const FColdSteelItem& Item)
         TEXT("quickcombat_fitted"),TEXT("quickcombat_fitted_empty"),TEXT("quickcombat_left_fitted"),TEXT("quickcombat_left_fitted_empty"),
         TEXT("quickcombat_long"),TEXT("quickcombat_long_empty"),TEXT("quickcombat_left_long"),TEXT("quickcombat_left_long_empty")})
     {
+        if(H.bMW19Akimbo)
+        {
+            if(!H.Revolver || !FString(Kind).EndsWith(TEXT("_empty")))Clip(Kind);
+            continue;
+        }
         if(auto* Shared=SharedQuickClip(Kind)){H.Clips.Add(Kind,Shared);continue;}
         if(bTwoHandedLone || G18 || PitViper){Clip(Kind);continue;}
         if(H.Revolver && FString(Kind).EndsWith(TEXT("_empty")))continue;
@@ -303,6 +339,8 @@ bool UPistolDualWieldComponent::MatchesEquipment(const UColdSteelStatusModel* Mo
 void UPistolDualWieldComponent::Deactivate()
 {
     if(!bActive)return;
+    WheelPhase=EWheelPhase::None;
+    EndPairInspect();
     if(IsQuickCombatActive())Player->QuickCombatPistol->Cancel();
     CancelInputs();
     for(int32 Side=FirstHand();Side<2;++Side)
@@ -344,6 +382,8 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
     bActive=true;
     if(Changed)
     {
+        WheelPhase=EWheelPhase::None;
+        EndPairInspect();
         MeleeAvoidance=0.f;
         Player->StopMechanicalAudio();Player->ActiveActionAnimation=nullptr;
         Player->WeaponState=EAKMWeaponState::Idle;Player->WeaponStateElapsed=Player->WeaponStateDuration=0;
@@ -376,7 +416,9 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
                 else if(Grip==TEXT("angled_foregrip"))H.LoneGripFamily=TEXT("angled");
             }
         }
-        const bool Selectable=FullAutoTrigger::Installed(H.Item.Definition,Parts);
+        const bool SingleOnly=DesertEagleFerro::IsInstalledParts(H.Item.Definition,Parts)
+            &&DesertEagleFerro::SingleSelected(H.Item);
+        const bool Selectable=!SingleOnly&&FullAutoTrigger::Installed(H.Item.Definition,Parts);
         const bool Automatic=FullAutoTrigger::Automatic(H.Item,Selectable);
         if(H.SelectableAutomatic!=Selectable || H.Automatic!=Automatic)H.Held=H.Pending=false;
         H.SelectableAutomatic=Selectable;H.Automatic=Automatic;
@@ -392,7 +434,7 @@ void UPistolDualWieldComponent::RefreshEquipment(UColdSteelStatusModel* Model)
         H.Stats.EmptyReload=ColdSteelWeaponStats::Reload(&H.Item,Profile,H.Stats.EmptyReload);
         // Snapshot this hand's installed draw speed after its stats are ready.
         H.Rounds=FMath::Clamp(H.Item.Magazine,0,H.Stats.Capacity);
-        if(Changed)StartAction(Side,bTwoHandedLone&&(H.Rounds==0||WeaponReloadStages::NeedsCycle(H.Item))?TEXT("equip_empty"):TEXT("equip"));
+        if(Changed)StartAction(Side,(bTwoHandedLone||(H.bMW19Akimbo&&!H.Revolver))&&(H.Rounds==0||WeaponReloadStages::NeedsCycle(H.Item))?TEXT("equip_empty"):TEXT("equip"));
         H.Cases=H.Revolver?FMath::Clamp(int32(ColdSteelInventory::Number(H.Item,TEXT("revolver_case_count"),H.Rounds)),H.Rounds,H.Stats.Capacity):H.Rounds;
         H.Speedloader=H.Revolver && Parts.FindRef(TEXT("reload_device"))==
             (H.Item.Definition==RSH12WeaponAssets::Definition?RSH12WeaponAssets::Speedloader:DanWesson715WeaponAssets::Speedloader);

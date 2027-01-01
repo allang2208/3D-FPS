@@ -9,6 +9,7 @@
 #include "PistolDualWieldComponent.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "DualPistolReloadTiming.h"
+#include "DualAkimboMW19Assets.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../UI/ColdSteelStatusModel.h"
@@ -237,14 +238,24 @@ void UPistolDualWieldComponent::BeginReload(int32 Index)
     // Preserve the +33% total cost. SampleActionTime shapes only the opening
     // throw; mechanics, cues and ammo commits all consume its source time.
     const float Duration=FMath::Max(.05f,Modified)*(Player->IsLoneLeftHandRig()?1.f:DualPistolReload::TimeScale);
-    StartAction(Index,Clip,Base/Duration);
+    // The server already resolves the two hands against MW19. Single-round
+    // revolvers retain their authored per-round rate, even with a short cylinder.
+    const bool bMW19SingleRev=H.bMW19Akimbo && H.Revolver && !H.ReloadSpeedloader;
+    if(H.bMW19Akimbo)
+        H.SourceLength=H.Revolver
+            ?DualAkimboMW19Assets::RevolverReloadSourceLength(H.ReloadSpeedloader,H.ReloadCount)
+            :DualAkimboMW19Assets::ReloadSourceLength(Empty);
+    StartAction(Index,Clip,((H.bMW19Akimbo&&!bMW19SingleRev)?H.SourceLength:Base)/Duration);
     H.Reloading=H.Action!=nullptr;
     H.ReloadCameraBegin=0.f;
     H.Pending=false;
     if(ResumeCycle && H.Action)
     {
         H.Seated=FMath::Max(1,H.ReloadCount);
-        const auto Stages=WeaponReloadStages::ForWeapon(H.Item.Definition,UseEmpty,false,H.Revolver&&!H.ReloadSpeedloader,H.ReloadCount);
+        const auto Stages=H.bMW19Akimbo
+        ?(H.Revolver?DualAkimboMW19Assets::RevolverReloadStages(Index,H.ReloadSpeedloader,H.ReloadCount)
+            :DualAkimboMW19Assets::ReloadStages(Index,UseEmpty))
+        :WeaponReloadStages::ForWeapon(H.Item.Definition,UseEmpty,false,H.Revolver&&!H.ReloadSpeedloader,H.ReloadCount);
         H.ActionTime=Stages.CycleBegin/H.SourceLength*H.Action->GetPlayLength();
         H.ReloadCameraBegin=Stages.CycleBegin;
         H.ActionStarted-=ReloadSecondsAtSource(Index,Stages.CycleBegin);
@@ -271,14 +282,17 @@ bool UPistolDualWieldComponent::CompleteReloadMechanism(int32 Index,float Source
 {
     if(GetNetMode()==NM_Client)return true;
     auto& H=Hands[Index];
-    const auto Stages=WeaponReloadStages::ForWeapon(H.Item.Definition,H.ReloadStart==0 || H.ReloadSpeedloader,
+    const auto Stages=H.bMW19Akimbo
+        ?(H.Revolver?DualAkimboMW19Assets::RevolverReloadStages(Index,H.ReloadSpeedloader,H.ReloadCount)
+            :DualAkimboMW19Assets::ReloadStages(Index,H.ReloadStart==0))
+        :WeaponReloadStages::ForWeapon(H.Item.Definition,H.ReloadStart==0 || H.ReloadSpeedloader,
         false,H.Revolver&&!H.ReloadSpeedloader,H.ReloadCount);
     if(H.Seated>0 && Source+1.e-6f>=Stages.Ready && WeaponReloadStages::NeedsCycle(H.Item))
         if(!Profile->CompleteWeaponReloadCycle(H.Item.InstanceId)){StopAction(Index);return false;}
     return true;
 }
 
-void UPistolDualWieldComponent::Cue(int32 Index,const FString& Name,float At,float Previous,float Now)
+void UPistolDualWieldComponent::Cue(int32 Index,const FString& Name,float At,float Previous,float Now,float Gain)
 {
     auto& H=Hands[Index];
     if(Now<At || Previous>At || H.PlayedCues.Contains(Name))return;
@@ -286,15 +300,15 @@ void UPistolDualWieldComponent::Cue(int32 Index,const FString& Name,float At,flo
     FString SoundKey=Name;int32 Separator=INDEX_NONE;if(SoundKey.FindChar(TCHAR(':'),Separator))SoundKey.LeftInline(Separator);
     if(auto* Sound=H.Sounds.FindRef(SoundKey).Get())
     {
-        if(auto* Voice=UGameplayStatics::SpawnSound2D(this,Sound,.8f,1.f,0.f,nullptr,false,true))H.Voices.Add(Voice);
-        if(auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>())Body->ReportGunMechanical(Index,Sound,.8f);
+        if(auto* Voice=UGameplayStatics::SpawnSound2D(this,Sound,Gain,1.f,0.f,nullptr,false,true))H.Voices.Add(Voice);
+        if(auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>())Body->ReportGunMechanical(Index,Sound,Gain);
     }
 }
 
 float UPistolDualWieldComponent::ReloadSecondsAtSource(int32 Index,float Source) const
 {
     const auto& H=Hands[Index];
-    const float Linear=bTwoHandedLone?Source:DualPistolReloadTiming::LinearSourceTime(Source,H.Revolver,H.ReloadSpeedloader);
+    const float Linear=(bTwoHandedLone||H.bMW19Akimbo)?Source:DualPistolReloadTiming::LinearSourceTime(Source,H.Revolver,H.ReloadSpeedloader);
     return Linear/FMath::Max(.001f,H.SourceLength)*H.Action->GetPlayLength()/FMath::Max(.001f,H.ActionRate);
 }
 
@@ -304,10 +318,21 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
     const float Source=H.ActionTime/FMath::Max(.001f,H.Action->GetPlayLength())*H.SourceLength;
     if(!H.Revolver)
     {
-        Cue(Index,TEXT("MagOut"),.3167f,Previous,Source);
-        Cue(Index,TEXT("MagInsert"),1.05f,Previous,Source);
-        Cue(Index,TEXT("MagSeat"),1.0667f,Previous,Source);
-        if(H.ReloadStart==0)Cue(Index,TEXT("BoltRelease"),1.6f,Previous,Source);
+        const bool EmptyStart=H.ReloadStart==0;
+        const float SeatAt=H.bMW19Akimbo?DualAkimboMW19Assets::ReloadStages(Index,EmptyStart).Insert:1.05f;
+        if(H.bMW19Akimbo)
+        {
+            const auto Events=DualAkimboMW19Assets::ReloadCues(*H.Item.Definition,Index,EmptyStart);
+            for(int32 N=0;N<Events.Num();++N)
+                Cue(Index,FString::Printf(TEXT("%s:%d"),Events[N].Key,N),Events[N].Time,Previous,Source,Events[N].Gain);
+        }
+        else
+        {
+            Cue(Index,TEXT("MagOut"),.3167f,Previous,Source);
+            Cue(Index,TEXT("MagInsert"),1.05f,Previous,Source);
+            Cue(Index,TEXT("MagSeat"),1.0667f,Previous,Source);
+            if(H.ReloadStart==0)Cue(Index,TEXT("BoltRelease"),1.6f,Previous,Source);
+        }
         if(!H.MagazineDropped && Player && Player->IsLocallyControlled() && GetNetMode()!=NM_DedicatedServer && H.Mesh)
         {
             const auto* Body=Player->FindComponentByClass<UFPSPlayerBodyComponent>();
@@ -318,7 +343,7 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
                 const auto Prof=WeaponMagazineDrop::ResolveProfile(
                     H.Item.Definition, MagOpt, H.ReloadStart==0, false, false, false, false, false,
                     H.SourceLength, !bTwoHandedLone, Index);
-                if(Prof.bSupported && Source>=Prof.ReleaseSourceSeconds)
+                if(Prof.bSupported && Source>=(H.bMW19Akimbo?DualAkimboMW19Assets::MagDropReleaseSource(Index):Prof.ReleaseSourceSeconds))
                 {
                     H.MagazineDropped=true;
                     if(UStaticMeshComponent* AttachedMag=WeaponMagazineDrop::FindAttachedMagazineMesh(H.Mesh))
@@ -340,10 +365,51 @@ void UPistolDualWieldComponent::AdvanceReload(int32 Index,float Previous)
                 }
             }
         }
-        if(!H.Seated && Source>=1.05f)
+        if(!H.Seated && Source>=SeatAt)
         {
             if(!CommitReloadInsertion(Index,H.ReloadCount,true)){StopAction(Index);return;}
             H.Seated=1;
+        }
+        CompleteReloadMechanism(Index,Source);
+        return;
+    }
+    if(H.bMW19Akimbo)
+    {
+        const float EjectAt=DualAkimboMW19Assets::RevolverEjectSource(Index);
+        const float ReleaseAt=DualAkimboMW19Assets::RevolverReleaseSource(Index);
+        if(!H.ReloadCasesReleased && Source>=ReleaseAt)
+        {
+            if(!ReleaseReloadCases(Index,ReleaseAt)){StopAction(Index);return;}
+        }
+        if(!H.CasesCleared && Source>=EjectAt)
+        {
+            if(GetNetMode()!=NM_Client && !Profile->EjectDualPistolCases(H.Item.InstanceId,H.ReloadSpeedloader)){StopAction(Index);return;}
+            H.CasesCleared=true;
+        }
+        const auto Events=DualAkimboMW19Assets::RevolverReloadCues(Index,H.ReloadSpeedloader,H.ReloadCount);
+        for(int32 i=0;i<Events.Num();++i)
+            Cue(Index,FString::Printf(TEXT("%s:%d"),Events[i].Key,i),Events[i].Time,Previous,Source,Events[i].Gain);
+        if(H.ReloadSpeedloader)
+        {
+            if(!H.Seated && Source>=DualAkimboMW19Assets::RevolverSpeedSeatSource)
+            {
+                if(!CommitReloadInsertion(Index,H.ReloadCount,true)){StopAction(Index);return;}
+                H.Seated=1;
+            }
+        }
+        else
+        {
+            const TCHAR* SeatKey=H.Sounds.Contains(TEXT("DW715Seat"))?TEXT("DW715Seat"):TEXT("MagSeat");
+            for(int32 Round=0;Round<H.ReloadCount;++Round)
+            {
+                const float Contact=DualAkimboMW19Assets::RevolverSingleSeatSource(Index,Round);
+                Cue(Index,FString::Printf(TEXT("%s:%d"),SeatKey,Round),Contact,Previous,Source);
+                if(H.Seated==Round && Source>=Contact)
+                {
+                    if(!CommitReloadInsertion(Index,1,H.Seated+1==H.ReloadCount)){StopAction(Index);return;}
+                    ++H.Seated;
+                }
+            }
         }
         CompleteReloadMechanism(Index,Source);
         return;

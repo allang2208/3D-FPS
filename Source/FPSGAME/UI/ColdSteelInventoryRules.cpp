@@ -1,4 +1,5 @@
 #include "ColdSteelInventoryTypes.h"
+#include "ColdSteelPistolPairRules.h"
 #include "ColdSteelItemReadCache.h"
 #include "ColdSteelItemRarity.h"
 #include "../Skills/ColdSteelSkillTree.h"
@@ -422,7 +423,7 @@ FColdSteelProposal Move(const TArray<FColdSteelItem>& Items,const FString& Id,in
         {R.Items=Items;R.Reason=TEXT("没有连续空间安置副手装备，原装备保持不变");return R;}
     }
     if(!(Place==1&&OldPlace==0)&&!ReconcileBagCapacity(Items,R.Items,R.Reason)){R.Items=Items;return R;}
-    R.bValid=true; R.Reason.Empty();return R;
+    PistolPair::Finish(R,Items);return R;
 }
 static bool ValidateProfile(const FColdSteelProfile& P,FString& Reason,bool AllowLegacyWood,bool UseSavedBackpackLayout=false)
 {
@@ -542,7 +543,29 @@ static bool ValidateProfile(const FColdSteelProfile& P,FString& Reason,bool Allo
 }
 bool Validate(const FColdSteelProfile& P,FString& Reason)
 {
-    return ValidateProfile(P,Reason,false);
+    return ValidateProfile(P,Reason,false)&&PistolPair::Valid(P.Items,Reason);
+}
+// Only migrate a validated legacy layout. No new pairing is ever silently
+// reversed on a drag, a quick-equip request, or an inventory commit.
+static void RestoreLegacyBookSlots(FColdSteelProfile& Profile,bool& Changed)
+{
+    for(int32 MainSlot:{6,9})
+    {
+        auto& Items=Profile.Items;
+        const int32 Main=Owner(Items,1,MainSlot),Off=Owner(Items,1,MainSlot+2);
+        if(Main<0||Off<0||!PistolPair::Forbidden(&Items[Main],&Items[Off]))continue;
+        auto Bag=Items;
+        const auto Gun=Items[Off];
+        Bag.RemoveAt(Off);
+        if(InsertEquipment(Bag,Gun,Gun.BackpackCell))Items=MoveTemp(Bag);
+        else
+        {
+            // No spare grid cells. Keep both exact instances and their data
+            // in this loadout by using the supported gun + book direction.
+            Swap(Items[Main].Cell,Items[Off].Cell);
+        }
+        Changed=true;
+    }
 }
 static bool MigrateBackpackLayout(FColdSteelProfile& Profile,bool& Changed,FString& Reason,bool AllowLegacyWood)
 {
@@ -621,6 +644,7 @@ bool MigrateLegacyWoodFootprints(FColdSteelProfile& Profile,bool& Changed,FStrin
     // Validate the saved layout before changing it. Only the known 1x1 wood
     // footprint is accepted here; malformed items and overlaps remain errors.
     if(!ValidateProfile(Next,Reason,true))return false;
+    RestoreLegacyBookSlots(Next,Changed);
     for(int32 N=0;N<Next.Items.Num();++N)
     {
         auto& Item=Next.Items[N];
@@ -788,6 +812,7 @@ bool MigrateAuthoredGridFootprints(FColdSteelProfile& Profile,bool& Changed,FStr
     for(auto& Binding:Next.QuickBindings)
         if(Binding.ItemDefinition==TEXT("ue_nightjar_n9")){Binding.ItemDefinition=TEXT("ue_m1911");Changed=true;}
     if(!ValidateProfile(Next,Reason,false))return false;
+    RestoreLegacyBookSlots(Next,Changed);
     const FIntPoint CompGrid=CompartmentGrid(Next.Items);
     for(int32 N=0;N<Next.Items.Num();++N)
     {

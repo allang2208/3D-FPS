@@ -1,14 +1,27 @@
-﻿#include "ShotgunAttachmentAuditCommandlet.h"
+#include "ShotgunAttachmentAuditCommandlet.h"
 #include "PistolDualWieldComponent.h"
 #include "FPSGunplayAnimInstance.h"
 #include "WeaponGripProfile.h"
 #include "PistolReloadSkinProbe.h"
 #include "PistolReviewGeometry.h"
-#include "Kukri/OffhandKukriAuthoredStrike.h"
-#include "Kukri/OffhandKukriAuthoredUppercut.h"
-#include "Kukri/KukriRhythm.h"
+#include "PistolReviewSession.h"
+#include "Staff/StaffCatalog.h"
+#include "PistolFireModes.h"
+#include "FullAutoTrigger.h"
+#include "DesertEagleFerro.h"
+#include "SmartMarkerLauncher.h"
+#if __has_include("G18HuntComponent.h")
+#include "G18HuntComponent.h"
+#endif
+#include "Staff/StaffWeaponComponent.h"
+#include "Kukri/KukriWeaponComponent.h"
+#include "Kukri/OffhandKukriComponent.h"
+#include "Shield/OffhandShieldComponent.h"
+#include "WoodenTorchItem.h"
+#include "WoodenTorchComponent.h"
+#include "Spellbook/SpellbookComponent.h"
+#include "GunsmithSystem.h"
 #include "DanWesson715WeaponAssets.h"
-#include "DualPistolReloadTiming.h"
 #include "../FPSGAMECharacter.h"
 #include "../Multiplayer/ColdSteelPlayerState.h"
 #include "../Skills/ColdSteelSkillRules.h"
@@ -19,12 +32,10 @@
 #include "../Characters/FPSBodyWeaponMeshComponent.h"
 #include "../Characters/FPSPlayerBodyGrip.h"
 #include "../UI/ColdSteelStatusModel.h"
-#include "../Development/DevelopmentTuningSubsystem.h"
 #include "../Skills/FPSCastingMeshComponent.h"
 #include "Animation/AnimSequence.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
-#include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
@@ -51,13 +62,8 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolBodyReview(const FString& Para
     auto* World=GI->GetWorld();auto* Model=GI->GetSubsystem<UColdSteelStatusModel>();
     if(!World||!Model||!Model->IsAudit())return 2;
     TArray<TSharedPtr<FJsonValue>> Results,Observations;int32 Failures=0;
-    const auto Check=[&](const FString& Name,bool Pass,double Value=0.)
-    {
-        auto Row=MakeShared<FJsonObject>();Row->SetStringField(TEXT("case"),Name);
-        Row->SetBoolField(TEXT("passed"),Pass);Row->SetNumberField(TEXT("value"),Value);
-        Results.Add(MakeShared<FJsonValueObject>(Row));Failures+=!Pass;
-        UE_LOG(LogTemp,Display,TEXT("PISTOL_BODY %s %s %.6f"),Pass?TEXT("PASS"):TEXT("FAIL"),*Name,Value);
-    };
+    using namespace PistolBodyReview;
+    const FChecks Check{Results,Failures};
     auto Seed=Model->Snapshot();Seed.Items.Reset();Seed.ActiveWeaponSlot=6;Seed.ActiveProductionTool.Reset();Seed.DungeonRun={};
     Model->Current=Seed;
     auto* PC=World->SpawnActor<APlayerController>();PC->SetAsLocalPlayerController();
@@ -69,6 +75,13 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolBodyReview(const FString& Para
     Pawn->GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);Pawn->DispatchBeginPlay();Model->CurrentPawn=Pawn;
     auto* Body=Pawn->FindComponentByClass<UFPSPlayerBodyComponent>();
     if(!Body||!Body->BodyAnimation||!Body->GetBodyMesh())return 2;
+    FlushAsyncLoading();
+    // On this branch all clip keys are bound at body initialization.
+    // A missing donor must fail the review, not silently exercise the fallback.
+    for(const TCHAR* Key:{TEXT("DualPistol.Source.Idle"),TEXT("DualPistol.Source.Walk"),
+        TEXT("DualPistol.Source.Jog"),TEXT("DualPistol.Source.Sprint"),
+        TEXT("DualPistol.Source.FireRight"),TEXT("DualPistol.Source.FireLeft")})
+        Check(FString(TEXT("source/"))+Key,Body->BodyAnimation->Clips.FindRef(FName(Key))!=nullptr);
     Pawn->SetActorTickEnabled(false);Body->SetComponentTickEnabled(false);
     const bool ReloadClearance=FParse::Param(*Params,TEXT("ReloadClearance"));
     const bool QuickClearance=FParse::Param(*Params,TEXT("QuickClearance"));
@@ -78,27 +91,19 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolBodyReview(const FString& Para
     FString GeometryRoot;const bool GeometryReview=FParse::Value(*Params,TEXT("Geometry="),GeometryRoot);
     FPistolReloadSkinProbe SkinProbe;
     if(ReloadClearance||DualStandards||Completion||GeometryReview)SkinProbe.Initialize(Body->GetBodyMesh());
-    const auto TickPose=[](USkeletalMeshComponent* Mesh,float Delta=0.f)
+    FPistolReviewSession Session{Params,World,Model,Pawn,PC,Body,Seed,Check,Observations,
+                                 SkinProbe,CaseFilter,GeometryRoot,GeometryReview};
+    if(FParse::Param(*Params,TEXT("PistolCasesR2")))
     {
-        ++GFrameCounter;Mesh->TickAnimation(Delta,false);Mesh->RefreshBoneTransforms();Mesh->UpdateChildTransforms();
-    };
-    const auto Rigid=[](FTransform T){T.SetScale3D(FVector::OneVector);return T;};
-    struct FVariant {const TCHAR* Definition;const TCHAR* Slot;const TCHAR* Part;};
-    const FVariant Variants[]={
-        {TEXT("ue_m1911"),TEXT(""),TEXT("")},{TEXT("ue_g18"),TEXT(""),TEXT("")},
-        {TEXT("ue_pit_viper2011"),TEXT(""),TEXT("")},{TEXT("ue_dan_wesson715"),TEXT(""),TEXT("")},
-        {TEXT("ue_rsh12"),TEXT(""),TEXT("")},{TEXT("ue_g18"),TEXT("magazine"),TEXT("g18_drum_50")},
-        {TEXT("ue_m1911"),TEXT("magazine"),TEXT("ext_mag")},
-        {TEXT("ue_g18"),TEXT("magazine"),TEXT("ext_mag")},
-        {TEXT("ue_pit_viper2011"),TEXT("magazine"),TEXT("ext_mag")},
-        {TEXT("ue_rsh12"),TEXT("underbarrel"),TEXT("vertical_foregrip")},
-        {TEXT("ue_rsh12"),TEXT("underbarrel"),TEXT("canted_foregrip")},
-        {TEXT("ue_rsh12"),TEXT("underbarrel"),TEXT("prism_handstop")},
-        {TEXT("ue_rsh12"),TEXT("underbarrel"),TEXT("angled_foregrip")}
-    };
-    if(FParse::Param(*Params,TEXT("OffhandKnife")))
+#include "PistolPartsR2.inl"
+    }
+    else if(FParse::Param(*Params,TEXT("PairPlayback")))
     {
-#include "PistolOffhandKnifeReview.inl"
+        if(const int32 Code=ReviewPistolPair(Session))return Code;
+    }
+    else if(FParse::Param(*Params,TEXT("OffhandKnife")))
+    {
+        if(const int32 Code=ReviewPistolKnife(Session))return Code;
     }
     else if(FParse::Param(*Params,TEXT("NetworkIdentity")))
     {
@@ -106,11 +111,11 @@ int32 UShotgunAttachmentAuditCommandlet::RunPistolBodyReview(const FString& Para
     }
     else if(Completion)
     {
-#include "PistolCompletionReview.inl"
+        ReviewPistolCompletion(Session);
     }
     else if(DualStandards)
     {
-#include "DualPistolStandardsReview.inl"
+        ReviewPistolStandards(Session);
     }
     else for(const auto& Variant:Variants)for(int32 Side=0;Side<2;++Side)
     {

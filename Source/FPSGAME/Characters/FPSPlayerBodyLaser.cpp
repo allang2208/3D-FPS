@@ -79,6 +79,15 @@ bool UFPSPlayerBodyComponent::ResolveLaserSample(uint8 Rig,uint8 Part,uint32 Sch
     const auto& Weapon=MotionBindings[Rig].Definition;
     const FString& Instance=Weapon.AttachHand==1?DisplayState.OffhandInstance:DisplayState.WeaponInstance;
     if(Weapon.GunInstance!=Instance||Weapon.MotionSchema!=Schema)return false;
+    // Body and loadout replication can arrive in either order on a join.
+    // Never reuse the other Pit Viper's ray or an unbound previous skin.
+    if(DisplayState.bDual&&Weapon.GunDefinition==TEXT("ue_pit_viper2011"))
+    {
+        if(Instance.IsEmpty()||!HasMatchingMotionRig(Rig)||!Weapon.Parts.IsValidIndex(Part))return false;
+        const auto& Frame=DisplayState.Contacts.Rigs[Rig];
+        if(!Frame.Visible||!Frame.VisibleParts.IsValidIndex(Part)||!Frame.VisibleParts[Part]||
+            !TacticalDeviceVariants::IsLaser(Weapon.Parts[Part].TacticalKind.ToString()))return false;
+    }
     for(const auto& Sample:DisplayState.Lasers)
         if(Sample.RigIndex==Rig&&Sample.PartIndex==Part&&Sample.Schema==Schema)
         {Out=Sample;return true;}

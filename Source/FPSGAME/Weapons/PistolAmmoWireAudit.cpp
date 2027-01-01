@@ -1,4 +1,5 @@
 #include "ShotgunWireAudit.h"
+#include "PistolCheckFixtureR2.h"
 #include "../FPSGAMECharacter.h"
 #include "../UI/ColdSteelStatusModel.h"
 #include "../Multiplayer/PistolAmmoHelpers.h"
@@ -46,7 +47,6 @@ FString Name(const FCase& C)
 FColdSteelProfile Seed(UColdSteelStatusModel* Model,const FString& Id,const FCase& C)
 {
     auto S=Model->Snapshot();S.Items.Reset();S.ActiveWeaponSlot=6;S.ActiveProductionTool.Reset();S.DungeonRun={};S.AmmoPouch.Reset();
-    for(const auto& Type:Model->AmmoCatalog())if(Type.Enabled)S.AmmoPouch.Add(Type.Id,C.Pair?5:100);
     auto Gun=Model->CreateItem(C.Definition);Gun.InstanceId=Id;Gun.Place=1;Gun.Cell=C.Side?8:6;Gun.Magazine=C.Empty?0:2;Gun.VirtualMagazineAmmo=0;
     if(C.Loader)
     {
@@ -57,6 +57,8 @@ FColdSteelProfile Seed(UColdSteelStatusModel* Model,const FString& Id,const FCas
     PistolAmmo::SetCases(Gun,C.Definition==TEXT("ue_rsh12")?5:6);S.Items.Add(Gun);
     if(C.Pair){auto Other=Model->CreateItem(TEXT("ue_pit_viper2011"));Other.InstanceId=Id+TEXT("_L");Other.Place=1;Other.Cell=8;Other.Magazine=2;S.Items.Add(Other);}
     if(C.Staff){auto Staff=Model->CreateItem(TEXT("ue_apprentice_staff"));Staff.Place=1;Staff.Cell=6;S.Items.Add(Staff);}
+    if(!PistolCheckR2::SeedReserves(Model,S,C.Pair?5:100))
+        UE_LOG(LogTemp,Error,TEXT("PISTOL_AMMO_WIRE unable to provision carried ammunition %s"),*Id);
     return S;
 }
 FString Alternate(UColdSteelStatusModel* Model,const FColdSteelItem& Gun)

@@ -6,6 +6,8 @@
 #include "../Movement/FPSFurnitureRestComponent.h"
 #include "FPSPlayerBodyPoses.h"
 #include "FPSBodyGrounding.h"
+#include "FPSBodyPistolMotion.h"
+#include "FPSBodySinglePistolSource.h"
 #include "FPSBodyMeleePose.h"
 #include "FPSBodySwordMotion.h"
 #include "FPSBodyHandAttackMotion.h"
@@ -119,10 +121,12 @@ struct FUpperLayer : FAnimNode_Base
     FPoseLink Base, Upper;
     float Weight = 0.f;
     TArray<FCompactPoseBoneIndex> UpperBones;
+    FCompactPoseBoneIndex UpperRoot=FCompactPoseBoneIndex(INDEX_NONE);
     virtual void Initialize_AnyThread(const FAnimationInitializeContext& C) override { Base.Initialize(C); Upper.Initialize(C); }
     virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& C) override
     {
         Base.CacheBones(C); Upper.CacheBones(C); UpperBones.Reset();
+        UpperRoot=FCompactPoseBoneIndex(INDEX_NONE);
         const auto& Bones=C.AnimInstanceProxy->GetRequiredBones();
         const auto& Ref=Bones.GetReferenceSkeleton();
         const int32 Spine=Ref.FindBoneIndex(TEXT("spine_01"));
@@ -131,6 +135,7 @@ struct FUpperLayer : FAnimNode_Base
             const FCompactPoseBoneIndex Compact(I);
             for(int32 Parent=Bones.GetSkeletonIndex(Compact);Parent!=INDEX_NONE;Parent=Ref.GetParentIndex(Parent))
                 if(Parent==Spine){UpperBones.Add(Compact);break;}
+            if(Bones.GetSkeletonIndex(Compact)==Spine)UpperRoot=Compact;
         }
     }
     virtual void Update_AnyThread(const FAnimationUpdateContext& C) override { Base.Update(C); Upper.Update(C); }
@@ -146,6 +151,8 @@ struct FUpperLayer : FAnimNode_Base
         }
     }
 };
+
+#include "FPSBodySinglePistolSourceLayer.inl"
 
 // Small world-body corrections. Bone transforms are derived locally, never replicated.
 struct FControls : FAnimNode_Base
@@ -247,6 +254,32 @@ struct FControls : FAnimNode_Base
     uint8 LastActionWristMask=0;
     FTransform LeftGrip=FTransform::Identity;
     bool bLeftGrip=false;
+    uint8 SeatedG18DrumHands=0;
+    bool bDualPistolReference=false;
+    bool bSinglePistolReference=false;
+    FFPSBodySinglePistolContact SingleContact;
+    FTransform LastPistolTorso=FTransform::Identity;
+    FPoseLink DualShot[2],DualShotBase[2];
+    float DualShotWeight[2]={0.f,0.f};
+    TArray<FCompactPoseBoneIndex> DualSourceBones[2];
+    TArray<FTransform> DualSourceLast[2],DualSourceEntry[2];
+    FName DualSourceChannel[2];
+    FString DualSourceInstance[2];
+    float DualSourceAge[2]={1.f,1.f};
+
+    bool PistolArmActive(int32 Side) const
+    {
+        if(!State.bDual||!FPSBodyPistolMotion::OwnsHand(State,Side)||
+            FPSBodyPoses::Traversing(State.Motion)||State.Action==EFPSBodyAction::Dead)return false;
+        if(Side==1&&(State.Action==EFPSBodyAction::DoorPush||
+           (State.Action==EFPSBodyAction::Cast&&State.Contacts.Channel!=TEXT("StaffCast"))))return false;
+        return true;
+    }
+    bool DualSourceOwnsArm(int32 Side) const;
+    void ApplyDualSourceShot(FPoseContext& Out);
+    void AimDualSourceArms(FCSPose<FCompactPose>& Pose);
+    void BlendDualSourceTransition(FPoseContext& Out);
+
     FControls()
     {
         Pelvis.BoneName=TEXT("pelvis");Spine.BoneName=TEXT("spine_03");
@@ -255,7 +288,7 @@ struct FControls : FAnimNode_Base
         Feet[0].BoneName=TEXT("foot_r");Feet[1].BoneName=TEXT("foot_l");
         Toes[0].BoneName=TEXT("ball_r");Toes[1].BoneName=TEXT("ball_l");
     }
-    virtual void Initialize_AnyThread(const FAnimationInitializeContext& C) override { Source.Initialize(C);Neutral.Initialize(C);Grip.Initialize(C);Sword.Initialize(C);StaffCast.Initialize(C);StaffCarry.Initialize(C);BookCarry.Initialize(C);BookPush.Initialize(C);Consume.Initialize(C);BowNative.Initialize(C); }
+    virtual void Initialize_AnyThread(const FAnimationInitializeContext& C) override { Source.Initialize(C);Neutral.Initialize(C);Grip.Initialize(C);Sword.Initialize(C);StaffCast.Initialize(C);StaffCarry.Initialize(C);BookCarry.Initialize(C);BookPush.Initialize(C);Consume.Initialize(C);BowNative.Initialize(C);for(int32 Side=0;Side<2;++Side){DualShot[Side].Initialize(C);DualShotBase[Side].Initialize(C);} }
     virtual void CacheBones_AnyThread(const FAnimationCacheBonesContext& C) override
     {
         Source.CacheBones(C);Neutral.CacheBones(C);Grip.CacheBones(C);Sword.CacheBones(C);StaffCast.CacheBones(C);StaffCarry.CacheBones(C);BookCarry.CacheBones(C);BookPush.CacheBones(C);Consume.CacheBones(C);bHasHandHistory=false;bHadSwordPair=false;bHasSwordRestTorso=false;const auto& Bones=C.AnimInstanceProxy->GetRequiredBones();
@@ -290,6 +323,19 @@ struct FControls : FAnimNode_Base
         for(int32 I=0;I<LibraryArmBones.Num();++I)
             for(int32 Parent=Bones.MakeMeshPoseIndex(FCompactPoseBoneIndex(I)).GetInt();Parent!=INDEX_NONE;Parent=Ref.GetParentIndex(Parent))
                 for(int32 Side=0;Side<2;++Side)if(Parent==ArmRoots[Side])LibraryArmBones[I]|=1<<Side;
+        for(int32 Side=0;Side<2;++Side)
+        {
+            DualShot[Side].CacheBones(C);DualShotBase[Side].CacheBones(C);
+            DualSourceBones[Side].Reset();DualSourceLast[Side].Reset();DualSourceEntry[Side].Reset();
+            DualSourceChannel[Side]=NAME_None;DualSourceInstance[Side].Reset();DualSourceAge[Side]=1.f;
+            const int32 Wrist=Ref.FindBoneIndex(Hands[Side].BoneName);
+            for(int32 I=0;I<LibraryArmBones.Num();++I)
+            {
+                const int32 MeshBone=Bones.MakeMeshPoseIndex(FCompactPoseBoneIndex(I)).GetInt();
+                if((LibraryArmBones[I]&(1<<Side))&&Wrist!=INDEX_NONE&&!Ref.BoneIsChildOf(MeshBone,Wrist))
+                    DualSourceBones[Side].Add(FCompactPoseBoneIndex(I));
+            }
+        }
         StaffMotionBones.Init(0,Bones.GetCompactPoseNumBones());
         BookMotionBones.Init(0,Bones.GetCompactPoseNumBones());
         const int32 BookHand=Ref.FindBoneIndex(TEXT("hand_l"));
@@ -360,7 +406,7 @@ struct FControls : FAnimNode_Base
             }
         }
     }
-    virtual void Update_AnyThread(const FAnimationUpdateContext& C) override { Source.Update(C);Neutral.Update(C);Grip.Update(C);if(SwordWeight>ZERO_ANIMWEIGHT_THRESH)Sword.Update(C);if(bStaffCastActive)StaffCast.Update(C);if(bStaffCarryActive)StaffCarry.Update(C);if(bBookCarryActive)BookCarry.Update(C);if(bBookPushActive)BookPush.Update(C);if(ConsumeWeight>ZERO_ANIMWEIGHT_THRESH)Consume.Update(C);if(NativeBowWeight>ZERO_ANIMWEIGHT_THRESH)BowNative.Update(C); }
+    virtual void Update_AnyThread(const FAnimationUpdateContext& C) override { Source.Update(C);Neutral.Update(C);Grip.Update(C);if(SwordWeight>ZERO_ANIMWEIGHT_THRESH)Sword.Update(C);if(bStaffCastActive)StaffCast.Update(C);if(bStaffCarryActive)StaffCarry.Update(C);if(bBookCarryActive)BookCarry.Update(C);if(bBookPushActive)BookPush.Update(C);if(ConsumeWeight>ZERO_ANIMWEIGHT_THRESH)Consume.Update(C);if(NativeBowWeight>ZERO_ANIMWEIGHT_THRESH)BowNative.Update(C);for(int32 Side=0;Side<2;++Side)if(bDualPistolReference&&DualShotWeight[Side]>ZERO_ANIMWEIGHT_THRESH){DualShot[Side].Update(C);DualShotBase[Side].Update(C);} }
     void BlendNativeBow(FPoseContext& Out,FCSPose<FCompactPose>& Pose);
     void BlendStaffCarry(FPoseContext& Out,FCSPose<FCompactPose>& Pose);
     void BlendStaffStrike(FPoseContext& Out,FCSPose<FCompactPose>& Pose);
@@ -429,6 +475,7 @@ struct FControls : FAnimNode_Base
     {
         Source.Evaluate(Out);const auto& Bones=Out.Pose.GetBoneContainer();
         if(!Pelvis.IsValidToEvaluate(Bones)||!Spine.IsValidToEvaluate(Bones))return;
+        ApplyDualSourceShot(Out);
         FTransform FootTargets[2];FVector KneePoles[2];
         const float LegCrouch=bAuthoredTraversal?0.f:Crouch;
         if(LegCrouch>ZERO_ANIMWEIGHT_THRESH)
@@ -615,13 +662,14 @@ struct FControls : FAnimNode_Base
         auto SpinePose=Pose.GetComponentSpaceTransform(Spine.GetCompactPoseIndex(Bones));
         // Manny's mesh faces +Y; mesh-X is the pitch axis.
         const float MotionPitch=Motion==EFPSBodyMotion::Slide?18.f:Motion==EFPSBodyMotion::Dodge?-12.f*MotionState.MotionDirection.Y*FMath::Sin(PI*MT):Traversing&&!bAuthoredTraversal?-12.f*FMath::Sin(PI*MT):0.f;
-        const float Pitch=FMath::Clamp(State.AimPitch,-70.f,70.f)*.65f-4.f*Shot-6.f*Crouch+MotionPitch*MotionWeight;
+        const float Pitch=FMath::Clamp(State.AimPitch,-70.f,70.f)*.65f-4.f*Shot*(bDualPistolReference?0.f:1.f)-6.f*Crouch+MotionPitch*MotionWeight;
         SpinePose.SetRotation(FQuat(FVector::ForwardVector,FMath::DegreesToRadians(Pitch))*SpinePose.GetRotation());
         if(Motion==EFPSBodyMotion::Dodge)
             SpinePose.SetRotation(FQuat(FVector::RightVector,.16f*MotionState.MotionDirection.X*FMath::Sin(PI*MT)*MotionWeight)*SpinePose.GetRotation());
         TArray<FBoneTransform,TInlineAllocator<1>> SpineChange;SpineChange.Emplace(Spine.GetCompactPoseIndex(Bones),SpinePose);
         Pose.LocalBlendCSBoneTransforms(SpineChange,1.f);
-        if(Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
+        AimDualSourceArms(Pose);
+        if(!bSinglePistolReference&&Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
         {
             FTransform Targets[2]={Pose.GetComponentSpaceTransform(Hands[0].GetCompactPoseIndex(Bones)),Pose.GetComponentSpaceTransform(Hands[1].GetCompactPoseIndex(Bones))};
             const bool Melee=State.Family==TEXT("Melee")||State.Family==TEXT("Tool");
@@ -803,7 +851,7 @@ struct FControls : FAnimNode_Base
                     ElbowPole=Pose.GetComponentSpaceTransform(Shoulder).GetLocation()+
                         SwordTorsoRotation.RotateVector(FVector(I==0?-40:40,10,-35)*PoseScale);
                 }
-                if(!BowActive&&(AdjustHand[I]||(bHasHandHistory&&Blend<1.f)))Solve(Pose,Hands[I],Targets[I],ElbowPole,1.f);
+                if(!BowActive&&!DualSourceOwnsArm(I)&&(AdjustHand[I]||(bHasHandHistory&&Blend<1.f)))Solve(Pose,Hands[I],Targets[I],ElbowPole,1.f);
                 LastHands[I]=Pose.GetComponentSpaceTransform(Hands[I].GetCompactPoseIndex(Bones));
             }
             if(BowActive)
@@ -852,13 +900,35 @@ struct FControls : FAnimNode_Base
                 R.Reset();R.Emplace(B,Nod);Pose.LocalBlendCSBoneTransforms(R,1.f);
             }
         }
-        FitStaffArm(Pose);
+        if(bSinglePistolReference&&Hands[0].IsValidToEvaluate(Bones)&&Hands[1].IsValidToEvaluate(Bones))
+        {
+            // The primary arm stays on the authored take. Only the opposite
+            // palm follows the seated grip or the physically moving magazine.
+            const int32 Primary=FPSBodySinglePistolSource::Primary(State);
+            const int32 Support=1-Primary;
+            const auto Wrist=Hands[Primary].GetCompactPoseIndex(Bones);
+            const auto FreeWrist=Hands[Support].GetCompactPoseIndex(Bones);
+            const auto& Action=Primary?State.LeftHand:State.RightHand;
+            const FVector Pole=FVector(Support?65.f:-65.f,10.f,105.f-40.f*Crouch)*PoseScale;
+            if(Action.bReloading)
+            {
+                if(SingleContact.OperationWeight>ZERO_ANIMWEIGHT_THRESH)
+                    Solve(Pose,Hands[Support],SingleContact.Operation*Pose.GetComponentSpaceTransform(Wrist),Pole,SingleContact.OperationWeight);
+            }
+            else if(SingleContact.bReady)
+                Solve(Pose,Hands[Support],SingleContact.Ready*Pose.GetComponentSpaceTransform(Wrist),Pole,1.f);
+            LastHands[Primary]=Pose.GetComponentSpaceTransform(Wrist);
+            LastHands[Support]=Pose.GetComponentSpaceTransform(FreeWrist);
+            bHasHandHistory=true;
+        }
+        else FitStaffArm(Pose);
         // Safe conversion only writes bones still marked as component space.
         // Ancestor corrections (including an identity chest reaction) can have
         // already converted solved arms/legs back to local space in this pose.
         // Preserve those locals instead of retaining the original idle animation.
         Out.Pose=Pose.GetPose();
         FCSPose<FCompactPose>::ConvertComponentPosesToLocalPosesSafe(Pose,Out.Pose);
+        BlendDualSourceTransition(Out);
         if(bStaffCastActive)
         {
             LastStaffCastPose.SetNum(Bones.GetCompactPoseNumBones());
@@ -931,6 +1001,7 @@ struct FControls : FAnimNode_Base
     }
 };
 
+#include "FPSBodyDualPistolSource.inl"
 #include "FPSBodySwordPose.inl"
 #include "FPSBodyStaffCastPose.inl"
 #include "FPSBodyBowPose.inl"
@@ -954,6 +1025,11 @@ struct FProxy : FAnimInstanceProxy
     FTraversalLayer TraversalLayer;
     FTraversalPlayback TraversalPlayback;
     FAnimNode_TwoWayBlend Walk,Jog,Pace,Movement,AirFallBlend,AirLandBlend,AirBlend,DeathBlend;
+    FAnimNode_SequenceEvaluator_Standalone DualReady,DualWalk,DualJog,DualSprint,DualShot[2],DualShotBase[2];
+    FAnimNode_TwoWayBlend DualPace,DualTravel,DualStance;
+    FSinglePistolSourceLayer SingleSource;
+    FAnimNode_SequenceEvaluator_Standalone SingleReady,SingleReload,SingleShot,SingleShotBase;
+    FUpperLayer DualUpper;
     FUpperLayer Upper,AirHold;
     FControls Controls;
     UAnimSequence* SwordAsset=nullptr;
@@ -982,7 +1058,18 @@ struct FProxy : FAnimInstanceProxy
         AirBlend.A.SetLinkNode(&Movement);AirBlend.B.SetLinkNode(&AirLandBlend);
         AirHold.Base.SetLinkNode(&AirBlend);AirHold.Upper.SetLinkNode(&Idle);
         Upper.Base.SetLinkNode(&AirHold);Upper.Upper.SetLinkNode(&Action);
-        Controls.Source.SetLinkNode(&Upper);Controls.Neutral.SetLinkNode(&Neutral);Controls.Grip.SetLinkNode(&Grip);
+        DualPace.A.SetLinkNode(&DualWalk);DualPace.B.SetLinkNode(&DualJog);
+        DualTravel.A.SetLinkNode(&DualReady);DualTravel.B.SetLinkNode(&DualPace);
+        DualStance.A.SetLinkNode(&DualTravel);DualStance.B.SetLinkNode(&DualSprint);
+        SingleSource.Base.SetLinkNode(&Upper);SingleSource.Upper.SetLinkNode(&SingleReady);
+        SingleSource.Action.SetLinkNode(&SingleReload);SingleSource.Shot.SetLinkNode(&SingleShot);SingleSource.ShotBase.SetLinkNode(&SingleShotBase);
+        DualUpper.Base.SetLinkNode(&SingleSource);DualUpper.Upper.SetLinkNode(&DualStance);
+        for(int32 Side=0;Side<2;++Side)
+        {
+            Controls.DualShot[Side].SetLinkNode(&DualShot[Side]);
+            Controls.DualShotBase[Side].SetLinkNode(&DualShotBase[Side]);
+        }
+        Controls.Source.SetLinkNode(&DualUpper);Controls.Neutral.SetLinkNode(&Neutral);Controls.Grip.SetLinkNode(&Grip);
         Controls.Sword.SetLinkNode(&Sword);
         Controls.StaffCast.SetLinkNode(&StaffCast);
         Controls.StaffCarry.SetLinkNode(&StaffCarry);
@@ -999,7 +1086,10 @@ struct FProxy : FAnimInstanceProxy
     virtual FAnimNode_Base* GetCustomRootNode() override {return &DeathBlend;}
     virtual void GetCustomNodes(TArray<FAnimNode_Base*>& Nodes) override
     {Nodes.Append({&Furniture,&FurnitureMirror,&FurnitureBlend,&FurnitureFloor,&Idle,&Neutral,&WalkA,&WalkB,&JogA,&JogB,&Walk,&Jog,&Pace,&Movement,
-        &AirJump,&AirFall,&AirLand,&AirFallBlend,&AirLandBlend,&AirBlend,&AirHold,&Action,&Upper,&Grip,&Sword,&StaffCast,&StaffCarry,&BookCarry,&BookPush,&Consume,&BowNative,&Controls,&Traversal,&TraversalLayer,&Death,&DeathBlend});}
+        &AirJump,&AirFall,&AirLand,&AirFallBlend,&AirLandBlend,&AirBlend,&AirHold,&Action,&Upper,
+        &SingleSource,&SingleReady,&SingleReload,&SingleShot,&SingleShotBase,
+        &DualReady,&DualWalk,&DualJog,&DualSprint,&DualPace,&DualTravel,&DualStance,&DualUpper,
+        &DualShot[0],&DualShot[1],&DualShotBase[0],&DualShotBase[1],&Grip,&Sword,&StaffCast,&StaffCarry,&BookCarry,&BookPush,&Consume,&BowNative,&Controls,&Traversal,&TraversalLayer,&Death,&DeathBlend});}
     virtual void PreUpdate(UAnimInstance* Instance,float Delta) override
     {
         FAnimInstanceProxy::PreUpdate(Instance,Delta);
@@ -1019,6 +1109,23 @@ struct FProxy : FAnimInstanceProxy
         FurnitureMirror.bEnabled=RestClip&&D->bFurnitureMirrored;
         FurnitureFloor.Weight=FurnitureBlend.Alpha;FurnitureFloor.Drop=D->FurnitureFootDrop;
         FurnitureFloor.bRaisedCover=D->bFurnitureRaisedCover;
+        auto* DualIdleClip=Clip(TEXT("DualPistol.Upper.Idle"));
+        auto* DualWalkClip=Clip(TEXT("DualPistol.Upper.Walk"));
+        auto* DualSprintClip=Clip(TEXT("DualPistol.Upper.Sprint"));
+        auto* SourceIdle=Clip(TEXT("DualPistol.Source.Idle"));
+        auto* SourceWalk=Clip(TEXT("DualPistol.Source.Walk"));
+        auto* SourceJog=Clip(TEXT("DualPistol.Source.Jog"));
+        auto* SourceSprint=Clip(TEXT("DualPistol.Source.Sprint"));
+        const bool SourceDual=D->BodyState.bDual&&IdleClip&&SourceIdle&&SourceWalk&&SourceJog&&SourceSprint&&
+            SourceIdle->GetSkeleton()==IdleClip->GetSkeleton()&&SourceWalk->GetSkeleton()==IdleClip->GetSkeleton()&&
+            SourceJog->GetSkeleton()==IdleClip->GetSkeleton()&&SourceSprint->GetSkeleton()==IdleClip->GetSkeleton();
+        if(SourceDual){DualIdleClip=SourceIdle;DualWalkClip=SourceWalk;DualSprintClip=SourceSprint;}
+        const bool DualNative=D->BodyState.bDual&&IdleClip&&DualIdleClip&&DualWalkClip&&DualSprintClip&&
+            DualIdleClip->GetSkeleton()==IdleClip->GetSkeleton()&&DualWalkClip->GetSkeleton()==IdleClip->GetSkeleton()&&
+            DualSprintClip->GetSkeleton()==IdleClip->GetSkeleton();
+        Controls.bDualPistolReference=SourceDual;
+        DualUpper.Weight=DualNative&&!FPSBodyPoses::Traversing(D->BodyState.Motion)&&D->BodyState.Action!=EFPSBodyAction::Dead?1.f:0.f;
+        Controls.SeatedG18DrumHands=D->SeatedG18DrumHands;
         UAnimSequence* SwordGrip=Clip(TEXT("Melee.Grip"));
         Set(Grip,SwordGrip,0.f,false);
         Controls.bSwordGrip=SwordGrip&&IdleClip&&SwordGrip->GetSkeleton()==IdleClip->GetSkeleton()
@@ -1073,6 +1180,61 @@ struct FProxy : FAnimInstanceProxy
         Controls.GaitPhase=GaitCycles;
         Set(WalkA,WA,Timing(WA).Sample(GaitCycles),true);Set(WalkB,WB,Timing(WB).Sample(GaitCycles),true);
         Set(JogA,JA,Timing(JA).Sample(GaitCycles),true);Set(JogB,JB,Timing(JB).Sample(GaitCycles),true);
+        Set(DualReady,DualIdleClip?DualIdleClip:IdleClip,D->Clock,true);
+        Set(DualWalk,DualWalkClip?DualWalkClip:IdleClip,Timing(DualWalkClip).Sample(GaitCycles),true);
+        Set(DualJog,SourceDual?SourceJog:(DualWalkClip?DualWalkClip:IdleClip),Timing(SourceDual?SourceJog:DualWalkClip).Sample(GaitCycles),true);
+        Set(DualSprint,DualSprintClip?DualSprintClip:IdleClip,Timing(DualSprintClip).Sample(GaitCycles),true);
+        DualPace.Alpha=SourceDual?Pace.Alpha:0.f;
+        DualTravel.Alpha=Movement.Alpha;
+        DualStance.Alpha=D->SprintAlpha*(1.f-D->CrouchAlpha);
+        for(int32 Side=0;Side<2;++Side)
+        {
+            auto* ShotClip=Clip(Side==0?TEXT("DualPistol.Source.FireRight"):TEXT("DualPistol.Source.FireLeft"));
+            const auto& Hand=Side==0?D->BodyState.RightHand:D->BodyState.LeftHand;
+            const float Age=D->Clock-Hand.LastShotAt;
+            const float Duration=ShotClip?ShotClip->GetPlayLength():0.f;
+            Controls.DualShotWeight[Side]=SourceDual&&ShotClip&&ShotClip->GetSkeleton()==IdleClip->GetSkeleton()&&Age>=0.f&&Age<Duration?
+                Ease(Age/.025f)*Ease((Duration-Age)/.12f):0.f;
+            Set(DualShot[Side],ShotClip?ShotClip:IdleClip,Age,false);
+            Set(DualShotBase[Side],ShotClip?ShotClip:IdleClip,0.f,false);
+        }
+        const bool NativeSingle=D->UsesNativeSinglePistolSource();
+        // Retain the same upper-body donor under the independent strike.
+        // Switching to the generic pistol spine for one bash rotates both
+        // shoulders again on return and can move the free hand a full arm span.
+        const bool SingleStrike=D->BodyState.Action==EFPSBodyAction::GunBash&&
+            (FPSBodyPistolMotion::IsRightSingle(D->BodyState)||FPSBodyPistolMotion::HasRightSupport(D->BodyState))&&
+            D->BodyState.Motion==EFPSBodyMotion::Ground&&Clip(TEXT("SinglePistol.Source.Idle"));
+        Controls.bSinglePistolReference=NativeSingle;SingleSource.Weight=(NativeSingle||SingleStrike)?1.f:0.f;SingleSource.Delta=Dt;
+        const FString SinglePrefix=TEXT("SinglePistol.Source.");
+        const bool SingleCrouched=D->CrouchAlpha>.5f;
+        const FString ReadyRole=(SingleCrouched?TEXT("Crouch."):TEXT(""))+FString(D->Speed>10.f?TEXT("Walk"):TEXT("Idle"));
+        auto* SingleReadyClip=Clip(SinglePrefix+ReadyRole);
+        if(!SingleReadyClip)SingleReadyClip=Clip(SinglePrefix+TEXT("Idle"));
+        const auto ReloadSample=FPSBodySinglePistolSource::Reload(D->BodyState);
+        const FString ReloadRole=(SingleCrouched?TEXT("Crouch."):TEXT(""))+ReloadSample.Phase;
+        auto* SingleReloadClip=ReloadSample.Active?Clip(SinglePrefix+ReloadRole):nullptr;
+        if(ReloadSample.Active&&!SingleReloadClip)SingleReloadClip=Clip(SinglePrefix+ReloadSample.Phase);
+        auto* SingleFireClip=Clip(SinglePrefix+TEXT("Fire"));
+        const float SingleShotAt=FPSBodySinglePistolSource::Primary(D->BodyState)==1?D->BodyState.LeftHand.LastShotAt:D->BodyState.LastShotAt;
+        const float SingleShotAge=D->Clock-SingleShotAt;
+        const float SingleFireLength=SingleFireClip?SingleFireClip->GetPlayLength():0.f;
+        SingleSource.ActionWeight=ReloadSample.Active&&SingleReloadClip?1.f:0.f;
+        SingleSource.ShotWeight=NativeSingle&&!ReloadSample.Active&&SingleShotAge>=0.f&&SingleShotAge<SingleFireLength?
+            Ease(SingleShotAge/.02f)*Ease((SingleFireLength-SingleShotAge)/.10f):0.f;
+        SingleSource.Key=FName(ReloadSample.Active?ReloadRole:ReadyRole);
+        SingleSource.Instance=FPSBodySinglePistolSource::Primary(D->BodyState)==1?D->BodyState.OffhandInstance+TEXT("/left"):D->BodyState.WeaponInstance+TEXT("/right");
+        Set(SingleReady,SingleReadyClip?SingleReadyClip:IdleClip,D->Speed>10.f?Timing(SingleReadyClip).Sample(GaitCycles):D->Clock,true);
+        Set(SingleReload,SingleReloadClip?SingleReloadClip:IdleClip,ReloadSample.Fraction*(SingleReloadClip?SingleReloadClip->GetPlayLength():0.f),false);
+        Set(SingleShot,SingleFireClip?SingleFireClip:IdleClip,SingleShotAge,false);
+        Set(SingleShotBase,SingleFireClip?SingleFireClip:IdleClip,0.f,false);
+        Controls.SingleContact=D->SinglePistolContact;
+        if(!Controls.SingleContact.bReady)
+        {
+            const bool Left=FPSBodySinglePistolSource::Primary(D->BodyState)==1;
+            Controls.SingleContact.bReady=Left?D->bHasRightGrip:D->bHasLeftGrip;
+            Controls.SingleContact.Ready=Left?D->RightGripFromLeft:D->LeftGripFromRight;
+        }
         UAnimSequence* JumpClip=(D->bAirRunJump&&Clip(TEXT("JumpRun")))?Clip(TEXT("JumpRun")):Clip(TEXT("Jump"));
         UAnimSequence* FallClip=Clip(TEXT("Fall"));
         UAnimSequence* LandClip=Clip(TEXT("Land"));
@@ -1352,6 +1514,18 @@ struct FProxy : FAnimInstanceProxy
         Set(Death,Clip(TEXT("Dead")),Elapsed,false);DeathBlend.Alpha=D->BodyState.Action==EFPSBodyAction::Dead?Ease(Elapsed/.12f):0.f;
     }
 };
+}
+
+bool UFPSPlayerBodyAnimInstance::UsesNativeSinglePistolSource() const
+{
+    const auto* Component=GetSkelMeshComponent();
+    if(!FPSBodySinglePistolSource::Eligible(BodyState)||!Component||!Component->GetSkeletalMeshAsset())return false;
+    for(const TCHAR* Key:{TEXT("Idle"),TEXT("Fire"),TEXT("Reload.Init"),TEXT("Reload.Loop"),TEXT("Reload.End")})
+    {
+        const auto* Asset=Clips.FindRef(FName(FString(TEXT("SinglePistol.Source."))+Key)).Get();
+        if(!Asset||Asset->GetSkeleton()!=Component->GetSkeletalMeshAsset()->GetSkeleton())return false;
+    }
+    return true;
 }
 
 void UFPSPlayerBodyAnimInstance::NativeUpdateAnimation(float Delta)

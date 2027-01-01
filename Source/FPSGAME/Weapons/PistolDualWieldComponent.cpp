@@ -5,6 +5,7 @@ using namespace DualPistolEquipment;
 #include "../Skills/LightningHasteSpeed.h"
 #include "../Characters/FPSPlayerBodyComponent.h"
 #include "DualPistolReloadTiming.h"
+#include "PistolFamilyR3.h"
 #include "FullAutoTrigger.h"
 #include "TacticalDeviceVariants.h"
 #include "G18WeaponAssets.h"
@@ -137,9 +138,196 @@ void UPistolDualWieldComponent::TryCowboyReload()
     }
 }
 
+namespace
+{
+void MatchX13Yield(FDualPistolHand& Lead, FDualPistolHand& Support)
+{
+    if(Lead.Item.Definition!=G18WeaponAssets::Definition && Support.Item.Definition!=G18WeaponAssets::Definition)return;
+    if(!Lead.Action || !Support.Action)return;
+    // Keep both clocks alive to the handoff, never hold the last frame below the screen.
+    Support.ActionRate=Lead.ActionRate*Support.Action->GetPlayLength()/FMath::Max(.01f,Lead.Action->GetPlayLength());
+}
+}
+// Use the outgoing rig while it is still the equipped pair. Only a local
+// wheel request can queue this beat. A profile refresh is always immediate.
+bool UPistolDualWieldComponent::BeginWheelHolster()
+{
+    if(WheelPhase!=EWheelPhase::None)return true;
+    if(!IsPair() || !Profile || !Player || !InputAvailable() || !Player->IsLocallyControlled() ||
+       HasHeldTrigger() || Player->IsChoosingAmmo() || Player->IsCastBlockingLeftHandAction() ||
+       Player->IsSprinting() || Player->IsDodging() || Player->IsSwitchingWeapon() ||
+       !MatchesEquipment(Profile,true))return false;
+    const TCHAR* Names[2]={};
+    for(int32 Side=0;Side<2;++Side)
+    {
+        const auto& H=Hands[Side];
+        if((!PistolFamilyR3::SupportsPair(*H.Item.Definition) && !H.bMW19Akimbo) || !H.Anim || !H.Mesh || H.Reloading ||
+           H.Action || H.ReloadQueued || H.Pending)return false;
+        Names[Side]=(!H.Revolver && (H.Rounds==0 || WeaponReloadStages::NeedsCycle(H.Item)))?TEXT("holster_empty"):TEXT("holster");
+        const auto* Clip=H.Clips.FindRef(Names[Side]).Get();
+        if(!Clip || Clip->GetPlayLength()<=.01f)return false;
+    }
+    // Scale the short return by the same handling modifiers as the draw.
+    const float DrawSpeed=LightningHaste::ActionSpeed(Player)*FMath::Min(
+        float(Hands[0].Stats.EquipRate()),float(Hands[1].Stats.EquipRate()));
+    const float Duration=FMath::Clamp(.18f/FMath::Max(.01f,DrawSpeed),.11f,.26f);
+    for(int32 Side=0;Side<2;++Side)
+        StartAction(Side,Names[Side],Hands[Side].Clips.FindRef(Names[Side])->GetPlayLength()/Duration);
+    WheelPhase=EWheelPhase::Lower;
+    return true;
+}
+
+void UPistolDualWieldComponent::CancelWheelHolster(bool Recover)
+{
+    if(WheelPhase==EWheelPhase::None)return;
+    WheelPhase=EWheelPhase::None;
+    for(int32 Side=0;Side<2;++Side)
+    {
+        auto& H=Hands[Side];
+        if(!H.Action || (H.Action!=H.Clips.FindRef(TEXT("holster")) && H.Action!=H.Clips.FindRef(TEXT("holster_empty"))))continue;
+        StopAction(Side,false);
+        if(Recover)
+            StartAction(Side,(!H.Revolver && (H.Rounds==0 || WeaponReloadStages::NeedsCycle(H.Item)))?TEXT("equip_empty"):TEXT("equip"));
+    }
+}
+
+bool UPistolDualWieldComponent::AdvanceWheelHolster(float Delta)
+{
+    if(WheelPhase==EWheelPhase::None)return false;
+    if(!IsPair() || !Profile || !MatchesEquipment(Profile,true) || !InputAvailable() ||
+        Player->IsCastBlockingLeftHandAction() || Player->IsTraversing())
+    {
+        CancelWheelHolster(false);
+        return false;
+    }
+    bool Done=true;
+    for(int32 Side=0;Side<2;++Side)
+    {
+        auto& H=Hands[Side];
+        if(!H.Action || (H.Action!=H.Clips.FindRef(TEXT("holster")) && H.Action!=H.Clips.FindRef(TEXT("holster_empty"))))
+        {
+            CancelWheelHolster(false);
+            return false;
+        }
+        H.ActionTime=FMath::Min(SampleActionTime(Side),H.Action->GetPlayLength());
+        Done&=H.ActionTime>=H.Action->GetPlayLength();
+        Pose(Side,Delta);
+    }
+    if(!Done)return true;
+    if(WheelPhase==EWheelPhase::Lower)
+    {
+        // CycleWeapon may synchronously rebuild both hands. Never retain a hand
+        // reference across that call. Clients wait for the ordinary loadout reply.
+        WheelPhase=EWheelPhase::Submitted;
+        if(!Profile->CycleWeapon())CancelWheelHolster(true);
+    }
+    else
+    {
+        const auto* PS=Player->GetPlayerState<AColdSteelPlayerState>();
+        if(GetNetMode()!=NM_Client || !PS || !PS->InventoryRequestPending())
+            CancelWheelHolster(true);
+    }
+    return true;
+}
+
+bool UPistolDualWieldComponent::BeginPairInspect()
+{
+    if(WheelPhase!=EWheelPhase::None)return false;
+    if(Player && Player->IsLoneLeftHandRig() && PistolFamilyR3::SupportsPair(*Hands[1].Item.Definition))
+    {
+        auto& H=Hands[1];
+        if(InspectLead==1){EndPairInspect();return true;}
+        if(!InputAvailable() || HasHeldTrigger() || H.Action || H.ReloadQueued || H.Reloading ||
+            Player->IsChoosingAmmo() || Player->IsCastBlockingLeftHandAction() || Player->IsSwitchingWeapon())return false;
+        Player->ExitSprintForWeapon();
+        Player->SetAimingState(false);
+        StartAction(1,H.Rounds==0||WeaponReloadStages::NeedsCycle(H.Item)?TEXT("inspect_empty"):TEXT("inspect"),LightningHaste::ActionSpeed(Player));
+        if(H.Action)InspectLead=1;
+        return H.Action!=nullptr;
+    }
+    if(!IsPair() || !Player || !InputAvailable() || Player->IsChoosingAmmo() || Player->IsCastBlockingLeftHandAction()
+        || IsQuickCombatActive() || Player->IsSwitchingWeapon() || HasHeldTrigger())return false;
+    if(InspectLead!=INDEX_NONE){EndPairInspect();return true;}
+    for(const auto& H:Hands)
+    {
+        if((!PistolFamilyR3::SupportsPair(*H.Item.Definition) && !H.bMW19Akimbo) || H.Action || H.ReloadQueued || H.Reloading)return false;
+        if(H.Revolver)
+        {
+            for(const TCHAR* Key : {TEXT("inspect"),TEXT("yield")})
+                if(!H.Clips.FindRef(Key))return false;
+        }
+        else
+        {
+            for(const TCHAR* Key : {TEXT("inspect"),TEXT("inspect_empty"),TEXT("yield"),TEXT("yield_empty")})
+                if(!H.Clips.FindRef(Key))return false;
+        }
+    }
+    Player->ExitSprintForWeapon();
+    Player->SetAimingState(false);
+    InspectLead=0;
+    bStereoInspect=(Hands[0].bMW19Akimbo && Hands[1].bMW19Akimbo);
+    for(int32 Side=0;Side<2;++Side)
+    {
+        const auto& H=Hands[Side];
+        const bool Dry=!H.Revolver && (H.Rounds==0||WeaponReloadStages::NeedsCycle(H.Item));
+        const bool PlayInspect=bStereoInspect || Side==InspectLead;
+        StartAction(Side,PlayInspect?(Dry?TEXT("inspect_empty"):TEXT("inspect")):(Dry?TEXT("yield_empty"):TEXT("yield")),LightningHaste::ActionSpeed(Player));
+    }
+    if(!bStereoInspect)MatchX13Yield(Hands[0],Hands[1]);
+    return true;
+}
+
+void UPistolDualWieldComponent::EndPairInspect()
+{
+    if(InspectLead==INDEX_NONE)return;
+    InspectLead=INDEX_NONE;
+    bStereoInspect=false;
+    for(int32 Side=0;Side<2;++Side)
+    {
+        const auto& H=Hands[Side];
+        if(!H.Action)continue;
+        for(const TCHAR* Key : {TEXT("inspect"),TEXT("inspect_empty"),TEXT("yield"),TEXT("yield_empty")})
+            if(H.Action==H.Clips.FindRef(Key)){StopAction(Side,false);break;}
+    }
+}
+
+void UPistolDualWieldComponent::AdvancePairInspect()
+{
+    if(InspectLead==1 && bOffhandOnly && PistolFamilyR3::SupportsPair(*Hands[1].Item.Definition))
+    {
+        const auto& H=Hands[1];
+        if(!Player || !InputAvailable() || Player->IsChoosingAmmo() || Player->IsCastBlockingLeftHandAction() ||
+            !H.Action || H.Reloading || HasHeldTrigger() || SampleActionTime(1)+.001f>=H.Action->GetPlayLength())EndPairInspect();
+        return;
+    }
+    if(!IsPair() || !InputAvailable() || Player->IsSprinting() || Player->IsChoosingAmmo()
+        || Player->IsCastBlockingLeftHandAction() || HasHeldTrigger() || IsReloading())
+    {EndPairInspect();return;}
+    const auto& Lead=Hands[InspectLead];
+    if(!Lead.Action || !Hands[1-InspectLead].Action){EndPairInspect();return;}
+    if(bStereoInspect)
+    {
+        const bool Done0=SampleActionTime(0)+.001f>=Hands[0].Action->GetPlayLength();
+        const bool Done1=SampleActionTime(1)+.001f>=Hands[1].Action->GetPlayLength();
+        if(Done0 && Done1)EndPairInspect();
+        return;
+    }
+    if(SampleActionTime(InspectLead)+.001f<Lead.Action->GetPlayLength())return;
+    if(InspectLead==1){EndPairInspect();return;}
+    InspectLead=1;
+    for(int32 Side=0;Side<2;++Side)
+    {
+        const auto& H=Hands[Side];
+        const bool Dry=!H.Revolver && (H.Rounds==0 || WeaponReloadStages::NeedsCycle(H.Item));
+        StartAction(Side,Side==InspectLead?(Dry?TEXT("inspect_empty"):TEXT("inspect")):(Dry?TEXT("yield_empty"):TEXT("yield")),LightningHaste::ActionSpeed(Player));
+    }
+    MatchX13Yield(Hands[1],Hands[0]);
+}
+
 bool UPistolDualWieldComponent::IsEquipping() const
 {
     if(!bActive)return false;
+    if(WheelPhase!=EWheelPhase::None)return true;
     for(int32 Side=FirstHand();Side<2;++Side)
         if(Hands[Side].Action && (Hands[Side].Action==Hands[Side].Clips.FindRef(TEXT("equip"))
             || Hands[Side].Action==Hands[Side].Clips.FindRef(TEXT("equip_empty"))))return true;
@@ -148,6 +336,8 @@ bool UPistolDualWieldComponent::IsEquipping() const
 
 void UPistolDualWieldComponent::InterruptActions()
 {
+    WheelPhase=EWheelPhase::None;
+    EndPairInspect();
     CancelInputs();
     for(int32 Side=0;Side<Hands.Num();++Side)StopAction(Side);
 }
@@ -332,7 +522,7 @@ float UPistolDualWieldComponent::SampleActionTime(int32 Index) const
     const auto& H=Hands[Index];
     if(!H.Action)return H.ActionTime;
     float Time=FMath::Max(0.f,float(GetWorld()->GetTimeSeconds()-H.ActionStarted)*H.ActionRate);
-    if(H.Reloading && H.SourceLength>0.f && !bTwoHandedLone)
+    if(H.Reloading && H.SourceLength>0.f && !bTwoHandedLone && !H.bMW19Akimbo)
     {
         const float Length=FMath::Max(.001f,H.Action->GetPlayLength());
         Time=DualPistolReloadTiming::SourceTime(Time/Length*H.SourceLength,H.Revolver,H.ReloadSpeedloader)
@@ -345,6 +535,8 @@ void UPistolDualWieldComponent::Advance(float Delta)
 {
     AdvanceMeleePair(Delta);
     if(!bActive)return;
+    if(WheelPhase!=EWheelPhase::None && AdvanceWheelHolster(Delta))return;
+    if(InspectLead!=INDEX_NONE)AdvancePairInspect();
     Clock+=Delta;
     UpdateAimTarget(Delta);
     const FVector Eye=Player->FirstPersonCamera->GetComponentLocation();FHitResult Wall;
@@ -414,7 +606,7 @@ void UPistolDualWieldComponent::Advance(float Delta)
             }
             H.ActionTime=SampleActionTime(Side);
             if(H.Reloading)AdvanceReload(Side,Previous);
-            if(H.Action && H.ActionTime>=H.Action->GetPlayLength())
+            if(H.Action && InspectLead==INDEX_NONE && H.ActionTime>=H.Action->GetPlayLength())
             {
                 const bool Queued=H.ReloadQueued;StopAction(Side,false);H.ReloadQueued=Queued;
             }

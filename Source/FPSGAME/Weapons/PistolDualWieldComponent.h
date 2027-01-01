@@ -61,6 +61,7 @@ struct FDualPistolHand
     FString Recipe;
     FString PendingAmmoType;
     int32 Rounds=0, Cases=0, ReloadStart=0, ReloadCount=0, Seated=0, Pattern=0;
+    bool bMW19Akimbo=false;
     bool Revolver=false, Speedloader=false, ReloadSpeedloader=false, Suppressed=false;
     bool Held=false, Pending=false, Reloading=false, ReloadQueued=false, CasesCleared=false;
     bool ReloadCasesReleased=false, MagazineDropped=false;
@@ -100,6 +101,9 @@ public:
     bool HasHeldTrigger() const { return bActive && ((!bOffhandOnly && Hands[0].Held) || Hands[1].Held); }
     bool ClaimWorldMagazineDrop(int32 Index,const FString& Instance);
     bool IsReloading() const { return bActive && ((!bOffhandOnly && Hands[0].Reloading) || Hands[1].Reloading); }
+    bool BeginPairInspect();
+    bool BeginWheelHolster();
+    void EndPairInspect();
     bool IsEquipping() const;
     bool IsSingleActionCocking() const;
     // Reuse the pistol controller's GC-tracked cache for the single M1911
@@ -160,6 +164,13 @@ private:
     void ApplyMeleePairPose(int32 Index,FVector& Offset,FQuat& Rotation) const;
     bool bTwoHandedLone=false;
     FString MainHandInstance;
+    int32 InspectLead=INDEX_NONE;
+    bool bStereoInspect=false;
+    enum class EWheelPhase : uint8 { None, Lower, Submitted };
+    EWheelPhase WheelPhase=EWheelPhase::None;
+    void CancelWheelHolster(bool Recover);
+    bool AdvanceWheelHolster(float Delta);
+    void AdvancePairInspect();
     int32 FirstHand() const { return bOffhandOnly ? 1 : 0; }
     float Clock=0, Phase=0, SprintPhase=0;
     float AimInverseDistance=1.f/1200.f;
@@ -184,7 +195,7 @@ private:
     bool CompleteReloadMechanism(int32 Index,float Source);
     void TryFire(int32 Index);
     void StopAction(int32 Index,bool NetworkCancel=true);
-    void Cue(int32 Index,const FString& Name,float At,float Previous,float Now);
+    void Cue(int32 Index,const FString& Name,float At,float Previous,float Now,float Gain=.8f);
     void Pose(int32 Index,float Delta);
     bool InputAvailable() const;
     bool IsQuickCombatClip(int32 Index) const;

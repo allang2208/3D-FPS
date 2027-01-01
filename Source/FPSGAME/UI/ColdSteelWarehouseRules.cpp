@@ -1,4 +1,5 @@
 #include "ColdSteelWarehouseRules.h"
+#include "ColdSteelPistolPairRules.h"
 #include "ColdSteelSwapPlacement.h"
 #include "../Items/FoodSpoilage.h"
 using namespace ColdSteelInventory;
@@ -143,7 +144,7 @@ FColdSteelProposal Transfer(const TArray<FColdSteelItem>& Items,const FString& I
         }
         if(Destination==1&&(Cell==6||Cell==9))R.ActiveWeaponSlot=Cell;
     }
-    R.bValid=true;R.Reason.Empty();return R;
+    PistolPair::Finish(R,Items);return R;
 }
 int32 Category(const FColdSteelItem& I)
 {
