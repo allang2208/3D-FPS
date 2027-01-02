@@ -1,0 +1,13 @@
+{
+  "id": "CAT-FSRC-R01",
+  "scope": "核验 F:/FPSGAMEData/SourceAssets/UI 与 8 处 F 盘制作源目录的现役引用、迁移记录与历史归档属性，补全关联并原位保护现役及历史对照源。",
+  "base": "NonDSource135-20270102 · 底册 9 项（F其他源1+F制作源8）",
+  "passed": true,
+  "blocked": [],
+  "files": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/CAT-FSRC-R01/detail.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/CAT-FSRC-R01/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/NonDSource135/CAT-FSRC-R01/index.json"
+  ],
+  "note": "9 项核验完成并原位保留：UI 与 HighVillageDefense 为公共输入，Lockwood300_Ortho 为已关联，6 项历史源码/提示词/旧原型归为仅历史。"
+}

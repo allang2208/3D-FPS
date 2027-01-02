@@ -49,6 +49,9 @@ struct FGardenWeatherField
     double LastScan=-100.,LastMove=-100.,LastDrip=-100.;
     float DripA=-500.f,DripB=-500.f;
     bool bReady=false,bDormant=false;
+    // Construct exclusively in GardenWeather.cpp so allocation size and field layout
+    // can never drift across translation units during incremental builds.
+    static TSharedRef<FGardenWeatherField> Create();
     float OpenAt(const FVector& Point) const;
     void Refresh(UWorld* World,const FVector& Player,double Now);
     void Update(UWeatherSurfaceComponent& Owner,float Dt,int32 Quality,float Rain,float Wet);

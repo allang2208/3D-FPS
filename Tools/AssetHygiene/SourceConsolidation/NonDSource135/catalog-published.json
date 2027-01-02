@@ -1,0 +1,22 @@
+{
+  "before": "21ce50d1df543005aa542d9aff073f768afbc8435e336d0c4a9810e3be470614",
+  "after": "1be209fc3019cae3ab741c0c053676b55430b3d454060c07b6f6ef3542b2f464",
+  "owner": "ba3a197c-8109-4df0-adfc-ba89cb60762e",
+  "batch": "cat134_14c43c84f64f48bcb496b1ba",
+  "time": "2027-01-02 19:28:28",
+  "chkUpdated": 134,
+  "baseUpdated": 134,
+  "archiveAppended": [
+    448,
+    450
+  ],
+  "chkSummary": {
+    "total": 1900,
+    "已关联": 1032,
+    "公共输入": 260,
+    "待归属": 492,
+    "仅历史": 116
+  },
+  "backup": "F:/FPSGAMEData/RetiredSources/待转存NAS/收束台账/21ce50d1df543005aa542d9aff073f768afbc8435e336d0c4a9810e3be470614/FPSGAME_唯一制作源收束台账.xlsx",
+  "published": "2027-01-02 19:28:31"
+}

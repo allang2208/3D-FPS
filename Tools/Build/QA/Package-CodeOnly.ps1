@@ -8,6 +8,7 @@ param(
 
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../BuildWindow.ps1"
+. "$PSScriptRoot/Symbols.ps1"
 $projectRoot = [IO.Path]::GetFullPath("$PSScriptRoot/../../..")
 $projectFile = "$projectRoot\FPSGAME.uproject"
 $runUat = "$Engine\Engine\Build\BatchFiles\RunUAT.bat"
@@ -78,6 +79,7 @@ $result = Invoke-FpsV3Queue -Kind Package -AllEditors -Label "Package $Profile c
     Assert-QAHash "$payload/$main" (Get-QAHash $exe)
     [IO.File]::Copy($target,"$evidence/FPSGAME.target")
     [IO.File]::Copy($logFile,"$evidence/$logName")
+    $null = Save-QASymbols -Root $BuildRoot -Label $Profile -ExePath $exe -PdbPath "$projectRoot/Binaries/Win64/FPSGAME.pdb" -EvidenceDir $evidence
     return [ordered]@{ExitCode=0; State='Succeeded'; Log=$logFile}
 }
 if ($result.State -ne 'Succeeded' -or $result.ExitCode -ne 0) { throw "QA build stopped: $($result.Detail)" }

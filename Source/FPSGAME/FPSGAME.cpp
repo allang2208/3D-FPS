@@ -2,6 +2,7 @@
 
 #include "FPSGAME.h"
 
+#include "Diagnostics/FPSCrashDiagnostics.h"
 #include "Diagnostics/FPSLoadHitchProbe.h"
 #include "Diagnostics/FPSNiagaraSceneLifecycle.h"
 #include "Diagnostics/FPSGameSceneLifecycle.h"
@@ -23,6 +24,7 @@ namespace
     bool TickLoadHitchProbe(float /*DeltaTime*/)
     {
         FFPSLoadHitchProbe::Tick();
+        FFPSCrashDiagnostics::Tick();
         return true; // keep ticking for the module's lifetime
     }
 }
@@ -57,6 +59,7 @@ public:
         //     File '/Project/ClearwaterWaves.ush' not found
         // and UE fell back to the Default Material. The include file lives at
         // <ProjectDir>/Shaders/ClearwaterWaves.ush; see Tools/Fluids/clearwater_generate_nodes.py.
+        FFPSCrashDiagnostics::Startup();
         FFPSLoadHitchProbe::Startup();
         FFPSNiagaraSceneLifecycle::Startup();
         FFPSGameSceneLifecycle::Startup();
@@ -77,6 +80,7 @@ public:
             GLoadHitchTicker.Reset();
         }
         FFPSLoadHitchProbe::Shutdown();
+        FFPSCrashDiagnostics::Shutdown();
         FDefaultGameModuleImpl::ShutdownModule();
     }
 #if WITH_EDITOR

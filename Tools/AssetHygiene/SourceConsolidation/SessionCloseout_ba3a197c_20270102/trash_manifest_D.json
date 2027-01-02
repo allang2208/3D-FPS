@@ -1,0 +1,261 @@
+{
+  "batch": "SessionCloseout_ba3a197c_20270102",
+  "volume": "D",
+  "trashRoot": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102",
+  "verified": true,
+  "pendingUserDeletion": true,
+  "releasedBytes": 0,
+  "pendingDeleteBytes": 198403,
+  "fileCount": 27,
+  "skipped": [],
+  "verifiedUtc": "2027-01-02T12:38:39.338668Z",
+  "items": [
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Editor.json",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Editor.json",
+      "bytes": 7587,
+      "sha256": "557484897d085d433f5368e93b1c1afffb3e8fed375242cec15ba9bba29c886d",
+      "fileId": 6473924464497434,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/E-Program Files (x86)-UE_5.8-Engine-Build-BatchFiles-Build.bat.lock",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/E-Program Files (x86)-UE_5.8-Engine-Build-BatchFiles-Build.bat.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 15762598695947674,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UECrashContext-32564.xml",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UECrashContext-32564.xml",
+      "bytes": 4504,
+      "sha256": "0d6182d7f56f6eafecf2b1a609fa0a193ed60ec6e6ae3fb0e7367d5828d25517",
+      "fileId": 7318349395056344,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/metadata",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/metadata",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 6192449488213705,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/settings.dat",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/settings.dat",
+      "bytes": 40,
+      "sha256": "a6208f44291aeffff1ac8c5e0a48aa381adfbaa329dacb26270111e9e077a2d9",
+      "fileId": 6192449488213706,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-breadcrumb1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-breadcrumb1",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 7036874418345693,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-breadcrumb2",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-breadcrumb2",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 6755399441635038,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-event",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/.zen-sentry-native/f1fdb8ad-22a4-4cf9-9a29-5656aa9a1612.run/__sentry-event",
+      "bytes": 549,
+      "sha256": "d16a9354ef7ba463bb7bb03d0624ce31d17336208db6180a983692a80a88e6e8",
+      "fileId": 5629499534521103,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.dll",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.dll",
+      "bytes": 3072,
+      "sha256": "30d7beab78e9cbbdb21108e982ef14369525212df8adde21a66032962139793e",
+      "fileId": 6192449488213717,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.pdb",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.pdb",
+      "bytes": 2936,
+      "sha256": "cc580c1eebeae2f5abfc98aaa8e2b0fb6d8aca735670ab9f9a2eb291ce25e311",
+      "fileId": 6473924464924374,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bdManifest.json",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-6574b32d5b764dbdad731333366426ea/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bdManifest.json",
+      "bytes": 164,
+      "sha256": "0536a2d67c5b3e67a4cce4608f169ff08b3b0b7a7bf39796fb3490742a6eb383",
+      "fileId": 6755399441635031,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 关机前中断的工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Editor.json",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Editor.json",
+      "bytes": 6822,
+      "sha256": "91c58ee31cab94ef25e49c6d963be9b354bdece767b2707645e00a977e8b7a55",
+      "fileId": 12947848928842466,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/E-Program Files (x86)-UE_5.8-Engine-Build-BatchFiles-Build.bat.lock",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/E-Program Files (x86)-UE_5.8-Engine-Build-BatchFiles-Build.bat.lock",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 16044073672583299,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/metadata",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/metadata",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 12384898975422645,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/settings.dat",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/settings.dat",
+      "bytes": 40,
+      "sha256": "79bfbcbaf7c6183e475e17711721ee12cca15cc6e3df3d08432459200f2035f7",
+      "fileId": 5629499534366902,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-breadcrumb1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-breadcrumb1",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 11258999068585766,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-breadcrumb2",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-breadcrumb2",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fileId": 12384898975428392,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-event",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/.zen-sentry-native/1d36ebcc-e1be-4ad9-35b3-9b19f271bc9d.run/__sentry-event",
+      "bytes": 549,
+      "sha256": "abfcd414baafd14e089937d8773c2eacfd1018dde9e308d95ae4cf443bf15bb6",
+      "fileId": 10696049115108114,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.dll",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.dll",
+      "bytes": 3072,
+      "sha256": "30d7beab78e9cbbdb21108e982ef14369525212df8adde21a66032962139793e",
+      "fileId": 10414574138448095,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.pdb",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bd.pdb",
+      "bytes": 2936,
+      "sha256": "cc580c1eebeae2f5abfc98aaa8e2b0fb6d8aca735670ab9f9a2eb291ce25e311",
+      "fileId": 9288674231605475,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bdManifest.json",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/QACodeBuild/QA_000007-d8394150b11d4eb0aa5c2ac2f71ab1b0/Temp/UAT/E+Program+Files+(x86)+UE_5.8/Rules/UATRules-8af893158a387ce18f20138e693a63bdManifest.json",
+      "bytes": 164,
+      "sha256": "0536a2d67c5b3e67a4cce4608f169ff08b3b0b7a7bf39796fb3490742a6eb383",
+      "fileId": 11540474045290724,
+      "volumeId": 13262704228261359900,
+      "reason": "QA_000007 初始阶段工作过程目录。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/WatchBuildCancel_20270102/Before/Build-Editor.ps1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/WatchBuildCancel_20270102/Before/Build-Editor.ps1",
+      "bytes": 36802,
+      "sha256": "a4b11430b9e02504bf4f7c02da4d1a3cd7248fa27e768c9b2cdc89ae8e66417a",
+      "fileId": 2533274790439638,
+      "volumeId": 13262704228261359900,
+      "reason": "WatchBuildCancelAndFailFast_20270102 改前临时备份（改前版本亦存于 Git 历史）。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/WatchBuildCancel_20270102/Before/BuildV4.ps1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/WatchBuildCancel_20270102/Before/BuildV4.ps1",
+      "bytes": 11612,
+      "sha256": "b66e12f7d5678ddc7db76bfd29a4165009ddde05a1860c3e2f3044366818f91f",
+      "fileId": 2533274790439639,
+      "volumeId": 13262704228261359900,
+      "reason": "WatchBuildCancelAndFailFast_20270102 改前临时备份（改前版本亦存于 Git 历史）。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/WatchBuildCancel_20270102/Before/BuildWindow.ps1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/WatchBuildCancel_20270102/Before/BuildWindow.ps1",
+      "bytes": 8790,
+      "sha256": "e260459d60185be57e8a403d298e4e6ee0d7308a01d7009734468683ae167de2",
+      "fileId": 2533274790439637,
+      "volumeId": 13262704228261359900,
+      "reason": "WatchBuildCancelAndFailFast_20270102 改前临时备份（改前版本亦存于 Git 历史）。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/WatchBuildCancel_20270102/Before/Watch-BuildProgress.ps1",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/WatchBuildCancel_20270102/Before/Watch-BuildProgress.ps1",
+      "bytes": 99355,
+      "sha256": "d60134718109fe38678f181482f9627e98300b34b6b9c71ba7aa6a2f924badf4",
+      "fileId": 2533274790439640,
+      "volumeId": 13262704228261359900,
+      "reason": "WatchBuildCancelAndFailFast_20270102 改前临时备份（改前版本亦存于 Git 历史）。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/WatchBuildCancel_20270102/Before/manifest.json",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/Work/WatchBuildCancel_20270102/Before/manifest.json",
+      "bytes": 720,
+      "sha256": "f934a54c93921dd900539dad9efc14ab4b52903ca4dbe93cc1af9f8808bf73db",
+      "fileId": 2533274790439641,
+      "volumeId": 13262704228261359900,
+      "reason": "WatchBuildCancelAndFailFast_20270102 改前临时备份（改前版本亦存于 Git 历史）。"
+    },
+    {
+      "source": "D:/FPS3D/FPSGAME/Work/SessionCloseout_ba3a197c/run_handoff.py",
+      "target": "D:/FPS3D/FPSGAME/trash/SessionCloseout_ba3a197c_20270102/run_handoff.py",
+      "bytes": 8689,
+      "sha256": "cb0e5df0acb8ddfb18ec9fce4e5add0ff42148e9820f9e3f95168834da786989",
+      "category": "one_off_closeout_runner"
+    }
+  ],
+  "totalBytes": 198403,
+  "totalMiB": 0.19,
+  "restoredForeignSessionDirs": [
+    "D:/FPS3D/FPSGAME/Work/QACodeBuild/Resume-20270102-1101",
+    "D:/FPS3D/FPSGAME/Work/QACodeBuild/QA_000007-075f0cddc74c4c09b93b5e9c492c8714"
+  ]
+}

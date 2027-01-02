@@ -1,0 +1,13 @@
+{
+  "id": "CAT-ROOTS-R01",
+  "scope": "逐项核验 8 处工程根级入口、7 处 C++ 代码模块（含已完成 CK-* 避让解除的 Characters/UI）与 8 处插件的启用状态与依赖边界，仅补归属与保护说明，不删任何代码或插件。",
+  "base": "NonDSource135-20270102 · 底册 23 项（根级8+代码7+插件8）",
+  "passed": true,
+  "blocked": [],
+  "files": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/CAT-ROOTS-R01/detail.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/CAT-ROOTS-R01/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/NonDSource135/CAT-ROOTS-R01/index.json"
+  ],
+  "note": "23 项全部核实原位保留：8 处根级、7 处代码模块与 7 处现役插件归为公共输入，VoxelFree（uproject 禁用）归为仅历史。"
+}

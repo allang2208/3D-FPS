@@ -49,3 +49,8 @@ description: FPSGAME 打包标准工作流。用于“按打包标准工作流�
 - 从签名 Current 读出编号。对本批次的 Previous 和 Stage **分别**运行 [Get-LocalQARetirement.ps1](../../Tools/Build/QA/Get-LocalQARetirement.ps1) 的 `-Number <编号> -Group Previous` 与 `-Number <编号> -Group Stage`，把各自结果用 `ConvertTo-Json -Depth 6` 保存在本次独立的 D 盘 Work/QACodeBuild 目录。此脚本只读，不删除。不得仅凭目录名或文件数判断归属。
 - 核准本批次旧版与 Y 盘归档逐文件一致、第三方共享基线仍完整、正式入口独立、存档未变且无外部链接、未占用文件和未知成员。D 盘 Stage 必须属于本次成功 UAT 且无其他打包任务。按收束规则隔离和回读，切换后从 Current 再核对。按明确清单分别人工清退确认退役的旧程序与重复 Stage。不能安全处理就保留并列出原因。保留所有 Saved、玩家回退资料、签名恢复凭据和必要共享基线。
 - 汇报入口、版号、本轮输入截止点、缓存实际命中、包大小、地图与图标、存档与联机、清退结果和剩余问题。说明实际未验证的部分。除用户明确要求外，不做额外测试或继续打下一版。
+
+## 崩溃符号隔离与实时编译监视
+
+- **PDB 符号隔离与崩溃还原**：QA 打包由 `Tools/Build/QA/Symbols.ps1` 将大体积 `FPSGAME.pdb` 归档至 `F:/FPSGAMEData/Builds/QA/Symbols/<Label>`（随切换同步 `Symbols/Current` 并备份至 `Y:/备份/FPSGAME_QA_History/Symbols/<Label>`），严禁放入 `Current/Windows/` 污染分发包或 `BootstrapHash`。玩家闪退后使用 `Tools/Build/QA/Inspect-QACrash.ps1`（`inspect_crash.py` 按 PE/Minidump 的 RSDS GUID + Age 自动匹配本地 `Symbols/Current` 或 Y 盘归档并还原堆栈与面包屑）；收尾清理时本地仅需保留 `Symbols/Current`，已验证归档至 Y 盘的旧版 `Symbols/QA_*` 可按收束规则清退或移交同盘 `trash`。
+- **实时编译监视与协作早停**：编译监视入口为 `Tools/Build/Watch-BuildProgress.cmd`（纯只读追踪 V4.2 队列、日志与报错），支持三档动态调速（`Saved/BuildEditor/V4/tuning.json`）、默认开启的「见错自动早停」（收齐报错上下文后优雅中止并保留有效 `.obj` 供下轮复用）及「提前中止本轮」协作取消信号（`Saved/BuildEditor/V4/cancel-request.json`），不强杀外部进程且不破坏正式放行门禁。

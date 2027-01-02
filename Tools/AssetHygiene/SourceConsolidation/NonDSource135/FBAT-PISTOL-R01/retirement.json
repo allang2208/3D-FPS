@@ -1,0 +1,28 @@
+{
+  "id": "FBAT-PISTOL-R01",
+  "retirement": "已人工清退",
+  "verifiedAt": "2027-01-02 19:27:03",
+  "removedFileCount": 204,
+  "releasedBytes": 1140242503,
+  "unlinkedJunctionCount": 8,
+  "removedDirCount": 777,
+  "removedFullBatches": [
+    "DE50X_Melee_20261218",
+    "Nightjar_Game_20261217",
+    "PairSprintV5_20261218",
+    "PistolFamily_20261217",
+    "PistolField_20261218",
+    "PistolTactical_20261218",
+    "PitViperV2_20261218",
+    "SinglePistolFit_20261218"
+  ],
+  "partialCleaned": [
+    "PistolCloseout_20261218/Release",
+    "PistolCloseout_20261218/Stage"
+  ],
+  "preservedSubdirs": [
+    "PistolCloseout_20261218/Motion",
+    "PistolCloseout_20261218/Receipts",
+    "PistolCloseout_20261218/Recipe"
+  ]
+}

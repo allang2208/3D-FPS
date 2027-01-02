@@ -1,0 +1,172 @@
+{
+  "batch": "SessionCloseout_ba3a197c_20270102",
+  "volume": "F",
+  "trashRoot": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102",
+  "verified": true,
+  "pendingUserDeletion": true,
+  "releasedBytes": 0,
+  "pendingDeleteBytes": 1755317386,
+  "fileCount": 17,
+  "skipped": [],
+  "verifiedUtc": "2027-01-02T12:38:38.190835Z",
+  "items": [
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/Symbols/QA_000006/FPSGAME.pdb",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/Symbols/QA_000006/FPSGAME.pdb",
+      "bytes": 870764544,
+      "sha256": "f7c82c573c9fe9c94a51693f0c2498f44c159eabea0c61df386422400b914d37",
+      "fileId": 14636698789016512,
+      "volumeId": 5656750506866937145,
+      "reason": "旧版 QA_000006 PDB 符号副本；Y:/备份/FPSGAME_QA_History/Symbols/QA_000006 已留存同长度原件，本机现役为 QA_000007 (Symbols/Current)。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/Symbols/QA_000006/symbols.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/Symbols/QA_000006/symbols.json",
+      "bytes": 577,
+      "sha256": "207a4d8cb6d8a5bf4d494dc30a535204ec1df69d577ee4e2828ad18f27103eca",
+      "fileId": 2814749767185026,
+      "volumeId": 5656750506866937145,
+      "reason": "旧版 QA_000006 PDB 符号副本；Y:/备份/FPSGAME_QA_History/Symbols/QA_000006 已留存同长度原件，本机现役为 QA_000007 (Symbols/Current)。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/Symbols/QA_000007/FPSGAME.pdb",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/Symbols/QA_000007/FPSGAME.pdb",
+      "bytes": 874123264,
+      "sha256": "f77e3cf79de1218feae5b260a8febd9d042aeffb5f986c33d6387bc6d97eee5d",
+      "fileId": 3940649673971871,
+      "volumeId": 5656750506866937145,
+      "reason": "与现役 Symbols/Current 逐字节重复的 QA_000007 PDB 副本；Y:/备份/FPSGAME_QA_History/Symbols/QA_000007 亦已归档，inspect_crash.py 自动命中 Symbols/Current。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/Symbols/QA_000007/symbols.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/Symbols/QA_000007/symbols.json",
+      "bytes": 541,
+      "sha256": "515eec3c9064e96465e7eab99bd222267c1928e6bae5d266d36a5b9683b6c3bd",
+      "fileId": 5066549580814497,
+      "volumeId": 5656750506866937145,
+      "reason": "与现役 Symbols/Current 逐字节重复的 QA_000007 PDB 副本；Y:/备份/FPSGAME_QA_History/Symbols/QA_000007 亦已归档，inspect_crash.py 自动命中 Symbols/Current。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/prebuild.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/prebuild.json",
+      "bytes": 459076,
+      "sha256": "34b10b1936dfc01e17a71e04d1d3f195371de2b506c399b9dc48989fd71813a4",
+      "fileId": 18577348462911371,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/FPSGAME.target",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/FPSGAME.target",
+      "bytes": 699445,
+      "sha256": "9f147206792bb36898565fad5e2e987a2352e944d114491ba40ce3cd855aa283",
+      "fileId": 16888498602652857,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/QA_000007-Development-20270102-015554.log",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/QA_000007-Development-20270102-015554.log",
+      "bytes": 2591250,
+      "sha256": "a8ef141aaac0ced84c14779a96876eb8f0112c5e86dc56b5134f96449025bb91",
+      "fileId": 7318349394499313,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/ReferencedSet.txt",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/ReferencedSet.txt",
+      "bytes": 3934000,
+      "sha256": "feb41a719b2b8c1bcdc5f7d162ffeac7a3f24ad29302a469fba4ac7b70dcca89",
+      "fileId": 10977524091728949,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/applied.txt",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/applied.txt",
+      "bytes": 224917,
+      "sha256": "6845fe7f78f6977e6d3244ceeb2f7816601fc8434a7cb2520c76ab552690f240",
+      "fileId": 5066549580814149,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/code-inputs.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/code-inputs.json",
+      "bytes": 459076,
+      "sha256": "34b10b1936dfc01e17a71e04d1d3f195371de2b506c399b9dc48989fd71813a4",
+      "fileId": 7599824371200358,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/inputs.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/inputs.json",
+      "bytes": 454287,
+      "sha256": "6cf67b78829954a0bb0c442a5a5f2d1ba5a57463c4274165da4a4859f4f2cd67",
+      "fileId": 5910974510946080,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-inputs.txt",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-inputs.txt",
+      "bytes": 177848,
+      "sha256": "4c7ccec73cf350e77e595032571b09883e58ff87c2d73c49e25a0c2d63a82456",
+      "fileId": 6192449487656783,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-plan.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-plan.json",
+      "bytes": 12578,
+      "sha256": "60efdb10cca53d429582c6fd244b3f4e64e58573e5d34246db670be13e8ec330",
+      "fileId": 5348024557524728,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-stage.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/map-stage.json",
+      "bytes": 1149,
+      "sha256": "22abaebf290b7ee906f2909db100ee64510d8e42aaa186bb876f57a727145860",
+      "fileId": 5910974510946159,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/plan.txt",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/plan.txt",
+      "bytes": 955181,
+      "sha256": "ec0974f3a5f59eef5f363cf5319057fb6f1c93f5aa2c4d9491b3f4a61e64aa9b",
+      "fileId": 5066549580814107,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/symbols.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-9ddb85fa3834406d84cbc1d8325edc0d/Evidence/symbols.json",
+      "bytes": 577,
+      "sha256": "be5f9f966d0d91a49abc04972a08af22ac055c39061dd05048dea3cc95a4b599",
+      "fileId": 2533274790418106,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 打包已完成的一次性 .work 阶段目录。"
+    },
+    {
+      "source": "F:/FPSGAMEData/Builds/QA/.work/QA_000007-bf8c335804584e5e92d3add17be5ed1f/prebuild.json",
+      "target": "F:/FPSGAMEData/trash/SessionCloseout_ba3a197c_20270102/Builds/QA/.work/QA_000007-bf8c335804584e5e92d3add17be5ed1f/prebuild.json",
+      "bytes": 459076,
+      "sha256": "376d1a9b6a12cab3560ca6d7e8d1e6767c6b9963ae6fca7042b677406a962720",
+      "fileId": 15481123719087855,
+      "volumeId": 5656750506866937145,
+      "reason": "QA_000007 意外关机中断的一次性 .work 残留目录。"
+    }
+  ],
+  "totalBytes": 1755317386,
+  "totalMiB": 1674.0,
+  "restoredForeignSessionDirs": [
+    "F:/FPSGAMEData/Builds/QA/.work/Current-QA_000007-4e7ba6b6cca1478789959398026a5433"
+  ]
+}

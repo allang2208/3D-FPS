@@ -1,0 +1,12 @@
+{
+  "id": "FBAT-PISTOL-R01",
+  "officialVerified": true,
+  "verifiedAt": "2027-01-02 19:27:03",
+  "liveContentVerifiedCount": 117,
+  "junctionTargetsIntact": 5,
+  "protectedSubdirsIntact": {
+    "Motion": 12,
+    "Receipts": 12,
+    "Recipe": 16
+  }
+}

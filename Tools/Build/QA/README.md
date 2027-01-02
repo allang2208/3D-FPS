@@ -1,6 +1,6 @@
 # FPSGAME 本机 QA 与历史版本 R10
 
-**唯一的本机试玩入口** [Current/Windows/FPSGAME.exe](F:/FPSGAMEData/Builds/QA/Current/Windows/FPSGAME.exe)。读取同级 version.json 的签名清单或查看 FPSGAME/Binaries/Win64/FPSGAME.qa 即可确认实际编号。第三版（本机历史记录）首次启用固定入口。首版、第二版均漏打村庄建筑地图，仅作历史追溯。
+**唯一的本机试玩入口** [Current/Windows/FPSGAME.exe](F:/FPSGAMEData/Builds/QA/Current/Windows/FPSGAME.exe)。读取同级 version.json 的签名清单或查看 FPSGAME/Binaries/Win64/FPSGAME.qa 即可确认实际编号。[第三版](../../../Docs/Performance/QA_000003.md)首次启用固定入口。首版、第二版均漏打村庄建筑地图，仅作历史追溯。
 
 ## 边试玩边开发
 
@@ -111,3 +111,18 @@ $full='Y:\备份\FPSGAME_QA000001_20261231_1739\SignedBaseline\QA_000001'
 程序启动时持有 QA.session 的读句柄，更新器需要独占写入。变化内容先在 QAUpdater 下重建并核对哈希，重试可复用与本次补丁签名和清单相符的已完成文件。Active 存放签名补丁清单和前后两个版本的清单。文件切换后先核对完整目标，再替换 version.json 提交。更新被中断时，游戏检测到未完成标记会停止启动。再次运行更新入口会按事务记录恢复提交前的旧文件或完成已提交的更新。回收临时文件时核对提交方向和摘要，保留不明内容。若恢复遭遇第三方修改，保留现场，切勿删除 Active、编造版本文件或把旧档手工回灌给客户端。
 
 [R2 离线回归记录](../../../Docs/Performance/qa-offline-update-audit-20261231.md)覆盖真实差分工具、模拟出包、文件中断、回滚、存档隔离与版本标识检查。已用两个签名版本制作 1 → 2 补丁并重建核对全部变化文件，实际玩家端安装、启动、存档读写和主客机连线待人工试玩。
+
+## 闪退定位、崩溃弹窗与符号归档
+
+- **端侧弹窗与 GPU 诊断**：[DefaultGame.ini](../../../Config/DefaultGame.ini) 开启 `IncludeCrashReporter=True`，[Build-Package.ps1](../Build-Package.ps1) 对 QA 打包附加 `-CrashReporter`（仅增加约 30 MiB），[DefaultEngine.ini](../../../Config/DefaultEngine.ini) 配置 `[CrashReportClient]` 禁止外传 Epic 服务器（`DataRouterUrl=`）并保留 14 天本地记录及一键复制按钮，同时开启 `r.GPUCrashDebugging=True` 与 `r.D3D12.DRED=1` 记录显卡面包屑。
+- **独立符号仓（零污染分发包与更新器）**：保持 `-nodebuginfo` 不将 ~830 MiB 的 `FPSGAME.pdb` 放入 `Windows/` 与差分补丁，不改动 `BootstrapHash`。打包成功时 [Symbols.ps1](Symbols.ps1) 在独占票内将匹配的 `FPSGAME.pdb` 与 CodeView GUID 元数据（`symbols.json`）分别归档到 `F:\FPSGAMEData\Builds\QA\Symbols\<Label>\` 与 `Y:\备份\FPSGAME_QA_History\Symbols\<Label>\`，并在 `Set-QACurrent.ps1` 激活后同步 `Symbols\Current\`。
+- **运行时现场注入与本机即时行号**：[FPSCrashDiagnostics.cpp](../../../Source/FPSGAME/Diagnostics/FPSCrashDiagnostics.cpp) 每 0.5 s 低开销写入 `FGenericCrashContext::SetGameData`（QA 版号、地图、联机身份、坐标、当前装备、追踪任务与最近 Ensure），崩溃瞬间落盘可读摘要 `Saved/Logs/LastCrashSummary.txt` 与 `Saved/Crashes/CrashSummary_*.txt`。本机试玩启动时若检测到同卷 `Symbols\<Label>\FPSGAME.pdb`，会自动写入当前进程 `_NT_SYMBOL_PATH`，弹窗和日志当场直出 `.cpp:行号`；朋友端无符号目录时静默跳过。
+- **一键离线诊断**：对本机或朋友发来的崩溃目录执行：
+
+```powershell
+& .\Tools\Build\QA\Inspect-QACrash.ps1
+# 指定朋友崩溃目录或检查全部崩溃/Ensure：
+& .\Tools\Build\QA\Inspect-QACrash.ps1 -CrashDir <崩溃目录> -All -IncludeEnsures
+```
+
+脚本按 Minidump 内 RSDS GUID/Age 自动从 F/Y 符号仓匹配唯一对应的 `FPSGAME.pdb`，反解完整调用栈至 `.cpp:行号` 并输出 `DiagnosticReport.md`。

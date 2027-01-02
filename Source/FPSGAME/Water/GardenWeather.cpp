@@ -177,6 +177,11 @@ void FGardenWeatherField::Refresh(UWorld* World,const FVector& Player,double Now
         }
     }
 }
+TSharedRef<FGardenWeatherField> FGardenWeatherField::Create()
+{
+    return MakeShared<FGardenWeatherField>();
+}
+
 float FGardenWeatherField::OpenAt(const FVector& Point) const
 {
     float Open=1.f;

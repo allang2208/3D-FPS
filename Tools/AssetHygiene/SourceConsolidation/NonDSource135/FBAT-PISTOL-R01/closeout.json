@@ -1,0 +1,30 @@
+{
+  "id": "FBAT-PISTOL-R01",
+  "scope": "逐件核对正式 Content 100% 覆盖后，全量压缩归档并回读 SHA-256，清退 8 处旧中转宿主（含 8 条残余联接安全解绑）及 PistolCloseout_20261218/Release 过期副本，原位保留 Motion/Receipts/Recipe。",
+  "base": "NonDSource135-20270102 · 底册 9 项 F 制作批次旧宿主（约 1.09 GiB）",
+  "passed": true,
+  "blocked": [],
+  "backupVerified": true,
+  "isolated": true,
+  "officialVerified": true,
+  "sharedChecked": true,
+  "migration": "无替换",
+  "retirement": "已人工清退",
+  "stages": {
+    "backup": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/backup.json",
+    "migration": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/migration.json",
+    "rebuild": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/isolated.json",
+    "official": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/official.json",
+    "retirement": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/retirement.json"
+  },
+  "files": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/backup.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/migration.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/isolated.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/official.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/retirement.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-PISTOL-R01/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/NonDSource135/FBAT-PISTOL-R01/index.json"
+  ],
+  "note": "全量备份回读并清退 204 份过期中转/发布副本（释放 1087.4 MiB）及 8 条联接；原位保护 PistolCloseout_20261218 Motion/Receipts/Recipe。"
+}

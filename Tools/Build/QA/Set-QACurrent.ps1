@@ -12,6 +12,7 @@ param(
 )
 . "$PSScriptRoot/Authoring.ps1"
 . "$PSScriptRoot/CodeInputs.ps1"
+. "$PSScriptRoot/Symbols.ps1"
 if ($PreserveOpenFolders) {
     if (!$Promote) {throw 'Preserving open folders requires an independent promotion.'}
     . "$PSScriptRoot/Rotate-OpenFolders.ps1"
@@ -239,6 +240,7 @@ try {
     Record-QASwitch 'Prepared'
     if ($PreserveOpenFolders) {
         Switch-QAOpenFolders
+        Sync-QACurrentSymbols -Root $Root -Label $label
         return
     }
     if ($Promote) {
@@ -292,6 +294,7 @@ try {
             throw $failure
         }
         Record-QASwitch 'Active'
+        Sync-QACurrentSymbols -Root $Root -Label $label
         Write-Output "Active release $label at $dest\Windows\FPSGAME.exe. Saved files: $($receipt.Personal.Count). Receipt: $journal"
         return
     }
@@ -304,6 +307,7 @@ try {
         throw
     }
     Record-QASwitch 'Active'
+    Sync-QACurrentSymbols -Root $Root -Label $label
     Write-Output "Active release $label at $dest\Windows\FPSGAME.exe. Personal files: $($receipt.Personal.Count). Receipt: $journal"
 } finally {
     foreach ($lease in $leases) { $lease.Dispose() }

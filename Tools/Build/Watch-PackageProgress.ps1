@@ -80,6 +80,8 @@ $script:State = [ordered]@{
     ErrorLines           = New-Object System.Collections.Generic.List[string]
     TailLines            = New-Object System.Collections.Generic.List[string]
     SpeedSamples         = New-Object System.Collections.Generic.List[object]
+    BuildSpeedSamples    = New-Object System.Collections.Generic.List[object]
+    CopySpeedSamples     = New-Object System.Collections.Generic.List[object]
 
     RunStartTime         = $null
     CookStartTime        = $null
@@ -124,6 +126,8 @@ function Reset-LogMetrics {
     $script:State.ErrorLines.Clear()
     $script:State.TailLines.Clear()
     $script:State.SpeedSamples.Clear()
+    $script:State.BuildSpeedSamples.Clear()
+    $script:State.CopySpeedSamples.Clear()
     $script:State.CopyDoneBytes        = [int64]0
     $script:State.CopyTotalBytes       = [int64]0
     $script:State.IsCodeOnly           = $false
@@ -884,7 +888,7 @@ function Update-PackagingState {
         }
     }
 
-    # 5. 记录 Cook 滑动窗口速度样本（近 3 分钟）
+    # 5. 记录 Cook / 编译 / 归档拷贝 滑动窗口速度样本
     $now = Get-Date
     if ($script:State.Total -gt 0 -and $script:State.Cooked -gt 0 -and $script:State.StageCook -eq 'Active') {
         $samples = $script:State.SpeedSamples
@@ -892,6 +896,24 @@ function Update-PackagingState {
             $samples.Add([pscustomobject]@{ Time = $now; Cooked = $script:State.Cooked })
             while ($samples.Count -gt 2 -and ($now - $samples[0].Time).TotalSeconds -gt 180) {
                 $samples.RemoveAt(0)
+            }
+        }
+    }
+    if ($script:State.BuildTotal -gt 0 -and $script:State.BuildDone -gt 0 -and ($script:State.RunKind -in @('EDITOR_BUILD','UAT_BUILD') -or $script:State.StageBuild -eq 'Active')) {
+        $bs = $script:State.BuildSpeedSamples
+        if ($bs.Count -eq 0 -or $bs[$bs.Count - 1].Done -ne $script:State.BuildDone) {
+            $bs.Add([pscustomobject]@{ Time = $now; Done = $script:State.BuildDone })
+            while ($bs.Count -gt 2 -and ($now - $bs[0].Time).TotalSeconds -gt 90) {
+                $bs.RemoveAt(0)
+            }
+        }
+    }
+    if ($script:State.StageArchive -eq 'Active' -and $script:State.CopyDoneBytes -gt 0) {
+        $cs = $script:State.CopySpeedSamples
+        if ($cs.Count -eq 0 -or $cs[$cs.Count - 1].Bytes -ne $script:State.CopyDoneBytes) {
+            $cs.Add([pscustomobject]@{ Time = $now; Bytes = $script:State.CopyDoneBytes })
+            while ($cs.Count -gt 2 -and ($now - $cs[0].Time).TotalSeconds -gt 30) {
+                $cs.RemoveAt(0)
             }
         }
     }
@@ -911,12 +933,73 @@ function Format-Duration([TimeSpan]$Ts) {
 
 function Get-SpeedAndEta {
     $now = Get-Date
-    $elapsedSec = 0.0
-    if ($script:State.CookStartTime) {
-        $elapsedSec = ($now - $script:State.CookStartTime).TotalSeconds
+    $st  = $script:State
+    $elapsedSpan = if ($st.RunStartTime) { $now - $st.RunStartTime } elseif ($st.CookStartTime) { $now - $st.CookStartTime } else { $null }
+    $elapsedText = if ($elapsedSpan) { Format-Duration $elapsedSpan } else { '--' }
+
+    # 模式 A：Editor 预编 / UAT C++ 编译阶段（显示实时“动作/分”与编译余时，不再停在 0 包/分）
+    if ($st.RunKind -in @('EDITOR_BUILD','UAT_BUILD') -or ($st.StageBuild -eq 'Active' -and $st.BuildTotal -gt 0)) {
+        $buildRate = 0.0
+        $bs = $st.BuildSpeedSamples
+        if ($bs.Count -ge 2) {
+            $dt = ($bs[$bs.Count - 1].Time - $bs[0].Time).TotalSeconds
+            $dd = $bs[$bs.Count - 1].Done - $bs[0].Done
+            if ($dt -ge 4.0 -and $dd -gt 0) {
+                $buildRate = ($dd / $dt) * 60.0
+            }
+        }
+        if ($buildRate -le 0.0 -and $st.BuildDone -gt 0) {
+            $baseStart = if ($st.RunStartTime) { $st.RunStartTime } elseif ($st.PrimaryLogCreatedUtc -ne [datetime]::MinValue) { $st.PrimaryLogCreatedUtc.ToLocalTime() } else { $null }
+            if ($baseStart) {
+                $bSec = ($now - $baseStart).TotalSeconds
+                if ($bSec -ge 2.0) { $buildRate = ($st.BuildDone / $bSec) * 60.0 }
+            }
+        }
+        $etaText = if ($st.BuildTotal -gt 0 -and $st.BuildDone -ge $st.BuildTotal) {
+            '编译收尾 / 核验中'
+        } elseif ($buildRate -gt 0.5 -and $st.BuildTotal -gt $st.BuildDone) {
+            $remMin = ($st.BuildTotal - $st.BuildDone) / $buildRate
+            '约 ' + (Format-Duration ([TimeSpan]::FromMinutes($remMin)))
+        } elseif ($st.BuildTotal -gt 0) {
+            "编译 $($st.BuildDone)/$($st.BuildTotal)"
+        } else {
+            '编译准备中'
+        }
+        return [pscustomobject]@{
+            RatePerMin   = [Math]::Round($buildRate, 1)
+            SpeedHeader  = '实时编译速度 / 并行工作器'
+            SpeedDisplay = ('{0:F1} 动作/分' -f $buildRate)
+            EtaText      = $etaText
+            Elapsed      = $elapsedText
+        }
     }
+
+    # 模式 B：Archive / QA 拷贝封包阶段（显示 MB/s）
+    if ($st.StageArchive -eq 'Active' -and $st.CopyTotalBytes -gt 0 -and $st.CopyDoneBytes -gt 0) {
+        $mbps = 0.0
+        $cs = $st.CopySpeedSamples
+        if ($cs.Count -ge 2) {
+            $dt = ($cs[$cs.Count - 1].Time - $cs[0].Time).TotalSeconds
+            $db = $cs[$cs.Count - 1].Bytes - $cs[0].Bytes
+            if ($dt -ge 2.0 -and $db -gt 0) { $mbps = ($db / 1MB) / $dt }
+        }
+        $etaText = if ($mbps -gt 0.5 -and $st.CopyTotalBytes -gt $st.CopyDoneBytes) {
+            $remSec = (($st.CopyTotalBytes - $st.CopyDoneBytes) / 1MB) / $mbps
+            '约 ' + (Format-Duration ([TimeSpan]::FromSeconds($remSec)))
+        } else { '归档/签名中' }
+        return [pscustomobject]@{
+            RatePerMin   = [Math]::Round($mbps, 1)
+            SpeedHeader  = '归档拷贝速度 / 并行工作器'
+            SpeedDisplay = ('{0:F1} MB/s' -f $mbps)
+            EtaText      = $etaText
+            Elapsed      = $elapsedText
+        }
+    }
+
+    # 模式 C：Cook 烘焙与常规阶段（包/分）
+    $elapsedSec = if ($st.CookStartTime) { ($now - $st.CookStartTime).TotalSeconds } else { 0.0 }
     $ratePerMin = 0.0
-    $samples = $script:State.SpeedSamples
+    $samples = $st.SpeedSamples
     if ($samples.Count -ge 2) {
         $dt = ($samples[$samples.Count - 1].Time - $samples[0].Time).TotalSeconds
         $dc = $samples[$samples.Count - 1].Cooked - $samples[0].Cooked
@@ -924,26 +1007,26 @@ function Get-SpeedAndEta {
             $ratePerMin = ($dc / $dt) * 60.0
         }
     }
-    if ($ratePerMin -le 0 -and $elapsedSec -ge 5 -and $script:State.Cooked -gt 0) {
-        $ratePerMin = ($script:State.Cooked / $elapsedSec) * 60.0
+    if ($ratePerMin -le 0 -and $elapsedSec -ge 5 -and $st.Cooked -gt 0) {
+        $ratePerMin = ($st.Cooked / $elapsedSec) * 60.0
     }
     $etaText = '--'
-    if ($script:State.RunKind -in @('QA_PREP','EDITOR_BUILD','QUEUE_WAIT')) {
+    if ($st.RunKind -in @('QA_PREP','QUEUE_WAIT')) {
         $etaText = '前置准备中'
-    } elseif ($script:State.RunKind -eq 'UAT_BUILD') {
-        $etaText = if ($script:State.BuildTotal -gt 0) { "编译 $($script:State.BuildDone)/$($script:State.BuildTotal)" } else { '编译中' }
-    } elseif ($script:State.StageCook -eq 'Skipped') {
+    } elseif ($st.StageCook -eq 'Skipped') {
         $etaText = '跳过 Cook'
-    } elseif ($script:State.StageCook -eq 'Done') {
-        $etaText = if ($script:State.StageArchive -eq 'Done') { '已全部完成' } elseif ($script:State.StageArchive -eq 'Active') { '归档/签名中' } else { 'Cook 已完成' }
-    } elseif ($ratePerMin -gt 1 -and $script:State.Remain -gt 0) {
-        $etaMin = $script:State.Remain / $ratePerMin
+    } elseif ($st.StageCook -eq 'Done') {
+        $etaText = if ($st.StageArchive -eq 'Done') { '已全部完成' } elseif ($st.StageArchive -eq 'Active') { '归档/签名中' } else { 'Cook 已完成' }
+    } elseif ($ratePerMin -gt 1 -and $st.Remain -gt 0) {
+        $etaMin = $st.Remain / $ratePerMin
         $etaText = '约 ' + (Format-Duration ([TimeSpan]::FromMinutes($etaMin)))
     }
     return [pscustomobject]@{
-        RatePerMin = [Math]::Round($ratePerMin, 0)
-        EtaText    = $etaText
-        Elapsed    = if ($script:State.RunStartTime) { Format-Duration ($now - $script:State.RunStartTime) } elseif ($script:State.CookStartTime) { Format-Duration ($now - $script:State.CookStartTime) } else { '--' }
+        RatePerMin   = [Math]::Round($ratePerMin, 0)
+        SpeedHeader  = '实时烘焙速度 / 并行工作器'
+        SpeedDisplay = ('{0:N0} 包/分' -f [Math]::Round($ratePerMin, 0))
+        EtaText      = $etaText
+        Elapsed      = $elapsedText
     }
 }
 
@@ -988,7 +1071,7 @@ if ($Snapshot) {
     Write-Output ("Active={0} | RunKind={1} | Label={2} | Proc={3}({4}) MemGB={5} | SCW={6} Compilers={7}" -f $script:State.ProcessActive, $script:State.RunKind, $script:State.RunLabel, $script:State.ActiveProcName, $script:State.ActiveProcPid, $script:State.ActiveProcMemGB, $script:State.ScwCount, $script:State.CompilerCount)
     Write-Output ("Queue: {0}" -f $script:State.QueueSummary)
     Write-Output ("Stages: Prep={0} Build={1} Cook={2} Stage={3} Pak={4} Archive={5} | Result={6}" -f $script:State.StagePrep, $script:State.StageBuild, $script:State.StageCook, $script:State.StageStage, $script:State.StagePak, $script:State.StageArchive, $script:State.BuildResult)
-    Write-Output ("Progress: {0}% ({1}) | Build={2}/{3} | Cook={4}/{5} Remain={6} | Speed={7}/min | Elapsed={8} | ETA={9}" -f $prog.Percent, $prog.CountText, $script:State.BuildDone, $script:State.BuildTotal, $script:State.Cooked, $script:State.Total, $script:State.Remain, $m.RatePerMin, $m.Elapsed, $m.EtaText)
+    Write-Output ("Progress: {0}% ({1}) | Build={2}/{3} | Cook={4}/{5} Remain={6} | Speed={7} | Elapsed={8} | ETA={9}" -f $prog.Percent, $prog.CountText, $script:State.BuildDone, $script:State.BuildTotal, $script:State.Cooked, $script:State.Total, $script:State.Remain, $m.SpeedDisplay, $m.Elapsed, $m.EtaText)
     Write-Output ("Health: Errors={0} UniqueMatFail={1} Warnings={2} | VirtAvail={3}MiB" -f $script:State.RealErrors, $script:State.MatUniqueSet.Count, $script:State.Warnings, $script:State.VirtAvailMiB)
     Write-Output ("PrimaryLog={0}" -f $script:State.PrimaryLogPath)
     exit 0
@@ -1130,7 +1213,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,0,8,0">
                 <StackPanel>
-                    <TextBlock Text="实时烘焙速度 / 并行工作器" FontSize="11.5" Foreground="#94A3B8"/>
+                    <TextBlock x:Name="SpeedHeaderText" Text="实时烘焙速度 / 并行工作器" FontSize="11.5" Foreground="#94A3B8"/>
                     <TextBlock x:Name="SpeedText" Text="0 包/分" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" Margin="0,4,0,2"/>
                     <TextBlock x:Name="SpeedSubText" Text="SCW: 0 · 编译器: 0" FontSize="12" Foreground="#94A3B8"/>
                 </StackPanel>
@@ -1209,7 +1292,7 @@ foreach ($name in @(
     'StatusBadge','StatusText','VersionBadge','VersionText','SubHeaderText','QueueStatusText','TopMostCheck','LastRefreshText',
     'PillPrep','TxtPrep','PillBuild','TxtBuild','PillCook','TxtCook','PillStage','TxtStage','PillPak','TxtPak','PillArchive','TxtArchive',
     'BigPercentText','PackageCountText','ModeText','MainProgressBar','ActivityText',
-    'ElapsedText','EtaText','SpeedText','SpeedSubText','MemText','VirtText',
+    'ElapsedText','EtaText','SpeedHeaderText','SpeedText','SpeedSubText','MemText','VirtText',
     'HealthCard','ErrorSummaryText','WarningCountText',
     'AlertHeaderText','AlertBox','AutoScrollCheck','LogBox',
     'BtnOpenLiveLog','BtnOpenBpDir','BtnOpenArchive','BtnRefreshNow','FooterLogPath'
@@ -1298,7 +1381,8 @@ $refreshUi = {
 
     $ui['ElapsedText'].Text = $m.Elapsed
     $ui['EtaText'].Text = '状态/余时: ' + $m.EtaText
-    $ui['SpeedText'].Text = ('{0:N0} 包/分' -f $m.RatePerMin)
+    $ui['SpeedHeaderText'].Text = $m.SpeedHeader
+    $ui['SpeedText'].Text = $m.SpeedDisplay
     $ui['SpeedSubText'].Text = ('SCW: {0} · cl/link: {1}' -f $st.ScwCount, $st.CompilerCount)
     $ui['MemText'].Text = if ($st.ActiveProcPid -gt 0) { ('{0:F2} GB' -f $st.ActiveProcMemGB) } else { '空闲' }
     $virtStr = if ($st.VirtAvailMiB -gt 0) { ('可用虚存: {0:F1} GiB · 句柄 {1:N0}' -f ($st.VirtAvailMiB / 1024.0), $st.OpenHandles) } elseif ($st.ActiveProcPid -gt 0) { $st.ActiveProcName } else { '等待诊断心跳...' }

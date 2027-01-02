@@ -1,0 +1,6 @@
+{
+  "id": "FBAT-SHELLS-R01",
+  "migration": "无替换",
+  "verifiedAt": "2027-01-02 19:26:58",
+  "reason": "14 处目录均含 0 份实文件，其中 3 处仅存指向正式 Content/Plugins/Shaders 的残余联接，现役制作索引 PistolEditions 零引用。"
+}

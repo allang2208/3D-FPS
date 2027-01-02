@@ -1,0 +1,31 @@
+{
+  "id": "DSRC-S1-R01",
+  "scope": "核查 D 制作源分片 1 共 98 项：原位保护并补归属 54 项（含 15 项暂缓保留），全量压缩归档 SHA-256 回读并人工清退 44 项（空壳 1、历史诊断/审查 41、已结项旧源 2，合计约 298.4 MiB）。",
+  "base": "DSource491-20270102 · 分片 1（底册 98 项：保留 54 / 归档清退 44）",
+  "passed": true,
+  "blocked": [],
+  "backupVerified": true,
+  "isolated": true,
+  "officialVerified": true,
+  "sharedChecked": true,
+  "migration": "无替换",
+  "retirement": "已人工清退",
+  "stages": {
+    "backup": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/backup.json",
+    "migration": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/migration.json",
+    "rebuild": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/isolated.json",
+    "official": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/official.json",
+    "retirement": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/retirement.json"
+  },
+  "files": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/backup.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/migration.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/isolated.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/official.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/retirement.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/relationships.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DSource491/DSRC-S1-R01/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/DSource491/DSRC-S1-R01/index.json"
+  ],
+  "note": "分片 1 共 98 项完成归属收束：原位保护 54 项，归档回读并人工清退 44 项（847 文件，释放 298.41 MiB，解绑 0 条联接）。"
+}

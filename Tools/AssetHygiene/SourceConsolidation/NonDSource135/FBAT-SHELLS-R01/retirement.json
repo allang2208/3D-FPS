@@ -1,0 +1,142 @@
+{
+  "id": "FBAT-SHELLS-R01",
+  "retirement": "已人工清退",
+  "verifiedAt": "2027-01-02 19:26:58",
+  "removedRootCount": 14,
+  "removedRoots": [
+    "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220",
+    "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218",
+    "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220",
+    "F:/FPSGAMEData/ArtProduction/G18DualSpinR3_20261218",
+    "F:/FPSGAMEData/ArtProduction/G18X13_ActionAudio_20261218",
+    "F:/FPSGAMEData/ArtProduction/G18X13_EquipAudio_20261218",
+    "F:/FPSGAMEData/ArtProduction/LongGunCalibration_20261218",
+    "F:/FPSGAMEData/ArtProduction/PistolBlade_20261218",
+    "F:/FPSGAMEData/ArtProduction/PistolMeleeR2_20261219",
+    "F:/FPSGAMEData/ArtProduction/PistolPairAudit_20261218",
+    "F:/FPSGAMEData/ArtProduction/QBZ191ArgentArc_20261217",
+    "F:/FPSGAMEData/ArtProduction/SmithCarpenterUpgrade20261203",
+    "F:/FPSGAMEData/ArtProduction/ViperAndGloves_20261219",
+    "F:/FPSGAMEData/ArtProduction/ViperSlideRear_20261218"
+  ],
+  "removedEmptySubdirCount": 590,
+  "unlinkedJunctionCount": 23,
+  "unlinkedJunctions": [
+    {
+      "rel": "Stage/Content/Weapons/DesertEagle/R12",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/DesertEagle/R12",
+      "target": "F:/FPSGAMEData/Content/Weapons/DesertEagle/R12"
+    },
+    {
+      "rel": "Stage/Content/Weapons/NightjarN9/R5",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/NightjarN9/R5",
+      "target": "F:/FPSGAMEData/Content/Weapons/NightjarN9/R5"
+    },
+    {
+      "rel": "Stage/Content/Weapons/PistolFamily/R3",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/PistolFamily/R3",
+      "target": "F:/FPSGAMEData/Content/Weapons/PistolFamily/R3"
+    },
+    {
+      "rel": "Stage/Content/Characters/ModularOutfit20260924",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Characters/ModularOutfit20260924",
+      "target": "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924"
+    },
+    {
+      "rel": "Stage/Content/Weapons/DroppedMagazines_20261218",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/DroppedMagazines_20261218",
+      "target": "F:/FPSGAMEData/Content/Weapons/DroppedMagazines_20261218"
+    },
+    {
+      "rel": "Stage/Content/Weapons/G18",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/G18",
+      "target": "F:/FPSGAMEData/Content/Weapons/G18"
+    },
+    {
+      "rel": "Stage/Content/Weapons/M4InfimaRigV4",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/M4InfimaRigV4",
+      "target": "F:/FPSGAMEData/Content/Weapons/M4InfimaRigV4"
+    },
+    {
+      "rel": "Stage/Content/Weapons/PitViper2011",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/PitViper2011",
+      "target": "F:/FPSGAMEData/Content/Weapons/PitViper2011"
+    },
+    {
+      "rel": "Stage/Content/Weapons/TacticalDevices20260913",
+      "path": "F:/FPSGAMEData/ArtProduction/DualAkimboMW19_20261220/Stage/Content/Weapons/TacticalDevices20260913",
+      "target": "F:/FPSGAMEData/Content/Weapons/TacticalDevices20260913"
+    },
+    {
+      "rel": "Game/Plugins/AutoFootstep/Resources",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/AutoFootstep/Resources",
+      "target": "D:/FPS3D/FPSGAME/Plugins/AutoFootstep/Resources"
+    },
+    {
+      "rel": "Game/Plugins/CitySamplePCG/Content",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/CitySamplePCG/Content",
+      "target": "D:/FPS3D/FPSGAME/Plugins/CitySamplePCG/Content"
+    },
+    {
+      "rel": "Game/Plugins/Traffic/Content",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/Traffic/Content",
+      "target": "D:/FPS3D/FPSGAME/Plugins/Traffic/Content"
+    },
+    {
+      "rel": "Game/Plugins/VoxelFree/Config",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/VoxelFree/Config",
+      "target": "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Config"
+    },
+    {
+      "rel": "Game/Plugins/VoxelFree/Content",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/VoxelFree/Content",
+      "target": "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Content"
+    },
+    {
+      "rel": "Game/Plugins/VoxelFree/Resources",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/VoxelFree/Resources",
+      "target": "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Resources"
+    },
+    {
+      "rel": "Game/Plugins/VoxelFree/Shaders",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Plugins/VoxelFree/Shaders",
+      "target": "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Shaders"
+    },
+    {
+      "rel": "Game/Content",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Content",
+      "target": "F:/FPSGAMEData/Content"
+    },
+    {
+      "rel": "Game/Shaders",
+      "path": "F:/FPSGAMEData/ArtProduction/DualPistolView_20261218/Game/Shaders",
+      "target": "D:/FPS3D/FPSGAME/Shaders"
+    },
+    {
+      "rel": "Stage/Content/Characters/ModularOutfit20260924",
+      "path": "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220/Stage/Content/Characters/ModularOutfit20260924",
+      "target": "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924"
+    },
+    {
+      "rel": "Stage/Content/Weapons/DanWesson715",
+      "path": "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220/Stage/Content/Weapons/DanWesson715",
+      "target": "F:/FPSGAMEData/Content/Weapons/DanWesson715"
+    },
+    {
+      "rel": "Stage/Content/Weapons/M4InfimaRigV4",
+      "path": "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220/Stage/Content/Weapons/M4InfimaRigV4",
+      "target": "F:/FPSGAMEData/Content/Weapons/M4InfimaRigV4"
+    },
+    {
+      "rel": "Stage/Content/Weapons/PistolDualWield20260914",
+      "path": "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220/Stage/Content/Weapons/PistolDualWield20260914",
+      "target": "F:/FPSGAMEData/Content/Weapons/PistolDualWield20260914"
+    },
+    {
+      "rel": "Stage/Content/Weapons/RSH12",
+      "path": "F:/FPSGAMEData/ArtProduction/DualRevolversMW19_20261220/Stage/Content/Weapons/RSH12",
+      "target": "F:/FPSGAMEData/Content/Weapons/RSH12"
+    }
+  ],
+  "releasedBytes": 0
+}

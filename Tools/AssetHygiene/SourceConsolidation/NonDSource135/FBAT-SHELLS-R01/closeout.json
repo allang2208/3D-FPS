@@ -1,0 +1,30 @@
+{
+  "id": "FBAT-SHELLS-R01",
+  "scope": "保全结构与联接目标清单后，安全解绑 3 处临时宿主中的 23 条残余联接（绝不穿越目标）并清退 14 处 0 实文件空壳目录，确认正式 Content/Plugins 零损。",
+  "base": "NonDSource135-20270102 · 底册 14 项 F 制作批次空壳",
+  "passed": true,
+  "blocked": [],
+  "backupVerified": true,
+  "isolated": true,
+  "officialVerified": true,
+  "sharedChecked": true,
+  "migration": "无替换",
+  "retirement": "已人工清退",
+  "stages": {
+    "backup": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/backup.json",
+    "migration": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/migration.json",
+    "rebuild": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/isolated.json",
+    "official": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/official.json",
+    "retirement": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/retirement.json"
+  },
+  "files": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/backup.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/migration.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/isolated.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/official.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/retirement.json",
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/NonDSource135/FBAT-SHELLS-R01/README.md",
+    "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/NonDSource135/FBAT-SHELLS-R01/index.json"
+  ],
+  "note": "14 处 0 文件空壳（含 590 个空子目录）与 23 条残余联接已清退，21 处正式目标完好复核通过。"
+}

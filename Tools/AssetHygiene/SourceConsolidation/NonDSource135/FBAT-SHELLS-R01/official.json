@@ -1,0 +1,93 @@
+{
+  "id": "FBAT-SHELLS-R01",
+  "officialVerified": true,
+  "verifiedAt": "2027-01-02 19:26:58",
+  "junctionTargetsVerified": 21,
+  "allTargetsIntact": true,
+  "targets": {
+    "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924": {
+      "exists": true,
+      "topCount": 94
+    },
+    "F:/FPSGAMEData/Content/Weapons/DesertEagle/R12": {
+      "exists": true,
+      "topCount": 7
+    },
+    "F:/FPSGAMEData/Content/Weapons/DroppedMagazines_20261218": {
+      "exists": true,
+      "topCount": 18
+    },
+    "F:/FPSGAMEData/Content/Weapons/G18": {
+      "exists": true,
+      "topCount": 10
+    },
+    "F:/FPSGAMEData/Content/Weapons/M4InfimaRigV4": {
+      "exists": true,
+      "topCount": 13
+    },
+    "F:/FPSGAMEData/Content/Weapons/NightjarN9/R5": {
+      "exists": true,
+      "topCount": 7
+    },
+    "F:/FPSGAMEData/Content/Weapons/PistolFamily/R3": {
+      "exists": true,
+      "topCount": 5
+    },
+    "F:/FPSGAMEData/Content/Weapons/PitViper2011": {
+      "exists": true,
+      "topCount": 14
+    },
+    "F:/FPSGAMEData/Content/Weapons/TacticalDevices20260913": {
+      "exists": true,
+      "topCount": 16
+    },
+    "F:/FPSGAMEData/Content": {
+      "exists": true,
+      "topCount": 193
+    },
+    "D:/FPS3D/FPSGAME/Plugins/AutoFootstep/Resources": {
+      "exists": true,
+      "topCount": 1
+    },
+    "D:/FPS3D/FPSGAME/Plugins/CitySamplePCG/Content": {
+      "exists": true,
+      "topCount": 3
+    },
+    "D:/FPS3D/FPSGAME/Plugins/Traffic/Content": {
+      "exists": true,
+      "topCount": 1
+    },
+    "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Config": {
+      "exists": true,
+      "topCount": 3
+    },
+    "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Content": {
+      "exists": true,
+      "topCount": 9
+    },
+    "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Resources": {
+      "exists": true,
+      "topCount": 1
+    },
+    "D:/FPS3D/FPSGAME/Plugins/VoxelFree/Shaders": {
+      "exists": true,
+      "topCount": 1
+    },
+    "D:/FPS3D/FPSGAME/Shaders": {
+      "exists": true,
+      "topCount": 2
+    },
+    "F:/FPSGAMEData/Content/Weapons/DanWesson715": {
+      "exists": true,
+      "topCount": 23
+    },
+    "F:/FPSGAMEData/Content/Weapons/PistolDualWield20260914": {
+      "exists": true,
+      "topCount": 2
+    },
+    "F:/FPSGAMEData/Content/Weapons/RSH12": {
+      "exists": true,
+      "topCount": 24
+    }
+  }
+}

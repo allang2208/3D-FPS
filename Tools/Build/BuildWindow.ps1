@@ -1,6 +1,7 @@
 # Shared by FPSGAMEEditor and expensive foreground commandlets, on Windows PS 5.1 or pwsh.
 # The queue holds data only. A live caller executes its own job; no code is read from tickets.
 $fpsV2Root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
+$script:fpsV2CanonicalV4 = Join-Path $fpsV2Root 'Saved/BuildEditor/V4'
 $fpsV2Logs = Join-Path $fpsV2Root 'Saved/BuildEditor'
 $fpsV2Queue = Join-Path $fpsV2Logs 'QueueV2'
 $fpsV2WindowName = 'Local\FPSGAME-NativeAndHeavy-v2'
@@ -42,14 +43,92 @@ function Get-FpsV2Resources([switch]$QARender) {
         QAPlay=Get-FpsQAPlayBudget -Render:$QARender
     }
 }
+function Get-FpsV2Tuning {
+    # Optional user-selected speed & fail-fast profile written by Watch-BuildProgress (Saved/BuildEditor/V4/tuning.json).
+    # Always fail-safe to Balanced + AutoFailFast=true if absent or unreadable; never blocks queue admission.
+    $mode = 'Balanced'
+    $autoFailFast = $true
+    $graceSec = 4
+    $path = Join-Path $script:fpsV2CanonicalV4 'tuning.json'
+    if ([IO.File]::Exists($path)) {
+        $fs = $null; $sr = $null
+        try {
+            $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+            $fs = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, $share)
+            $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8, $true)
+            $obj = $sr.ReadToEnd() | ConvertFrom-Json
+            if ($obj) {
+                if ($obj.Mode -in 'Game','Balanced','Turbo') { $mode = [string]$obj.Mode }
+                if ($null -ne $obj.PSObject.Properties['AutoFailFast']) { $autoFailFast = [bool]$obj.AutoFailFast }
+                if ($null -ne $obj.PSObject.Properties['FailFastGraceSeconds']) {
+                    $g = [int]$obj.FailFastGraceSeconds
+                    if ($g -ge 1 -and $g -le 30) { $graceSec = $g }
+                }
+            }
+        } catch {}
+        finally {
+            if ($sr) { $sr.Dispose() }
+            if ($fs) { $fs.Dispose() }
+        }
+    }
+    switch ($mode) {
+        'Game'     { return [pscustomobject]@{ Mode='Game';     ReserveRamGB=3.5; RamPerWorkerGB=1.35; CommitPerWorkerGB=2.6; ElasticBonus=0; MaxWorkers=8;  AutoFailFast=$autoFailFast; FailFastGraceSeconds=$graceSec } }
+        'Turbo'    { return [pscustomobject]@{ Mode='Turbo';    ReserveRamGB=1.5; RamPerWorkerGB=0.95; CommitPerWorkerGB=2.4; ElasticBonus=4; MaxWorkers=16; AutoFailFast=$autoFailFast; FailFastGraceSeconds=$graceSec } }
+        default    { return [pscustomobject]@{ Mode='Balanced'; ReserveRamGB=2.0; RamPerWorkerGB=1.10; CommitPerWorkerGB=2.5; ElasticBonus=2; MaxWorkers=14; AutoFailFast=$autoFailFast; FailFastGraceSeconds=$graceSec } }
+    }
+}
+function Get-FpsBuildCancelPath {
+    return (Join-Path $script:fpsV2CanonicalV4 'cancel-request.json')
+}
+function Get-FpsBuildCancelRequest([string]$BatchId, [DateTime]$StartedUtc) {
+    $path = Get-FpsBuildCancelPath
+    if (![IO.File]::Exists($path)) { return $null }
+    $fs = $null; $sr = $null
+    try {
+        $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
+        $fs = New-Object IO.FileStream($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, $share)
+        $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8, $true)
+        $obj = $sr.ReadToEnd() | ConvertFrom-Json
+        if (!$obj) { return $null }
+        $target = [string]$obj.Batch
+        $reqUtc = [DateTime]::MinValue
+        if ($obj.RequestedUtc) {
+            try { $reqUtc = [DateTimeOffset]::Parse([string]$obj.RequestedUtc, [Globalization.CultureInfo]::InvariantCulture).UtcDateTime } catch {}
+        }
+        if ($target -and $BatchId -and $target -ceq $BatchId) { return $obj }
+        if ($target -eq 'ACTIVE' -and $reqUtc -ge $StartedUtc.AddSeconds(-3)) { return $obj }
+    } catch {}
+    finally {
+        if ($sr) { $sr.Dispose() }
+        if ($fs) { $fs.Dispose() }
+    }
+    return $null
+}
+function Clear-FpsBuildCancelRequest([string]$BatchId) {
+    $path = Get-FpsBuildCancelPath
+    if (![IO.File]::Exists($path)) { return }
+    try {
+        $cur = Get-FpsBuildCancelRequest $BatchId ([DateTime]::UtcNow.AddHours(-1))
+        if ($cur -or [string]::IsNullOrWhiteSpace($BatchId)) {
+            [IO.File]::Delete($path)
+        }
+    } catch {}
+}
 function Get-FpsV2Workers($Samples, [int]$Ceiling) {
     $ram = [double]($Samples | Measure-Object AvailableMB -Minimum).Minimum / 1024
     $commit = [double]($Samples | Measure-Object CommitFreeMB -Minimum).Minimum / 1024
-    # Nonzero -MaxParallelActions bypasses UBT's initial GC estimate. Keep UBA's runtime guard.
-    $tier = if ($ram -ge 24) {16} elseif ($ram -ge 20) {12} elseif ($ram -ge 16) {10} elseif ($ram -ge 12) {8} elseif ($ram -ge 8) {4} elseif ($ram -ge 5) {2} else {0}
-    $budget = [int][Math]::Floor([Math]::Min($ram-1.5, $commit-4.0) / 1.5)
-    $limit = [Math]::Min([int]$tier, [Math]::Min($budget, [Environment]::ProcessorCount))
-    if (@($Samples | Where-Object { $_.PagesOutSec -ge 1024 }).Count -ge 2) { $limit = [Math]::Min($limit, 2) }
+    $tuning = Get-FpsV2Tuning
+    # Nonzero -MaxParallelActions bypasses UBT's initial GC estimate. Keep UBA's runtime WaitOnMem guard.
+    # Calibrated to real FPSGAME cl.exe footprint (~0.6-0.95 GB WS, ~2.5 GB commit) without the 8-12 GB cliff.
+    $ramBudget = if ($ram -lt 4.5) { 0 } else { [int][Math]::Floor(($ram - $tuning.ReserveRamGB) / $tuning.RamPerWorkerGB) }
+    $commitBudget = [int][Math]::Floor(($commit - 4.0) / $tuning.CommitPerWorkerGB)
+    $base = [Math]::Min($ramBudget, $commitBudget)
+    # When ample RAM/commit and low paging, grant small elastic headroom so UBA WaitOnMem can scale up mid-build if RAM frees up.
+    $heavyPaging = (@($Samples | Where-Object { $_.PagesOutSec -ge 1024 }).Count -ge 2)
+    $lowPaging = (@($Samples | Where-Object { $_.PagesOutSec -ge 512 }).Count -eq 0)
+    $elastic = if ($base -ge 2 -and $ram -ge 8.0 -and $commit -ge 16.0 -and $lowPaging) { [int]$tuning.ElasticBonus } else { 0 }
+    $limit = if ($base -le 0) { 0 } else { [Math]::Min($base + $elastic, [Math]::Min($commitBudget, [Math]::Min([int]$tuning.MaxWorkers, [Environment]::ProcessorCount))) }
+    if ($heavyPaging) { $limit = [Math]::Min($limit, 2) }
     foreach ($sample in $Samples) {
         if ($sample.PSObject.Properties['QAPlay'] -and $sample.QAPlay) {
             $limit=[Math]::Min($limit,[int]$sample.QAPlay.MaxActions)

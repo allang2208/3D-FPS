@@ -157,6 +157,7 @@ if (!$QAReuseFrom) { $uatArgs += @('-archive',"-archivedirectory=$ArchiveDir") }
 if ($FriendQA) {
     . "$PSScriptRoot/QA/CookScope.ps1"
     . "$PSScriptRoot/QA/CodeInputs.ps1"
+    . "$PSScriptRoot/QA/Symbols.ps1"
     $qaScopeId = [guid]::NewGuid().ToString('N')
     # UAT requests cooker manifests and the chunk-aware staging path for this build only.
     # The project-only define avoids changing the installed engine's shared build environment.
@@ -170,7 +171,7 @@ if ($FriendQA) {
         '-asyncskinnedassetcompilation=0'
         '-ini:Editor:[CookSettings]:PackagesPerGC=100,[CookSettings]:MemoryMinFreePhysical=4096,[CookSettings]:MemoryMinFreeVirtual=8192,[CookSettings]:MaxConcurrentShaderJobs=16,[CookPlatformDataCacheSettings]:SkeletalMesh=4,[CookPlatformDataCacheSettings]:StaticMesh=8,[CookPlatformDataCacheSettings]:Texture2D=32'
     ) -join ' '
-    $uatArgs += @('-prereqs', '-compressed', '-manifests', '-ubtargs=-ProjectDefine:FPS_QA_BUILD=1',
+    $uatArgs += @('-prereqs', '-CrashReporter', '-compressed', '-manifests', '-ubtargs=-ProjectDefine:FPS_QA_BUILD=1',
         "-AdditionalCookerOptions=$qaCookOptions")
 } else {
     $uatArgs += '-noprereqs'
@@ -249,6 +250,14 @@ while ($true) {
             Save-QAInputs $EngineRoot "$evidence/code-inputs.json" "$ArchiveDir/prebuild.json"
             Copy-Item -LiteralPath (Join-Path $projectRoot 'Saved/Cooked/Windows/FPSGAME/Metadata/ReferencedSet.txt') -Destination $evidence -ErrorAction Stop
             Copy-Item -LiteralPath (Join-Path $projectRoot 'Binaries/Win64/FPSGAME.target') -Destination $evidence -ErrorAction Stop
+            $archiveParent = [IO.Path]::GetDirectoryName($ArchiveDir)
+            if ($archiveParent -and [IO.Path]::GetFileName($archiveParent) -eq '.work') {
+                $qaSymbolRoot = [IO.Path]::GetDirectoryName($archiveParent)
+                $null = Save-QASymbols -Root $qaSymbolRoot -Label $Profile `
+                    -ExePath (Join-Path $projectRoot 'Binaries/Win64/FPSGAME.exe') `
+                    -PdbPath (Join-Path $projectRoot 'Binaries/Win64/FPSGAME.pdb') `
+                    -EvidenceDir $evidence
+            }
             Copy-Item -LiteralPath $logFile -Destination $evidence -ErrorAction Stop
             Copy-Item -LiteralPath $mapReport -Destination "$evidence/map-plan.json" -ErrorAction Stop
             foreach ($leaf in 'plan.txt','inputs.json','applied.txt','map-inputs.txt') {

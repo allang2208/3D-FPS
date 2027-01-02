@@ -10,6 +10,7 @@ param(
 )
 . "$PSScriptRoot/Authoring.ps1"
 . "$PSScriptRoot/CodeInputs.ps1"
+. "$PSScriptRoot/Symbols.ps1"
 $label=Get-QALabel $Number
 $published=Get-QAPath $ArchiveRoot $label
 $boot=@('QAUpdater/Apply-Patch.ps1','QAUpdater/Common.ps1','QAUpdater/hpatchz.exe',
@@ -100,7 +101,7 @@ try {
         Add-QAArchiveMember $release 'prebuild.json'
     }
     foreach ($file in Get-ChildItem -LiteralPath (Get-QAPath $release 'Evidence') -File) {
-        if ($file.Name -match '^(FPSGAME\.target|(?:ReferencedSet|plan|applied|map-inputs)\.txt|world-containers\.csv|(?:containers|inputs|scope-summary|code-inputs|input-receipt|code-release|stage-reuse|review|map-plan|map-stage|map-coverage|world-containers|world-catalogs)\.json|QA_[0-9]{6}-(Development|Code)-[0-9]{8}-[0-9]{6}\.log)$') {
+        if ($file.Name -match '^(FPSGAME\.target|(?:ReferencedSet|plan|applied|map-inputs)\.txt|world-containers\.csv|(?:containers|inputs|scope-summary|code-inputs|input-receipt|code-release|stage-reuse|review|map-plan|map-stage|map-coverage|world-containers|world-catalogs|symbols)\.json|QA_[0-9]{6}-(Development|Code)-[0-9]{8}-[0-9]{6}\.log)$') {
             Add-QAArchiveMember $release "Evidence/$($file.Name)"
         }
     }
@@ -150,5 +151,6 @@ try {
         throw 'Incomplete archive.'
     }
     [IO.Directory]::Move($work,$published)
+    Archive-QASymbols -Root $Root -ArchiveRoot $ArchiveRoot -Label $label
     Write-Output "$published : $($members.Count) verified, $shared referenced, $bytes new bytes."
 } finally { $key.Dispose() }

@@ -161,3 +161,9 @@ Python 独立进程在复制模块、占用端口或启动任何子进程之前�
 - 状态查询不取执行锁。`-List` 显示已提交的全部请求和原因，Rank 是提交顺序。Next 是当前预计下一位，Priority 说明原因，ReviewTurns 记录前方已获准的只读批次，ReuseOffer 表示前序写入后待核对的候选。默认状态优先跟踪运行中的批次。WaitSeconds、RunSeconds 和 BuildSeconds 分别代表排队、执行窗口和实际构建耗时。LongWait 为等待满两分钟时的标记。遇到外部进程占用只能等自然释放。查询资源受限时显示 ResourceError。
 - [BuildInputs.ps1](BuildInputs.ps1) 按照模块的 ConfigureHillsContentIdentity 识别会改变地图联机签名的 CPP。所有源码仍计入构建前后比较。普通小型非反射头只在文件增删时强制刷新依赖图，编辑仍计入完整输入指纹并由 UBT 处理依赖。反射与生成头、世界生成目录、超过 512 KiB 的头、构建规则、源文件增删和受管资产变化保留图刷新条件。无法取得内容摘要时保守处理。新图格式第一次可能触发重新收集。UBT 负责判定实际过期对象。普通编译在输入变化后最多重新排队一次，识别到内存不足时最多降档一次，编译错误和没有占用证据的链接错误直接报告。恢复模式不合并也不重放。
 - V3.5 回退资料见[制作索引](../../Docs/Production/README.md)。等所有相关进程退出后按批次差异恢复，保留其他开发改动、排队记录及原始回执。
+
+### 编译监视器协作中止与见错自动早停（2027-01-02）
+
+- [Watch-BuildProgress.ps1](Watch-BuildProgress.ps1)（双击 `Watch-BuildProgress.cmd`）在原有三档调速（`游戏优先 / 自动平衡 / 极速吃满`）下方提供 **「见错自动早停」开关（默认开启）** 与 **「提前中止本轮」按钮**，配置与信号统一写入规范根路径 `Saved/BuildEditor/V4/{tuning.json,cancel-request.json}`（免疫私有开发道 `$fpsV2Logs` 作用域覆盖）。
+- **协作式优雅中止**：点击「提前中止本轮」（仅在 `PREPARE/UHT/COMPILE/LINK/VERIFY` 阶段可用，`PUBLISH` 原子替换期禁用）后，仅写入带目标批次 ID 的 `cancel-request.json`；[Build-Editor.ps1](Build-Editor.ps1) 通过 `ProcessStartInfo` + `ReadLineAsync` 每 `250 ms` 轮询信号与早停计时，仅停止本轮 `Build.bat` 拉起的子进程树，正常走 `finally` 清理现场、`BuildIntegrity.py failed` 保护正式 DLL、立即释放 V4.2 队列锁，并跳过 [BuildV4.ps1](BuildV4.ps1) 的 `V4.2-catchup` 自动重试。
+- **见错自动早停**：开启 `AutoFailFast`（默认 `true`，缓冲 `4s`）时，即使某次编译传入 `-CollectAllErrors` 或多路重型 Unity 文件仍在排空，检测到首个真实 C++/UHT 报错并等待 4 秒收齐报错上下文后即自动优雅中止（保留 `State='CompileError'` 以便 `BuildIntegrity.py::failed_compile_window` 在下轮自动复用已编好的有效 `.obj`），并在标准输出打印 `[V4.2 提前中止编译]` 中文诊断精要与完整日志路径，供发起会话立即修复；需要禁用早停时可在监视器取消勾选或设置进程环境变量 `FPSGAME_DISABLE_AUTO_FAILFAST=1`。

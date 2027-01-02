@@ -1,0 +1,6 @@
+{
+  "id": "TL-TOOLS56-R01",
+  "migration": "无替换",
+  "verifiedAt": "2027-01-02 19:27:03",
+  "reason": "55 处无冲突现役及回归脚本原位保留；仅 1 处 0 文件空壳 Tools/QBZ191ArgentArc_20261217 无引用清退；Tools/AssetHygiene 按在办避让规则保持原状。"
+}

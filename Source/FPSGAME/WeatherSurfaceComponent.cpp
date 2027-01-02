@@ -118,7 +118,7 @@ void UWeatherSurfaceComponent::TickComponent(float Dt,ELevelTick TickType,FActor
     const int32 Quality=!bEnabled||bOutdoor?GetQuality():0;
     if(bEnabled||LocalField)
     {
-        if(!LocalField)LocalField=MakeShared<FGardenWeatherField>();
+        if(!LocalField)LocalField=FGardenWeatherField::Create();
         LocalField->Update(*this,Dt,Quality,Rain,Wetness);
     }
     if(Quality<=0)

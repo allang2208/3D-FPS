@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$EngineRoot = 'E:/Program Files (x86)/UE_5.8',
     [switch]$RecompileGameplay,
     [switch]$ModuleOnly,
@@ -26,6 +26,63 @@ $buildFlavor=if ($RecompileGameplay) {'Recovery'} else {'Editor'}
 $limit=$MaxParallelActions
 if ($RecompileGameplay -and $ModuleOnly) {throw 'Recovery requires the complete editor target.'}
 if ($RecompileGameplay) { $MergeSeconds=0 }
+
+function Format-FpsCmdArg([string]$Arg) {
+    if ([string]::IsNullOrEmpty($Arg)) { return '""' }
+    if ($Arg -notmatch '[\s"]') { return $Arg }
+    return '"' + ($Arg -replace '"', '\"') + '"'
+}
+
+function Stop-FpsBuildProcessTree([Diagnostics.Process]$RootProc, [DateTime]$FloorUtc) {
+    if (!$RootProc) { return }
+    $rootId = 0
+    try { $rootId = $RootProc.Id } catch { return }
+    if ($rootId -le 0) { return }
+    try {
+        $all = @(Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate -ErrorAction SilentlyContinue)
+        $children = @{}
+        $created = @{}
+        foreach ($p in $all) {
+            $pp = [int]$p.ParentProcessId
+            $cp = [int]$p.ProcessId
+            if (!$children.ContainsKey($pp)) { $children[$pp] = [Collections.Generic.List[int]]::new() }
+            $children[$pp].Add($cp)
+            if ($p.CreationDate) { $created[$cp] = $p.CreationDate.ToUniversalTime() }
+        }
+        $tree = [Collections.Generic.List[int]]::new()
+        $queue = [Collections.Generic.Queue[int]]::new()
+        $visited = [Collections.Generic.HashSet[int]]::new()
+        $queue.Enqueue($rootId)
+        [void]$visited.Add($rootId)
+        while ($queue.Count -gt 0) {
+            $cur = $queue.Dequeue()
+            $tree.Add($cur)
+            if ($children.ContainsKey($cur)) {
+                foreach ($ch in $children[$cur]) {
+                    if ($visited.Contains($ch)) { continue }
+                    if ($created.ContainsKey($ch) -and $created[$ch] -lt $FloorUtc.AddSeconds(-10)) { continue }
+                    [void]$visited.Add($ch)
+                    $queue.Enqueue($ch)
+                }
+            }
+        }
+        for ($i = $tree.Count - 1; $i -ge 0; $i--) {
+            $targetPid = $tree[$i]
+            if ($targetPid -eq $PID) { continue }
+            try {
+                $pr = [Diagnostics.Process]::GetProcessById($targetPid)
+                if (!$pr.HasExited) { $pr.Kill() }
+            } catch {}
+        }
+    } catch {}
+    try {
+        if (!$RootProc.HasExited) {
+            $tk = Start-Process -FilePath 'taskkill.exe' -ArgumentList @('/PID', [string]$rootId, '/T', '/F') -NoNewWindow -PassThru -ErrorAction SilentlyContinue
+            if ($tk) { [void]$tk.WaitForExit(5000) }
+        }
+    } catch {}
+    try { [void]$RootProc.WaitForExit(8000) } catch {}
+}
 
 function Invoke-FpsEditorBatch($Job) {
     $buildLog=Join-Path $logDirectory ("build-"+$Job.Id+".log")
@@ -139,20 +196,99 @@ function Invoke-FpsEditorBatch($Job) {
     $meter=$null;$meterAttempted=$false
     $nextObservation=$start
     $externalByProcess=@{}
-    Write-Host "[build] workers=$($Job.Workers) reuseGraph=$reuse log=$buildLog"
+    $tuningCfg=Get-FpsV2Tuning
+    $autoFailFast=[bool]$tuningCfg.AutoFailFast -and ($env:FPSGAME_DISABLE_AUTO_FAILFAST -ne '1')
+    $failFastGraceSec=[int]$tuningCfg.FailFastGraceSeconds
+    $effectiveStopOnError=(!$CollectAllErrors) -or $autoFailFast
+    $abortReason=''
+    $abortNote=''
+    $firstErrorAt=$null
+    $capturedErrors=[Collections.Generic.List[string]]::new()
+    $capturedErrorSet=[Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    Write-Host "[build] workers=$($Job.Workers) reuseGraph=$reuse failFast=$effectiveStopOnError autoEarlyStop=$autoFailFast log=$buildLog"
+    $proc=$null
     try {
-        [Environment]::SetEnvironmentVariable($stopKey,(!$CollectAllErrors).ToString().ToLowerInvariant(),'Process')
-        [Environment]::SetEnvironmentVariable($maxKey,'2147483647','Process')
+        [Environment]::SetEnvironmentVariable($stopKey,$effectiveStopOnError.ToString().ToLowerInvariant(),'Process')
+        [Environment]::SetEnvironmentVariable($maxKey,$(if ($effectiveStopOnError) {'1'} else {'2147483647'}),'Process')
         [Environment]::SetEnvironmentVariable($memKey,'false','Process')
-        & $buildBatch @buildArguments | ForEach-Object {
-            Write-Host $_
-            if (!$meterAttempted -and ([string]$_ -match '(?:executor to run |^\[\d+/)(\d{3,})(?: action|\])')) {
+        $handleLine={
+            param([string]$rawLine)
+            Write-Host $rawLine
+            if ($rawLine -match ':\s*(?:fatal\s+)?error (?:C|CS|UBT|MSB)\d+\s*:|\(\d+(?:,\d+)?\)\s*:\s*Error:\s+') {
+                if (!$firstErrorAt) { $firstErrorAt=[DateTime]::UtcNow }
+                $cleanErr=$rawLine.Trim()
+                if ($cleanErr.Length -gt 280) { $cleanErr=$cleanErr.Substring(0,277)+'...' }
+                if ($capturedErrors.Count -lt 25 -and $capturedErrorSet.Add($cleanErr)) { $capturedErrors.Add($cleanErr) }
+            } elseif ($rawLine -match ':\s*(?:fatal\s+)?error LNK\d+\s*:') {
+                $cleanErr=$rawLine.Trim()
+                if ($cleanErr.Length -gt 280) { $cleanErr=$cleanErr.Substring(0,277)+'...' }
+                if ($capturedErrors.Count -lt 25 -and $capturedErrorSet.Add($cleanErr)) { $capturedErrors.Add($cleanErr) }
+            }
+            if (!$meterAttempted -and ($rawLine -match '(?:executor to run |^\[\d+/)(\d{3,})(?: action|\])')) {
                 $meterAttempted=$true
                 $meter=Start-FpsBuildMeter $meterFile
             }
-            # Observe without touching the running process or changing the link inputs.
-            if ([DateTime]::UtcNow -ge $nextObservation) {
-                $nextObservation=[DateTime]::UtcNow.AddSeconds(15)
+        }
+        $argLine=($buildArguments | ForEach-Object { Format-FpsCmdArg ([string]$_) }) -join ' '
+        $psi=[Diagnostics.ProcessStartInfo]::new()
+        $psi.FileName=if ($env:ComSpec) { $env:ComSpec } else { 'cmd.exe' }
+        $psi.Arguments="/d /c `"`"$buildBatch`" $argLine`""
+        $psi.WorkingDirectory=(Get-Location).Path
+        $psi.UseShellExecute=$false
+        $psi.CreateNoWindow=$true
+        $psi.RedirectStandardOutput=$true
+        $psi.RedirectStandardError=$true
+        $psi.StandardOutputEncoding=[Text.Encoding]::UTF8
+        $psi.StandardErrorEncoding=[Text.Encoding]::UTF8
+        $procStartUtc=[DateTime]::UtcNow
+        $proc=[Diagnostics.Process]::Start($psi)
+        $outTask=$proc.StandardOutput.ReadLineAsync()
+        $errTask=$proc.StandardError.ReadLineAsync()
+        $outEof=$false;$errEof=$false
+        $nextCancelPoll=[DateTime]::UtcNow
+        while (!$outEof -or !$errEof -or !$proc.HasExited) {
+            $drained=$false
+            while (!$outEof -and $outTask.IsCompleted) {
+                $ln=$null
+                try { $ln=$outTask.GetAwaiter().GetResult() } catch { $outEof=$true; break }
+                if ($null -eq $ln) { $outEof=$true; break }
+                & $handleLine $ln
+                $outTask=$proc.StandardOutput.ReadLineAsync()
+                $drained=$true
+            }
+            while (!$errEof -and $errTask.IsCompleted) {
+                $ln=$null
+                try { $ln=$errTask.GetAwaiter().GetResult() } catch { $errEof=$true; break }
+                if ($null -eq $ln) { $errEof=$true; break }
+                & $handleLine $ln
+                $errTask=$proc.StandardError.ReadLineAsync()
+                $drained=$true
+            }
+            $nowUtc=[DateTime]::UtcNow
+            if (!$abortReason -and !$proc.HasExited -and $nowUtc -ge $nextCancelPoll) {
+                $nextCancelPoll=$nowUtc.AddMilliseconds(250)
+                $liveTune=Get-FpsV2Tuning
+                $autoFailFast=[bool]$liveTune.AutoFailFast -and ($env:FPSGAME_DISABLE_AUTO_FAILFAST -ne '1')
+                $failFastGraceSec=[int]$liveTune.FailFastGraceSeconds
+                $cancelReq=Get-FpsBuildCancelRequest $Job.Id $start
+                if ($cancelReq) {
+                    $abortReason='UserCancelled'
+                    $abortNote=if ($cancelReq.Reason) { [string]$cancelReq.Reason } else { '用户在监视器主动中止本轮编译' }
+                    Write-Host "[V4.2] 收到监视器中止信号（批次 $($Job.Id)），正在优雅停止本轮 UBT 子进程并释放队列锁..."
+                    Stop-FpsBuildProcessTree $proc $procStartUtc
+                    Clear-FpsBuildCancelRequest $Job.Id
+                    break
+                }
+                if ($autoFailFast -and $firstErrorAt -and ($nowUtc - $firstErrorAt).TotalSeconds -ge $failFastGraceSec) {
+                    $abortReason='AutoFailFast'
+                    $abortNote="检测到编译报错（已收齐 $failFastGraceSec 秒上下文，共捕获 $($capturedErrors.Count) 条诊断），自动优雅中止本轮编译以立即修复"
+                    Write-Host "[V4.2] 见错自动早停触发（$abortNote），正在停止剩余并行动作并释放队列锁..."
+                    Stop-FpsBuildProcessTree $proc $procStartUtc
+                    break
+                }
+            }
+            if ($nowUtc -ge $nextObservation) {
+                $nextObservation=$nowUtc.AddSeconds(15)
                 try {
                     if (Get-Process -Name UnrealEditor,UnrealEditor-Cmd,FPSGAME -ErrorAction SilentlyContinue) {
                         foreach ($external in Get-FpsExternalUE -OwnerId $Job.Owner) {
@@ -165,14 +301,37 @@ function Invoke-FpsEditorBatch($Job) {
                     }
                 } catch {Write-Verbose "Could not sample process ancestry: $_"}
             }
+            if (!$drained) {
+                if ($outEof -and $errEof) { [void]$proc.WaitForExit(150) }
+                else { Start-Sleep -Milliseconds 60 }
+            }
         }
-        $code=$LASTEXITCODE
+        for ($d=0; $d -lt 64 -and !$outEof -and $outTask.IsCompleted; $d++) {
+            try { $ln=$outTask.GetAwaiter().GetResult() } catch { break }
+            if ($null -eq $ln) { $outEof=$true; break }
+            & $handleLine $ln
+            $outTask=$proc.StandardOutput.ReadLineAsync()
+        }
+        for ($d=0; $d -lt 64 -and !$errEof -and $errTask.IsCompleted; $d++) {
+            try { $ln=$errTask.GetAwaiter().GetResult() } catch { break }
+            if ($null -eq $ln) { $errEof=$true; break }
+            & $handleLine $ln
+            $errTask=$proc.StandardError.ReadLineAsync()
+        }
+        if (!$proc.HasExited) { [void]$proc.WaitForExit(5000) }
+        $code=if ($abortReason) {
+            if ($abortReason -eq 'UserCancelled' -and $capturedErrors.Count -eq 0) { 130 } else { 6 }
+        } else {
+            [int]$proc.ExitCode
+        }
     } finally {
         $nativeEnded=[DateTime]::UtcNow
+        if ($proc) {
+            try { if (!$proc.HasExited) { Stop-FpsBuildProcessTree $proc $start } } catch {}
+            try { $proc.Dispose() } catch {}
+        }
         Close-FpsBuildMeter $meter
         foreach ($keyName in $saved.Keys) {
-            # On modern .NET an empty value remains in the environment. Pass a
-            # genuine CLR null for variables that were absent before UBT.
             if ($null -eq $saved[$keyName]) {
                 [Environment]::SetEnvironmentVariable($keyName,[System.Management.Automation.Language.NullString]::Value,'Process')
             } else {
@@ -181,6 +340,35 @@ function Invoke-FpsEditorBatch($Job) {
         }
     }
     $info=Get-FpsBuildReport $buildLog $code
+    if ($abortReason) {
+        $info['AbortedEarly']=$true
+        $info['AbortReason']=$abortReason
+        $info['AbortNote']=$abortNote
+        $info['CapturedErrorCount']=$capturedErrors.Count
+        $info['CapturedErrors']=@($capturedErrors)
+        if ($capturedErrors.Count -gt 0 -or $info.State -eq 'CompileError') {
+            $info.State='CompileError'
+            $firstSummary=if ($capturedErrors.Count -gt 0) { $capturedErrors[0] } else { [string]$info.Detail }
+            $info.Detail="[提前中止:$abortReason] 已捕获 $($capturedErrors.Count) 处报错，首错: $firstSummary"
+        } else {
+            $info.State='UserCancelled'
+            $info.Detail="[提前中止:UserCancelled] $abortNote（已完成 $($info.Completed)/$($info.Total) 动作）。"
+        }
+        $reasonZh=if ($abortReason -eq 'AutoFailFast') { '见错自动早停（AutoFailFast）' } else { '用户在编译监视器主动中止（UserCancelled）' }
+        Write-Host '======================================================================'
+        Write-Host "[V4.2 提前中止编译] 原因: $reasonZh"
+        Write-Host "批次: $($Job.Id) | 已完成动作: $($info.Completed)/$($info.Total) | 已捕获报错: $($capturedErrors.Count) 处"
+        if ($capturedErrors.Count -gt 0) {
+            Write-Host '请优先排查并修复以下编译错误，修复完成后重新调用 Build-Editor.ps1：'
+            $idx=1
+            foreach ($ce in ($capturedErrors | Select-Object -First 15)) {
+                Write-Host ("  {0}. {1}" -f $idx, $ce)
+                $idx++
+            }
+        }
+        Write-Host "完整日志: $buildLog"
+        Write-Host '======================================================================'
+    }
     $info['OutsideWindow']=@($externalByProcess.Values)
     $info['ModuleOnly']=[bool]$ModuleOnly
     $info['BuildSeconds']=[Math]::Round(($nativeEnded-$start).TotalSeconds,2)
@@ -195,7 +383,8 @@ function Invoke-FpsEditorBatch($Job) {
     $info['ReuseLookup']=$proofLookup
     $info['WarmInputsUsed']=$warmHit
     $info['PreparationSeconds']=[Math]::Round($scanTimer.Elapsed.TotalSeconds,2)
-    $info['FailFast']=!$CollectAllErrors
+    $info['FailFast']=$effectiveStopOnError
+    $info['AutoFailFast']=$autoFailFast
     $info['InputsBefore']=$before.Inputs
     # Recheck before publishing. The same proof can serve late members of the
     # current wave and very recent compatible requests. Never cache a failure.

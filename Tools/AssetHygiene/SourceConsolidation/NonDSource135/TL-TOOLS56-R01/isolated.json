@@ -1,0 +1,10 @@
+{
+  "id": "TL-TOOLS56-R01",
+  "isolated": true,
+  "verifiedAt": "2027-01-02 19:27:03",
+  "preservedToolDirs": 55,
+  "retiredEmptyShells": 1,
+  "yieldedBlockedDirs": [
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene"
+  ]
+}
