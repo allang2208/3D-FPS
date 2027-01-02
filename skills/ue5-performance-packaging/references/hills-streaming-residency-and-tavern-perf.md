@@ -20,6 +20,7 @@
 
 1. **营地 NPC/马车统一三段驻留**：采用 `145 m` 异步预热 → `125 m` 绑定渲染 → `155 m + 12 s` 滞回卸载释放 SK/Groom/SkinCache/Anim/工具/VFX/音频并将休眠 Tick 降频至 `0.25–0.50 s`；绑定 Groom 前必须先置 `SkinCacheUsage=Enabled` 再 `SetSkeletalMeshAsset` 并锁定 LOD0 防发丝漂移；必须保留 `!bHasView`（无头离屏渲染）与交互对话/乘车保底。
 2. **杜绝常驻泄漏点**：运维子系统不保留永久 `AssetPreload` 钉死，据点清剿/修复完成后取消任务怪与音频预载句柄；NPC 释放外观须同步清空 `AnimationData.AnimToPlay` 与 `AnimInstanceClass`；UI/缩略图 RT（炼金手册、建筑预览）关闭或折叠空闲 `20 s` 后显式调用 `ReleaseResource()`；非地牢地图必须维持 `TransitLoadingSubsystem::TickResidency()` 防流纹理锁死 85% 显存池；黎明按 `fps.Hills.ReleaseNightRaidRosterAtDawn=1` 释放夜袭 47 怪种池；`DefaultEngine.ini` 开启 `gc.TimeBetweenPurgingPendingKillObjects=30.0` 与 `s.ForceGCAfterLevelStreamedOut=True`。
+3. **村庄建筑室内休眠与动态组件安全回收（`2027-01-02`）**：高密度建筑（风车/酒馆/商铺）遮挡内部摆件交由 `UVillageBuildingBudgetSubsystem` 按玩家临近才建、远距滞回休眠释放；动态重建的运行时组件必用 `MakeUniqueObjectName` 并在销毁前先调 `RemoveInstanceComponent()` 再 `DestroyComponent()`，异步流送必须保存 `FStreamableHandle` 并在卸载或二次触发前取消，杜绝 GC 前重名碰撞与回调叠生成双份摆件；非核心半透/叠加世界 VFX 静态网格（如树篱迷宫入口能量球 7 层特效网）显式设 `SetVisibleInRayTracing(false)` 剔出 HWRT TLAS。
 
 ## 4. 酒馆傍晚 F6 GPU/CPU 治理与近距防切低模
 

@@ -35,6 +35,9 @@ namespace ProductionOreRocks
     /** Placement with explicit scale tier: bHeroPillar=true yields a 1.9–2.2 m landmark hero outcrop visible over shrubs/grass. */
     FTransform PlacementWithTier(const UStaticMesh& Mesh,uint32 Seed,const FVector& Ground,
         const FVector& Normal,bool River,bool bHeroPillar);
+    /** Deterministic authored-size placement (used for Village Tavern forecourt one-time tutorial rubble stones). */
+    FTransform PlacementWithExactSize(const UStaticMesh& Mesh,uint32 Seed,const FVector& Ground,
+        const FVector& Normal,double TargetWidthCm,double TargetHeightCm);
     /** Fit nine bottom-footprint samples to valid ground; retain the candidate XY.
      * Sample returns false for roads, water, voids or a different support surface. */
     bool FitToSurface(const UStaticMesh& Mesh,FTransform& Placement,

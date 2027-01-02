@@ -162,6 +162,7 @@ public:
     virtual float TakeDamage(float DamageAmount, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override { return 0.f; }
 
     void BindMountedHorse(AStableRidingHorse* InHorse);
+    void UpdateMountedPlacement(float DeltaSeconds);
     void SetEncounterStateAuthority(EPerkinsEncounterState NextState);
     void SetCombatTargetsAuthority(AActor* InWitch, AActor* InFleshHand);
     EPerkinsEncounterState GetEncounterState() const { return EncounterState; }
@@ -222,9 +223,9 @@ private:
     float SmoothedAimPitch = 0.f;
 
     AActor* PickActiveTargetAuthority() const;
+    void SyncPlayerAllyRegistrationAuthority();
     void EnsureVisualsLoaded();
     void PushClipsToAnimInstance();
-    void UpdateMountedPlacement(float DeltaSeconds);
     void TickAuthorityCombat(float DeltaSeconds);
     void TickPresentation(float DeltaSeconds);
     void UpdateBowAndStringPresentation(float DrawAlpha, float AimWeight, bool bStringHooked, bool bShowNockedArrow);

@@ -1,4 +1,5 @@
 #include "ProductionToolComponent.h"
+#include "ProductionPickaxeAssist.h"
 #include "../Audio/ColdSteelSpatialAudio.h"
 #include "../Weapons/PojunGrip.h"
 #include "Kismet/GameplayStatics.h"
@@ -129,6 +130,18 @@ bool UProductionToolComponent::TraceAxeContact(FProductionResource& Resource,FHi
             BestOffset=Offset;BestDistance=Delta.SizeSquared();bFound=true;
             SetResult(Candidate,Tree,bEnemy);
         }
+    }
+    if(!bFound && Kind==TEXT("pickaxe"))
+    {
+        FHitResult LowRockHit;
+        FProductionResource LowRock;
+        FString LowReason;
+        if(ProductionPickaxeAssist::FindStandingPickaxeTarget(World,Pawn,Start,Forward,AxeHarvestReach,AxeHarvestRadius,true,LowRockHit,LowRock,LowReason))
+        {
+            SetResult(LowRockHit,LowRock,false);
+            return true;
+        }
+        if(!LowReason.IsEmpty())Reason=LowReason;
     }
     if(!bFound)
     {

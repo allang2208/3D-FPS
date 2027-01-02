@@ -928,11 +928,19 @@ def import_static_mesh(fbx_name: str, asset_name: str, mat_map: dict, enable_nan
 
 
 def main():
+    import os
     import sys
+    if os.environ.get("FPSGAME_QUEUE_BATCH"):
+        build_dir = Path(__file__).resolve().parents[3] / "Build"
+        if str(build_dir) not in sys.path:
+            sys.path.insert(0, str(build_dir))
+        import ue_python_queue
+        ue_python_queue.require_ue_ticket(__file__, writes=True)
     meshes_only = ("--meshes-only" in sys.argv)
     pedestal_tome_only = ("--pedestal-tome-only" in sys.argv)
     portal_surround_only = ("--portal-surround-only" in sys.argv)
     arches_only = ("--arches-only" in sys.argv)
+    descent_only = ("--descent-only" in sys.argv) or (os.environ.get("HP_IMPORT_MODE", "").strip().lower() == "descent-only")
 
     # Reuse approved HedgeMaze V8 carved stone & forged-iron materials + native V7 HedgeMaze foliage materials (0 extra VRAM!)
     v8_ped_mats = {
@@ -968,7 +976,7 @@ def main():
             "M_HM_HP_CryptTome_Ribbon": must_load(f"{PKG_MAT}/M_HM_HP_CryptTome_Ribbon"),
             **v8_ped_mats,
         }
-    elif meshes_only or portal_surround_only:
+    elif meshes_only or portal_surround_only or descent_only:
         mat_map = {
             "M_HM_HP_SentinelPortal":   must_load(f"{PKG_MAT}/M_HM_HP_SentinelPortal"),
             "M_HM_HP_SentinelDoor":     must_load(f"{PKG_MAT}/M_HM_HP_SentinelDoor"),
@@ -1179,10 +1187,12 @@ def main():
     ]
     out_json = RECEIPT_DIR / "ue5_hidden_passage_import_receipt.json"
     mesh_receipts = {}
-    if (pedestal_tome_only or portal_surround_only or arches_only) and out_json.exists():
+    if (pedestal_tome_only or portal_surround_only or arches_only or descent_only) and out_json.exists():
         prev = json.loads(out_json.read_text(encoding="utf-8"))
         mesh_receipts = prev.get("meshes", {})
-        if arches_only:
+        if descent_only:
+            target_set = {"SM_HM_HP_DescentCorridor"}
+        elif arches_only:
             target_set = {"SM_HM_HP_Room01_Shell", "SM_HM_HP_Corridor02", "SM_HM_HP_BossArena_Shell", "SM_HM_HP_TreasureVault_Shell"}
         elif portal_surround_only:
             target_set = {"SM_HM_HP_SentinelPortalFrame", "SM_HM_HP_HedgeSurroundWall", "SM_HM_HP_SentinelDoor_L", "SM_HM_HP_SentinelDoor_R"}
@@ -1190,6 +1200,10 @@ def main():
             target_set = {"SM_HM_HP_Room01_Shell", "SM_HM_HP_Room01_Pedestal", "SM_HM_HP_CryptTome_Open"}
         for fbx_nm, asset_nm, b_nanite, fb_pct, n_lods in mesh_specs:
             if asset_nm in target_set:
+                mesh_receipts[asset_nm] = import_static_mesh(fbx_nm, asset_nm, mat_map, b_nanite, fb_pct, n_lods, mesh_colliders[asset_nm])
+    elif descent_only:
+        for fbx_nm, asset_nm, b_nanite, fb_pct, n_lods in mesh_specs:
+            if asset_nm == "SM_HM_HP_DescentCorridor":
                 mesh_receipts[asset_nm] = import_static_mesh(fbx_nm, asset_nm, mat_map, b_nanite, fb_pct, n_lods, mesh_colliders[asset_nm])
     elif arches_only:
         target_set = {"SM_HM_HP_Room01_Shell", "SM_HM_HP_Corridor02", "SM_HM_HP_BossArena_Shell", "SM_HM_HP_TreasureVault_Shell"}

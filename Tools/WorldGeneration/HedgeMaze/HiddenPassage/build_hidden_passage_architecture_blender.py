@@ -1727,9 +1727,19 @@ def build_socketed_eyeball(mat_eyeball, mat_bezel):
 
 
 # =============================================================================
-# 3) V3 NATURAL COOL-SLATE CONTINUOUS DESCENDING TUNNEL & 18 WEATHERED STEPS
+# 3) V7 SOLID 3D WATERTIGHT DESCENDING TUNNEL & 18 BEVELED-NOSING STONE STEPS
 # =============================================================================
 def build_descent_corridor(mat_wall_v32, mat_floor_v32, wall_grids: list[np.ndarray], floor_h_grid: np.ndarray):
+    """V7 Fix for SM_HM_HP_DescentCorridor:
+      - Fixes inverted face winding across inner tunnel walls/vault (facing INWARD),
+        outer watertight backing shell & underside slab (facing OUTWARD), and both sloped
+        stair stringer curbs (facing INWARD/UPWARD with closed endcaps).
+      - Rebuilds all 18 stair steps + top vestibule threshold edge as solid, watertight 3D
+        dressed-stone slabs with +2.5 cm overhanging 5.5 cm thick beveled nosing lips
+        (top chamfer + vertical +X nose + -Z underside soffit) and solid +X outward-facing
+        course-aligned stone risers tucked cleanly behind each nosing soffit (0 hollow steps,
+        0 black threshold gap, 0 upward riser fins, 0 bottom landing Z-fighting).
+      - Enforces strict programmatic normal & dual-camera ray-cast visibility assertions."""
     bm = bmesh.new()
     uv_lay = bm.loops.layers.uv.new("UVMap")
     varw_lay = bm.loops.layers.color.new("VarW")
@@ -1779,19 +1789,20 @@ def build_descent_corridor(mat_wall_v32, mat_floor_v32, wall_grids: list[np.ndar
             ring_w.append((w4[1], w4[2], w4[3], 1.0))
         in_rings.append(ring_v); in_uvs.append(ring_u); in_varw.append(ring_w)
 
+    # Inner tunnel walls & vault: guaranteed INWARD normals (+Y on left wall, -Z on vault, -Y on right wall)!
     n_prof = len(prof_pts)
     for ix in range(n_len):
         for ip in range(n_prof - 1):
-            f = bm.faces.new((in_rings[ix][ip], in_rings[ix + 1][ip], in_rings[ix + 1][ip + 1], in_rings[ix][ip + 1]))
+            f = bm.faces.new((in_rings[ix][ip], in_rings[ix][ip + 1], in_rings[ix + 1][ip + 1], in_rings[ix + 1][ip]))
             f.material_index = 0; f.smooth = True
             for lp, uvc, wvc in zip(
                 f.loops,
-                (in_uvs[ix][ip], in_uvs[ix + 1][ip], in_uvs[ix + 1][ip + 1], in_uvs[ix][ip + 1]),
-                (in_varw[ix][ip], in_varw[ix + 1][ip], in_varw[ix + 1][ip + 1], in_varw[ix][ip + 1]),
+                (in_uvs[ix][ip], in_uvs[ix][ip + 1], in_uvs[ix + 1][ip + 1], in_uvs[ix + 1][ip]),
+                (in_varw[ix][ip], in_varw[ix][ip + 1], in_varw[ix + 1][ip + 1], in_varw[ix + 1][ip]),
             ):
                 lp[uv_lay].uv = uvc; lp[varw_lay] = wvc
 
-    # Solid watertight outer backing shell
+    # Solid watertight outer backing shell (guaranteed OUTWARD normals away from tunnel interior!)
     out_prof = [(-CORR_HALF_W - CORR_WALL_T, -0.65), (-CORR_HALF_W - CORR_WALL_T, CORR_SPRING_Z + 0.25)]
     for k in range(1, 12):
         y = -(CORR_HALF_W + CORR_WALL_T) + 2.0 * (CORR_HALF_W + CORR_WALL_T) * (k / 12)
@@ -1800,107 +1811,315 @@ def build_descent_corridor(mat_wall_v32, mat_floor_v32, wall_grids: list[np.ndar
     out_rings = [[bm.verts.new((xs[ix], y, zs[ix] + dz)) for (y, dz) in out_prof] for ix in range(0, n_len + 1, 5)]
     for ri in range(len(out_rings) - 1):
         for pi in range(len(out_prof) - 1):
-            bm.faces.new((out_rings[ri][pi + 1], out_rings[ri + 1][pi + 1], out_rings[ri + 1][pi], out_rings[ri][pi])).material_index = 0
+            bm.faces.new((out_rings[ri][pi], out_rings[ri + 1][pi], out_rings[ri + 1][pi + 1], out_rings[ri][pi + 1])).material_index = 0
     add_box(bm, (1.45, -CORR_HALF_W - CORR_WALL_T, DOOR_APEX_Z - 0.04), (1.76, +CORR_HALF_W + CORR_WALL_T, CORR_APEX_Z + CORR_WALL_T), 0)
-    # Solid sloped underside backing slab
+    # Solid sloped underside backing slab (guaranteed OUTWARD downward -Z/-X normals!)
     v_f0 = [bm.verts.new((1.40, -CORR_HALF_W - CORR_WALL_T, -0.55)), bm.verts.new((1.40, +CORR_HALF_W + CORR_WALL_T, -0.55)),
             bm.verts.new((STAIR_X0, +CORR_HALF_W + CORR_WALL_T, -0.55)), bm.verts.new((STAIR_X0, -CORR_HALF_W - CORR_WALL_T, -0.55))]
     v_s1 = [bm.verts.new((STAIR_X1, -CORR_HALF_W - CORR_WALL_T, ROOM_FLOOR_Z - 0.55)), bm.verts.new((STAIR_X1, +CORR_HALF_W + CORR_WALL_T, ROOM_FLOOR_Z - 0.55)),
             bm.verts.new((LANDING_X1 + 0.25, +CORR_HALF_W + CORR_WALL_T, ROOM_FLOOR_Z - 0.55)), bm.verts.new((LANDING_X1 + 0.25, -CORR_HALF_W - CORR_WALL_T, ROOM_FLOOR_Z - 0.55))]
-    for quad in [(v_f0[0], v_f0[3], v_f0[2], v_f0[1]), (v_f0[3], v_s1[0], v_s1[1], v_f0[2]), (v_s1[0], v_s1[3], v_s1[2], v_s1[1])]:
+    for quad in [(v_f0[0], v_f0[1], v_f0[2], v_f0[3]), (v_f0[3], v_f0[2], v_s1[1], v_s1[0]), (v_s1[0], v_s1[1], v_s1[2], v_s1[3])]:
         bm.faces.new(quad).material_index = 0
 
-    # Vestibule floor (X=1.45..2.42, Slot 1 = FloorV32)
-    nvx, nvy = 10, 26
+    def step_vcol(y_val: float, is_edge: bool = False) -> tuple[float, float, float, float]:
+        """Subtle moisture darkening tucked near the side curbs, drier matte stone along central walking lane."""
+        edge_f = max(0.0, min(1.0, (abs(y_val) - 0.85) / 0.85))
+        if is_edge:
+            return (0.14 + 0.16 * edge_f, 0.12 + 0.28 * edge_f, 0.22 + 0.24 * edge_f, 1.0)
+        return (0.18 + 0.28 * edge_f, 0.14 + 0.42 * edge_f, 0.28 + 0.30 * edge_f, 1.0)
+
+    def add_stitched_nosing_slab(front_top_verts: list, y_vals: list[float], x_nose: float, x_soffit_back: float, z_slab_bot: float, u_front_base: float):
+        """Stitches a watertight 3D beveled stone nosing lip (1.2 cm top chamfer + 4.3 cm +X vertical nose
+        + solid -Z underside soffit tucked behind the riser below) directly onto a tread's front edge vertices."""
+        n_y = len(front_top_verts)
+        chamfer = 0.012
+        v_ch = []
+        v_nb = []
+        v_sb = []
+        for iy in range(n_y):
+            vt = front_top_verts[iy]
+            y = y_vals[iy]
+            z_ch = max(z_slab_bot + 0.018, vt.co.z - chamfer)
+            v_ch.append(bm.verts.new((x_nose, y, z_ch)))
+            v_nb.append(bm.verts.new((x_nose, y, z_slab_bot)))
+            v_sb.append(bm.verts.new((x_soffit_back, y, z_slab_bot)))
+
+        du_ch = math.hypot(chamfer, chamfer) / TILE_SHEET_M
+        du_nb = 0.043 / TILE_SHEET_M
+        du_sb = abs(x_nose - x_soffit_back) / TILE_SHEET_M
+
+        for iy in range(n_y - 1):
+            v0 = (y_vals[iy] + ROOM_HALF_Y) / TILE_SHEET_M
+            v1 = (y_vals[iy + 1] + ROOM_HALF_Y) / TILE_SHEET_M
+            vc0 = step_vcol(y_vals[iy], is_edge=True)
+            vc1 = step_vcol(y_vals[iy + 1], is_edge=True)
+
+            # 1) 45-deg beveled top nosing arris (+X, +Z)
+            f_ch = bm.faces.new((front_top_verts[iy], v_ch[iy], v_ch[iy + 1], front_top_verts[iy + 1]))
+            f_ch.material_index = 1; f_ch.smooth = False
+            for lp, uv_c, col_c in zip(
+                f_ch.loops,
+                ((u_front_base, v0), (u_front_base + du_ch, v0), (u_front_base + du_ch, v1), (u_front_base, v1)),
+                (vc0, vc0, vc1, vc1),
+            ):
+                lp[uv_lay].uv = uv_c; lp[varw_lay] = col_c
+
+            # 2) Solid vertical stone nosing face (+X)
+            f_nb = bm.faces.new((v_ch[iy], v_nb[iy], v_nb[iy + 1], v_ch[iy + 1]))
+            f_nb.material_index = 1; f_nb.smooth = False
+            u_nb0 = u_front_base + du_ch
+            for lp, uv_c, col_c in zip(
+                f_nb.loops,
+                ((u_nb0, v0), (u_nb0 + du_nb, v0), (u_nb0 + du_nb, v1), (u_nb0, v1)),
+                (vc0, vc0, vc1, vc1),
+            ):
+                lp[uv_lay].uv = uv_c; lp[varw_lay] = col_c
+
+            # 3) Solid underside nosing soffit (-Z, tucked cleanly behind the riser below!)
+            f_sb = bm.faces.new((v_nb[iy], v_sb[iy], v_sb[iy + 1], v_nb[iy + 1]))
+            f_sb.material_index = 1; f_sb.smooth = False
+            u_sb0 = u_nb0 + du_nb
+            for lp, uv_c, col_c in zip(
+                f_sb.loops,
+                ((u_sb0, v0), (u_sb0 + du_sb, v0), (u_sb0 + du_sb, v1), (u_sb0, v1)),
+                (vc0, vc0, vc1, vc1),
+            ):
+                lp[uv_lay].uv = uv_c; lp[varw_lay] = col_c
+
+    # Vestibule floor (X=1.45..2.413 m + stitched 5.5 cm thick threshold nosing overhanging to X=2.425 m, Slot 1 = FloorV32)
+    NOSING_OVERHANG = 0.025
+    NOSING_THICK    = 0.055
+    NOSING_CHAMFER  = 0.012
+    nvx, nvy = 10, 28
+    vest_ys = [-CORR_HALF_W - 0.04 + (2.0 * CORR_HALF_W + 0.08) * (iy / nvy) for iy in range(nvy + 1)]
+    vest_x_end = STAIR_X0 + NOSING_OVERHANG - NOSING_CHAMFER  # 2.413 m (chamfer reaches 2.425 m)
     vgrid = []
-    for iy in range(nvy + 1):
-        y = -CORR_HALF_W - 0.05 + (2.0 * CORR_HALF_W + 0.10) * (iy / nvy)
+    for iy, y in enumerate(vest_ys):
         row = []
         for ix in range(nvx + 1):
-            x = 1.45 + (STAIR_X0 + 0.02 - 1.45) * (ix / nvx)
-            hf = sample_bilinear(floor_h_grid, (x - 1.45) / TILE_SHEET_M, (y + CORR_HALF_W) / TILE_SHEET_M, wrap=True)
-            row.append(bm.verts.new((x, y, (hf - 0.85) * 0.016 * smoothstep(1.48, 1.65, x))))
+            x = 1.45 + (vest_x_end - 1.45) * (ix / nvx)
+            hf = sample_bilinear(floor_h_grid, (x - ROOM_X0) / TILE_SHEET_M, (y + ROOM_HALF_Y) / TILE_SHEET_M, wrap=True)
+            edge_damp = smoothstep(1.48, 1.68, x) * smoothstep(vest_x_end + 0.02, vest_x_end - 0.08, x)
+            row.append(bm.verts.new((x, y, (hf - 0.85) * 0.012 * edge_damp)))
         vgrid.append(row)
     for iy in range(nvy):
         for ix in range(nvx):
             f = bm.faces.new((vgrid[iy][ix], vgrid[iy][ix + 1], vgrid[iy + 1][ix + 1], vgrid[iy + 1][ix]))
             f.material_index = 1; f.smooth = True
             for lp in f.loops:
-                lp[uv_lay].uv = ((lp.vert.co.x - 1.45) / TILE_SHEET_M, (lp.vert.co.y + CORR_HALF_W) / TILE_SHEET_M)
-                lp[varw_lay] = (0.0, 0.0, 0.0, 1.0)
+                co = lp.vert.co
+                lp[uv_lay].uv = ((co.x - ROOM_X0) / TILE_SHEET_M, (co.y + ROOM_HALF_Y) / TILE_SHEET_M)
+                lp[varw_lay] = step_vcol(co.y)
+    # Stitch solid threshold stone nosing slab at top of stairs -> eliminates black gap under doorway completely!
+    add_stitched_nosing_slab(
+        [vgrid[iy][nvx] for iy in range(nvy + 1)],
+        vest_ys,
+        x_nose=STAIR_X0 + NOSING_OVERHANG,
+        x_soffit_back=STAIR_X0 - 0.030,
+        z_slab_bot=-NOSING_THICK,
+        u_front_base=(vest_x_end - ROOM_X0) / TILE_SHEET_M,
+    )
 
-    # 18 Individually Weathered/Chipped Stone Stair Steps
+    # 18 Solid Watertight Stone Stair Steps (Risers facing +X, Treads +Z, Stitched Beveled Nosings +X/-Z!)
     rng_st = random.Random(20261214)
-    ny_st, nx_st, nz_st = 26, 5, 3
+    ny_st, nx_st, nz_st = 28, 6, 4
+    stair_ys = [-CORR_HALF_W - 0.04 + (2.0 * CORR_HALF_W + 0.08) * (iy / ny_st) for iy in range(ny_st + 1)]
+    # Clean dressed stone course anchors on T_HM_HP_CryptWall (each course ~27 cm tall -> 14.5 cm riser stays 100% solid stone!)
+    course_v0s = (0.032, 0.196, 0.364, 0.532, 0.700, 0.868)
+    riser_faces_all = []
+    tread_faces_all = []
+
     for si in range(STAIR_STEPS):
-        sx0 = STAIR_X0 + si * STEP_TREAD; sx1 = sx0 + STEP_TREAD + 0.03
-        sz_top = -(si + 1) * STEP_RISE; sz_prev = -si * STEP_RISE
-        chip_y = rng_st.uniform(-1.30, 1.30); chip_w = rng_st.uniform(0.14, 0.30)
-        chip_d = rng_st.uniform(0.014, 0.036) if rng_st.random() < 0.70 else 0.0
+        sx0 = STAIR_X0 + si * STEP_TREAD
+        sx_next = sx0 + STEP_TREAD
+        sz_top = -(si + 1) * STEP_RISE
+        sz_prev = -si * STEP_RISE
+        is_last_step = (si == STAIR_STEPS - 1)
+
+        # --- A) Solid Vertical Stone Riser (+X outward normal, tucked behind overhanging nosing above!) ---
+        # z spans [sz_top - 0.025 .. sz_prev - 0.038]:
+        #   - bottom buried 2.5 cm below tread si (zero bottom crack)
+        #   - top tucked 1.7 cm up behind the 5.5 cm thick overhanging stone nosing above (NEVER pokes above tread!)
+        r_z0 = sz_top - 0.025
+        r_z1 = sz_prev - (NOSING_THICK - 0.017)
+        u_shift = ((si * 0.37) % 1.0)
+        v_course = course_v0s[si % len(course_v0s)]
+        r_grid = []
+        for iz in range(nz_st + 1):
+            tz = iz / nz_st
+            z = r_z0 + (r_z1 - r_z0) * tz
+            row = []
+            for iy, y in enumerate(stair_ys):
+                u_r = (y + CORR_HALF_W) / TILE_SHEET_M + u_shift
+                v_r = v_course + (z - sz_top) / TILE_SHEET_M
+                hr = sample_bilinear(wall_grids[1], u_r, v_r, wrap=True)
+                # Subtle 8 mm hand-dressed stone relief kept safely behind the 25 mm nosing overhang!
+                x_disp = (hr - 0.82) * 0.008 * smoothstep(0.0, 0.25, tz) * smoothstep(1.0, 0.75, tz)
+                row.append(bm.verts.new((sx0 + x_disp, y, z)))
+            r_grid.append(row)
+        for iz in range(nz_st):
+            for iy in range(ny_st):
+                # Guaranteed +X normal: (0,+dy,0) x (0,0,+dz) = (+1, 0, 0) -> 100% visible looking UP the stairs!
+                f = bm.faces.new((r_grid[iz][iy], r_grid[iz][iy + 1], r_grid[iz + 1][iy + 1], r_grid[iz + 1][iy]))
+                f.material_index = 0; f.smooth = True
+                riser_faces_all.append(f)
+                for lp in f.loops:
+                    co = lp.vert.co
+                    lp[uv_lay].uv = ((co.y + CORR_HALF_W) / TILE_SHEET_M + u_shift, v_course + (co.z - sz_top) / TILE_SHEET_M)
+                    lp[varw_lay] = (0.55, 0.0, 0.18, 1.0)
+
+        # --- B) Solid Stone Tread Slab (+Z walking surface + stitched 3D beveled stone nosing!) ---
+        chip_y = rng_st.uniform(-1.25, 1.25)
+        chip_w = rng_st.uniform(0.14, 0.28)
+        chip_d = rng_st.uniform(0.006, 0.014) if (not is_last_step and rng_st.random() < 0.65) else 0.0
+
+        # Back of tread embeds 2.5 cm behind Riser si; front reaches nosing chamfer start (or meets Room01 FloorV32 cleanly at 9.205 m)
+        t_x0 = sx0 - 0.025
+        t_x1 = (LANDING_X0 - 0.035) if is_last_step else (sx_next + NOSING_OVERHANG - NOSING_CHAMFER)
         t_grid = []
-        for iy in range(ny_st + 1):
-            y = -CORR_HALF_W - 0.04 + (2.0 * CORR_HALF_W + 0.08) * (iy / ny_st)
-            foot_wear = -0.015 * math.exp(-((y / 0.88) ** 2)) * (0.78 + 0.22 * math.sin(si * 1.7))
+        for iy, y in enumerate(stair_ys):
+            foot_wear = -0.011 * math.exp(-((y / 0.86) ** 2)) * (0.80 + 0.20 * math.sin(si * 1.7))
             row = []
             for ix in range(nx_st + 1):
-                tx = ix / nx_st; x = sx0 + (sx1 - sx0) * tx
+                tx = ix / nx_st
+                x = t_x0 + (t_x1 - t_x0) * tx
                 hf = sample_bilinear(floor_h_grid, (x - ROOM_X0) / TILE_SHEET_M, (y + ROOM_HALF_Y) / TILE_SHEET_M, wrap=True)
-                ch1 = chip_d * math.exp(-(((y - chip_y) / chip_w) ** 2)) * smoothstep(0.55, 1.0, tx)
-                row.append(bm.verts.new((x, y, sz_top + (hf - 0.84) * 0.018 + foot_wear * (0.4 + 0.6 * tx) - ch1)))
+                # Last step levels smoothly to exact ROOM_FLOOR_Z=-3.600 at Room01_FloorV32 seam -> ZERO Z-fighting or lip!
+                landing_fade = smoothstep(1.0, 0.35, tx) if is_last_step else 1.0
+                ch1 = chip_d * math.exp(-(((y - chip_y) / chip_w) ** 2)) * smoothstep(0.60, 1.0, tx) * landing_fade
+                z_off = ((hf - 0.84) * 0.012 + foot_wear * (0.35 + 0.65 * tx)) * landing_fade - ch1
+                # Keep top surface cleanly above sz_top - 0.022 so next riser below never clips!
+                z_v = sz_top + max(-0.022, z_off)
+                row.append(bm.verts.new((x, y, z_v)))
             t_grid.append(row)
         for iy in range(ny_st):
             for ix in range(nx_st):
                 f = bm.faces.new((t_grid[iy][ix], t_grid[iy][ix + 1], t_grid[iy + 1][ix + 1], t_grid[iy + 1][ix]))
                 f.material_index = 1; f.smooth = True
+                tread_faces_all.append(f)
                 for lp in f.loops:
-                    lp[uv_lay].uv = ((lp.vert.co.x - ROOM_X0) / TILE_SHEET_M, (lp.vert.co.y + ROOM_HALF_Y) / TILE_SHEET_M)
-                    lp[varw_lay] = (0.0, 0.0, 0.0, 1.0)
-        r_grid = []
-        for iz in range(nz_st + 1):
-            z = sz_top - 0.03 + (sz_prev - sz_top + 0.05) * (iz / nz_st)
-            row = []
-            for iy in range(ny_st + 1):
-                y = -CORR_HALF_W - 0.04 + (2.0 * CORR_HALF_W + 0.08) * (iy / ny_st)
-                hr = sample_bilinear(wall_grids[1], (y + CORR_HALF_W) / TILE_SHEET_M, z / TILE_SHEET_M, wrap=True)
-                row.append(bm.verts.new((sx0 + (hr - 0.80) * 0.015, y, z)))
-            r_grid.append(row)
-        for iz in range(nz_st):
-            for iy in range(ny_st):
-                f = bm.faces.new((r_grid[iz][iy + 1], r_grid[iz][iy], r_grid[iz + 1][iy], r_grid[iz + 1][iy + 1]))
-                f.material_index = 0; f.smooth = True
-                for lp in f.loops:
-                    lp[uv_lay].uv = ((lp.vert.co.y + CORR_HALF_W) / TILE_SHEET_M, lp.vert.co.z / TILE_SHEET_M)
-                    lp[varw_lay] = (0.6, 0.0, 0.15, 1.0)
+                    co = lp.vert.co
+                    lp[uv_lay].uv = ((co.x - ROOM_X0) / TILE_SHEET_M, (co.y + ROOM_HALF_Y) / TILE_SHEET_M)
+                    lp[varw_lay] = step_vcol(co.y)
 
-    # Smooth C1-sloped beveled stair stringer curbs
+        if not is_last_step:
+            add_stitched_nosing_slab(
+                [t_grid[iy][nx_st] for iy in range(ny_st + 1)],
+                stair_ys,
+                x_nose=sx_next + NOSING_OVERHANG,
+                x_soffit_back=sx_next - 0.030,
+                z_slab_bot=sz_top - NOSING_THICK,
+                u_front_base=(t_x1 - ROOM_X0) / TILE_SHEET_M,
+            )
+
+    # Smooth C1-sloped beveled stair stringer curbs (guaranteed INWARD/UPWARD normals + 1:1 unfolded metric UVs + closed endcaps!)
+    # Cross-section profile arc lengths: vertical side (0..0.43 m), 45-deg bevel (0.43..0.494 m), top ledge (0.494..0.654 m)
+    curb_prof_s = (0.0, 0.43, 0.43 + math.hypot(0.04, 0.05), 0.43 + math.hypot(0.04, 0.05) + 0.16)
     for side_y in (-1.0, 1.0):
-        y_wall, y_in, y_bev = side_y * (CORR_HALF_W + 0.05), side_y * (CORR_HALF_W - 0.15), side_y * (CORR_HALF_W - 0.11)
+        y_wall, y_in, y_bev = side_y * (CORR_HALF_W + 0.06), side_y * (CORR_HALF_W - 0.15), side_y * (CORR_HALF_W - 0.11)
         s_rings = []
         for ix in range(0, n_len + 1, 2):
             x, z_sp = xs[ix], zs[ix]
             s_rings.append((
-                bm.verts.new((x, y_in, z_sp - 0.22)), bm.verts.new((x, y_in, z_sp + 0.19)),
+                bm.verts.new((x, y_in, z_sp - 0.24)), bm.verts.new((x, y_in, z_sp + 0.19)),
                 bm.verts.new((x, y_bev, z_sp + 0.24)), bm.verts.new((x, y_wall, z_sp + 0.24)), spine_s[ix]
             ))
         for ri in range(len(s_rings) - 1):
             r0, r1 = s_rings[ri], s_rings[ri + 1]
+            u0, u1 = r0[4] / TILE_SHEET_M, r1[4] / TILE_SHEET_M
             for edge_i in range(3):
-                q = (r0[edge_i], r1[edge_i], r1[edge_i + 1], r0[edge_i + 1]) if side_y < 0 else (r0[edge_i + 1], r1[edge_i + 1], r1[edge_i], r0[edge_i])
-                f = bm.faces.new(q); f.material_index = 0; f.smooth = True
-                for lp in f.loops:
-                    lp[uv_lay].uv = ((r0[4] if lp.vert in r0[:4] else r1[4]) / TILE_SHEET_M, (lp.vert.co.z - zs[0]) / TILE_SHEET_M)
+                # Keep each strip strictly inside a clean dressed-stone course band with true 1:1 metric V width!
+                # Vertical face (edge 0, 0.43m) spans courses cleanly; bevel+top (0.224m) wraps cleanly onto top stone face!
+                v_a = 0.032 + curb_prof_s[edge_i] / TILE_SHEET_M
+                v_b = 0.032 + curb_prof_s[edge_i + 1] / TILE_SHEET_M
+                if side_y < 0:
+                    q = (r0[edge_i], r0[edge_i + 1], r1[edge_i + 1], r1[edge_i])
+                    q_uvs = ((u0, v_a), (u0, v_b), (u1, v_b), (u1, v_a))
+                else:
+                    q = (r0[edge_i + 1], r0[edge_i], r1[edge_i], r1[edge_i + 1])
+                    q_uvs = ((u0, v_b), (u0, v_a), (u1, v_a), (u1, v_b))
+                f = bm.faces.new(q); f.material_index = 0; f.smooth = (edge_i == 1)
+                for lp, uvc in zip(f.loops, q_uvs):
+                    lp[uv_lay].uv = uvc
                     lp[varw_lay] = (0.35, 0.0, 0.20, 1.0)
+        # Watertight West & East curb endcaps
+        r_start, r_end = s_rings[0], s_rings[-1]
+        v_sw = bm.verts.new((xs[0], y_wall, zs[0] - 0.24))
+        v_ew = bm.verts.new((xs[-1], y_wall, zs[-1] - 0.24))
+        q_w = (r_start[0], v_sw, r_start[3], r_start[2], r_start[1]) if side_y < 0 else (r_start[1], r_start[2], r_start[3], v_sw, r_start[0])
+        q_e = (r_end[1], r_end[2], r_end[3], v_ew, r_end[0]) if side_y < 0 else (r_end[0], v_ew, r_end[3], r_end[2], r_end[1])
+        for q_cap in (q_w, q_e):
+            fc = bm.faces.new(q_cap); fc.material_index = 0; fc.smooth = False
+            for lp in fc.loops:
+                lp[uv_lay].uv = ((lp.vert.co.y + CORR_HALF_W) / TILE_SHEET_M, (lp.vert.co.z - zs[0]) / TILE_SHEET_M)
+                lp[varw_lay] = (0.35, 0.0, 0.20, 1.0)
 
     add_box(bm, (LANDING_X0 - 0.04, -CORR_HALF_W - CORR_WALL_T, ROOM_FLOOR_Z - 0.55), (LANDING_X1 + 0.20, +CORR_HALF_W + CORR_WALL_T, ROOM_FLOOR_Z - 0.03), 0)
 
-    # Restrained fallen slate stone chips strictly tucked against wall curbs
+    # Restrained fallen slate stone chips seated solidly on flat treads tucked beside the curbs
     rng_rub = random.Random(88421)
-    for rx, ry, rz in [(3.55, +1.50, -0.60), (5.82, -1.52, -1.80), (8.48, +1.50, -3.20), (10.10, -1.52, -3.60)]:
+    rubble_faces_before = set(bm.faces)
+    for rx, ry, rz in [(3.35, +1.42, -0.60), (5.63, -1.42, -1.80), (8.29, +1.42, -3.20), (10.10, -1.42, -3.60)]:
         for _ in range(2):
-            sz_b = (rng_rub.uniform(0.11, 0.22), rng_rub.uniform(0.08, 0.15), rng_rub.uniform(0.05, 0.10))
-            add_chipped_rubble_brick(bm, Vector((rx + rng_rub.uniform(-0.20, 0.20), ry, rz + sz_b[2] * 0.44)), sz_b, rng_rub.uniform(0, math.tau), rng_rub.uniform(-0.12, 0.12), rng_rub.uniform(-0.12, 0.12), rng_rub, 0)
+            sz_b = (rng_rub.uniform(0.10, 0.19), rng_rub.uniform(0.08, 0.14), rng_rub.uniform(0.045, 0.085))
+            add_chipped_rubble_brick(bm, Vector((rx + rng_rub.uniform(-0.08, 0.08), ry, rz + sz_b[2] * 0.42)), sz_b, rng_rub.uniform(0, math.tau), rng_rub.uniform(-0.08, 0.08), rng_rub.uniform(-0.08, 0.08), rng_rub, 0)
+    rubble_faces = [f for f in bm.faces if f not in rubble_faces_before]
+    if rubble_faces:
+        bmesh.ops.recalc_face_normals(bm, faces=rubble_faces)
 
     assign_fallback_uv_varw(bm, uv_lay, varw_lay)
+    bm.normal_update()
+
+    # =========================================================================
+    # STRICT PROGRAMMATIC NORMAL & DUAL-CAMERA VISIBILITY HARD GATE!
+    # =========================================================================
+    bad_risers = sum(1 for f in riser_faces_all if f.normal.x < 0.70)
+    bad_treads = sum(1 for f in tread_faces_all if f.normal.z < 0.70)
+    bad_walls = bad_vault = bad_curbs = 0
+    for f in bm.faces:
+        c = f.calc_center_median()
+        n = f.normal
+        z_sp = tunnel_spine_z(c.x)
+        if 2.2 <= c.x <= 10.5 and abs(c.z - (z_sp + 1.4)) < 1.1:
+            if abs(c.y + CORR_HALF_W) < 0.09 and abs(n.y) > 0.6 and n.y < 0.0:
+                bad_walls += 1
+            if abs(c.y - CORR_HALF_W) < 0.09 and abs(n.y) > 0.6 and n.y > 0.0:
+                bad_walls += 1
+        if 2.2 <= c.x <= 10.5 and abs(c.y) < 0.9 and abs(c.z - (z_sp + CORR_APEX_Z)) < 0.14 and abs(n.z) > 0.6 and n.z > 0.0:
+            bad_vault += 1
+        if 2.5 <= c.x <= 9.0 and abs(c.z - z_sp) < 0.25:
+            if abs(c.y + (CORR_HALF_W - 0.15)) < 0.03 and abs(n.y) > 0.6 and n.y < 0.0:
+                bad_curbs += 1
+            if abs(c.y - (CORR_HALF_W - 0.15)) < 0.03 and abs(n.y) > 0.6 and n.y > 0.0:
+                bad_curbs += 1
+    print(f"[HP-DESCENT-V7-NORMALS] risers={len(riser_faces_all)}(bad={bad_risers}) treads={len(tread_faces_all)}(bad={bad_treads}) bad_walls={bad_walls} bad_vault={bad_vault} bad_curbs={bad_curbs}", flush=True)
+    assert bad_risers == 0 and bad_treads == 0 and bad_walls == 0 and bad_vault == 0 and bad_curbs == 0, (
+        f"DescentCorridor V7 normal gate FAILED: risers={bad_risers}, treads={bad_treads}, walls={bad_walls}, vault={bad_vault}, curbs={bad_curbs}"
+    )
+
+    # Dual-camera BVH front-face ray-cast audit (simulates UE5 TwoSided=False!)
+    bvh_chk = BVHTree.FromBMesh(bm)
+    bm.faces.ensure_lookup_table()
+    for cam_name, cam_pos, target_xs in (
+        ("UpwardUserCam", Vector((10.35, 0.0, -1.95)), [2.41 + 0.16 * k for k in range(42)]),
+        ("DownwardTopCam", Vector((1.95, 0.0, +1.55)), [2.55 + 0.16 * k for k in range(42)]),
+    ):
+        bf_hits = 0
+        miss_hits = 0
+        total_chk = 0
+        for tx in target_xs:
+            tz = tunnel_spine_z(tx) - 0.08
+            for ty in (-1.35, -0.70, 0.0, +0.70, +1.35):
+                d = (Vector((tx, ty, tz)) - cam_pos).normalized()
+                hit_loc, hit_n, hit_idx, _ = bvh_chk.ray_cast(cam_pos, d, 25.0)
+                total_chk += 1
+                if hit_loc is None:
+                    miss_hits += 1
+                elif d.dot(hit_n) >= 0.0:
+                    bf_hits += 1
+        print(f"[HP-DESCENT-V7-AUDIT] {cam_name}: checked={total_chk}, backfacing={bf_hits}, misses={miss_hits}", flush=True)
+        assert bf_hits == 0 and miss_hits == 0, f"{cam_name} visibility audit FAILED: backfacing={bf_hits}, misses={miss_hits}"
+
     me = bpy.data.meshes.new("SM_HM_HP_DescentCorridor_Mesh")
     bm.to_mesh(me); bm.free()
     me.materials.append(mat_wall_v32); me.materials.append(mat_floor_v32)
@@ -2585,6 +2804,34 @@ def main():
     mat_floor      = make_v32_4variant_preview_mat("M_HM_HP_CryptFloorV32", FLOOR_UE5, "T_HM_HP_CryptFloor", ["Clean", "Chipped", "DampSeam", "Gravel"], cell_freq=4.0, use_vcol_weights=False)
     mat_eye        = make_pbr_preview_mat("M_HM_HP_HorrificEyeball", EYE_TEX, None, None, rough=0.16)
     mat_bezel      = make_pbr_preview_mat("M_HM_HP_EyeballTendril",  None, None, None, base_color=(0.042, 0.036, 0.034, 1.0), rough=0.52, metal=0.72)
+
+    if "--descent-only" in sys.argv:
+        corr01_obj = build_descent_corridor(mat_wall_v32, mat_floor, wall_grids, floor_h_grid)
+        fbx_path = MESH_OUT / "SM_HM_HP_DescentCorridor.fbx"
+        export_fbx(corr01_obj, fbx_path, reset_origin_to_main=False)
+        tris0 = sum(max(1, len(p.vertices) - 2) for p in corr01_obj.data.polygons)
+        print(f"[HP-EXPORT-DESCENT-V7] {corr01_obj.name:32s} | verts={len(corr01_obj.data.vertices):7d} | tris={tris0:7d} | mats={[m.name for m in corr01_obj.data.materials]}", flush=True)
+        # Also export offline decimated LOD1 (54%) & LOD2 (23%) matching mesh_policy.py POM policy!
+        for lod_i, ratio in ((1, 0.54), (2, 0.23)):
+            dup = corr01_obj.copy()
+            dup.data = corr01_obj.data.copy()
+            dup.name = f"SM_HM_HP_DescentCorridor_LOD{lod_i}"
+            bpy.context.scene.collection.objects.link(dup)
+            dec = dup.modifiers.new(name="Decimate", type="DECIMATE")
+            dec.decimate_type = "COLLAPSE"
+            dec.ratio = ratio
+            dec.use_collapse_triangulate = True
+            bpy.context.view_layer.objects.active = dup
+            bpy.ops.object.modifier_apply(modifier=dec.name)
+            lod_fbx = MESH_OUT / f"SM_HM_HP_DescentCorridor_LOD{lod_i}.fbx"
+            export_fbx(dup, lod_fbx, reset_origin_to_main=False)
+            tris_l = sum(max(1, len(p.vertices) - 2) for p in dup.data.polygons)
+            print(f"[HP-EXPORT-DESCENT-V7] {dup.name:32s} | verts={len(dup.data.vertices):7d} | tris={tris_l:7d}", flush=True)
+            bpy.data.objects.remove(dup, do_unlink=True)
+        blend_out = MESH_OUT / "HM_HiddenPassage_V7_DescentStairs.blend"
+        bpy.ops.wm.save_as_mainfile(filepath=str(blend_out))
+        print(f"[HP-DESCENT-V7-BLENDER-DONE] Saved {blend_out} & FBX LOD0/1/2!", flush=True)
+        return
 
     if "--arches-only" in sys.argv:
         room01_obj = build_room01_shell(mat_wall_v32, mat_arch_stone, wall_grids)

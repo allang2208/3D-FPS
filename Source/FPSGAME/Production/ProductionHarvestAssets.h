@@ -30,6 +30,8 @@ namespace ProductionHarvestAssets
     FSoftObjectPath RockPowder();
     FSoftObjectPath RockSound(bool bDepleted,uint32 EventSeed);
     TArray<FSoftObjectPath> RockSoundSet();
+    FSoftObjectPath AxeChopSound(uint32 TakeIndex);
+    TArray<FSoftObjectPath> AxeChopSoundSet();
     FSoftObjectPath CrystalDebrisMesh();
     FSoftObjectPath CrystalShardMesh();
     FSoftObjectPath CrystalDebrisMaterial();

@@ -194,8 +194,28 @@ void SColdSteelNpcSpeech::StartLine(int32 Index, double Now, bool bInstantReveal
     const auto Characters = FBreakIterator::GetCharacterBoundaryIterator();
     Characters->SetStringRef(Current.Text);
     Characters->ResetToBeginning();
+    const int32 TextLen = Current.Text.Len();
+    int32 PrevPos = 0;
+    int32 SkipUntil = 0;
     for (int32 End = Characters->MoveToNext(); End != INDEX_NONE; End = Characters->MoveToNext())
-        CharacterEnds.Add(End);
+    {
+        if (PrevPos >= SkipUntil)
+        {
+            if (PrevPos + 7 <= TextLen && FCString::Strncmp(*Current.Text + PrevPos, TEXT("[[RED]]"), 7) == 0)
+            {
+                SkipUntil = PrevPos + 7;
+            }
+            else if (PrevPos + 8 <= TextLen && FCString::Strncmp(*Current.Text + PrevPos, TEXT("[[/RED]]"), 8) == 0)
+            {
+                SkipUntil = PrevPos + 8;
+            }
+        }
+        if (End > SkipUntil)
+        {
+            CharacterEnds.Add(End);
+        }
+        PrevPos = End;
+    }
     Characters->ClearString();
 
     StartedAt = Now;

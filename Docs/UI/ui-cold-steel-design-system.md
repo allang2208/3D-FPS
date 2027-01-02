@@ -1,5 +1,9 @@
 # 冷钢 UI 正式规则 · UE5
 
+**2027-01-01 NPC 对话框 Cold Steel V2 升级、5 重防误触与新手/主线会话承接流（用户定稿）：**
+1. **淘汰选项后底部金色系统提示，升级为 NPC 会话承接态（`ActionFollowUpPage`）**：全主线第一章、新手/工匠修炼、圣光及据点/营救委托在成功提交动作后（如修女交付伐木斧、铁匠福克斯交付十字镐与验石、劳伦斯交付魔晶块、珀金斯赠马、伐木场/采石场/铁矿场/魔法师/科学家接取汇报），不再重置回普通问候并向底行塞入金色系统字，而是留在当前 NPC 会话中由 NPC 亲口继续告知下一步去处与做法，正文下方配克制的 **`50 px` 暗钢结构化回执胶囊**（左侧 `36×36` 框内 `ScaleToFit` 1:1 真实道具图标 + 名称/落于脚边提示，右侧 `✦ 下一步目标` 翠绿标签与单行目标摘要），底栏提供明确二选一（主钮 `1 / Space` 立即出发关闭对话 + 次钮 `2` 留在此处继续交谈）；`MetaNote` 严格收敛为红/琥珀失败或前置拦截提示。
+2. **Cold Steel V2 视觉升级与 5 重防误触契约**：NPC 对话框升级为 `2026-12-31` 深枪钢 `#0C1018` 单层毛玻璃卡（宽 `Clamp(W*0.52, 820, 980)`）+ 四角圆润鎏金短线 + 四周柔焦暗角（保留中上方 3D NPC 清晰区，地牢随机事件 `CompactEvent` 保持原紧凑规格不动）；① **双区定高零跳动**（对白阅读舞台 `MinHeight 142 px`，多句播报期间底部决策槽显示居中 `44 px` 安全推进条 `Space / 左键 继续聆听下一句 ▸`，播完展选项不跳动）；② **`240 ms` 选项解锁防连点锁**（展开/切页瞬间屏蔽连点误触发 `[1]`）；③ **框外空白纯安全吸收（`SDialogueClickSink`）**，仅对白区内左键与推进条可推进，点击框外不推进不关闭不漏穿；④ **分级宽大选项区**（主线/可操作任务独占顶部 `52 px` 满宽金卡并带真实 1:1 图标徽标，常规业务淘汰 4 列窄条改 `44 px` 高、固定 `2` 列、`14×10 px` 安全沟槽；`离开 [Esc]` 升至 `32 px` 顶栏独立胶囊、`‹ 上一句 [Backspace]` 升至 `28 px` 实体小钮收进对白区右下角）；⑤ 关闭对话同步执行 `PrepareForPanelInput()` + `FlushPressedKeys()` 防穿透开火；纯客户端本地驱动、零改动联机 RPC 与存档、专服零开销。定稿概念归档 [NpcDialogueV2_20270101](F:/FPSGAMEData/ArtReviews/ColdSteelUI/NpcDialogueV2_20270101/)，实现见 `ColdSteelNpcDialogueTheme.h/.cpp`、`ColdSteelNpcDialogueFollowUp.cpp`、`ColdSteelNpcDialogueFrame.cpp`、`ColdSteelNpcDialogue.h/.cpp`、`ColdSteelNpcDialogueActions.cpp`、`ColdSteelNpcDialogueQuests.cpp`、`ColdSteelVillageTreeTutorial.cpp` 与 `ChapelDialogueComponent.cpp`。
+
 **2026-12-25 仓库存入自动切页与 3 圈顺时针金色脉冲边框：** 玩家从背包/装备栏/夹层向仓库或储物容器放入物品（含右键直存、右键菜单「存入仓库」、拖拽/键盘放置、`全部存入`/`存入同类` 及联机共享容器，含堆叠与多段消耗品合并）提交成功后，仓库自动切换至新落位卡片所在页并在存在垂直滚动时将其滚入视口；该卡片边框沿圆角矩形外廓等速顺时针绘制 **3 圈金色脉冲流光**（`3 × 0.78 s = 2.34 s`，`Layer+6/7`，柔金外环 + 三层羽化流光 + 领头星芒，纯客户端 Slate 绘制零显存与专服开销）。短时间连续存入多件时以最新存入件为准，立即取消前件特效并仅在新件卡片重新起播；仓库内重排、取出、手动翻页、排序或关闭容器即刻清除，不驻留无效重绘。实现见 `ColdSteelWarehouseDepositPulse.h/.cpp`、`ColdSteelWarehouseWidget.cpp` 与 `ColdSteelInventoryPresentation.cpp`。
 
 **2026-12-23 全屏技能树秒开与零掉帧性能优化（P0–P2 全量落地）：**
@@ -995,3 +999,13 @@
     - 全 12 座工作台统一调用 `DisableRedundantBlur`（97% 不透明暗钢壳下禁用 `BlurRadius=21` 冗余全屏模糊与 GPU 回读），并将所有散落 `FImageUtils::ImportFileAsTexture2D`（含 `ColdSteelCookingWidget` / `ColdSteelCookingBookWidget` / 锻造 / 木工 / 枪械 / 工作台 / 冶炼 / 篝火 / 磨坊 / 强化）统一切换至 `GameInstance` 共享 `UColdSteelDataIconCache`；
     - 同步修复 `ColdSteelCookingWidget.cpp` 缺失字形 `▸`（`U+25B8`）→ `◆`。
 - **UE 5.8 D3D12 实拍与审计归档**：`ColdSteelInteractCardAudit` **`32/32 PASS`**，`-WorkbenchV2Audit`（`WorkbenchV2Audit.inl`）**`58/58 PASS`**（0 冗余模糊、0 按钮焦点泄漏、0 顶栏重叠、0 滚动白边）；概念设计稿与真引擎 D3D12 终验板 [01_Workbench_Before_vs_After_Concept.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/01_Workbench_Before_vs_After_Concept.png) / [02_All_14_Workbenches_Unified_System_Blueprint.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/02_All_14_Workbenches_Unified_System_Blueprint.png) / [UE58_D3D12_WorkbenchV2_QA.png](F:/FPSGAMEData/ArtReviews/ColdSteelUI/WorkbenchPanelAudit20261225/UE58_D3D12_WorkbenchV2_QA.png)。
+---
+
+## 24. 持采集工具顶部目标耐久栏（2027-01-01，用户定稿）
+
+- **触发边界与优先级（`ColdSteelHUDNavigation.cpp` / `ProductionToolComponent.h`）**：
+  - 仅在玩家主手当前装备采集工具（`IsHarvestToolEquipped()`：`tool_axe` 伐木斧 / `tool_pickaxe` 十字镐）且未打开面板/鼠标/弹药轮盘时，在既有 20 Hz 目标刷新内向准星前方 `8.0 m` 执行单次可见性射线并通过 `FProductionResource::ResolveHit` 解析可采集树木、树桩、废墟碎石、石块及矿脉；手持枪械/剑/弓/法杖时绝不弹出，且优先级严格低于活体怪物受击与怪物/共鸣柱预瞄。
+  - 单机与联机客机统一从 `UColdSteelSharedInventorySubsystem::HarvestModel(World)` 读取 `TreeHealthRatio / StumpHealthRatio / RockHealthRatio`（以及白崖深窟矿簇 `GetNodeHealthRatio`），零新增 RPC。
+- **视觉与动效规格（`ColdSteelHUDMeters.cpp` / `ColdSteelHUDTargetBar.cpp`）**：
+  - 复用顶部怪物目标栏外壳与雕塑渐变条，左侧按品类展示徽章：`木材`（林木翠绿 `#182D22 / #68C988`）、`树桩`（暖木琥珀 `#2D2418 / #D4A564`）、`石材`（冷钢岩灰 `#202833 / #A8BED6`）、`矿脉`（矿金 `#322818 / #E0BE78`）；右侧展示 `◎ 伐木 / 采掘 · X.Xm` 状态胶囊，工具不匹配或十字镐强化等级不足全额破矿时切换为琥珀警告胶囊（`⚠ 需切伐木斧` / `⚠ 需切十字镐` / `⚠ 需 +N 镐全额`）。
+  - 数值条标题采用 `耐久` 与实时 `当前 / 上限`，通过 `HUDMeterHarvestId == Feedback.HarvestResourceId` 区分同 HISM 内不同树/石实例，每次挥斧/挥镐扣耐久均播放平滑掉血与鎏金拖影闪光。

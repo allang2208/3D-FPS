@@ -88,7 +88,10 @@ FVector ProductionOreRocks::HarvestSize(const UStaticMesh& Mesh,const FTransform
 
 int32 ProductionOreRocks::StoneYield(const FVector& Size)
 {
-    return Size.Z>=98. || FMath::Max(Size.X,Size.Y)>=165. ? 2 : 1;
+    const double SpanXY=FMath::Max(Size.X,Size.Y);
+    if(Size.Z>=145. || SpanXY>=225.)return 5;
+    if(Size.Z>=95. || SpanXY>=155.)return 4;
+    return 3;
 }
 
 FString ProductionOreRocks::DisplayNameForOre(const FString& OreDefinition)
@@ -194,6 +197,29 @@ FTransform ProductionOreRocks::PlacementWithTier(const UStaticMesh& Rock,uint32 
     const double Burial=FMath::Clamp(Size.Z*ScaleZ*(River?.22:.16),6.,25.);
     // Align the mesh's actual local bottom with the tangent ground plane.
     // Offset only Z, retaining XY for mining's stable candidate lookup.
+    const double Lift=(Box.Min.Z*Scale3D.Z+Burial)/FMath::Max(.1,Up.Z);
+    return FTransform(Rotation,Ground-FVector(0,0,Lift),Scale3D);
+}
+
+FTransform ProductionOreRocks::PlacementWithExactSize(const UStaticMesh& Rock,uint32 Seed,
+    const FVector& Ground,const FVector& Normal,double TargetWidthCm,double TargetHeightCm)
+{
+    FRandomStream Random(int32(Seed^0x3c6ef372U));
+    const FBox Box=Rock.GetBoundingBox();
+    const bool bRooted=HasEmbeddedRoot(Rock);
+    const FVector RawSize=Box.GetSize();
+    const double MaxXY=FMath::Max(1.,FMath::Max(RawSize.X,RawSize.Y));
+    const double ExposedH=bRooted?FMath::Max(1.,Box.Max.Z):FMath::Max(1.,RawSize.Z);
+    const double ScaleXY=FMath::Max(0.15,TargetWidthCm/MaxXY);
+    const double ScaleZ=FMath::Clamp(TargetHeightCm/ExposedH,ScaleXY*0.72,ScaleXY*1.28);
+    const FVector Scale3D(ScaleXY,ScaleXY,ScaleZ);
+    const FVector Up=bRooted?DampOutcropNormal(Normal,0.25,8.0):Normal.GetSafeNormal();
+    const FQuat Rotation=FQuat(Up,Random.FRandRange(0.f,2.f*PI))*FQuat::FindBetweenNormals(FVector::UpVector,Up);
+    if(bRooted)
+    {
+        return FTransform(Rotation,Ground-FVector(0,0,8.0),Scale3D);
+    }
+    const double Burial=FMath::Clamp(ExposedH*ScaleZ*0.16,6.,18.);
     const double Lift=(Box.Min.Z*Scale3D.Z+Burial)/FMath::Max(.1,Up.Z);
     return FTransform(Rotation,Ground-FVector(0,0,Lift),Scale3D);
 }

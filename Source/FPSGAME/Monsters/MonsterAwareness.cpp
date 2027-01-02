@@ -69,6 +69,8 @@ bool AMonsterAIController::CanSeePlayer(APawn* Player, bool RequireFacing, bool 
     // even when no native perception callback was delivered.
     FCollisionQueryParams Query(SCENE_QUERY_STAT(MonsterFriendlySight),true,GetPawn());
     Query.AddIgnoredActor(Player);
+    if (const APawn* Body = MonsterTargeting::ContactBody(Player); Body && Body != Player)
+        Query.AddIgnoredActor(Body);
     return !RangedAttackQuery::LineTraceTest(GetWorld(),GetPawn(),
         GetPawn()->GetPawnViewLocation(),Player->GetActorLocation(),ECC_Visibility,Query);
 }
@@ -83,6 +85,14 @@ bool AMonsterAIController::CanResumeTarget(const APawn* Candidate, const UMonste
     const FVector Home = Component.Home();
     return Limits.CanReenter(Home, Candidate->GetActorLocation()) &&
         FVector::DistSquared2D(Home, GetPawn()->GetActorLocation()) <= FMath::Square(Limits.OuterRadius);
+}
+
+void AMonsterAIController::AlertToTarget(APawn* Target)
+{
+    if (!HasAuthority() || !IsCombatOpponent(Target)) return;
+    if (KnownTarget.IsValid() && IsCombatOpponent(KnownTarget.Get()) && KnownTarget->IsPlayerControlled()) return;
+    if (KnownTarget.Get() == Target && bConfirmedTarget && !bReturning) return;
+    DiscoverPlayer(Target, false, true);
 }
 
 void AMonsterAIController::DiscoverPlayer(APawn* Player, bool Broadcast, bool ReturnHit)

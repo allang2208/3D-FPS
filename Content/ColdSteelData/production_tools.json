@@ -25,7 +25,7 @@
   "tool_viewmodel": "/Game/Items/ProductionTools/GripMotion20260913/SK_Harvest_Axe.SK_Harvest_Axe",
   "tool_animation_prefix": "/Game/Items/ProductionTools/GripMotion20260913/A_Harvest_Axe_",
   "tool_swing_sound": "/Game/Items/ProductionTools/GripMotion20260913/S_Harvest_Swing.S_Harvest_Swing",
-  "tool_sound": "/Game/EasyBuildingSystem/Audio/Sounds/Interactions/Chopping/SC_Hatchet_Hit.SC_Hatchet_Hit",
+  "tool_sound": "/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_01.SW_Axe_ChopWood_01",
   "swing_seconds": 1.1,
   "contact_seconds": 0.48,
   "tool_scale": 1.0,

@@ -4,6 +4,7 @@
 #include "../Movement/StableRidingHorse.h"
 #include "../Monsters/WitchMonster.h"
 #include "../Monsters/FleshHandMonster.h"
+#include "../Monsters/MonsterTargeting.h"
 #include "../Tasks/VillageRebuildQuestTypes.h"
 #include "../Weapons/Bow/BowFlexMeshComponent.h"
 #include "Animation/AnimSequence.h"
@@ -672,9 +673,27 @@ void AVillageStablemasterMounted::EnsureVisualsLoaded()
     BowReleaseSound = LoadObject<USoundBase>(nullptr, PerkinsMountedAssets::FireSoundPath);
 }
 
+void AVillageStablemasterMounted::SyncPlayerAllyRegistrationAuthority()
+{
+    if (!HasAuthority()) return;
+    const bool bHostileTargetable = (EncounterState == EPerkinsEncounterState::Standby
+        || EncounterState == EPerkinsEncounterState::Combat);
+    if (bHostileTargetable)
+    {
+        Tags.AddUnique(TEXT("PlayerAlly"));
+        MonsterTargeting::RegisterPlayerAlly(this);
+    }
+    else
+    {
+        Tags.Remove(TEXT("PlayerAlly"));
+        MonsterTargeting::UnregisterPlayerAlly(this);
+    }
+}
+
 void AVillageStablemasterMounted::BeginPlay()
 {
     Super::BeginPlay();
+    SyncPlayerAllyRegistrationAuthority();
     if (PerkinsMountedAssets::IsDedicatedServerActor(this))
     {
         if (GetMesh()) GetMesh()->SetComponentTickEnabled(false);
@@ -686,6 +705,15 @@ void AVillageStablemasterMounted::BeginPlay()
 
 void AVillageStablemasterMounted::EndPlay(EEndPlayReason::Type Reason)
 {
+    if (HasAuthority())
+    {
+        Tags.Remove(TEXT("PlayerAlly"));
+        MonsterTargeting::UnregisterPlayerAlly(this);
+    }
+    if (AStableRidingHorse* Horse = MountedHorse.Get(); IsValid(Horse) && Horse->GetPerkinsMountedRider() == this)
+    {
+        Horse->SetPerkinsMountedRider(nullptr);
+    }
     ReleaseEncounterArt();
     Super::EndPlay(Reason);
 }
@@ -983,6 +1011,7 @@ void AVillageStablemasterMounted::BindMountedHorse(AStableRidingHorse* InHorse)
     MountedHorse = InHorse;
     if (IsValid(InHorse))
     {
+        InHorse->SetPerkinsMountedRider(this);
         UpdateMountedPlacement(0.016f);
         ForceNetUpdate();
     }
@@ -990,8 +1019,14 @@ void AVillageStablemasterMounted::BindMountedHorse(AStableRidingHorse* InHorse)
 
 void AVillageStablemasterMounted::SetEncounterStateAuthority(EPerkinsEncounterState NextState)
 {
-    if (!HasAuthority() || EncounterState == NextState) return;
+    if (!HasAuthority()) return;
+    if (EncounterState == NextState)
+    {
+        SyncPlayerAllyRegistrationAuthority();
+        return;
+    }
     EncounterState = NextState;
+    SyncPlayerAllyRegistrationAuthority();
     NextPresenceAt=-1.;
     SetActorTickInterval(0.f);
     if (NextState == EPerkinsEncounterState::Combat)

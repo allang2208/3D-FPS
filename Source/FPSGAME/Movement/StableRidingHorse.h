@@ -111,6 +111,9 @@ public:
     void ApplyHorseFade(float Fade);
     bool IsMarketShowcase() const { return bMarketShowcase; }
     bool IsWildernessQuestHorse() const { return bWildernessQuestHorse; }
+    bool IsPerkinsMountedHorse() const { return bPerkinsMountedHorse; }
+    void SetPerkinsMountedRider(APawn* InRider) { PerkinsMountedRider = InRider; }
+    APawn* GetPerkinsMountedRider() const { return PerkinsMountedRider.Get(); }
     void ConfigureWildernessQuestHorse(FGuid InHorseId, bool bInPerkinsMount);
     bool IsShowcaseFading() const { return bMarketShowcase && ShowcaseFadeDir!=0; }
     bool IsShowcaseFadingOut() const { return bMarketShowcase && ShowcaseFadeDir>0; }
@@ -313,4 +316,5 @@ private:
     void UpdateHorseRayTracingVisibility(bool bForce = false);
     bool bHorseRTVisible = true;
     double NextHorseRTCheckAt = -1.;
+    TWeakObjectPtr<APawn> PerkinsMountedRider;
 };

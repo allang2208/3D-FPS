@@ -156,6 +156,24 @@ TArray<FSoftObjectPath> RockSoundSet()
     Paths.Append(RockSounds(true));
     return Paths;
 }
+static const TArray<FSoftObjectPath>& AxeChopSoundsPool()
+{
+    static const TArray<FSoftObjectPath> Takes={
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_01.SW_Axe_ChopWood_01")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_02.SW_Axe_ChopWood_02")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_03.SW_Axe_ChopWood_03")),
+        FSoftObjectPath(TEXT("/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_04.SW_Axe_ChopWood_04"))};
+    return Takes;
+}
+FSoftObjectPath AxeChopSound(uint32 TakeIndex)
+{
+    const auto& Pool=AxeChopSoundsPool();
+    return Pool[TakeIndex % uint32(Pool.Num())];
+}
+TArray<FSoftObjectPath> AxeChopSoundSet()
+{
+    return AxeChopSoundsPool();
+}
 FSoftObjectPath CrystalDebrisMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Debris.SM_BlueCrystalSpider_Debris"));}
 FSoftObjectPath CrystalShardMesh(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Props/SM_BlueCrystalSpider_Shard.SM_BlueCrystalSpider_Shard"));}
 FSoftObjectPath CrystalDebrisMaterial(){return FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/MI_BlueCrystalSpider_CrystalDebris.MI_BlueCrystalSpider_CrystalDebris"));}
@@ -172,6 +190,7 @@ TArray<FSoftObjectPath> LoadSet(bool Wood)
     if(Wood)
     {
         Paths.Append({FallingMaterial(0),FallingMaterial(1),FallingMaterial(2),TreeSound(false),TreeSound(true)});
+        Paths.Append(AxeChopSoundSet());
         // 重制路径（fps.Harvest.TreeFallUseSourceMesh 0）对照用：它用网格自带的槽材质。
         Paths.Append({FSoftObjectPath(TEXT("/Game/Items/HarvestTimber/MI_CutUpper_Bark.MI_CutUpper_Bark")),
             FSoftObjectPath(TEXT("/Game/Items/HarvestTimber/MI_CutUpper_Foliage.MI_CutUpper_Foliage"))});

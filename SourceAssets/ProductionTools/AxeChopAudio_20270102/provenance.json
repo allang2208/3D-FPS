@@ -1,0 +1,22 @@
+{
+  "batch": "AxeChopAudio_20270102",
+  "method": "Deterministic Active-RMS multi-band layering from local licensed UE5 studio audio pools",
+  "sources": {
+    "fgs_axe_chop_tree": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\fgs_axe_chop_tree.wav",
+    "ebs_tree_chop_01": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\ebs_tree_chop_01.wav",
+    "ebs_tree_chop_02": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\ebs_tree_chop_02.wav",
+    "ebs_tree_chop_03": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\ebs_tree_chop_03.wav",
+    "ebs_tree_chop_04": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\ebs_tree_chop_04.wav",
+    "fgs_strip_bark": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\fgs_strip_bark.wav",
+    "fgs_bone_crack": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\fgs_bone_crack.wav",
+    "shield_shockwave": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\shield_shockwave.wav",
+    "wh_ground_impact": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\wh_ground_impact.wav",
+    "siege_treb_impact": "d:\\FPS3D\\FPSGAME\\SourceAssets\\ProductionTools\\AxeChopAudio_20270102\\RawPool\\siege_treb_impact.wav",
+    "tree_crack": "d:\\FPS3D\\FPSGAME\\SourceAssets\\HarvestTimber20260913\\Delivery\\S_TreeCrack.wav",
+    "tree_landing": "d:\\FPS3D\\FPSGAME\\SourceAssets\\HarvestTimber20260913\\Delivery\\S_TreeLanding.wav",
+    "door_impact": "d:\\FPS3D\\FPSGAME\\SourceAssets\\DoorPush20261002\\UserAudio20261002\\S_DoorPushImpact.wav",
+    "beam_break": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\SupportBeamBrute\\Audio\\FinalMasters_V3\\S_SupportBeam_Break.wav",
+    "beam_slam": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Monsters\\SupportBeamBrute\\Audio\\FinalMasters_V3\\S_SupportBeam_FistSlam.wav"
+  },
+  "license_note": "Project-internal licensed Marketplace packs (FreeGameSoundsVol1, EasyBuildingSystem) and FPSGAME authored masters (HarvestTimber, DoorPush, WoodenBuckler, SupportBeamBrute, SiegeEngines)."
+}

@@ -1,0 +1,79 @@
+{
+  "attenuations": {
+    "axe_chop_3d": {
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "name": "ATT_AxeChopWood",
+      "attenuate": true,
+      "spatialize": true,
+      "inner_radius": 260.0,
+      "falloff_distance": 2800.0
+    }
+  },
+  "concurrencies": {
+    "axe_chop_limit": {
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "name": "CON_AxeChopWood",
+      "max_count": 6,
+      "limit_to_owner": false,
+      "resolution_rule": "STOP_OLDEST"
+    }
+  },
+  "sounds": [
+    {
+      "wav_path": "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_01.wav",
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "asset_name": "SW_Axe_ChopWood_01",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "axe_chop_3d",
+      "concurrency": "axe_chop_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/ProductionTools/AxeChopAudio_20270102/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_02.wav",
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "asset_name": "SW_Axe_ChopWood_02",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "axe_chop_3d",
+      "concurrency": "axe_chop_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/ProductionTools/AxeChopAudio_20270102/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_03.wav",
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "asset_name": "SW_Axe_ChopWood_03",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "axe_chop_3d",
+      "concurrency": "axe_chop_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/ProductionTools/AxeChopAudio_20270102/provenance.json"
+    },
+    {
+      "wav_path": "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_04.wav",
+      "destination_path": "/Game/Items/ProductionTools/AxeChopAudio20270102",
+      "asset_name": "SW_Axe_ChopWood_04",
+      "looping": false,
+      "volume": 1.0,
+      "pitch": 1.0,
+      "compression_quality": 90,
+      "loading_behavior": "FORCE_INLINE",
+      "attenuation": "axe_chop_3d",
+      "concurrency": "axe_chop_limit",
+      "force_reimport": true,
+      "source_provenance": "SourceAssets/ProductionTools/AxeChopAudio_20270102/provenance.json"
+    }
+  ]
+}

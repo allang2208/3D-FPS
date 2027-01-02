@@ -35,6 +35,8 @@ public:
  void ExitBTNodeExecution() { BTExecutionDepth = FMath::Max(0, BTExecutionDepth - 1); }
  void RememberDamage(APawn* Attacker);
  bool CanSeePlayer(APawn* Player,bool RequireFacing,bool DamageEvidence=false) const;
+ /** Soft-alerts an idle monster to engage Target without hard-locking out normal threat switches to players. */
+ void AlertToTarget(APawn* Target);
  bool IsAnchoredPhase() const;
  bool IsReturningHome() const { return bReturning; }
  /** The encounter owns this lock and destroys/releases it on exit, death or completion. */

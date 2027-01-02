@@ -2,6 +2,7 @@
 #include "../Weapons/HK416SilentHunterPulseComponent.h"
 #include "../Movement/HorseRiderComponent.h"
 #include "../Movement/StableRidingHorse.h"
+#include "../NPC/VillageStablemasterMounted.h"
 #include "../FPSGAMECharacter.h"
 #include "../Characters/VillageArtisanVitalsComponent.h"
 #include "FPSCombatHealthComponent.h"
@@ -30,13 +31,19 @@ const UVillageArtisanVitalsComponent* ArtisanVitals(const APawn* Pawn)
 
 AActor* MonsterTargeting::DamageRecipient(AActor* HitActor)
 {
-    if(const auto* Horse=Cast<AStableRidingHorse>(HitActor);Horse&&IsValid(Horse->GetRider()))
-        return Horse->GetRider();
+    if(const auto* Horse=Cast<AStableRidingHorse>(HitActor))
+    {
+        if(IsValid(Horse->GetRider()))return Horse->GetRider();
+        if(Horse->IsPerkinsMountedHorse() && IsValid(Horse->GetPerkinsMountedRider()))
+            return Horse->GetPerkinsMountedRider();
+    }
     return HitActor;
 }
 
 const APawn* MonsterTargeting::ContactBody(const APawn* Target)
 {
+    if(const auto* Perkins=Cast<AVillageStablemasterMounted>(Target); Perkins && IsValid(Perkins->GetMountedHorse()))
+        return Perkins->GetMountedHorse();
     if(const auto* Mount=UHorseRiderComponent::MountOf(Target))return Mount;
     return Target;
 }
@@ -182,5 +189,5 @@ void MonsterTargeting::GatherAreaOpponents(UWorld* World, const FVector& Origin,
     World->OverlapMultiByObjectType(Hits, Origin, FQuat::Identity, FCollisionObjectQueryParams(ECC_Pawn),
         FCollisionShape::MakeSphere(SearchRadius));
     for (const auto& Hit : Hits)
-        if (auto* Pawn = Cast<APawn>(Hit.GetActor()); IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn)) Out.AddUnique(Pawn);
+        if (auto* Pawn = Cast<APawn>(DamageRecipient(Hit.GetActor())); IsActiveArtisan(Pawn) || IsActivePlayerAlly(Pawn)) Out.AddUnique(Pawn);
 }

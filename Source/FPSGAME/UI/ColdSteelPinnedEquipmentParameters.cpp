@@ -2,6 +2,7 @@
 #include "ColdSteelItemTooltip.h"
 #include "ColdSteelUIStyle.h"
 #include "ColdSteelWeaponText.h"
+#include "../WorldGeneration/NewPlayerTutorialSubsystem.h"
 #include "Blueprint/WidgetTree.h"
 #include "Components/Border.h"
 #include "Components/HorizontalBox.h"
@@ -318,11 +319,18 @@ void UColdSteelItemTooltip::BuildDossierDetailedAndFormula(UVerticalBox* Left, f
         for (const FRow* R : FormulaRows)
             bHasLevelVar |= R->Value.Contains(TEXT("L"), ESearchCase::CaseSensitive);
 
+        const bool bTutFormulaHighlight = UNewPlayerTutorialSubsystem::IsStatusTutorialActive(GetWorld()) && (bHasAttack || bHasMagic);
+
         auto* FormulaBox = WidgetTree->ConstructWidget<UBorder>();
         FormulaBox->SetBrush(ColdSteelUI::RoundedBrush(
-            FLinearColor::FromSRGBColor(FColor(12, 18, 28, 236)),
+            bTutFormulaHighlight
+                ? FLinearColor(ColdSteelUI::HUDGold.R, ColdSteelUI::HUDGold.G, ColdSteelUI::HUDGold.B, 0.14f)
+                : FLinearColor::FromSRGBColor(FColor(12, 18, 28, 236)),
             ColdSteelUI::ItemTooltipCardRadius / Scale,
-            ColdSteelUI::HUDGold.CopyWithNewOpacity(0.42f), 1.f / Scale));
+            bTutFormulaHighlight
+                ? ColdSteelUI::HUDGoldLight
+                : ColdSteelUI::HUDGold.CopyWithNewOpacity(0.42f),
+            (bTutFormulaHighlight ? 2.2f : 1.f) / Scale));
         FormulaBox->SetPadding(FMargin(12 / Scale, 9 / Scale));
         FormulaAnchor = FormulaBox;
         Left->AddChildToVerticalBox(FormulaBox)->SetPadding(FMargin(0, 8 / Scale, 0, 0));
@@ -330,6 +338,19 @@ void UColdSteelItemTooltip::BuildDossierDetailedAndFormula(UVerticalBox* Left, f
         auto* FStack = WidgetTree->ConstructWidget<UVerticalBox>();
         FormulaBox->SetContent(FStack);
         const float FInnerW = FMath::Max(1.f, LeftWidth - 24 / Scale);
+
+        if (bTutFormulaHighlight)
+        {
+            auto* TutTag = WidgetTree->ConstructWidget<UBorder>();
+            TutTag->SetBrush(ColdSteelUI::RoundedBrush(
+                FLinearColor::FromSRGBColor(FColor(34, 27, 15, 235)),
+                4.f / Scale, ColdSteelUI::HUDGold, 1.f / Scale));
+            TutTag->SetPadding(FMargin(8 / Scale, 4 / Scale));
+            auto* TutTxt = Text(TEXT("✦ 武器属性挂钩指引 · 此处可看攻击力受哪项属性加成，按 [P] 自由加点"), 11.f, ColdSteelUI::HUDGoldLight, true);
+            TutTxt->SetWrapTextAt(FMath::Max(1.f, FInnerW - 16 / Scale));
+            TutTag->SetContent(TutTxt);
+            FStack->AddChildToVerticalBox(TutTag)->SetPadding(FMargin(0, 0, 0, 6 / Scale));
+        }
 
         auto* FHdr = WidgetTree->ConstructWidget<UHorizontalBox>();
         FStack->AddChildToVerticalBox(FHdr)->SetPadding(FMargin(0, 0, 0, 4 / Scale));
