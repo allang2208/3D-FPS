@@ -1,0 +1,18 @@
+{
+  "id": "CK-HEAT-R01",
+  "models": [
+    "SM_CookingWok",
+    "SM_CookingSpatula",
+    "SM_CookingHeatDialBase",
+    "SM_CookingHeatLever",
+    "SM_CookingKnife"
+  ],
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/Upgrade20261130/kit_core.py": "776b1d110a0ab6c6814b9429062410529756a20420397c9525222a7075f1ce56",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_joinery_and_beds.py": "8e49fe0520df4bf03bb0bf79518401f3796be37b5ae235c5638e0849be75c800",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_1f_kit.py": "1be35fa760f16c3a92242c3ff0ecac09978324053465e9dc36e64ad49f2fbdc4",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_cooking_props_and_stage.py": "662b0eb67824885209dde1599a498d2ddc42228b6d8ea5c498b9802ce920ce3f"
+  },
+  "worker": "d7747cca0d668c854473991ed2c597a55c7eaff95f0caed6541745d8fd22b4c7"
+}

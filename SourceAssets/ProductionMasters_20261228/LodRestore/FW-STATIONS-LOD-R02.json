@@ -1,0 +1,112 @@
+{
+  "id": "FW-STATIONS-LOD-R02",
+  "parent": "FW-STATIONS-R01",
+  "scope": "仅补 FW-STATIONS-R01 的后续性能恢复步骤。TF-SHARED-R01 固定脚本只读，隔离重制制衣台参数和依赖，从正式入口复取。木工和锻造只补既有索引。 只移交已核实的本批旧件，正式 UE 包只读。",
+  "base": "HillsTavernPerfOpt20261216 / TailoringWorkbench R2 20261204",
+  "branch": "tailoring",
+  "inputs": [
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py",
+      "dest": "Reader/FieldWorks/recover_mesh.py",
+      "sha256": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py",
+      "dest": "Reader/WeaponCloseout/blocks.py",
+      "sha256": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+    },
+    {
+      "file": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "dest": "Tailoring.uasset",
+      "sha256": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038"
+    }
+  ],
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/apply_tailoring_lod.py": "3707c98e623801afcf33da3dfa5a1db77804d83279f7f6fbf0452fbd38a3ca57",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/prepare_host.py": "848fe6c9fb04d01c01be826a21fcd0546c62b07e30b5b7d160ae019e709f1e43",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/lod_guard.py": "193f50c95dc6f0b9e2f72d2bc0fc141dd989c8d3ed54d0dd50972e45fbc7837c",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/Invoke-LOD.ps1": "430920c8137579454c26800bae957384d89f32dd99eb0e2f511ae685aa9133a3",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/rebuild.py": "cb78b7f09b1ca5f1f33c42f6ec19320a849fae4ac66fdf0901147ca07b294f48",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/profiles.json": "7afaf6454f33e2d58e6b9a13b802ab86cf40fbcdcfba5e8d4717f0e944c1ec56"
+  },
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工作台与探照灯/LodRestore-20270102-01a2cd38/FW-STATIONS-LOD-R02",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/LodRestore-20270102-01a2cd38/FW-STATIONS-LOD-R02/Closeout.json",
+  "settings": {
+    "SM_TailoringWorkbench": {
+      "package": "/Game/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench",
+      "screens": [
+        1.0,
+        0.52,
+        0.22
+      ],
+      "levels": [
+        79650,
+        33452,
+        13540
+      ],
+      "role": "tailoring"
+    }
+  },
+  "tailoring": [
+    {
+      "name": "SM_TailoringWorkbench_LOD0",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+      "sha256": "665ef637705d3ddd905004bc040467d72b5893eb489c5905cc169958e3c6ba58",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "3acae10e07279849a41bf98655618150ac7914f22242a9a9fa0d1ee2a7f62260"
+    },
+    {
+      "name": "SM_TailoringWorkbench_LOD1",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 1,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD1.fbx",
+      "sha256": "361412ff5ce4c46567e3dfaa136b15a65b1d3cb3f74958b7ede7eaea8d80dc8b",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "9e8ab43c9275da156a8259782247d1f6390fdb1d87cda4f6060c36d92d5dbcbf"
+    },
+    {
+      "name": "SM_TailoringWorkbench_LOD2",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 2,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD2.fbx",
+      "sha256": "c906f38ce097ecbb78293096d3d01a25cff125a0d60434c2b4fed98812e5d085",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "5bd8a972529e099caf4785734265e168a2bff00f388384153e2b02cafca499dc"
+    }
+  ]
+}

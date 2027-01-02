@@ -1,0 +1,48 @@
+{
+  "id": "TF-RUNESILK-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-RUNESILK-R01",
+  "inputs": [
+    {
+      "file": "Source/Blends/SM_TailorFabric_Runesilk.blend",
+      "sha256": "f462b001a5973b87798b78800d457444f9e21d159814fc43a33a3713c6ba9131"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Runesilk.fbx",
+      "sha256": "b1619edf88c6e91c9607bea8dafbe5c4ddb6c6b5b37ffc5dde1c2e721e1c1542"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Runesilk_LOD1.fbx",
+      "sha256": "8326886a71b68481e7e44062b0b0278cf77b05253d24ab226a7d192e9f939b6e"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Runesilk_LOD2.fbx",
+      "sha256": "4f71ea474c1ed8b4aee56bd79e4f40e2111fac374e63cea0937c470b4782a4d9"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Runesilk_BaseColor.png",
+      "sha256": "c1cd2a3e6c45fa26d7128d103ed66f0b3d21b546b021fb66eb1fa000c4a7878d"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Runesilk_ORM.png",
+      "sha256": "1f3bee9ade5301e72934ff5ce17c31b0623bc3a8275a5f2cf3566762b9d088e8"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Runesilk_NormalGL.png",
+      "sha256": "d4168550e54667cf4c84df75e79ff5b8cac4a10fa3d78332421f52760d61ed9f"
+    },
+    {
+      "file": "Source/Icons/tailor_fabric_runesilk.png",
+      "sha256": "e10032779202a75dab6ac162fdbf56969a759766a37955eb3f53bb27940e40c9"
+    },
+    {
+      "file": "Finishing/Icons/tailor_fabric_runesilk.png",
+      "sha256": "e10032779202a75dab6ac162fdbf56969a759766a37955eb3f53bb27940e40c9"
+    }
+  ],
+  "item": "tailor_fabric_runesilk",
+  "shared": "TF-SHARED-R01",
+  "name": "符纹秘丝"
+}

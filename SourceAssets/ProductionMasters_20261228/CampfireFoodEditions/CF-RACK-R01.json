@@ -1,0 +1,332 @@
+{
+  "id": "CF-RACK-R01",
+  "title": "篝火烧烤架与挂点",
+  "baseline": "底册 b2074ecb2c、f641921156。RoastingRack 20261014 正式入口及后续修订。",
+  "scope": "三个网格、支架与转轴，逐配方核对定位。沿用 FX-CROSS-OWNER-R01 与 FX-WORLD-R01 火焰和供体索引。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/inputs.json": "cf1f545d856846a92000f4f74b074b2acfc12e217c4529e3b669a1fb1091ac3c",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/README.md": "fed6b11c63433b59edf842fcf21d1acaac16375affab5f549daf71220beb8b55",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/rebuild.py": "f126ad07046ce04cbb9377cd2649421da67f54c64fcc645e31d96dc2ec6cd612",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": null,
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Building/ColdSteelCampfire.cpp",
+      "sha256": "59abaaf9cc5d8b35d5482ecf72fd64d6b1d5cedb1235afe6718bc0a4f9ed71c6",
+      "bytes": 10729
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-01.txt",
+      "sha256": "8ccd7dc29891bd414ec5b1d98344e358879a7513b4047e92cd765ce5ff0aa710",
+      "bytes": 65462
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-02.txt",
+      "sha256": "7717a674d864fcdf505e05665a85a80fbfe6a07ccdfedcaca335adad47291116",
+      "bytes": 76096
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-03.txt",
+      "sha256": "b26b24302af8c10be90f20809337370fb82b7f85aca00bfc2bbe0e5a962fd115",
+      "bytes": 74894
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/baseline.json",
+      "sha256": "04de1b9ff13f3988c481d801916b72ec5489277f5bb66bbbc7ef95818f6c8c3d",
+      "bytes": 567
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/build_native.ps1",
+      "sha256": "a978fdda9da870182c4e6a9e26655b489acb5ee8b085bfba6b17842058cf78f1",
+      "bytes": 914
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/catalog-published.json",
+      "sha256": "48529750e9210caef4460467d06b16cce03954458dcc28e04c80c76974f67321",
+      "bytes": 298
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/delivery.json",
+      "sha256": "2bdb4496eb2f94aea0b00bc1e47b349f6d2a5e7dcd1b6a8543536e3033b1847c",
+      "bytes": 9730
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/editor-build.json",
+      "sha256": "a935ede525d3c74df12bb978e57c20a109d3e10d22139f784ead21826b380b00",
+      "bytes": 57378
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/finish_assets.py",
+      "sha256": "097f9ed26bd48a5a821a29d8d6b76f257016c8e2e0bbb5040d8fd79a33f30a51",
+      "bytes": 308
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/game-build.json",
+      "sha256": "1eba7a8ea6e84315bbc32bb6ab218599e5134a693bb5aa2118c60bb9f036a73f",
+      "bytes": 76149
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/import_assets.py",
+      "sha256": "26b33ae19345b8ea1e47cdb6013b3c76bc295e5ac2f56ee539ca74b7af67febc",
+      "bytes": 7527
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/preparation.json",
+      "sha256": "897d2d64b1a80313f53913b231d135e2249ee253e71dfd6d27921f7610cde135",
+      "bytes": 927
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/prepare_assets.py",
+      "sha256": "712ff09e139a83ae47f0ab2f25135b48039ff9d63d1cbc59a94c52e062437f78",
+      "bytes": 9330
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/prepare_rack_preview.py",
+      "sha256": "a08d62d52c89b1eab96d85d4734cd8f98716be246c808498468b92d94739a6b2",
+      "bytes": 3770
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/raw_chicken_leg.png",
+      "sha256": "ca03936bae2384472e3f9124bdf792ce4ffdd657db74ae40e19530a94ff87920",
+      "bytes": 195623
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/raw_chicken_leg_Icon.blend",
+      "sha256": "8ea18355979c0ab948e2eebd7719fd87b54764ed9b61844cbff63a952ce65996",
+      "bytes": 2580883
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/roasted_chicken_leg.png",
+      "sha256": "066e0d99770a81aea5b3dee5d8f93628626180a82d974b33e2194ae7145b056d",
+      "bytes": 236505
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/roasted_chicken_leg_Icon.blend",
+      "sha256": "b3b799a662f8e3c7fe2b05381bcada6e51becad70f69c01bdf87ba03b4144dc1",
+      "bytes": 38327845
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_RoastSpit.fbx",
+      "sha256": "df1d071cbd8af3f75d6091ed8d1beb92f2f8c582df81115e566e69865cb61bf1",
+      "bytes": 130876
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_RoastSupports.fbx",
+      "sha256": "04e5fdcd9fcbf7a7ca08d534458df519934f4f28164baf0625d4d2a23e21118e",
+      "bytes": 272444
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_WithRack.fbx",
+      "sha256": "6e58b27327d7b9447aacfac6b800fe25786185145788674a61f2ba98e5c33839",
+      "bytes": 666620
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/publish_catalog.py",
+      "sha256": "2b4d6dff320a1ba16899c5600d0b6267d943381d62a67708a3c7aee174e3ea5f",
+      "bytes": 3687
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-preview.json",
+      "sha256": "f8be2363d8d4f9245ea92bcf10e413e29ea77b4e9c0126297ea3dd51edd4a2cc",
+      "bytes": 435
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-registration-03.txt",
+      "sha256": "f2e0a7b2eefd4db0693f41e828c58c3c80054992b25684cbd7959a5076e1adb2",
+      "bytes": 67352
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-registration.json",
+      "sha256": "c5ef71eff95e927431df1ca9019c602e2c94b00dea57764abe8c12f81cebfa11",
+      "bytes": 1254
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-save-01.txt",
+      "sha256": "84182b78ab3a0083635d29753cc7645c59c7b421e513860417edb3af8217b77d",
+      "bytes": 71954
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-save-02.txt",
+      "sha256": "849e7f8259ff0c853eb49855bfec6776309f1ddd7827d70aecee10aa7356f7cd",
+      "bytes": 76188
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/Campfire_RoastingRack_Editable.blend",
+      "sha256": "b5da68fb39f77edd6a9eabf7fc19fcd14bb0371fe5bf6a86a180369453b938b0",
+      "bytes": 3576741
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/export_manifest.json",
+      "sha256": "be454cf3d8756485b96f65f1d960ea8607ca6ffa2a14aa9ccfc7fafd0609cc9e",
+      "bytes": 671
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/fbx_reimport_check.json",
+      "sha256": "2dd9d9826756c7aaae058fa98893fc9c29a1350751d071782a12f567408e3faa",
+      "bytes": 884
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/grill_manifest.json",
+      "sha256": "48bcf95cc33b7944cf74339389ad5e2a550dc5d0e1b686aa6c16f7688e0cee07",
+      "bytes": 1017
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/README.txt",
+      "sha256": "50a0ba93a57522594f3becd8f91546a3408ebb2b88f23ad9ac06d4a384412eff",
+      "bytes": 2186
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/build.py",
+      "sha256": "63143d7a07590523b1576de25f895f71bbd345c2f901bd53dcee0be73710a6ea",
+      "bytes": 9547
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/check_export.py",
+      "sha256": "7315ca511779fc1a2edc77f69e222edfeb9c07fe7ad5d7117172b781c7d7773d",
+      "bytes": 711
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/export.py",
+      "sha256": "c48b32da0c71461721190566377a3fccf44a043562256e018999e9a9d5fa2954",
+      "bytes": 1671
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSpit.fbx",
+      "sha256": "ddfa867e94e4233f35c3230fdfdafe956c41f41fbf1373efe6f84922529e50a8",
+      "bytes": 137180
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSupports.fbx",
+      "sha256": "346c8d09c42aaf80e64e2dd88ee25c925c7e3f0112b629577afd1dae8af8e0d8",
+      "bytes": 311628
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/register_rack.py",
+      "sha256": "2c4ec07007a9543ce9ceb7941b0e5a390bafe70333398d03ca386eb51b9e7dc4",
+      "bytes": 3550
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/repair_preview_uv.py",
+      "sha256": "b6cc989cadd562e7b5ecd0a4dc53444e8d81cc8d4f317d6b4d56f19ee91295d2",
+      "bytes": 2326
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/run_assets.ps1",
+      "sha256": "1dde4ff1fcd60f332e4efde753977cf32817d509923efdd0dcc81886945c03cd",
+      "bytes": 1890
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/source-changes.diff",
+      "sha256": "4dd133ebc975c20e7f3f1078def16a3c473c2eae360a0516c14617c2626ff21d",
+      "bytes": 3582
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/ue-assets.json",
+      "sha256": "b6c120b4dc51e5d3d9154097860a4918f109270e0257c51abec27debad11dc68",
+      "bytes": 3314
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/write_delivery.py",
+      "sha256": "042661925d64722f4d02daf8dbe8bc610adfc457da3fdb0686fcbc50e0f37cd1",
+      "bytes": 6308
+    },
+    {
+      "path": "SourceAssets/CampfireRoastingRack/Input/Campfire_RoastingRack_Model.zip",
+      "sha256": "e1ced2651316b204d1449b66677a909ea5813a743612b255e72695d9c3ab09ab",
+      "bytes": 3979451
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/M_Burnished_Roasting_Steel.uasset",
+      "sha256": "636a0be859ac96300be93d990957850dccdf6673b6c1dba624e8c091c13f1970",
+      "bytes": 5664
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/M_Forged_BlueBlack_Iron.uasset",
+      "sha256": "504b1c07154b076a945e46d8af9e6874976863fbc9a44ef8ab332dad665594d6",
+      "bytes": 5649
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/M_Oiled_Wood_Grip.uasset",
+      "sha256": "0c77f8c689e7ba5cd762ae723d3aee8cdd5a2e74333a1e96ca3d9019b35e89b9",
+      "bytes": 5590
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/M_Warm_Iron_Bands.uasset",
+      "sha256": "e844447c47493b1dd352d55c2e86643dfb2d438cb30ebfed87d4d0156e13bd8c",
+      "bytes": 5619
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/SM_Campfire_RoastSpit.uasset",
+      "sha256": "2d23463796a34ab2ffcf26ee2901a06a8aded6597b6fe7b73e2da64f48be36a5",
+      "bytes": 168181
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/SM_Campfire_RoastSupports.uasset",
+      "sha256": "26ae4606a97a2a870cf722b9da6bb5713a39954c002278e191e4c680c98a6048",
+      "bytes": 365397
+    },
+    {
+      "path": "Content/Building/Campfire20261014/RoastingRack/SM_Campfire_WithRack.uasset",
+      "sha256": "79f70b15c6f9399a57afe0d9667f712f6157e4aed5be2d22fd1422ab30df4008",
+      "bytes": 860105
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-RACK-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-RACK-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-RACK-R01/RoastClose-20270101-01a2cd38",
+  "summary": "三件烤架两轮 303 组数组一致，共 48 个 UCX 凸包。六条配方及矿洞复用已登记。烤叉原 4160 个三角面按 UE 三角化保留 4096。",
+  "retained": "原始建模工程、基础无碰撞分件、正式碰撞导出各有用途。FX-WORLD-R01 和 FX-CROSS-OWNER-R01 保留，矿洞仍在使用支架和烤叉。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

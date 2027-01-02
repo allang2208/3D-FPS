@@ -1,0 +1,479 @@
+{
+  "id": "BRD-BODY-R01",
+  "title": "面包与法棍第三人称进食",
+  "scope": "核对两条动作、上臂及手指修订与 Jason、Kaitlin 取用。保护 CF-GRIP-R01、CAT-RECOVERY-R01、DS-KUKRI-R01 共用输入。 独立复建与正式复取，游戏资产只读。",
+  "baseline": "底册 a8f706d3b3、7c0d0ceda0、5a7d0f17e4、93d61529fb。bread、baguette_bread 正式入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/compare.py": "ad96d5093a2e5de64f66675b930a0126530be531dd4cfe8dac13b44f8b7e7959",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/inputs.json": "4c4110b2d92968bdbb1a45fb2c4afa0b09cfbfd1ede394d951c0f6fca4315727",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/README.md": "b4d27d7896e92dd5e6c8d3618a5b582e7bf032468e00bee84f66a7040c716495",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/rebuild.py": "7760a61edf041f1e7c24b02e7b7a538907c3c91addf567d252a9bf104a1c59e7",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/stage.py": "3949ef41c308b821820282fa324b6de1b725224c3a2a458698443b2e1bb86e60"
+  },
+  "items": [
+    "bread",
+    "baguette_bread"
+  ],
+  "materialized": {},
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/PlayerBody/author_food_native20261010.py": "28ea789b9f5d1dc7b0f09b92bd9e8d2c5f96ccdf56cc03b2cd1b37a45503964d",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonWizardDrink20261010/authored.json": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonWizardDrink20261010/inputs.json": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+    "F:/FPSGAMEData/Content/ColdSteelData/potion_use_motion.json": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+    "F:/FPSGAMEData/Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+    "D:/FPS3D/FPSGAME/SourceAssets/Consume20261006/food-geometry.json": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe",
+    "D:/FPS3D/FPSGAME/SourceAssets/Consume20261006/contact-anatomy.json": "b7df477cac5636e1cca967a53bad53a96524ca9c55432fe46f4bfbf02e547e21",
+    "D:/FPS3D/FPSGAME/SourceAssets/Consume20261006/baguette-grip.json": "d3d8484818a9ef02c0ba38c5fdbe2954e884b5c162b92952ff36439cd00b3ad9",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodGrip20261003/publish_food_motion.py": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodGrip20261003/grip_profiles.json": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodGrip20261003/natural_food_motion.py": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodNative20261010/authored.json": "952d5e4d709bc716850006a91df06d5c51c8eb7db9c66c5a3406e9f0515fa512",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodNative20261010/author-fit.json": "30098333935a3ce69b08c3d5e86d0d350557d23587945d4cf82fcb46bcd69427",
+    "F:/FPSGAMEData/Content/ColdSteelData/items.json": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+    "D:/FPS3D/FPSGAME/SourceAssets/KaitlinPlayer20261023/retargeted_assets.json": "c5fcb75656af55d595325bebed30bc7018ebd77a1f5439898a484aa4702edc61",
+    "D:/FPS3D/FPSGAME/SourceAssets/KaitlinPlayer20261023/retargeted_clips.json": "35fa06a3ded42f4eb836f46c7901ae9abd9f80cfeaeb941079d9dcebdc6e5bd8",
+    "D:/FPS3D/FPSGAME/SourceAssets/KaitlinPlayer20261023/RuntimeRecipes/player_body_kaitlin.json": "812a0c51ff218973d2c988ff76f3f5dc0b576bfd76920d17cdf546e0ea2f4505",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodNative20261010/assets-saved.json": "4151e0687dbfec946e72f885abc4f353ac3559168f05ca84655096ef627d62c8",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodUpperarmFix20261010/diagnosis.json": "cbea8ea920a77bddcd29b48432d07bf1c30bedb7b1a3c872e070bb20808c677f",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodUpperarmFix20261010/after-saved-poses.json": "75541f514f96bc29c1f16a264b89510f6a99bbae67036683b657c59ee32c376e",
+    "D:/FPS3D/FPSGAME/SourceAssets/ThirdPersonFoodUpperarmFix20261010/delivery.json": "eccf01cb910600cdd800c9350eaaef0b4fa2a49079c74abbca3cf088ab97f89f",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodThirdPerson20261017/delivery.json": "d293bf9565b1f7b66431d5d9889e65524a30ece6687a6bb5f7e45a9ceeb417d5",
+    "F:/FPSGAMEData/Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Bread_NativeArm.uasset": "a64865d6bb01c80fc5fd562c93842170101dc8dea4517cf66ab1b179269839c7",
+    "F:/FPSGAMEData/Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_b55f19eb23_J_Food_Bread_NativeArm.uasset": "225553b66276f1acd5ccfd09acd51ec90f6bc746e71383cec1195460d3d7ca33",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodThirdPerson20261017/final_graph_comparison_final.json": "848ffdf47617477b9bbd09c539585a0ebc257e22de5cc8bc877c130fe8e40efc",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodThirdPerson20261017/thumb_skin_final.json": "21ae6e937c5032af8abf0124fc943097acb4fb4954bf5a3fc1671c9a20447afe",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/SM_Bread.uasset": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+    "F:/FPSGAMEData/Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Baguette_NativeArm.uasset": "5572a1e63209f0d0efab23e749cc64c07d6192e153950ef57651dd687da1dd85",
+    "F:/FPSGAMEData/Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_76bd9115a4_J_Food_Baguette_NativeArm.uasset": "6f2f7509ff37603a587abf9b806e09ccab5276a9546d2081e4a587f446830d1c",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodThirdPerson20261017/graph_before.json": "e6dd700f538e1fb2e3ec72edb05c9d8c8f1f1c2a0f0114a91239d358f97e4d80",
+    "D:/FPS3D/FPSGAME/SourceAssets/FoodThirdPerson20261017/graph_final.json": "6e6b7d2bc8bf9f2e20c82ef187eade5a8d137a81d8dda693a573af9fb127df37",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp": "571c3480db4480276f245d0d790a50f8ffaff8c19a87187d44c0fc37e16e2557",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Characters/FPSBodyConsumePose.inl": "a47241d569c6c8675188941b77759f9f0673fb2b40ba8dcb7aa8c114de89f960",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+    "D:/FPS3D/FPSGAME/Tools/PlayerBody/save_food_native20261010.py": "559cb446d46781d96e6d74892ad8864318b6c27ad402c5c32a87bdaad37c8bf9",
+    "D:/FPS3D/FPSGAME/Tools/PlayerBody/repair_food_upperarm20261010.py": "722f1e643ccaee2236ccd6fdefb7d263fbdbe83938abb521614f0cc9c3f9f548"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "sha256": "571c3480db4480276f245d0d790a50f8ffaff8c19a87187d44c0fc37e16e2557"
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7"
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9"
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce"
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/assets-saved.json",
+      "sha256": "bab20f86d3a60a9a31404e28302d0b494e6f3eac9f40db2676689e5088ea81f4"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/author_body.py",
+      "sha256": "ccd39507b8495ff1bf1ff2881a264489f7fccae0e798c11569734e5e01e594c3"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/authored-body.json",
+      "sha256": "9f662f703a979007d64ad88610cfbc3ec8f2c0a6cacd0bd925120ab5ab8bb790"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/baguette-grip.json",
+      "sha256": "d3d8484818a9ef02c0ba38c5fdbe2954e884b5c162b92952ff36439cd00b3ad9"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/baguette-previous.json",
+      "sha256": "407771404791730a828bc5e01ae2d7d31c6ad751cc51cbbf711629ae6de194be"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/contact-anatomy.json",
+      "sha256": "b7df477cac5636e1cca967a53bad53a96524ca9c55432fe46f4bfbf02e547e21"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/donor.json",
+      "sha256": "a0abc050397596aacdf0e616f8076697d7446e175f8a0f1fd19d1bbb1e8c5157"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/fit_baguette.py",
+      "sha256": "1b5a51a26395ab25cda2c370b9178ee30ed655512f30edb06f9c9644f8f5b6d6"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/food-geometry.json",
+      "sha256": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/grip-authoring.json",
+      "sha256": "18f604b61f275010d56f37f3c5deeae83a1c30b6b0423e7bd7e5bb3a00204342"
+    },
+    {
+      "path": "SourceAssets/Consume20261006/README.md",
+      "sha256": "0f9a0e6e6fd7103164b65328fa491851a451679f8fc1ebddf77799d6916c3554"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/contact_geometry.json",
+      "sha256": "9d3e33395075bae0d1bc7d00186a52eb901e8162fe8f5de058742f70a91d6fec"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/grip_profiles.json",
+      "sha256": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/lamb_food_motion.py",
+      "sha256": "d63e7ad3f9d3e20b1db2ef9a3a7e05211b2068184e634de8cf50a157e74e9786"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/lamb_thumb_profiles.json",
+      "sha256": "9fb8b712568d38a39829e9fc08457f1528a8c85caeefea59fca77fd713cc742d"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/large_lamb_natural_grasp.json",
+      "sha256": "7f53b7716466d7ae19a32c3cb4a58992aa218ca20933086184484e0cb28b3fd9"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/natural_food_motion.py",
+      "sha256": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/publish_food_motion.py",
+      "sha256": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/read_contact_geometry.py",
+      "sha256": "0cbdbbb76d1b59dffaf3e401781ea95de234f56dd919ef7b6b1b826def8acad5"
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/README.md",
+      "sha256": "fc1a8aabb766a200598008eef22a48fca48ad9743b91d3afeb9d0cbce7e03046"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/arm_folds_source.json",
+      "sha256": "855208e83492774f688e460dc26a27a4b1aa629ad4a5a541b5c77aa4bd843a64"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/body_geometry.json",
+      "sha256": "c5b21bb10c1b50d9495d5c113070d565fb0c63221ebbde39a1fe55b6d129e7f4"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/bread_thumb_pad_fit.json",
+      "sha256": "bd73a61a9ac9f19207928e4b0fb60603f399ad63fbccafc615ecf8f1a2adb5b0"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/delivery.json",
+      "sha256": "d293bf9565b1f7b66431d5d9889e65524a30ece6687a6bb5f7e45a9ceeb417d5"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/elbow_fit.json",
+      "sha256": "9ebbebfe0dc87aaa6a8f3beb8d62066a22d7a2c711e4a22f11b0f100e0873636"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_comparison.json",
+      "sha256": "c5205e33903efa2d36f08fc42e1d66af9accc3cc686c5764a315c094fef2811b"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_comparison_final.json",
+      "sha256": "848ffdf47617477b9bbd09c539585a0ebc257e22de5cc8bc877c130fe8e40efc"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_fit.json",
+      "sha256": "c473fdb2b2b5d958c49ad6ca5656627fb0760679c5101b24c4d0b2436379f283"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_bread_thumb_pad.py",
+      "sha256": "8199a49ac22a0f6e624fdd1a81ba2ee97e2e3b4674076c0a048ea1ff63238a65"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_elbow_helpers.py",
+      "sha256": "a33abf521ddb0f6475be7b9a000154918fec8cec2d0f31b7941c97fbdde47dcd"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_final_graph.py",
+      "sha256": "af2315fe3d493579b08b8d2fcca208bab94a4e538587a6fe9dcc67f463e4d3b2"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_thumb_hinge.py",
+      "sha256": "a6a91989964ab81a0dd45bc4f2b4c976b097676edf1add6442ab0821ed5871e2"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/food_geometries.json",
+      "sha256": "2f3a06cfd95b95817c65900eb7fc4fbb2992b90d9399f14d8d10c51ec78eaada"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_after.json",
+      "sha256": "78a62b5afa9df984d8d373602badf59e873b50827625a2d2e5c9d178d194218f"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_before.json",
+      "sha256": "78a62b5afa9df984d8d373602badf59e873b50827625a2d2e5c9d178d194218f"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_final.json",
+      "sha256": "770d9a452c4cbb01de6ccc8f759c69907e00857d99ddee79b63bc15df14be65e"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_source.json",
+      "sha256": "0a194a2ec45a8d02f09bbbf8a624ba4ae6c9001efb7f4ae560607af7f333dd7d"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_after.json",
+      "sha256": "f10f80df97659eb6245b44d68a37bfe2e0dd02f34d69c5fa2edc6b8aa2c0aa45"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_before.json",
+      "sha256": "e6dd700f538e1fb2e3ec72edb05c9d8c8f1f1c2a0f0114a91239d358f97e4d80"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_final.json",
+      "sha256": "6e6b7d2bc8bf9f2e20c82ef187eade5a8d137a81d8dda693a573af9fb127df37"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_source.json",
+      "sha256": "6adae24df92dc4b38333e176c2bdef511b43a5dcb6c15022241e95b9cafb3720"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_assets.py",
+      "sha256": "31d5ec187bd366a37d00456c7d9f97849b7976938f7faa76c4492dec2192b234"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_after.py",
+      "sha256": "2e4343fecf20d88dbf1028c4dfeb31bb95f321900c8a140091ae27a0a46558da"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_before.py",
+      "sha256": "1df2009e79d27ec90d91833cafefdf68cfb14f3da9a71d23f774fd7720b98fd1"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_final.py",
+      "sha256": "29817aac7f2d6969716cad326431023c7e17b55e4a69f3d1e74f6f204b1a7732"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/record_delivery.py",
+      "sha256": "139e5f10ec5aa36943d6c7fc4fb4b5c5c0868b2e1d630692ab7b04b3d056e9c2"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/refine_single_elbow.py",
+      "sha256": "18720fcb9532cf6d308c84450b9c7d375830376aff0d2b3375170e082c42d90f"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/render_palms.py",
+      "sha256": "740fb0e708a95fcd89c275945d0e87af04984ea72575ef9e100d7973d49e19bf"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_arm_folds.py",
+      "sha256": "05854c917e4c1f597a2c357c7ffa5b3e719bf817fb15beee1e3bee160b26cb81"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_fixed_graph.py",
+      "sha256": "47899d183a21b6f9b5c0bc4d86c99af38289ae2b0be3da5263d6129c89fb5ff8"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_geometry.py",
+      "sha256": "230293bcdb4c80e6fa6606836abcbe08bf1c2a9c2c8778adaaf178052b995c48"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_thumb_skin.py",
+      "sha256": "afb27fcd29b1b54fbaf968f966b0fedd36265ad5d37771277a116190228fb212"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/saved_clips_before.json",
+      "sha256": "bc0eae3ec7c23d844497b31199a936e64ef0c79411ee38b9f8480cbc24194495"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/single_elbow_refinement.json",
+      "sha256": "bcb90807cd69d5449fefd2c6be5eaa75ea08b3944f43fc5d01cabeb51aca18e1"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_hinge_fit.json",
+      "sha256": "c0bee85d56e3de177101e9a6fa91b241462c25eb6d9627f6c71b27e12833c4f0"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_after.json",
+      "sha256": "21ae6e937c5032af8abf0124fc943097acb4fb4954bf5a3fc1671c9a20447afe"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_before.json",
+      "sha256": "9bc5c75b7c0c3da3852250d971535d02632e7659df6e5757f4c87964f1cb11f6"
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_final.json",
+      "sha256": "21ae6e937c5032af8abf0124fc943097acb4fb4954bf5a3fc1671c9a20447afe"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/assets-saved.json",
+      "sha256": "4151e0687dbfec946e72f885abc4f353ac3559168f05ca84655096ef627d62c8"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/author-fit.json",
+      "sha256": "30098333935a3ce69b08c3d5e86d0d350557d23587945d4cf82fcb46bcd69427"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/authored.json",
+      "sha256": "952d5e4d709bc716850006a91df06d5c51c8eb7db9c66c5a3406e9f0515fa512"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/delivery.json",
+      "sha256": "20cf7eb989b07058834954beeaaced03899e93b591770e766817cef10d8d2f24"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/end-play-mcp.json",
+      "sha256": "26ca9055f450d1cf59ce864d8cff327227d07866ac951d4adb57158c49345c61"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/save-mcp-02.json",
+      "sha256": "41984945fcf88e2463c4dd22d55cc290a46cfc0a7c467661e55a0176b06f549a"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/save-mcp.json",
+      "sha256": "0682692ea48b812ced5e549c989205cb2bfdf03fc9ef90e529cb5d2a07aaf9af"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/after-saved-poses.json",
+      "sha256": "75541f514f96bc29c1f16a264b89510f6a99bbae67036683b657c59ee32c376e"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/delivery.json",
+      "sha256": "eccf01cb910600cdd800c9350eaaef0b4fa2a49079c74abbca3cf088ab97f89f"
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/diagnosis.json",
+      "sha256": "cbea8ea920a77bddcd29b48432d07bf1c30bedb7b1a3c872e070bb20808c677f"
+    },
+    {
+      "path": "Tools/PlayerBody/author_food_native20261010.py",
+      "sha256": "28ea789b9f5d1dc7b0f09b92bd9e8d2c5f96ccdf56cc03b2cd1b37a45503964d"
+    },
+    {
+      "path": "Tools/PlayerBody/publish_consume20261006.py",
+      "sha256": "73f72a466483d85eb984c5a2eaab703ac40a8783f2dfbb8606215430343f80b8"
+    },
+    {
+      "path": "Tools/PlayerBody/repair_food_upperarm20261010.py",
+      "sha256": "722f1e643ccaee2236ccd6fdefb7d263fbdbe83938abb521614f0cc9c3f9f548"
+    },
+    {
+      "path": "Tools/PlayerBody/review_food_native20261010.py",
+      "sha256": "c687dd3952c44526a9562e6db75a5d52ee800ffa2abff5e82cf00bb61229dcbe"
+    },
+    {
+      "path": "Tools/PlayerBody/save_food_native20261010.py",
+      "sha256": "559cb446d46781d96e6d74892ad8864318b6c27ad402c5c32a87bdaad37c8bf9"
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Baguette_NativeArm.uasset",
+      "sha256": "5572a1e63209f0d0efab23e749cc64c07d6192e153950ef57651dd687da1dd85"
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Bread_NativeArm.uasset",
+      "sha256": "a64865d6bb01c80fc5fd562c93842170101dc8dea4517cf66ab1b179269839c7"
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_76bd9115a4_J_Food_Baguette_NativeArm.uasset",
+      "sha256": "6f2f7509ff37603a587abf9b806e09ccab5276a9546d2081e4a587f446830d1c"
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_b55f19eb23_J_Food_Bread_NativeArm.uasset",
+      "sha256": "225553b66276f1acd5ccfd09acd51ec90f6bc746e71383cec1195460d3d7ca33"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.png",
+      "sha256": "b8d315f3340798fea7a8b58b1b99f18766ee4da0340563ae905fdc225e12a5e6"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.uasset",
+      "sha256": "45fb92de1a3a7e9d289bbad1940449182ae4fee26fc656284745eb071ec012a9"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.png",
+      "sha256": "3bf842250d230c3f7fbd54be0ec3a1ec7545ef84086ca695a083b897a3cabce4"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.uasset",
+      "sha256": "ba54ecdf4c7770c824be10b5acc79c49b6c83f6963da2a26dc27346c50908079"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/player_body.json",
+      "sha256": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686"
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Materials/M_Baguette.uasset",
+      "sha256": "cfbd2b8a0ebf37756e306ecdd05b1fff343be4a52df835dbb4e7f84893296508"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset",
+      "sha256": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_AO.uasset",
+      "sha256": "6fe3df66cf03694931c79db89af6ef95a58b270fdc54b1ddba47cbf4acb63c9e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_BaseColor.uasset",
+      "sha256": "d4919ae66cf2e29c6de40ca6ef6b88d52e51c080deb809789c72d42d198ec6a4"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Normal.uasset",
+      "sha256": "5989bfd5fae154c6964598f55c9a26d00f7fb09edc0a8aabcc8f5ee9f78320e0"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Roughness.uasset",
+      "sha256": "5a3d62d5b7ffad395af36ab8aeaae5bf0356065edd724ed3157598fdefa2a8ad"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Specular.uasset",
+      "sha256": "1a8f225e69db92363d052b2bf59bbdc1ef013092e0bfe556ff1217fe80e593fa"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Materials/M_Bread.uasset",
+      "sha256": "9820a0ed30be3139adc824c2eb39f6da17baa39d100cb0707fe3e8ec5280a973"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/SM_Bread.uasset",
+      "sha256": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_AO.uasset",
+      "sha256": "5bf442120cc36b0b48f48792c044c213a09062a575783fc4c9f6b7dcc9419e09"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_BaseColor.uasset",
+      "sha256": "5d2441f33909949f72fe9420da5884deda36f053c1d07864cbf51e4181742378"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Normal.uasset",
+      "sha256": "b86109de23c71ceb46b9f7c03713e1ec99ea655917d8fef2ef4dc588b9233cff"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Roughness.uasset",
+      "sha256": "3efc2a2cdfabd5fa2508c17e4e1d72b4062d01c2e6fed395e5abf927a77cc6d3"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Specular.uasset",
+      "sha256": "7b357e2fd1c5f1102ae8cb669175e3a434764d6c94b289532d4139b6f92a05ee"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BODY-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BODY-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/面包与法棍/BRD-BODY-R01/BreadClose-20270101-01a2cd38",
+  "summary": "Jason 两条 60 Hz 动作合计 308 帧、342 骨，与源数据匹配。Kaitlin 两条重定向映射和标记已核对。保留上臂、手肘和拇指修订，未重新执行重定向。",
+  "retained": "两种食品和两套角色动作保留。早期接触数据、第三人称供体与后续上臂、手肘及拇指修正不可混用。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。三份修订脚本和法棍恢复原图取 Tools 卷新件，地牢事件及其他共用文件仅供定位，禁止批量覆盖。",
+  "runtimeTested": false
+}

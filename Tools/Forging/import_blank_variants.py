@@ -1,9 +1,15 @@
-"""Import current author_blank_variants.py outputs and install saved profiles.
-
-The 2026-10-15 source/assets remain available as the previous version. Current
-outputs use the compact hammer revision and its dedicated readable guide.
-"""
-import runpy
+"""Historical command name. Build a checked private candidate; never publish into the game."""
+import importlib.util
 from pathlib import Path
 
-runpy.run_path(str(Path(__file__).with_name('import_hammer_refinement.py')), run_name='__main__')
+def main():
+    root = Path(__file__).resolve().parents[2]
+    program = root / "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/RECIPES/catalog.py"
+    spec = importlib.util.spec_from_file_location("fg_recipe_catalog", program)
+    catalog = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(catalog)
+    catalog.main("variants")
+
+
+if __name__ == "__main__":
+    main()

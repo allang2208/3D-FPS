@@ -1,0 +1,29 @@
+{
+  "id": "FG-DAO-R01",
+  "production": [
+    "Tools/Forging/author_blank_variants.py"
+  ],
+  "files": {
+    "Tools/Forging/author_blank_variants.py": "c3e45e6d3dfa9dc3bfc2d072e8b584635d2880aa9f901f76b56fc1cb16b8c9a2",
+    "SourceAssets/ForgeBlankVariants20261015/authored.json": "f784fc72d657b3195011759d3b7d50b8538ff5f21f7b7d14f3debbf9c0c4c92a",
+    "SourceAssets/ForgeBlankVariants20261015/import_receipt.json": "9dfbd8bf61dbe5a2c2056da5a95631df2f2b062c3c7da8da6c45b40096dd2919",
+    "SourceAssets/ForgeBlankVariants20261015/profiles.json": "a0252be4bf75498989289ea10437c545b54e75ecb8ff9160d4d78c34c050e863",
+    "SourceAssets/ForgeBlankVariants20261015/Forge_Blank_Variants_Editable.blend": "b47c7b8bf3eb7bf8db4b81dd4b67b078f056976e1dab241264683fd39b7e6ac6",
+    "Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "Content/ColdSteelData/forging-recipes.json": "62a6726bc7585846a3afd2a8d18df51f44ca0afba3e290e9c7bcf3fce3d5d8d5",
+    "Content/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+    "Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224",
+    "Source/FPSGAME/Building/ForgeHeatPresentation.cpp": "1ad2623f59ec53be90f37dd78e91b7515c7982774e41e6104ddf22aeab0fec8e",
+    "Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "Source/FPSGAME/Building/ForgeBlankProfile.h": "282ac10519b96ef20cf7b395de9adfad5f6c010848b9d4e431bb0658535b39ae",
+    "SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank0.fbx": "b6068093b9c21bc7a07b1924ac29dc98402342eebba3aa60365395d9c17544e6",
+    "Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank0.uasset": "622dae1cbd0aa2714ca06459101ab30015b11e4e723b1f3079c3a155ac4d6416",
+    "SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank1.fbx": "c5055c0549e3b7c62ccb617af4df509519f8be0989f59cea6afdbae69e365edb",
+    "Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank1.uasset": "e6a38e7771f1b3e0578617415110f665374276597e02955babbe831f4db8ff06",
+    "SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank2.fbx": "904165fff51550d78e2ca3a94b55941892dd00c09ed38016da38197c277ce01b",
+    "Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank2.uasset": "80c21c70c9487dd767359af5f1bc0177085e89ece7b20033a1798f48af092072",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeRing.uasset": "321cd76a868c8c2894e82d040b16966b551b4f7dc55f34e20b90869a564de385"
+  }
+}

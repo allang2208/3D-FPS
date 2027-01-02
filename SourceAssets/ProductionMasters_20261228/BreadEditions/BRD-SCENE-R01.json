@@ -1,0 +1,232 @@
+{
+  "id": "BRD-SCENE-R01",
+  "title": "两种面包的陈列、取用和复用",
+  "scope": "复建面包房陈列取用与库存映射，核对酒馆、矿场、木工坊、商店、拾取、掉落与腐败。排除 NP-BAKER 角色、既有烹饪供体及其他场景制作。 独立复建与正式复取，游戏资产只读。",
+  "baseline": "底册 d787018661、0f47bbecab、0a874bcc8a。bread、baguette_bread 正式入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/SCENE/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/SCENE/inputs.json": "7436b09c7bc776a61af532c8054686cf38969d2e96138331b9b5c0c35c0b804e",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/SCENE/produce.py": "72fb39199ea78ed779e620e49c5f9fe9d2be7737e0ffec3f341b96f61d60bceb",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/SCENE/README.md": "cb8538c2fdb03ade2aba91ffab2f2ba21abc0935ff817f688854ccb64fcc9fcf",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/SCENE/rebuild.py": "c744949a79a21935f6087e531929f700eb453c4f1762d6482261b306970b1d24",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "bread",
+    "baguette_bread"
+  ],
+  "materialized": {},
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/items.json": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+    "F:/FPSGAMEData/Content/ColdSteelData/scene_search_loot.json": "dc204c87d0ce5a8a2b4756f4e46839e23901049dc5bfd1cc4bf56760daf976bf",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/SM_Bread.uasset": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+    "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBaguette.uasset": "0bed86c6fcee86d222ca03018db7c9fd25dce9e2a793fb1a75cad6746af4cf35",
+    "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBread.uasset": "6b8d8bd9be178bd741236ef3bd32a504464745918c31ba67b5b12bbb3f30da78",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Items/FoodSpoilage.cpp": "444f48932eceb137160c94fcb183e03b63708ac4861a1a61a3bab45d00c1b4f3",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/UI/ColdSteelProfileLoading.cpp": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/UI/ColdSteelShopModel.cpp": "2c2b1c6cad531dd29c231239a7f1f8e5e6b9dc726fb8313f79b91c91a3688016",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp": "3a9942badf528d1ab938e81e03992a6ea6417ee6a43a422c3d82e3e00b426a2b",
+    "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/Export/SM_Baguette.fbx": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Export/SM_Bread.fbx": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/author_quarry_camp_r1.py": "95824b8db844bfe4de58acdb6c569b6bb1dff15239b6fa22343cbe9fc7c678cb",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/iron_mine_camp_dressing_r4.py": "54fbfa634588852f8ba0bcee36ed2c0b44330f62505cdacfea93021b3608b977",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageBakery/apply_bakery_upgrade_r2.py": "440cd62e6469ff23c8f73a0f880e31e1a797735c9ca9102fe48205bf4720b6d8",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageBakery/bakery_furnish.py": "4284d034152d4ddb7025ca43ed0cabb993bbd63585d19dcc71ba2ebc618a3b42",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageBakery/bakery_oven_details.py": "a8f45822f92c64e1190cbe406fba99f761d5f272180e7c10e179176618f00743",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageBakery/Furnishings/import_props.py": "bbdb68babc77c85ae1045f2f09555a23aa758c867005ca4b10f869e2bca36822",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageCarpenter/Interior/layout.py": "c922bc0c7c86f790184405187e8571ea3630e67a424f4e65904fc98da9b78e53",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageBakery/Upgrade20261203/upgrade-receipt.json": "f5e52ee333abf774c76bcc0cdef531f724c8b324acd2024153d13d1de106bbad"
+  },
+  "baselineFiles": [
+    {
+      "path": "Docs/Production/丘陵村庄面包房-资产与恢复索引-20261121.md",
+      "sha256": "fbc70ef739373e3af17699c88318a7ed30038389251428c00a5776ad8874069f"
+    },
+    {
+      "path": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+      "sha256": "49d4bef3a25adf8298cf27214acf3cf6defa710f89903a0d1e89baa4c46f73fb"
+    },
+    {
+      "path": "Source/FPSGAME/Items/FoodSpoilage.cpp",
+      "sha256": "444f48932eceb137160c94fcb183e03b63708ac4861a1a61a3bab45d00c1b4f3"
+    },
+    {
+      "path": "Source/FPSGAME/Items/FoodSpoilageClock.cpp",
+      "sha256": "36ec7f538a8759398a05fda61633eb9c91b493e2ba481b302585e8afa4c20748"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0"
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelShopModel.cpp",
+      "sha256": "2c2b1c6cad531dd29c231239a7f1f8e5e6b9dc726fb8313f79b91c91a3688016"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp",
+      "sha256": "3a9942badf528d1ab938e81e03992a6ea6417ee6a43a422c3d82e3e00b426a2b"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/Export/SM_Baguette.fbx",
+      "sha256": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Export/SM_Bread.fbx",
+      "sha256": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/BakeryJoinery.blend",
+      "sha256": "810da88bc5226ace651baec03a4fc3b051737a413b316a408b26449d3321e45e"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/saved.json",
+      "sha256": "d50a43921c03ffc99e8e9c2027c50357c9064facf0269b41517d88fcd42dedab"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/SM_BakeryCoolingBoard.fbx",
+      "sha256": "595254888aff1460e5117ad839bb6ba1169b29de596f80e205e713d811783e01"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/SM_BakeryPeelHanger.fbx",
+      "sha256": "7396e14d8735dd0e14da7d3dcbc4b803c67cac40ce990673d8e0c9b637abfb3d"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/T_BakerySign_Color.png",
+      "sha256": "9153a8ec1755cfbb473e9d33794f63013b4436c5a6f3653b978fa8807575dbd5"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/T_BakerySign_Normal.png",
+      "sha256": "a1abf3a563c4591f498707dabf3349e617487a0f2c8914653cacbef044984363"
+    },
+    {
+      "path": "SourceAssets/HillsVillageBakery/Furnishings/T_BakerySign_ORM.png",
+      "sha256": "33562f363937bac5cb12f52c9c7dcd4aa6251af6ec20490285f942fbd71fa742"
+    },
+    {
+      "path": "Tools/WorldGeneration/ForestVillage/author_quarry_camp_r1.py",
+      "sha256": "95824b8db844bfe4de58acdb6c569b6bb1dff15239b6fa22343cbe9fc7c678cb"
+    },
+    {
+      "path": "Tools/WorldGeneration/ForestVillage/iron_mine_camp_dressing_r4.py",
+      "sha256": "54fbfa634588852f8ba0bcee36ed2c0b44330f62505cdacfea93021b3608b977"
+    },
+    {
+      "path": "Tools/WorldGeneration/VillageBakery/apply_bakery_upgrade_r2.py",
+      "sha256": "440cd62e6469ff23c8f73a0f880e31e1a797735c9ca9102fe48205bf4720b6d8"
+    },
+    {
+      "path": "Tools/WorldGeneration/VillageBakery/bakery_oven_details.py",
+      "sha256": "a8f45822f92c64e1190cbe406fba99f761d5f272180e7c10e179176618f00743"
+    },
+    {
+      "path": "Tools/WorldGeneration/VillageBakery/Furnishings/import_props.py",
+      "sha256": "bbdb68babc77c85ae1045f2f09555a23aa758c867005ca4b10f869e2bca36822"
+    },
+    {
+      "path": "Tools/WorldGeneration/VillageCarpenter/Interior/layout.py",
+      "sha256": "c922bc0c7c86f790184405187e8571ea3630e67a424f4e65904fc98da9b78e53"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.png",
+      "sha256": "b8d315f3340798fea7a8b58b1b99f18766ee4da0340563ae905fdc225e12a5e6"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.uasset",
+      "sha256": "45fb92de1a3a7e9d289bbad1940449182ae4fee26fc656284745eb071ec012a9"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.png",
+      "sha256": "3bf842250d230c3f7fbd54be0ec3a1ec7545ef84086ca695a083b897a3cabce4"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.uasset",
+      "sha256": "ba54ecdf4c7770c824be10b5acc79c49b6c83f6963da2a26dc27346c50908079"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/scene_search_loot.json",
+      "sha256": "dc204c87d0ce5a8a2b4756f4e46839e23901049dc5bfd1cc4bf56760daf976bf"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Materials/M_Baguette.uasset",
+      "sha256": "cfbd2b8a0ebf37756e306ecdd05b1fff343be4a52df835dbb4e7f84893296508"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset",
+      "sha256": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_AO.uasset",
+      "sha256": "6fe3df66cf03694931c79db89af6ef95a58b270fdc54b1ddba47cbf4acb63c9e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_BaseColor.uasset",
+      "sha256": "d4919ae66cf2e29c6de40ca6ef6b88d52e51c080deb809789c72d42d198ec6a4"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Normal.uasset",
+      "sha256": "5989bfd5fae154c6964598f55c9a26d00f7fb09edc0a8aabcc8f5ee9f78320e0"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Roughness.uasset",
+      "sha256": "5a3d62d5b7ffad395af36ab8aeaae5bf0356065edd724ed3157598fdefa2a8ad"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Specular.uasset",
+      "sha256": "1a8f225e69db92363d052b2bf59bbdc1ef013092e0bfe556ff1217fe80e593fa"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Materials/M_Bread.uasset",
+      "sha256": "9820a0ed30be3139adc824c2eb39f6da17baa39d100cb0707fe3e8ec5280a973"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/SM_Bread.uasset",
+      "sha256": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_AO.uasset",
+      "sha256": "5bf442120cc36b0b48f48792c044c213a09062a575783fc4c9f6b7dcc9419e09"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_BaseColor.uasset",
+      "sha256": "5d2441f33909949f72fe9420da5884deda36f053c1d07864cbf51e4181742378"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Normal.uasset",
+      "sha256": "b86109de23c71ceb46b9f7c03713e1ec99ea655917d8fef2ef4dc588b9233cff"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Roughness.uasset",
+      "sha256": "3efc2a2cdfabd5fa2508c17e4e1d72b4062d01c2e6fed395e5abf927a77cc6d3"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Specular.uasset",
+      "sha256": "7b357e2fd1c5f1102ae8cb669175e3a434764d6c94b289532d4139b6f92a05ee"
+    },
+    {
+      "path": "Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBaguette.uasset",
+      "sha256": "0bed86c6fcee86d222ca03018db7c9fd25dce9e2a793fb1a75cad6746af4cf35"
+    },
+    {
+      "path": "Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBread.uasset",
+      "sha256": "6b8d8bd9be178bd741236ef3bd32a504464745918c31ba67b5b12bbb3f30da78"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-SCENE-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-SCENE-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/面包与法棍/BRD-SCENE-R01/BreadClose-20270101-01a2cd38",
+  "summary": "两种平放陈列模型共 10050 面逐面一致。按升级配方复建 27 个面包点位，分别核对 10 个和 6 个搜索池。酒馆、矿场、木工坊和商店只读引用。",
+  "retained": "保留物品、面包房平放网格、陈列配方与历史恢复依据，村庄、矿场、木工坊及地牢消费方仅关联，角色、地图和其他分支不变。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。三份修订脚本和法棍恢复原图取 Tools 卷新件，地牢事件及其他共用文件仅供定位，禁止批量覆盖。",
+  "runtimeTested": false
+}

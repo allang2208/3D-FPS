@@ -1,0 +1,145 @@
+{
+  "id": "SMT-SULFUR-R01",
+  "title": "硫磺矿石及横放硫磺饼",
+  "scope": "横放硫磺饼、原矿取用和材质图标，排除矿场场景及暂停版本。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 efae7f6acb。smelt_sulfur 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/SULFUR/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/produce.py": "1a08b8b9f27615e9112b392959f69d162d94bddeeac3a14f282ec676ed0bd40d",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/rebuild.py": "cd20e3744a6aab24999365324c69ca430e9f0d6a3a8ae4a2e3845576bcafdd8f",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/SULFUR/README.md": "f3e237369d61111d6c366d35f62f88a83801d5f9a280fa9486af883a722462bf",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/SULFUR/sources.json": "ac3c8be1d9cab651b757eece15c5e3b77e00bf792def067c4ac39d0a666e6370"
+  },
+  "items": [
+    "sulfurOre",
+    "sulfurCake"
+  ],
+  "materialized": {},
+  "sources": {
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.blend": "2a384808843cec236f118edb4393d110ff5c0ca5c1adc8c257b0aef00f9b0f2c",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.fbx": "7076e74af5f67daa545c82b26de5fa6f18a5ac6a10d553c2d5d63d142dd19b65",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake_LOD1.fbx": "eede4e7f5028c80d37fc85a9e67a99b5493966433af19434ef02dd5fb8751afe",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Production/ProductionHarvestAssets.cpp": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/CastingRack.cpp": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae",
+    "F:/FPSGAMEData/Content/ColdSteelData/smelting-recipes.json": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/SulfurMine/build_v6_sulfur_cake_horizontal.py": "ac49470504f1963e6a0d00ac0bc35f52e520e77a9a3ce21acc799c7bffcdbacd",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/sulfurOre.png": "27301d79e027b73f3d413064182b89af150e8aa21521d361f1e3e0c85edbcf6a",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/sulfurCake.png": "6ff14271d553de750bd9c0c99428f1dc473952b9655b1c7e2b7ec5c2bb67dac7",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/sulfurOre.uasset": "9ebffbde582b952a3a47e82771549cbdf276bbd2e0aae8ea9024a8eae4d6e99d",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/sulfurCake.uasset": "4881cde30009e3cd1c48968506294fc12c89e443f09015440dc10437f3ddd2c1",
+    "F:/FPSGAMEData/Content/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.uasset": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/MI_sulfurOre.uasset": "08815b64e4ee84561f0417d4d02da2ea24befc6f37427148efaf9ec1a05b22b9",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_SulfurCake.uasset": "ebc5bfade6d94c5a77d4a7e3faace584691dcb7817af342df77234def2791e17",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_sulfurCake.uasset": "aee16d4404212a49387b9f6cde7d5b102241a8c981908b8e6d851c70710ea781"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Tools/WorldGeneration/SulfurMine/build_v6_sulfur_cake_horizontal.py",
+      "sha256": "ac49470504f1963e6a0d00ac0bc35f52e520e77a9a3ce21acc799c7bffcdbacd"
+    },
+    {
+      "path": "Tools/WorldGeneration/SulfurMine/install_sulfur_mine_r1.py",
+      "sha256": "90366d4bc6cd2af090ebb7e91f056e3f96f0fb6dca7a1eb81fba7b66e8e2565c"
+    },
+    {
+      "path": "Tools/WorldGeneration/SulfurMine/reimport_sulfur_cake_only.py",
+      "sha256": "e58b18c4fa0dc47d07ffa5dd2ad160442f9d4779edef88fbe38deca5667a8c9d"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.blend",
+      "sha256": "2a384808843cec236f118edb4393d110ff5c0ca5c1adc8c257b0aef00f9b0f2c"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.fbx",
+      "sha256": "7076e74af5f67daa545c82b26de5fa6f18a5ac6a10d553c2d5d63d142dd19b65"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake_LOD1.fbx",
+      "sha256": "eede4e7f5028c80d37fc85a9e67a99b5493966433af19434ef02dd5fb8751afe"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurCake.png",
+      "sha256": "6ff14271d553de750bd9c0c99428f1dc473952b9655b1c7e2b7ec5c2bb67dac7"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurCake.uasset",
+      "sha256": "4881cde30009e3cd1c48968506294fc12c89e443f09015440dc10437f3ddd2c1"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurOre.png",
+      "sha256": "27301d79e027b73f3d413064182b89af150e8aa21521d361f1e3e0c85edbcf6a"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurOre.uasset",
+      "sha256": "9ebffbde582b952a3a47e82771549cbdf276bbd2e0aae8ea9024a8eae4d6e99d"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.uasset",
+      "sha256": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_Ingot_Slot.uasset",
+      "sha256": "77275c739b5b619fa0c73bd18f8f5c1f0fdfbc55ee631730ca6bf76174f6526e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_sulfurCake.uasset",
+      "sha256": "aee16d4404212a49387b9f6cde7d5b102241a8c981908b8e6d851c70710ea781"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/SM_Ingot.uasset",
+      "sha256": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/SM_SulfurCake.uasset",
+      "sha256": "ebc5bfade6d94c5a77d4a7e3faace584691dcb7817af342df77234def2791e17"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ingot.uasset",
+      "sha256": "85f91dd984acc0f51b93c238f47ad394164c2a200dc35fd9bfd7d7ab5fe07c3c"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ore_Tinted.uasset",
+      "sha256": "56cce8b3f8c3b48cd64aa8e201a43c27d0108a8a1de36029ef15cae23ee9f097"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_sulfurOre.uasset",
+      "sha256": "08815b64e4ee84561f0417d4d02da2ea24befc6f37427148efaf9ec1a05b22b9"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-SULFUR-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-SULFUR-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-SULFUR-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "横放硫磺饼两档 22 组数组相同。硫磺矿、饼两图及专属材质均已核对。保留矿场原稿。",
+  "retained": "横放硫磺饼与原矿。保留矿场、生产材料原稿、历史脚本和强化石共用输入。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

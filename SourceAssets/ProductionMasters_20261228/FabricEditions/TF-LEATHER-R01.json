@@ -1,0 +1,48 @@
+{
+  "id": "TF-LEATHER-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-LEATHER-R01",
+  "inputs": [
+    {
+      "file": "Source/Blends/SM_TailorFabric_Leather.blend",
+      "sha256": "2754ea16482feeaab43180bf4056d4e561c1f1918a16798c0203b8a4dba70467"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Leather.fbx",
+      "sha256": "5d32e7898d99d4b11fbe532a4388113c32a6eec58e4a5a0dc7a1137c061f63b7"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Leather_LOD1.fbx",
+      "sha256": "31fdf1296607e71526d2d65702b83584c22e6e2921d984f4d03415831e1e852d"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Leather_LOD2.fbx",
+      "sha256": "348542b77b110cb44573a8dd5edf64d320edc85a2f23905460017bab38f2ad85"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Leather_BaseColor.png",
+      "sha256": "6f798ad4108295c47bb7263e83236109acbcbe22ec439fbc8409c775f45d6788"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Leather_ORM.png",
+      "sha256": "2cd35a542104973e5e8f1bafbfc76be17153309bb3c01707c857b4ce332eb564"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Leather_NormalGL.png",
+      "sha256": "5e9cc8a79f6ee3ae0b719c643af7b6e8bf9341a2e2efc77530cc964fee6c4d29"
+    },
+    {
+      "file": "Source/Icons/tailor_fabric_leather.png",
+      "sha256": "75735ad04f3b5231f40d1acc28e81e5634c1f0596a2b3d622479c949c55ef27b"
+    },
+    {
+      "file": "Finishing/Icons/tailor_fabric_leather.png",
+      "sha256": "75735ad04f3b5231f40d1acc28e81e5634c1f0596a2b3d622479c949c55ef27b"
+    }
+  ],
+  "item": "tailor_fabric_leather",
+  "shared": "TF-SHARED-R01",
+  "name": "熟制柔革"
+}

@@ -18,15 +18,16 @@ def main():
     io.receipt['completed']=False;io.record()
     for row in authored['records']:
         key=row['item']+'/'+row['profile'];old=io.receipt['saved'].get(key)
+        geometry=author_file(row)
+        if hashlib.sha256(geometry.read_bytes()).hexdigest()!=row['author_sha256']:raise RuntimeError('Author changed '+key)
         if old and old['author_sha256']==row['author_sha256'] and E.does_asset_exist(old['asset']):continue
-        if hashlib.sha256(Path(row['file']).read_bytes()).hexdigest()!=row['author_sha256']:raise RuntimeError('Author changed '+key)
-        d=read(row['file'])
+        d=read(geometry)
         if row['item']=='ue_leather_pants':mats=materials['robe_materials'] if row['profile'].endswith('_RobeInner') else materials['materials']
         else:
-            recipe=read(R/'baseline.json')['items']['ue_field_sweater'];source=recipe['owner_body_meshes']['Jason'] if row['profile']=='Owner_Jason' else recipe['rig_meshes']['Jason'];asset=u.load_asset(source)
+            recipe=read(R/'baseline.json')['items']['ue_field_sweater'];binding=recipe['owner_body_meshes']['Jason'] if row['profile']=='Owner_Jason' else recipe['rig_meshes']['Jason'];asset=u.load_asset(binding)
             mats=[m.material_interface.get_path_name() for m in asset.materials]
         desc=R/'SaveInputs'/(row['profile']+'_'+row['item']+'.json');write(desc,dict(materials=mats,material_slots=d['material_slots']));del d;gc.collect()
-        io.write_mesh(dict(item=row['item'],profile=row['profile'],file=str(desc)))
+        io.write_mesh(dict(item=row['item'],profile=row['profile'],file=str(desc)),author_path=geometry,expected_sha=row['author_sha256'])
         asset=u.load_asset(io.receipt['saved'][key]['asset']);s=u.get_editor_subsystem(u.SkeletalMeshEditorSubsystem)
         for lod in range(s.get_lod_count(asset)):
             build=s.get_lod_build_settings(asset,lod);build.set_editor_property('use_full_precision_u_vs',True);s.set_lod_build_settings(asset,lod,build)

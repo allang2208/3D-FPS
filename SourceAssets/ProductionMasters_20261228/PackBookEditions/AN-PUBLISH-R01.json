@@ -1,0 +1,96 @@
+{
+  "id": "AN-PUBLISH-R01",
+  "name": "午后的笔记本 / 制作、入库与阅读",
+  "scope": "保护认可母版与既有书页，隔离制作与入库，复取阅读及酒馆路径。共用图册和 BK-LEAF-R01、BK-COOK-R01 只读，保留午后两种形态。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "AfternoonNotebook 20261226-R1 / 20261227 第十二篇 / 86619f6d76",
+  "inputs": [
+    {
+      "root": "project",
+      "path": "Tools/Items/AfternoonNotebook/import_ue.py",
+      "output": "Project/Tools/Items/AfternoonNotebook/import_ue.py",
+      "sha256": "32e2841da0fca652f5bc9f25ed660ba2f5cb12de81ce4a9b0126f7b74efa1146"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/AfternoonNotebook/import.ps1",
+      "output": "Project/Tools/Items/AfternoonNotebook/import.ps1",
+      "sha256": "de04351f33c0f9af9933c39e3998af38163adda8bad809725b7f93d80b2a1002"
+    }
+  ],
+  "references": [
+    {
+      "file": "Tools/Items/EquipmentBlueprint/import.ps1",
+      "digestOrLookup": "228ea6859e03485a7b7066a2888c3b94d49b0200ac3ed768cde788e90d13b4a1"
+    },
+    {
+      "file": "Tools/Items/EquipmentBlueprint/import_ue.py",
+      "digestOrLookup": "9e2ade4fad463f1c784716058d186a50db129c89897014dd04e407513972ecba"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/AfternoonNotebook/20261226-R1/import.json",
+      "digestOrLookup": "53f3cdae707f724e36ccbf131cbf21ea3e9f72ff5e4b09edc6cd0d2f83ddaf24"
+    },
+    {
+      "file": "Source/FPSGAME/Building/CookingManualArtwork.h",
+      "digestOrLookup": "d4c14feae3a240c30a299d2008ae10ad6155e9cc664d87cec2a5d64dd72703a7"
+    },
+    {
+      "file": "Source/FPSGAME/Building/CookingManualComponent.cpp",
+      "digestOrLookup": "f4fb1a1055b0a9e1575b01d763c56580ef48ae44b28166f741beeef39e7a37f6"
+    },
+    {
+      "file": "Source/FPSGAME/Building/CookingManualView.h",
+      "digestOrLookup": "95111e19a4a16c5164b345d24b85b75a61c01fc64a07e14550f784a1ac913ed1"
+    },
+    {
+      "file": "Source/FPSGAME/UI/CookingManualLayout.h",
+      "digestOrLookup": "a58cee32a825a831f792237aa5c86e22c91e80c3ae9cb31da35e8156860b18dc"
+    },
+    {
+      "file": "Source/FPSGAME/UI/DesignFolioReader.cpp",
+      "digestOrLookup": "77700d46b0d006a6fda39b2c08fbddb52716c1f785831290b445555a95965c10"
+    },
+    {
+      "file": "Content/Items/EquipmentBlueprint/Reader/SM_EquipmentDraft_Open.uasset",
+      "digestOrLookup": "995965d3d5b995f670617499145589d609a2e322396bd8310f902659b2f163c7"
+    },
+    {
+      "file": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SK_BookLeafTemplate.uasset",
+      "digestOrLookup": "a3744c8ee60df1cbb9f31540b9bda11e74abde771bf82d8a65455d5f3f73c612"
+    },
+    {
+      "file": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Paper.uasset",
+      "digestOrLookup": "5cf816038ea88c585b334d6d7adabc19ffee4a0483f32717e35d056b1e602a41"
+    },
+    {
+      "file": "Content/Building/CookingManual20261208/Meshes/SM_CookingManual_Bookmarks.uasset",
+      "digestOrLookup": "97b80c70ea24e9c39d54bd1bc855fb4a99a06eff6276a91c74c74b5d42239b28"
+    },
+    {
+      "file": "Content/Building/CookingManual20261208/Meshes/SM_CookingManual_Closed.uasset",
+      "digestOrLookup": "194f0888fc461179a11406da9b77cc420e3f2c1d54732fac04ab0e62fc6971a7"
+    },
+    {
+      "file": "SourceAssets/ProductionMasters_20261228/BookEditions/BK-FOLIO-R01.json",
+      "digestOrLookup": "e8a31fe89ad5069986acead27beb9616256dde9d07e953c2b5a5c6ecfa58c9ad"
+    },
+    {
+      "file": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/packbook_guard.py",
+      "digestOrLookup": "bafa11403bf24a12bbb585dfc366dcb57967b9287d073d057af6ecd1271ef4da"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/AN-PUBLISH-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/AN-PUBLISH-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "AN-BIND-R01",
+    "AN-PAGES-R01",
+    "AN-PUBLISH-R01"
+  ],
+  "dependencies": [
+    "BK-FOLIO-R01",
+    "BK-LEAF-R01",
+    "BK-COOK-R01",
+    "IC-BLUEPRINT-R01"
+  ]
+}

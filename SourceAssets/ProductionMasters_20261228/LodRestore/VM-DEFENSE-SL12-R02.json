@@ -1,0 +1,302 @@
+{
+  "id": "VM-DEFENSE-SL12-R02",
+  "parent": "VM-DEFENSE-R01",
+  "scope": "沿用 VM-DEFENSE-R01 分件来源。按认可母版复建四件，单独恢复灯头和预览优化值，保护底座、支架、光束及工坊卡片。关联 Searchlight12 回执。 只移交已核实的本批旧件，正式 UE 包只读。",
+  "base": "HillsTavernPerfOpt20261216 / Searchlight12 DefenseR2",
+  "branch": "lamp",
+  "inputs": [
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Searchlight12/20261212-V1/Searchlight12_Master.blend",
+      "dest": "Lamp/Searchlight12_Master.blend",
+      "sha256": "628d5a5e584aebf37f9a58b9bc65cdf29b71b7ce30f9eca31dfba5a5f6ce757f"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/Items/Searchlight12/export_defense.py",
+      "dest": "Lamp/export_defense.py",
+      "sha256": "5a52bf8720132cf1bd55a2020527d2a31503e5c4c8aaa22ae6beb5a1e1e04232"
+    }
+  ],
+  "tools": {
+    "Tools/Items/Searchlight12/import_defense.py": "5e95941ab5ad6af2d15843ac07efca3715b69c1fc1d032ddcc0edf48254e79f3",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/prepare_host.py": "848fe6c9fb04d01c01be826a21fcd0546c62b07e30b5b7d160ae019e709f1e43",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/lod_guard.py": "193f50c95dc6f0b9e2f72d2bc0fc141dd989c8d3ed54d0dd50972e45fbc7837c",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/Invoke-LOD.ps1": "430920c8137579454c26800bae957384d89f32dd99eb0e2f511ae685aa9133a3",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/rebuild.py": "cb78b7f09b1ca5f1f33c42f6ec19320a849fae4ac66fdf0901147ca07b294f48",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/profiles.json": "7afaf6454f33e2d58e6b9a13b802ab86cf40fbcdcfba5e8d4717f0e944c1ec56"
+  },
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工作台与探照灯/LodRestore-20270102-01a2cd38/VM-DEFENSE-SL12-R02",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/LodRestore-20270102-01a2cd38/VM-DEFENSE-SL12-R02/Closeout.json",
+  "settings": {
+    "SM_SL12_Base": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Base",
+      "screens": [
+        1.0,
+        0.42,
+        0.18,
+        0.067
+      ],
+      "levels": [
+        9850
+      ],
+      "slots": [
+        "Black",
+        "Graphite"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          4.1,
+          28.8,
+          28.8,
+          8.2
+        ]
+      ]
+    },
+    "SM_SL12_Yoke": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Yoke",
+      "screens": [
+        1.0,
+        0.42,
+        0.18,
+        0.067
+      ],
+      "levels": [
+        46674
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          10,
+          13,
+          23,
+          4
+        ],
+        [
+          0,
+          -16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          -13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          13,
+          13,
+          10.5,
+          7,
+          8
+        ]
+      ]
+    },
+    "SM_SL12_Head": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        202063,
+        58598,
+        15154,
+        3234
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 36.4,
+      "boxes": [
+        [
+          0,
+          0,
+          0.4,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          14.3,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          -13.6,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          20,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          24,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    },
+    "SM_SL12_Preview": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        258587,
+        74991,
+        19394,
+        4138
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          4.1,
+          28.8,
+          28.8,
+          8.2
+        ],
+        [
+          0,
+          0,
+          10,
+          13,
+          23,
+          4
+        ],
+        [
+          0,
+          -16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          -13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          36.8,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          50.7,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          22.799999999999997,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          56.4,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          60.4,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    }
+  }
+}

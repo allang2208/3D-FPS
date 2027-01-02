@@ -1,0 +1,246 @@
+{
+  "id": "SMT-CRYSTAL-R01",
+  "title": "魔晶矿及高密度魔晶锭",
+  "scope": "三档魔晶矿和高密度魔晶锭、贴图图标与拾取材质，不接管能量中枢。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 457720855f、95916390d2。smelt_magic_crystal 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/produce.py": "1a08b8b9f27615e9112b392959f69d162d94bddeeac3a14f282ec676ed0bd40d",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/README.md": "6d1efc1cfdd8267ee9e8093a87cabd41b50b11d96b9f00d1700b4c600f5a9ba3",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/rebuild.py": "cd20e3744a6aab24999365324c69ca430e9f0d6a3a8ae4a2e3845576bcafdd8f",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/sources.json": "7ddcb286b00b81fff374a6ceeb4d79eb54aebeb6cc69cc6a5c5dac0f6d861b7e"
+  },
+  "items": [
+    "magic_crystal_ore",
+    "magicCrystalIngot"
+  ],
+  "materialized": {},
+  "sources": {
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/MagicCrystalOre_Master.blend": "bcf6737940c9ac13fdfcb6ed33684d09b999c622d868fac1874edec5c1bb6039",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/author_magic_crystal_items_blender.py": "dbf259f58c0d0ff349e2241c8a2892358e82a1b78f7e389e7ef828be2fd37907",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD0.fbx": "1e69f9f5aa40968b6eb53ac24d034bd71949c508a87ce1ba18292b9da21729a3",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD1.fbx": "f8747746483dabac8f6f516f0bf9a8e4d4fb7f43e29d4ba9934d8e3718ec5fa1",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD2.fbx": "5bebaaf359c69c70a0e2551f9b2bd5c936987a29c381f3c2bea1bb46821026ed",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Production/ProductionHarvestAssets.cpp": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/CastingRack.cpp": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae",
+    "F:/FPSGAMEData/Content/ColdSteelData/smelting-recipes.json": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/magic_crystal_ore.png": "50dae4b46f926a98779114af2abbd62701e47a9bc352d02533bfe6d89ace0cdb",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/magicCrystalIngot.png": "2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_BC.png": "b47232523796dfea32975847783d8c1cd84f9b526483166987e90c51fa3194e8",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_Emissive.png": "645dfa385ea2b316998c1cbf0c803930382abe79aca2f3d639d6ef3c53b404b0",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_N.png": "006731dfccd73a828ac8a30a8e9252f0823a786e482a31362e4f915780a49f1f",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_ORM.png": "83fa476e5736732cd74a1f0e85f690cdc5d941040e26713de857db0138fa34cc",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/magic_crystal_ore.uasset": "2587e74785b593ce654fa20533da3208180877f50e1911c016e10b8db3e579e4",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/magicCrystalIngot.uasset": "987640f8f6df464b75cc44df287783cbbb66ca30ad46b1e64849ee2328f3d90e",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/T_MagicCrystalOre_BC.uasset": "e03799004682ce5b00468ca2037ad0e3df3827111f6878dc6b8e00ed2a781668",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/T_MagicCrystalOre_Emissive.uasset": "30cedde25bef246ea13bfa297c326fe2fd556c896a1207ec94419fac173e3648",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/T_MagicCrystalOre_N.uasset": "6f54c3981fccfe8d389913ff2deae9ad06d6de7f184a61f21593b466a2827bd4",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/T_MagicCrystalOre_ORM.uasset": "cff8255367a9864b68788ce371f7a106f43a5fa227c2e082865e8cd7011291b2",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/SM_MagicCrystalOre.uasset": "77ead62f40d7ce97912fa7e86d10d61fa130043357e31a506a458e0550eae024",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/MI_magic_crystal_ore.uasset": "d4894695112fde4271c8f4843b8398fe1a94857802d8156a90b0f371366944b3",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_Ingot.uasset": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_magicCrystalIngot.uasset": "4d97e429958573894a8d03b70bdcc823bbc4d611ed9bf8143a4b7b4bd998766d"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Tools/Smelting/author_additional_refining.py",
+      "sha256": "e56ec33bf80096300fb817eac88b6a4517da871fe586ae20df5a3b25eda9b537"
+    },
+    {
+      "path": "Tools/Smelting/author_magic_crystal_items_blender.py",
+      "sha256": "dbf259f58c0d0ff349e2241c8a2892358e82a1b78f7e389e7ef828be2fd37907"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_assets_ue.py",
+      "sha256": "b6f26218685c563a654e1024a38c721d8a46b4afa499574b39b75a3be03828e5"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_blender.py",
+      "sha256": "1467047ec98c936f970bb2d02ca2aa44086ca69896750966c2f678bca50743d3"
+    },
+    {
+      "path": "Tools/Smelting/compose_ingot_icons_qa.py",
+      "sha256": "a2839283be679cf0f2a01ff6be18b5a613490753cd4628a4e740710a715f6bef"
+    },
+    {
+      "path": "Tools/Smelting/import_additional_refining.py",
+      "sha256": "0aa543a91a0efc1f9cf3562d372d6668cb8a3c6c196abc5a7634f8bd06e61f79"
+    },
+    {
+      "path": "Tools/Smelting/import_magic_crystal_items_ue5.py",
+      "sha256": "53fd674e8918896b899b038113aafd87da4732e273ff4e9b7c7e0ccbcd4260d6"
+    },
+    {
+      "path": "Tools/Smelting/probe_conn_names.py",
+      "sha256": "3959b2fcc67d8070e11be40e02b9533c95629cedc9819d40b2da0296934e1e33"
+    },
+    {
+      "path": "Tools/Smelting/probe_matprop.py",
+      "sha256": "5e28826bc3d649be768a4daedbd0d1262bd3c358480dbe71680e8622049df85b"
+    },
+    {
+      "path": "Tools/Smelting/probe_sig.py",
+      "sha256": "7b5ff8dd99cd9920a90cee0a64abe5e608189d057890c876f96ade1366ea7302"
+    },
+    {
+      "path": "Tools/Smelting/publish_unified_ingot_icons.py",
+      "sha256": "10e28d0de849a56884391a6678604bc4a75452ddc8d5429fa4b1efa40c26954b"
+    },
+    {
+      "path": "Tools/Smelting/render_ingot_icons.py",
+      "sha256": "dce64846f76424e52938b29a962ea8685871094039007b23dbab6110c82ea99a"
+    },
+    {
+      "path": "Tools/Smelting/render_unified_ingot_icons_v2.py",
+      "sha256": "5a93345e91f649bd85fcea0df30fb94bb43962675a5c7b24009cbebd667cb103"
+    },
+    {
+      "path": "Tools/Smelting/verify_ingot_assets.py",
+      "sha256": "5aba5f7ca522c276ed01e1e767c5983e67b631e3aa27b4e83e53a814fdeb098f"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD0.fbx",
+      "sha256": "1e69f9f5aa40968b6eb53ac24d034bd71949c508a87ce1ba18292b9da21729a3"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD1.fbx",
+      "sha256": "f8747746483dabac8f6f516f0bf9a8e4d4fb7f43e29d4ba9934d8e3718ec5fa1"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD2.fbx",
+      "sha256": "5bebaaf359c69c70a0e2551f9b2bd5c936987a29c381f3c2bea1bb46821026ed"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/magic_crystal_items_meta.json",
+      "sha256": "f87da305b3347f28696ee3ca335f4435d70ac5de7d6e4587554e85046aa7aa27"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/MagicCrystalOre_Master.blend",
+      "sha256": "bcf6737940c9ac13fdfcb6ed33684d09b999c622d868fac1874edec5c1bb6039"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_BC.png",
+      "sha256": "b47232523796dfea32975847783d8c1cd84f9b526483166987e90c51fa3194e8"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_Emissive.png",
+      "sha256": "645dfa385ea2b316998c1cbf0c803930382abe79aca2f3d639d6ef3c53b404b0"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_N.png",
+      "sha256": "006731dfccd73a828ac8a30a8e9252f0823a786e482a31362e4f915780a49f1f"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_ORM.png",
+      "sha256": "83fa476e5736732cd74a1f0e85f690cdc5d941040e26713de857db0138fa34cc"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/ue5_import_receipt.json",
+      "sha256": "94e2c321dce881e006a7581f92edd39eeaf5e0460d693cb7adf19c1c9108f7ec"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/magic_crystal_ore.png",
+      "sha256": "50dae4b46f926a98779114af2abbd62701e47a9bc352d02533bfe6d89ace0cdb"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/magic_crystal_ore.uasset",
+      "sha256": "2587e74785b593ce654fa20533da3208180877f50e1911c016e10b8db3e579e4"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/magicCrystalIngot.png",
+      "sha256": "2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/magicCrystalIngot.uasset",
+      "sha256": "987640f8f6df464b75cc44df287783cbbb66ca30ad46b1e64849ee2328f3d90e"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_Ingot_Slot.uasset",
+      "sha256": "77275c739b5b619fa0c73bd18f8f5c1f0fdfbc55ee631730ca6bf76174f6526e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_MagicCrystalIngot.uasset",
+      "sha256": "5ee2663fb4f0c2eb6803a7452b29c7e347a3703b6c61ed39ba0f3ab04ee14566"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_magicCrystalIngot.uasset",
+      "sha256": "4d97e429958573894a8d03b70bdcc823bbc4d611ed9bf8143a4b7b4bd998766d"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/SM_Ingot.uasset",
+      "sha256": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ingot.uasset",
+      "sha256": "85f91dd984acc0f51b93c238f47ad394164c2a200dc35fd9bfd7d7ab5fe07c3c"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ore_Tinted.uasset",
+      "sha256": "56cce8b3f8c3b48cd64aa8e201a43c27d0108a8a1de36029ef15cae23ee9f097"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/M_MagicCrystalOre.uasset",
+      "sha256": "c4f6740ec12ee5d32b3b21604021d63483250b28b2092037247f1d3830e1a1ed"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_magic_crystal_ore.uasset",
+      "sha256": "d4894695112fde4271c8f4843b8398fe1a94857802d8156a90b0f371366944b3"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/SM_MagicCrystalOre.uasset",
+      "sha256": "77ead62f40d7ce97912fa7e86d10d61fa130043357e31a506a458e0550eae024"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/T_MagicCrystalOre_BC.uasset",
+      "sha256": "e03799004682ce5b00468ca2037ad0e3df3827111f6878dc6b8e00ed2a781668"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/T_MagicCrystalOre_Emissive.uasset",
+      "sha256": "30cedde25bef246ea13bfa297c326fe2fd556c896a1207ec94419fac173e3648"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/T_MagicCrystalOre_N.uasset",
+      "sha256": "6f54c3981fccfe8d389913ff2deae9ad06d6de7f184a61f21593b466a2827bd4"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/T_MagicCrystalOre_ORM.uasset",
+      "sha256": "cff8255367a9864b68788ce371f7a106f43a5fa227c2e082865e8cd7011291b2"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-CRYSTAL-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-CRYSTAL-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-CRYSTAL-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "魔晶矿三档 3240、1554、712 面，33 组数组相同。四张 PBR 图、矿和锭图标均匹配 UE 摘要，魔晶锭复用通用锭。",
+  "retained": "魔晶矿三档与四图。魔晶锭使用共享几何与专属材质。保留蓝晶图标母版和独立的金色中枢工程。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

@@ -1,0 +1,82 @@
+{
+  "WR-MIRROR-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WR-MIRROR-R01.patch",
+    "src": "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp",
+    "baseline": "bb7f11a4787b3fd7b5250536807e710545e545409a48cdc7ead182d360174065",
+    "applied": "700813e3083c7bedb1d0a403c542a0b77089361a47b5ef57966468914af97b4e",
+    "context": 0,
+    "instruction": "Require matching baseline before applying to an isolated worktree. Use git apply --unidiff-zero after matching that revision."
+  },
+  "WR-UNKNOWN-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WR-UNKNOWN-R01.patch",
+    "src": "Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp",
+    "baseline": "6e450ddd8b467cd0ea5bd90d47e32c3a5af53e3170fee911556bad68bd840c13",
+    "applied": "93ad75b32dc47b669f6c6d87a6509cdae43c7fd8963846cca238ea8b8f07b897",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WR-WORKER-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WR-WORKER-R01.patch",
+    "src": "Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp",
+    "baseline": "512be934ca475d5de2b2fd45fda58a3e31598a8a72a4226ebe617eba6e2fa0b8",
+    "applied": "ed315835fc03e37aa798ffc907f255cc428565e1aec2ceee6078d2456e3f8512",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WR-FORGE-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WR-FORGE-R01.patch",
+    "src": "Source/FPSGAME/Building/ForgeInteraction.cpp",
+    "baseline": "2c91443b49e202c13d0f148db6e5613bc1f87f6bdfb7ab98360d17c92b8d7351",
+    "applied": "657ea29fb1f2da75715145dff81f2826eefc91a132a0ee5d6c30a666a310e0a6",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WR-ASSEMBLY-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WR-ASSEMBLY-R01.patch",
+    "src": "Source/FPSGAME/Building/GunAssemblyInteraction.cpp",
+    "baseline": "c342bab7ce68617e94b885583685dc80b442899a4a1c77e5a01bdc8d8de0ec7c",
+    "applied": "9ff353d72ed5d2af01f784cd6c9ebfa551781198290eb86207c2c7643549907a",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "TF-SHARED-R01": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/TF-SHARED-R01.patch",
+    "src": "Tools/TailoringFabrics20261225/author_tailoring_fabrics.py",
+    "baseline": "35dcc565a7d3e98560d0ab7783b018931acfffa4ce8f80345a68687076684439",
+    "applied": "a8ac089d2f123ebe9a2df12da2d97881bff4ccd8c1de9d19a49cbe8979f3168a",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WD-MASTER-R01-author-py": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WD-MASTER-R01-author-py.patch",
+    "src": "SourceAssets/WoodworkingCrystalBench/author.py",
+    "baseline": "4fa772a79aad380ad4b7241338b7fcb0fce3aed622ecd2806347ccd208b825ac",
+    "applied": "ab23519a7b84dfa908290cf43e8a4d7af4856cd9a58a67d2a2912f36a8fe4431",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WD-MASTER-R01-export-contract-json": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WD-MASTER-R01-export-contract-json.patch",
+    "src": "SourceAssets/WoodworkingCrystalBench/export-contract.json",
+    "baseline": "c62d9a6c292d14f2c1c1623ace0e59f1fe14fba90446eea274eddf7abb0399b1",
+    "applied": "3fa680b4e18615c1bcf6fee4219891b96b4e301c71b68e0704755d1f8e8daf37",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WD-MASTER-R01-import_bench-py": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WD-MASTER-R01-import_bench-py.patch",
+    "src": "SourceAssets/WoodworkingCrystalBench/import_bench.py",
+    "baseline": "414001e7739ae28891d4e6597f008dcf51e2e49d81c687604e0749a62c1385dc",
+    "applied": "c1439d4e1b9b569cec22ad947ab2b1381d99af95f81905ccad391eec000b631d",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  },
+  "WD-MASTER-R01-publish-ps1": {
+    "package": "Docs/Publication/SessionWrap-20270102-01a2cd38/Integration/WD-MASTER-R01-publish-ps1.patch",
+    "src": "SourceAssets/WoodworkingCrystalBench/publish.ps1",
+    "baseline": "e9d804469305fd8320f6c212031ffb71d18483be6eb613dd3300dc37321ba1c8",
+    "applied": "be44dd0977c049d9138769dec9e21d8d5eb89ac834523c49fa09e2a74731f10d",
+    "context": "unified",
+    "instruction": "Require matching baseline before applying to an isolated worktree."
+  }
+}

@@ -1,7 +1,24 @@
 import bpy,json,shutil
 from pathlib import Path
 from mathutils import Vector,Matrix
-P=Path(__file__).parent;D=P/'Delivery';D.mkdir(exist_ok=True)
+import sys
+import os
+
+def fresh_root():
+    root=Path(sys.argv[sys.argv.index('--')+1]).absolute()
+    project=Path(__file__).resolve().parents[2]
+    if root.resolve()!=root or not root.is_relative_to(project/'Work'):
+        raise ValueError('Use a fresh directory under project Work')
+    return root
+
+P=fresh_root()
+D=P/'Delivery'
+for key in ('enhancement_stone','magic_dust'):
+    for ending in ('_lod0_candidate.glb','_three_views.png'):
+        f=P/(key+ending)
+        if not f.is_file() or f.resolve()!=f:
+            raise FileNotFoundError(f)
+D.mkdir(exist_ok=False)
 audit=[]
 for asset,height in [('enhancement_stone',.14),('magic_dust',.16)]:
     bpy.ops.wm.read_factory_settings(use_empty=True);source=P/(asset+'_lod0_candidate.glb');bpy.ops.import_scene.gltf(filepath=str(source))

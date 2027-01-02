@@ -1,0 +1,1535 @@
+{
+  "id": "IT-POT-BODY-R01",
+  "title": "五种瓶型与 11 款药水装配",
+  "baseline": "底册 155fc6a64d、34d3f12f3d。V2_WaistBand_20261220 与现役 potion_visuals.json，保留 PotionTiersV1 包名。",
+  "scope": "按瓶型收束 V2 瓶壳、整瓶和共用分件。单列净心瓶四件及两种灵药的借用关系，逐项追到第一人称、第三人称、抛空瓶和掉落物。排除饮料和定神熏香油。",
+  "summary": "五套母版及 12 个 FBX 已重建和复取。11 款药水的第一人称、第三人称、抛瓶、拾取已逐件静态核对。顶点位置一致，UV 最大偏差 0，切线及副切线最大偏差 2.38e-07。保留定稿导出。",
+  "retained": "V2 五档及高级瓶倒角标定独立保留。普通至特级的液体及瓶塞沿用 BASE，清心解毒合剂自有四件。材质分支按物品区分，未替换母版或正式包。",
+  "regenerate": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/rebuild.py official <new-batch>",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/bevel.py": "bcd114cbc9d2ad15b8d98e5938e13d59a87d4465d089490fd78add06a35f9586",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/compare.py": "62d5ce822a02605b0eb1fb83ebfbac85d08ff10e30391281d9a4f6261cf400ae",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/export_equivalence.py": "c0c1df2a0110b3582a73dc10bbcf7fa17515cb96afcb3f85f4430eeb0f8f9791",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/high_bevel.json": "8589701f536cede80e93a18268aa510a2e050c0ba6e49b625313eb5854986b8e",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/inputs.json": "1c3ad58fbcf62d8c1242aa3c1f91dc6467c623e0332b07f8e084b47d4c3a520a",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/README.md": "c3becd479294e0008897a33aa40881e1c4f90cfc12a0ead87c7dc9a48f94bc2a",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/rebuild.py": "8fd508ce36c47d87f00b33a38edc86b572b07f7699b8a7fcc17e869e8eff6444",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BASE/capture.py": "a92087b6af07936fb1ad2d7ae4fd54f5f4c713985bf3c5630b228b5d0c846c8b",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BASE/guard.py": "c3e973ef2d58785468442a5e921d31554c4d5f5d9584b124fa8200b2019a6c07",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BASE/inputs.json": "3c1e2ec094a77b014cc849463a1de7bcef1bd5a8a461902b2095347df7c2caae",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BASE/ordering.py": "56dc919c74994c59d0382daf415792383d2019d67fad334781b845eb7561d83d",
+    "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BASE/stage.py": "79c40a18f527b961e999c097532ef8c1f96e70a01b189f757b9d443114d8e9db"
+  },
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/author_bottles.py",
+      "sha256": "d3ed61b4a756fa42b1746e4aa31ab26a2884a9ea2fe00ef3094f794e6a010dfd",
+      "bytes": 18650
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/design.json",
+      "sha256": "83fdc41c35904ca0ab2fbc64899e8a654a7fc40fcae998345683e647f7a833af",
+      "bytes": 1691
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Common_health.glb",
+      "sha256": "540df8ae1657c4c6fc8c31a5fa1cd5e21b389fb8d1c06bfa753a164dd25e6507",
+      "bytes": 3586512
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Common_mana.glb",
+      "sha256": "57c85c1688a1d410d879c2c5fd826e4a3bd166a0ec20aaa1412f5055ec36c101",
+      "bytes": 3586512
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_High_health.glb",
+      "sha256": "5a7d4d31d912b80dffb311c786ce795f98351978ded91f6d51c77e911420489d",
+      "bytes": 4104680
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_High_mana.glb",
+      "sha256": "ca548fe6bedb38175b31a14985326602c22adc35683edf17eacb3fe62d0d1e4f",
+      "bytes": 4104680
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Medium_health.glb",
+      "sha256": "2f03d6f53436d8690a1f0ab5bd03ae15d4c92c70d466fd35ae6730e268f40df7",
+      "bytes": 3754352
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Medium_mana.glb",
+      "sha256": "a13e7954c8f2a9e559ea2819b9a466c5fd68c3ddca4042d12a6d25ede5859452",
+      "bytes": 3754352
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Special_health.glb",
+      "sha256": "fa0aeb516faf47edcc6ebb3f2e61ad49177a3142b207743345ca8c4a9e6e0fd8",
+      "bytes": 3770220
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/Potion_Special_mana.glb",
+      "sha256": "336a0e21e176ffafc9692955b3598c28be335ae0e0284e2db06128b6b491efbc",
+      "bytes": 3770224
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Closed.fbx",
+      "sha256": "1ef4e9e36a4f1692597238ec8d0792a169cc20c744ba5eebc0a13f0d97fd5c5b",
+      "bytes": 713884
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Closed_LOD1.fbx",
+      "sha256": "3c4add51e3cc178b547fae64d51283c02f2fdf4a21f8f85cb14951f4a9d21f45",
+      "bytes": 270028
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Closed_LOD2.fbx",
+      "sha256": "401b83c999f99e23f893e7c75e3d373a1a357384b7acf48a3d577c91f35df699",
+      "bytes": 122316
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Closed_LODs.fbx",
+      "sha256": "b2333ef19d0ee51b5ef9ce15374b30edb9ab9664e285e4ff8d675997245a5ba8",
+      "bytes": 1065420
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Liquid.fbx",
+      "sha256": "464aabd720083c76b0f6c72aa328626eb2a3fbedb2723f4d3a8db440d7bc306b",
+      "bytes": 167980
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Liquid_LOD1.fbx",
+      "sha256": "3bd72c5afb3965c7fbb2bb5f5e30c4af90464980702d6be5381cb6d69eeb3678",
+      "bytes": 71708
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Liquid_LOD2.fbx",
+      "sha256": "ce4b2caecef61cfa1931775d6ccad619de9a8d0e7c7dce714949a92d8b25fa0d",
+      "bytes": 35996
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Liquid_LODs.fbx",
+      "sha256": "7e103128fbacf537802a8a4ee60a4191ec355ab678a5f7d0a85b7aa707101bc5",
+      "bytes": 251068
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Shell.fbx",
+      "sha256": "f895f8f9edce2300f3481566fc3b0070208165bc5df8afe19a917ec434782719",
+      "bytes": 505244
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Shell_LOD1.fbx",
+      "sha256": "8260d55f78e1a5fa6da72280da3dd5f594e52c743f9a23aad5be63676aa82579",
+      "bytes": 182204
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Shell_LOD2.fbx",
+      "sha256": "69a2ba48b0d233394441508b239e82a88049a4d1a4fc3562273f5345da979a34",
+      "bytes": 83260
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Shell_LODs.fbx",
+      "sha256": "e05361f75423f347d98ba6190b349851543b2532fd00ad3f20face94109b00bd",
+      "bytes": 746108
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Stopper.fbx",
+      "sha256": "69730591c7faaf2240f54c525abf961be08fe82fb6f98b34e48b51665da31be3",
+      "bytes": 72732
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Stopper_LOD1.fbx",
+      "sha256": "990f906b71ebd024bd4f8f020d37b992f7b7d4c15fe23b7640ce05693637bcc1",
+      "bytes": 45884
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Stopper_LOD2.fbx",
+      "sha256": "352316ee91780b02e5f11008fe5409a50c5914a27466b53f8a6f3c543e8a6d81",
+      "bytes": 33868
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Common_Stopper_LODs.fbx",
+      "sha256": "cac49ae018d0dd35a74eb15f3d0f546434578975021060e3de7da9e39f33c96f",
+      "bytes": 115756
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Closed.fbx",
+      "sha256": "5d4f3787ec1b84173f6ba04360e364f94c485be63e0c40cb79e3fc54bf21632b",
+      "bytes": 908236
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Closed_LOD1.fbx",
+      "sha256": "9e078f3d7878b285e6149034e4aacd5840a377816783d7605232d31017f46355",
+      "bytes": 446412
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Closed_LOD2.fbx",
+      "sha256": "faf41456d822fcd6955348972aa6eb541782dc296a48d8ced57f7df4cb71edf4",
+      "bytes": 284316
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Closed_LODs.fbx",
+      "sha256": "8bf55424c978fd2c4a605b2b8761e693b4aa29cc829131556d19dfac8531e958",
+      "bytes": 1596124
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Liquid.fbx",
+      "sha256": "51b06d9772169a4db3fd495aff1a911a26022ff36b169036204055472562f9ab",
+      "bytes": 424140
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Liquid_LOD1.fbx",
+      "sha256": "03ee6d0be0e9e41bc96097f0fb7f9162ab6e10c5e482a55058cf14c1695b42f5",
+      "bytes": 191884
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Liquid_LOD2.fbx",
+      "sha256": "8cc581c3d1afc44c48951121ca8eda80ab3818fbeb0f9c7f3d03a196233976f3",
+      "bytes": 128332
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Liquid_LODs.fbx",
+      "sha256": "a3025a75f0fd4e5a9dbc08e5fce9800b0a28d75c4d741d230ad2e8403ca2f742",
+      "bytes": 719756
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Shell.fbx",
+      "sha256": "c3233af0b36630109fcd71d9e165fc91b6c611977c48a0a2c2209760e1687956",
+      "bytes": 661196
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Shell_LOD1.fbx",
+      "sha256": "bc87ff24eaa6a1204bd330642d54563cedd1b1a12b6b62d6e11f039cc4dc9d7d",
+      "bytes": 333388
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Shell_LOD2.fbx",
+      "sha256": "23d53264acee13875f0036c9aa4bf4aa4fb18677d59a05761747a307789acd49",
+      "bytes": 213756
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Shell_LODs.fbx",
+      "sha256": "1cff827cde2fd3741381c0b86475659dc273e9d9941a057627c8edbd9d7b11b8",
+      "bytes": 1181788
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Stopper.fbx",
+      "sha256": "252d8a217c219ff50befa595036278baf5a9d3c0fa6ec6abb764191522cf8324",
+      "bytes": 114044
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Stopper_LOD1.fbx",
+      "sha256": "f3004e4f6c5821a4608cb60e9c2d59b82883f9c39a807bdf4f90d0820a6cd739",
+      "bytes": 66924
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Stopper_LOD2.fbx",
+      "sha256": "b28a6251ff48536d4995e4ce1f16934e1cac9e2201c9b75df81ff2731ad9d2aa",
+      "bytes": 45100
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_High_Stopper_LODs.fbx",
+      "sha256": "987124fc66022ba458ae4c4fb5249a5ea381ab1d932368202e7de1679a28a4c3",
+      "bytes": 187404
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Closed.fbx",
+      "sha256": "4c184e7b20ae49ceb4c40f761f80281d5bf1cb854c0f40370cf8be46c4eaf7b9",
+      "bytes": 1256652
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Closed_LOD1.fbx",
+      "sha256": "02cfd578dd510616290474e472ae5803e7b47a8295fe6ef0dc8ab20f343c7696",
+      "bytes": 457932
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Closed_LOD2.fbx",
+      "sha256": "77e0f9eb762fa19d37113281b70bb905dd0c306c78a1fe3d0b4e33d3b5d365ff",
+      "bytes": 205100
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Closed_LODs.fbx",
+      "sha256": "798d8a4063a15b017afb535b4839f9ea3edc289fe4310c23e242174294516b8b",
+      "bytes": 1876572
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Liquid.fbx",
+      "sha256": "ca7b05abb8acc07d42cc56b4c1c8fbe8df58db93f9b79c93d26b69eeff8be572",
+      "bytes": 279516
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Liquid_LOD1.fbx",
+      "sha256": "ac11e0a1c0df9047086785374a193b51ddb113d8e770b392a4c8a2ff741ede7d",
+      "bytes": 97852
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Liquid_LOD2.fbx",
+      "sha256": "5446f9f0e602ecbc066c7dddb4f209fb9dfc3be519ddc123a7d3817eee8394a4",
+      "bytes": 49244
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Liquid_LODs.fbx",
+      "sha256": "cbc4e80f94ee2e48dc788a766fa9d6f2df30429e7dd636e30e39c31c5279052b",
+      "bytes": 401996
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Shell.fbx",
+      "sha256": "aec6ed61f33af4f27330263f0da33d73721c2a99eae20e88634262256d69d788",
+      "bytes": 894748
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Shell_LOD1.fbx",
+      "sha256": "75417170c31f5c65cddb250d8fa9bda8f01dbcda34b3fff3ed77ecf24bbfb107",
+      "bytes": 323052
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Shell_LOD2.fbx",
+      "sha256": "71379589f15bc9611577c8aa79d8dfbf8b6136a417e0ba750fac86ff6bdf9035",
+      "bytes": 142252
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Shell_LODs.fbx",
+      "sha256": "4270d5e0329e8f699f20ab0519a4f761956c77d35b4be7f0f3a482e83363c69d",
+      "bytes": 1333468
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Stopper.fbx",
+      "sha256": "3a8800ccc03e4372276c3ebb17de9650ff66b6ccaa1a257c8390616a83ee2a24",
+      "bytes": 114156
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Stopper_LOD1.fbx",
+      "sha256": "d915cda009a0d4bdc9901c2e10f0230faf3c07c6769511b32a0c217ea03e0ca9",
+      "bytes": 66716
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Stopper_LOD2.fbx",
+      "sha256": "d26a420acfecfebd3e5e8eb8e55aa8d33f7168b122c83df5b1957aba406d8f3b",
+      "bytes": 44780
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Medium_Stopper_LODs.fbx",
+      "sha256": "de2fc8c017c0dd91784f516c293311b3fa11252716ff462af619f65733bd32e4",
+      "bytes": 186988
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Closed.fbx",
+      "sha256": "ce7124f12972e270dc8ed065558b8c0c7418cb5376c7556c66fac95ef51016f4",
+      "bytes": 1280188
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Closed_LOD1.fbx",
+      "sha256": "2eb8c96ca39547359907a42db8d11ec6b3b0bc2e6a343319c12c74e18a0e4f7c",
+      "bytes": 462652
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Closed_LOD2.fbx",
+      "sha256": "64b6559fb254d2fd0fedff6f4e6f0d31ef36874614af1520477b7a4b3db3876c",
+      "bytes": 204348
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Closed_LODs.fbx",
+      "sha256": "68624e6016b7eb45a5eb50f67bfe3547de5995e1240dbddb94a9af4db7731cc8",
+      "bytes": 1904396
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Liquid.fbx",
+      "sha256": "228a984bd3250618899616d2c090850b8d14ef7e720e8be63bd3a8fb61c4995a",
+      "bytes": 294620
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Liquid_LOD1.fbx",
+      "sha256": "915db5ed6dfcbaeef4dcc056e93a4a7b3e6195b28cf138593116255685ed6c2e",
+      "bytes": 105180
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Liquid_LOD2.fbx",
+      "sha256": "41bd500ad4adfe79d67f35b7c105611202e8ee19525483cb41a88778c3795fd7",
+      "bytes": 49468
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Liquid_LODs.fbx",
+      "sha256": "d4e104cbebc65066952bb3d9345c9e50cf5399e6281970d945462ae2750bfb3a",
+      "bytes": 424668
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Shell.fbx",
+      "sha256": "ed69a4ec6b6cac30eb3eaf6e15e1cfe35c82ebc5a7cebabbab3473b5c112baf6",
+      "bytes": 901692
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Shell_LOD1.fbx",
+      "sha256": "cfe928aa84642f35e9b2b8324464de1d82528430d37b72374b5d1a74affedd7c",
+      "bytes": 319836
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Shell_LOD2.fbx",
+      "sha256": "d312da6eb9f59dbf4d3cd638592001d7fc2669b1234358e4a73930cbfd462979",
+      "bytes": 140668
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Shell_LODs.fbx",
+      "sha256": "d8bd2cb1601ffbcd0bfa65d1b96e624b28d22fc870b5d462450fbe00146d9ed4",
+      "bytes": 1335132
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Stopper.fbx",
+      "sha256": "56be1bd4d4e0ff779778ee892e856417409dd35c4b7a2c8ec20460c21779d63c",
+      "bytes": 113884
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Stopper_LOD1.fbx",
+      "sha256": "064a3bc056962544a6615c8de392ee1031a557ccec31c51d12de8b4e17e110e5",
+      "bytes": 66556
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Stopper_LOD2.fbx",
+      "sha256": "0cb0e0c8be83fd39c8b34eb7e65ba454d6acaa02af707cfdaf62f2442353d448",
+      "bytes": 45132
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Export/SM_Potion_Special_Stopper_LODs.fbx",
+      "sha256": "76770e31ce45cee2c4ddf83722c2070ee5ed9b30630182cbadeb82033dd0cbcd",
+      "bytes": 186908
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/import_bottles.py",
+      "sha256": "88b52b8bd0aee17ff4100a60820c2773e58dd0e5d7690a37167738dab199037b",
+      "bytes": 7666
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/import_receipt.json",
+      "sha256": "6c4bd8ebbcab26b45e71dcf14b1424a00a1758933d30cb51d466102ca09ea1b2",
+      "bytes": 6740
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/manifest.json",
+      "sha256": "62b12082dbd2e888bc1cae9fdded9c93b7b3d95100b6a4c45a211033b235c67d",
+      "bytes": 17487
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Common_editable.blend",
+      "sha256": "1a21187ca7c62ffc14ee87f25986171f2b97cdc731b30b0b8165193aa72f4ffc",
+      "bytes": 4705624
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_High_editable.blend",
+      "sha256": "b62ad4097075ed4de36889ab02767a86e4d4aca6daec4a42909f6c999a05df56",
+      "bytes": 5089600
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Medium_editable.blend",
+      "sha256": "b8f3ae687f9c2e110eaaeb7c2e68ece44d75bdc235426063976b3a0cd14f4461",
+      "bytes": 5122869
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Special_editable.blend",
+      "sha256": "9e72da6e4bf16582d24e28add26d9647b31b2b44b78c5d82a0175dfb6d35c479",
+      "bytes": 5280077
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/README.md",
+      "sha256": "2f62e56c84fcb435d885a618b1148a304e25cfdb67d28a90b4bf925dd7bbcb3a",
+      "bytes": 3969
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Textures/T_PotionCork_BaseColor.png",
+      "sha256": "bbb096b946efc608556e41ea8099d23f62f2d3c675e64d7358641e623c979a5e",
+      "bytes": 1266041
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Textures/T_PotionCork_Normal.png",
+      "sha256": "e86219482d5e8fead7d808cf42ce34830900e780040fbe7b6461e3cbce900a12",
+      "bytes": 1392294
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Textures/T_PotionCork_Roughness.png",
+      "sha256": "ff72cfea1c76dad85682c0bc1cafaba8b80fd306d5d489dffdc3e78dd737c3cc",
+      "bytes": 382685
+    },
+    {
+      "path": "Tools/AlchemyWorkbench/author_potion_waistband_v2.py",
+      "sha256": "e9ad0987454cb8a10040e97779373a3219f586c5b5e96f7ea4d4416e705eca21",
+      "bytes": 36770
+    },
+    {
+      "path": "Tools/AlchemyWorkbench/import_potion_waistband_v2_ue5.py",
+      "sha256": "c571a7ab73462dc1e6a8476384a68e299972e7de1cb34a13ea5c30633e93700d",
+      "bytes": 14910
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/focus_elixir_raw.jpg",
+      "sha256": "b58ce512c30db27897af8cb38c3852591127304a2d22e645cea95f9115c31545",
+      "bytes": 846821
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/hp_potion_high_raw.jpg",
+      "sha256": "e0b2e5934425e39f6632b40a46f2ce2a0090f1c09760655ce34e6104fe8249a7",
+      "bytes": 878837
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/hp_potion_medium_raw.jpg",
+      "sha256": "2a77bec2125c9cc59b926b6cf6c5fd2b84fc29f619bb0a5b96e76d8e35affd44",
+      "bytes": 845684
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/hp_potion_raw.jpg",
+      "sha256": "f363819a193eb417ff174e9958ed281839b5ab7700e56514a50d39d74f985977",
+      "bytes": 810862
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/hp_potion_special_raw.jpg",
+      "sha256": "98576967425bd78c972b7109f6569f9c9304572b70c9554e930a3fc472c42cda",
+      "bytes": 775952
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/mp_potion_high_raw.jpg",
+      "sha256": "f3f535e80bbd9ec2970ab865a8e3157095350c96d858216fb6a21fc732a8f046",
+      "bytes": 838409
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/mp_potion_medium_raw.jpg",
+      "sha256": "70954d55acf0512af6aa6eac941d294c267108c0dc38f4bcdbc7fc2fd10960ab",
+      "bytes": 751772
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/mp_potion_raw.jpg",
+      "sha256": "fc9c36d2d842f72af4abda80923912312d72a261b13600663a78766310c46807",
+      "bytes": 756576
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/mp_potion_special_raw.jpg",
+      "sha256": "03da8be49faf23b5167631b8df6ca25a44e4eded6f73067aa97c1dfc1ddf05be",
+      "bytes": 901333
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/purify_elixir_raw.jpg",
+      "sha256": "6a64ac54a2a8d2ca3051c022d5a017f469492f4f09270ea3373be33b3a7538e2",
+      "bytes": 817384
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2/stamina_elixir_raw.jpg",
+      "sha256": "36b4a3e6072a5784c635fb2ed26d0b1879ed62e4665f01c6bfba45122ab9c189",
+      "bytes": 837938
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/ue_import_receipt.json",
+      "sha256": "cd7890d9f3d817a60011d950d6ef590afc5d890051e5812aced838aced7b972f",
+      "bytes": 10583
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Common_Closed_LODs.fbx",
+      "sha256": "f6b948efaa3ffa990a28c32deeaf20057a1f347a5ad8237ca0c778edd4f18d7b",
+      "bytes": 1645852
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Common_Shell_LODs.fbx",
+      "sha256": "e5490bb862699d2b83f2445a4f1b38d213d2844b99073b5d405df70882f777a0",
+      "bytes": 1238204
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_High_Closed_LODs.fbx",
+      "sha256": "71363c6fd174812e9c7aa66bcb497bf9711b17c7bd7fb945abbcf3c717e970ec",
+      "bytes": 4540540
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_High_Shell_LODs.fbx",
+      "sha256": "703bae6ea65f1321c7c823e1fe67b7137e480a3ac5fc01087c80006157ad3181",
+      "bytes": 3460428
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Medium_Closed_LODs.fbx",
+      "sha256": "1bc277b632f2d7e1f2fc919c6234e60d71f4ca685e1be5086662a226817b9bc7",
+      "bytes": 2596716
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Medium_Shell_LODs.fbx",
+      "sha256": "befdc5bcd32b38951e23d9fa06b945f134a3980877f249bf375d0b73472713ef",
+      "bytes": 1923548
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Purify_Closed_LODs.fbx",
+      "sha256": "cbdf5817e1abdad6dcc3532afaaa98f3f3429c80ca8a1875e6623e4d44b3b696",
+      "bytes": 2633308
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Purify_Liquid_LODs.fbx",
+      "sha256": "c7ef28af1e83eb73c65b5a5e92f79ac77cf11fe66190058334110a1615ab888a",
+      "bytes": 424764
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Purify_Shell_LODs.fbx",
+      "sha256": "df68e1c0a7eccc06678d86393f6ee1e6b93ff66a2feb894a9934a9e1f7599e42",
+      "bytes": 1930780
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Purify_Stopper_LODs.fbx",
+      "sha256": "d8978a85adf37af8c4c92126eb2d6269bf78c7d6bcf5915031040a8cb06ed03a",
+      "bytes": 187004
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Special_Closed_LODs.fbx",
+      "sha256": "d143f7b552f71c3d1b5c19ff462bf878be6ca0a7870f6b4f489406f51ba502c0",
+      "bytes": 2783500
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Export/SM_Potion_Special_Shell_LODs.fbx",
+      "sha256": "e62ad464e981d3e0d532eb46f827c167dbc570048bc0a5fac927a458ade37eee",
+      "bytes": 2077500
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/manifest_v2.json",
+      "sha256": "9fa644f3f1910b8b899620a7af638c0310867653b295d2f78d597f7a59840772",
+      "bytes": 6642
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Potion_Common_V2_editable.blend",
+      "sha256": "c28b03f58d8fa5388c80b640e9134747a647696eadc58b3febd4280b77a458c3",
+      "bytes": 4867221
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Potion_High_V2_editable.blend",
+      "sha256": "31e56760064ef766b0cd2ccd8b092fc000fbd4a51381b8ee1f2a40bf65f8cdd0",
+      "bytes": 5322619
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Potion_Medium_V2_editable.blend",
+      "sha256": "ee823383bfa13787b8698b7c8c61c933eb5531098dbefd33c0e250b0e57af7d5",
+      "bytes": 5325162
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Potion_Purify_V2_editable.blend",
+      "sha256": "46b94f88cb31a03d83288baaa476f7889fe19d6648b924c47b1efca509a7934d",
+      "bytes": 5456667
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Potion_Special_V2_editable.blend",
+      "sha256": "c7d6bc039468dfc359a4ee359ccea5dc19fb38e328f86b00f5e67685232614f1",
+      "bytes": 5512849
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_focus_elixir_B.png",
+      "sha256": "2b7577fece6974df3d9a38e40637b53ab8688f11bafa14e4ab92aa4cf4add6fb",
+      "bytes": 149346
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_focus_elixir_BC.png",
+      "sha256": "81a3d45eb2a434ddb12a6802133777d469b76dd0650fac560f159ec2367bacdb",
+      "bytes": 1104036
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_focus_elixir_M.png",
+      "sha256": "3c4802fac38d185700ebada77a0247954bcc424ea83e29e5396c04a7c6af75fd",
+      "bytes": 101200
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_focus_elixir_R.png",
+      "sha256": "c039bfcd09313d252e2091e2e13cb91174819b77256e9fab889058cb25f02665",
+      "bytes": 142233
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_B.png",
+      "sha256": "9b76b75404ac8d8f70462fecf2c763378f0cf549ec0af92a3545caacd08fc0e4",
+      "bytes": 80295
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_BC.png",
+      "sha256": "478ef27049f3def07f6ad4d357fbfbde823f90202b8f0ff10f3221831d6b266c",
+      "bytes": 1089948
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_high_B.png",
+      "sha256": "4b1b29ca7ceff6dfdef19e9a943708ede5aa975b5e1249910d0444b5a0e4ccd6",
+      "bytes": 238067
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_high_BC.png",
+      "sha256": "b7da9be8d74724b2eb461da90fd158bc9a5d78e8cd8784eaa9ce125b36a34322",
+      "bytes": 1037249
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_high_M.png",
+      "sha256": "2b48f03e6362a08844e92ead295113adcc3cb6574d6f59d0ece7b03fa80479c8",
+      "bytes": 174872
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_high_R.png",
+      "sha256": "0897fda49ff27af6e6f3850164948a6a202f68be50b59d5163e006208217a7cf",
+      "bytes": 251969
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_M.png",
+      "sha256": "dd97bc96a592a1c69db00e5f918f5f61c4772a901a9178ae9b50e7fdd67e0d50",
+      "bytes": 1097
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_medium_B.png",
+      "sha256": "ab83e365af55d5420c575f5f01fcd63247bb8c81859771381c5509f6690560b4",
+      "bytes": 142387
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_medium_BC.png",
+      "sha256": "d4e30eb3589d65f8b579f5c4b8f075df6fda3a3093a09403d8bbd4acb591f141",
+      "bytes": 1006838
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_medium_M.png",
+      "sha256": "8a09605dc5fdf5392ee3335658c22a429252c1a2e8c8715fa1649bf095e09d4c",
+      "bytes": 157813
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_medium_R.png",
+      "sha256": "840fbdd0c302a690084e81c992ccc2b43f839c15913bce95b0b50eeb28c42451",
+      "bytes": 157937
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_R.png",
+      "sha256": "d0640aea1d144fa62986157b3a9d07b23b3ff94871069c30499768db173017e5",
+      "bytes": 64966
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_special_B.png",
+      "sha256": "21abfbc3b62dab41ec40947d073e791a3ca32ff38024d62ced399397d15e4250",
+      "bytes": 139463
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_special_BC.png",
+      "sha256": "c161ed316114d80f80b226c4bd67dfa0e1b20498c040aaec9759d96653fdd70a",
+      "bytes": 1090215
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_special_M.png",
+      "sha256": "44b1c4a6f2dd7048d5013044ba628c10987400c2bbb6016ac3e28b249dd86d8a",
+      "bytes": 134646
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_hp_potion_special_R.png",
+      "sha256": "22dd66b601e24528fa1322c65bbe21b0b14f5d3cb540aa065efa1ed6c002ff70",
+      "bytes": 132763
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_B.png",
+      "sha256": "30ba4b53f5dd6bfeb22b60d7ff0e764152c2629a91f36043e556e74659de1397",
+      "bytes": 79072
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_BC.png",
+      "sha256": "6d33263cbc7e9067aca1c50e8e54792c33de125a50f86e66ba969e59ff43c920",
+      "bytes": 1015322
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_high_B.png",
+      "sha256": "f82dd644ad95cb155f467a93c57a491553e4d2b474bc0a5de9870937a2087ec5",
+      "bytes": 264871
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_high_BC.png",
+      "sha256": "0547e2e5e9b96bae1f7d72b8a8eb489aecd113cab9b07a79037e10b351a66f7f",
+      "bytes": 1095512
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_high_M.png",
+      "sha256": "70409b0e424c298836c75f2d2b1beffed55c57155d52976dffdc395512400f53",
+      "bytes": 196377
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_high_R.png",
+      "sha256": "2c727575a22c8fc9cedad2504823ddf2069025ecb1f7a55396d3906bce00410f",
+      "bytes": 279862
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_M.png",
+      "sha256": "dd97bc96a592a1c69db00e5f918f5f61c4772a901a9178ae9b50e7fdd67e0d50",
+      "bytes": 1097
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_medium_B.png",
+      "sha256": "f919b7a7460309fcbb984134b64339f05c8d408a6b830ab4bd4d011c29cf0272",
+      "bytes": 110320
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_medium_BC.png",
+      "sha256": "f5c748b6b1ab0ba86b10d8f80e077692c071d1581c48e76bb421e7ec758b036e",
+      "bytes": 989916
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_medium_M.png",
+      "sha256": "be0859e2d8b71939159e715bbb9a8a5ba8321c2ae256d9d137a0c6469c0f875d",
+      "bytes": 111749
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_medium_R.png",
+      "sha256": "5ffd0cbc7564044abb91a7a93a15fa78f50b5d141281f12ca46a5c2dc1eaac09",
+      "bytes": 113196
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_R.png",
+      "sha256": "7ae6f3bf642c130b1f3bc1f52445fcb2b01d46e1d4282d746ea2468715e594a8",
+      "bytes": 63337
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_special_B.png",
+      "sha256": "69f28041a5aec98aac19de257c9cd21e58a7829a480d985d8dd98cb27085a1d1",
+      "bytes": 145423
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_special_BC.png",
+      "sha256": "7a668f98f5db17cb80636ca3d23e6b4a8df9a5627f54c80b89c657ee94001d53",
+      "bytes": 1106123
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_special_M.png",
+      "sha256": "1802d07c88aa0e5610a73c67040d19bad1b84d55074d60c3e3e499e0ffdc2506",
+      "bytes": 132218
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_mp_potion_special_R.png",
+      "sha256": "e068eeb1571c4076f6a37c31ac553cfad49b681e053de90b35ada6e05b54581d",
+      "bytes": 131837
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_purify_elixir_B.png",
+      "sha256": "dab61e886869127945ef3ffe45cabe2fb9fbfa93644afa8bbaad4d2f0bdbcf89",
+      "bytes": 149343
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_purify_elixir_BC.png",
+      "sha256": "e1c07e9f06922fc73817d74067eea5da6d168e015be2409c96e24bcb959c1376",
+      "bytes": 1041526
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_purify_elixir_M.png",
+      "sha256": "f13bb784c30e7a582fcc0fb4d6d8384f6b2ba77f7bb671ef305ab595f6dbf3f1",
+      "bytes": 164300
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_purify_elixir_R.png",
+      "sha256": "40db2d9d011acb26e1a5ef790276d3a3316f7ca098cd5fcf56be508a81f74c26",
+      "bytes": 154398
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_stamina_elixir_B.png",
+      "sha256": "eb2254aedb955d7bd3ff26ba0260171498bdbafbc918e4211c1f3337260257fa",
+      "bytes": 139832
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_stamina_elixir_BC.png",
+      "sha256": "cc0c11be0a5d81970f799e80ac8dc69a408968422bac8a24c6282d035c763be5",
+      "bytes": 1074820
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_stamina_elixir_M.png",
+      "sha256": "721a8156ee83bb0990fa5b8aed3c3eca79b98fabc13990429b0f29375b25ccbd",
+      "bytes": 143699
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/Textures2K/T_WaistV2_stamina_elixir_R.png",
+      "sha256": "22c42447d8d9574d727a8cdd426d3935acb1566d21b432309a925f74fecbd28a",
+      "bytes": 146387
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/textures_manifest.json",
+      "sha256": "b613f08c461c5919d9acb033d96a698bc6407304f8d4a6cfece54a862dbe7257",
+      "bytes": 5249
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Focus_BC.png",
+      "sha256": "9fb348acc72f118d2d7d5f7b071a1d29527ad583673584f13350b1db51f6bc03",
+      "bytes": 276411
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Focus_N.png",
+      "sha256": "8c5c7d6b0a1271dd1d3cf3421781391f2409bf2a70fc5bc9f1ea6a9548eb8edc",
+      "bytes": 120644
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Focus_ORM.png",
+      "sha256": "0171964b430696ff2094bcaa168a15b77a549b297ce81a48ae2bfbd89f7c70b6",
+      "bytes": 102087
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT1_BC.png",
+      "sha256": "6eaded5d59a0d125421de38794e435c2081c5bdee30f720e64b46ace42b453d7",
+      "bytes": 269170
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT1_N.png",
+      "sha256": "b895f749a0fdcebaea53492e2ce0c595cd4e61d09711d71486c644a399ece311",
+      "bytes": 71040
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT1_ORM.png",
+      "sha256": "0349b1cd627a87d4c271bf9a4001f4793413ed6a6c9c7b52bf9a98258df8d664",
+      "bytes": 35099
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT2_BC.png",
+      "sha256": "1e7ee0fbc3ff2ac6931d595f4d0c56346a82de724af3abee2ee28484038a6fa5",
+      "bytes": 249227
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT2_N.png",
+      "sha256": "e4ddf6e27255a9ca872d287db40cc73cfcb2950ef7582d72f531a59399d475fa",
+      "bytes": 115494
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT2_ORM.png",
+      "sha256": "3f05400b98eaba4935002aac1dddf638b49c4874866b5b31707afb34ca0d96aa",
+      "bytes": 107357
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT3_BC.png",
+      "sha256": "141951eee3f8c56f9d11971021b6ef13e4b58996e39aaa7484d052de4db70b99",
+      "bytes": 256898
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT3_N.png",
+      "sha256": "7ae8db2b4a9bf251369518e52f8c93403f5d758d5ad6c0537b559ab4a1426a0c",
+      "bytes": 188227
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT3_ORM.png",
+      "sha256": "b3503e85377c5b0ed8ae99a9dc8ce9138e62f9e204430dca58736c1276d1c859",
+      "bytes": 145589
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT4_BC.png",
+      "sha256": "bef2a302567d062789ef776ec83b436d01645a72060d3a8ff3361447d78cbdca",
+      "bytes": 289034
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT4_N.png",
+      "sha256": "c69d6153981ee95ca0958f7d4d8f8cec385f79e051d9424100ecb1c5e05cec45",
+      "bytes": 124367
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT4_ORM.png",
+      "sha256": "862db5afc0f685e3db0f13ce2e10ac167f5a8d0472b0eb5add2435c2571566dd",
+      "bytes": 106895
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT1_BC.png",
+      "sha256": "4b0fca6d2e9aed3ef54bba0354c08798e7e1287f3dfc2ac5a99da05ed9ecb29a",
+      "bytes": 248624
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT1_N.png",
+      "sha256": "02179a47d5630bf7feea11d4db1c710aeb8db49c43e7f3bce1855b245b840a54",
+      "bytes": 69659
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT1_ORM.png",
+      "sha256": "b9aa1056fe3af4b2bb3c7505aa062dd18bedc9cfd31d951c2add65c6f4c189a3",
+      "bytes": 35254
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT2_BC.png",
+      "sha256": "3b032336ffd741f7cdb6ad75dc1d259ee871f6a0b436c71ff2c6d79fb5597454",
+      "bytes": 244483
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT2_N.png",
+      "sha256": "307bbcbd2016ec5c7a3e7f666db7d21ebba312c4ee15b2c161de46552dc4e164",
+      "bytes": 88603
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT2_ORM.png",
+      "sha256": "4e3ea156f4ae2d410553ab97e69edef6ad0d4a2da64f500753deaf09e3e828ca",
+      "bytes": 83940
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT3_BC.png",
+      "sha256": "bfff77fcbc94669c1676a1eabfded8940546f5fa56cb666198ba4f692fa22922",
+      "bytes": 272166
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT3_N.png",
+      "sha256": "f3f7f7c66a3d62d5b4aee09c7b201b53ca8a75dfc637f79055d16add62ed9965",
+      "bytes": 204150
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT3_ORM.png",
+      "sha256": "fce132d65fc00abf57dfee325fd3e3a2f5e1922f5b825621b4ba9bd25f88d602",
+      "bytes": 160726
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT4_BC.png",
+      "sha256": "5f3ac96239dabc411e62585c20e5c8daee7c86f90843381276a3a5bcd4b70f1f",
+      "bytes": 288622
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT4_N.png",
+      "sha256": "0826ae7e60a7a29a9930e438988435c649dba9ce53ac75860584df5ebc7347e8",
+      "bytes": 129034
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_MpT4_ORM.png",
+      "sha256": "5dee4bac47daef4e6d7fe631588be92f3779d7ef34e4e892a459501327ab7e3a",
+      "bytes": 110813
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Purify_BC.png",
+      "sha256": "9f5214680a6175026ce212b0fab1b74c482f3ab494eb08b9d3e365a61ccd0f34",
+      "bytes": 248260
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Purify_N.png",
+      "sha256": "53b8178743db0ca79ca557381ca37ab0b07fa93a8666cff1fed00ab942a78c2f",
+      "bytes": 117483
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Purify_ORM.png",
+      "sha256": "4e5cc2c819b20d1e6d26f4dfcd05d6446895aebc64a0e23d9f4945a206b33291",
+      "bytes": 100707
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Stamina_BC.png",
+      "sha256": "12b159189c9143f46bf103b2aebe32bec9e7d92e7d7127e11a5e893a6f52b5de",
+      "bytes": 272552
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Stamina_N.png",
+      "sha256": "78188165a614173e3feda7b150b861782354e0852064e899547c3057901c1632",
+      "bytes": 113624
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Stamina_ORM.png",
+      "sha256": "6660b6ec7b918c2097db5ecb979cdcf58600a49e02b38084d7b5f09f33019210",
+      "bytes": 108229
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Brass.uasset",
+      "sha256": "bb53a77be6ef218ddf38487ef470819c9cbb4434fc3ec8fa35f222afdd6a0ec1",
+      "bytes": 5546
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Cork.uasset",
+      "sha256": "de148aa2871c85ee04382069922a0425710e5cf9516335851bd2ecc77dca79f7",
+      "bytes": 7459
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Glass.uasset",
+      "sha256": "9e1196e4582957317e239b278ead82f8f71ed48289e4b0ae28462b2fc2356933",
+      "bytes": 7270
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Label.uasset",
+      "sha256": "df1dd7f3365764f7954d4d1bcd724534ce861ac4c38af4523c70aaea9e3c50be",
+      "bytes": 7442
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Liquid.uasset",
+      "sha256": "41b196dbfce77e59cc1081e1eaff8c0fcbec1219f49bad975e489d1e3020a9c4",
+      "bytes": 7650
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Pewter.uasset",
+      "sha256": "ab098c148a0fd2e0033fe27599d5176946af01e019c48f919434fd3802bb89e3",
+      "bytes": 5551
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Silver.uasset",
+      "sha256": "374e14a8df325dd8fe83ffeea5caa5edb53ac7f2f45ad625422c78c1d90e93d4",
+      "bytes": 5551
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Trim.uasset",
+      "sha256": "0ace5b9d086d981b77fa56e4a116aac3aea0b06f3698ec8f30f3725da458576a",
+      "bytes": 6280
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Twine.uasset",
+      "sha256": "38175bf619001f82a216b93b7172f2c8c55d2cab5f966070e58d47d4acb18198",
+      "bytes": 5759
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/M_Potion_Wax.uasset",
+      "sha256": "0e8740a4790b32384a63fd815f4a8063f7a0986ce2a3f001389f2bd216175248",
+      "bytes": 6676
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_CalmingIncense.uasset",
+      "sha256": "b25744fc78f705a23b8267f608dfe961dd5818ef37928be2841c4ecbb6bd692f",
+      "bytes": 5557
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Focus.uasset",
+      "sha256": "bbc82ca043745054eef377bd44bc0d5672ed77cefb1dafffb5c57c6207528090",
+      "bytes": 3591
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Health.uasset",
+      "sha256": "1cbb27a9622f3571f9c5f7b3f971c4b75a1ba7e62ac38b788affbba10efb81b2",
+      "bytes": 3616
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_CalmingIncense.uasset",
+      "sha256": "14e664d8831eb6b626978d09c6dac69b3ab0da0a1be2aecfd7b02423c09b3127",
+      "bytes": 8666
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Focus.uasset",
+      "sha256": "7fd67e53e23b58f5192731c957ecb038cf6af2332fdd0b24ead2ce8935cc5353",
+      "bytes": 4482
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT1.uasset",
+      "sha256": "afc2dcf3fea50afaab4032bd65e334398e8367b97c30e9030ef51764302c92c1",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT2.uasset",
+      "sha256": "69f305ad3d5e66f70f141c6d977914bddae751036f493451baf5f4dca944ddd6",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT3.uasset",
+      "sha256": "c12d00528c777384793d53450331949b12053cb4c60941629e0b7a961be29120",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_HpT4.uasset",
+      "sha256": "d72d7d25732584859a33f81b9632bfb897f43572d3e1bb75ecf496b75f481236",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT1.uasset",
+      "sha256": "02475348bbad2f064f2175ada430a1ce388c8b4860e796d9ccbc4ec30dc17004",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT2.uasset",
+      "sha256": "ccc172ba97495ac1e43af4cf37f2ffcbd4c446ad138e657db7bdb08b3184601d",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT3.uasset",
+      "sha256": "3ce9811ed3ce490f5c3722aabbf896b6fa4990137b4f12a2e2753cd5a9f5b678",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_MpT4.uasset",
+      "sha256": "8dcae652064f66e91c8b59efe9e244c37f6002134063810f0fc4e3536bc03189",
+      "bytes": 4471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Purify.uasset",
+      "sha256": "59d2eb30d69d48bc6a2d5bd4c90237c3a6b5400e9067895292978cdcb46377a6",
+      "bytes": 4493
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Label_Stamina.uasset",
+      "sha256": "44f93870fb183e8675564a1d3e8baba0e8026a236f651cb7e2fc092b2c2ce7a3",
+      "bytes": 4504
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Mana.uasset",
+      "sha256": "9c246f737e4884a5d32e444413df34416d37f32d23e7d3ba9b048f49fa2d2067",
+      "bytes": 3606
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Purify.uasset",
+      "sha256": "a1e1562b3912fbe3cc81af9cb6be2a6caec0c25319835ba2303d3ad9e39a5e89",
+      "bytes": 3596
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Stamina.uasset",
+      "sha256": "3d52bdac8e17d699f4dc5a82368b83889af52aa2955b54aea0aa57a604baf169",
+      "bytes": 3601
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Bronze.uasset",
+      "sha256": "608d450867c39290ff164f67d0eae90eb3c4a433e00ba7a1f8f7517ab24b6c14",
+      "bytes": 4105
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Trim_Copper.uasset",
+      "sha256": "ce08a38ae80b285b9ad024312a31a53fa02a47f32ef58bc4dbd08b898947dc0c",
+      "bytes": 4105
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Cobalt.uasset",
+      "sha256": "3edccc11fcd7a1078e048106bc4581782ddfb2552c7e43ba6337bcef2e095b2c",
+      "bytes": 3345
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Crimson.uasset",
+      "sha256": "5dc7c4b9d528b820e315f30086ba8fe3de0d57ba75e30f4aa6cc9bef8265d37f",
+      "bytes": 3350
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Wax_Jade.uasset",
+      "sha256": "2c63de7318408faf921d50e2627e202f6050fc77556a4f8c78b0e1076ccf9b27",
+      "bytes": 7975
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Closed.uasset",
+      "sha256": "d4886dbda9fdff5a9938b82a1427156a0f913976b3255d23ba9c9a9d7dc2890f",
+      "bytes": 643526
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Liquid.uasset",
+      "sha256": "578223ea20c634effecc8e4406e9dd50d77a6034f437572a556b16f4174fe0df",
+      "bytes": 130063
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Shell.uasset",
+      "sha256": "45f4f1ec872232bd3dcffbd2c5d83c1326575f1856c99dd85e8c45e5fb024516",
+      "bytes": 559904
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Stopper.uasset",
+      "sha256": "533bc290d657642e686d8a24cf22e3f819c76a360ec7fd275d2509484cd3918e",
+      "bytes": 133727
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed.uasset",
+      "sha256": "9bdcc0d36d4814583c476c9c4a3a1bf9ac57391d71278d7fed5f5f6fb58fe09c",
+      "bytes": 1076863
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Common_Liquid.uasset",
+      "sha256": "acf3965739a3c0c083040a4c540d786573f9935a6b7026b5b91481b6628d8c60",
+      "bytes": 267601
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Common_Shell.uasset",
+      "sha256": "620adb431e1b747276901fa19d5fc3dc32f5cc12d3362e0be509d81a03ca9361",
+      "bytes": 858994
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Common_Stopper.uasset",
+      "sha256": "06818a4b58159b716f7cbcc776f52da9b07f30fba815339a230d507ef5313e03",
+      "bytes": 142923
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.uasset",
+      "sha256": "80581d5a1337b8b21d9075f382b5806e579f4f78f13b5311167e0ef5e670c86a",
+      "bytes": 2865711
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_High_Liquid.uasset",
+      "sha256": "e1849f3bc6fa9411efc436c243fc0639f64b251ecc1f9ba1172408f2cedd6fa9",
+      "bytes": 625380
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_High_Shell.uasset",
+      "sha256": "32aec26ced8897be7c1bd77e634dd6bb3704382abd7f348407e55e1f4cba668f",
+      "bytes": 2211650
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_High_Stopper.uasset",
+      "sha256": "10d82ad3826aa5d2671bf1480d7411a2114c175afeba8dc8d315521c7606ed28",
+      "bytes": 200960
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.uasset",
+      "sha256": "ddbd4dc41eb1f6cb4c096f3d1a79ed617b05c9249b6dfc1e29ca072244934da7",
+      "bytes": 1665509
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Liquid.uasset",
+      "sha256": "52a62fc8e0582317695c8b2498b53f59c355c2888fb83a530e71acb1374eaa8b",
+      "bytes": 378381
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Shell.uasset",
+      "sha256": "12f74cd4b9bdb34fbf975bf8d4556b23caec551fcdd121b0bea9962073e1fdfc",
+      "bytes": 1211340
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Stopper.uasset",
+      "sha256": "60a98bfafff7af6b9e804fcf42d28be03959ac109f00a2f388754c8ece9cad8f",
+      "bytes": 200991
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Closed.uasset",
+      "sha256": "0ea0f39986f5e62b2196363d41d2eb2b7fda84b91318597c5f36634bf9a0d19a",
+      "bytes": 1663241
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Liquid.uasset",
+      "sha256": "b555701df0893226ba7869597dd8ba78e594be528b25f01052912dcce38baba7",
+      "bytes": 406184
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Shell.uasset",
+      "sha256": "893eb394e5a7733e9af124fc40219b64466b5364610b0dc9383686393bbf4d93",
+      "bytes": 1315348
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Stopper.uasset",
+      "sha256": "631265ef608ced8715a559f89ba34a457894476334f1d6d159159c3bd91d996e",
+      "bytes": 200854
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed.uasset",
+      "sha256": "7b7b44a5ed1b2436efd1317a6e169eb78fd36d4137444c460b8eae2158c1695d",
+      "bytes": 1680673
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Special_Liquid.uasset",
+      "sha256": "9d4c674b46a41319bcbe94d33c6f740c0c0de12f3e01b98d9f9ad71d6384c9c1",
+      "bytes": 406233
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Special_Shell.uasset",
+      "sha256": "8eed0f6e242d7176297a4c4094f71f538202eb4bd8da94044c00662bc9a56bad",
+      "bytes": 1320556
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/SM_Potion_Special_Stopper.uasset",
+      "sha256": "916b37ccfc94539c6c8ca6a6d34cc8a24006c4ce6ff4676c51df5361dea07e18",
+      "bytes": 200873
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionCork_BaseColor.uasset",
+      "sha256": "afa90358294d5670d05e31595b598eb962d6b21155e9fe6fb9941dd9f2d62893",
+      "bytes": 1192964
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionCork_Normal.uasset",
+      "sha256": "a105a4742f684d9c24bf638ae870770f65bec6cacd85813372467b700e6f87e5",
+      "bytes": 1446605
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionCork_Roughness.uasset",
+      "sha256": "9e70b1a4e69330688c7afafab61616d1ee1c347ce4674201825813108cda570a",
+      "bytes": 287805
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_CalmingIncense_BC.uasset",
+      "sha256": "22912217bba5c81b8ea066f5cdfd57dcd5f52dd5137edeebfd739cdb5b625f14",
+      "bytes": 377555
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_CalmingIncense_N.uasset",
+      "sha256": "6e4bbd349c90a4310cddf4284378a6836fdb31931ce4e453ace4ad4305732f17",
+      "bytes": 75646
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_CalmingIncense_ORM.uasset",
+      "sha256": "4e6de4f3158a60f6575e1c70dca982dd5a7d42d9436423e31272d19a07bc44ae",
+      "bytes": 60686
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Focus_BC.uasset",
+      "sha256": "c6f856d304397c9ba1cfec28b8e03797a90d067e30171be63afdd1bc9469cbe0",
+      "bytes": 293098
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Focus_N.uasset",
+      "sha256": "0184e51288860fd655af18f6df6eea413e0ecb869d3d21a8f28a60c3307b24dd",
+      "bytes": 150384
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Focus_ORM.uasset",
+      "sha256": "28ab1912305a2733279649a5f74e42244cc956be84f59599aac619b26645d99c",
+      "bytes": 110833
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT1_BC.uasset",
+      "sha256": "d1878653a717e1ddd585582004f717869902bbe7811cb06ae1f67a63f0822148",
+      "bytes": 297327
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT1_N.uasset",
+      "sha256": "e3520dfe326bfcbccfbcd26d1f5c07dfba69a7561bc936b9fbf42383b57d5dd9",
+      "bytes": 86421
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT1_ORM.uasset",
+      "sha256": "8c7044c48209f127429500ad9f14eff0a407c685f1bf1028ef2ee875176671fd",
+      "bytes": 46821
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT2_BC.uasset",
+      "sha256": "6f8499ab385aba4ebd10f8b469cff76c8bd4a2e94ccdea94fb089a5b63413a8b",
+      "bytes": 273800
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT2_N.uasset",
+      "sha256": "c4b2aeab7c5a2888dbc218973d0a85dedf7ab7a0678ac5833a945414e9b541df",
+      "bytes": 144737
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT2_ORM.uasset",
+      "sha256": "8c1de67afd2583b837cc2884028becffd3269b54509d4e4a733a7cad720d14c5",
+      "bytes": 118487
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT3_BC.uasset",
+      "sha256": "34138ba34acab7944fa5821a23dbea078ffc792e53d661e9fc85bdbd022fe2eb",
+      "bytes": 279533
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT3_N.uasset",
+      "sha256": "c608db4cd9fc7f55571984acfb785a9aa6d43406052e84568a2c9553ae8958e9",
+      "bytes": 229250
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT3_ORM.uasset",
+      "sha256": "e5782f8ab5b5f96fdf224af09f767b04633f7b0c5c1b5ee94dd9a098f336749f",
+      "bytes": 164269
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT4_BC.uasset",
+      "sha256": "279f14bcf534a6f4b8e9dd79e277351cbf96e9ee579a021b0a125b70fa35e913",
+      "bytes": 314923
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT4_N.uasset",
+      "sha256": "caae0afde0875d47ef59a77dcb7ccd57143f5989ff286a49df8e941c47099bb7",
+      "bytes": 158985
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_HpT4_ORM.uasset",
+      "sha256": "b3607c1fa17876a02d36de11731f4f794e71205d7b79f89bb5047e3c3a23a184",
+      "bytes": 116259
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT1_BC.uasset",
+      "sha256": "75dc5d481e35cff9e99bc31ff5c29034f56fcc56d6dca89f1cfdcf29846da910",
+      "bytes": 278825
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT1_N.uasset",
+      "sha256": "df56ce97d1c94ee99bd77ffdc5d9b6f05d6b7aaa90cb155dd4bbbe4dafbc8739",
+      "bytes": 86498
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT1_ORM.uasset",
+      "sha256": "3295c9122fb6dd77207c4c4fed7c4752c7eedfb4b249b797bb68a124d794a3b8",
+      "bytes": 46970
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT2_BC.uasset",
+      "sha256": "ef04f694e715fc8b4432164f22338af0cb94ee9104aaed30f3710cdf00f125cb",
+      "bytes": 276769
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT2_N.uasset",
+      "sha256": "3db7869c1753489c6fca35e02edab57891b292dba4230d941f8641bb4aa6b7fa",
+      "bytes": 112294
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT2_ORM.uasset",
+      "sha256": "453d9f0214a662a274350029b2759a28519c36959501d46f5bdd2ed9318a3a04",
+      "bytes": 97167
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT3_BC.uasset",
+      "sha256": "6184cf704907e31bf94f0996202f9d3e3e350aa41579099af6b1e646483e661a",
+      "bytes": 294443
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT3_N.uasset",
+      "sha256": "c854f95e8ff3e86b64286b15d8d76489ceb7a924d5a45236fa09968825d5390b",
+      "bytes": 247087
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT3_ORM.uasset",
+      "sha256": "5a1d4a7653f0ac0802c6fd303ccbe12d16ce776439fb2423cbed01a7c9b09fe7",
+      "bytes": 178854
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT4_BC.uasset",
+      "sha256": "3209155accd778b50278a5098342909b6a989cd37486daecc88e7a63b80dfdf1",
+      "bytes": 314515
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT4_N.uasset",
+      "sha256": "d8a7a92be1250c9a3407192724d066f226b657e51137569b75dafb3e55cbed4c",
+      "bytes": 164621
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_MpT4_ORM.uasset",
+      "sha256": "7b4224003f6c976e6a83a93fe942b276ece5dc2d202c43113deeb2eec2d691ac",
+      "bytes": 118630
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Purify_BC.uasset",
+      "sha256": "82dedc5f76f1bd34622515d1b89843c6952a3ccfc3022cce48baa8d1858dab07",
+      "bytes": 279079
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Purify_N.uasset",
+      "sha256": "3991ce89f8bd13d74556fb437069844bef66dccd490c6306b4428ab09770f402",
+      "bytes": 149056
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Purify_ORM.uasset",
+      "sha256": "b822ddb2f54e60702f0b98b7c2a640bc72ee000aa0e82faa791776d81ce0d255",
+      "bytes": 108125
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Stamina_BC.uasset",
+      "sha256": "5421cd56083f82b66f87de1b7ca2b46f90658e08118d4804eb569c41e2e82653",
+      "bytes": 303803
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Stamina_N.uasset",
+      "sha256": "643e3bdd6d3a39bcaac1b3fe7edd89485d2586625ae5721836f116459f22baed",
+      "bytes": 141471
+    },
+    {
+      "path": "Content/Items/Consumables/PotionTiersV1/Textures/T_PotionLabel_Stamina_ORM.uasset",
+      "sha256": "e3ab86f98222706cfd0a1752101fc9440e596ba3d52f8d6845f6d6391aa1a16b",
+      "bytes": 119052
+    }
+  ],
+  "recoveryOnly": {
+    "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/药水/IT-POT-BODY-R01/20270101-01a2cd38",
+    "verification": {
+      "id": "IT-POT-BODY-R01",
+      "time": "2027-01-01T17:36:56+08:00",
+      "zip": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/药水/IT-POT-BODY-R01/20270101-01a2cd38/originals.zip",
+      "zipSHA256": "b5323228d0f5556206f1e24c301680414cb1c05aec92107e126bc30e086053bb",
+      "manifest": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/药水/IT-POT-BODY-R01/20270101-01a2cd38/manifest.json",
+      "manifestSHA256": "942f599242755e8999e3b51726089d7b060e4df026003bf09d9175f07398c47a",
+      "members": 298,
+      "bytes": 194154375,
+      "verified": true,
+      "perFile": "核对成员集、逐件长度和 SHA-256，复核源文件身份、时间、附加流和目录枚举。",
+      "pendingNAS": true
+    },
+    "restore": "按 manifest.json 的 source 和 member 在空目录逐件解包并复核 SHA-256。归档不参与正常制作。"
+  },
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/PotionCloseout-20270101-01a2cd38/IT-POT-BODY-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/PotionCloseout-20270101-01a2cd38/IT-POT-BODY-R01",
+  "runtimeTested": false
+}

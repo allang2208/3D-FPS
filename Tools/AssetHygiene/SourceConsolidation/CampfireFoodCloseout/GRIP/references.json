@@ -1,0 +1,280 @@
+{
+  "id": "CF-GRIP-R01",
+  "files": [
+    {
+      "path": "Tools/PlayerBody/author_food_native20261010.py",
+      "role": "production",
+      "sha256": "28ea789b9f5d1dc7b0f09b92bd9e8d2c5f96ccdf56cc03b2cd1b37a45503964d",
+      "bytes": 10806
+    },
+    {
+      "path": "SourceAssets/ThirdPersonWizardDrink20261010/inputs.json",
+      "role": "production",
+      "sha256": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+      "bytes": 12116761
+    },
+    {
+      "path": "SourceAssets/ThirdPersonWizardDrink20261010/authored.json",
+      "role": "production",
+      "sha256": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+      "bytes": 9762568
+    },
+    {
+      "path": "SourceAssets/Consume20261006/contact-anatomy.json",
+      "role": "production",
+      "sha256": "b7df477cac5636e1cca967a53bad53a96524ca9c55432fe46f4bfbf02e547e21",
+      "bytes": 22311
+    },
+    {
+      "path": "SourceAssets/Consume20261006/food-geometry.json",
+      "role": "production",
+      "sha256": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe",
+      "bytes": 455275
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/author_body.py",
+      "role": "production",
+      "sha256": "11c37c9e152cba59f3f9c738673f62bef04b53e99718f4fa8d550dc103e49ee4",
+      "bytes": 10222
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_rig.json",
+      "role": "production",
+      "sha256": "a452c8f471f8b7b7044d8fe6f5ec265fc34c209f1358f7cd7c31c0c737b6e3af",
+      "bytes": 68123
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/native_grasp.json",
+      "role": "production",
+      "sha256": "b1d3c758358a966ff43e5cb5dbc8a2e293427df67fcb75dc72adf2c53a9b86e0",
+      "bytes": 18147
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/fps_motion.json",
+      "role": "production",
+      "sha256": "e48d58e81f7c5ebf8277765a1e0585d2ba3fae2672d4b041b03444257c32a628",
+      "bytes": 6643
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/grip_profiles.json",
+      "role": "production",
+      "sha256": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f",
+      "bytes": 8788
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/natural_food_motion.py",
+      "role": "production",
+      "sha256": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7",
+      "bytes": 2620
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/publish_food_motion.py",
+      "role": "production",
+      "sha256": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+      "bytes": 2635
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "role": "production",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/player_body.json",
+      "role": "production",
+      "sha256": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+      "bytes": 2387788
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "role": "production",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/authored.json",
+      "role": "approved reference",
+      "sha256": "952d5e4d709bc716850006a91df06d5c51c8eb7db9c66c5a3406e9f0515fa512",
+      "bytes": 18673225
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/author-fit.json",
+      "role": "approved reference",
+      "sha256": "30098333935a3ce69b08c3d5e86d0d350557d23587945d4cf82fcb46bcd69427",
+      "bytes": 145658
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/assets-saved.json",
+      "role": "approved reference",
+      "sha256": "4151e0687dbfec946e72f885abc4f353ac3559168f05ca84655096ef627d62c8",
+      "bytes": 919
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/delivery.json",
+      "role": "approved reference",
+      "sha256": "eccf01cb910600cdd800c9350eaaef0b4fa2a49079c74abbca3cf088ab97f89f",
+      "bytes": 652
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/authored_body.json",
+      "role": "approved reference",
+      "sha256": "b02f96cbd12b7a154d87c3f7765e94bbf2be671be63bcd59aa3948a287321839",
+      "bytes": 22006569
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_fit.json",
+      "role": "approved reference",
+      "sha256": "01d49d6f7fb6220aafefa513b1003cb9d36cd103f05ae0f1354beb3b75397f63",
+      "bytes": 552875
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/import_receipt.json",
+      "role": "approved reference",
+      "sha256": "dfa3629c46bdc6f9bec27814f8a31e4997c87c11bc1df26008dc547f011fa85a",
+      "bytes": 272
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_motion.json",
+      "role": "approved reference",
+      "sha256": "2058d550c4c3061243fefaea6c5d469b220ebf15959d8cecc712b0121ca95219",
+      "bytes": 6482
+    },
+    {
+      "path": "SourceAssets/KaitlinPlayer20261023/retargeted_assets.json",
+      "role": "approved reference",
+      "sha256": "c5fcb75656af55d595325bebed30bc7018ebd77a1f5439898a484aa4702edc61",
+      "bytes": 63034
+    },
+    {
+      "path": "SourceAssets/KaitlinPlayer20261023/retargeted_clips.json",
+      "role": "approved reference",
+      "sha256": "35fa06a3ded42f4eb836f46c7901ae9abd9f80cfeaeb941079d9dcebdc6e5bd8",
+      "bytes": 38708
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "role": "runtime",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "role": "runtime",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "role": "runtime",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "role": "runtime",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "role": "runtime",
+      "sha256": "571c3480db4480276f245d0d790a50f8ffaff8c19a87187d44c0fc37e16e2557",
+      "bytes": 237146
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/SM_RoastedChickenLeg.uasset",
+      "role": "food reference",
+      "sha256": "402e03ea13eb8ea24c536e56ee6ea48edfb07ac26b24309dd39077d06f8c2a06",
+      "bytes": 215408
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/SM_RoastedLambRibs.uasset",
+      "role": "food reference",
+      "sha256": "51fa77e3c48c2e25a483c657cc9505690e9d286e07c830b69ec6f74dd1281c16",
+      "bytes": 531344
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/SM_RoastedSausage.uasset",
+      "role": "food reference",
+      "sha256": "23fe4413e0db4423a23253f2d0575e3d5898ff6e05b4d3798f75cb46caf3428d",
+      "bytes": 215493
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/SM_RoastedLargeLamb.uasset",
+      "role": "food reference",
+      "sha256": "c8929f6f90f41fdb3363ebbbef440dd2ef4de0811f25edd67517add1cc92a430",
+      "bytes": 1364898
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedMeatChunk.uasset",
+      "role": "food reference",
+      "sha256": "a1147fe5568d1da0d92a8c5947040c87d498116ec473cedc65bcaac0e91c0099",
+      "bytes": 297961
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedLargeSteak.uasset",
+      "role": "food reference",
+      "sha256": "0b2e399f21fa9a994c1b51b749ba30116efc4c0bc3476e785fcf2b5e055fe3e0",
+      "bytes": 504033
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Rig/RTG_Jason_Kaitlin.uasset",
+      "role": "retargeter",
+      "sha256": "e1a8fabe3c3475c452c43c58449b34e7b665f5d04f9b95ebb67c423bcbb60332",
+      "bytes": 66782
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Bread_NativeArm.uasset",
+      "role": "current animation",
+      "sha256": "a64865d6bb01c80fc5fd562c93842170101dc8dea4517cf66ab1b179269839c7",
+      "bytes": 456358
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_b55f19eb23_J_Food_Bread_NativeArm.uasset",
+      "role": "current animation",
+      "sha256": "225553b66276f1acd5ccfd09acd51ec90f6bc746e71383cec1195460d3d7ca33",
+      "bytes": 508812
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_LargeLamb_TwoHands_20261017.uasset",
+      "role": "current animation",
+      "sha256": "9a93743d34d206cb12e8363139b6085147fa5e9a7ac33c5c644f8573f578ff6b",
+      "bytes": 2865717
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_364fdbf60b_J_LargeLamb_TwoHands_20261017.uasset",
+      "role": "current animation",
+      "sha256": "c15eac5798df000d6347913eb8d708d28728db84a651d60f5e0778d351668669",
+      "bytes": 1848589
+    },
+    {
+      "path": "Content/AsianMale_Jason/Mesh/Body/SKM_Jason_body_Skeleton.uasset",
+      "role": "reference skeleton",
+      "sha256": "0262a74e770ccfc2226eeecc00c43a2269eec09bbd6f95c9a05cbe5c5bd268e4",
+      "bytes": 107699
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Native/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel.uasset",
+      "role": "reference skeleton",
+      "sha256": "b523ef9ab2026bb79287134a878542985c13fe317f770ec6ddf0249135832b0b",
+      "bytes": 76810
+    }
+  ],
+  "nativeBindings": {
+    "Consume.EatBread": {
+      "jason": "/Game/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Bread_NativeArm.J_Food_Bread_NativeArm",
+      "kaitlin": "/Game/Characters/KaitlinPlayer20261023/Motion/Animations/K_b55f19eb23_J_Food_Bread_NativeArm.K_b55f19eb23_J_Food_Bread_NativeArm"
+    },
+    "Consume.EatLargeLamb": {
+      "jason": "/Game/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_LargeLamb_TwoHands_20261017.J_LargeLamb_TwoHands_20261017",
+      "kaitlin": "/Game/Characters/KaitlinPlayer20261023/Motion/Animations/K_364fdbf60b_J_LargeLamb_TwoHands_20261017.K_364fdbf60b_J_LargeLamb_TwoHands_20261017"
+    }
+  },
+  "skeletons": {
+    "jason": "/Game/AsianMale_Jason/Mesh/Body/SKM_Jason_body_Skeleton",
+    "kaitlin": "/Game/Characters/KaitlinPlayer20261023/Native/Common/Female/Medium/NormalWeight/Body/metahuman_base_skel"
+  },
+  "sameReadback": true,
+  "ueRun": false,
+  "retargetedAgain": false
+}

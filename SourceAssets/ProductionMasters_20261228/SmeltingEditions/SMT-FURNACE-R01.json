@@ -1,0 +1,673 @@
+{
+  "id": "SMT-FURNACE-R01",
+  "title": "冶炼高炉和炉口黑烟",
+  "scope": "炉体、碰撞与材质和黑烟制作、铁匠炉棚复用，沿用 FX-WORLD 和既有场景。不动烟雾旧版恢复件。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 57a6c59e73、4c1a0ac103、deeb155039。冶炼高炉和炉口黑烟 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/contracts.py": "f4eac1e9969f6cff523c28154465c076aaf7ef7c9adc9b34a100c0e1922eb85e",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/export_master.py": "424ef6cd075f19cea95e596553bbecc2a139e4dfc25f8e5a6f0f094ccc163504",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/inputs.json": "1b9ddb6015285abcc30b3ecb88ceae76922091b590453759b27eee88049af590",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/README.md": "b28752185bc33ca9aca918e6c5d028fa40d882074d5241a8051ae26009ea4390",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/rebuild.py": "7741920a05b37af49a84c94e51ebbbc2c693cbb4e0ff37a2610502be13453460",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [],
+  "materialized": {},
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/export_master.py": "424ef6cd075f19cea95e596553bbecc2a139e4dfc25f8e5a6f0f094ccc163504",
+    "D:/FPS3D/FPSGAME/SourceAssets/BlastFurnace20260923/Authored/BlastFurnace.blend": "7855281e61e921b2ba414e82cc54a417af5fc1c7b50b51a3bf6f27d856be7cbf",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/SM_BlastFurnace.uasset": "3352f2bd518110ee96b1d5e30b02861a10ac1b749bfadc4707fdf3648404b261",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_AO.uasset": "c4ac7d9756070e1094ffee827e1b3d16679bd3954b1a60af0e606aea8ad2f798",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Metallic.uasset": "4b285606dc4cdd068b707dd61e396eec7fa1970faeeffbb694d6fe69c31f482b",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Normal.uasset": "12883ddc476a7bf8a5f11d45f4607a38fa964f3e79dadeb4f3097df3874998cc",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Roughness.uasset": "2bfb1f8294e7727ba06e585b9d9938caec75d9622a1b050ca84604c6be087095",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_BaseColor.uasset": "291b0f4cb5aba47f07964f8cca16e10029bb6f43918a8f7f6343dec1066f1bde",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_Masonry.uasset": "bb0958da37d156f9969138a6986df13fe1c4b3391b584c292060d952c4238acb",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_AO.uasset": "dd98cfd67656fabfc0bfeb62fee0e77f457fde0e0fdd26c5f523ed6f2a337ec1",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Metallic.uasset": "fb95e148cc6b61f7c5d2645b77f739ecc1d950137f02e0f4badb7c38dc3d2341",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Normal.uasset": "e247788cd38d4372fed222a59e797dee5b9ea8d37a92cfa02a96badf170d1aee",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Roughness.uasset": "f9c02e417fadcec2284aec1be69390ef493cb328a0bec218cc30dd08f417dd0f",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_BaseColor.uasset": "fdf1f317cac542105a4f87fa2666e6f0b57d81e53161508b138de66d33c7a15c",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_Firebrick.uasset": "3109aadd1a172fa9735d1a64196b4c2932c0ba03442f337cd2bf035448a9fc7f",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_AO.uasset": "284558f66279339b8e7d76a5d836e9dda472c23241addc7d8aa911d8cfbf9f69",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Metallic.uasset": "1ea0c0a25f3831b4d65fa76e80339f9fe7b0e4e40f0e8a1939c6f5e5865c75c6",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Normal.uasset": "97028640ac5d05f9d7448e767b4372e4d36543f158a39c68026554175d9dd9b2",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Roughness.uasset": "4049b9c35af6cadb0614adc6bfb2f9be628a6566debe9a3cb3e40d14d61fd6d1",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_BaseColor.uasset": "9a4793721bb91b496e1730e6a8804dbc3d7978061933d522aaec0d3ab066c11c",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_WroughtIron.uasset": "974ea2b600ec61111da5e29df8b075d6b1f16ca56d3d7438aea6889e42275734",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_AO.uasset": "de8a8e6528313fb558c8f5ba7c399c6fb4fa0ec2fc068823bb30c4e8a0d25063",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Metallic.uasset": "ad97fe2bfccbf42f19ac44f91a2e049669e6e93f17f74f26a630ca0ea1335178",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Normal.uasset": "bfe6de64e66d5b33111d58b490e1666b89f17a42bc41c8a32bddfb636ea7d7dc",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Roughness.uasset": "5882717b078c7b38d290cb2e87865d4b41cc90ec5a800824f0d98c970c77765e",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_BaseColor.uasset": "61f1caefe5dffd47c871a32bf54fcea1b67af4d79dbc9295aed1e5d22dd3efae",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_ClayLuting.uasset": "70870905cc4c4e13cf25bc7ab2bad70aeb03c34d0343c0d84c4f6389a3b3c852",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_AO.uasset": "d53a39677e0bc0ac295fb6ac1efdc3488b1dbc139d0054d205836be6cdda6f05",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Metallic.uasset": "88000ce553c8d97c6c83ce1fcea304e98d50a6cf73cfa80e90552c0f35198dde",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Normal.uasset": "e7f7dce126c8a7f28902b3bcadeb1196a420a848035c7727ec060fcd7007f5c0",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Roughness.uasset": "8d0fa54f0028978f61ce0da4a31b4d6145b690188cb20f1c60b282163e037dc5",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_BaseColor.uasset": "cd351e383eada4a6af1d133e11bf26ddb399de64ff9abd5a7c12ac1e74047c25",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_SlagLining.uasset": "b03c16174c29af16e5b5dffe6ca7c486eef09ba709a3ca51c9239580aad1123a",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_AO.uasset": "a3c876f6aed09c2f6dd1ba054c51d5667aca64cd7094bea97392da2e7f3cade3",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Metallic.uasset": "6ccdc70267639e664d47cc076b2cd0cf9d3f7ce399e5efca4602d8188586835f",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Normal.uasset": "303e951e7ad04f4b2b3e6cdd191d4d15df205adc59a27ab0f21d5f57d010b080",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Roughness.uasset": "7012cea0ce65731a517f7644fc4eecad0fd94ae621d02d314e296fe3adfd198a",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_BaseColor.uasset": "5df997f85302323188b3e33274cc8f43e2c401a322e0f590e6201d5c71922458",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_EmberBed.uasset": "2d5f5f87b550785213b821692836ea4f25432aea364b7efe884313fcb2b72024",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_AO.uasset": "c097fccfa08d491e9de0cbba02a67f4e8e757330ced4eebb8e1a23110becdd3d",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Metallic.uasset": "bc112a2bf696ca9748925d897db6fffd971daf9374bbfb8274781ab458e99669",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Normal.uasset": "5f3b3e39b49f08bb99951d49be6ac45266cc5c28f9e3ffede7c816b35d18fe57",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Roughness.uasset": "da002921a199ce2f17cff4d96584ab6c4763db40a73b8df529610ddc93fcc9ec",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_BaseColor.uasset": "e89e3da7f2bbab3dd6e0fc79ac62e15474044d8f7e8d7f92c8152a0e186eb006",
+    "F:/FPSGAMEData/Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_OreLump.uasset": "b021412371f668e6d95423a190e0d4a393fd0e45550ac94372aa760484b1cbe2",
+    "F:/FPSGAMEData/Content/Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset": "bb6111d68dcb9823e15deab1decabaa3f1798f9a2187e26f4d7ecfee48485717",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/HillsBlacksmithYard.cpp": "c648b4d5e039b7815c072be0800d08b0363279be738ed6e1d9d96adcfe277d65",
+    "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/VillageBlacksmith/SmeltingYard/Wear/M_SmithFurnaceBrick.uasset": "65573ad9294dbb3d3840e8223ace9b4dbb6583e206a7e7a978c6fcf945ac2a0d",
+    "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/VillageBlacksmith/SmeltingYard/Wear/M_SmithFurnaceStone.uasset": "016efcae3d0ba610fc43481826567e39ff1c3ca2ccbc3fc4894b28281455c279",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.h": "a40a228c8a9134be9d401b79b3b60585702fbfcbde101308e0e440e42284e4f4",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceSmoke20260924/NS_FurnaceBlackSmoke.uasset": "b4cbe71f9d2f7cf5c45f99181f1928f246dd76476b9bced84933e3beb2e223c7",
+    "F:/FPSGAMEData/Content/Fluids/ImpactSmokeCorrosion20260924/M_RollingImpactSmoke.uasset": "1d0e9befc53107aa3cc3ba1af3e07d0306019f6d45e46ce754feb8422ae841ba",
+    "F:/FPSGAMEData/Content/Weapons/GunplayFX/T_MuzzleSmokeMantaflowV14.uasset": "68c479215bde276e8ef1216626fea98d1bdaf395b97bc0ba782bb2362994444b",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/author_furnace_black_smoke.py": "2185debc3e9932b58132a09165313a35b45d1476bdcaa71b0caaf313b00eaae7",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_assets.py": "824f624a3e8eb95c433602594e659171c5f0c8bb2efd4204cc3821b946cad685",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_flames.py": "6c593352f60f76d522c8cdc01e8ec969c8d8853724d0b1fa0c5f20fdbd2c62fd",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_flight.py": "a5fd1a21bedf07fc02670d40c8bf6fed3d4f190fadad3f23d5984fdb882e1f25",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_slow_burn.py": "f0b1bf4d16607603e13d25a37fc583c5a4ba6042910c3923909532af139bcf99",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/fluid_contact_nodes.py": "a7473fdf3e1b1a48523a53e1913ad5bb2c5d53f2ad4254b01999fa3d6ef6b489"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/HillsBlacksmithYard.cpp",
+      "sha256": "c648b4d5e039b7815c072be0800d08b0363279be738ed6e1d9d96adcfe277d65"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/annotate_elevations.py",
+      "sha256": "0acc2526136165ee697e1900dc69ec5114a1e4e49ff36f50b50e08edd3877b51"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/author_blast_furnace.py",
+      "sha256": "cc19b01b6d4a09afd8fcc2569cecb4f87fa05fb0e3373abfe6b4812c59e2de70"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/_texture_contact_sheet.png",
+      "sha256": "e5fe9c51e65c3b0e7590cf316602a8e1a155a592ab332609c2f7d0c4d876c6db"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/BlastFurnace.blend",
+      "sha256": "7855281e61e921b2ba414e82cc54a417af5fc1c7b50b51a3bf6f27d856be7cbf"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/library-textures.json",
+      "sha256": "23e3fcf8ae131abbe311d5bfcada42622800192f656244a686c7121ece275a80"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/manifest.json",
+      "sha256": "37526b4ace31bf5542bc5ed0e4a4a8eefc7a45e4e2a89ace356eeec74cbb6a74"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Normandy/brick_00A_BaseColor.png",
+      "sha256": "9b16daa5586ec1cd42077114bb8d794fe5eeec8a582b29f3ce88735fb135bcd4"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/SM_BlastFurnace.fbx",
+      "sha256": "7b123bc8a82b3c87fae8cdc2d92ab5d45b0910993d92cd9204456222f31ddabb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/texture-recipes.json",
+      "sha256": "27d7831f456bce37ac894286bc2fe8a4bc1524c4de1417212259023932de93f5"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_AO.png",
+      "sha256": "7eeef80008b5be6a5ba09bdc55e8cf6ffb25eb722594fd991156f72da3912525"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_BaseColor.png",
+      "sha256": "828c1f3745c27e71f52f6050c50868918d5e0b4c36de039e4c929c444bf567f9"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_Height.png",
+      "sha256": "94b03b83cabc5c37857605edf2c224c1960297920d06e526ad289fcce5aeec61"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_Metallic.png",
+      "sha256": "0f4b1668d119f77ceb6b86645573f088ab2341d7b284314d5df0be7226ea5d91"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_Normal.png",
+      "sha256": "fd225766977971e5b567f89bb7b7576e9f4acdb2fd4a6b4e2ec4924c9a108ea9"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_ClayLuting_Roughness.png",
+      "sha256": "c7b880028f7933f7f31e6cb3f5cd153c7c67e54e9ffb2d6b668735a847b2d716"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_AO.png",
+      "sha256": "f4426c94dd44b3266b5fade30e7c6d5ba36f4a6a74c969d51ef20a2ef677492f"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_BaseColor.png",
+      "sha256": "129fe88519d95b2ee5e7856b6bcbce947bc93772eae30ee63e4c33fc67fbfe8b"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_Height.png",
+      "sha256": "c1a99814d879946bc506aaabc60e53a4315d6e9d9ec04570992575a1bf0ffa18"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_Metallic.png",
+      "sha256": "47409785b30cc38f1ec62f219ce1c46f885427442416c0768dc470497ef784cb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_Normal.png",
+      "sha256": "08e379dc578c465a3e583771ed21dc6637b1e229edc5c2202e58b3fe61f5978f"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_EmberBed_Roughness.png",
+      "sha256": "8c331238ba15a6e49cc5bfd747aaa386bdf64423f1ccbb40735ae49988d3d613"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_AO.png",
+      "sha256": "ef8e7c52332e9b4d71d5bbf46249aa45c2a31b307699d2f3090d9cbf1d133adc"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_BaseColor.png",
+      "sha256": "f1501235cde749ad0e4e046f0ced26db09420a4b23d826eb9dfdab599fe5b61c"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_Height.png",
+      "sha256": "eeb980b9355ac650717d2e315a505d3e5f18d8fa59fd7f1d840229b1b9f0902a"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_Metallic.png",
+      "sha256": "bc0a2dacbd8a683ce66805c7750d6fbb63e8b49f6ad02a0f00b1c863ae55e70b"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_Normal.png",
+      "sha256": "65230d48dd491aae93075e515bad3ee817e85132724d03e21b2585d39e6dbbfd"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Firebrick_Roughness.png",
+      "sha256": "f048033141bc25584a373134a2c60bb72af12c6aa70f3034ac112ac174e060f8"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_AO.png",
+      "sha256": "644d7bd5af237cc02e2cb0ddb3ce5988d150261d76ae0308598e9d716679a7c3"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_BaseColor.png",
+      "sha256": "daac57b13a2de2d58d886fae1c17e806ab4f52e2121c61d6d2874aa37caf4da1"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_Height.png",
+      "sha256": "b7b1ab7f6242b482842dfd5d3090e358ccefdf5d90dc4eaab9505371aff50a97"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_Metallic.png",
+      "sha256": "47409785b30cc38f1ec62f219ce1c46f885427442416c0768dc470497ef784cb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_Normal.png",
+      "sha256": "69fc5aa4fa63bd904468c56a572697f044ee8fa2615aa24abcbbe31c3b30a87d"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_Masonry_Roughness.png",
+      "sha256": "67451f52d24ca4e88b4cf7c58095b0a89e999ded7874751b5f52922967b322cb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_AO.png",
+      "sha256": "0b3ef9eeac646e961f0282e0d317b0574ede7426de421d93347386b6c1b549dd"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_BaseColor.png",
+      "sha256": "278dc18cd8f655054e41a67e9d9039c51e40ce097ef9794da35f255eb220da06"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_Height.png",
+      "sha256": "7025657fe3289f9e24fcd7696c1cf2b6e223df32186dfe825de3aeb2d655b86f"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_Metallic.png",
+      "sha256": "47409785b30cc38f1ec62f219ce1c46f885427442416c0768dc470497ef784cb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_Normal.png",
+      "sha256": "d4ab8f698169e3f9cfbc39040f3cd2173c48be98572f3407176e93f73fcaa760"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_OreLump_Roughness.png",
+      "sha256": "a11b0caf9f7c7930afdff42b118829fd947944666ec5ec533b87806cc04576ac"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_AO.png",
+      "sha256": "106827be5d58c9f72780cd6869b8a5de0392f6227de2162cd450089a9a05d752"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_BaseColor.png",
+      "sha256": "5c4a7801e4632c3913a3919ed128b84548ef93299c67943d0c20663ae4370bc6"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_Height.png",
+      "sha256": "c57a41729a6de0af714cb409af5ddb48a6519b2f445d1658fe81c6415943b212"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_Metallic.png",
+      "sha256": "47409785b30cc38f1ec62f219ce1c46f885427442416c0768dc470497ef784cb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_Normal.png",
+      "sha256": "89a9508c73bbeaff30deb77ec748a1acb3f7c219697a508d5aedbe0c075bcbc0"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_SlagLining_Roughness.png",
+      "sha256": "6500fda7f38c31cba862c8f90d073a9eaeb58c1007b9c65c63baeff899fb3d72"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_AO.png",
+      "sha256": "7368a2762f0210ba889788e2c23314e77fc184beecf5c6b5ffbe8279ed4f308a"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_BaseColor.png",
+      "sha256": "2a586812f3829babea0e9bba9dce04c922e0efd9935f68ce65ba343502c13259"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_Height.png",
+      "sha256": "0923871fcb3a854ed345b5a9fb6b5f43c14563d55c8df25908d90b170e87f3de"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_Metallic.png",
+      "sha256": "29e1ab15de9f7fab716e3c3873dd23adb81e274414671c7c774e4df36ca00ec0"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_Normal.png",
+      "sha256": "53b6fa663a3724a8c8f364396f3ec6d00d8d01a8605d9bc8853899df6b26fedb"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/Authored/Textures/BlastFurnace_WroughtIron_Roughness.png",
+      "sha256": "17bc2f68baef1e7554454303261ed3be3a170246056e640f177768c035d4f93f"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/build_library_textures.py",
+      "sha256": "324dd9c5240a4eedb1f6e5c6a909b6a770bb639ca83d65915b6fba1473431e03"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/check_material_compile.py",
+      "sha256": "7689d1ace30bffd882131bb9fcc00558ec268b2364b617cd0d08b4a97440385a"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/check_slot_liveness.py",
+      "sha256": "997c89a7f4f2e29938da507e0ef127fdd9c5b17fd6f56e4ab988a9ae0a4ef801"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/compile-check.json",
+      "sha256": "c16114611a90766eaeb0cc7d58e95ed7dd96e004f54ababe232c1e72f62d19a0"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/crop_normandy_brick.py",
+      "sha256": "ea061cee9f83e490a216e18807d3c0e83a384f067f9ec78f0367c82e52a2c24a"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/diagnose_gpu_textures.py",
+      "sha256": "4c55a5c9f72144e1e8e0f745c639271d4ace0c1798205bcbad7943b2b6be61bc"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/diagnose_topology.py",
+      "sha256": "39b105708978efafb07d405b3dfd8d431177d4c2fa69395e01e082fe503dc2d3"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/diagnose_untextured.py",
+      "sha256": "af39fc6c9ff8e3872ac4886059850d9ddeffdb0602fce5aa39c282eaee1cd836"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/drawer-verify.json",
+      "sha256": "c5b45fbcdc6d1178219088fab19b19d242b3b9db8bd5111f242de5e2dd7a2e51"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/drawer_receipt.json",
+      "sha256": "2b36a321a10b025ac61397c32f295f8ff219acf3b6c5c19e5b249ec1f0a82753"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/export_normandy_textures.py",
+      "sha256": "f09c77a4f197c3867d747e7ae58b247b45be72f8e24e8d0bb45a4b69483dccf3"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/fix_material_samplers.py",
+      "sha256": "f58eec4adb152e16205418ad34d3b449d71b063e13d6ccb99db92bb6d638b3d8"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/gpu-readback.json",
+      "sha256": "8caa234c6ce880d8b9ba66ced22c62b3e8a65ce1413d6828f1e3767110f42150"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/install_blast_furnace.py",
+      "sha256": "77590420936f50703634da27a08cd8bbf3de1572d7997620064ecf2f239c7cef"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/install_receipt.json",
+      "sha256": "01fdff676b3a8dc88d2d9003650774ef1fd65af9da27af850758515afb15719b"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/prepare_furnace_textures.py",
+      "sha256": "b38606814bb3679a51b8448e5fe150563b5828069cfcdb1cf5b456263f87051b"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/prepare_normandy_preview.py",
+      "sha256": "16fe3d0bbbebdf53a43fc6aad0d5df82f24705ec90d772bd1093da4212c04a0e"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/preview_blast_furnace.py",
+      "sha256": "5a9a23180fa9e04af7331f22222692ec42a9f87abf75f39b90acaccaff55664d"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/probe_fname_write.py",
+      "sha256": "c6fd364a6dc9f100118b9d3a1bdfbc0a17a2962583b21051289910702e257f66"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/probe_normandy_library.py",
+      "sha256": "6350005a35e02156135b2ed6c12345813992e1923f559f670d69b8705acc889c"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/probe_normandy_library2.py",
+      "sha256": "717abd6741d5df31ac29e6ee8497d8d882f0f5a3494625f162a263b2487c733c"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/probe_rt_enum.py",
+      "sha256": "b48f6ec71a8dd23539841ce5e60c7d64861f13ba5b17f63677c7b2a6af35fae9"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/probe_triangle_count.py",
+      "sha256": "bfd26d242c512561b7dcda67c1003e37d6c3cd7c0aa85a4eb43ff9595b57652e"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/README.md",
+      "sha256": "f17c11d1f8a820e8bb13d299787547488498f855e98fb2cb486fd98aa5f389f2"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/render_furnace_elevation.py",
+      "sha256": "dbbb659e33147395a890832fe931d70cfa4e4a6569d94f89b362b9feb926cb49"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/render_furnace_verification.py",
+      "sha256": "642b0c97c4bb16eb12baf8838623203fbddcea820f488be60773cbd319552a1c"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/revise_blast_furnace.py",
+      "sha256": "85745a986b0cf5e8fabe0fa9f487b8cbef35a328da0d7d012fe325555885052f"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/revise_receipt.json",
+      "sha256": "ed76d59287fdd7cf42dd6c31c707859d6dd97f0604ad1ccec83fb13c72e73a64"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/sampler-fix.json",
+      "sha256": "85bddc9137137d4eba8073bb0b501d1a407eeee096585dd3831bed01e066c1cd"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/set_furnace_drawer.py",
+      "sha256": "33e60b591f1f82ea7eb31fd49dfa6f8ea1dc7e53b28ef725359be61b381adda2"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/slot-liveness.json",
+      "sha256": "89f240c9974f36894f2e9d2e502f69d8558acda2a496e91e210595d86e46d7db"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/triangle_probe.json",
+      "sha256": "3c44708609f70531e9b4ec18018808394a3afd8733cc0842cb145e13ba89575b"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/untextured-diagnose.json",
+      "sha256": "6200efd432031cc9588ebe23c32bbef618b56a05c46855aec3c09ee380f59816"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/verify_blast_furnace.py",
+      "sha256": "07e0c100d3d756b6dbccf931a2e2c9d2e687ed56b5ec1974ddbae2447f4d0047"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/verify_furnace_drawer.py",
+      "sha256": "b7fd2b808dd629ceffd0db0010c7907a42dd6a4de70891d5d2a8e086152bb734"
+    },
+    {
+      "path": "SourceAssets/BlastFurnace20260923/verify_receipt.json",
+      "sha256": "f43aa71ff1a85357e60b7f55b0dbec3579b27f45d3a002a76be0b4aa07052c62"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260924/assets.json",
+      "sha256": "79a2ffd48dc6b576a094376f798f6b3da0974f71f2529f05a17357b01ca429a0"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260924/measure_throat.py",
+      "sha256": "ea8bb5f3871243413bf0f00eae6acaa7b3400e582e9bebaa52c9ab13cd454df5"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260924/probe_stream_template.py",
+      "sha256": "ecd1020611a61cde9d639c1b0dfdd8dbd2b0a4db2716fdb4ee72a94e176d974d"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260924/verify_ns.py",
+      "sha256": "3bc760c3f49a582c89242851e476b80492c05d92534a1e24e870b65f1573d6f7"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260925/backup-manifest.json",
+      "sha256": "a0b195e1a0f3cccccb1ce4f4ef647be9fc852181e16c48e96cf77ebed60fc1ad"
+    },
+    {
+      "path": "SourceAssets/FurnaceSmoke20260925/backup-NS_FurnaceBlackSmoke-V4.uasset",
+      "sha256": "2061b6eb603f6fbad6247263f3a6d4c93dcf3df5719c5d3167779d54014e2e36"
+    },
+    {
+      "path": "Tools/Fluids/author_furnace_black_smoke.py",
+      "sha256": "2185debc3e9932b58132a09165313a35b45d1476bdcaa71b0caaf313b00eaae7"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Fluids/FurnaceSmoke20260924/NS_FurnaceBlackSmoke.uasset",
+      "sha256": "b4cbe71f9d2f7cf5c45f99181f1928f246dd76476b9bced84933e3beb2e223c7"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_ClayLuting.uasset",
+      "sha256": "70870905cc4c4e13cf25bc7ab2bad70aeb03c34d0343c0d84c4f6389a3b3c852"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_EmberBed.uasset",
+      "sha256": "2d5f5f87b550785213b821692836ea4f25432aea364b7efe884313fcb2b72024"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_Firebrick.uasset",
+      "sha256": "3109aadd1a172fa9735d1a64196b4c2932c0ba03442f337cd2bf035448a9fc7f"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_Masonry.uasset",
+      "sha256": "bb0958da37d156f9969138a6986df13fe1c4b3391b584c292060d952c4238acb"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_OreLump.uasset",
+      "sha256": "b021412371f668e6d95423a190e0d4a393fd0e45550ac94372aa760484b1cbe2"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_SlagLining.uasset",
+      "sha256": "b03c16174c29af16e5b5dffe6ca7c486eef09ba709a3ca51c9239580aad1123a"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Materials/M_BlastFurnace_WroughtIron.uasset",
+      "sha256": "974ea2b600ec61111da5e29df8b075d6b1f16ca56d3d7438aea6889e42275734"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/SM_BlastFurnace.uasset",
+      "sha256": "3352f2bd518110ee96b1d5e30b02861a10ac1b749bfadc4707fdf3648404b261"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_AO.uasset",
+      "sha256": "de8a8e6528313fb558c8f5ba7c399c6fb4fa0ec2fc068823bb30c4e8a0d25063"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_BaseColor.uasset",
+      "sha256": "61f1caefe5dffd47c871a32bf54fcea1b67af4d79dbc9295aed1e5d22dd3efae"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Metallic.uasset",
+      "sha256": "ad97fe2bfccbf42f19ac44f91a2e049669e6e93f17f74f26a630ca0ea1335178"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Normal.uasset",
+      "sha256": "bfe6de64e66d5b33111d58b490e1666b89f17a42bc41c8a32bddfb636ea7d7dc"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_ClayLuting_Roughness.uasset",
+      "sha256": "5882717b078c7b38d290cb2e87865d4b41cc90ec5a800824f0d98c970c77765e"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_AO.uasset",
+      "sha256": "a3c876f6aed09c2f6dd1ba054c51d5667aca64cd7094bea97392da2e7f3cade3"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_BaseColor.uasset",
+      "sha256": "5df997f85302323188b3e33274cc8f43e2c401a322e0f590e6201d5c71922458"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Metallic.uasset",
+      "sha256": "6ccdc70267639e664d47cc076b2cd0cf9d3f7ce399e5efca4602d8188586835f"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Normal.uasset",
+      "sha256": "303e951e7ad04f4b2b3e6cdd191d4d15df205adc59a27ab0f21d5f57d010b080"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_EmberBed_Roughness.uasset",
+      "sha256": "7012cea0ce65731a517f7644fc4eecad0fd94ae621d02d314e296fe3adfd198a"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_AO.uasset",
+      "sha256": "dd98cfd67656fabfc0bfeb62fee0e77f457fde0e0fdd26c5f523ed6f2a337ec1"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_BaseColor.uasset",
+      "sha256": "fdf1f317cac542105a4f87fa2666e6f0b57d81e53161508b138de66d33c7a15c"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Metallic.uasset",
+      "sha256": "fb95e148cc6b61f7c5d2645b77f739ecc1d950137f02e0f4badb7c38dc3d2341"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Normal.uasset",
+      "sha256": "e247788cd38d4372fed222a59e797dee5b9ea8d37a92cfa02a96badf170d1aee"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Firebrick_Roughness.uasset",
+      "sha256": "f9c02e417fadcec2284aec1be69390ef493cb328a0bec218cc30dd08f417dd0f"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_AO.uasset",
+      "sha256": "c4ac7d9756070e1094ffee827e1b3d16679bd3954b1a60af0e606aea8ad2f798"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_BaseColor.uasset",
+      "sha256": "291b0f4cb5aba47f07964f8cca16e10029bb6f43918a8f7f6343dec1066f1bde"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Metallic.uasset",
+      "sha256": "4b285606dc4cdd068b707dd61e396eec7fa1970faeeffbb694d6fe69c31f482b"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Normal.uasset",
+      "sha256": "12883ddc476a7bf8a5f11d45f4607a38fa964f3e79dadeb4f3097df3874998cc"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_Masonry_Roughness.uasset",
+      "sha256": "2bfb1f8294e7727ba06e585b9d9938caec75d9622a1b050ca84604c6be087095"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_AO.uasset",
+      "sha256": "c097fccfa08d491e9de0cbba02a67f4e8e757330ced4eebb8e1a23110becdd3d"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_BaseColor.uasset",
+      "sha256": "e89e3da7f2bbab3dd6e0fc79ac62e15474044d8f7e8d7f92c8152a0e186eb006"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Metallic.uasset",
+      "sha256": "bc112a2bf696ca9748925d897db6fffd971daf9374bbfb8274781ab458e99669"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Normal.uasset",
+      "sha256": "5f3b3e39b49f08bb99951d49be6ac45266cc5c28f9e3ffede7c816b35d18fe57"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_OreLump_Roughness.uasset",
+      "sha256": "da002921a199ce2f17cff4d96584ab6c4763db40a73b8df529610ddc93fcc9ec"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_AO.uasset",
+      "sha256": "d53a39677e0bc0ac295fb6ac1efdc3488b1dbc139d0054d205836be6cdda6f05"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_BaseColor.uasset",
+      "sha256": "cd351e383eada4a6af1d133e11bf26ddb399de64ff9abd5a7c12ac1e74047c25"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Metallic.uasset",
+      "sha256": "88000ce553c8d97c6c83ce1fcea304e98d50a6cf73cfa80e90552c0f35198dde"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Normal.uasset",
+      "sha256": "e7f7dce126c8a7f28902b3bcadeb1196a420a848035c7727ec060fcd7007f5c0"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_SlagLining_Roughness.uasset",
+      "sha256": "8d0fa54f0028978f61ce0da4a31b4d6145b690188cb20f1c60b282163e037dc5"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_AO.uasset",
+      "sha256": "284558f66279339b8e7d76a5d836e9dda472c23241addc7d8aa911d8cfbf9f69"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_BaseColor.uasset",
+      "sha256": "9a4793721bb91b496e1730e6a8804dbc3d7978061933d522aaec0d3ab066c11c"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Metallic.uasset",
+      "sha256": "1ea0c0a25f3831b4d65fa76e80339f9fe7b0e4e40f0e8a1939c6f5e5865c75c6"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Normal.uasset",
+      "sha256": "97028640ac5d05f9d7448e767b4372e4d36543f158a39c68026554175d9dd9b2"
+    },
+    {
+      "path": "Content/Props/BlastFurnace20260923/Textures/T_BlastFurnace_WroughtIron_Roughness.uasset",
+      "sha256": "4049b9c35af6cadb0614adc6bfb2f9be628a6566debe9a3cb3e40d14d61fd6d1"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-FURNACE-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-FURNACE-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-FURNACE-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "35 张原始贴图一致。重导 11 组数组中 9 组相同，切线与副切线差约 2.39e-7 以内。原 26204 面，UE 26146 面，保留极小面记录与黑烟回退件。",
+  "retained": "高炉体与火口。V4 烟雾是 V5 改前恢复件，保留。原独立炉棚和户外特效取用只读。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

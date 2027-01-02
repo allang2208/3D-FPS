@@ -1,0 +1,216 @@
+{
+  "id": "SMT-FLOW-R01",
+  "title": "熔金流、浇铸和成品陈列",
+  "scope": "出铁口、浇铸面、成品陈列和九条配方路径。特效供体只读。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 039818a97e、bd1b1eea33。smelt_iron、smelt_copper、smelt_sulfur、smelt_silver、smelt_platinum、smelt_gold、smelt_magic_crystal、smelt_lead、smelt_tungsten 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FLOW/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FLOW/inputs.json": "1b1a0293dd53e9edb1188e2e7c1e1a9e9525768c7f4ff311d687a8f52a5ae43c",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FLOW/README.md": "652df493f903d325168692ef0af57b17aa13bfbb7b5f8ae4aa44ae709489cb95",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FLOW/rebuild.py": "328f9d6e3bbe73f9d775ab45b8d46f343e160bb535284b672a287029e2e1358a",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/contracts.py": "f4eac1e9969f6cff523c28154465c076aaf7ef7c9adc9b34a100c0e1922eb85e",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/rebuild.py": "7741920a05b37af49a84c94e51ebbbc2c693cbb4e0ff37a2610502be13453460",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "iron_ore",
+    "ironIngot",
+    "copper_ore",
+    "copperIngot",
+    "sulfurOre",
+    "sulfurCake",
+    "silver_ore",
+    "silverIngot",
+    "platinum_ore",
+    "platinumIngot",
+    "gold_ore",
+    "goldIngot",
+    "magic_crystal_ore",
+    "magicCrystalIngot",
+    "leadOre",
+    "leadIngot",
+    "tungstenOre",
+    "tungstenIngot"
+  ],
+  "materialized": {},
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/Fluids/build_furnace_casting_mesh.py": "997957b41561d415ac9aacdca036709430a6e51cacf9404f01f275c4a715a309",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/SM_FurnaceCastingSurface.uasset": "063cc018cd21add6130f490c9275909ad691d9f83f6a0677b0fd515151238b75",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/M_CastingStream.uasset": "2f30cb832baf82b2b0cfa7101465ad4613150d0d1b34dc970f8b5f8228019458",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/M_CastingPool.uasset": "96ec6c98eb7cebb57fab93fd905343a81a7780f5c348b970da52cfafc808926b",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/M_CastingStreamBuffered.uasset": "bef7f02c0c6de4a2d9d8d11490e42cc0b1e1f5aa5a66874d652f7e312e0c9881",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/M_CastingPoolBuffered.uasset": "89e85c6207002723eb12f7136d4c4b4a87fa103d35edc816fc14a52bb4a3e0b5",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/NS_CastingDroplets.uasset": "65633ad13f92762fe97cbf4b20be0eabbb82a185cf78a468b2617aa9bd09ba42",
+    "F:/FPSGAMEData/Content/Fluids/FurnaceCasting20260926/M_CastingDroplet.uasset": "304f20cb87cd54e57b9e642480ab0e368f85c63f0d2da07dc3a33e62a9ed0a58",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.h": "a40a228c8a9134be9d401b79b3b60585702fbfcbde101308e0e440e42284e4f4",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/CastingRack.cpp": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStation20260926/install_buffered_materials.py": "65e31a6ec6ae6a4405b1cc74666baf586f2dc45a4aa05df65e0ba5cfba528d85",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/author_furnace_casting.py": "71d57fb66b993b41210a4b5bc85782fc3f4ade5467f35cb0893a5d94fe01d7e5",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/author_furnace_tap_metal.py": "87d6c1cebe71f61696a3531b70d37f2f41701a656aacffc89d1b8e8ab18604fd",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/furnace_material_graph.py": "5dc2feb2acad658ea68068015a24fe86ac989783a01b34b45b0ca54686227af5",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/SmeltingSystem.cpp": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/SmeltingCasting.cpp": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Production/ProductionHarvestAssets.cpp": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_Ingot.uasset": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_ironIngot.uasset": "b424b5d0c2c548eec998a7ac9e54347726157950e70083309a24c92a31f88fe8",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_copperIngot.uasset": "58c40d7505decf990a35efaf76d5d6c7650e44dbd82374fb614a41bd4bd97ce2",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_SulfurCake.uasset": "ebc5bfade6d94c5a77d4a7e3faace584691dcb7817af342df77234def2791e17",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_sulfurCake.uasset": "aee16d4404212a49387b9f6cde7d5b102241a8c981908b8e6d851c70710ea781",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_silverIngot.uasset": "54801d8866bf154aae6ac49315fe46bebe8419722d8d8abf687822e292addcfd",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.uasset": "d51685ee83029cf21fb661000124e7bd76a57c66060dcaa944332852a0794cde",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/MI_Ingot_Platinum.uasset": "d793e9778ee5d5c2047ca2b881f0842ead9e997f20d3e85250830d0036274362",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_goldIngot.uasset": "4ce7da26328810671313f472369de42959c63a8b2fe8b32196d2a44afb5ac155",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_magicCrystalIngot.uasset": "4d97e429958573894a8d03b70bdcc823bbc4d611ed9bf8143a4b7b4bd998766d",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_leadIngot.uasset": "1242f19859990a28707ed102395dba0cdceae3f1f958fa018233a0f7d1158acb",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_tungstenIngot.uasset": "74781c6c22dfaee55d4b089de4a57efda6c4849d936d5b9453ca8f67783a1a6f",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_assets.py": "824f624a3e8eb95c433602594e659171c5f0c8bb2efd4204cc3821b946cad685",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_flames.py": "6c593352f60f76d522c8cdc01e8ec969c8d8853724d0b1fa0c5f20fdbd2c62fd",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_flight.py": "a5fd1a21bedf07fc02670d40c8bf6fed3d4f190fadad3f23d5984fdb882e1f25",
+    "D:/FPS3D/FPSGAME/Tools/Skills/build_fireball_slow_burn.py": "f0b1bf4d16607603e13d25a37fc583c5a4ba6042910c3923909532af139bcf99",
+    "D:/FPS3D/FPSGAME/Tools/Fluids/fluid_contact_nodes.py": "a7473fdf3e1b1a48523a53e1913ad5bb2c5d53f2ad4254b01999fa3d6ef6b489"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/asset-inspection.json",
+      "sha256": "2c48d967fe66a3042262ede0767c62d6b8e1d1ac58aa6febdc518c57f88259c4"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/assets.json",
+      "sha256": "7eb59471cf9cb68244f2a937bfc5d37ece0ffed1ac76e7afc7cc9462564ebc69"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/FurnaceCasting.blend",
+      "sha256": "a3f430c05ff555417f469e9d04d6787320a639b20e7a2c7d9ccce582501d3864"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/geometry.json",
+      "sha256": "818cb0634e5ac2ab593d9fc9d74c89170e842336c8c960fe55996f9190dc45ef"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/receipt-20260926-171807.json",
+      "sha256": "7eb59471cf9cb68244f2a937bfc5d37ece0ffed1ac76e7afc7cc9462564ebc69"
+    },
+    {
+      "path": "SourceAssets/FurnaceCasting20260926/SM_FurnaceCastingSurface.fbx",
+      "sha256": "07d51483cc8332a023bfa4c27641865c414e747c280a4460bf1ebbeb37fe55ea"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/assets.json",
+      "sha256": "e612090385cd5d7a8cd1e7f5bed32ea14cb8760cfdeadded1d6aa9a0be1209a0"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_author_direct.py",
+      "sha256": "ad60cface23279b21806d63bb00094e8a07e822b7007a553237a68adf48a8135"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_ghost.py",
+      "sha256": "bc261d64eb4aa4354e8e613b7d8eccff7faaf67a64de2cf899b0c1f954b6ee10"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_layers.py",
+      "sha256": "80f063ab75363c14b7d2e48073c5876dedd5353703841644bb73fc44282463f3"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_name_vs_tag.py",
+      "sha256": "999f1cea19f877672b418af9c243b21bc8506275b23697af8ec4ed45d6a25c04"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_replica.py",
+      "sha256": "4a3d9356664fe9de6164bdf98b4c6b9808bbff83657bf8f668daa4c0bba8cd92"
+    },
+    {
+      "path": "SourceAssets/FurnaceTapMetal20260925/Probes/probe_tap_user_params.py",
+      "sha256": "863aefcfdc834b37468bd8de56081fd49958abc6c59a0a2885fcaca86d2a98a0"
+    },
+    {
+      "path": "Tools/Fluids/author_furnace_casting.py",
+      "sha256": "71d57fb66b993b41210a4b5bc85782fc3f4ade5467f35cb0893a5d94fe01d7e5"
+    },
+    {
+      "path": "Tools/Fluids/author_furnace_tap_metal.py",
+      "sha256": "87d6c1cebe71f61696a3531b70d37f2f41701a656aacffc89d1b8e8ab18604fd"
+    },
+    {
+      "path": "Tools/Fluids/build_furnace_casting_mesh.py",
+      "sha256": "997957b41561d415ac9aacdca036709430a6e51cacf9404f01f275c4a715a309"
+    },
+    {
+      "path": "Tools/Fluids/furnace_material_graph.py",
+      "sha256": "5dc2feb2acad658ea68068015a24fe86ac989783a01b34b45b0ca54686227af5"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/M_CastingDroplet.uasset",
+      "sha256": "304f20cb87cd54e57b9e642480ab0e368f85c63f0d2da07dc3a33e62a9ed0a58"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/M_CastingPool.uasset",
+      "sha256": "96ec6c98eb7cebb57fab93fd905343a81a7780f5c348b970da52cfafc808926b"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/M_CastingPoolBuffered.uasset",
+      "sha256": "89e85c6207002723eb12f7136d4c4b4a87fa103d35edc816fc14a52bb4a3e0b5"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/M_CastingStream.uasset",
+      "sha256": "2f30cb832baf82b2b0cfa7101465ad4613150d0d1b34dc970f8b5f8228019458"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/M_CastingStreamBuffered.uasset",
+      "sha256": "bef7f02c0c6de4a2d9d8d11490e42cc0b1e1f5aa5a66874d652f7e312e0c9881"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/NS_CastingDroplets.uasset",
+      "sha256": "65633ad13f92762fe97cbf4b20be0eabbb82a185cf78a468b2617aa9bd09ba42"
+    },
+    {
+      "path": "Content/Fluids/FurnaceCasting20260926/SM_FurnaceCastingSurface.uasset",
+      "sha256": "063cc018cd21add6130f490c9275909ad691d9f83f6a0677b0fd515151238b75"
+    },
+    {
+      "path": "Content/Fluids/FurnaceTapMetal20260925/M_TapMetalFlow.uasset",
+      "sha256": "1d685a7d06304ff122e121a56cd618025035de1d0f01fdc75ea8c9b98da828f6"
+    },
+    {
+      "path": "Content/Fluids/FurnaceTapMetal20260925/NS_FurnaceMoltenTap.uasset",
+      "sha256": "6f1523adaf6867e32a8201a148e03985c7c5cc5f51f580f896edc0988b17d73c"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-FLOW-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-FLOW-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-FLOW-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "浇铸面 1166 顶点、2112 面，11 组数组均一致。出铁口、九种产品和四道货架沿用正式绑定。",
+  "retained": "熔金流和池面以 Buffered 版本为显示入口，旧基础材质和存档兼容照旧，四道成品架按产品映射。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

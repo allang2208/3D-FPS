@@ -1,0 +1,9 @@
+{
+  "id": "IT-DRINK-SODA-R01",
+  "files": {
+    "SourceAssets/SodaCan20261003/SodaCan_Authored.blend": "9a96ba965941c7f6fda3d4f653d3c3f8a45dd73b16136da9efc23b123dbaeeda",
+    "SourceAssets/SodaCan20261003/SodaCan_InventoryIcon.blend": "68a5a033ffd6e59c9274b7a422e6018e39e8c45c158292394a48880db9928ef4",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/export_blender.py": "09538200623ab52db57192b607f16a12186344f9951c645eb0499f64ce2181cc"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

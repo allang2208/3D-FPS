@@ -1,0 +1,21 @@
+{
+  "id": "BRD-BODY-R01",
+  "files": {
+    "Tools/PlayerBody/author_food_native20261010.py": "28ea789b9f5d1dc7b0f09b92bd9e8d2c5f96ccdf56cc03b2cd1b37a45503964d",
+    "SourceAssets/ThirdPersonWizardDrink20261010/authored.json": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+    "SourceAssets/ThirdPersonWizardDrink20261010/inputs.json": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+    "Content/ColdSteelData/potion_use_motion.json": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+    "Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+    "SourceAssets/Consume20261006/food-geometry.json": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe",
+    "SourceAssets/Consume20261006/contact-anatomy.json": "b7df477cac5636e1cca967a53bad53a96524ca9c55432fe46f4bfbf02e547e21",
+    "SourceAssets/Consume20261006/baguette-grip.json": "d3d8484818a9ef02c0ba38c5fdbe2954e884b5c162b92952ff36439cd00b3ad9",
+    "SourceAssets/FoodGrip20261003/publish_food_motion.py": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+    "SourceAssets/FoodGrip20261003/grip_profiles.json": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f",
+    "SourceAssets/FoodGrip20261003/natural_food_motion.py": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7"
+  },
+  "programs": {
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/compare.py": "ad96d5093a2e5de64f66675b930a0126530be531dd4cfe8dac13b44f8b7e7959",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/rebuild.py": "7760a61edf041f1e7c24b02e7b7a538907c3c91addf567d252a9bf104a1c59e7",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BODY/stage.py": "3949ef41c308b821820282fa324b6de1b725224c3a2a458698443b2e1bb86e60"
+  }
+}

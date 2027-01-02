@@ -1,0 +1,2415 @@
+{
+  "id": "CF-SPOIL-R01",
+  "title": "腐败食物制作及转换",
+  "baseline": "底册 6b1e207f8f、bad5980dce。spoiled_food 20261016 正式入口及后续修订。",
+  "scope": "独立腐败食物制作源、图标与转换使用路径；不改存档和腐败时钟。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "spoiled_food"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SPOIL/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/rebuild.py": "f126ad07046ce04cbb9377cd2649421da67f54c64fcc645e31d96dc2ec6cd612",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SPOIL/inputs.json": "22dab58a21657cb5f68282d3353805a55e632c3c0b2c1e50821df9f653b94f76",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SPOIL/README.md": "53d886bc6b4e61d57507f2aa4b185bcce588c8b81a8e533d5b57afcc378d75c8",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SPOIL/rebuild.py": "96784c1c3adaadca19a4ba2d700418bccd84534088110e18195d5e8eb6e54615",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": null,
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/ColdSteelFoodModel.cpp",
+      "sha256": "51d6193ec6e02cacbd247b5ace6fafb229508012a6e6053c331980baec0bbef2",
+      "bytes": 3304
+    },
+    {
+      "path": "Source/FPSGAME/Items/FoodSpoilage.cpp",
+      "sha256": "444f48932eceb137160c94fcb183e03b63708ac4861a1a61a3bab45d00c1b4f3",
+      "bytes": 14426
+    },
+    {
+      "path": "Source/FPSGAME/Items/FoodSpoilageClock.cpp",
+      "sha256": "36ec7f538a8759398a05fda61633eb9c91b493e2ba481b302585e8afa4c20748",
+      "bytes": 3043
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/SpoiledFoodVisuals.h",
+      "sha256": "6598b6a5ea371b3105452b9e2eb12247fb4a28e4b23eb9df4107857b8bf9c6c5",
+      "bytes": 340
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-223957/FPSGAME.json",
+      "sha256": "82315d97cdca64455b9bcf1e8040f3180a64d5486d7018a0598998902b7f22c8",
+      "bytes": 48306
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-223957/FPSGAMEEditor.json",
+      "sha256": "ae53af142a9e00704baa92cfdd95162f6375e2fedddd1a2e1531280dca328e87",
+      "bytes": 71487
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-223957/result.json",
+      "sha256": "8e5744c597807616b87513fb32c4f82e05b71a092c5cacadec4b3b102e74b43d",
+      "bytes": 123
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-230835/FPSGAME.json",
+      "sha256": "046b614f1e43419e00c7446721993fd2d0c7f7ee4d86f7320121d280ac118e54",
+      "bytes": 63390
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-230835/FPSGAMEEditor.json",
+      "sha256": "950c76af68d685453bb3c0392179eb1413e584a04dc382b508ebfd3bf6184540",
+      "bytes": 17375
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-230835/result.json",
+      "sha256": "e967a8ad294a63d8d112a6bac6fb5badee6111ac0d761dad827e0157fc2a6bee",
+      "bytes": 181
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-233507/FPSGAME.json",
+      "sha256": "91be4902dca855763fa78a04e4032f9d93ed8a310e76d93edc518e78309c854c",
+      "bytes": 56278
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261015-233507/result.json",
+      "sha256": "e65fc471338ddab1e4c016f4086bf582c98a93eb2cd6a634eaa7b89d4ca929eb",
+      "bytes": 101
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-193803/FPSGAMEEditor.json",
+      "sha256": "95f4746a60fc23068d171e68893281ce4903231d4fc6a9c9d02953b80565d74e",
+      "bytes": 76282
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-193803/FPSGAMEEditor.log",
+      "sha256": "fd877cc14ba462dac881012d34eeec6d6af5c707249c6fb5a62bc782e7b86275",
+      "bytes": 32418
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-200855/FPSGAMEEditor.json",
+      "sha256": "1c78eefcd08174661547907d7ff62b37c216afe0a1ad18f6913104663bc69b2f",
+      "bytes": 201302
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-200855/FPSGAMEEditor.log",
+      "sha256": "6799c368f14ff9b88e0de083ec543402109aa914ba2b206051800c272c7ba471",
+      "bytes": 82717
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-202741/FPSGAME.json",
+      "sha256": "e2f383b1c5ce14dc8f79c85e1a67aab815df8e3c0f76e71a29c34422e9cb4899",
+      "bytes": 18225
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-202741/FPSGAME.log",
+      "sha256": "3a660e1665a212d206d8271ff2a7b05cf61eb7227409db41524bc6eff4511528",
+      "bytes": 5614
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-202741/FPSGAMEEditor.json",
+      "sha256": "99f6c465e20b0fb6c1f7f5ece2347923d178128faaea65ae2b465fb7f9af5966",
+      "bytes": 18401
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-202741/FPSGAMEEditor.log",
+      "sha256": "52ae836153a445289d3610f801f1d0bc4c9b43bd05e9a751cb6589a4a2de2a88",
+      "bytes": 5707
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-202741/result.json",
+      "sha256": "9e2671b2e37ab69ed195a486bb9f7c7bb3e5172cc2a58b09d1901cf89dbec62f",
+      "bytes": 123
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-203328/FPSGAME.json",
+      "sha256": "3cd967c53b63275e8587bb06eda3df756acecea18bdc0abff0cfbdfefb78a503",
+      "bytes": 71493
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-203328/FPSGAME.log",
+      "sha256": "a427140b792bf9e909c5059c45098e536052cb4d814dfc5282d284e192859854",
+      "bytes": 31023
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-203328/FPSGAMEEditor.json",
+      "sha256": "c5c12a1b7aa3090b53a4a894bb65c1959f3e30b659d7c330a5190c529e15c8bd",
+      "bytes": 71757
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-203328/FPSGAMEEditor.log",
+      "sha256": "ceafdde4d73ab0798539310d2c0733436b5058fa6a6799f616c2b979a3624f23",
+      "bytes": 31284
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/20261107-203328/result.json",
+      "sha256": "31e42907fbc878eed1ac620a9a41a91b575c3d0204c10d86752029a7624973bb",
+      "bytes": 123
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/build.ps1",
+      "sha256": "e34786d4b261a0221bf12128951c647ea7654007456ed1843983dfffb03a2ab7",
+      "bytes": 3266
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/Campfire/checkpoint-before/CampfireCooking.cpp",
+      "sha256": "cca5347134bf27df207e3c937805eb527053a360e7fc02d78dec8df1d501d06e",
+      "bytes": 15906
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/delivery.json",
+      "sha256": "3e54a7bc380a8e8d6b8be780c44983d444496a58f3d7d85910d07f47bb50a4cb",
+      "bytes": 11889
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFollowup20261018/ColdSteelHUDWidget.h",
+      "sha256": "113ba90887c6ef570f30ffed656fde531fa36d63d0cd5b94fe7088939d26e1b5",
+      "bytes": 35126
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFollowup20261018/ColdSteelInventoryWidget.h",
+      "sha256": "6b45609928b3b0e4f596747028f7dfbe8cc7c7865e470212fdb74ddc173d8aaf",
+      "bytes": 7997
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFollowup20261018/ColdSteelItemTooltip.h",
+      "sha256": "fb220b390f83c68ee0d4f1053e33351a23a477783be5ebedf3b3c0376bfc0513",
+      "bytes": 4292
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFollowup20261018/FoodSpoilageWireAudit.cpp",
+      "sha256": "02a29d46679931180eebd3e2a57f2af1e3e4f57c701314bcfd17201a5c5bb3c6",
+      "bytes": 12229
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFollowup20261018/FoodSpoilageWireAudit.h",
+      "sha256": "bb81f65434b395cd95919ac436c004b7fb34cfb897fe5885dbb3448517810c17",
+      "bytes": 1782
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFreshnessRefreshFix20261018/ColdSteelConsumablePresentation.cpp",
+      "sha256": "43bd8d64d0a9fd793341042051824810239a2267d13ad96a3ca89db0200dd585",
+      "bytes": 11163
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFreshnessRefreshFix20261018/ColdSteelConsumablePresentation.h",
+      "sha256": "1db1de7b5fccfdd98f76735e6a874cbb47111277687b0b5854c9555dcb0f28b2",
+      "bytes": 1388
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFreshnessRefreshFix20261018/ColdSteelItemTooltipData.cpp",
+      "sha256": "4bdee7eac1a0abf761ef3bd91adf718ce521a33288857d5603285860c6ee4ac3",
+      "bytes": 62110
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeFreshnessRefreshFix20261018/ColdSteelItemTooltipData.h",
+      "sha256": "d502359fe260cefe90bea73c04ab5ef6288f97d92d1dff9710062eb859a2a42b",
+      "bytes": 2133
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectDiagnostics20261018/FoodSpoilageHUDAudit.cpp",
+      "sha256": "987a02433f91e3a45d34420bb3945ba0280e894de738f66a0e3b16946fea4994",
+      "bytes": 10960
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectDiagnostics20261018/FoodSpoilageHUDAudit.h",
+      "sha256": "eec1fb5fdc3784d774ff2fa4a2ac419e458b8e52dfbefba7dd1e2d236e0abb6e",
+      "bytes": 582
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectDiagnostics20261018/FoodSpoilageWireAudit.cpp",
+      "sha256": "519670938886097e0bdbc164218ecb4990d65a615b8e98d98fa51118ce835424",
+      "bytes": 16812
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectFix20261018/ColdSteelFoodModel.cpp",
+      "sha256": "699c178cbed954e75e77ba3bfa82287bbec793140ee34f452749b01546a6701d",
+      "bytes": 3453
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectFix20261018/FoodSpoilageClock.cpp",
+      "sha256": "a6efeb9f7e07924b989a3fe88dbf1d8e1160834af3e937dc3de8b3ec3c0f34ce",
+      "bytes": 2647
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/BeforeReconnectFix20261018/receipt.json",
+      "sha256": "24f88e8fef15aaf339076d0d63d902f83ae979c5bd2de9755822e05089f86dfe",
+      "bytes": 485
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil15-20261015-234042/build.json",
+      "sha256": "b5b9f97738377aeffe16d9184cdacf4bae7719c9e4a73b86916920a90eff995f",
+      "bytes": 253296
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil15-20261015-234042/result.json",
+      "sha256": "aca7d73e46c824aaba0c116ee1b5d303508e29b62cfd249cf6871c5b8c414934",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil16-20261016-001328/build.json",
+      "sha256": "079c8cbf10499bfdf79a210789c2dff1bdf2a2c543ccb676a8427810e8aa62d8",
+      "bytes": 122098
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil16-20261016-001328/result.json",
+      "sha256": "6be6ea3b7580d9e846aea9c049341cc3cbe3a692406e0c84ec4a9b51c7ba513e",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil16-20261016-001434/build.json",
+      "sha256": "a8d7c42efc4a72fa8c939dd582740c38e3376b3c6260b507d2c64399487486d8",
+      "bytes": 78453
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil16-20261016-001434/result.json",
+      "sha256": "9431e3841831e477acececc165934d90902c0b724c380e9f948120b566ea7fdf",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-173837/build.json",
+      "sha256": "3fa4905bc6520c74dcf352c7d2d10440a2f82dc54fe575a769dad90818d25395",
+      "bytes": 233546
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-173837/result.json",
+      "sha256": "1566f954e3acaccc664c012c2f1a9adf78b8bd4681e116ecc42f76054d3e2305",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-180931/build.json",
+      "sha256": "17fd74067717cc438c958eddd8ded6fe18d4cc482645a08b70f34eb997df622e",
+      "bytes": 83568
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-180931/result.json",
+      "sha256": "05d76925209f5376272e26a6fc5727f29c1b0cc211d0f372ca22e1ebc225d813",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-182221/build.json",
+      "sha256": "5e8a3fd8a5e0265f78231390e98ea3bf41a711023e97d33420daef6987f884f6",
+      "bytes": 109636
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-182221/result.json",
+      "sha256": "d4a5690a5d2a70f75358a7b5a595038a773bf3528fc27f0b2788f511b8ea334a",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-184155/build.json",
+      "sha256": "c9916ae55328b3767bb8ca628cd37dd8ee91c96a33c0065c93f429e0349561fd",
+      "bytes": 86394
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-184155/result.json",
+      "sha256": "46179f1730a1f8f20b4cafd18dfd939dbae51df183a969f273158306530cf5c9",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-185217/build.json",
+      "sha256": "d9c9566f44a95263b242132d9267c20bceeb57083e1491237c1b0e15f3f58c92",
+      "bytes": 83593
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-185217/result.json",
+      "sha256": "8408bfda40afcd5a07bf087a46180e8c3595008858ba669a280f8ddbcab80013",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-190331/build.json",
+      "sha256": "7ed7df6aaacf752e5f9e614c74fab2591d591eb23ed52a54dbf36e911771095e",
+      "bytes": 83258
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-190331/result.json",
+      "sha256": "2718a3d17d44e57bcdb8e2f22603567d93352d0a5e31d1a8a1b0cf96ecaa81a4",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-190750/build.json",
+      "sha256": "70fd7adf9c176d29a23de17c61546d0fd1eea0e0d21c820e3ce0fcc30e487ac1",
+      "bytes": 86061
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/buil18-20261018-190750/result.json",
+      "sha256": "66480fd6c4979a7cda966eeda4018898fbbcb875d6d1998fdec657b0a4b1aeea",
+      "bytes": 136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/build_production_freshness_20261018.ps1",
+      "sha256": "167c72fcde536545b08ecf92606183010c6206d6f740064c322611db43a95c0e",
+      "bytes": 2363
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/build_production_reconnect_20261018.ps1",
+      "sha256": "a90b013ac995df5f8a3727d7ea5fc0033f362eae623e965de909486d31f80cb2",
+      "bytes": 2337
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/build_snapshot.ps1",
+      "sha256": "61520b587623b709e31c30006219daeb0c68565ce3bc8c0390fdb1863c0523fd",
+      "bytes": 1947
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/chicken-icon-reference-20261018.json",
+      "sha256": "c2de01105d8d24eddfef7d36502efe43552d642c64f9fc46ece8907d96e45261",
+      "bytes": 1482
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/collect_followup_20261018.py",
+      "sha256": "56039c4d2f4533f9202728c0dae6fcdc2e5887ab15d53a025adb16d557ef69ff",
+      "bytes": 6316
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/collect_results_20261018.py",
+      "sha256": "dab89c9fa6e6d9693a69a5015501187bfe6c60947579b7f4f942b9de4fa935c9",
+      "bytes": 7356
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/core-pass04-queue.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/core-pass04-queue.json",
+      "sha256": "209c57be786a379c3062c03ad798a1d5eb834c88063568b9ee271a0587431ba8",
+      "bytes": 201
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/core-pass04-queue.out",
+      "sha256": "c96897f2c29d9786b0a7926d3f5043e0346fa3a2291059512efa7413b6644773",
+      "bytes": 1736
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/core-reconnect-20261018-03/launch.json",
+      "sha256": "a768774110567885dd05b635fa73ee1cb9227dac537df129adc1e3908de54736",
+      "bytes": 460
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/core-reconnect-20261018-03/Saved/food-spoilage-runtime.json",
+      "sha256": "75c002760c4f7819d9a5292f2d419b62428aae91e9d695c82a86d0a2202dde05",
+      "bytes": 26226
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/hud/process.json",
+      "sha256": "d8b5523a08bae66ea7b0a30ae6ca8f0a26fb71f23dea966c49d1d087afbc0764",
+      "bytes": 83
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/hud-launch.json",
+      "sha256": "ca052c1cb72c26af816b10463ac6ccf923b48e6bcb05cc4a80989b09180888e0",
+      "bytes": 230
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/first-client-result.json",
+      "sha256": "a100d13c9367f4b9a86084a8ada1a8506edd5a7cdb2354dc82d7e680564cde93",
+      "bytes": 409
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/guest/process.json",
+      "sha256": "496b66577635f33ec221ba22e26db6d054a60e3cd9668d7612266dc35ab181a2",
+      "bytes": 271
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/guest/Saved/food-reconnect-stale.bin",
+      "sha256": "676bc116e19a359eebcca1d99281c9c9aaba8f18c45b6b95d5574e44a87876e4",
+      "bytes": 4843
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/guest/Saved/food-wire-result.json",
+      "sha256": "25a6c86caf2a751b32673ed702250c6d0666254a24b686ac106a787d5f34ac4c",
+      "bytes": 500
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/guest-reconnect/process.json",
+      "sha256": "80364f31613b3b47071af06fd97e35bdf565d0525d536651485e822344737dd5",
+      "bytes": 281
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/host/process.json",
+      "sha256": "6879e215c42244b27865394e8e4bc6076d1e926aff662d757ed31827cc78ce50",
+      "bytes": 267
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/host/Saved/food-wire-result.json",
+      "sha256": "477c22e15682b5f01c186b3923600ba4ce556d6274eb74fbb4990e7d6f9c89b4",
+      "bytes": 790
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network/host/Saved/SaveGames/ColdSteelMP_Profile_8168AB134D23038438949E995FAA29A2.sav",
+      "sha256": "6a4c69f988f8234eaf3b404d9954732234690d7e3fa478773eab66792593fa69",
+      "bytes": 18250
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-01/network-launch.json",
+      "sha256": "c5e2a19285e795bef333d57bb32b299b873e9b25a979792632e0a9d3f13c4b9b",
+      "bytes": 235
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/FixtureSources/FoodSpoilageHUDAudit.cpp",
+      "sha256": "fbeaf54d9edd5d42d25dbced56c03473a65a19655a493606c268ee315a2ceedb",
+      "bytes": 11256
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/FixtureSources/FoodSpoilageHUDAudit.h",
+      "sha256": "7293571b3236a42e691823484504869d59de933e12635e4b836eebec45c831f3",
+      "bytes": 588
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/FixtureSources/FoodSpoilageWireAudit.cpp",
+      "sha256": "821d449f3090ce122cb78ebd5179039e0b65a2b770c4470304d6465e2b3d56bc",
+      "bytes": 18727
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/first-client-result.json",
+      "sha256": "44ccb85a4e46b26a54d8fad0f2682028c843a1eb461d998f2f068058ed7a7f57",
+      "bytes": 423
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest/process.json",
+      "sha256": "0f9602194e0daa050d0aac38b8b2a9af146b5af75379dde8bc36a14477853b3c",
+      "bytes": 271
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest/Saved/food-reconnect-stale.bin",
+      "sha256": "d80b1d6c432726d1256feb2a29b173e5b795c7496331f5fdd45396ceaed99574",
+      "bytes": 4842
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest/Saved/food-wire-result.json",
+      "sha256": "514c982fdf938586bbcb0f5ab0a427bff6e83e540054000013f372f7ccd00eb0",
+      "bytes": 514
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_followup-20261018-02_guest_A.sav",
+      "sha256": "12ef949f22c8b922ad7edca181d2574e4080830587e2c23e88868f0d9e4a2e14",
+      "bytes": 29538
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_followup-20261018-02_guest_B.sav",
+      "sha256": "59db4b5d6adb97a539bf389ec9925b45b657a1c68578925f45b87b31b3dc96b5",
+      "bytes": 29538
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/guest-reconnect/process.json",
+      "sha256": "68f234559fb96861da42d0579b2026cfd106f9c3255a2dacbc0f9d5cedb6efc5",
+      "bytes": 281
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/host/process.json",
+      "sha256": "b5b078f97e2f85ef9253adc01da38446e9a18a89d4995535661fff1b30f52546",
+      "bytes": 268
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/host/Saved/food-wire-result.json",
+      "sha256": "0682da4deef98d85bfd7c7ac1015e8576e953a2b636e633e01c404ffb95809c0",
+      "bytes": 762
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network/host/Saved/SaveGames/ColdSteelMP_Profile_E14B65CF4AAAE762B182D5A346DA9CAF.sav",
+      "sha256": "50d8c0279512b1f1a0844ed576b857fa42e6e5771db96408b61afcdbac6c118f",
+      "bytes": 18022
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-02/network-launch.json",
+      "sha256": "5ccfd33ccbcc9e50608c5dda4e08f4eae02901a8e7dfad5221340f9fa823d267",
+      "bytes": 235
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/ColdSteelFoodModel.cpp",
+      "sha256": "d43df9637ee78bb73f3c7c9c53927a8bef31bdb1d067a938de0502e4030065b5",
+      "bytes": 3472
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageAuditCommandlet.cpp",
+      "sha256": "c7c78eeaf974f6dd900037ab4aeab0bec50a6cc5b3c1bfb658006279d33abace",
+      "bytes": 42267
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageClock.cpp",
+      "sha256": "36ec7f538a8759398a05fda61633eb9c91b493e2ba481b302585e8afa4c20748",
+      "bytes": 3043
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageHUDAudit.cpp",
+      "sha256": "f1095f97003a208f98602f9fa3c2fee84c3c7c9bfff4262ed58a896526113808",
+      "bytes": 12182
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageHUDAudit.h",
+      "sha256": "7293571b3236a42e691823484504869d59de933e12635e4b836eebec45c831f3",
+      "bytes": 588
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageWireAudit.cpp",
+      "sha256": "3f0ba5a4524665e0cd8777d0f01eda16db47d53133d0f4ccd2e42fb97c3d5089",
+      "bytes": 19084
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/FixtureSources/FoodSpoilageWireAudit.h",
+      "sha256": "e2056b08e0b667b83a0962bdc5779bcb0b7bf82dfd96e702c4b5558c1446732d",
+      "bytes": 2035
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/process.json",
+      "sha256": "845fb9d54e3332c55ce747133b5751d1b8d75a97890c12ac74c51855b173951b",
+      "bytes": 83
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/01-full-hud-open.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/02-bread-hover.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/03-bread-aged.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/04-near-expiry-hover.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/05-spoiled-hover.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/06-reopened-hud.png",
+      "sha256": "8711cd118dd790f3c2df819dee3893854a3698b796931cbbdab75971ecaa8ca0",
+      "bytes": 3532701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud/Saved/FoodSpoilageHUD/result.json",
+      "sha256": "6691660dbc3fb9ccdc0c1ed75ed5d54b5d75bbee34cfdf99bfa13eeb67d56e1a",
+      "bytes": 1982
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/hud-launch.json",
+      "sha256": "74fc55198e1b7de9cfa989dd69863af308b98942bc7928f68e7b1596ba33a25e",
+      "bytes": 230
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/first-client-result.json",
+      "sha256": "44ccb85a4e46b26a54d8fad0f2682028c843a1eb461d998f2f068058ed7a7f57",
+      "bytes": 423
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest/process.json",
+      "sha256": "3f1474af13ce9e2e2c1526095ae0a61ba4d8f01017101cd7aa89cf132e5c3bd4",
+      "bytes": 271
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest/Saved/food-reconnect-stale.bin",
+      "sha256": "9b544574e10fe0cd4b6fc972d1830ae7f216dfa84a5a651b013e1ff14dfc434d",
+      "bytes": 4832
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest/Saved/food-wire-result.json",
+      "sha256": "e4b5bd3cc7faed8ea70fc18bbd49f149bf87022d0238f3135470c8fa8c170ba8",
+      "bytes": 587
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_followup-20261018-03_guest_A.sav",
+      "sha256": "31434ab8cf5a708fe3cb6387ab4005d4960b0ef13b653630b2c98015db05efd4",
+      "bytes": 29538
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_followup-20261018-03_guest_B.sav",
+      "sha256": "21207012bfc6403daa6434e116cf0cbfabd826ea848b096584e78c18f317f1ff",
+      "bytes": 29538
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/guest-reconnect/process.json",
+      "sha256": "aa62899721d200355efb2eded98bf9af78842f9e3f2acfe8ffae842cddda7422",
+      "bytes": 281
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/host/process.json",
+      "sha256": "e38d6c4fea703c65c51250fbb99d5ef412b61bc8eed0806183db87f074ef9540",
+      "bytes": 268
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/host/Saved/food-wire-result.json",
+      "sha256": "ebb1dd5c99727d47ada15e538e81f0be54b30485cb628185ec73f86b7f20b65b",
+      "bytes": 957
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network/host/Saved/SaveGames/ColdSteelMP_Profile_0002A3394FF6920E2160DFADFC220DD6.sav",
+      "sha256": "846a302da9b24870316c9e5a6296ce6ce4945723de65a9a15a9ad12ff1ba692b",
+      "bytes": 29643
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/network-launch.json",
+      "sha256": "111cd2674725a47bb1ac9e7cb81b374259fc0e70be28e79b12b8fb4ef3a96fe1",
+      "bytes": 235
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/followup-20261018-03/result.json",
+      "sha256": "51d3df8f596469d13891d1d6cb73632ac5b0dde3410b1081447886c5ceef44fe",
+      "bytes": 169
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/process.json",
+      "sha256": "9933cf976c4ca6c0585628524b5625414bcf34c24ffe6292fbdb7df02ee362e8",
+      "bytes": 83
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/01-full-hud-open.png",
+      "sha256": "88ab549e080e74538ffcda892de102c8398a4ba4023e03434696630274a38a8a",
+      "bytes": 116250
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/02-bread-hover.png",
+      "sha256": "902829ecba2621ab34f1d6ba24579e7c93af83d927af454a5b793ac1c6bfb5d5",
+      "bytes": 150017
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/03-bread-aged.png",
+      "sha256": "49587515afed1835d4641613f14cc518953c3bde2d0ad68a44e59c21132ea4de",
+      "bytes": 116669
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/04-near-expiry-hover.png",
+      "sha256": "59a364964952545dd46b0f5bbf22a21c8efd9e8226fba855a2720e5e68484268",
+      "bytes": 114052
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/05-spoiled-hover.png",
+      "sha256": "4c661c3ca8f4d828a2adf9d084e25e4b6869519edf912652791118579cb6155f",
+      "bytes": 336297
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/06-reopened-hud.png",
+      "sha256": "4b03a339d3ef7fe26d36b3f3ad7caca8743f754fff54f407d5bee8e820bff25d",
+      "bytes": 116275
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud/Saved/FoodSpoilageHUD/result.json",
+      "sha256": "ef199f7f60bdaecf3bdc9f0e4b0cee8fb77ff6febf0bce2d0de9daa118440c6c",
+      "bytes": 3068
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/hud-launch.json",
+      "sha256": "e77c778be2463cba94360310e175699a7fbff13aabba2e9783e65e9174a18536",
+      "bytes": 1742
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-04/result.json",
+      "sha256": "0ca9d2aaed66506463d3b3b739c366b984b9fc6107f1f72ef3d96b8b08bdb035",
+      "bytes": 139
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/FixtureSources/FoodSpoilageHUDAudit.cpp",
+      "sha256": "f88882bd5640df1cc00ff7344f9f8f3a9cf93f8f9925d1736fea119f65edb365",
+      "bytes": 13607
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/FixtureSources/FoodSpoilageHUDAudit.h",
+      "sha256": "7293571b3236a42e691823484504869d59de933e12635e4b836eebec45c831f3",
+      "bytes": 588
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/process.json",
+      "sha256": "e563243dff461b068e8226ae864d1b39fdb54702ad5306f5d00724cf8818f77c",
+      "bytes": 83
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/01-full-hud-open.png",
+      "sha256": "e041a05d2ed54057d0b0d0ff356b6b78d53a1f65e8d26c47cdd8b9468c487151",
+      "bytes": 116233
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/02-bread-hover.png",
+      "sha256": "6d5a7a4f5c96a0762e5c2a8f4ea20d7ecdba558300fe900a0fdca478b53afa38",
+      "bytes": 150213
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/03-bread-aged.png",
+      "sha256": "138dbc779db7a1b773f9bc39d7e5e51825c3d05a55a460a5356d2499bb46d95a",
+      "bytes": 150229
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/04-near-expiry-hover.png",
+      "sha256": "aa87ad90e540505ce0bdadb738e55225ceb54e67d8bf0b8ac25694293ed1f07c",
+      "bytes": 140963
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/05-spoiled-hover.png",
+      "sha256": "0f2f1145003221361b152896f11d5047487457a4e725ff09e36ac27f966857be",
+      "bytes": 128475
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/06-reopened-hud.png",
+      "sha256": "7826631edaef6803f971fd6c3be873d80cef5d35b87551d3aa1635e10cb713f6",
+      "bytes": 110082
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud/Saved/FoodSpoilageHUD/result.json",
+      "sha256": "a4351817f3cfbbe19d4b3b4ded70242ddc53dd0a95427089ef93b8b2a300cfaa",
+      "bytes": 3989
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-05/hud-launch.json",
+      "sha256": "de8055ce8c32103fe7cd4a4b126953cddae73dc97f7e1c284a57524cb21e31e3",
+      "bytes": 1742
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4b049056770c3444fd567ab88536a8df767431d839850c6895fdade2f066e38c",
+      "bytes": 11335
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/ColdSteelConsumablePresentation.h",
+      "sha256": "6817b73347f93edc1c122d1b74835294369e5853efe2e14310169f7d5a4b2dfd",
+      "bytes": 1557
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/ColdSteelItemTooltipData.cpp",
+      "sha256": "a0bb0487c0348752b96a1f792beb1fb972a341ca6a27c98dd42c2206fa9b171c",
+      "bytes": 62515
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/ColdSteelItemTooltipData.h",
+      "sha256": "6b95a04af4a94833f11e1a83b3a73c51b77bcb9383f78894df4e27ca4f3f510a",
+      "bytes": 2146
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/FoodSpoilageHUDAudit.cpp",
+      "sha256": "fc59bd4329b169a42baa894d81955088043bac0fee7ee95f7eacb1c502fece70",
+      "bytes": 13655
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/FixtureSources/FoodSpoilageHUDAudit.h",
+      "sha256": "7293571b3236a42e691823484504869d59de933e12635e4b836eebec45c831f3",
+      "bytes": 588
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/process.json",
+      "sha256": "9d9cfd6c823b21ded1e722092303a40f3ae3d1211e141defb831e34c1a30c7ef",
+      "bytes": 83
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/01-full-hud-open.png",
+      "sha256": "f954a2aef5ad68820e883f35263fcb104d8b1ab5fdb3cbf85ed5e643f89e47c2",
+      "bytes": 116346
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/02-bread-hover.png",
+      "sha256": "45a755db0e19ed3d88f201c389bdfa412e7ee8796a3e3483dc07048f376a1e9e",
+      "bytes": 150205
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/03-bread-aged.png",
+      "sha256": "1b7d64f7fc3f270de766924f7fd80b5bf1d393024df929a4410c7b375dff2768",
+      "bytes": 150415
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/04-near-expiry-hover.png",
+      "sha256": "b66d494e64e936f9788f266d0f8303261f41d6a7ec9434f4ab7c670e0156008c",
+      "bytes": 140954
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/05-spoiled-hover.png",
+      "sha256": "f60e48ad945d671b0b7fd690e4cb601a79a1a4bf7cb2de53dd43fcb42af5c46d",
+      "bytes": 128526
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/06-reopened-hud.png",
+      "sha256": "8c70dec3e9357783d9f1e594dbd0994639ac7c4ad9a9efb1f2cf0a823c76052b",
+      "bytes": 110165
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud/Saved/FoodSpoilageHUD/result.json",
+      "sha256": "811f5015aac82668d805f416b6871238894ff8ff2ab176105f928914157a1f66",
+      "bytes": 4081
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/hud-launch.json",
+      "sha256": "61109b6a29f75deedb8496bcb256f407c1644d08c992cf7e7c21147b80e82a0e",
+      "bytes": 1742
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/hud-followup-20261018-06/result.json",
+      "sha256": "8922db1db8f532a871e645a48b2b610aecf7c72e0706bd914ac242a3c45e7d18",
+      "bytes": 292
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/ReferenceAssets/raw_chicken_leg.png",
+      "sha256": "ca03936bae2384472e3f9124bdf792ce4ffdd657db74ae40e19530a94ff87920",
+      "bytes": 195623
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/launch.json",
+      "sha256": "63e240f2c53f13cae9177c8da1437e5aaf7dced114a08ab8d215ac2142c6d97e",
+      "bytes": 458
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/Saved/food-spoilage-runtime.json",
+      "sha256": "e7e70b5c1b56a8fbdb0d42d417b6b90f97714a8a98d6200af9d045925090c04d",
+      "bytes": 27516
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/Saved/FoodSpoilageVisual/bag-and-compartment-1280.png",
+      "sha256": "fdd78b167eaa4368e755b44ceb5c6e7416240d06ded87bddba98e140c804085a",
+      "bytes": 31392
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/Saved/FoodSpoilageVisual/bag-and-compartment-960.png",
+      "sha256": "af5e717391344e9d421263875754b08cfd58b8a1cb737d644cf1c85d16f6112c",
+      "bytes": 23566
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/Saved/FoodSpoilageVisual/container-1280.png",
+      "sha256": "fdd78b167eaa4368e755b44ceb5c6e7416240d06ded87bddba98e140c804085a",
+      "bytes": 31392
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass03/Saved/FoodSpoilageVisual/container-960.png",
+      "sha256": "af5e717391344e9d421263875754b08cfd58b8a1cb737d644cf1c85d16f6112c",
+      "bytes": 23566
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/launch.json",
+      "sha256": "d0d81da9a37b5208086135bf89964db1b28c0d1d9594013f40d8d9b0ac8ec40f",
+      "bytes": 458
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/Saved/food-spoilage-runtime.json",
+      "sha256": "d99e45fb2134be5479fb7ecd28acfc41ef88e814e9cdbd279362315af9e7e888",
+      "bytes": 28181
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/Saved/FoodSpoilageVisual/bag-and-compartment-1280.png",
+      "sha256": "9ae1c5bc3383c08d162fd584b978961459eb08d910d6dd46a79132b27fc82bca",
+      "bytes": 167407
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/Saved/FoodSpoilageVisual/bag-and-compartment-960.png",
+      "sha256": "3350cd569102da5715289110cf060c643442c92d71763810cd89ca38ae25d851",
+      "bytes": 128709
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/Saved/FoodSpoilageVisual/container-1280.png",
+      "sha256": "05bd1d8ccc36e791cdacf49ec036b82355fa8a34fd835c84485cb5315499a9e2",
+      "bytes": 109117
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/render-20261018-pass04/Saved/FoodSpoilageVisual/container-960.png",
+      "sha256": "5e86ec1ebf9f539486642f22205099e12104112181ac487114a14c7d89b21596",
+      "bytes": 72638
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/wire-20261018-pass03/guest/Saved/food-wire-result.json",
+      "sha256": "7bbf70ef733bb6f3646480c2769a3dfd574f0d916d86cb71d197fb9b226493a8",
+      "bytes": 549
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/wire-20261018-pass03/host/Saved/food-wire-result.json",
+      "sha256": "bd9c2918c26a8e697aa8361e8e444e513c8dfd2dbde883ec0aa6e57e8de7a448",
+      "bytes": 731
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Evidence20261018/wire-20261018-pass03/launch.json",
+      "sha256": "0e569753a237b452778b4e38353e6831ad5eb6a404682dbae07720f599f5aec1",
+      "bytes": 458
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/finalize_followup_20261018.py",
+      "sha256": "3e33499482b5fabe2535e0d56ed6a7c9661c8c0c4520c0e1e1904fa7f9a5a066",
+      "bytes": 5292
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-01-owned-hud-stop.json",
+      "sha256": "30549f5fda2ce0e1767b4edf255b7b6855e1ecf45d19b31bf218aec13ef021a5",
+      "bytes": 373
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-01-queue.json",
+      "sha256": "f536eef149a4fc5e7826f5e6af2dc4eb73462137b8176d542540fab6a0c1f138",
+      "bytes": 73
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-01-result.json",
+      "sha256": "a6bf7679ac49d25f3233c69ca3f534826e1b4d5d8cc9af9395c7dbf7227a49dd",
+      "bytes": 81
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-01.err",
+      "sha256": "96d88d7218b596b8cb9b6e13f0e177e2362e9a835e294d97c52fee58cff9fd5e",
+      "bytes": 546
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-01.out",
+      "sha256": "c93e4ba877b8c9f99b85e74ddc1db2d33296e4e1401a10da05be29f1dfd912c9",
+      "bytes": 822
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-02-evidence.json",
+      "sha256": "b1cb58d89f9d16d9f19908a0f43421bdf9cf2ec872763b63e97624680443d395",
+      "bytes": 7236
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-02-queue.json",
+      "sha256": "68c94be81de8c0299ddaea19971fd5279b61bbe0268f3b586c555fa32ec3eec1",
+      "bytes": 122
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-02-result.json",
+      "sha256": "6669a56dff08b8770bd962f16690b7282cf34f6011f6db5f17adb9b7b4c61f31",
+      "bytes": 81
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-02.err",
+      "sha256": "7350943a28ba31caf8ef1ea4a49c0491375b9b93aea1ca336f9d2495bf0b2515",
+      "bytes": 546
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-02.out",
+      "sha256": "5460656453a90a2e55930bb06273e439a5ff3137c84bd5e473dc88a619a97710",
+      "bytes": 656
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-evidence.json",
+      "sha256": "f0b676b7cfec0f1ee262caf970b6c064623f6b76551a088747a71492b8cbadcc",
+      "bytes": 14153
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-queue.json",
+      "sha256": "c0de3b395c8a4a99c43abb2496b7b40bd0562e2d1a32dd2d4769df85a45ec5ce",
+      "bytes": 192
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-result.json",
+      "sha256": "87bfb9893516cf90a610463610f0d6c08fc9c73a1b7b11abfb1f1e92903980e5",
+      "bytes": 103
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-with-hud-followup-20261018-04-evidence.json",
+      "sha256": "bc55b590a2702ff90ba01c695391234c26315969441e30cc27d5f0068e0b36d4",
+      "bytes": 19682
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-with-hud-followup-20261018-05-evidence.json",
+      "sha256": "c1a46cb13b2cd548c323228a493db6e5ceb21156cfedc3c4e7818ac2720d26e8",
+      "bytes": 20477
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03-with-hud-followup-20261018-06-evidence.json",
+      "sha256": "a33c8c83ed52daa3be362ab16a180a2c2518a92fab4311b997a89c91222a92c2",
+      "bytes": 25851
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-20261018-03.out",
+      "sha256": "0fa8abfbe455a1c84b1946ad6ea9fb2f7ff6950c00bd887480879ed554d8c491",
+      "bytes": 2205
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-failure-20261018-01.json",
+      "sha256": "53d8643dd6b5d006e398a6485c706a05c81fa57a15d7f9d5d8a998df36ce608b",
+      "bytes": 7407
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-failure-20261018-02.json",
+      "sha256": "d5e38d843a5c0729d88f1eeeeef1e12beec92985a6a41240143cd685e6e2a8f1",
+      "bytes": 5392
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-install-20261018.json",
+      "sha256": "b6bee710965543aaf6ce89505be534c9243fa3bc862023335ef3d8ecd8bbda05",
+      "bytes": 1538
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-results-20261018.json",
+      "sha256": "a33c8c83ed52daa3be362ab16a180a2c2518a92fab4311b997a89c91222a92c2",
+      "bytes": 25851
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/followup-visual-review-20261018.json",
+      "sha256": "02c0880a4230983df0ba4d72968e884ddcc936af7fced300151ceb88fb4b6cec",
+      "bytes": 2885
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/freshness-text-fix-20261018.json",
+      "sha256": "5ad95f1a675f44e0d5eb2f249ea1a79e782510fc33df41cf2aa1ad8891fefdc8",
+      "bytes": 2512
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/freshness-text-fix-20261018.patch",
+      "sha256": "76a9181f0acc2e89388358a732f090a7a77e1dcb1099975ce2a0bf73825016f9",
+      "bytes": 3772
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build-20261018-01-queue.json",
+      "sha256": "8a74af1c7b5b3a624bf6d5c7c8c752cce6345dceec6a45f932a093f000bda2da",
+      "bytes": 74
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build-20261018-01.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build-20261018-01.out",
+      "sha256": "7a9c5586b3fc73faf8e0e31c9a2acc7042ce709dd93bb797aff7d6d906e38669",
+      "bytes": 1116
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build01-queue.json",
+      "sha256": "7838cca76bbe45d7b47f66c2921c46cb5747975bef3f4976486bb416aff2dad2",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build01.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build01.out",
+      "sha256": "de1e4d635c69a6b7bcd1cd0cd5c75b1dda563d8015ac489ab09a64223099dbb1",
+      "bytes": 262
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build02-queue.json",
+      "sha256": "3e5db8a19015f8efe026068b84a017bd9b5b8c47fe5a6ca58ab685887197d283",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build02.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-build02.out",
+      "sha256": "3f89934b9487513985b1c257c79587b63ecafe87db70b34b849ee7b7010e7849",
+      "bytes": 262
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-installed-20261018.json",
+      "sha256": "a61bd7ec7aac639b50a9be8eff8907a13dd44fc4228ef53393689273476ffd2d",
+      "bytes": 1132
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/harness-installed.json",
+      "sha256": "7e2419d25a75d13ba05275425871c05894436ead06b9f5b7213931d27afbed59",
+      "bytes": 1132
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-04-queue.json",
+      "sha256": "acde7ec2729b0bc06eac556d8fd51ab44e8e63c8bb2f8e10730278195fc3d546",
+      "bytes": 189
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-04-visual-failure.json",
+      "sha256": "22b3d4ab4b24c6925a14ba9ebd84752b237d752c22909c014aa83e731b433574",
+      "bytes": 1539
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-04.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-04.out",
+      "sha256": "3c80604affbfd8f9778c505fd03ea058a92598e07268c3eb239c0448af12894c",
+      "bytes": 243
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-05-queue.json",
+      "sha256": "55972cfa76c632471716f8d8b10b6322671b506613814bb7876ef637c249e93d",
+      "bytes": 74
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-05-result.json",
+      "sha256": "53dfb6369ab6dad43b4eb32715e84dad0a5218558eca476a50d140dfd76971cd",
+      "bytes": 81
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-05-visual-failure.json",
+      "sha256": "7aff548bfa4c816f4e0daa369266f9d8c6718a2a1e0a08aaf77e911cfa80ab57",
+      "bytes": 687
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-05.err",
+      "sha256": "82c1652eeab12fe8f38336092ecd463de7463129d35d0b7169d2b09454fce310",
+      "bytes": 4523
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-05.out",
+      "sha256": "1825047732125ddaed011f923085ca51b744225c451f032ad0e25ed3ccca4962",
+      "bytes": 368
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-06-queue.json",
+      "sha256": "ac69a095a4a16999eed8b91be15628f561a2ef9baabea6b23931c5deebaf8cb4",
+      "bytes": 74
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-06-receipt-recovery.json",
+      "sha256": "91f65c9562ceb4d848a472940b72e35336a7aa9b97519bcfaee4a0c5d171c3fe",
+      "bytes": 872
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-06-result.json",
+      "sha256": "29bd1db08963e4ae7155fc80273ffecbe3583699a5c9fd6a918df11c087b0137",
+      "bytes": 81
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-06.err",
+      "sha256": "6639d4e948206f0f3447b3a1902c864728f1e1da9444bcb4a6be52719abb3947",
+      "bytes": 4615
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/hud-followup-20261018-06.out",
+      "sha256": "089654eeb89a33edca437f4087167171334063245210b7fc3fe3a5635d5a8554",
+      "bytes": 615
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/install_followup_20261018.py",
+      "sha256": "b67f9faf3d0d8a50cbde939220b75fba5ae4a5d0911913d0f2cec5763216af21",
+      "bytes": 1860
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/install_harness.py",
+      "sha256": "8401f07ff392612d145382541af960595bb20aae3dcf7c678488bbfb601e5320",
+      "bytes": 3841
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/latest-results-20261018.json",
+      "sha256": "a08168cf5a772796a160248c1d08daba29bed39ea4aa6f506cf280e262088455",
+      "bytes": 13268
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageAuditCommandlet.cpp",
+      "sha256": "c7c78eeaf974f6dd900037ab4aeab0bec50a6cc5b3c1bfb658006279d33abace",
+      "bytes": 42267
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageHUDAudit.cpp",
+      "sha256": "fc59bd4329b169a42baa894d81955088043bac0fee7ee95f7eacb1c502fece70",
+      "bytes": 13655
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageHUDAudit.h",
+      "sha256": "7293571b3236a42e691823484504869d59de933e12635e4b836eebec45c831f3",
+      "bytes": 588
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageRenderAudit.cpp",
+      "sha256": "39f7e21a7cbfaa2eb453963cf9f4121c78f17a48d544385200e53049b40c2b34",
+      "bytes": 6620
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageWireAudit.cpp",
+      "sha256": "3f0ba5a4524665e0cd8777d0f01eda16db47d53133d0f4ccd2e42fb97c3d5089",
+      "bytes": 19084
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/Native/FoodSpoilageWireAudit.h",
+      "sha256": "e2056b08e0b667b83a0962bdc5779bcb0b7bf82dfd96e702c4b5558c1446732d",
+      "bytes": 2035
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/preflight-20261018.json",
+      "sha256": "43a1c4cd0b9654e44dfa20101675b547aa815f746e9ef7816cf0ceaf1bded48d",
+      "bytes": 25944
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/preflight_current.py",
+      "sha256": "84ef7fd94b03e623120698688b47f07664da2bfe8a2405016a1c1abe9ab670cb",
+      "bytes": 945
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/LightingConflictValidation.cpp",
+      "sha256": "edc613908cc56e875157ae245af8f3e1411f1a9eb97538d1dd985b29a9c913be",
+      "bytes": 4021
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/LightingConflictValidation.h",
+      "sha256": "368bd8eba618f20613463301132dd49845e6e711cccfd1dbd23d2976ab463f5d",
+      "bytes": 106
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/RainUpgradeValidation.cpp",
+      "sha256": "b92495026605f87ab325cc9f6aa07e68d1eb3422d60373081124b4b2f0389d5c",
+      "bytes": 19957
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/RainUpgradeValidation.h",
+      "sha256": "cd2ac67a86da508216c1e6c74583de91ff5a88493a18f1d004de7297af26bca1",
+      "bytes": 101
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/StormCloudComponent.cpp",
+      "sha256": "5e99abb2a5fe07a29735ff5f96c3eab26e92091af275c59e8e9e87ef60705bb0",
+      "bytes": 14723
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/StormCloudComponent.h",
+      "sha256": "dc0ea4a1f693291634667ca87ac1709fbe8c77bca09247e1b746c34e28f2950d",
+      "bytes": 3301
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/StormCloudValidation.cpp",
+      "sha256": "56590b2089129df438b78a4bb5a1733ded99c8698a008b9848338a702c36c370",
+      "bytes": 9529
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/StormCloudValidation.h",
+      "sha256": "977391f9ad53b99e12a1cdda584e0c395fe9614dec26012a0f3e562b98f6428e",
+      "bytes": 100
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/WeatherPresentationValidation.cpp",
+      "sha256": "11f8568920b6f17ef764513de7873358bc4d2c69c3e256ee066130a000241a0e",
+      "bytes": 10415
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/previous-snapshot-only-20261018/Source/FPSGAME/WeatherPresentationValidation.h",
+      "sha256": "119588369090b5f86afe3b255d025b31aeee6eee19734f10397a9355c55288c7",
+      "bytes": 109
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/production-reconnect-build-process.json",
+      "sha256": "9cd4a3e5918d23c771f8801d16a9b9bd0843e512c7171b6b311b10b0f71007f6",
+      "bytes": 74
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/production-reconnect-build.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/production-reconnect-build.out",
+      "sha256": "e996fa30c7b199ce043a5656e0322b130c297ccfdddbf3cc12ed251025132ba9",
+      "bytes": 162
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionFreshnessBuild20261018/FPSGAME.json",
+      "sha256": "bfea8a9c65168afed1abe891ac5d920c6ce66db4adba877ff5ba84e502bc42cb",
+      "bytes": 55522
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionFreshnessBuild20261018/FPSGAMEEditor.json",
+      "sha256": "3609995ed3bc58b5f240bdb69c2ad40df7e04429c036e7293d5984583f883e10",
+      "bytes": 60491
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionFreshnessBuild20261018/result.json",
+      "sha256": "2cb661924a73b539811d88ead8eeeec2785c4d8008f43123a527da13e1d93ec0",
+      "bytes": 832
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionReconnectBuild20261018/FPSGAME.json",
+      "sha256": "516d3b3e1814b2aa16125059b3851bf2940d138eeab8a0935387fe0041682449",
+      "bytes": 53136
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionReconnectBuild20261018/FPSGAMEEditor.json",
+      "sha256": "6b596c72279f8038ef6674ccd080a4b43dcc50563055b4bf8448d5b85c53768e",
+      "bytes": 54618
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/ProductionReconnectBuild20261018/result.json",
+      "sha256": "8fc747ab07ab1f3dc7a201beaa843006e0c3b423940b4988cb9d0466973186d1",
+      "bytes": 832
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/reconnect-fix-20261018.json",
+      "sha256": "6850fae8620636b6242f64eb70137f8a62a5fb9cbaf0bd7d047f7a5a97a982d7",
+      "bytes": 2349
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/reconnect-fix-20261018.patch",
+      "sha256": "b73cca5d1fec76da47055b7a1f96b8e273bf1d7175964f021f1daae23df00b4c",
+      "bytes": 2020
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/record_resume.py",
+      "sha256": "7a88f43a75721011d49547e2675523350daa41adb3abdfb38636d0f4c2c63950",
+      "bytes": 1664
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/refresh-20261018.json",
+      "sha256": "74b150b1053be67c1978ca4ea057bd6610ea953886c39393c0ef7c4be642b896",
+      "bytes": 387448
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/refresh_snapshot_20261018.py",
+      "sha256": "e878c1962cbf7524727ec72474a3658dce0e922e85a0f30cd9913aae76f131c0",
+      "bytes": 2129
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/render-pass01-queue.json",
+      "sha256": "cbd2803fda16ceefe95d888220296bb1f2f602aa15aa2ae6a0606bb461d9909f",
+      "bytes": 94
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/render-pass01.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/render-pass01.out",
+      "sha256": "fdc2556db17f7d323fc84c9b77ff56c18e438452b3d24b64050c30ccb8666c0b",
+      "bytes": 1649
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/results-pass03-20261018.json",
+      "sha256": "8c95e33ecc547d0491fdd79cf73b4c708507aaa87b7b96514a8a7408db5c7efc",
+      "bytes": 10463
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-pass03-queue.json",
+      "sha256": "1c823367780655ac938217551fa7d4c40efc028347119850988d06853a97c0e5",
+      "bytes": 74
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-pass03-result.json",
+      "sha256": "a54a46fb104f6d48c26c44af17f9170a2cc26f324aaf9ca16a4e29319997a768",
+      "bytes": 110
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-pass03.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-pass03.out",
+      "sha256": "e5cd1026f7865a88862785909a7bfecacc3f7da756357c69dccd5b764b3d29ec",
+      "bytes": 2943
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-queue.json",
+      "sha256": "4160e07f79741895c452f975b46f2fc33dade8d93d501ffd7261c8f16d2617f0",
+      "bytes": 98
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018-result.json",
+      "sha256": "5611d619cb54b21138da399802ea31aed25c4a59c4431245d9a4884a6d6c4665",
+      "bytes": 110
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018.err",
+      "sha256": "e72e219a84b15b0b8003c1ac0d4d0c8cb178ec65fd6d4ac87a380f9d50b57e24",
+      "bytes": 836
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-20261018.out",
+      "sha256": "9f79f315952648ec9b5dd721b95a4e86690d689bbce1a22a4a0ae318c6de33ca",
+      "bytes": 47
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-render-20261018-pass04-queue.json",
+      "sha256": "6c183eb6d7c83213772fe98bc98615240247fca1bf563dbaa8fbd8632df0fde1",
+      "bytes": 200
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-render-20261018-pass04-result.json",
+      "sha256": "d2a69c3c2dd3a075e0b1688e5663b7061ea35c9fdc18fbb78d1ddc5fdecfdf3b",
+      "bytes": 175
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-render-20261018-pass04.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume-render-20261018-pass04.out",
+      "sha256": "7e97919521b01e1cdb3b2282aed813df47d8e57900039da6d0886d6f55ef5cf0",
+      "bytes": 1970
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_after_build_20261018.ps1",
+      "sha256": "b8013fd1d4f5b54bc3b66c1a8a67bf3f3e9110290b93f8e1919c3854c7caf09d",
+      "bytes": 1306
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_followup_20261018.ps1",
+      "sha256": "59cfd20d70f6bfbcf36ef3b465c802d45168b6c6ca65f3b3ba2eacc0ca96149c",
+      "bytes": 625
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_followup_20261018_02.ps1",
+      "sha256": "743cc8c69e9ee2b45062e85d76f1a203c77105157ce0f6e6c54fa008e308b224",
+      "bytes": 632
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_followup_20261018_03.ps1",
+      "sha256": "cc89c00ded03a6cf243119bbfeb63cd4b593498b8e023f9f48c924c2184bac9b",
+      "bytes": 855
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_hud_20261018_05.ps1",
+      "sha256": "5f41f9e96b07db6340e6a85fdcde91d04a0492e7f4249317567e897608672ec1",
+      "bytes": 620
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_hud_20261018_06.ps1",
+      "sha256": "9ab31f05173c75e9b7ed0857216bd63ff7fe66e60c2eb8843aabed1e623c1d98",
+      "bytes": 767
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_pass03_20261018.ps1",
+      "sha256": "6b8c567e398f1c37c981311356475743dab2b8811a86c8480175c0339ae62815",
+      "bytes": 1313
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/resume_render_pass04_20261018.ps1",
+      "sha256": "bf226e9b7e81c4c06b1dac4fe56ff2528d67492cea2b97f072d7e1ff3f7321b3",
+      "bytes": 960
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/run_followup_20261018.ps1",
+      "sha256": "b03b271a180b81ac5fcc31ab558ab978a1712ee3858a9c71f36fd6eb2e9196cc",
+      "bytes": 6728
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/run_hud_followup_20261018.ps1",
+      "sha256": "73c2f012edca2fb46acfd44fd34f73cc2554fd94168497558acbd7024b7562be",
+      "bytes": 3635
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/run_snapshot.ps1",
+      "sha256": "e876b903730bacea552ec35100dced378880e836df24196390fcf0df8601e6ab",
+      "bytes": 5541
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/snapshot.json",
+      "sha256": "f21334b1d8d89420c0ca968ad5218ef4abee9f53b218464212936cb767673b25",
+      "bytes": 332169
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/visual-review-20261018.json",
+      "sha256": "bcccb686881a740a0f7b27ed73477af1e4792c63969a8ae2f02fe0c9ba99843c",
+      "bytes": 2011
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/wire-pass01-queue.json",
+      "sha256": "2385861dc686195c5fd423ace3bb68a5f72415435a8e965b6c6c301c71d73f91",
+      "bytes": 95
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/wire-pass01.err",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/IsolatedValidation/wire-pass01.out",
+      "sha256": "78c8b592f70f1fb02e07f1ca47c23cde33be08c44e344b93c6dea1ac02d6599b",
+      "bytes": 418
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/RecoveredBuild20261015/result.json",
+      "sha256": "2cc21f90f12b7d0118a423134e94701dcd7f68bbee7d519c3b0ee21f40553bb8",
+      "bytes": 1002
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/run_isolated.ps1",
+      "sha256": "808bd80f9438099a5d57f3c88e2b46fc7e8179b86467ce77d5bb185d7d200bbf",
+      "bytes": 2735
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/SharedNetworkBefore/ColdSteelPlayerState.cpp",
+      "sha256": "c0b50df07c772b9ec2f448f1c9aeb90f240af3fa7d093f935d2682daf931a89f",
+      "bytes": 92792
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/SharedNetworkBefore/ColdSteelSharedContainers.cpp",
+      "sha256": "9f3a72c3caa89601e033fe30cbec37e901ed577b572a14740ace38412b98e2e5",
+      "bytes": 11433
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/SharedNetworkBefore/ColdSteelSharedInventorySubsystem.cpp",
+      "sha256": "ed3ea03a2c44f085b9c699ad5c4f1a7b7e745496eddc557244da3091df3d14db",
+      "bytes": 14365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/SharedNetworkBefore/ColdSteelSharedInventorySubsystem.h",
+      "sha256": "2eea0d788441fccebefca7f57e4cff5eed7f5c6a97204520780119113d507023",
+      "bytes": 4398
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/source-manifest.json",
+      "sha256": "49427f4939699ab2102c9d1591b39920c9a98db33fc447f4cd9614158099401e",
+      "bytes": 6773
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/console.txt",
+      "sha256": "fd103b12acf3822d6cef7e6a721b942c0258284d8e5ac1b11c15269321c6bf44",
+      "bytes": 35291
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/runtime.log",
+      "sha256": "edef8ea0f60371ca25efb9c5f6a5643f6ebfa0e9be889294308814c3b1fa1883",
+      "bytes": 283590
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_1137/Saved/ConsumableWeaponFix20261006/state-check.txt",
+      "sha256": "6bb01d224c77c6d6c394d183f2507e5b75d83bb6e533bebd965e9ee4c84ce775",
+      "bytes": 8313
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/console.txt",
+      "sha256": "68c89b949df53862975691926696d8db759186a1aac2600ea3d52c28988b7766",
+      "bytes": 35394
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/runtime.log",
+      "sha256": "06cf1d8317156e909edbd60f30648dae941f881a2006b5437c5a101047a44d74",
+      "bytes": 283399
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/ConsumableFoodFix20261107_AuthorityFinal1/Saved/ConsumableWeaponFix20261006/state-check.txt",
+      "sha256": "363c70d808b2a4dbcfcd4b0c163d96121da79d1baaf4ffc20ed646a08519f12a",
+      "bytes": 8573
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/console.txt",
+      "sha256": "6bae6ef83c2fb1088fc74132a98c91cf79a4b8b934983436a5168b73ed9930a0",
+      "bytes": 75981
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/runtime.log",
+      "sha256": "12da68ebe8dd39d33f31c02e445eb0f5f30991138da4e7e4a4366c92430b4c4b",
+      "bytes": 325254
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/food-spoilage-runtime.json",
+      "sha256": "5e4d2f18d830623c86f2332ca428fc819e93e01a550a779c37f217911c847dc2",
+      "bytes": 30906
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_62883A7E49991A8034D65AA76B0322FC_A.sav",
+      "sha256": "10ec8ac7dc309a63b09f71ccd0b34f37364c55f5d3a59428d444a84c32df22d5",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_62883A7E49991A8034D65AA76B0322FC_A.sha1",
+      "sha256": "221c3ccf75e227494709fc08dd40008d2176cce88435773868dbb0bfb88bac87",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_62883A7E49991A8034D65AA76B0322FC_B.sav",
+      "sha256": "d0b97c55df0ee56f86a7a9768dc69294dbd2d622d564b60b4c75dd4707ae9743",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_62883A7E49991A8034D65AA76B0322FC_B.sha1",
+      "sha256": "49bb4505457e36ee07ea48c9f68edc7e60120d5124edf5269ea43cf5905fabdf",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_62883A7E49991A8034D65AA76B0322FC_Shared_7e925fc7.sav",
+      "sha256": "4254ba45b62d5d88474b32e32f7763ebb8fbdbca9a60638680dd6af18a81079e",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/ColdSteelMP_Profile_9FEC35404DDC8100861EBCA6A07548DA.sav",
+      "sha256": "6dc3121366ac3fb54a4bd442ed882698092e9b3dea32ed90809147bf170731ce",
+      "bytes": 13589
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_1132/Saved/SaveGames/Voxel20_EADE9B44E999F57CFB92C17AC5DB69A6.sav",
+      "sha256": "0d1203b06d487123239685aaec9fde83d7c0c2b7b108be945345acd07cb59109",
+      "bytes": 354
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/console.txt",
+      "sha256": "c499f6c04400dbc9ee95bc0a0f447ed4140a163873f32d3fdd7a1e310303f804",
+      "bytes": 84881
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/runtime.log",
+      "sha256": "682e0202b7485c045f1b203f924bc5898e458ea371dcda385d19aac3fea6a06d",
+      "bytes": 334248
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/food-spoilage-runtime.json",
+      "sha256": "735552c3fefb92c982c983a2bdd76012850613273ee1a947ca9a0f317e5a9d0c",
+      "bytes": 38972
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_B229681E43116DEF34F5C9BE40ADDEBB_A.sav",
+      "sha256": "5dc7026679490714370539ffa09e432b686f6ce55c1f2c58bfa1ebb14ae31f5d",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_B229681E43116DEF34F5C9BE40ADDEBB_A.sha1",
+      "sha256": "1e45a334e056ced6113d442664b1b11cfa6ed30a36e77e3e84e05b7ee529f1d7",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_B229681E43116DEF34F5C9BE40ADDEBB_B.sav",
+      "sha256": "6f2b69c283bcb8865a9dbf9c164095f325aa0e304e08ff129461033fa278b880",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_B229681E43116DEF34F5C9BE40ADDEBB_B.sha1",
+      "sha256": "74b5d1c8aee7e79ce0f60ae8269e6039a99551ecebeb73b96a0c38349b22cbaa",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_B229681E43116DEF34F5C9BE40ADDEBB_Shared_7e925fc7.sav",
+      "sha256": "c6fa4240993206de26c83ff68bbf5b2561ecbd516efa24d97b72a3d43fde1e00",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/ColdSteelMP_Profile_C0C62127407AA67506E7C5859EAB931C.sav",
+      "sha256": "be0593534ddcb4a1dda46ee877d70c5a181fe744fa891ad8fe7017e725eee878",
+      "bytes": 13589
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal1/Saved/SaveGames/Voxel20_1217985C6A7FB120C5A0F4FF53C6C0D1.sav",
+      "sha256": "738080df030f60fa4d7c1bdd77af78ff337911197b3f0cf719771f53b1115e89",
+      "bytes": 354
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/console.txt",
+      "sha256": "bc82266153dae868782aed73aed08ac631b1df5c2195e92537faec4ba6380d55",
+      "bytes": 129778
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/runtime.log",
+      "sha256": "edf0d4d90c497c4eb8f96cac2235470e5631b315a1cf6129d70a5b8754ba1b17",
+      "bytes": 379117
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/food-spoilage-runtime.json",
+      "sha256": "633eee1eae8082ede8d3581a12ad5c4a1eb9609b2d4a12cd03ab282db1a896af",
+      "bytes": 80956
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_ECD66ABF4ED8E9D09712BBA5CECEA527_A.sav",
+      "sha256": "55a6f3596606942d3493a54971fc1290167bf3c789169ab4d5f938a33949b882",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_ECD66ABF4ED8E9D09712BBA5CECEA527_A.sha1",
+      "sha256": "1dbe1c5e51b34fdf15bd3d4d7d51d07590d9a12daa2489bf5c10bb9bc1ef3bf4",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_ECD66ABF4ED8E9D09712BBA5CECEA527_B.sav",
+      "sha256": "0b40ae583752f131ddbb61fa21f7c77fb0dce5297f023a6a517f15de0b6037a6",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_ECD66ABF4ED8E9D09712BBA5CECEA527_B.sha1",
+      "sha256": "c1415778ce4911f7c5d4bb3bfa5220ffb677296004453f154529d459a7b30720",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_ECD66ABF4ED8E9D09712BBA5CECEA527_Shared_7e925fc7.sav",
+      "sha256": "7d09a18c36e707d429fe465237643b4d4e0e9d374fd883f7aea3de78a6110118",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/ColdSteelMP_Profile_3308F6AE495A04AAA7583BA7D98D23FE.sav",
+      "sha256": "7edb6f3a6a4ba0240ba44153c1ef36ee8030b5efd380bd864ac9175a80990d65",
+      "bytes": 13589
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_AuthorityFinal2/Saved/SaveGames/Voxel20_C07EB7B4CDA61F666343AC64E8FCDC0B.sav",
+      "sha256": "ea260f8e89d6d2faa423162aec19a64635800839a0f0c6d132246a41bd7f33af",
+      "bytes": 354
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/console.txt",
+      "sha256": "3c0ee78de53e325c07b5ff9bd54f2ef67d59ac06ac7bb80c82f9420f9e42e7c5",
+      "bytes": 79618
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/runtime.log",
+      "sha256": "b23c71bedba54d47e21c957723709f08adf3b9485353cbd32e356eb96c3f6fd4",
+      "bytes": 328939
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/food-spoilage-runtime.json",
+      "sha256": "602e7f0b97fec4dd7153114cb02ebe894189a7549c018950bc55a1b5e1de0506",
+      "bytes": 34194
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_AEC2E41148292E7622230E88D1E57A15_A.sav",
+      "sha256": "a28d318ddf143f6373c5ea76ea3d4555965d997a1c65dcefc27918bfd214ba12",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_AEC2E41148292E7622230E88D1E57A15_A.sha1",
+      "sha256": "6f3a86936e842c92a2b71e7df81641b3b3c22960093f7315966fc739d7668924",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_AEC2E41148292E7622230E88D1E57A15_B.sav",
+      "sha256": "71b799d43ef2f36f4ef66b70e1c2b52bbfd40663815fcdc6406330786c397752",
+      "bytes": 14274
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_AEC2E41148292E7622230E88D1E57A15_B.sha1",
+      "sha256": "a538ff2c22e0e00518a73b2a416d918662db2cf2049e8d93e14bd0fde8fa7ae7",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_AEC2E41148292E7622230E88D1E57A15_Shared_7e925fc7.sav",
+      "sha256": "ccb35f175c5a8e18e74f522a23147e9077db145b3adf09d6c8fc51d92d6e7187",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/ColdSteelMP_Profile_7D3B0308466E7A1858622DACBA9B9C97.sav",
+      "sha256": "a5125604184b441c220774660a13f3655af0de018b78c0a3d7f553e10248f506",
+      "bytes": 13589
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/FoodMultiplayerFix20261107_FinalCatalog/Saved/SaveGames/Voxel20_BA1294885ED5E9E8E94706A411256B62.sav",
+      "sha256": "8a781e9344163fdb40f6deb6c85a5a2f0eccce7a6cb4ca21b18ce731bc6c2210",
+      "bytes": 354
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/console.txt",
+      "sha256": "f46acc48f6fc2ce7e4d2a6c5971820463e7ef286123c985357274ba48e3e5d6e",
+      "bytes": 68352
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/food-spoilage-runtime.json",
+      "sha256": "4ca893eeed7e75da0ae0bd882a2a30f76a3f82306b4e904cd4a6f6fc4ea88678",
+      "bytes": 25312
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_290EA5E24B863F98BB853B918B313B26_A.sav",
+      "sha256": "91a2c4217ec7fc7e4bfe103166d6c43dc96c995ec895bd583eabfbfecf63fed4",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_290EA5E24B863F98BB853B918B313B26_A.sha1",
+      "sha256": "2130fde9a151c546c1c33732a6084b81bf9153197b4e103b39b093cd5a2b43c0",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_290EA5E24B863F98BB853B918B313B26_B.sav",
+      "sha256": "b247367793bb2ae231d8029ccb558838fcffe875a0da1f6914b184df6c7408c9",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_290EA5E24B863F98BB853B918B313B26_B.sha1",
+      "sha256": "7a5f8b007faa70e4356f1febf3cc35fe76b0418cfe02435a0b077f26a0e91bd5",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_290EA5E24B863F98BB853B918B313B26_Shared_7e925fc7.sav",
+      "sha256": "0362267cb56cfd925e7f35806d310ca625d9df69b24abaedafa81141feabdc70",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/ColdSteelMP_Profile_5FE80A4043B701FD0F469FB58E740674.sav",
+      "sha256": "9690ca3640e18c6a9677e5029b4899a7425b3e6e3b16d2c79492c7cfc24160f6",
+      "bytes": 12091
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-2250/Saved/SaveGames/Voxel20_B4D8ADCE2C5A563D3583F44F5D4C7AB4.sav",
+      "sha256": "079a0c9a1571d31b7e2e27c58d281680b08ecdbc0dd09ba7c5416bc571b4416f",
+      "bytes": 7456
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/console.txt",
+      "sha256": "24cfdeb6e691fc6fec5c69189989a424ae9511afea739fefd328e6bbd22bcabc",
+      "bytes": 139380
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/food-spoilage-runtime.json",
+      "sha256": "e45d866265b2be5db278cdc67d123b57e38645c5673bc2b7e0c6eb0660ba7028",
+      "bytes": 25701
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_42783C314D1AB1502F4A89A285B46BBB_A.sav",
+      "sha256": "0919145f756dc79dea874cf1b7cb82b8979a6cf19e05c4ffebcd210f09034954",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_42783C314D1AB1502F4A89A285B46BBB_A.sha1",
+      "sha256": "c744fb63402fc60021e20e199576d481851387eea86d8b9b667967592cd4ccf1",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_42783C314D1AB1502F4A89A285B46BBB_B.sav",
+      "sha256": "5f51d11573c422c2d4b17699546527fe963a1495960c508f9ea691f2c8aa8c22",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_42783C314D1AB1502F4A89A285B46BBB_B.sha1",
+      "sha256": "23f0d3d58d2d0996e734da9cd24633b7cb3f936cb2e35df4700929782a1dd371",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_42783C314D1AB1502F4A89A285B46BBB_Shared_7e925fc7.sav",
+      "sha256": "38945f12abac642777c61efb9cf4491319470fd4bf718866a860d0d64602761f",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/ColdSteelMP_Profile_5EECEC6342D086B74ED15D800B473B1D.sav",
+      "sha256": "067044945ba2b4fbfd2d8ab1cb25368bddc998b392ab02bcf43e8a5cbf368f05",
+      "bytes": 12091
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass02/Saved/SaveGames/Voxel20_FC6C2F8BE29E598979CC27490E81BCC0.sav",
+      "sha256": "ae2b91f51c74b3a390aa63bd3076b8daf4deb4dfff427fa2136949b74c619a08",
+      "bytes": 7456
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/console.txt",
+      "sha256": "77d49e6a2e0d5e1bf6c06f7e4e98f47991a6401682fc45e73d84e915eee8f3b1",
+      "bytes": 144678
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/food-spoilage-runtime.json",
+      "sha256": "63e99a64d9ef5dfc74605f00af20e55d099b1616d3c0ec49a9bd93bfadc8c1a6",
+      "bytes": 25883
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_BFCF560244466EF79EC9B28E5B9EE260_A.sav",
+      "sha256": "f12bfd67bc705465a9235002e102578647cc1e5365a47831e2b79ca878391ac0",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_BFCF560244466EF79EC9B28E5B9EE260_A.sha1",
+      "sha256": "69398c018aa2493c6b100e7c5ac6274e43ebb5ff23b971f20f520eab5460d659",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_BFCF560244466EF79EC9B28E5B9EE260_B.sav",
+      "sha256": "154f553f8d1982b8e0dfca8254ea49a130289ead002121f283f44a78f6d8715d",
+      "bytes": 12774
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_BFCF560244466EF79EC9B28E5B9EE260_B.sha1",
+      "sha256": "e4a9a2163c0b26e6bfc8548aa8ccb448c9614ff5f2845174075e1c6b4d4486d5",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteel_FoodSpoilageAudit_BFCF560244466EF79EC9B28E5B9EE260_Shared_7e925fc7.sav",
+      "sha256": "49aecade72faeaf78718bb8518ea75ba111f0c6bd53404494a7ca8bfd9653de7",
+      "bytes": 2365
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/ColdSteelMP_Profile_6131A29D4FFA7CFBC5E7A09CC70A0294.sav",
+      "sha256": "3f56de6570315342aaebc6a55158e7f2bda3af965ff084e5908c7d4e58362758",
+      "bytes": 12091
+    },
+    {
+      "path": "SourceAssets/FoodSpoilage20261015/TestRuns/spoilage-20261015-pass03/Saved/SaveGames/Voxel20_04826A16AEFF327A167880E4A269A524.sav",
+      "sha256": "de88db644720b38b5f2329e0b5b613f07b60b3a0ec88f0805b04e0c107a59186",
+      "bytes": 7456
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/20261016-204425/FPSGAME.json",
+      "sha256": "d44669a0eff28abfa7c033d058e995fac87b475f3d1227bd14ca58832d8fea8a",
+      "bytes": 65817
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/20261016-204425/result.json",
+      "sha256": "1102f70d94fb00fb73d8cad2c7421409207756884b2d1a8cbe375214904d3b52",
+      "bytes": 138
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/20261016-204918/FPSGAMEEditor.json",
+      "sha256": "2de9effbb6e5f1ce9e8476459bc814f6f39134a74447a1d471be19742a08eb7f",
+      "bytes": 105469
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/20261016-210205-editor-completion/result.json",
+      "sha256": "7e89a6691b2a8329b26986cbbe7cfabbaa3b0ca3aa61a75e4b31f3068d438bbf",
+      "bytes": 729
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/asset-import-blocks-02.txt",
+      "sha256": "faa86e61792b19a1e58fa051ddb4ca2f74217141308cdb5129dcd178379b96ed",
+      "bytes": 36624
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/asset-import-blocks-03.txt",
+      "sha256": "0f73ebbfbdfc9a5647d83f716c2a3e1881b346a24c2dce22108430d9384a4650",
+      "bytes": 34340
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/author_asset.py",
+      "sha256": "85f5dc394f9269e25bdcc34d82e6fcf757b4f28b04d8c06fff3efe01a297ee60",
+      "bytes": 9315
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/build.ps1",
+      "sha256": "522db886da3bc76bdbe49e77b3b5e7ee6d9d46a82dc7257b38d1a6880fbb5172",
+      "bytes": 3309
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/capture_editor_completion.py",
+      "sha256": "cbe1d81ba60a802c41e5dea4e8af6b1cc46c06f6213e118723bc18d24c1e92e3",
+      "bytes": 1598
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/catalog-published.json",
+      "sha256": "27241517eaedba1dc3cca81b5cd17ac097b2584d339319c6f4f14f4e46e8767d",
+      "bytes": 223
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/delivery-before-editor-completion.json",
+      "sha256": "c4d0190e0a0205714d6845af92b6a65925e767352ae5a893d4734827a6e5d65e",
+      "bytes": 5832
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/delivery.json",
+      "sha256": "9e6b26ff0db6739ab88dde617503e2f1df42ef7412687277d4f683c7eef5850e",
+      "bytes": 6597
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/import_assets.py",
+      "sha256": "3e1f22427b0e28d9b143f6167d999ee83858a082d2c660a9d11fdb107e701e25",
+      "bytes": 3845
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/preparation.json",
+      "sha256": "5200f25eedb8023cff568f7293756761da8b93cc6eaa58a1b10dbf5f98374e4e",
+      "bytes": 733
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/publish_catalog.py",
+      "sha256": "1c198333d69fde43f4239470e362735df8fb76fec5ac0b5303271ae628057bf6",
+      "bytes": 878
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/record_delivery.py",
+      "sha256": "23bd05ce8b1836f834c51afeea2cd3a3be13fae35c231ab3ce431c8536072aae",
+      "bytes": 2578
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/render_icon.py",
+      "sha256": "c1a55b5e4e1ec22a6ba63766781ebdac7c3633c5ed313bfd8fd6edb6c027715c",
+      "bytes": 483
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/resume_mesh.py",
+      "sha256": "2c7e45d35a9972cdca1957b37b522093ebad6bd284cfa02dabc8f98f38ad1d0f",
+      "bytes": 2247
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/run_assets.ps1",
+      "sha256": "c2ba81f31d98f0fa30bee1dd3b4968e5aa2bb0ba9938c310db5e874c383f7134",
+      "bytes": 3403
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/SM_SpoiledFood.fbx",
+      "sha256": "07c5ffc444b4f706e6f0d803c6dafa16ae2b73f6a7b0fddea3de62787e57b132",
+      "bytes": 376940
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/spoiled_food.png",
+      "sha256": "2521c737fd1089d66239705d908efd3fb37b4550600a08a02da106b243994e0f",
+      "bytes": 235182
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/SpoiledFood_Editable.blend",
+      "sha256": "6962fadd88ce5473cec769e04a3cca287dc682f5825fb1af42da6b41fc9ed528",
+      "bytes": 2822484
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/SpoiledFood_GeometryMaster.blend",
+      "sha256": "a6b621a7533ffce74991cb64b24c6dfeaca425b7612edc876186509681615e92",
+      "bytes": 655173
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/SpoiledFood_Icon.blend",
+      "sha256": "e7b39b712b8c5838ecac9560dff4bcec9a15170678e1c80f48a345ce7f393f37",
+      "bytes": 2823520
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/T_SpoiledFood_BaseColor.png",
+      "sha256": "3e13af9bafb2a71ed01a2ed4e8092178341e309276aa3982de54483f196c2b95",
+      "bytes": 2404420
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/T_SpoiledFood_NormalGL.png",
+      "sha256": "6c9acaa519a66fedaf389102550c9efb5e25cdf5329b06e357d7348661a32081",
+      "bytes": 1959991
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/T_SpoiledFood_Roughness.png",
+      "sha256": "a96b2b3144809c35a85fc68923fa1af0811614c2724f44f0634f30fc42d166fb",
+      "bytes": 1297258
+    },
+    {
+      "path": "SourceAssets/SpoiledFood20261016/ue-assets.json",
+      "sha256": "1a85aa7dd8c24b032547401a742e0dc83c74b39324f932c8ff9001bb8a0536e2",
+      "bytes": 1129
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/spoiled_food.png",
+      "sha256": "2521c737fd1089d66239705d908efd3fb37b4550600a08a02da106b243994e0f",
+      "bytes": 235182
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/spoiled_food.uasset",
+      "sha256": "7f897632541788fd1639f975cd2feecbcdd43720d0dba4683edb8ab0dec5ca48",
+      "bytes": 223751
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/SpoiledFood20261016/M_SpoiledFood.uasset",
+      "sha256": "887467fe193622e13c8b97c558bff3475e607e3eba9496d3b66b801baea73369",
+      "bytes": 7492
+    },
+    {
+      "path": "Content/Items/Consumables/SpoiledFood20261016/SM_SpoiledFood.uasset",
+      "sha256": "f94d4a094d7e71f2cc22e55632c40662a754d4a667053a7bb38b0792011944ce",
+      "bytes": 541925
+    },
+    {
+      "path": "Content/Items/Consumables/SpoiledFood20261016/T_SpoiledFood_BaseColor.uasset",
+      "sha256": "d73f6495118d964bbaf5a51d2f3b88436bad9e075af912a181300c57bcb9b988",
+      "bytes": 2200394
+    },
+    {
+      "path": "Content/Items/Consumables/SpoiledFood20261016/T_SpoiledFood_NormalGL.uasset",
+      "sha256": "fb6ef642b970937fc5f4c6d3e0b2b9a128d2783c9629450c38fa821be88bd085",
+      "bytes": 1470139
+    },
+    {
+      "path": "Content/Items/Consumables/SpoiledFood20261016/T_SpoiledFood_Roughness.uasset",
+      "sha256": "0cdd4bd1e55d225c27e2abde6fefe8888d7289ce4bfdea728d45bf6442c15582",
+      "bytes": 982321
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-SPOIL-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-SPOIL-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-SPOIL-R01/RoastClose-20270101-01a2cd38",
+  "summary": "腐败食物 8 组 FBX 数组和三张贴图匹配。12 件食材与熟食的转换、图标、掉落和库存取用途径已登记。",
+  "retained": "保留不同用途的造型工程、可编辑工程与图标工程。未替换存档、腐败时钟、仓储和联机代码。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

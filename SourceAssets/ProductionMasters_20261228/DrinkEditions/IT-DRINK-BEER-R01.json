@@ -1,0 +1,304 @@
+{
+  "id": "IT-DRINK-BEER-R01",
+  "name": "1999啤酒",
+  "item": "beer_1999",
+  "base": "底册 a6edebc982、bd1428c4c5。Beer1999_20261202 的定稿与 beer_1999 现役映射。",
+  "scope": "瓶身、拉环盖、凝露及液面，两次饮用，复用矿泉水动作。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/BEER/README.md",
+  "content": "/Game/Items/Consumables/Beer1999_20261202",
+  "method": "无替换",
+  "summary": "四个分件 68 组 FBX 数组及 10 张贴图两轮均一致。矿泉水动作复用，两次饮用，末次丢盖。",
+  "retained": "参数脚本、定稿工程、材质、正式图标与独立导入回执仍在用。没有被替换的旧生产件。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/BEER/entry.json": "6e7cac25ca932dad7b7db080403b341fdbdf193673c61ae9085e73ad9a79f858",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/BEER/README.md": "d67a8cea1d3fd198e2a611017c2a5abb99de6fe49bd68e2a3fabec512ce5b8c4",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/BEER/rebuild.py": "117a48ae34335feaa9dc7071e30b81affde3327ccc6a8a7103b62932d53730d4"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/author_beer1999.py",
+      "sha256": "b564ed512afaf1a1f49da080d6844243fd7b47db84d8e6cbf7e47f0268f5e4ed",
+      "bytes": 35608
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Beer1999_Authored.blend",
+      "sha256": "484ee172c0d9d1bdb43cae21665ad848cca7f9bf3074ccf5935fcbcdce72d703",
+      "bytes": 9088628
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Export/SM_Beer1999_Cap.fbx",
+      "sha256": "9814431a0dc4c990fd7d043df16a22cdf286a5e1f0f8842125f4e4b39611041d",
+      "bytes": 111692
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Export/SM_Beer1999_Full.fbx",
+      "sha256": "07ac7dbebc9ab7658296148178250e75b289cc48f74217ba5e748f770352f48a",
+      "bytes": 435692
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Export/SM_Beer1999_Liquid.fbx",
+      "sha256": "9b9b612be49eb08b909b16b9628df1a792f316a1d3ec55896bf837228e5b1dc1",
+      "bytes": 54684
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Export/SM_Beer1999_Shell.fbx",
+      "sha256": "974786ec00f10fc6d02ff98acec782922c373530b56680430c164228d1783023",
+      "bytes": 257740
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/import_beer1999.py",
+      "sha256": "fc5b7bb23c097e1ad19ce33279bb49a72d00b4b21395c4e5b4b05592a2af9ad1",
+      "bytes": 14769
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/import_receipt.json",
+      "sha256": "1de6f7ce929bd6d8dc11030ac74c5371380e781fd969d4a2d5aecdc3ab8b9b50",
+      "bytes": 3746
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/make_beer_textures.py",
+      "sha256": "8898ddc3db3202778e44a3d32fe68c104caf75a8481b5a46eca514edeebbabf4",
+      "bytes": 23264
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/manifest.json",
+      "sha256": "a49623149c096c2ec48c9c56b9a0c86915129bb13db6a219ec14bc2d9e230de3",
+      "bytes": 2444
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Cap_BC.png",
+      "sha256": "dad5b924745da535bcda963b66af7ac74f7486e0a25eb8789a396fe9b37e2655",
+      "bytes": 73935
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Cap_R.png",
+      "sha256": "0a144719989f505dff7692bcccb7422d98d744cdc635b14301f8085ea85976ea",
+      "bytes": 149299
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Glass_N.png",
+      "sha256": "97e4b7776ffa13bb9c48abf9966f1ee469f649c4046d66a340eef0e969511ec5",
+      "bytes": 305381
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Glass_R.png",
+      "sha256": "afab4a8bba66abc598db88de0577e9fd2788342f590dbb1a2d77333e49f4e5f5",
+      "bytes": 133107
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Label_BC.png",
+      "sha256": "148d06cc5a830d6515cc68cb9aedc0b03f8b6a4862d917338b4a6647c4969d5f",
+      "bytes": 1420448
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Label_N.png",
+      "sha256": "06a6317ebd6cb64960157f6817fb5abc168917526ce7937706fbd2c437a623b2",
+      "bytes": 3745671
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_Label_R.png",
+      "sha256": "a591e937d50b7d3720c916c4d091d30c5be11ac61dee1c63cbe6ac1e033bd4e6",
+      "bytes": 1290266
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_BC.png",
+      "sha256": "53dd3a8187d49d40898fefb9c122847972eec1e6082f97132d5ea3614758f5bf",
+      "bytes": 261646
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_N.png",
+      "sha256": "6f8ca7dab99c51bf95f29642cd27e03ff7649475c4163568335ecbf7656789dd",
+      "bytes": 872533
+    },
+    {
+      "path": "SourceAssets/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_R.png",
+      "sha256": "bf61edd429b494349c4855cbeb7de626bef57e6cdc5c1c2ee3c3a4b20ac5631c",
+      "bytes": 315738
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/Beer1999_20261202/import_receipt.json",
+      "sha256": "1de6f7ce929bd6d8dc11030ac74c5371380e781fd969d4a2d5aecdc3ab8b9b50",
+      "bytes": 3746
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/beer_1999.png",
+      "sha256": "b1bc96e741268e0b9f3182af00e634109d6bc0d733be0d150b004a02389cf399",
+      "bytes": 203714
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/beer_1999.uasset",
+      "sha256": "5da954b1935c020c54cb9b16ce9400ac47ccf3a6bf873fa525329586725f7df8",
+      "bytes": 190110
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_Cap.uasset",
+      "sha256": "dae41273870f6e6263dbc3c16f2a9fd9e34d425440d996118b377f0c76c06fcf",
+      "bytes": 6141
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_Glass.uasset",
+      "sha256": "f47aa770ff3628675425472b6d0b9e3b66ba20c000515de677302832ab4970cf",
+      "bytes": 11200
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_Label.uasset",
+      "sha256": "7e95e991e5599627f3afec9ab54b99ad57c04de5f324568079a1ee763ad2fdf1",
+      "bytes": 7793
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_Liquid.uasset",
+      "sha256": "cacba8c17950f6935c033bb5ace1fbed5f8e611e0e159b846b462f02152c66bc",
+      "bytes": 13622
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_NeckLabel.uasset",
+      "sha256": "944c1b8a61b6293b6d8c236c476f75a63f7c470fd23cda940d2826ddf031e233",
+      "bytes": 7837
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Materials/M_Beer1999_PullRing.uasset",
+      "sha256": "7cb26ad06ab5edcb7daa5323a751c4f643937a581bbda85c01677e6ebdd24c19",
+      "bytes": 5579
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/SM_Beer1999_Cap.uasset",
+      "sha256": "abadacc344d04c25b2fc211a5be0ee965ef1c92641d6c3ca33f5c643a4187783",
+      "bytes": 188370
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/SM_Beer1999_Full.uasset",
+      "sha256": "2f212f5baf7d27e48d148e289103a97471e7253b51d8abf8b3779234f6ccfd1b",
+      "bytes": 518153
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/SM_Beer1999_Liquid.uasset",
+      "sha256": "e3387975b9a948604b10c5a35fb72e70b28683e998190dc886960e84ff8968e3",
+      "bytes": 116476
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/SM_Beer1999_Shell.uasset",
+      "sha256": "0a6e67cfe6becdf201bcc1406fef548f6fa306472f16a9d710bf1f576d53b693",
+      "bytes": 333417
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Cap_BC.uasset",
+      "sha256": "0e14fcab5ed0a59ed8e13c5296e4499f60e8e647cb73ee32fe1ebe6264981e20",
+      "bytes": 111942
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Cap_R.uasset",
+      "sha256": "06250bc6a51cd6d825dc51caa5eb89420e3926524d42a74fd58e6976113ca372",
+      "bytes": 202609
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Glass_N.uasset",
+      "sha256": "3381cc048c616c37cf41bba6302d5fe1304b8b042d7f95e2a317ef00b7db7361",
+      "bytes": 340378
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Glass_R.uasset",
+      "sha256": "aa4ff254bd379a1adb903796e457d25fe8cf0387fad6df182ff39bceb18fc5fa",
+      "bytes": 163346
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Label_BC.uasset",
+      "sha256": "998f641a6075ee9689cb32f5c1f5d51c25a81639cf9b57f858fed6e00e595189",
+      "bytes": 1460014
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Label_N.uasset",
+      "sha256": "b6e4cc3e45efd2a89e0cc9a2c7a222863340de41372a76e66c3952053016d961",
+      "bytes": 4118167
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_Label_R.uasset",
+      "sha256": "9428ec754511c4f8d6d316d94587111dbf3ceffbc66955be686977fef8911986",
+      "bytes": 1384324
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_BC.uasset",
+      "sha256": "ee2fccc690a7bd8b109aa071ecac44db77fb7efe309d325117c6964286b5ca04",
+      "bytes": 275906
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_N.uasset",
+      "sha256": "7548386e338390d09d7da468eb551b4e50493e4f50517f72fb556232e2849aad",
+      "bytes": 976659
+    },
+    {
+      "path": "Content/Items/Consumables/Beer1999_20261202/Textures/T_Beer1999_NeckLabel_R.uasset",
+      "sha256": "e20f04639535358dfa47eeae42758d11d6e1cc129e0dde6c78cd6c1cb24677fa",
+      "bytes": 330947
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-BEER-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-BEER-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-BEER-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

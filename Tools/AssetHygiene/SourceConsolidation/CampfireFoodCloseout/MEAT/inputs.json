@@ -1,0 +1,30 @@
+{
+  "id": "CF-MEAT-R01",
+  "engine": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "files": {
+    "author_wildlife_loot_models.py": {
+      "source": "D:/FPS3D/FPSGAME/Tools/WildlifeLoot20261207/author_wildlife_loot_models.py",
+      "sha256": "24ef61f59d1631b9aca603c5e7b6df3efd7bea6e310f1d5305a3cd076e16d559"
+    },
+    "producer.py": {
+      "source": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/producer.py",
+      "sha256": "11334474ee16a6e7fa9bff0f55ba738b4836685254f4822f7afc513689de2fc7"
+    },
+    "Blends/SM_RawMeatChunk.blend": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RawMeatChunk.blend",
+      "sha256": "d8abcd33e28ce55f86a2c791bac95d33bf3cd0255356ee6882b27c90c299a459"
+    },
+    "Blends/SM_RoastedMeatChunk.blend": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RoastedMeatChunk.blend",
+      "sha256": "c09ba3682104f236d03f28eab38cce8e20ff31ba7e2951da0ff4fc75fea03215"
+    },
+    "Blends/SM_RawLargeSteak.blend": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RawLargeSteak.blend",
+      "sha256": "240c85bd4e2e955cef5fd06b8f6c34136991439b65b194222e94ce3c1a07446d"
+    },
+    "Blends/SM_RoastedLargeSteak.blend": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RoastedLargeSteak.blend",
+      "sha256": "15e5a96f4d0d97805115c121bc1f6bd635a43e0d24435bdc5a951624a37e4820"
+    }
+  }
+}

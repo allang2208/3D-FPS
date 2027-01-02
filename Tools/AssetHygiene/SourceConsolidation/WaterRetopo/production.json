@@ -1,0 +1,68 @@
+{
+  "edition": "MineralWaterRetopo_20270102",
+  "master": {
+    "MineralWater_Authored.blend": "2251723293c5d61920d852e18c291cc3b3c5fd95a1461c87848533fb1b72ec0e",
+    "T_MineralWater_Label.png": "99d8e440e43ae73062eb32694a9f028af60ea47935bac95973d6c2a96bf81ab2"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "slots": {
+    "Shell": [
+      "PET",
+      "Label"
+    ],
+    "Cap": [
+      "Cap"
+    ],
+    "Liquid": [
+      "Liquid"
+    ],
+    "Full": [
+      "PET",
+      "Label",
+      "Cap",
+      "Liquid"
+    ],
+    "Half": [
+      "PET",
+      "Label",
+      "Liquid",
+      "Cap"
+    ]
+  },
+  "screens": [
+    1.0,
+    0.19,
+    0.075,
+    0.028
+  ],
+  "levels": [
+    {
+      "lower": 12120,
+      "shoulder": 9600,
+      "small": 112,
+      "grip": 0.4,
+      "segments": 96
+    },
+    {
+      "lower": 7432,
+      "shoulder": 4640,
+      "small": 42,
+      "grip": 0.2,
+      "segments": 64
+    },
+    {
+      "lower": 2990,
+      "shoulder": 2200,
+      "small": 18,
+      "grip": 0.096,
+      "segments": 32
+    },
+    {
+      "lower": 915,
+      "shoulder": 830,
+      "small": 8,
+      "grip": 0.045,
+      "segments": 16
+    }
+  ]
+}

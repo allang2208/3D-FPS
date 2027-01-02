@@ -1,0 +1,1076 @@
+{
+  "id": "CF-LAMB-R01",
+  "title": "生熟大羊排及骨面修订",
+  "baseline": "底册 d2642f7ffb。roast_large_lamb 正式入口及后续修订。",
+  "scope": "恢复两处失效引用的几何取用，保护骨面修订与双手分支。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_large_lamb",
+    "roasted_large_lamb"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/Audit/restore_inputs.py": "1f3ae402ba913b209e3b1a44f2f64a0f2065238195452aa1b31a74eba6c91af7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/ao-source.json": "d66112dea47eea233349a3d329f0e43da6dbd73b8533b359a54dcfdfc485033f",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/Inputs/normal_delta.json": "b6e9818a0e60b5a9cd8e82f099c9deba1e91dd9a8f707dda8573267c03332379",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/Inputs/wktpfaks_4K_AO.jpg": "c6ac74eab4aa51cf3cc6e974724cd358c0cbfafc7eef126f2cb21871a4c8e759",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/inputs.json": "3f15ecffdf11d679fa5c9dcd18aa04b06f75066e2b5488a65b64dd77dcd1affe",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/README.md": "2a9cf03a28b7b8a0d6959df2f574377133730669d82fcbff19add2e42d304431",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/rebuild.py": "d19a003e2cf7658671cc1262eddbbe945bfb48bd365600ab6dc27699762a3ca9",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/compare.py": "59eba39145fcff90257ef302f24cbf9193383742102250d4d7867bb24d8a9770",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/preserve.py": "ae622fc04955fcb510e16ca3a6dd6827e6c8c48c89be44ffd1677de993c1b233",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/rebuild.py": "a385fd1f3bb5231717e07e8242e3ccaac2bdf09661cda1720816f7cea9daa14b",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-LAMB-R01/SourceMap.json",
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/approved_settings.json",
+      "sha256": "8f666d4790224b60b45ebd686412c9f87d2b02455c011b9cdad56a57cdf442a6",
+      "bytes": 605
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/asset-import-01.txt",
+      "sha256": "b25571fb0648c568c3a85e6932dfde3c980f89de0f99e0430e3231ce552aced7",
+      "bytes": 44809
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/author_large_lamb_grip.py",
+      "sha256": "caa61b442c8b0b1e1e804c8718a88e9285482c935312d90112f3cdad98190662",
+      "bytes": 10195
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/before-sha256.json",
+      "sha256": "36dc26c0a01b1937281af1b7f8f7fb74100aa7161965dd0576ce3dcbe6ab864a",
+      "bytes": 2376
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/preparation.json",
+      "sha256": "c1b64587303e11ef5974020f55bfa6524528f3b3b084a5de6d129160ebf2f72b",
+      "bytes": 994
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/prepare_assets.py",
+      "sha256": "f4a2b95d3197646812c11588421b5b53e1b945c4150923cc30ef026c869ec688",
+      "bytes": 8583
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/raw_large_lamb.png",
+      "sha256": "9df2e3bb0ec4245de38e63dd3b9705002130a312eb9b7cc3a420236296080348",
+      "bytes": 100582
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/raw_large_lamb_Icon.blend",
+      "sha256": "45af8ed2b71317cff126f267498f0ad2ac92ffc03ef4262e0708782e2c2e1422",
+      "bytes": 3476324
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/RawLargeLamb_Editable.blend",
+      "sha256": "b9c2f743a3afe1462330ec3e428d8b3c5a873315fc1846cc87d6a934f0972352",
+      "bytes": 3473496
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/sha256.json",
+      "sha256": "ec8a5d8d5fad8ef9cb8e5703a79b212ca2462d99f24a45c77a7803ba48d40291",
+      "bytes": 789
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/T_RawLargeLamb_BaseColor.png",
+      "sha256": "084737de6a65bd6a225c7cd49e0c0f2e0b58560523d274b133afefeee80d05b7",
+      "bytes": 2229673
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/T_RawLargeLamb_NormalGL.png",
+      "sha256": "fa42296180660f09cb69aadd1dd494f6474e294dac4ba25639c0820c066dd24b",
+      "bytes": 2303906
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/BeforeRawBoneMask/T_RawLargeLamb_Roughness.png",
+      "sha256": "1e40e6479c3d6efb9b8de2ea627838e3410cc99a32af510d7547a36121845afd",
+      "bytes": 906210
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/build_native.ps1",
+      "sha256": "89d5ba34fa6318a71db3095bdfb8e99c0a306ae8f9f44d6cac31b49a3c2fbbc3",
+      "bytes": 1327
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/capture_build.py",
+      "sha256": "8467075a7dd14ced1f5d2f57f375e7ab49c94d779096947de0e1a65f143682df",
+      "bytes": 2909
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/catalog-published.json",
+      "sha256": "b8c810e52dc2455fb863a216c0111d059dce6d230ca61a223fb763b2ca376cb9",
+      "bytes": 276
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/clock-defaults-05.txt",
+      "sha256": "46e21f65edbf9003226fce323174ad15bfbdf7b7df218ace2d87eadfc2dbc1a0",
+      "bytes": 32483
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/code-applied.json",
+      "sha256": "2ec8244f68eea72a54d16a937f398e8e9ab73c9b189a75af2553959f9105a0fe",
+      "bytes": 1817
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/delivery.json",
+      "sha256": "8086b87ee80389759e919e54669df9ed51009cae79b0254c135d1224d5ba0595",
+      "bytes": 2952
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/editor-build-backup-2026.10.14-16.32.11.json",
+      "sha256": "cb0c58c15fc82075762b91996c835126724d8c218e6f993d0b54ff5142258b75",
+      "bytes": 18306
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/editor-build-backup-2026.10.15-02.47.41.json",
+      "sha256": "79bd508e84610ab07f2161e9d331c261fbf77558c77d0f720ee558d1f376859e",
+      "bytes": 96768
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/editor-build-backup-2026.10.15-02.58.25.json",
+      "sha256": "8fd9cf990f2e43257a679f06be5205237d3549f555603f6e2b05268c01d51cc4",
+      "bytes": 21581
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/editor-build-evidence.json",
+      "sha256": "c5ebc5382138db09a477d5aa9012d0a0e0a9fb13ad04c4e7e634fa0780a71655",
+      "bytes": 6108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/editor-build.json",
+      "sha256": "536f8e2b97706e76f2cdb753574bd38220b6e8337c4dc3080a34bc4a6b7bc4a0",
+      "bytes": 43851
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/game-build-evidence.json",
+      "sha256": "f0a3499e6d30f16adeb07b4e830e514dae36ccb432ea521a3e834e40f86dfb35",
+      "bytes": 6111
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/game-build.json",
+      "sha256": "102c53439e65e5462ae0d4d6f19ce0d23eb6b62f63ffd65a1e92b278cde541cd",
+      "bytes": 62067
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/grip-production.json",
+      "sha256": "f205562f1bc3da1137599cd2bca99f8942e2c87ff12218b3eff35446a5f7c6c0",
+      "bytes": 682
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/grip_profile.json",
+      "sha256": "95f3dfb5de443a8929b5e81f41d7eea55c377f4bd29de966cc6cbe92170f8f4b",
+      "bytes": 6645
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/icon-readback.json",
+      "sha256": "83f84dbb99ae6c8b843c8d2c5c11aa9f116937e70e90958ba7618c04aa85ef3c",
+      "bytes": 392
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/implement.py",
+      "sha256": "06373124af83c36ed49f2e4bd9e2a0a1d83f67dfce40a1ff44509100ad7f533f",
+      "bytes": 11120
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/import_assets.py",
+      "sha256": "832d6676cabae798cdc81341335bd869d10a5d3242a9e9a6b2e49cc8f6659458",
+      "bytes": 5645
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/large-lamb-geometry.json",
+      "sha256": "6886f8ae5b7040e94e7587677cb30b453e58cf05eefafeb3f1ab967bb62dd3c6",
+      "bytes": 2001733
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/preparation.json",
+      "sha256": "c1b64587303e11ef5974020f55bfa6524528f3b3b084a5de6d129160ebf2f72b",
+      "bytes": 994
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/prepare_assets.py",
+      "sha256": "d00114f63e450fc403fc1000be4f9603be7526f776e50d55b416f7cf53f28c3d",
+      "bytes": 8634
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/publish_catalog.py",
+      "sha256": "b40c1e0d4da5717d5559aa51899448ac009f4628a07370368c8741bb30c42d75",
+      "bytes": 4214
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/raw-bone-fix-saved.json",
+      "sha256": "8d2b07aeee9229ebcd661ddd3dd009708b12c9a3ba509216779eecc76feb9033",
+      "bytes": 736
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/raw-bone-save-01.txt",
+      "sha256": "d6ff0181fc57e06fd920639855365aeff190f527cef0a7cc11ded3c8835cbe32",
+      "bytes": 34825
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/raw_large_lamb.png",
+      "sha256": "538268843a7e1ef8b543ec2ee5b1d0dd67a6542a8b9109dadcfb6ec1369eab25",
+      "bytes": 100803
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/raw_large_lamb_Icon.blend",
+      "sha256": "c07df629c84998746b428b099f37cb67f98b8d5bac974aaa10f4bf48b40b0f3a",
+      "bytes": 3478480
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/RawLargeLamb_Editable.blend",
+      "sha256": "9aad0ec40d462e05515f6d31338bbf4da5bd6685eab7a2445e951f5548155154",
+      "bytes": 3475702
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/read_source.py",
+      "sha256": "e4b820d557d0e1a3e3a36546177daa330567dccdce5e995adb55bc4911344cd2",
+      "bytes": 2128
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/roasted_large_lamb.png",
+      "sha256": "064767410597e708242280d9d0de4b38e5b009e7c1b75b59045b485bd25a38b5",
+      "bytes": 109546
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/roasted_large_lamb_Icon.blend",
+      "sha256": "560da7a44c2e71f2d7df8083c24f3e7ec22eaa33bbc7510f26e5128b471e8519",
+      "bytes": 7721856
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/RoastedLargeLamb_Editable.blend",
+      "sha256": "542ef304de2f953bf3c98221679fdcf876afdd0e60e9bac2b22289dbd02c670e",
+      "bytes": 7719725
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/run_assets.ps1",
+      "sha256": "5bf361f1063d5230ddc17e5448f0ce0c777c4f3a0d3edef20c71ab7842e32d1b",
+      "bytes": 3395
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/run_runtime.ps1",
+      "sha256": "3248abbac1862a7c2bebc5dcc2029b7a8c87a99469b7cc88b093bb377d3e4d6f",
+      "bytes": 2039
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/save_raw_bone_fix.py",
+      "sha256": "69cb87c407227d0b9298f3892315ae400b4cc1e6202f556bcc9ba497ca9dfd22",
+      "bytes": 1909
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/setup_authoring.py",
+      "sha256": "73c317e6e1ccdd3e5e3a1faa97b435f580d10eab2d6da537b39a967209a5c0a2",
+      "bytes": 3120
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/source-sha256.json",
+      "sha256": "dada40f80e2591a05f681e455e671ab84f28e541eee1fac1aeffc9b9beae36be",
+      "bytes": 972
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/static-review.json",
+      "sha256": "89084251006195bfddb17ed855e89c66db6c11df65bb8f0ee7e63696ee59655a",
+      "bytes": 7357
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/static_review.py",
+      "sha256": "50444f8a176bce3baf5b2f935ba0c3404cd8504158e0611359a26dc76b2655da",
+      "bytes": 5338
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/T_RawLargeLamb_BaseColor.png",
+      "sha256": "7de2a6f7135e3485933fad1b579ad03c685cd3ff6946eaf51414653f092c6de4",
+      "bytes": 2231403
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/T_RawLargeLamb_NormalGL.png",
+      "sha256": "2c5eeaa17f57395323b6aab9c89bdf5d7b7412a407743f177fc08980f63fd444",
+      "bytes": 2303765
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/T_RawLargeLamb_Roughness.png",
+      "sha256": "1e40e6479c3d6efb9b8de2ea627838e3410cc99a32af510d7547a36121845afd",
+      "bytes": 906210
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/console.txt",
+      "sha256": "7b21f7d2c272d75e473bc5596081e9afec591b3e0d068685b76b2b4752899e2e",
+      "bytes": 51958
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/large-lamb-runtime.json",
+      "sha256": "be55939fac5e1c05d31866a070a4b74c5b66e8220c768778536c7babaa2da804",
+      "bytes": 25020
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/SaveGames/ColdSteel_LargeLambAudit_B474CAE1436ED41CAC381D8CCFD79BA0_A.sav",
+      "sha256": "76ee812c955f9104ca4e0d2e84187ec584bd3f971c1b1bf398216a5c5bd72c1b",
+      "bytes": 21379
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/SaveGames/ColdSteel_LargeLambAudit_B474CAE1436ED41CAC381D8CCFD79BA0_A.sha1",
+      "sha256": "9fd49e05345b1565030fef2c775a944b70a4aefb885b192776549872a7cc3c27",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/SaveGames/ColdSteel_LargeLambAudit_B474CAE1436ED41CAC381D8CCFD79BA0_B.sav",
+      "sha256": "e8b8dbf4d05efe978125040488903a7236f589b77a9a8b0dbcd2856e22218fe4",
+      "bytes": 21034
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/SaveGames/ColdSteel_LargeLambAudit_B474CAE1436ED41CAC381D8CCFD79BA0_B.sha1",
+      "sha256": "a1951867f46186a9d25d3d4ab4c619b846a646cf08fd1dc3e0b20ca12a3fab8d",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-20261015-182823/Saved/SaveGames/Voxel20_D20DDAB882936B87DDB628AAEC5EE2FB.sav",
+      "sha256": "baf48d225d239d3eff212425806855b98e8aff964de4b8c7f9fd2e3d053940ee",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/console.txt",
+      "sha256": "5959ebd7208b53b4cf6487b0f986f9e0954e9cc8a9eb852715928df5efb4bd59",
+      "bytes": 54935
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/large-lamb-runtime.json",
+      "sha256": "189452c6b008b43cc7b247612d4f6e7ced7f10675df9e64b5b649e09a5cf249d",
+      "bytes": 24514
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/SaveGames/ColdSteel_LargeLambAudit_FBB20B2D47C6CEE0DE384BBFF66B8CC0_A.sav",
+      "sha256": "de0dfdbfd61bf8233e4e9623c849e4fcec89d897e4bc308ac0758df9b9b05569",
+      "bytes": 21379
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/SaveGames/ColdSteel_LargeLambAudit_FBB20B2D47C6CEE0DE384BBFF66B8CC0_A.sha1",
+      "sha256": "cc19fb89a122aa1f25ff9d10183216c3a4c24178d42e679cafdf585eab4806ef",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/SaveGames/ColdSteel_LargeLambAudit_FBB20B2D47C6CEE0DE384BBFF66B8CC0_B.sav",
+      "sha256": "bee9020168f2b2c5a788d4dfbef751d7208e4aa8d36f21e7bc13b33d6c02dfee",
+      "bytes": 21034
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/SaveGames/ColdSteel_LargeLambAudit_FBB20B2D47C6CEE0DE384BBFF66B8CC0_B.sha1",
+      "sha256": "6c4a1c984310f5ea2f2653a0bf7e51b74fa90196c3282caa8e44c950629bbefb",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/campfire-completion-final01/Saved/SaveGames/Voxel20_E1D93F104B5E58C003EC7868CD68713E.sav",
+      "sha256": "92304a3b179f4184d06fe6fb12c87bc831ca7c3314ba6f3cf979a2f8322052a6",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/console.txt",
+      "sha256": "9b0e7c91c7f7431515ef348b34aefe917697ce0473fb3008208114c402ec62af",
+      "bytes": 52331
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/runtime.log",
+      "sha256": "bebe3ff4e1708adb3041be802b85c219d272b228368bf3cbfcb82111b05a63e5",
+      "bytes": 301181
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/large-lamb-runtime.json",
+      "sha256": "64ccd61844f0e3aa0e16e48f7a730ff5423aee185750a1602ee3b0d9829e2c25",
+      "bytes": 24658
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/SaveGames/ColdSteel_LargeLambAudit_BAF96F204E2C54A1212F4FA4AA56CD28_A.sav",
+      "sha256": "3bc17792b233abadcd5a233f903cf58299e10880a197d683c725f8757239a3e8",
+      "bytes": 22671
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/SaveGames/ColdSteel_LargeLambAudit_BAF96F204E2C54A1212F4FA4AA56CD28_A.sha1",
+      "sha256": "582e9f8e9a746619b1be8e278f4048777a4f37873c8b4493a5bd6034dfd77503",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/SaveGames/ColdSteel_LargeLambAudit_BAF96F204E2C54A1212F4FA4AA56CD28_B.sav",
+      "sha256": "33918281b7634330629350970c9635baf7d6428707f7924495a60a8910df2a5e",
+      "bytes": 22326
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/SaveGames/ColdSteel_LargeLambAudit_BAF96F204E2C54A1212F4FA4AA56CD28_B.sha1",
+      "sha256": "2ab45bec9cea0f7dccfd5b171ac9400287783749f82fa660e7349ba90a8f7ec8",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-contact-37e0acf3243b4385aed2ba042b0799e6/Saved/SaveGames/Voxel20_DBD4C705FA795CDDA9500D2D271EED76.sav",
+      "sha256": "b066e07c92ac11ea216a0fa4516035d05d736d226bbaefd010f345f1969333b1",
+      "bytes": 1638
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/console.txt",
+      "sha256": "522a48b0ae0eafe3bf883f8e39bbdca2f9bf2b0aa3f86030d91a9efcdfca61ef",
+      "bytes": 52401
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/runtime.log",
+      "sha256": "e04dd1d15bd85525ec370ad85a34878e7b0b57e3381a9acc0e8ac16b86947816",
+      "bytes": 301293
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/large-lamb-runtime.json",
+      "sha256": "adba78361bb881903e478804e77bdf29490a7489c108372b2c26e33bdf9fe02c",
+      "bytes": 24672
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/SaveGames/ColdSteel_LargeLambAudit_4B7E9D5F4C1957F61DB648A1AAFF93B6_A.sav",
+      "sha256": "8a3a23394848e124bda92e857b2a1c15a8497518a81d0108dc4db0f964a679db",
+      "bytes": 22671
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/SaveGames/ColdSteel_LargeLambAudit_4B7E9D5F4C1957F61DB648A1AAFF93B6_A.sha1",
+      "sha256": "dbbd2d46eb023bae82c5caf4d6320d0fc700ce94e92d6e55ba7ee1522853d1b7",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/SaveGames/ColdSteel_LargeLambAudit_4B7E9D5F4C1957F61DB648A1AAFF93B6_B.sav",
+      "sha256": "940d7da55eda2db40c5b7e7201a6814168f59319258b70384ba423894ced93b4",
+      "bytes": 22326
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/SaveGames/ColdSteel_LargeLambAudit_4B7E9D5F4C1957F61DB648A1AAFF93B6_B.sha1",
+      "sha256": "0cb13a0261bd2e66b7acf9b70618b5505dd54c6e51e9551c4374454ed169f803",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/meal-net-regression-8a595dc63a56452695baaa872b6f6098/Saved/SaveGames/Voxel20_44B3CD0F70747EF3143FF243E71FEE2F.sav",
+      "sha256": "5566a166b16086a3916b5afedc83eb408cb7ef395b8bed00b74c37cc48557390",
+      "bytes": 1638
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/console.txt",
+      "sha256": "b4d1c948423d05e767ac9f2dda62b0f5129cfe7f7b48d15eb05ff790d484c783",
+      "bytes": 39516
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/Config/CrashReportClient/UECC-Windows-5AF911084FBAA76917454B9D4658FD93/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/Config/WindowsEditor/Editor.ini",
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "bytes": 95
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "sha256": "fb69af8cfcdef3ddc8bd78ee7d84dd38fff41ffbbdd280afdd503d6f32cd8a3e",
+      "bytes": 77931
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/large-lamb-runtime.json",
+      "sha256": "b72dd17ad5397b9a247e936a0990eba3f89de237ef0ccf93377bca336b43856d",
+      "bytes": 7676
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/Logs/AutoSDKInfo.json",
+      "sha256": "de5ba08c277b389c158c52c10c745df78a3e5dc204db71c1acd6ccb77de5c6d1",
+      "bytes": 12551
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/Logs/AutoSDKInfo.txt",
+      "sha256": "df064c4bbbfa38bf4d7c54818fa13c2df43881c7411078b26594b76f6f40d688",
+      "bytes": 4134
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/SaveGames/ColdSteel_LargeLambAudit_4F506EF34A3F7D0FA6441CBA6DB9E705_A.sav",
+      "sha256": "40bfa3cc2e52b1f7b0a609c0d4dd2cb2cfd7424b5bd776d946f1fa6e56deba8c",
+      "bytes": 13071
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/SaveGames/ColdSteel_LargeLambAudit_4F506EF34A3F7D0FA6441CBA6DB9E705_A.sha1",
+      "sha256": "aa256b0d947d11b1914082281d8bba3492ff7bbf7a7ad2ff00aa71c8f728a8a4",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/SaveGames/ColdSteel_LargeLambAudit_4F506EF34A3F7D0FA6441CBA6DB9E705_B.sav",
+      "sha256": "65b93bcbd06791d7c44bf563617081c162494446675fc192476b559c17dd8fca",
+      "bytes": 13096
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-01/Saved/SaveGames/ColdSteel_LargeLambAudit_4F506EF34A3F7D0FA6441CBA6DB9E705_B.sha1",
+      "sha256": "031bad425d549aff078d97c171771f66a27ea1a2525455302d859147025ce6ee",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/console.txt",
+      "sha256": "3d6eb6dabdd2a55055ff7960c2855f26c6f0f75fd62e68cd1fa3c6204fdc48ef",
+      "bytes": 50089
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Config/CrashReportClient/UECC-Windows-ADD431924EA63CC11E1AFDA75AF06E4C/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "sha256": "5ee50dcc01599bbc93914bedf69b6233b51c757e567552d58860ecd289aa30b7",
+      "bytes": 7835
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Crashes/UECC-Windows-ADD431924EA63CC11E1AFDA75AF06E4C_0000/CrashContext.runtime-xml",
+      "sha256": "3c6874222f201ecfa0425847e124337b4f8aec03969175c58cddc4b07f080e9d",
+      "bytes": 193395
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Crashes/UECC-Windows-ADD431924EA63CC11E1AFDA75AF06E4C_0000/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/large-lamb-runtime.json",
+      "sha256": "2d945ee7f837696e77925e16d7c66892be34ba24ca470473057934ce9e39836a",
+      "bytes": 12052
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Logs/AutoSDKInfo.json",
+      "sha256": "ea2c56edf9b23146c79f7e2189249deb888b23d2a8d2071a6d3b4631d91a4281",
+      "bytes": 12551
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/Logs/AutoSDKInfo.txt",
+      "sha256": "7e51546cb17600401d43c950531855de6df2f3fd11d8057c950cb113a9af8567",
+      "bytes": 4134
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/SaveGames/ColdSteel_LargeLambAudit_0CFEEBE54DA1468913E87380DBDD0C0E_A.sav",
+      "sha256": "a93346e62cf0d21b7ce7c57aa742abf0bd115f0ab43ed26449aaca509cd45d9e",
+      "bytes": 21379
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/SaveGames/ColdSteel_LargeLambAudit_0CFEEBE54DA1468913E87380DBDD0C0E_A.sha1",
+      "sha256": "021ce141baab08f15adad6b3e267b8fe8b9828721fc2ccabea678a5917c56994",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/SaveGames/ColdSteel_LargeLambAudit_0CFEEBE54DA1468913E87380DBDD0C0E_B.sav",
+      "sha256": "553ac4ca8b2d11a9b9d5c1ecd3fb9c9dd2d012d8e81a214a4f94a0a750be7ecd",
+      "bytes": 21034
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/SaveGames/ColdSteel_LargeLambAudit_0CFEEBE54DA1468913E87380DBDD0C0E_B.sha1",
+      "sha256": "37021e29de2795c576a4d5723c10c182019f59a005bfd132dd685084762fc71b",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-02/Saved/SaveGames/Voxel20_AC933D166A98935430629C0650DA38BF.sav",
+      "sha256": "3dcef5534f8b557e914316ebf4fc0e0d3dd8a451b499dffa06a48435fc16a6ec",
+      "bytes": 315
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/console.txt",
+      "sha256": "5aed46cfb75fd1020d72c30e176af3bab38276f0cdfef4e6925d080606da0e1d",
+      "bytes": 49994
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Config/CrashReportClient/UECC-Windows-5C95DCBB43E8B8D75905169345CF0813/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "sha256": "5ee50dcc01599bbc93914bedf69b6233b51c757e567552d58860ecd289aa30b7",
+      "bytes": 7835
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Crashes/UECC-Windows-5C95DCBB43E8B8D75905169345CF0813_0000/CrashContext.runtime-xml",
+      "sha256": "526cfb4ac919f3c3747c52c6896dcc304c7abc115fa97c579f630ad1fe7b0977",
+      "bytes": 191868
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Crashes/UECC-Windows-5C95DCBB43E8B8D75905169345CF0813_0000/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/large-lamb-runtime.json",
+      "sha256": "190cdee36b576c25901f98a0c5aa39ad21241f652a3a8a6bdd05ce859a684c60",
+      "bytes": 12282
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Logs/AutoSDKInfo.json",
+      "sha256": "d32ca46e05a8427ee917a3fe3fab5dde9f2c66e27c0c067cd67ba12698e634fc",
+      "bytes": 12551
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/Logs/AutoSDKInfo.txt",
+      "sha256": "f58864c52a99e656fcfcfa4510f0a10f4067e486676c765fc256b14beac7b4ab",
+      "bytes": 4134
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/SaveGames/ColdSteel_LargeLambAudit_E077E02349CF3AC88E355C877ACCD679_A.sav",
+      "sha256": "674584683b8a82a228a764305f2a24ad9ccf7d597cb29a8d6221a62cb839ec8b",
+      "bytes": 21379
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/SaveGames/ColdSteel_LargeLambAudit_E077E02349CF3AC88E355C877ACCD679_A.sha1",
+      "sha256": "b5994d3bf8091e8b3ed5931d45a8d647ef22b7540ed8e5e03c09e7e7a41719cf",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/SaveGames/ColdSteel_LargeLambAudit_E077E02349CF3AC88E355C877ACCD679_B.sav",
+      "sha256": "1de70ba80669b0af85d5a621ebb1c1fcf3a0993fe68a8684d83955a32e69370a",
+      "bytes": 21034
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/SaveGames/ColdSteel_LargeLambAudit_E077E02349CF3AC88E355C877ACCD679_B.sha1",
+      "sha256": "ad63ccf4d99e90b6f7a7c4dbf6b6674ab10ff4b516b38cc138ee414c0c3df7c5",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-03/Saved/SaveGames/Voxel20_AA8FBBAA662F22822B2EDB7789990E92.sav",
+      "sha256": "4cb1fa486441300aecbea94760136ff98d95b7ff3660b517054cb57c9055187a",
+      "bytes": 315
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/console.txt",
+      "sha256": "8b6831664365dfc6a8411f17d66e9568e0568a3ab099422af8703158eea28fee",
+      "bytes": 47705
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/Config/CrashReportClient/UECC-Windows-0DC337D441DE3347E321E18206BE7B7C/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/Config/WindowsEditor/Editor.ini",
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "bytes": 95
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "sha256": "937e66d6963c4ed74754329c4bb5b7144bdd51df7e69fe5f84b56dff852ba3ca",
+      "bytes": 77931
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/large-lamb-runtime.json",
+      "sha256": "9e01f34801f4a11f1c65a255e44b4222533676b8cb409ca9f93970eab6d722c1",
+      "bytes": 12538
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/Logs/AutoSDKInfo.json",
+      "sha256": "9c4eba21f734dd114da625e6fd888ce7e2518f7dca8918d75f26373d74b11901",
+      "bytes": 12551
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/Logs/AutoSDKInfo.txt",
+      "sha256": "737fe5bbbd0bbdcdb90ed92a2a563c2a471db25f5d8357d3c5a8ba3a5575e26f",
+      "bytes": 4134
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/SaveGames/ColdSteel_LargeLambAudit_A9BDF4C14FA73C666C4250B3E6849865_A.sav",
+      "sha256": "6c02b84d9680acf2cce83069268e162206676a081176931f992a4a41f6d4ff55",
+      "bytes": 21379
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/SaveGames/ColdSteel_LargeLambAudit_A9BDF4C14FA73C666C4250B3E6849865_A.sha1",
+      "sha256": "784f6203715c5f50109cf75e756cd1c00ff707cefe2b2b0105960421c09ef623",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/SaveGames/ColdSteel_LargeLambAudit_A9BDF4C14FA73C666C4250B3E6849865_B.sav",
+      "sha256": "933ad0fb95f6c21ac40682afd2374d1d05c93fbb80645122f791d9ac10bad7cf",
+      "bytes": 21034
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/SaveGames/ColdSteel_LargeLambAudit_A9BDF4C14FA73C666C4250B3E6849865_B.sha1",
+      "sha256": "5b278a446e3f3fac522264ffcd8475d2d0a68958109cb366f8a001fa2676f354",
+      "bytes": 40
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/TestRuns/native-04/Saved/SaveGames/Voxel20_24D3DA40DB9140311DBF3E94B6ABE927.sav",
+      "sha256": "1e127d4423d67fc1a26057d71895658ef4915d43e7f98873295616f49066dcee",
+      "bytes": 315
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/ue-assets.json",
+      "sha256": "8d0a3da982fdfffea0c4f8f91401ba32e1a7d35e1b62214894207e6d18d87a68",
+      "bytes": 1992
+    },
+    {
+      "path": "SourceAssets/LargeLamb20261014/update_status.py",
+      "sha256": "32c6666cd308309b9b29ebbeaa23cb8c1c1dde267f44cd0d701ed7ba879522fc",
+      "bytes": 5620
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_large_lamb.png",
+      "sha256": "538268843a7e1ef8b543ec2ee5b1d0dd67a6542a8b9109dadcfb6ec1369eab25",
+      "bytes": 100803
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_large_lamb.uasset",
+      "sha256": "2d24c899c91bc2018d54ff114c25020d94a57294961c5f2a6a944e1e5f95e4f9",
+      "bytes": 104452
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_large_lamb.png",
+      "sha256": "489f557c9c96d6c6cdbfb9e911f45b47e7be901f991fb383ae531e186e89a3d3",
+      "bytes": 109545
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_large_lamb.uasset",
+      "sha256": "50352cb92ef14a4c4109a2868ac05ea353e05a3705fd7af45aa0e5cbc797b5fd",
+      "bytes": 112065
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/M_RawLargeLamb.uasset",
+      "sha256": "6c799bb80ac92b1b841774c19a3f5fc6b3d22eafa989692d5da6d25553502fd1",
+      "bytes": 7180
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/SM_RawLargeLamb.uasset",
+      "sha256": "5b9e2273cbea512de171be7f1d1717667069698c6d94e140c3106f697d2f1ea6",
+      "bytes": 1364849
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/T_RawLargeLamb_BaseColor.uasset",
+      "sha256": "ad6c237018a071bd2798cd38ff32d54e09e6864dd2ef9e8de14fb944a68d1d67",
+      "bytes": 2045137
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/T_RawLargeLamb_Normal.uasset",
+      "sha256": "c1b4e286e458eb407186a33b15984f67f41e240e97c869462aaa2f510fe9cbdd",
+      "bytes": 1958540
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/T_RawLargeLamb_Roughness.uasset",
+      "sha256": "779e264b8d1327fd8a248d2921044538b2eec059e037fe41a1e0857729879922",
+      "bytes": 621196
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/M_RoastedLargeLamb.uasset",
+      "sha256": "3601f392da0e4f120513041a1d6eca819aebf80b12360ddb520b802ee26ab432",
+      "bytes": 8138
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/SM_RoastedLargeLamb.uasset",
+      "sha256": "c8929f6f90f41fdb3363ebbbef440dd2ef4de0811f25edd67517add1cc92a430",
+      "bytes": 1364898
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_AO.uasset",
+      "sha256": "51944d018dd85a94d92dc126e766632077f30f0dd454ef4f1835fe1643c70979",
+      "bytes": 2462333
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_BaseColor.uasset",
+      "sha256": "41713a23065ea08e8f802a2de1133d02703eee99d001f34655785c3d48e6004c",
+      "bytes": 1103543
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_Normal.uasset",
+      "sha256": "f2e7930919a19f61596d8b6c825241383fc6a3cf6147a4e875dfb97b2643d0b5",
+      "bytes": 3517718
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_Roughness.uasset",
+      "sha256": "d27ba63a1370a786d008a7fb239395bf9cb8bffb5d97654bf9d28222a3f67b74",
+      "bytes": 518764
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_Specular.uasset",
+      "sha256": "3329cb0ea509f6b7c6b8363d5dd1bf6030d8f0d875f427dff52e7933d6c07a36",
+      "bytes": 1526330
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-LAMB-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-LAMB-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-LAMB-R01/RoastClose-20270101-01a2cd38",
+  "summary": "两件复建导出各 12106 顶点、24208 三角面。位置和有向面一致。三张生肉贴图匹配骨面修复回执，熟食五张 JPEG 匹配。 历史 FBX 路径已登记替代来源，未回写原包。",
+  "retained": "保留骨面遮罩前资料作为修订恢复依据，不作现役输入。保留双手分支、支点和生熟独立材质。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

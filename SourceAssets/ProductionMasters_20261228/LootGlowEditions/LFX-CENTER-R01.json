@@ -1,0 +1,26 @@
+{
+  "id": "LFX-CENTER-R01",
+  "scope": "提取柔光现役着色配方，复建掉落、箭和仪式共用材质，保留颜色、亮度及预加载。沿用 FX-CORE-R01，不改玩法。",
+  "base": "FX-CORE-R01 · 20260911 + 20261009 · M_LootCenter 7315b1f4e8e73e38",
+  "inherits": "FX-CORE-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/LootGlow/Invoke-Rebuild.ps1",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/掉落光效/LootGlow-20270102-01a2cd38/LFX-CENTER-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/LootGlow-20270102-01a2cd38/LFX-CENTER-R01/Closeout.json",
+  "shader": "SourceAssets/ProductionMasters_20261228/LootGlowEditions/M_LootCenter.hlsl",
+  "graph": "SourceAssets/ProductionMasters_20261228/LootGlowEditions/graph.json",
+  "package": "/Game/Items/LootFX/M_LootCenter",
+  "productionHash": "7315b1f4e8e73e38c360d05c2dd2d8354b0466f7ca0b60d81d3419c7244bef97",
+  "consumers": [
+    "Source/FPSGAME/Weapons/Bow/BowArrow.cpp",
+    "Source/FPSGAME/Building/EnhancementRitualEffect.cpp",
+    "Source/FPSGAME/UI/ColdSteelPickupGlow.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRarity.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRarity.h",
+    "Source/FPSGAME/UI/ColdSteelPickup.cpp",
+    "Source/FPSGAME/UI/ColdSteelPickup.h",
+    "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+    "Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h",
+    "Config/DefaultGame.ini"
+  ],
+  "behavior": "掉落、弓箭和强化仪式分别设置颜色与亮度"
+}

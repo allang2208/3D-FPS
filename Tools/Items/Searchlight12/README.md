@@ -29,7 +29,7 @@ V1 保存了原始三视图和可编辑母版。材质使用程序节点，不�
 [建造及工坊数值](../../../Docs/UI/searchlight-defense-plan-20261212.md) · [游戏逻辑](../../../Source/FPSGAME/WorldGeneration/VillageSearchlight.cpp) · [R2 游戏制作源](F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Searchlight12/20261212-V1/DefenseR2/) · [导入回执](F:/FPSGAMEData/ArtProduction/Searchlight12/20261212-DefenseR2/imported.json)
 
 1. 用 Blender 后台打开母版，执行 [export_defense.py](export_defense.py)，在 `--` 后传入新制作批次目录。生成底座、方位转架、俯仰灯头、建造预览四个 FBX 及工坊卡面。转架绕 Z 轴，灯头枢轴距地面 36.4 cm，UE 正前方为 +X。游戏版用金属套管表现编织线并省略微小滚花与灯珠触点。
-2. 在工程 UE 后台互斥批次中将 `SL12_SOURCE` 指向上述目录，`SL12_BATCH` 指向独立的回执目录。用 `-run=pythonscript` 执行 [import_defense.py](import_defense.py)，启用 NullRHI、传统 FBX 导入，关闭异步静态网格编译。写入 `/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12` 和 `Content/ColdSteelUI/SiegeWorkshop/Searchlight12.jpg`。R2 原件在 F 盘，Content 入口对应 F:/FPSGAMEData/Content。
+2. 使用[隔离制作与 LOD 恢复](../../../Docs/Production/LodRestore-20270102.md)的 lamp 分支。V4.2 入口在 Work 中新建候选宿主，复用六款已认可的材质。[分件导入脚本](import_defense.py)仅保存底座、支架、灯头和预览网格。灯头与预览按 1 / 0.55 / 0.25 / 0.10 切换，底座和支架保留原值。卡片与独立光束保持原位。
 3. 运行时调用现有 `/Game/Skills/Fireball/ImpactRealistic20260914` 爆燃及音效。修复沿用城防存档和灵魂规则。使用 FPSGAMEEditor 构建。没有自主游戏测试。
 
 ## V1 渲染

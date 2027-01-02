@@ -1,0 +1,188 @@
+{
+  "id": "BRD-BAGUETTE-R01",
+  "title": "法棍扫描来源与五张原图",
+  "scope": "核对旧 Fab 源路径和五张贴图。恢复原图，以可编辑母版重建并迁移现役入口，不覆盖原始导入记录。 独立复建与正式复取，游戏资产只读。",
+  "baseline": "底册 0f47bbecab。baguette_bread 正式入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BAGUETTE/README.md",
+  "tools": {
+    "SourceAssets/Baguette20261003/author_baguette.py": "8d022da60e78b1bde27f47a2e7e4d299b73c725190fe186ab658d6f0e7896f8e",
+    "SourceAssets/Baguette20261003/import_baguette.py": "943e50ea6be0c37304c84fbb9bb8f3d545211f3d3a866472385bec2fe7c1cdf2",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BAGUETTE/inputs.json": "c8d29d6c097e434c3dc9bbe47ff8eea86312af6439cb9f4e354a55973f7e7a3b",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BAGUETTE/README.md": "3fa412ba307dbe15e3f510f569514009bb15a54ba4bd356195920d9869af2720",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/BAGUETTE/rebuild.py": "27d6c877b48c422cc939414866cc6b48d2a1770404d2cf392e70bc44050c24d1",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/produce.py": "c5dc09fadcaae0e45f37940bb1b67b31218acb4b10c8bec447c139dcbf1b3487",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/rebuild.py": "284513eb36d444ed83a61e82ecf5ef85d33a042b09d7e8dfbb436aa6d95de5b7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8",
+    "Tools/Build/ue_python_queue.py": "f59516897afdd43719ca266c4c3126e254c786a1031d784808254b5961016ddd"
+  },
+  "items": [
+    "baguette_bread"
+  ],
+  "materialized": {
+    "id": "BRD-BAGUETTE-R01",
+    "scanRecovered": false,
+    "originalPath": "D:/FPS3D/VaultCache/FabLibrary/Baguette_Bread-e555b990/fbx/high/baguette_bread_ujqhebs_h_extracted/Baguette_Bread_ujqhebs_High.fbx",
+    "trace": [
+      "本机 D:/FPS3D 项目、美术库和 VaultCache，E 盘项目缓存和 F 盘制作源未找到原始扫描文件。",
+      "Y 盘 2026-11-21 完整工程清单保留 Baguette_Authored.blend、SM_Baguette.fbx。Fab 当日转存清单与 12 月 26 日清理清单未命中 ujqhebs。"
+    ],
+    "master": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/Baguette_Authored.blend",
+      "sha256": "df8daa603a881d0d14e31468cc2fd71f2149a8d4435c9a40a6c630ddb77b7e23",
+      "bytes": 28795713
+    },
+    "current": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/Export/SM_Baguette.fbx",
+      "sha256": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604",
+      "bytes": 205948
+    },
+    "rebuilt": {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedExports/SM_Baguette.fbx",
+      "sha256": "e7ceb0361e6aac86b5fea54ac37c85999a41690b81e3058df308536e0558a87c",
+      "bytes": 206284
+    },
+    "verifiedInputs": {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/manifest.json",
+      "sha256": "fbeb159a063df7209c92c93985bfd5d6e84a45e34ceb3b10081217fc4f5a9206",
+      "bytes": 4259
+    },
+    "textures": {
+      "BaseColor": {
+        "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/Textures/Baguette_Bread_ujqhebs_High_4K_BaseColor.jpg",
+        "sha256": "98ea29fe69007f67b3cbe2bed1c15eae81c6d6a9b47beab70200e9d94fff2a6d",
+        "bytes": 5638702
+      },
+      "Roughness": {
+        "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/Textures/Baguette_Bread_ujqhebs_High_4K_Roughness.jpg",
+        "sha256": "62e397d418c892a0767f85340bc311c9b28f0139692a12cd7b4a036d1da7c49e",
+        "bytes": 2133715
+      },
+      "Normal": {
+        "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/Textures/Baguette_Bread_ujqhebs_High_4K_Normal.jpg",
+        "sha256": "7394f649df0728639bf50512c98a0ade7d0363c22c2645cf6e7f3cb9161c71cd",
+        "bytes": 20817298
+      },
+      "AO": {
+        "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/Textures/Baguette_Bread_ujqhebs_High_4K_AO.jpg",
+        "sha256": "58f111607f4fd56656d34ed326983243432f753511ebc34ff81af6b9717bb733",
+        "bytes": 4525141
+      },
+      "Specular": {
+        "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources/Textures/Baguette_Bread_ujqhebs_High_4K_Specular.jpg",
+        "sha256": "dfec7b7c04724c92caf8432ba1fd7983dc65f02da4346bac1dd628cd96360836",
+        "bytes": 4272996
+      }
+    },
+    "sourceTransition": "旧 VaultCache 路径只作来历证据。作者从可编辑母版独立复建，导入器选用已认可的游戏 FBX 和回读过的 JPEG。原 Fab 源文件和游戏 FBX 不等同。原 UE 导入记录未改写。"
+  },
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/baguette_bread.png": "b8d315f3340798fea7a8b58b1b99f18766ee4da0340563ae905fdc225e12a5e6",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/baguette_bread.uasset": "45fb92de1a3a7e9d289bbad1940449182ae4fee26fc656284745eb071ec012a9",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Materials/M_Baguette.uasset": "cfbd2b8a0ebf37756e306ecdd05b1fff343be4a52df835dbb4e7f84893296508",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_AO.uasset": "6fe3df66cf03694931c79db89af6ef95a58b270fdc54b1ddba47cbf4acb63c9e",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_BaseColor.uasset": "d4919ae66cf2e29c6de40ca6ef6b88d52e51c080deb809789c72d42d198ec6a4",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Normal.uasset": "5989bfd5fae154c6964598f55c9a26d00f7fb09edc0a8aabcc8f5ee9f78320e0",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Roughness.uasset": "5a3d62d5b7ffad395af36ab8aeaae5bf0356065edd724ed3157598fdefa2a8ad",
+    "F:/FPSGAMEData/Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Specular.uasset": "1a8f225e69db92363d052b2bf59bbdc1ef013092e0bfe556ff1217fe80e593fa",
+    "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/Baguette_Authored.blend": "df8daa603a881d0d14e31468cc2fd71f2149a8d4435c9a40a6c630ddb77b7e23",
+    "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/Export/SM_Baguette.fbx": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604",
+    "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/import_receipt.json": "4203ef51c196b5d38a32ed36f4945c144f3693488b3114e777786b4803de6149",
+    "D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003/manifest.json": "b0672e287f331a143de3ba8a9cf4452e1bded614eff9cac4e32ceff89185d65b"
+  },
+  "baselineFiles": [
+    {
+      "path": "SourceAssets/Baguette20261003/author_baguette.py",
+      "sha256": "b8d5c6eefc4cd364aaad2baf689b98037b8a07f0fbed0fef5645fab92952e424"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/Baguette_Authored.blend",
+      "sha256": "df8daa603a881d0d14e31468cc2fd71f2149a8d4435c9a40a6c630ddb77b7e23"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/build_and_save.ps1",
+      "sha256": "31f3d68e2135afca15fb1fe33437c78b09c517dce17ecb4cd00a87229ede8ba2"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/configure_food.py",
+      "sha256": "a0aa5aa0b3c2ca05ef899b603a4f35f905e139aae058789421391a076778cafd"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/Export/SM_Baguette.fbx",
+      "sha256": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/fit_source.json",
+      "sha256": "d60de279f7a1b699455187c07de1c4a380f29d1091729ccd0e88084dd6d312b7"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/import_baguette.py",
+      "sha256": "bcb68461043c24906d858a4c1ed406b40e8388decaf3d7e7d18a5e362c60f13e"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/import_receipt.json",
+      "sha256": "4203ef51c196b5d38a32ed36f4945c144f3693488b3114e777786b4803de6149"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/manifest.json",
+      "sha256": "b0672e287f331a143de3ba8a9cf4452e1bded614eff9cac4e32ceff89185d65b"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/read_fit_source.py",
+      "sha256": "142b9e222e8ec158171fefb5bc34fc85f191339f396ee7e734e9db975d4a45e6"
+    },
+    {
+      "path": "SourceAssets/Baguette20261003/read_imported_assets.py",
+      "sha256": "616edd4eed871b8c6ecd3dc3365740d334d4ef44d369b1780fcc69da93c0aae1"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.png",
+      "sha256": "b8d315f3340798fea7a8b58b1b99f18766ee4da0340563ae905fdc225e12a5e6"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/baguette_bread.uasset",
+      "sha256": "45fb92de1a3a7e9d289bbad1940449182ae4fee26fc656284745eb071ec012a9"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Materials/M_Baguette.uasset",
+      "sha256": "cfbd2b8a0ebf37756e306ecdd05b1fff343be4a52df835dbb4e7f84893296508"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset",
+      "sha256": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_AO.uasset",
+      "sha256": "6fe3df66cf03694931c79db89af6ef95a58b270fdc54b1ddba47cbf4acb63c9e"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_BaseColor.uasset",
+      "sha256": "d4919ae66cf2e29c6de40ca6ef6b88d52e51c080deb809789c72d42d198ec6a4"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Normal.uasset",
+      "sha256": "5989bfd5fae154c6964598f55c9a26d00f7fb09edc0a8aabcc8f5ee9f78320e0"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Roughness.uasset",
+      "sha256": "5a3d62d5b7ffad395af36ab8aeaae5bf0356065edd724ed3157598fdefa2a8ad"
+    },
+    {
+      "path": "Content/Items/Consumables/Baguette20261003/Textures/T_Baguette_Specular.uasset",
+      "sha256": "1a8f225e69db92363d052b2bf59bbdc1ef013092e0bfe556ff1217fe80e593fa"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/面包与法棍/BRD-BAGUETTE-R01/BreadClose-20270101-01a2cd38",
+  "summary": "法棍 4986 面、单凸包。原始 Fab 下载 FBX 未找回，从可编辑母版复建。五张原始 4K JPEG 均匹配 UE 导入 MD5，旧作者与导入入口已迁移。",
+  "retained": "未恢复 Fab 下载 FBX 字节。保留编辑母版与现行 FBX，五张原始 JPEG 及来源记录走正式恢复入口，不覆盖 UE 包和旧导入回执。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。三份修订脚本和法棍恢复原图取 Tools 卷新件，地牢事件及其他共用文件仅供定位，禁止批量覆盖。",
+  "runtimeTested": false
+}

@@ -1,0 +1,156 @@
+{
+  "id": "CK-DISH-R01",
+  "files": {
+    "author_aaa_seasonings_and_dish.py": {
+      "file": "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_aaa_seasonings_and_dish.py",
+      "sha256": "7c16b016d608390eba0c9796eec62a5c64f5252be2d7dfc1abcda16a01f03e3e"
+    },
+    "author_egg_and_tomato_eggs.py": {
+      "file": "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_egg_and_tomato_eggs.py",
+      "sha256": "112e67028b3b73934da7c797f293d2d9ff3053b9a3100bcbf1cfcb8cefce9038"
+    },
+    "author_heightmap_dishes.py": {
+      "file": "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_heightmap_dishes.py",
+      "sha256": "47e45fe657eb9cef312e29ad68e7b30e4c1d493ad196164013c74e74babdf6f1"
+    },
+    "author_claypot_and_soup.py": {
+      "file": "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_claypot_and_soup.py",
+      "sha256": "3319cb25e6038643f1f85d00f0bfc3a0943294d8086642c62bd3c4150cd6a65a"
+    },
+    "author_crystal_dumplings.py": {
+      "file": "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_crystal_dumplings.py",
+      "sha256": "b222ad63b37d3a470171309131ccb2dfcf937efc4e4ba569a3bfa30b010773d4"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_BC.png",
+      "sha256": "558753982c723a7aa2212bb3e6f047140fce6f698003be28a02139188fe17041"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_N.png",
+      "sha256": "c8ee045b3e5a7b25ed64155e65c4f224fb24a249b8e0d3f51e1e6350c8cd7cc9"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_ORM.png",
+      "sha256": "dceaae3733a071648dbbb27906f4c5f88fc33c95abbfa9e4a1f2c62f6ca5f0e5"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_BC.png",
+      "sha256": "3ad469bf901a254118c4ba89b809e21610ee5cd3da74a99a2bf39c5a46d0e545"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_N.png",
+      "sha256": "12df9b44fc5ab059dd393a0ae6c56e5667cfed554e7db3cd448412d7e47b5603"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_ORM.png",
+      "sha256": "95bcc00d9b8f6b998c9d85e898c5b2b4a8760d43072fe37d2a6dce1817bf7c0f"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_BC.png",
+      "sha256": "ff3ba22931bec040a92e7ba23f09eb7d296a6ce084418fb92855c16ede3aa180"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_N.png",
+      "sha256": "0ee87727f12b8192efeb5bb46ed590114eb4b42643b6b666ba5e556963ec32ab"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_ORM.png",
+      "sha256": "143eae651537d3c1d7635bad0f4e0ea60ef5c736ffa3df3b8e5775c7bf3cd82e"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_BC.png",
+      "sha256": "d49fd1769740304aa0620c718c3b1f9a57ee98c07216f4cd120eaf83f4a22c23"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_N.png",
+      "sha256": "78508da256bde42e33e68c92f5be9c92779b497ae7e3ece6456ef2b0f3538e6b"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_ORM.png",
+      "sha256": "4d62ee6c5872b8f6a0908cd97c58e25522a9a924510ee9954751b580129883ca"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_BC.png",
+      "sha256": "f00f580061242507e5a228d7db45672425b56f2b2190a23f0f3de747a03646c8"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_HMask.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_HMask.png",
+      "sha256": "c3fe6fb7f7f894c24f1e354058a539f7a1919d86db89caf9a150c419121f7efb"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_N.png",
+      "sha256": "17b5ec050eb0fa30013a6a8e3a374f1c3231c3071f4c9d89445f5a1d83bc194e"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_ORM.png",
+      "sha256": "6f0529eae46dd4b256f25a24af69ba49f5bd3bcb9a5033a316770238a58e0374"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/veg_meat_soup_height_cm.npy": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/veg_meat_soup_height_cm.npy",
+      "sha256": "409bbd2f1facac743708e8aecad5d2fc0ec8b9c5f53482a69970bd9db79a94f6"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_BC.png",
+      "sha256": "38f85c6c4949a3ad7ffaf3f49f36dc80c8c18c47fbee8e14b797f9c688078760"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_HMask.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_HMask.png",
+      "sha256": "c1cd1fec3f1021df8cd8c14a5dd538adb1ae9d0a6e6a66be872640dbf71851da"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_N.png",
+      "sha256": "4df4eee8eae4495d0bef41a62f062ae92c67dbaba10cc0b6c45953a5f40c05d5"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_ORM.png",
+      "sha256": "48e0b6131267d3b996592b7678393a64a35399f4e055fda463c1d1c954489ad8"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_BC.png",
+      "sha256": "83e22e039ec783dacf4331fdd9a2b3aedff25f71abb178bb1888447af281977e"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_HMask.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_HMask.png",
+      "sha256": "4d0eda7d64bf9c4ec0fe7c4972d6909afd797e11ecb958d74cc9d75caddbbcd7"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_N.png",
+      "sha256": "3957d5ffd131abd294d9a08fa96e3fd7e5492861f45d69561bd96a32763282c4"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_ORM.png",
+      "sha256": "d42c892f3f048e1118aa01d9b668762e6396cfc2a294dfe30ab3c8f2e0c9a914"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_eggs_height_cm.npy": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_eggs_height_cm.npy",
+      "sha256": "8510d9a9dbc874b258488a97f716feac882c255812d6902b1f4ab954f21b0634"
+    },
+    "art/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_pork_height_cm.npy": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_pork_height_cm.npy",
+      "sha256": "8bb77012fe2dbcb21e4501f23fbf96ec8ccc00c3b1697bb2e53de701e8bc84ab"
+    },
+    "art/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_BC.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_BC.png",
+      "sha256": "ef6b445e85af120814d374a81ead03ff08d5914608b61a9821821f10882404b4"
+    },
+    "art/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_N.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_N.png",
+      "sha256": "08ca9df2c1ed0b54bc56a84c88a08720ee3ed5f9c77085ea406a3b5c3527eba1"
+    },
+    "art/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_ORM.png": {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/CookingWorkbench/CrystalDumplings20261209/Textures/T_Cook_CrystalDumpling_ORM.png",
+      "sha256": "8ac63e9a25f208c0011b66582d3a9d910aae40e1cfe4a00e17870a6b43b5e9e7"
+    }
+  },
+  "worker": "cb5bf76fcaf3ae5e92758db19cc99cd174663b94008b465a32c79491a5f08ef7",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "targets": [
+    "CookingPlate",
+    "Dish_TomatoScrambledEggs",
+    "Dish_TomatoStirFryPork",
+    "Dish_VegetableMeatSoup",
+    "CookingPiece_Dumpling",
+    "Dish_CrystalDumplings"
+  ],
+  "version": 1
+}

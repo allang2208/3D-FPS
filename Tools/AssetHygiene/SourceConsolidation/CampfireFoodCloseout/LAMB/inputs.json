@@ -1,0 +1,29 @@
+{
+  "id": "CF-LAMB-R01",
+  "base": "LargeLamb",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "channels": {
+    "Raw": {
+      "BaseColor": "T_RawLargeLamb_BaseColor.png",
+      "Roughness": "T_RawLargeLamb_Roughness.png",
+      "Normal": "T_RawLargeLamb_NormalGL.png"
+    },
+    "Roasted": {
+      "BaseColor": "wktpfaks_4K_BaseColor.jpg",
+      "Roughness": "wktpfaks_4K_Roughness.jpg",
+      "Normal": "wktpfaks_4K_Normal.jpg",
+      "AO": "wktpfaks_4K_AO.jpg",
+      "Specular": "wktpfaks_4K_Specular.jpg"
+    }
+  },
+  "files": {
+    "SourceAssets/LargeLamb20261014/RawLargeLamb_Editable.blend": "9aad0ec40d462e05515f6d31338bbf4da5bd6685eab7a2445e951f5548155154",
+    "SourceAssets/LargeLamb20261014/RoastedLargeLamb_Editable.blend": "542ef304de2f953bf3c98221679fdcf876afdd0e60e9bac2b22289dbd02c670e",
+    "SourceAssets/LargeLamb20261014/T_RawLargeLamb_BaseColor.png": "7de2a6f7135e3485933fad1b579ad03c685cd3ff6946eaf51414653f092c6de4",
+    "SourceAssets/LargeLamb20261014/T_RawLargeLamb_Roughness.png": "1e40e6479c3d6efb9b8de2ea627838e3410cc99a32af510d7547a36121845afd",
+    "SourceAssets/LargeLamb20261014/T_RawLargeLamb_NormalGL.png": "2c5eeaa17f57395323b6aab9c89bdf5d7b7412a407743f177fc08980f63fd444",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/Inputs/wktpfaks_4K_AO.jpg": "c6ac74eab4aa51cf3cc6e974724cd358c0cbfafc7eef126f2cb21871a4c8e759",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/Inputs/normal_delta.json": "b6e9818a0e60b5a9cd8e82f099c9deba1e91dd9a8f707dda8573267c03332379",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a"
+  }
+}

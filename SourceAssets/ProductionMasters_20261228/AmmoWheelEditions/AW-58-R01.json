@@ -1,0 +1,50 @@
+{
+  "id": "AW-58-R01",
+  "base": "Ammo5820260922 · runtime-images.json 与 ammo_types.json / ammo_58",
+  "scope": "恢复 DBP87、DBP10、DBP191 三条轮盘路径和同口径共用底图。只补轮盘制作源，保留 AB-PACK-R01 背包弹盒，排除弹药袋、手枪、玩法及图像生成。",
+  "prior": "AB-PACK-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/AmmoWheel/restore.py",
+  "legacy": "SourceAssets/Ammo5820260922/runtime-images.json",
+  "tiers": [
+    {
+      "item": "ammo_58",
+      "tier": "green",
+      "source": "Content/ColdSteelData/Icons/ammo_58.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo5820260922/58_dbp87.png",
+      "bytes": 46740,
+      "sha256": "2b35682371ebd233ae9468b675dcce0ca3f654d1575b6323d01aa75a624ae05f",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_58.png",
+      "backpackSha": "cc2420c1450c51ec86d6a99c96a13e0f25984704d3520a3a1e35389ca3b25096"
+    },
+    {
+      "item": "ammo_58_dbp10",
+      "tier": "blue",
+      "source": "Content/ColdSteelData/Icons/ammo_58.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo5820260922/58_dbp10.png",
+      "bytes": 46740,
+      "sha256": "2b35682371ebd233ae9468b675dcce0ca3f654d1575b6323d01aa75a624ae05f",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_58_dbp10.png",
+      "backpackSha": "370ce8f5bb0cdf0209a127ce0b99b4db4e595cd064eb845a9eeb92e8e174b5c6"
+    },
+    {
+      "item": "ammo_58_dbp191",
+      "tier": "red",
+      "source": "Content/ColdSteelData/Icons/ammo_58.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo5820260922/58_dbp191.png",
+      "bytes": 46740,
+      "sha256": "2b35682371ebd233ae9468b675dcce0ca3f654d1575b6323d01aa75a624ae05f",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_58_dbp191.png",
+      "backpackSha": "a4ca91a9d789639c8b71958f0a8409f32978a5132db434df49e579d5fce5dc2d"
+    }
+  ],
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/AmmoWheel-20270102-01a2cd38/AW-58-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/弹药轮盘/AmmoWheel-20270102-01a2cd38/AW-58-R01",
+  "code": [
+    "Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoPresentation.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "id": "TF-STARWEAVE-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-STARWEAVE-R01",
+  "inputs": [
+    {
+      "file": "Source/Blends/SM_TailorFabric_Starweave.blend",
+      "sha256": "dd5f34826900eca14aab774209493ea0ee07af7347f02948845eddbd185db2dd"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Starweave.fbx",
+      "sha256": "11daf462eb2f1376e624d9a719c722e84217c3397979c578a21aac48a6aeccbb"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Starweave_LOD1.fbx",
+      "sha256": "685f2857b1ac231f430006916f41d320ac5a7d3688a21dee8be6b10867b59e7b"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Starweave_LOD2.fbx",
+      "sha256": "0fc9f61ed17bf1c6e98830734986c2e7203305028ec05406b0c12422f8ebd571"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Starweave_BaseColor.png",
+      "sha256": "1c524223dee7c1055cf3aababacb012b9b3924fde1ed1f5a50a0f1299548db15"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Starweave_ORM.png",
+      "sha256": "5fe026b5288c0f1298022101c87c80635ea9a78e778fbc9f80fa4675886171d1"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Starweave_NormalGL.png",
+      "sha256": "8a56f34656f5d2783fb4a1c6281df783cf26301bdb3ca4cd99c8fa7d4b472c4c"
+    },
+    {
+      "file": "Source/Icons/tailor_fabric_starweave.png",
+      "sha256": "4e965f62ba40925a329da74b5d7efb93af1afe88ae3984c2f127204dfe767462"
+    },
+    {
+      "file": "Finishing/Icons/tailor_fabric_starweave.png",
+      "sha256": "4e965f62ba40925a329da74b5d7efb93af1afe88ae3984c2f127204dfe767462"
+    }
+  ],
+  "item": "tailor_fabric_starweave",
+  "shared": "TF-SHARED-R01",
+  "name": "星银织锦"
+}

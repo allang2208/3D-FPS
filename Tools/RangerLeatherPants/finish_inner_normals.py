@@ -18,8 +18,10 @@ def main():
     manifest=read(R/'authored.json')
     for row in manifest['records']:
         if not row['profile'].endswith('_RobeInner'):continue
-        source=read(row['source']);d=read(row['file']);smooth_split_normals(source,d)
-        file=Path(row['file']);temp=file.with_suffix('.json.tmp');temp.write_text(json.dumps(d,separators=(',',':')),encoding='utf-8');temp.replace(file)
+        base=dict(item='ue_leather_pants',profile=row['profile'][:-len('_RobeInner')])
+        file=author_file(row)
+        source=read(author_file(base));d=read(file);smooth_split_normals(source,d)
+        temp=file.with_suffix('.json.tmp');temp.write_text(json.dumps(d,separators=(',',':')),encoding='utf-8');temp.replace(file)
         row['author_sha256']=hashlib.sha256(file.read_bytes()).hexdigest();row['normals']='Authored smooth groups retained after local deformation'
         print('RANGER_INNER_SMOOTH_GROUPS_SAVED',row['profile'],flush=True);del source,d;gc.collect()
     write(R/'authored.json',manifest)

@@ -1,0 +1,85 @@
+{
+  "id": "WS-PIPE-R01",
+  "name": "织绳卷轴 / 五色制作、入库、拾取与预加载",
+  "scope": "按实际物品逐一生成五色取用清单，迁移旧发布与导入、核对拾取/预加载差量。保留 EM-IMPORT-R01 独立入口和历史版本，不改游戏数据。 隔离重建与正式复取，独占旧件仅同卷移交。",
+  "base": "Woven 20261212 / Learning / AlchemyGreen 20261221 / PIPE / 329 项物品",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/织绳卷轴与设计图/WovenClose-20270102-01a2cd38/WS-PIPE-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/WovenClose-20270102-01a2cd38/WS-PIPE-R01/Closeout.json",
+  "files": [
+    {
+      "path": "Tools/Items/ScrollBands/Woven/inventory.py",
+      "sha256": "5da3f1574b8fef633c7fde5324ec7d1b289097c2b1867b7344deba73a93f9500",
+      "kind": "producer"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/Woven/publish.py",
+      "sha256": "7ef5d661002f98e7ead25841fd1500bf24f0a463383987b076aa16e317e9179c",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/Woven/import_ue.py",
+      "sha256": "5a2572ad2add5ce48f24ff8c2a88407c512c2ec2ee0256725aeaccf6036c675a",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/import.ps1",
+      "sha256": "63be8ce8573f0dbdd0f50ed7f54fd7a93d96a1b2b7bd25986346aac664b53369",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/import_ue.py",
+      "sha256": "6f5dab0073f58a0625335c61c7a5615107ce75cd7bb90bf96d71fe64b366ce10",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/publish.py",
+      "sha256": "6f5dab0073f58a0625335c61c7a5615107ce75cd7bb90bf96d71fe64b366ce10",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/Performance/generate_preload_registry.py",
+      "sha256": "4b04738cec3af01c0c47c777e85490e3db78cc25f04a8d856466b4fcf71353dc",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/visuals.py",
+      "sha256": "36ce667343840214e46c56c05464ebd17b510fa8a64412e3d1df83e3f3b31b82",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/import_recipe.json",
+      "sha256": "89c93131c09355b3873a540f694849ed537a1bea8fe272822eb5d05b558596a0",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/import_ivory.py",
+      "sha256": "bb48612b41b5deed175cdefe22905fe356e1e4041e3b293f87457f8bac83a2b2",
+      "kind": "tool"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/recover.py",
+      "sha256": "4bdbe14379f777dc7d87191b3fee52f4d0388673e01c868bb758f466f4059bf3",
+      "kind": "tool"
+    }
+  ],
+  "project": "FPSGAME",
+  "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicScroll/20261212-Woven",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/import_recipe.json",
+  "kit": {
+    "Tools/Items/EquipmentBlueprint/Learning/catalog.py": "41c7199ae0a276bf9dee2fa2fcd633ba58b4f4b112b19b71dd2f3f08011ea657",
+    "Tools/Items/EquipmentBlueprint/Learning/generate_modification_plans.py": "135fa0b1921aaec8e6cca90149197e7fb69b4c8712a3553fbdf715ba4c56d9a4",
+    "Tools/Items/EquipmentBlueprint/Learning/icon.py": "2eb9b7b7cc752a7844ec63626f0355e2286599ce823865f58ab0ffa7a84c9119",
+    "Tools/Items/EquipmentBlueprint/Learning/import.ps1": "1cf1f34b564826ff38a56c8b24be5623fd7dcd9d6a6086d2274df88599fa35a7",
+    "Tools/Items/EquipmentBlueprint/Learning/import_ue.py": "6ef2f6ceb91b949b9ce4266bffc81892346bdd5233f5f4a6d8b20ef61a86991d",
+    "Tools/Items/EquipmentBlueprint/Learning/pages.ps1": "9dd5b1501c86d2f8fe3afe93c08a185b149e290d74f4bdf97f00f99bf3111465",
+    "Tools/Items/EquipmentBlueprint/Learning/pages_ue.py": "ed3750fa05eb967f97a7ebd707a9241ddf47001235ff71b18125d675d9a7e888",
+    "Tools/Items/EquipmentBlueprint/Learning/scroll.json": "96be93d6c663006cd42130a5a88e5bfcbc3fcfc09a8ebce302a3b6e0c1f1d7ec"
+  },
+  "shared": [
+    "IC-BLUEPRINT-R01",
+    "BK-FOLIO-R01",
+    "EM-IMPORT-R01",
+    "FG-RECIPES-R01",
+    "BK-ALCHEMY-R01"
+  ]
+}

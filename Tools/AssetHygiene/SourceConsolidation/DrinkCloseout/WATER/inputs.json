@@ -1,0 +1,9 @@
+{
+  "id": "IT-DRINK-WATER-R01",
+  "files": {
+    "SourceAssets/MineralWater20261003/MineralWater_Authored.blend": "2251723293c5d61920d852e18c291cc3b3c5fd95a1461c87848533fb1b72ec0e",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/export_blender.py": "09538200623ab52db57192b607f16a12186344f9951c645eb0499f64ce2181cc",
+    "SourceAssets/MineralWater20261003/Textures/T_MineralWater_Label.png": "99d8e440e43ae73062eb32694a9f028af60ea47935bac95973d6c2a96bf81ab2"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

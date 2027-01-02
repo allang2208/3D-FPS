@@ -8,7 +8,7 @@ from json_entries import replace
 saved=read(R/'saved_assets.json');authored=read(R/'authored.json');baseline=read(R/'baseline.json')
 if not saved.get('completed'):raise RuntimeError('Complete actual mesh/material/display saves first')
 for row in authored['records']:
-    sha=hashlib.sha256(Path(row['file']).read_bytes()).hexdigest()
+    sha=hashlib.sha256(author_file(row).read_bytes()).hexdigest()
     if saved['saved'][row['item']+'/'+row['profile']]['author_sha256']!=sha:raise RuntimeError('Unsaved authoring '+row['profile'])
 paths=[P/'Content/ColdSteelData/modular_outfits.json',P/'Content/ColdSteelData/items.json']
 raw=[p.read_bytes() for p in paths];texts=[b.decode('utf-8-sig') for b in raw];cfg,catalog=[__import__('json').loads(t) for t in texts]

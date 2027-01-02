@@ -1,0 +1,108 @@
+{
+  "id": "AN-BIND-R01",
+  "name": "午后的笔记本 / 实体装订与图标",
+  "scope": "从本书独有输入重制 R1 封面装订、三档网格、四张贴图与图标。保留 BK-FOLIO-R01 与 IC-BLUEPRINT-R01 的共用工具。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "AfternoonNotebook 20261226-R1 / 20261227 第十二篇 / 86619f6d76",
+  "inputs": [
+    {
+      "root": "project",
+      "path": "Tools/Items/AfternoonNotebook/make.ps1",
+      "output": "Project/Tools/Items/AfternoonNotebook/make.ps1",
+      "sha256": "2903bb655386e67e59ebf5e5c8d5721233e4d40b210ef4391ab07015114c3e73"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EquipmentBlueprint/stocks.py",
+      "output": "Project/Tools/Items/EquipmentBlueprint/stocks.py",
+      "sha256": "061b22facaba8039bed59d833f21796d184d3631e1fd0a1b38201f4839108bfd"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EquipmentBlueprint/folio.py",
+      "output": "Project/Tools/Items/EquipmentBlueprint/folio.py",
+      "sha256": "f13294c241a5ea4237e6011afb5017c86db5eb5bff48e4e712f636702ff398b0"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EquipmentBlueprint/icon.py",
+      "output": "Project/Tools/Items/EquipmentBlueprint/icon.py",
+      "sha256": "01a76d81c5060744a3cc36987987e437a1dc907e786cb10e544925249ff974d2"
+    },
+    {
+      "root": "project",
+      "path": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "output": "Project/Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8"
+    },
+    {
+      "root": "project",
+      "path": "Content/UI/CookingManual/Fonts/OFL.txt",
+      "output": "Project/Content/UI/CookingManual/Fonts/OFL.txt",
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+    },
+    {
+      "root": "project",
+      "path": "Content/UI/CookingManual/Fonts/provenance.json",
+      "output": "Project/Content/UI/CookingManual/Fonts/provenance.json",
+      "sha256": "8fd686cd9adfe6c14616d5a0a4949a7fbf769e9b8186b08afe9cb409a501ac4c"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Cover.png",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Cover.png",
+      "sha256": "1f4cf8fb376be607a627e2c280f4bdb758e878daf96b308607e680850eafb98f"
+    }
+  ],
+  "references": [
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/geometry.json",
+      "digestOrLookup": "8d6cfc6450ca102495e73c2134aebf5141c9e0bc580dd1fec07c6548015c1e21"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/AfternoonNotebook.blend",
+      "digestOrLookup": "6e87df18d2adb6a85ad70f5344a108cd1adfc141be738fb2d794761636d6c5d8"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/FBX/SM_AfternoonNotebook.fbx",
+      "digestOrLookup": "896afe2022d283bedf798d58f37ad5c09ad1338be466f34f3c2fae37b967b339"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/FBX/SM_AfternoonNotebook_LOD1.fbx",
+      "digestOrLookup": "c96e7cf566cbec0bc6a1e2776b700e1d701b9a581e362500c214be43f1304690"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/FBX/SM_AfternoonNotebook_LOD2.fbx",
+      "digestOrLookup": "94a3374b9055c35f9b199fc65861d39a337223dbec56ff071c6780d2ab58085b"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/Textures/T_EquipmentDraft_BC.png",
+      "digestOrLookup": "400b198911318d66a69421d8779b1844d9cd55253920b34755bd24f8347f2caf"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/Textures/T_EquipmentDraft_N.png",
+      "digestOrLookup": "beffec9c5bca1076924f557ed9c2cf43a118805a88111aad6941122ed43b6a48"
+    },
+    {
+      "file": "SourceAssets/AfternoonNotebook/20261226-R1/Textures/T_EquipmentDraft_ORM.png",
+      "digestOrLookup": "381fc75b35da4c23d0d09dbe27acf36943a60da419e84091238b5d7009629f9a"
+    },
+    {
+      "file": "Content/ColdSteelData/Icons/afternoon_notebook.png",
+      "digestOrLookup": "a426f659ec77b933301afa247862349e5512708949421edf51497017b4a5c2c7"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/AN-BIND-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/AN-BIND-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "AN-BIND-R01",
+    "AN-PAGES-R01",
+    "AN-PUBLISH-R01"
+  ],
+  "dependencies": [
+    "BK-FOLIO-R01",
+    "BK-LEAF-R01",
+    "BK-COOK-R01",
+    "IC-BLUEPRINT-R01"
+  ]
+}

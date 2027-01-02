@@ -1,0 +1,10 @@
+{
+  "asset": "Content/Items/Consumables/LargeLamb20261014/Roasted/T_RoastedLargeLamb_AO.uasset",
+  "packageSHA256": "51944d018dd85a94d92dc126e766632077f30f0dd454ef4f1835fe1643c70979",
+  "source": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/LAMB/Inputs/wktpfaks_4K_AO.jpg",
+  "original": "D:/FPS3D/VaultCache/FabLibrary/Medieval_Banquet-d422ac6c/fbx/high/medieval_banquet_high_extracted/wktpfaks/wktpfaks_4K_AO.jpg",
+  "sourceMD5": "60cf5459a1467628d81d84807a9b6f55",
+  "sha256": "c6ac74eab4aa51cf3cc6e974724cd358c0cbfafc7eef126f2cb21871a4c8e759",
+  "bytes": 2450911,
+  "scope": "Exact UE editor source image retained for AO, absent in embedded Blender material. No FBX or mesh bytes reconstructed."
+}

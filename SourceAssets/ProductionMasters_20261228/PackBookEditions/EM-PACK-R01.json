@@ -1,0 +1,63 @@
+{
+  "id": "EM-PACK-R01",
+  "name": "工程材料 / 方包母版和三档网格",
+  "scope": "以 V2 作者工程独立重制三档 FBX，核对正式网格及可编辑来源，保护认可原件。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "EngineeringMaterials 20261212-V2 / 20261219 村防报价 / fffed0d300",
+  "inputs": [
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/model.py",
+      "output": "Project/Tools/Items/EngineeringMaterials/model.py",
+      "sha256": "f515b34d5d7cc0a84330c7496b3bc0cfc52ff79a3864ed21458e0feba7a2d1c7"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/review.py",
+      "output": "Project/Tools/Items/EngineeringMaterials/review.py",
+      "sha256": "f79d2f9df05a0a390437e2e229fe516560340181f7054b84da06ed055f9aa388"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/surfaces.py",
+      "output": "Project/Tools/Items/EngineeringMaterials/surfaces.py",
+      "sha256": "1ff79cc4505aa0aa1a712158e4a2084703e1d81d97059659a20045281b652636"
+    }
+  ],
+  "references": [
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/EngineeringMaterials.blend",
+      "digestOrLookup": "98fe504371ac6fe9dbae94ef4651423c87645c07a14dbae8d36cab4f16a27347"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/authoring.json",
+      "digestOrLookup": "9edfcd43fc082eaa10f8ca072b4ba1d325a0f01aa683099c8f23d45a80a3af4e"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/SM_EngineeringMaterials.glb",
+      "digestOrLookup": "5e1b4851f78bad745c86dcd83e6d907757cb6b9f650943995c64b4bd4faca96f"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/FBX/SM_EngineeringMaterials_LOD0.fbx",
+      "digestOrLookup": "f9c8e0b1d617ad949e030b12d15f64229ddd27b4f404a8fb0c55b4a754efc22e"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/FBX/SM_EngineeringMaterials_LOD1.fbx",
+      "digestOrLookup": "779f62477d7050f179f0a46ad4049189952245280ce790c59faa11792ad8c59b"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/FBX/SM_EngineeringMaterials_LOD2.fbx",
+      "digestOrLookup": "dda7dd678023ced55e0d851d8d6d5119e03b275074c8114f693d63c45f0de373"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/EM-PACK-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/EM-PACK-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "EM-PACK-R01",
+    "EM-IMPORT-R01",
+    "EM-USE-R01"
+  ],
+  "dependencies": [
+    "VM-DEFENSE-R01"
+  ]
+}

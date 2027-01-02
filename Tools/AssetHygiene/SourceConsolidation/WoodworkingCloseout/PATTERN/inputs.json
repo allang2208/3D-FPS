@@ -1,0 +1,48 @@
+{
+  "id": "WD-PATTERN-R01",
+  "stage": [
+    "Content/ColdSteelData/woodworking.json",
+    "Content/ColdSteelData/items.json",
+    "Content/ColdSteelData/wood-cores.json",
+    "Content/ColdSteelData/woodworking-recipes.json",
+    "Content/ColdSteelData/bows.json",
+    "Content/ColdSteelData/staffs.json",
+    "SourceAssets/WoodworkingOverhaul20261012/create_limb_icon.py"
+  ],
+  "inputs": {
+    "Content/ColdSteelData/woodworking.json": "cbcaf67c3599f426b5603ba19011a2f6b81d117ead34e61b9ca42d433c70d478",
+    "Content/ColdSteelData/items.json": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+    "Content/ColdSteelData/wood-cores.json": "5006d92708b96a009c338dbc1e2c20fe2178501a7a79e7b2ccb417dc067f06c2",
+    "Content/ColdSteelData/woodworking-recipes.json": "e6fc7ed26b30d60eeef7514932394f881a6347f62fe165fcf4f1337c4c59fca0",
+    "Content/ColdSteelData/bows.json": "d2c274ce75b456ff92c1cd3efa5575972903ef13bfa9f190af197212188dce63",
+    "Content/ColdSteelData/staffs.json": "e8b08d9c13ea27ccfccbccdf2ce49dc12acaf5c0e5913711395ea46d54678cd5",
+    "SourceAssets/WoodworkingOverhaul20261012/create_limb_icon.py": "1dc0000309cf43f6657083a595fc0ad95200ea81bfe34ffb7fb72ee4544e96fd",
+    "Content/ColdSteelData/Icons/woodworked_bow_limb.png": "23be03df1dfd3a2e9068bcb11cb28cc0bdb9de0195e4b5afe8489c8dd0ed06db",
+    "SourceAssets/WoodworkingOverhaul20261012/provenance.json": "7715280f1a762f6f53f1a6c2c698e894c044222f809eb23e48606bafb25b7ffd",
+    "Content/ColdSteelData/Icons/equipment_craft_plan.png": "65c92ada239e519c73c045ccb69b688c10b65002dacf52f44a3db234e20a9fb2",
+    "Source/FPSGAME/Building/WoodworkingMask.cpp": "5fbc09b080045a41430870c938f4d4f0f97d06ef456b94592e831426796bb483",
+    "Source/FPSGAME/Building/WoodworkingMaterials.cpp": "b99fb2c63d82b9ed48fd91bc3b05ded8cf7f56fc8e4524fe1f39122387de33d6",
+    "Source/FPSGAME/Building/WoodworkingJob.cpp": "50bf55f88970e0d97d918677471ef5ad0a81f91bc45bdc4f785907db33e41681",
+    "Source/FPSGAME/Building/WoodworkingSystem.cpp": "68fbfb88314ec81683e78bf832dc3ac03baf122442adee3d7e2b3d84522ce003",
+    "Source/FPSGAME/Building/WoodworkingQuality.cpp": "0d31ac675ec17711c2eaa13f1bf74e0fdc33097cfc81d5efa97cfbefa15d42e1"
+  },
+  "binding": {
+    "Source/FPSGAME/Building/WoodworkingMask.cpp": [
+      "EdgeBand",
+      "CriticalCells",
+      "TargetBoundary",
+      "IntegrityWeight"
+    ],
+    "Source/FPSGAME/Building/WoodworkingJob.cpp": [
+      "CreateItem(Recipe->Output",
+      "Pending.Recipe"
+    ],
+    "Source/FPSGAME/Building/WoodworkingSystem.cpp": [
+      "woodworking.json",
+      "craftRecipe"
+    ],
+    "Source/FPSGAME/Building/WoodworkingMaterials.cpp": [
+      "wood-cores.json"
+    ]
+  }
+}

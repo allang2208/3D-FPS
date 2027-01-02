@@ -1,0 +1,48 @@
+{
+  "id": "WS-GREEN-R01",
+  "name": "绿绳 / 药品设计图 1 项",
+  "scope": "重制定神熏香油设计图标及材质配方，保护 BK-ALCHEMY-R01 和 IT-POT-OIL-R01 的手记和药瓶。 隔离重建与正式复取，独占旧件仅同卷移交。",
+  "base": "Woven 20261212 / Learning / AlchemyGreen 20261221 / GREEN / 329 项物品",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/织绳卷轴与设计图/WovenClose-20270102-01a2cd38/WS-GREEN-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/WovenClose-20270102-01a2cd38/WS-GREEN-R01/Closeout.json",
+  "files": [
+    {
+      "path": "Tools/Items/AlchemyBlueprint/build_green_scroll_icon.py",
+      "sha256": "81ca1d6d918067540c3c28f66bed7c49d8b009d2e93097a6d898095c1c8693bc",
+      "kind": "producer"
+    },
+    {
+      "path": "Tools/Items/AlchemyBlueprint/import_alchemy_blueprint_ue.py",
+      "sha256": "cd83df85a1a3133deaae8a3d1c38797fb2e369c2bcd42d826bd3486a8fdf228e",
+      "kind": "tool"
+    }
+  ],
+  "project": "FPSGAME",
+  "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicScroll/20261212-Woven",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/import_recipe.json",
+  "material": "AlchemyGreen",
+  "parameters": {
+    "asset": "MI_AlchemyGreen",
+    "color": [
+      0.042,
+      0.255,
+      0.068
+    ],
+    "ink": 1,
+    "icon": "alchemy_blueprint_green",
+    "runtime": "Icons/WovenScroll/alchemy_blueprint_green.png",
+    "sha256": "77e059d7da8bd30c6014469a8d1c51292d9b8e8545c1b0e76ea8db7dca7f0279",
+    "source": "MagicScroll/20261221-AlchemyGreen/Icons/alchemy_blueprint_green.png"
+  },
+  "members": [
+    "alchemy_plan_brew_calming_incense_oil"
+  ],
+  "dependencies": [
+    "WS-CORE-R01",
+    "WS-PIPE-R01",
+    "WS-BLUE-R01",
+    "WS-GOLD-R01",
+    "WS-RED-R01",
+    "WS-IVORY-R01"
+  ]
+}

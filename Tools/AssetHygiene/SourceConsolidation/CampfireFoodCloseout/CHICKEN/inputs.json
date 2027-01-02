@@ -1,0 +1,13 @@
+{
+  "id": "CF-CHICKEN-R01",
+  "files": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "SourceAssets/RawChickenLeg20261014/RawChickenLeg_Editable.blend": "3347a61c82ac80e785d85a9a96b03eb2649752c3756b21af8fb57f6991b18e4a",
+    "SourceAssets/CampfireCooking20261014/Prepared/roasted_chicken_leg_Icon.blend": "b3b799a662f8e3c7fe2b05381bcada6e51becad70f69c01bdf87ba03b4144dc1",
+    "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_BaseColor.png": "cb92854c2ed6a189d6e311a4193d52620e9375a673a3da536fa1cf4738f706a6",
+    "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_NormalGL.png": "c61426a54158bcba28082166c50dabe67665954496559d0c3215a152d7e8d35e",
+    "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_Roughness.png": "cad867b03148244169f67763c5a30de66e406515be96fd7d5bd034872f012611",
+    "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_AO.uasset": "2e19571bc41f14c2a0ea1dcefc299894848da8a755109cbbdd3570234a895a28"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

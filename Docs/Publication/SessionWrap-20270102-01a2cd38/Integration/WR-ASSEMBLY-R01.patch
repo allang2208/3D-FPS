@@ -1,0 +1,116 @@
+diff --git a/Source/FPSGAME/Building/GunAssemblyInteraction.cpp b/Source/FPSGAME/Building/GunAssemblyInteraction.cpp
+--- a/Source/FPSGAME/Building/GunAssemblyInteraction.cpp
++++ b/Source/FPSGAME/Building/GunAssemblyInteraction.cpp
+@@ -5,15 +5,19 @@
+ #include "ForgeArmsMeshComponent.h"
+ #include "VoxelBuildPrefabActor.h"
+ #include "VoxelBuildWorld.h"
+ #include "../FPSGAMECharacter.h"
++#include "../Characters/FPSModularOutfitComponent.h"
++#include "../Characters/FPSFaceCustomizationApply.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "../UI/ColdSteelHUDWidget.h"
++#include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/GunAssemblyActionWidget.h"
+ #include "Camera/CameraComponent.h"
+ #include "Components/StaticMeshComponent.h"
+ #include "Components/AudioComponent.h"
+ #include "Engine/AssetManager.h"
++#include "Engine/GameInstance.h"
+ #include "Engine/StreamableManager.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
+ #include "Engine/GameViewportClient.h"
+@@ -42,8 +46,28 @@
+ FSoftObjectPath GAPath(const FString& P){return FSoftObjectPath(P+TEXT(".")+FPaths::GetCleanFilename(P));}
+ template<class T>T* GAResolve(const FString& P){return Cast<T>(GAPath(P).ResolveObject());}
+ FVector GAVector(const TArray<TSharedPtr<FJsonValue>>& V){return FVector(V[0]->AsNumber(),V[1]->AsNumber(),V[2]->AsNumber());}
+ FQuat GAQuat(const TArray<TSharedPtr<FJsonValue>>& V){return FQuat(V[0]->AsNumber(),V[1]->AsNumber(),V[2]->AsNumber(),V[3]->AsNumber()).GetNormalized();}
++
++// The player may have respawned while waiting for assembly authority. Keep the
++// preload tied to its pawn until Enter transfers it or the panel is destroyed.
++void SetAssemblyWearer(UForgeArmsMeshComponent* Rig,TWeakObjectPtr<APawn>& Bound,APawn* Next,bool bShow)
++{
++    if(auto* Previous=Bound.Get();Previous&&Previous!=Next)
++        if(auto* Outfit=Previous->FindComponentByClass<UFPSModularOutfitComponent>())
++            Outfit->UnregisterExternalFirstPersonSource(Rig);
++    Bound=Next;
++    if(!IsValid(Rig))return;
++    Rig->SetVisibility(bShow);
++    if(!IsValid(Next)||!Next->IsLocallyControlled())return;
++    if(bShow)if(auto* GI=Next->GetGameInstance())if(auto* Model=GI->GetSubsystem<UColdSteelStatusModel>())
++        FPSFaceCustomizationApply::ApplySkinTone(nullptr,Rig,Model->PlayerFaceCustomization());
++    if(auto* Outfit=Next->FindComponentByClass<UFPSModularOutfitComponent>())
++    {
++        Outfit->RegisterExternalFirstPersonSource(Rig);
++        Outfit->RefreshVisibilityForSource(Rig);
++    }
++}
+ }
+
+ AGunAssemblyInteraction::AGunAssemblyInteraction()
+ {
+@@ -58,8 +82,10 @@
+     Camera->bOverrideAspectRatioAxisConstraint=true;Camera->SetAspectRatioAxisConstraint(AspectRatio_MaintainXFOV);
+     Body=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FixedReceiver"));Body->SetupAttachment(RootComponent);Body->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+     Ghost=CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TargetOutline"));Ghost->SetupAttachment(RootComponent);Ghost->SetCollisionEnabled(ECollisionEnabled::NoCollision);Ghost->SetCastShadow(false);Ghost->SetVisibility(false);
+     Arms=CreateDefaultSubobject<UForgeArmsMeshComponent>(TEXT("V7AssemblyHands"));Arms->SetupAttachment(RootComponent);Arms->SetCollisionEnabled(ECollisionEnabled::NoCollision);Arms->SetCastShadow(false);Arms->SetComponentTickEnabled(false);Arms->bReceivesDecals=false;
++    Arms->SetCanEverAffectNavigation(false);Arms->SetOnlyOwnerSee(true);Arms->SetVisibility(false);
++    Arms->ComponentTags.Add(TEXT("PreloadModularOutfit"));
+     SetActorHiddenInGame(true);
+ }
+ void AGunAssemblyInteraction::Prepare(APlayerController* Player,AVoxelBuildPrefabActor* Table,UColdSteelHUDWidget* OwnerHUD)
+ {
+@@ -100,8 +126,9 @@
+         Player->SetSoundWave(Wave);Player->bLooping=true;CalibrationLoop->FirstNode=Player;
+         CalibrationLoop->Duration=INDEFINITELY_LOOPING_DURATION;CalibrationAudio->SetSound(CalibrationLoop);
+     }
+     bReady=bHandsReady&&!Parts.IsEmpty()&&Parts.Num()==R.Parts.Num();if(!bReady)Error=TEXT("装配抓握资源未就绪");
++    else if(PC.IsValid())SetAssemblyWearer(Arms.Get(),WorkingPawn,PC->GetPawn(),false);
+ }
+ void AGunAssemblyInteraction::CacheWorkspace()
+ {
+     const auto& R=System->Recipe();Workspace=FBox(ForceInit);DragBounds=FBox(ForceInit);
+@@ -159,9 +186,10 @@
+ }
+ void AGunAssemblyInteraction::Enter()
+ {
+     auto* Player=PC.Get();if(!Player)return;
+-    bRunning=true;WorkingPawn=Player->GetPawn();PreviousView=Player->GetViewTarget();bWasCursor=Player->bShowMouseCursor;
++    bRunning=true;PreviousView=Player->GetViewTarget();bWasCursor=Player->bShowMouseCursor;
++    SetAssemblyWearer(Arms.Get(),WorkingPawn,Player->GetPawn(),true);
+     ColdSteelWorkstationView::BeginIdle(this,WorkingPawn.Get());
+     if(auto* Pawn=Cast<AFPSGAMECharacter>(WorkingPawn.Get())){Pawn->SuspendWeaponForMenu();Pawn->GetCharacterMovement()->StopMovementImmediately();}
+     Player->FlushPressedKeys();Player->SetIgnoreMoveInput(true);Player->SetIgnoreLookInput(true);bInputLocked=true;
+     Player->bShowMouseCursor=false;Player->SetInputMode(FInputModeGameOnly());
+@@ -252,9 +280,9 @@
+ void AGunAssemblyInteraction::Tick(float Dt)
+ {
+     Super::Tick(Dt);if(!bRunning)return;
+     const auto* World=Station.IsValid()?Cast<AVoxelBuildWorld>(Station->GetOwner()):nullptr;
+-    if(!PC.IsValid()||PC->GetPawn()!=WorkingPawn.Get()||!Station.IsValid()||Station->IsFalling()||!World||!World->HasPrefabAt(Station->AnchorCell())){Stop(false);return;}
++    if(!PC.IsValid()||!WorkingPawn.IsValid()||PC->GetPawn()!=WorkingPawn.Get()||!Station.IsValid()||Station->IsFalling()||!World||!World->HasPrefabAt(Station->AnchorCell())){Stop(false);return;}
+     if(WorkingPawn.IsValid())if(const auto* Health=WorkingPawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead()){Stop(false);return;}
+     auto* VP=GetWorld()->GetGameViewport();
+     const bool Focused=VP&&VP->Viewport&&VP->Viewport->HasFocus()&&!GetWorld()->IsPaused();
+     if(!Focused)
+@@ -375,8 +403,9 @@
+         if(bInputLocked){Player->SetIgnoreMoveInput(false);Player->SetIgnoreLookInput(false);bInputLocked=false;Player->FlushPressedKeys();}
+         if(bHiddenPawn){Player->HiddenActors.Remove(WorkingPawn.Get());bHiddenPawn=false;}
+         Player->bShowMouseCursor=false;Player->SetInputMode(FInputModeGameOnly());
+     }
++    SetAssemblyWearer(Arms.Get(),WorkingPawn,nullptr,false);
+     if(Prompt){Prompt->RemoveFromParent();Prompt=nullptr;}
+ }
+ void AGunAssemblyInteraction::Stop(bool bReturnPanel)
+ {
+@@ -390,8 +419,9 @@
+ void AGunAssemblyInteraction::EndPlay(const EEndPlayReason::Type Reason)
+ {
+     StopCalibrationAudio();
+     if(bRunning){bRunning=false;FString Why;if(System)System->Pause(Why);RestorePlayer();}
++    else if(WorkingPawn.IsValid())SetAssemblyWearer(Arms.Get(),WorkingPawn,nullptr,false);
+     if(Load.IsValid())Load->CancelHandle();Super::EndPlay(Reason);
+ }
+
+ void AGunAssemblyInteraction::SetupHands()

@@ -1,0 +1,48 @@
+{
+  "id": "MAT-IMPORT-R01",
+  "scope": "将旧写入入口迁到新目录，先核对完整输入与材质绑定，再向独立宿主集中请求保存。保护原有游戏内容、矿物共用包和历史记录。 独立复建后正式复取，只移交已核准旧件。",
+  "base": "EnhancementMaterials5080_20260911 / Delivery + UE / MAT-IMPORT-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/build_delivery.py",
+      "sha256": "eae769d4872b91b770f3fc7704bec3d2941669f80a8a5cdc9f945f9e9b7ff032"
+    },
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/export_ue.py",
+      "sha256": "019d8c311b9b23244c3b78b0533bd8fd14b15880afd8756b31eeea3ae09ad40f"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/StoneDust/edition.json",
+      "sha256": "66f6b9a0100e322865c4a4607c93d24974478613d8ac822d3da350b7c646bccf"
+    },
+    {
+      "path": "Tools/AssetPipeline/import_enhancement_materials.py",
+      "sha256": "066871d1e827b9efadb3828bd8f10576c1367267dbe043069c4f458bf7ba6086"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/StoneDust/prepare_host.py",
+      "sha256": "ea69f5e1f484c4639ee50292bb1bd7a40d792b68263839826a10d39fc47d2890"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/StoneDust/Invoke-Import.ps1",
+      "sha256": "4c179ae1fe7a7719d8f5e63fb8f28ebf749173a7dab46c81da2b15e05635a256"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/StoneDust/rebuild.py",
+      "sha256": "4ba643e081486fdeae99027cf6a95a5188c2dd5709da994fe75791ab94ad2332"
+    }
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/StoneDust/rebuild.py",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/StoneDust-20270102-01a2cd38/MAT-IMPORT-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/强化石与魔法粉尘/StoneDust-20270102-01a2cd38/MAT-IMPORT-R01",
+  "branches": [
+    "MAT-AMETHYST-R01",
+    "MAT-DUST-R01"
+  ],
+  "keep": [
+    "VM-MILLS-R01",
+    "SMT-INGOT-R01",
+    "SMT-SULFUR-R01",
+    "SMT-METALS-R01"
+  ]
+}

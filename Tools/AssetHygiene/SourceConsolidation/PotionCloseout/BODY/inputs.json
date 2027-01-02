@@ -1,0 +1,33 @@
+{
+  "id": "IT-POT-BODY-R01",
+  "files": [
+    {
+      "path": "Tools/AlchemyWorkbench/author_potion_waistband_v2.py",
+      "sha256": "e9ad0987454cb8a10040e97779373a3219f586c5b5e96f7ea4d4416e705eca21"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT1_BC.png",
+      "sha256": "6eaded5d59a0d125421de38794e435c2081c5bdee30f720e64b46ace42b453d7"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT2_BC.png",
+      "sha256": "1e7ee0fbc3ff2ac6931d595f4d0c56346a82de724af3abee2ee28484038a6fa5"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT3_BC.png",
+      "sha256": "141951eee3f8c56f9d11971021b6ef13e4b58996e39aaa7484d052de4db70b99"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_HpT4_BC.png",
+      "sha256": "bef2a302567d062789ef776ec83b436d01645a72060d3a8ff3361447d78cbdca"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/PotionTiersV2_20261220/TexturesUE/T_PotionLabel_Purify_BC.png",
+      "sha256": "9f5214680a6175026ce212b0fab1b74c482f3ab494eb08b9d3e365a61ccd0f34"
+    },
+    {
+      "path": "Tools/AssetHygiene/SourceConsolidation/PotionCloseout/BODY/high_bevel.json",
+      "sha256": "8589701f536cede80e93a18268aa510a2e050c0ba6e49b625313eb5854986b8e"
+    }
+  ]
+}

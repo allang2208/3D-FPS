@@ -1,0 +1,43 @@
+{
+  "id": "FG-TOOLS-R01",
+  "authors": [
+    "Tools/Forging/author_forge.py",
+    "Tools/Forging/forge_arm_pose.py",
+    "Tools/Forging/forge_stroke.py",
+    "Tools/Forging/rebake_forge_motion.py",
+    "SourceAssets/MannyGraspDonor20260912/Final/m4/vertical/A_M4_Vertical_idle.blend",
+    "SourceAssets/MannyGraspDonor20260912/Opening/0.8/aligned_fit.json",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/Authored/M4.json"
+  ],
+  "comparisons": {
+    "Content/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7.uasset": "a2aa5a2901da6edd4fbc772597f1dfa1bb807b9146499127a2577915f7af4298",
+    "Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "Content/ColdSteelData/forge-world-body.json": "8b1d57e4df93c4be4ae6e4f91dea31160df35eaacfd24da4182de5a7c4d096fe",
+    "Content/Props/CastingStation20260926/AnvilReferenceV3/Materials/M_AnvilReferenceSteel.uasset": "cc476befcf4acd4408e8dc6a1ccce329d1c064bcc6cfc740e0a0697cc2bf8dc4",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeHammer.uasset": "b1ec873be4e497d0322c6f0364021ca8d37bc6b7d12284cfea376e3c198333bd",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeTongs.uasset": "90c50111cb22fff82085a20ccff609e088eb71b6d303913e5f6ec5fe798650b9",
+    "Content/UnrealNormandy/MaterialInstances/MI_Wood_00A.uasset": "4c11ddf0bf56f26740ef402cabe928cd5a5a299b6b5a1a47d83f3d0662dec7b8",
+    "Docs/Characters/workstation-third-person-idle-20261029.md": "4c5ebc01fc70981b1f042c89305864a88d93c7638fe028a08c2d2110dbd058e3",
+    "Source/FPSGAME/Building/AlchemyWorldView.cpp": "c264322e4eebc18e792d17ec9384ae96ced8d8d8a7663d8460c9d1af4c424480",
+    "Source/FPSGAME/Building/ForgeArmsMeshComponent.cpp": "a4a6c144c0874f9f4c1c6f235ed63f1eb07f7de891ad81ccbe7daefdca26ea87",
+    "Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "Source/FPSGAME/Building/ForgingSystem.h": "c6473726f72ce351dfe6603813ef454f8978c62c57c0aa716cda1de026edc535",
+    "Source/FPSGAME/Building/GunAssemblyInteraction.cpp": "9ff353d72ed5d2af01f784cd6c9ebfa551781198290eb86207c2c7643549907a",
+    "SourceAssets/ForgeInteraction20260927/ForgeTools_V7_Grasp.blend": "a15260936d9c628171760b60473ae33d06086e5faeaf1322724dc1271d82b778",
+    "SourceAssets/ForgeInteraction20260927/import-20260927-104229.json": "dc32891d0f0c9bdaae6940ca8ed93ddce0b86ae2d6de6dd29c3f90eb0ec67e91",
+    "SourceAssets/ForgeInteraction20260927/provenance.json": "0b5541833e553fc2f44d47d47b2f917eaa802226af4cd3c7ba332acdad4d21d5",
+    "SourceAssets/ForgeInteraction20260927/SM_ForgeHammer.fbx": "088a6b88adb4785257c694aa1c69fbd257abb0124f1dc2a46057b7459d1bea5b",
+    "SourceAssets/ForgeInteraction20260927/SM_ForgeTongs.fbx": "5fd675962813f9b0735ec0808de282cd209150be38d743ae46ca22d8f1b9d635",
+    "SourceAssets/MannyGraspDonor20260912/Final/m4/vertical/A_M4_Vertical_idle.blend": "a3ea32b15b48a2f95803fb6a91b023a6aa0d16bc0d2a530603984eb7663ef406",
+    "SourceAssets/MannyGraspDonor20260912/Opening/0.8/aligned_fit.json": "e6a7ea5fd072958b6bacea377c49b000a12c9fe4fdf4410557f2c2db06b2d50d",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/Authored/M4.json": "d3ec291c73dd3767d2d8a838596e081ac7d2747a8e1df2721051d40ae6d0dc55",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "Tools/Forging/author_forge.py": "2e070b23bd96c0975815fba08693578a98f631b2c39362853238133929ff107b",
+    "Tools/Forging/forge_arm_pose.py": "1402ffb974d8b9a9707d08f668059d364cadb2ede98d5dc7553ea8cd9bba1d2a",
+    "Tools/Forging/forge_stroke.py": "f00ca399d8ce1e0bee72c0e852de92e0b246643beb541d518ba516f1f0853c88",
+    "Tools/Forging/rebake_forge_motion.py": "f579da06750a1046cba41f4b4a8f294fd8739ca614b3db13be82b78083293a34"
+  }
+}

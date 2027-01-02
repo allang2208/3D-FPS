@@ -1,0 +1,29 @@
+{
+  "id": "CF-SAUSAGE-R01",
+  "base": "Sausage",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "channels": {
+    "Raw": {
+      "BaseColor": "T_RawSausage_BaseColor.png",
+      "Roughness": "T_RawSausage_Roughness.png",
+      "Normal": "T_RawSausage_NormalGL.png"
+    },
+    "Roasted": {
+      "BaseColor": "wjojcfp_4K_BaseColor.jpg",
+      "Roughness": "wjojcfp_4K_Roughness.jpg",
+      "Normal": "wjojcfp_4K_Normal.jpg",
+      "AO": "wjojcfp_4K_AO.jpg",
+      "Specular": "wjojcfp_4K_Specular.jpg"
+    }
+  },
+  "files": {
+    "SourceAssets/Sausage20261014/RawSausage_Editable.blend": "88b4565fda2d53d63f9dce657dbca2e1d4b7b51997a7b99e1eaafa72e818bb86",
+    "SourceAssets/Sausage20261014/RoastedSausage_Editable.blend": "3204ece4fe05a344527c25e4bb9de2328c08eed41e69212ece2dde137dc593cc",
+    "SourceAssets/Sausage20261014/T_RawSausage_BaseColor.png": "bc852fa9fc910055672e944b0a93ae08af4a929df0ed894c30eb131c56d76f86",
+    "SourceAssets/Sausage20261014/T_RawSausage_Roughness.png": "ca22efb4766c5338126cf99d6c3462de9bd8bbbdb99cebaf20e9314278b8eb56",
+    "SourceAssets/Sausage20261014/T_RawSausage_NormalGL.png": "3dc60bf9a944df2d64fb6889fe781d5f0e0895c2a2f80865d44a6816f2690ce9",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/Inputs/wjojcfp_4K_AO.jpg": "d031a56939e651e90513ab91dba791bb010aee2f8befb827514c3ff0f1ef63fc",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/Inputs/normal_delta.json": "463b68ebf48fbd8a6a3a202378e6c9fd2c3d1f996d8a13d3c607ab3ae67284e4",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a"
+  }
+}

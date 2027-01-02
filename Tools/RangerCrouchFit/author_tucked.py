@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-P=Path('D:/FPS3D/FPSGAME');sys.path.insert(0,str(P/'Tools/RangerCrouchFit'));import fit
+P=Path(__file__).resolve().parents[2];sys.path.insert(0,str(P/'Tools/RangerCrouchFit'));import fit
 R=Path(globals().get('OUTPUT_ROOT',fit.R/'TuckedPairV2'));R.mkdir(parents=True,exist_ok=True);inputs=fit.read(fit.R/'inputs.json');pants_file=Path(globals().get('PANTS_FILE',P/'SourceAssets/TrouserFit20261018/Jason_LeatherPants.json'));pants=fit.canonical(fit.read(pants_file))
 pp=np.array(pants['positions']);pf=np.array(pants['triangles'][:pants['outer_shell_triangles']]) if pants.get('outer_shell_triangles') else fit.exterior(pants);ptree=BVHTree.FromPolygons([Vector(p) for p in pp],pf.tolist(),all_triangles=True)
 waist_top=float(globals().get('WAIST_TOP',99.7));waist_shift=waist_top-99.7
@@ -49,6 +49,15 @@ def build(profile):
     for fi in np.flatnonzero(np.any(edit[faces],axis=1)):d['normals'][fi]=ns[faces[fi]].tolist()
     d['positions']=out.tolist();d['contract']='Ranger trouser pair: shirt lower edge tucked below measured native waistband; thin inner/outer offsets preserved; waistband-matched skin, upper torso and arms preserved; no WPO or body masking changes'
     d['tucked_pair']=dict(pants=globals().get('PANTS_ITEM','ue_leather_pants'),pants_source=str(pants_file),cut_height_cm=98.+waist_shift,waist_sample_top_cm=waist_top,inside_clearance_cm=.65,transition_z_cm=[102+waist_shift,106.6+waist_shift],removed_covered_faces=removed)
+    if 'V3_BINDING_WAIST_CM' in globals():
+        # The accepted V3 pair records the binding height here. WAIST_TOP controls geometry.
+        if d['tucked_pair']['pants']!='ue_leather_pants' or waist_top!=99.7:
+            raise ValueError('Unexpected V3 pairing')
+        if float(V3_BINDING_WAIST_CM)!=100.2:raise ValueError('Unexpected waist binding')
+        d['contract']='Ranger leather-trouser pair: shirt lower edge at98cm tucked below100.2cm native waistband; thin inner/outer offsets preserved; waistband-matched skin, upper torso and arms preserved; no WPO or body masking changes'
+        d['tucked_pair']=dict(pants='ue_leather_pants',pants_source=str(pants_file),cut_height_cm=98.,
+                              waist_height_cm=float(V3_BINDING_WAIST_CM),inside_clearance_cm=.65,
+                              transition_z_cm=[102,106.6],removed_covered_faces=removed)
     path=R/'Authored/ue_field_sweater'/(profile+'.json');fit.write(path,d);print('RANGER_TUCK_AUTHORED',profile,len(d['triangles']),flush=True)
     return dict(profile=profile,item='ue_field_sweater',file=str(path),authored=str(path),vertices=len(d['positions']),triangles=len(d['triangles']),fit=d['tucked_pair'])
 rows=[build(profile) for profile in ('Jason','Owner_Jason')]

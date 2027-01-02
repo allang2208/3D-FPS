@@ -67,11 +67,51 @@ def collect(root: Path):
     return literals, dynamic
 
 
+def woven_candidate(root, destination):
+    """Merge just the six Woven constants into an independent copy of the current registry."""
+    prefix = "/Game/Items/MagicScroll/Woven/"
+    sources = ("Items/EquipmentPlans.h", "Items/AlchemyPlans.h", "Items/ModificationPlans.h",
+               "UI/ColdSteelPickupConsumable.cpp")
+    expected = {"SM_WovenScroll", "MI_DesignGold", "MI_DesignRed", "MI_EnchantBlue",
+                "MI_CraftIvory", "MI_AlchemyGreen"}
+    paths = {p.split(".")[0] for s in sources
+             for p in LITERAL.findall((root / s).read_text(encoding="utf-8-sig"))
+             if p.startswith(prefix) and "%" not in p}
+    if paths != {prefix + name for name in expected}:
+        raise ValueError("The Woven pickup contract has changed")
+    registry = root / "Characters" / Path(GENERATED).name
+    raw = registry.read_bytes()
+    lines = raw.decode("utf-8").splitlines(keepends=True)
+    entries = [(n, match.group(1)) for n,line in enumerate(lines)
+               if (match := re.fullmatch(r'\s*TEXT\("([^"]+)"\),\s*',line))]
+    positions = [n for n, path in entries if path.startswith(prefix)]
+    count = [n for n,line in enumerate(lines) if "constexpr int32 PathCount =" in line]
+    if not positions or len(count)!=1 or positions != list(range(min(positions),max(positions)+1)):
+        raise ValueError("Unexpected registry structure")
+    if len(entries)!=len(set(p for _,p in entries)) or any(p not in paths for _,p in entries if p.startswith(prefix)):
+        raise ValueError("Unknown or duplicated entries, preserve this file for review")
+    total = len(entries) - len(positions) + len(paths)
+    lines[count[0]] = re.sub(r"PathCount = [0-9]+;", f"PathCount = {total};", lines[count[0]])
+    template = lines[positions[0]]
+    first = next(p for n,p in entries if n==positions[0])
+    lines[min(positions):max(positions)+1] = [template.replace(first,p) for p in sorted(paths)]
+    if registry.read_bytes()!=raw or destination.resolve()==registry.resolve():
+        raise ValueError("Changed registry or non-isolated destination")
+    with destination.open("xb") as output:
+        output.write("".join(lines).encode("utf8"))
+    print("Woven candidate:", destination, total, "paths")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="Source/FPSGAME")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--woven-output", type=Path, help="Produce a Woven-only candidate in a new file")
     args = ap.parse_args()
+    if args.woven_output:
+        if args.write:
+            ap.error("Use either --write or --woven-output")
+        return woven_candidate(Path(args.root), args.woven_output)
 
     root = Path(args.root)
     literals, dynamic = collect(root)

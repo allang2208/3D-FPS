@@ -1,0 +1,10 @@
+{
+  "asset": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_AO.uasset",
+  "packageSHA256": "3b83ba138ee1d38208b965dfb1a427cd0b9d47e4dadbcbd24b94ba130c8ee0c1",
+  "source": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/Inputs/wktqbjzs_4K_AO.jpg",
+  "original": "D:/FPS3D/VaultCache/FabLibrary/Medieval_Banquet-d422ac6c/fbx/high/medieval_banquet_high_extracted/wktqbjzs/wktqbjzs_4K_AO.jpg",
+  "sourceMD5": "cae8a77a3413e932dab4dc4c36188df2",
+  "sha256": "20e7971c9bb0d7d9cb8be4dcce66125aca0efd4b56496b19d771743fe2e14984",
+  "bytes": 1998232,
+  "scope": "Exact UE editor source image retained for AO, absent in embedded Blender material. No FBX or mesh bytes reconstructed."
+}

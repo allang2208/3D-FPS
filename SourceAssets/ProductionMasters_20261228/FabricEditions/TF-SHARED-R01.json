@@ -1,0 +1,87 @@
+{
+  "id": "TF-SHARED-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-SHARED-R01",
+  "inputs": [
+    {
+      "file": "Project/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py",
+      "sha256": "a8ac089d2f123ebe9a2df12da2d97881bff4ccd8c1de9d19a49cbe8979f3168a"
+    },
+    {
+      "file": "Project/Tools/TailoringFabrics20261225/import_tailoring_fabrics_ue.py",
+      "sha256": "7ddc2ebca187c33b8add68bee037bbd66e38b53e917bc9a0a0638e24e2364d66"
+    },
+    {
+      "file": "Project/Tools/TailoringFabrics20261225/install_fabric_icons_and_config.py",
+      "sha256": "b621d05129ab34e2b4ccd1dfaa1e724e291fad3d352cdef161fec54699853341"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/author_tailoring_textures.py",
+      "sha256": "85de95bf4cf6dfe4126d95577dfaf88164a5109237f0af7fca9605a8e8d34a6f"
+    },
+    {
+      "file": "Project/Tools/Items/reprocess_leather_fabric_2x1_icons.py",
+      "sha256": "b6f22b5edac311049e606fb4633004ef26e3e07b4446e87d5c3444f600555a16"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/install_tailoring_assets_ue.py",
+      "sha256": "33f5ac85c43aecde32336c36025a5beb96db09261374e7f9c569544d8ae93df9"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/install_tailoring_assets_r2_ue.py",
+      "sha256": "0df93d8b3cb3a2a81ea35bd7c4171d55030f23723ea8c741d167d34671929b31"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/generate_tailoring_data.py",
+      "sha256": "1ed3fa813cbc43cc364391e5e746bfb47d87cd37478298b02e66ae08ff2cf7b7"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/run_isolated_import.ps1",
+      "sha256": "7358e013781de2801d142e7c232301d547a55d8c818c143b07a74d1823fe45af"
+    },
+    {
+      "file": "Project/Tools/TailoringWorkbench/run_isolated_import_r2.ps1",
+      "sha256": "7358e013781de2801d142e7c232301d547a55d8c818c143b07a74d1823fe45af"
+    },
+    {
+      "file": "Project/Tools/AssetPipeline/collection_icon_orientation.py",
+      "sha256": "9eb6c81c413b9b4903f4110f046bf7393362946d53cad4890c5865945cb74575"
+    },
+    {
+      "file": "Source/authoring_manifest.json",
+      "sha256": "76a11c816d6fcde72a3fcf9fb68fa258e6771dcd65d71cfc691961d18edd82ed"
+    },
+    {
+      "file": "Finishing/render_manifest.json",
+      "sha256": "058c200a768a9184c71fe1978637fdcc478c7a1355833f67a0d96312a8cd438e"
+    },
+    {
+      "file": "Project/Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+      "sha256": "62904fcc5af0a68c94269105c2847001401a7447e951f1fd84c000a4a1453fb9"
+    },
+    {
+      "file": "Project/Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild_meshes.py",
+      "sha256": "58a9408649db79245edc58b9636accce9165dbb74235340160e1bfc2fa7cf749"
+    },
+    {
+      "file": "Project/Tools/Build/ue_python_queue.py",
+      "sha256": "f59516897afdd43719ca266c4c3126e254c786a1031d784808254b5961016ddd"
+    }
+  ],
+  "items": [
+    "TF-LINEN-R01",
+    "TF-CANVAS-R01",
+    "TF-LEATHER-R01",
+    "TF-RUNESILK-R01",
+    "TF-STARWEAVE-R01"
+  ],
+  "related": [
+    "FW-STATIONS-R01",
+    "WL-TROPHY-R01",
+    "BK-FOLIO-R01",
+    "IC-INVENTORY-R01"
+  ],
+  "policy": "保留五档横向图标和三个细节层级。现役脚本先在隔离目录生成。"
+}

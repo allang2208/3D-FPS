@@ -1,0 +1,52 @@
+diff --git a/SourceAssets/WoodworkingCrystalBench/author.py b/SourceAssets/WoodworkingCrystalBench/author.py
+--- a/SourceAssets/WoodworkingCrystalBench/author.py
++++ b/SourceAssets/WoodworkingCrystalBench/author.py
+@@ -311,7 +311,6 @@
+         if lod:bpy.data.objects.remove(part,do_unlink=True)
+     return records
+
+-import shutil
+ targets=[]
+ products=[]
+ bounds=record['collision_boxes_m']
+@@ -320,14 +319,18 @@
+     obj=bpy.data.objects[name]
+     targets.append(obj)
+     if name.endswith('SawBlade'):
+-        # The original independent blade already has all three authored LODs,
+-        # radial guide material and pivot-local geometry.
++        # WD-SAW-R01. The three V6 files are the independent blade's only
++        # production source. Do not republish copies with the crystal bench.
+         files=[]
+         for lod,count in enumerate(r['lod_triangles']):
+             filename=f'{name}_LOD{lod}.fbx'
+-            shutil.copyfile(SOURCE/'GameReady'/filename,GAME/filename)
++            source_file=SOURCE/'GameReady'/filename
++            if not source_file.is_file():
++                raise FileNotFoundError(source_file)
+             files.append(dict(file=filename,triangles=count))
+-        products.append(dict(name=name,removed_faces=0,files=files,material_slots=r['material_slots']))
++        products.append(dict(name=name,removed_faces=0,files=files,material_slots=r['material_slots'],
++                             source_dir=(SOURCE/'GameReady').relative_to(ASSETS.parent).as_posix(),
++                             shared=True))
+         continue
+     removed=strip_source(obj)
+     if removed==0:raise RuntimeError('Missing drive donor surface on '+name)
+@@ -370,9 +373,14 @@
+ bpy.data.orphans_purge(do_recursive=True)
+ bpy.context.preferences.filepaths.save_version=0
+ bpy.ops.wm.save_as_mainfile(filepath=str(GAME/'WoodworkingCrystalBench.blend'),compress=True)
+-for output in GAME.iterdir():
+-    if output.suffix.lower() in ('.fbx','.blend'):
+-        output.replace(DEST/output.name)
++# Ignore stale files in GeometryBake, especially pre-migration saw exports.
++outputs=[GAME/f'{name}_LOD{lod}.fbx'
++         for name in ('SM_WoodworkingBench','SM_WoodworkingBenchBody') for lod in range(3)]
++outputs.append(GAME/'WoodworkingCrystalBench.blend')
++if not all(p.is_file() and p.stat().st_size for p in outputs):
++    raise RuntimeError('Incomplete crystal bench output')
++for output in outputs:
++    output.replace(DEST/output.name)
+ receipt={'source':str(SOURCE.relative_to(ASSETS.parent)),'blade_pivot_cm':record['blade_pivot_cm'],
+          'removed_source_parts':remove_names,'authored_parts':[p.name for p in parts],'meshes':products}
+ (OUT/'geometry-export.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')

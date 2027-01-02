@@ -1,0 +1,35 @@
+{
+  "id": "BK-FOLIO-R01",
+  "entry": {
+    "project": {
+      "Tools/Items/EquipmentBlueprint/folio.py": "f13294c241a5ea4237e6011afb5017c86db5eb5bff48e4e712f636702ff398b0",
+      "Tools/Items/EquipmentBlueprint/stocks.py": "061b22facaba8039bed59d833f21796d184d3631e1fd0a1b38201f4839108bfd",
+      "Tools/Items/EquipmentBlueprint/portable.py": "f1dfc077a54f0154d321d89789e2c95d0e8c9bda112a0dd94b01070b41d01478",
+      "Tools/Items/EquipmentBlueprint/Reader/case.py": "c272c0ed3fddc2be1dda1c6f1da1927463eef48d7adf2cff56b437964eb2ccb8",
+      "Tools/Items/EquipmentBlueprint/Pages/Snipers/pieces.py": "7f0db3c2e6920d7a1d6b4a7de0505ed31cc9d96258ab20357cfb2c25dcec76c3",
+      "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8",
+      "Content/UI/CookingManual/Fonts/OFL.txt": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+    },
+    "masters": {
+      "SourceAssets/Items/EquipmentBlueprint/20261212-V1/EquipmentBlueprint.blend": "c608581af7cc7c597baa43a2b821ec627708e9377a91ee29746ff5f6580da0f9",
+      "SourceAssets/Items/EquipmentBlueprint/20261212-OpenCase/OpenCase.blend": "fbd93fa25e389fd088a919099b2b76ea99e8c539dac5904a27ed2ef8ce5648c8",
+      "SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/FolioPuzzle.blend": "89d50981cd661ee95db75b293bd8cd6a1d3912f7e000b7f57601138dbaeb237b",
+      "SourceAssets/UI/CookingManual20261208/CookingManual_Master.blend": "a71b8b5af980a0960f5d2123a9405e4e74051dd70d60519846369223256789d3"
+    },
+    "plates": {
+      "SourceAssets/Items/EquipmentBlueprint/20261212-V1/Artwork/Cover.png": "ba176b52933ce558fb29ae905d6167b526e92cf1c88fefc2b9c25323532dd737",
+      "SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/prepared.json": "568610dbec89e5fcbfa0569b0401e5dbed5080591881826a15e2137d78e9daff",
+      "SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_ProofMat.png": "75952c294b4b38fcbb154bb136fdbc25e8cb0cccbce42261c689298321512ee1"
+    },
+    "workers": {
+      "produce.py": "8eb64888105d52adba7c0520dea6d5d2272afe062a7523a695cc0cf0ad046e3b"
+    }
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "roots": {
+    "project": "FPSGAME",
+    "masters": "F:/FPSGAMEData/ArtProduction",
+    "plates": "F:/FPSGAMEData/ArtProduction",
+    "workers": "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO"
+  }
+}

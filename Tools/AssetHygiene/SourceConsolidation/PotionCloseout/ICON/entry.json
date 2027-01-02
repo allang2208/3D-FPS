@@ -1,0 +1,38 @@
+{
+  "id": "IT-POT-ICON-R01",
+  "recipe": "Tools/AlchemyWorkbench/render_potion_icons_v2_20261220.py",
+  "recipeSha256": "a2db3c7bdccd66f6e3dd7d6b70739a60f8788877ad66bcd096d6e6329959384d",
+  "masterRoot": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/FinalIconRenders",
+  "models": {
+    "hp_potion": "Potion_Common_V2_editable.blend",
+    "hp_potion_medium": "Potion_Medium_V2_editable.blend",
+    "hp_potion_high": "Potion_High_V2_editable.blend",
+    "hp_potion_special": "Potion_Special_V2_editable.blend",
+    "mp_potion": "Potion_Common_V2_editable.blend",
+    "mp_potion_medium": "Potion_Medium_V2_editable.blend",
+    "mp_potion_high": "Potion_High_V2_editable.blend",
+    "mp_potion_special": "Potion_Special_V2_editable.blend",
+    "stamina_elixir": "Potion_Medium_V2_editable.blend",
+    "purify_elixir": "Potion_Purify_V2_editable.blend",
+    "focus_elixir": "Potion_High_V2_editable.blend"
+  },
+  "track11": [
+    "stamina_elixir",
+    "purify_elixir",
+    "focus_elixir"
+  ],
+  "masters": {
+    "witchhut_elixirs_512.png": "58a82d6efd2f6c240163416d1219e4a7fbf00a001b25469bb9e00fde4ed474b8",
+    "hp_potion.png": "15522d8007c329edb5827825458dc3905214690ea20577a111ca0553b29f9cca",
+    "hp_potion_medium.png": "ed5ebdb8df652acec95d8568bba4bf7ea1b22712fd3a22373dbdbc8a523eeb42",
+    "hp_potion_high.png": "b555b7d8b54c422c5825e625774fe926942b517daa3337ee33066143f661c18a",
+    "hp_potion_special.png": "e595f252129495407212a9873e7e3a0c09eabf49ca53d5ec618e6895447517d8",
+    "mp_potion.png": "0554140c59b04745d6e3d35e1d9b184c0c4a223499791ad449325c9697c060df",
+    "mp_potion_medium.png": "d84d411cae1425a8cf849b50a27a2509022ddf75da389b5d33a94cc22b29ab36",
+    "mp_potion_high.png": "e7fa50661b5e5aef6949b3b002e11e50828d6fa0e4002f87e5c47044f53c2062",
+    "mp_potion_special.png": "7a758e848dc3e58b1edc3c0156f90a047082ff1d531640ed7ae8419454ff20ce",
+    "stamina_elixir.png": "8bca342d6920018d6728809521c98b6582caf67e92037641107694cd94ca10ed",
+    "purify_elixir.png": "26c35d6c298461536a6162533f2e193025260472ae3363f0e3ca6bba6ae435c8",
+    "focus_elixir.png": "47026774461566c0a43bfcb3fd93ad4487dbf429e46fd06c7791ac438d142efd"
+  }
+}

@@ -2,7 +2,7 @@
 import json,hashlib,gc,sys,runpy
 from pathlib import Path
 import unreal as u
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/GarmentSleeveRepair20261018';DEST='/Game/Characters/ModularOutfit20260924/GarmentSleeveRepair20261018'
+P=Path(__file__).resolve().parents[2];R=P/'SourceAssets/GarmentSleeveRepair20261018';DEST='/Game/Characters/ModularOutfit20260924/GarmentSleeveRepair20261018'
 E=u.EditorAssetLibrary;A=u.AssetToolsHelpers.get_asset_tools();L=u.MaterialEditingLibrary;G=u.GeometryScript_AssetUtils;B=u.GeometryScript_BoneWeights;S=u.get_editor_subsystem(u.SkeletalMeshEditorSubsystem)
 receipt_path=R/'saved_assets.json';receipt=json.loads(receipt_path.read_text()) if receipt_path.exists() else dict(saved={},runtime_tested=False)
 receipt['saved']={k:v for k,v in receipt['saved'].items() if '/' in k}
@@ -32,9 +32,11 @@ def dynamic(d,ref):
         if not ok:raise RuntimeError('Missing weight '+d['profile'])
     for i,slot in enumerate(d['triangle_materials']):u.GeometryScript_Materials.set_triangle_material_id(dm,i,slot,True)
     return dm
-def write_mesh(row):
+def write_mesh(row,*,author_path=None,expected_sha=None):
     profile=row['profile'];item=row['item'];route_key=item+'/'+profile
-    file=R/'Authored'/item/(profile+'.json');raw=file.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+    file=Path(author_path) if author_path is not None else R/'Authored'/item/(profile+'.json')
+    raw=file.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+    if expected_sha is not None and sha!=expected_sha:raise RuntimeError('Author changed during save '+route_key)
     path=DEST+'/'+item+'/'+profile+'/SK_'+profile+'_'+item
     old=json.loads(Path(row['file']).read_text());mats=[load(p) for p in old['materials']]
     asset=u.load_asset(path)

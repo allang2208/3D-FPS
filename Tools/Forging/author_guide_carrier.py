@@ -1,12 +1,18 @@
-"""Update the original ring FBX to the common UV carrier, without rebaking arms."""
+"""Build the approved UV carrier in a new working directory. Never publish in place."""
 import bpy
-import shutil
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'SourceAssets/ForgeContrast20261024'
+if not bpy.app.background:
+    raise RuntimeError('Use background Blender to preserve any open scene.')
+CANDIDATES = ROOT / 'Work/ForgeFX-01a2cd38'
+if CANDIDATES.resolve() != CANDIDATES:
+    raise RuntimeError('Expected a private local working directory.')
+CANDIDATES.mkdir(parents=True, exist_ok=True)
+OUT = Path(tempfile.mkdtemp(prefix='Guide-', dir=CANDIDATES))
 EXPORT = OUT / 'Export'
-EXPORT.mkdir(parents=True, exist_ok=True)
+EXPORT.mkdir()
 name = 'SM_ForgeRing'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
@@ -28,9 +34,4 @@ bpy.ops.export_scene.fbx(filepath=str(target), use_selection=True, object_types=
     apply_unit_scale=True, apply_scale_options='FBX_SCALE_NONE', axis_forward='-Y', axis_up='Z',
     use_mesh_modifiers=True, mesh_smooth_type='FACE', use_tspace=True, bake_anim=False)
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'Guide_Carrier_Editable.blend'))
-original = ROOT / 'SourceAssets/ForgeInteraction20260927' / (name + '.fbx')
-backup = OUT / 'BeforeSources' / (name + '.fbx')
-backup.parent.mkdir(parents=True, exist_ok=True)
-if original.exists() and not backup.exists(): shutil.copy2(original, backup)
-shutil.copy2(target, original)
-print('FORGE_GUIDE_SOURCE_SAVED ' + str(original), flush=True)
+print('FORGE_GUIDE_CANDIDATE ' + str(target), flush=True)

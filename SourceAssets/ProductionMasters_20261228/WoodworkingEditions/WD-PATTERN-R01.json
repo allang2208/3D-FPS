@@ -1,0 +1,44 @@
+{
+  "id": "WD-PATTERN-R01",
+  "title": "三弓、学徒长杖和木盾制作样板",
+  "scope": "五套样板轮廓、配方、材料、设计图与工作台取用。只读复用 WP-BW01 至 03、WP-ST01、WP-SH01 成品和装配，保留存档、联机及工艺分支。 逐件回读、独立复建和正式复取，不更改游戏数据。",
+  "baseline": "底册 5950bf82cd、fb6dd34e0a、aa703f9cf4。三弓、学徒长杖和木盾制作样板 现役入口、正式包及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/inputs.json": "b1ae5d55140566ffd6d80dd2574a08d2f1cae3389cd803e051ecd95373163c50",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/masks.py": "c4beeca09123369167a153b57e91552f2cdde3672d97f55d50764bdd3e576c70",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/README.md": "7fead6455373b424f53849303c937c41b17e0a32fe2e7050285cd6dcb6932410",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/rebuild.py": "359e51bfb4e78f779649801058e840877568d5a231038a4140caf3e302fc4c50"
+  },
+  "items": [
+    "bow_dark",
+    "ue_apprentice_staff",
+    "bow_woodsteel",
+    "bow_frontier_compound",
+    "ue_wooden_buckler"
+  ],
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/woodworking.json": "cbcaf67c3599f426b5603ba19011a2f6b81d117ead34e61b9ca42d433c70d478",
+    "F:/FPSGAMEData/Content/ColdSteelData/items.json": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+    "F:/FPSGAMEData/Content/ColdSteelData/wood-cores.json": "5006d92708b96a009c338dbc1e2c20fe2178501a7a79e7b2ccb417dc067f06c2",
+    "F:/FPSGAMEData/Content/ColdSteelData/woodworking-recipes.json": "e6fc7ed26b30d60eeef7514932394f881a6347f62fe165fcf4f1337c4c59fca0",
+    "F:/FPSGAMEData/Content/ColdSteelData/bows.json": "d2c274ce75b456ff92c1cd3efa5575972903ef13bfa9f190af197212188dce63",
+    "F:/FPSGAMEData/Content/ColdSteelData/staffs.json": "e8b08d9c13ea27ccfccbccdf2ce49dc12acaf5c0e5913711395ea46d54678cd5",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingOverhaul20261012/create_limb_icon.py": "1dc0000309cf43f6657083a595fc0ad95200ea81bfe34ffb7fb72ee4544e96fd",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/woodworked_bow_limb.png": "23be03df1dfd3a2e9068bcb11cb28cc0bdb9de0195e4b5afe8489c8dd0ed06db",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingOverhaul20261012/provenance.json": "7715280f1a762f6f53f1a6c2c698e894c044222f809eb23e48606bafb25b7ffd",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/equipment_craft_plan.png": "65c92ada239e519c73c045ccb69b688c10b65002dacf52f44a3db234e20a9fb2",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingMask.cpp": "5fbc09b080045a41430870c938f4d4f0f97d06ef456b94592e831426796bb483",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingMaterials.cpp": "b99fb2c63d82b9ed48fd91bc3b05ded8cf7f56fc8e4524fe1f39122387de33d6",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingJob.cpp": "50bf55f88970e0d97d918677471ef5ad0a81f91bc45bdc4f785907db33e41681",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingSystem.cpp": "68fbfb88314ec81683e78bf832dc3ac03baf122442adee3d7e2b3d84522ce003",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingQuality.cpp": "0d31ac675ec17711c2eaa13f1bf74e0fdc33097cfc81d5efa97cfbefa15d42e1"
+  },
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/WoodClose-20270101-01a2cd38/WD-PATTERN-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/WoodClose-20270101-01a2cd38/WD-PATTERN-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/木工制作/WD-PATTERN-R01/WoodClose-20270101-01a2cd38",
+  "summary": "沿用三弓、学徒长杖、小圆盾的原武器分支与图标，保留旧版制作、存档、品质和联机取用。",
+  "retained": "沿用三弓、学徒长杖、小圆盾的原武器分支与图标，保留旧版制作、存档、品质和联机取用。",
+  "restore": "按 Baseline、Tools 卷的 verified.json 和 manifest.json 分别核验并选择性恢复。作者、导入、契约和发布用 Tools 版本。独立锯片直接取 V6，不恢复重复副本，不覆盖当前正式包。",
+  "runtimeTested": false
+}

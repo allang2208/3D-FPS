@@ -1,0 +1,231 @@
+{
+  "assets": {
+    "enhancement_stone": {
+      "slots": {
+        "Material_0.001": {
+          "slot": "Material_0_001",
+          "source": "M_enhancement_stone_0",
+          "material": "M_enhancement_stone_amethyst",
+          "maps": {
+            "Base Color": {
+              "file": "enhancement_stone_0_Base_Color.png",
+              "channel": "RGB",
+              "factor": 1.0
+            },
+            "Metallic": {
+              "file": "enhancement_stone_0_Metallic.png",
+              "channel": "B",
+              "factor": 1.0
+            },
+            "Roughness": {
+              "file": "enhancement_stone_0_Roughness.png",
+              "channel": "G",
+              "factor": 1.0
+            },
+            "Normal": {
+              "file": "enhancement_stone_0_Normal.png",
+              "channel": "RGB",
+              "factor": 1.0
+            }
+          }
+        }
+      },
+      "variants": {
+        "Material_0.001": {
+          "name": "M_enhancement_stone_amethyst",
+          "custom": {
+            "BASE_COLOR": [
+              "Amethyst: ore and crystal color",
+              "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); float l=dot(C,float3(0.2126,0.7152,0.0722)); float3 rock=lerp(C,l*float3(0.80,0.24,1.10),0.82); float3 crystal=float3(0.50,0.055,0.90)*max(l*2.1,0.055); return lerp(rock,crystal,vein);"
+            ],
+            "EMISSIVE_COLOR": [
+              "Amethyst: restrained crystal glow",
+              "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); return vein*float3(0.38,0.018,0.85)*0.42*saturate(peak*3.0);"
+            ],
+            "METALLIC": [
+              "Amethyst: mineral reflectance",
+              "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); return lerp(0.25,0.06,vein);"
+            ]
+          },
+          "constants": {}
+        }
+      },
+      "packages": [
+        "M_enhancement_stone_0",
+        "M_enhancement_stone_amethyst",
+        "SM_enhancement_stone",
+        "T_enhancement_stone_0_Base_Color",
+        "T_enhancement_stone_0_Metallic",
+        "T_enhancement_stone_0_Normal",
+        "T_enhancement_stone_0_Roughness"
+      ],
+      "heightCm": 14,
+      "mesh": "SM_enhancement_stone"
+    },
+    "magic_dust": {
+      "slots": {
+        "Thick clear glass": {
+          "slot": "Thick_clear_glass",
+          "source": "M_magic_dust_0",
+          "material": "M_magic_dust_0",
+          "maps": {}
+        },
+        "Pale blue mineral grains": {
+          "slot": "Pale_blue_mineral_grains",
+          "source": "M_magic_dust_1",
+          "material": "M_magic_dust_blue_grains",
+          "maps": {}
+        },
+        "Weathered silver steel.001": {
+          "slot": "Weathered_silver_steel_001",
+          "source": "M_magic_dust_2",
+          "material": "M_magic_dust_2",
+          "maps": {
+            "Base Color": {
+              "file": "magic_dust_2_Base_Color.png",
+              "channel": "RGB",
+              "factor": 1.0
+            },
+            "Metallic": {
+              "file": "magic_dust_2_Metallic.png",
+              "channel": "B",
+              "factor": 0.9200000166893005
+            },
+            "Roughness": {
+              "file": "magic_dust_2_Roughness.png",
+              "channel": "G",
+              "factor": 1.0
+            },
+            "Normal": {
+              "file": "magic_dust_2_Normal.png",
+              "channel": "RGB",
+              "factor": 1.0
+            }
+          }
+        },
+        "Fine silver mineral powder.003": {
+          "slot": "Fine_silver_mineral_powder_003",
+          "source": "M_magic_dust_3",
+          "material": "M_magic_dust_blue_powder",
+          "maps": {
+            "Base Color": {
+              "file": "magic_dust_3_Base_Color.png",
+              "channel": "RGB",
+              "factor": 1.0
+            },
+            "Metallic": {
+              "file": "magic_dust_3_Metallic.png",
+              "channel": "B",
+              "factor": 0.12999999523162842
+            },
+            "Roughness": {
+              "file": "magic_dust_3_Roughness.png",
+              "channel": "G",
+              "factor": 1.0
+            },
+            "Normal": {
+              "file": "magic_dust_3_Normal.png",
+              "channel": "RGB",
+              "factor": 1.0
+            }
+          }
+        }
+      },
+      "variants": {
+        "Fine silver mineral powder.003": {
+          "name": "M_magic_dust_blue_powder",
+          "custom": {
+            "BASE_COLOR": [
+              "BlueDust: textured powder",
+              "float l=dot(C,float3(0.2126,0.7152,0.0722)); return float3(0.025,0.24,0.95)*max(l*1.65,0.025);"
+            ]
+          },
+          "constants": {
+            "EMISSIVE_COLOR": [
+              "BlueDust: soft blue glow",
+              [
+                0.004,
+                0.022,
+                0.065
+              ]
+            ],
+            "METALLIC": [
+              "BlueDust: nonmetallic mineral",
+              [
+                0.02,
+                0.02,
+                0.02
+              ]
+            ]
+          }
+        },
+        "Pale blue mineral grains": {
+          "name": "M_magic_dust_blue_grains",
+          "custom": {},
+          "constants": {
+            "BASE_COLOR": [
+              "BlueDust: ice blue grains",
+              [
+                0.1,
+                0.43,
+                0.95
+              ]
+            ],
+            "EMISSIVE_COLOR": [
+              "BlueDust: grain glow",
+              [
+                0.01,
+                0.05,
+                0.14
+              ]
+            ],
+            "METALLIC": [
+              "BlueDust: nonmetallic mineral",
+              [
+                0.02,
+                0.02,
+                0.02
+              ]
+            ]
+          }
+        }
+      },
+      "packages": [
+        "M_magic_dust_0",
+        "M_magic_dust_1",
+        "M_magic_dust_2",
+        "M_magic_dust_3",
+        "M_magic_dust_blue_grains",
+        "M_magic_dust_blue_powder",
+        "SM_magic_dust",
+        "T_magic_dust_2_Base_Color",
+        "T_magic_dust_2_Metallic",
+        "T_magic_dust_2_Normal",
+        "T_magic_dust_2_Roughness",
+        "T_magic_dust_3_Base_Color",
+        "T_magic_dust_3_Metallic",
+        "T_magic_dust_3_Normal",
+        "T_magic_dust_3_Roughness"
+      ],
+      "heightCm": 16,
+      "mesh": "SM_magic_dust"
+    }
+  },
+  "files": {
+    "enhancement_stone.fbx": "b7d687aca59225a290e5a09cb1e9fa4f0f1deab548bae88ab01ed702d0db1444",
+    "enhancement_stone_0_Base_Color.png": "ced9b49878b06690b102db5ecb35ed84448891670607d1f16e2301d4246d4633",
+    "enhancement_stone_0_Metallic.png": "c68159c553ab12296c34cd6720933b1c80d7f181e39aefa9b63871a3323e721d",
+    "enhancement_stone_0_Normal.png": "80f7b8d53713fa1055120644faacda713495c01808ac3a5878d222e051b5f397",
+    "enhancement_stone_0_Roughness.png": "c68159c553ab12296c34cd6720933b1c80d7f181e39aefa9b63871a3323e721d",
+    "magic_dust.fbx": "c35b86c02bd650135faf2e9f146bae97d909c82a631bb8d8c1eb1454444260ef",
+    "magic_dust_2_Base_Color.png": "cfdd2508b7f4a9eb37acfe56da6a5bff5b1b189cb81d65cb84bf67064100c233",
+    "magic_dust_2_Metallic.png": "fbcb8e21243456e3f3a714b0e2ab14ba0d824f4beb38f552198e6b4aca61dbe8",
+    "magic_dust_2_Normal.png": "438d815ff3fe38e17259e1984fbfc11ff9a150a4c82c6e38e9106817c659cb8f",
+    "magic_dust_2_Roughness.png": "fbcb8e21243456e3f3a714b0e2ab14ba0d824f4beb38f552198e6b4aca61dbe8",
+    "magic_dust_3_Base_Color.png": "640a1063ce122c3199b8a30efd4b3dbea28a112fffaa0a05b8005f8701410106",
+    "magic_dust_3_Metallic.png": "a33a201f605e736e2ad7ad7ea10e7c0eae0ec229300d09c52038eea18458f82d",
+    "magic_dust_3_Normal.png": "2185eb2d0e75bf12c73884f3c78d6701818bf436da5c8e510f08a0f3b47bcb88",
+    "magic_dust_3_Roughness.png": "a33a201f605e736e2ad7ad7ea10e7c0eae0ec229300d09c52038eea18458f82d",
+    "manifest.json": "56a215f4b9b8d782a7428755fcf4b55db0cdd27050f2dc89c8c07b88686e3a39"
+  }
+}

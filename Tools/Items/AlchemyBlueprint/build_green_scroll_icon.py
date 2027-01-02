@@ -3,10 +3,8 @@ import os
 import numpy as np
 from PIL import Image
 
-P_GOLD = r'd:\FPS3D\FPSGAME\Content\ColdSteelData\Icons\WovenScroll\mod_blueprint_special.png'
-P_RED  = r'd:\FPS3D\FPSGAME\Content\ColdSteelData\Icons\WovenScroll\mod_blueprint_legendary.png'
-P_IVO  = r'd:\FPS3D\FPSGAME\Content\ColdSteelData\Icons\equipment_craft_plan.png'
-P_BLU  = r'd:\FPS3D\FPSGAME\Content\ColdSteelData\Icons\WovenScroll\magic_scroll_realistic_v1.png'
+import argparse
+from pathlib import Path
 
 # Linear CordColor matching UE5 /Game/Items/MagicScroll/Woven/MI_AlchemyGreen
 # Antique botanical apothecary green matching the dyed-hemp value/saturation of MI_DesignGold & MI_DesignRed
@@ -26,6 +24,25 @@ def lin2srgb(lin):
 
 
 def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('colors',type=Path,help='Three rebuilt Woven icons')
+    parser.add_argument('ivory',type=Path,help='Rebuilt equipment plan PNG')
+    parser.add_argument('output',type=Path,help='New scratch directory')
+    args=parser.parse_args()
+    target=args.output.resolve()
+    project=Path(__file__).resolve().parents[3]
+    for folder in (project/'Content',project/'SourceAssets',project/'Tools',Path('F:/FPSGAMEData/ArtProduction/SourceAssets')):
+        if target.is_relative_to(folder.resolve()):
+            raise ValueError('Select a separate workspace')
+    P_GOLD=args.colors/'mod_blueprint_special.png'
+    P_RED=args.colors/'mod_blueprint_legendary.png'
+    P_BLU=args.colors/'magic_scroll_realistic_v1.png'
+    P_IVO=args.ivory
+    for source in (P_GOLD,P_RED,P_BLU,P_IVO):
+        with Image.open(source) as image:
+            if image.size != (512,1024) or image.mode!='RGBA':
+                raise ValueError(source)
+
     lg, ag = load_lin(P_GOLD)
     lr, ar = load_lin(P_RED)
     li, ai = load_lin(P_IVO)
@@ -81,29 +98,9 @@ def main():
     out_alpha = np.round(ai * 255.0).astype(np.uint8)
     out_rgba = np.dstack([out_srgb, out_alpha])
 
-    out_dir = r'F:\FPSGAMEData\ArtProduction\SourceAssets\Items\MagicScroll\20261221-AlchemyGreen\Icons'
-    os.makedirs(out_dir, exist_ok=True)
-    src_icon = os.path.join(out_dir, 'alchemy_blueprint_green.png')
-    live_icon = r'd:\FPS3D\FPSGAME\Content\ColdSteelData\Icons\WovenScroll\alchemy_blueprint_green.png'
-    Image.fromarray(out_rgba, 'RGBA').save(src_icon, optimize=True)
-    Image.fromarray(out_rgba, 'RGBA').save(live_icon, optimize=True)
-    print('Saved:', src_icon)
-    print('Saved:', live_icon)
-
-    qa_dir = r'F:\FPSGAMEData\ArtReviews\Items\AlchemyBlueprint_20261221'
-    os.makedirs(qa_dir, exist_ok=True)
-    imgs = [
-        Image.open(P_IVO).convert('RGBA'),
-        Image.open(P_GOLD).convert('RGBA'),
-        Image.open(P_RED).convert('RGBA'),
-        Image.fromarray(out_rgba, 'RGBA'),
-    ]
-    sheet = Image.new('RGBA', (512 * 4, 1024), (24, 26, 30, 255))
-    for idx, im in enumerate(imgs):
-        sheet.alpha_composite(im, (idx * 512, 0))
-    qa_path = os.path.join(qa_dir, 'ScrollIcons_4Way_Compare.png')
-    sheet.convert('RGB').save(qa_path, optimize=True)
-    print('Saved QA sheet:', qa_path)
+    target.mkdir(parents=True,exist_ok=False)
+    with (target/'alchemy_blueprint_green.png').open('xb') as handle:
+        Image.fromarray(out_rgba).save(handle,format='PNG',optimize=True)
 
 
 if __name__ == '__main__':

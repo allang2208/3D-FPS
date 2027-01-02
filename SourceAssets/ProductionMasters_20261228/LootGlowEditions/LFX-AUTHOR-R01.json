@@ -1,0 +1,22 @@
+{
+  "id": "LFX-AUTHOR-R01",
+  "scope": "迁移直接重写正式包、逐件保存及固定盘符报告的旧脚本，重建两份独立候选，保护正式材质及 FX-CORE-R01 共享索引。",
+  "base": "FX-CORE-R01 · build_loot_glow.py 290137c6d2975dc7 / UE 5.8",
+  "inherits": "FX-CORE-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/LootGlow/Invoke-Rebuild.ps1",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/掉落光效/LootGlow-20270102-01a2cd38/LFX-AUTHOR-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/LootGlow-20270102-01a2cd38/LFX-AUTHOR-R01/Closeout.json",
+  "sources": {
+    "Tools/AssetPipeline/build_loot_glow.py": "8c3cb27c7ba3b4511639a5dc855a2aedf9758727042f90c0a154ac551535cae9",
+    "Tools/AssetHygiene/SourceConsolidation/LootGlow/edition.py": "b790d521ed9821830420c838d7f7ca9fac7adcd5e289acabb955fc7ae9abd8e4",
+    "Tools/AssetHygiene/SourceConsolidation/LootGlow/Invoke-Rebuild.ps1": "f2a2a63bc324f33f68489b64085f5ef32b80839e3885dba0ccce9f9efcddb328",
+    "SourceAssets/ProductionMasters_20261228/LootGlowEditions/graph.json": "0c306f0e2a38e974c09b236f59ff0553072a93711816e9e8271aa45ab9d8c0a2",
+    "SourceAssets/ProductionMasters_20261228/LootGlowEditions/M_LootBeam.hlsl": "df69de231d3ad62382c4679536285d27a8bef447f78d8b96dcfa1a7bd6a013b6",
+    "SourceAssets/ProductionMasters_20261228/LootGlowEditions/M_LootCenter.hlsl": "a965109cceea5d3a95d8b7fdc17fcf362d068b3528e065dd4ea19efadfe733fb"
+  },
+  "branches": [
+    "LFX-BEAM-R01",
+    "LFX-CENTER-R01"
+  ],
+  "publish": false
+}

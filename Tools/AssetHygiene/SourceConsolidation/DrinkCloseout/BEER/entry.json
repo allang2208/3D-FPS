@@ -1,0 +1,22 @@
+{
+  "id": "IT-DRINK-BEER-R01",
+  "authorRoot": "SourceAssets/Beer1999_20261202",
+  "inputs": {
+    "make_beer_textures.py": "8898ddc3db3202778e44a3d32fe68c104caf75a8481b5a46eca514edeebbabf4",
+    "author_beer1999.py": "b564ed512afaf1a1f49da080d6844243fd7b47db84d8e6cbf7e47f0268f5e4ed",
+    "Beer1999_Authored.blend": "484ee172c0d9d1bdb43cae21665ad848cca7f9bf3074ccf5935fcbcdce72d703"
+  },
+  "fonts": {
+    "arialbd.ttf": "4d59199834e7439c67ea4949407639961060b21b173833f566eb60ac6fd8f5af",
+    "bahnschrift.ttf": "eaad201da94cb323401fdb8cc760650803ddf8fd704cb9fa56317e6c69bc6fd6",
+    "georgiai.ttf": "d3e4bad27651d120ac8f2cea42cf4b4f077264fb243f66b3caffcfd35465f49b",
+    "georgiaz.ttf": "3f9e512f82eaf6f1b7869b82013fb79f6eaf1a41e75a0e7b96f31f35b1022ae4",
+    "impact.ttf": "d8bbdb72e3f930157824b2e59677d3a912d4512c14a948e6656a2e3fb0c935ad",
+    "msyh.ttc": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f",
+    "msyhbd.ttc": "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6",
+    "simhei.ttf": "9b1959db3b3abeb7efdaec26edf7dfe871a6039de8d614af7248575207be629e",
+    "simsun.ttc": "1526ac24375f51f6eb73bc2d3f8072dbe4a80a3a65217677c9d9a84f67dab2ab"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "schema": 1
+}

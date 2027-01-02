@@ -16,9 +16,36 @@ static TSharedPtr<const FJsonObject> ReadOnlyObject(const FColdSteelItem& Item)
 {
     return ColdSteelItemData::Read(Item.Data);
 }
+// Match current art for old personal, guest and container snapshots.
+// Keep the instance payload, rolled stats, enhancement and placement untouched.
+static TSharedPtr<const FJsonObject> BlackGloveAppearance()
+{
+    static const TSharedPtr<FJsonObject> Entry=[]()->TSharedPtr<FJsonObject>
+    {
+        FString Raw;
+        TSharedPtr<FJsonObject> Root;
+        const TSharedPtr<FJsonObject>* Gloves=nullptr;
+        if(!FFileHelper::LoadFileToString(Raw,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/items.json")))||
+           !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Raw),Root)||!Root||
+           !Root->TryGetObjectField(TEXT("ue_field_gloves_black"),Gloves)||!Gloves)return nullptr;
+        return *Gloves;
+    }();
+    return Entry;
+}
 FString Text(const FColdSteelItem& Item, const TCHAR* Key)
 {
     if(Item.Definition==TEXT("spoiled_food")&&FCString::Strcmp(Key,TEXT("ue_icon"))==0)return SpoiledFoodVisuals::Icon;
+    if(Item.Definition==TEXT("ue_field_gloves_black")&&
+       (FCString::Strcmp(Key,TEXT("ue_icon"))==0||FCString::Strcmp(Key,TEXT("world_mesh"))==0||
+        FCString::Strcmp(Key,TEXT("world_material"))==0||FCString::Strcmp(Key,TEXT("ue_equipment_icon_mesh"))==0))
+    {
+        if(const auto Catalog=BlackGloveAppearance())
+        {
+            FString Current;
+            Catalog->TryGetStringField(Key,Current);
+            return Current;
+        }
+    }
     auto O=ReadOnlyObject(Item);FString V;
     if(O)
     {

@@ -541,10 +541,19 @@ void UFPSModularOutfitComponent::DiscoverSources()
     TArray<USkeletalMeshComponent*,TInlineAllocator<8>> Sources;
     if(!ExternalWorldBody&&Pawn&&Pawn->IsLocallyControlled())GetOwner()->GetComponents(Sources);
     else if(Body)Sources.Add(Body);
+    // A weapon can supply a baked arm surface while the active body explicitly
+    // selects its own skin. Keep the original glove and dressed paths independent.
+    const auto UsesBakedArms=[&](const TSharedPtr<FJsonObject>& Profile)
+    {
+        if(!Flag(Profile,TEXT("native_bare_arms")))return false;
+        if(!bNativeBareHandsDefault||bRestoreSourceArms||bWearingModularOutfit)return true;
+        const FString Skin=String(Profile,TEXT("native_bare_skin"));
+        return Skin.IsEmpty()||Skin!=String(Profile,TEXT("base"));
+    };
     const auto WantsCandidate=[&](USkeletalMeshComponent* Source,const TSharedPtr<FJsonObject>& Profile)
     {
         return bTryCandidate&&Source!=Body&&Source!=LowerBody&&Source->bOnlyOwnerSee
-            &&!Flag(Profile,TEXT("native_bare_arms"))
+            &&!UsesBakedArms(Profile)
             &&!String(Profile,TEXT("bare_arms_candidate")).IsEmpty();
     };
     if(!PendingLoads.IsEmpty())
@@ -557,7 +566,7 @@ void UFPSModularOutfitComponent::DiscoverSources()
             const auto Profile=Object(Profiles,Source->GetSkeletalMeshAsset()->GetPathName());
             if(Source!=Body&&Source!=LowerBody)
             {
-                const bool bBaked=Flag(Profile,TEXT("native_bare_arms"));
+                const bool bBaked=UsesBakedArms(Profile);
                 if((bRestoreSourceArms&&!bBaked)||(bBaked&&!bRestoreSourceArms&&!bWearingModularOutfit))continue;
             }
             const bool bHasLegs=Source==Body||Source==LowerBody;
@@ -585,7 +594,7 @@ void UFPSModularOutfitComponent::DiscoverSources()
         if(!bWorld&&(ExternalWorldBody||!Pawn||!Pawn->IsLocallyControlled()))continue;
         auto Profile=Object(Profiles,Source->GetSkeletalMeshAsset()->GetPathName());
         if(!Profile)continue;
-        const bool bBakedBare=!bHasLegs&&Flag(Profile,TEXT("native_bare_arms"));
+        const bool bBakedBare=!bHasLegs&&UsesBakedArms(Profile);
         if(!bHasLegs&&bRestoreSourceArms&&!bBakedBare)continue;
         // Baked viewmodels already contain the bare surface on their native rig.
         // No follower, async load or first-frame appearance swap is needed.

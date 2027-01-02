@@ -1,0 +1,259 @@
+{
+  "id": "IT-DRINK-WINE-R01",
+  "name": "白非红酒",
+  "item": "wine_baifei",
+  "base": "底册 32278bc47c、45faaac867。BaifeiWine_20261202 的定稿与 wine_baifei 现役映射。",
+  "scope": "红酒瓶身、封口及分件，三次饮用和导入宿主副本。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WINE/README.md",
+  "content": "/Game/Items/Consumables/BaifeiWine_20261202",
+  "method": "无替换",
+  "summary": "四个分件 68 组 FBX 数组及 6 张贴图两轮均一致。矿泉水动作复用，三次饮用，末次丢盖。",
+  "retained": "参数脚本、定稿工程、材质、正式图标与独立导入回执仍在用。仅旧导入宿主为历史副本。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WINE/entry.json": "17666832596c2c21b3a6511c8085ecd2dd8e8c48efbe8a826b6f0027c13280ae",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WINE/README.md": "e14a906d9b426da89c8dd6af2e10303592703441a680aeac0fad02e0be23f0d6",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WINE/rebuild.py": "009fb8c24c5e90416eb41b59a1d31294fd6f6a88f8092b7e88813438ca4a1a5f"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/author_baifei_wine.py",
+      "sha256": "dd64afb9d043229a9a110a06a02efc3730ce38a80b7c31cdaefdc1c5fc9be2f9",
+      "bytes": 26135
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/BaifeiWine_Authored.blend",
+      "sha256": "6b1574c067a7dcd4b57f155f67c06e2f53f375a4619326863f03b598e53416ac",
+      "bytes": 7957125
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Export/SM_BaifeiWine_Cap.fbx",
+      "sha256": "0cde990d092c1a181b7f5ea391443ab87aa0435393b8d3a29cd65f6714d871e9",
+      "bytes": 50700
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Export/SM_BaifeiWine_Full.fbx",
+      "sha256": "89ff1fe7ad0b638a01df880e509297975c42f9f2f4c5243e9ee288d36f288f84",
+      "bytes": 293276
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Export/SM_BaifeiWine_Liquid.fbx",
+      "sha256": "cbef7056742fddf2511ec87f8d7a0a632a397e5a65e438a6534f9ea5a2b5f979",
+      "bytes": 45836
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Export/SM_BaifeiWine_Shell.fbx",
+      "sha256": "4765db6d1d7501093a9b977e84dd5ac62da39c70021b2f52d7a0c992928cc946",
+      "bytes": 203980
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/import_baifei_wine.py",
+      "sha256": "590d3727f496d91726ad5af883d111082588e659920e81c46c8c4f967b73d93b",
+      "bytes": 12033
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/import_receipt.json",
+      "sha256": "8c83756c042cf25495e318e27eae70a4b564a4a0289fedc33f98ad85c6278d54",
+      "bytes": 3256
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/make_baifei_textures.py",
+      "sha256": "5d78887fcd46ddb38fb488111f4c31f4cd289aab10d6068b627a0b4cfc121eca",
+      "bytes": 18900
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/manifest.json",
+      "sha256": "1e0e0910db9bc690033d794d67c63e0d6628af962a7e3c670c984cfbd5a970ff",
+      "bytes": 2477
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Capsule_BC.png",
+      "sha256": "caceb2cfcb644b7fb304d50d32868112c83e5843343bcc67e39d1b20b027bb15",
+      "bytes": 261106
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Capsule_R.png",
+      "sha256": "e170b8f46f1d57d82bd03aafb7b3dc4795d6def7efb7971c65e5fc7eae091f82",
+      "bytes": 275408
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Cork_BC.png",
+      "sha256": "5afc34f894d9c22f9c013ace57e5104da3330673e9e8e2ad262f3ad356de6603",
+      "bytes": 331928
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_BC.png",
+      "sha256": "0ad038ac550b510d8ff3298eca791391109a2be77ebf42568579f6be2abef07c",
+      "bytes": 1199129
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_N.png",
+      "sha256": "15f6df23311f2b6160c5e3226fa737733dbf60a739eba1ecb31f39ccfe6fa6aa",
+      "bytes": 4291951
+    },
+    {
+      "path": "SourceAssets/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_R.png",
+      "sha256": "8a23d286c7b3381648cd154d2283cbaa06656588ab58c836219f9493b53fa9ed",
+      "bytes": 1260154
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/BaifeiWine_20261202/import_receipt.json",
+      "sha256": "8c83756c042cf25495e318e27eae70a4b564a4a0289fedc33f98ad85c6278d54",
+      "bytes": 3256
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/wine_baifei.png",
+      "sha256": "1a9a4ee707fa4b0242d91b8181dbdac476601c66013b0a6ef25b1d0399aaa355",
+      "bytes": 168463
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/wine_baifei.uasset",
+      "sha256": "6322f690bd6d6431768da62577bacc783bebc332e04cb6c17749e9a98ca76478",
+      "bytes": 154852
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Materials/M_BaifeiWine_Capsule.uasset",
+      "sha256": "8d25f0ddce8586654cd02460c5bde78b6f302bbab828a790b643a217b0ff8f7d",
+      "bytes": 6203
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Materials/M_BaifeiWine_Cork.uasset",
+      "sha256": "b007b46aa6c4de9e2dd65be5ad9d19ef49acc339e6aac184fec4e3b4f6cee5f4",
+      "bytes": 5797
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Materials/M_BaifeiWine_Glass.uasset",
+      "sha256": "e1cad1d460df74eb573614748502309807c6933779b659d9c904e61d072af1ee",
+      "bytes": 7044
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Materials/M_BaifeiWine_Label.uasset",
+      "sha256": "7ecfa02e2cdc786a4909a28bdee32ffdc0bafcfd5986140cec53819e60fe841d",
+      "bytes": 7825
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Materials/M_BaifeiWine_Liquid.uasset",
+      "sha256": "f4ec47b5391b868fa691993059954178978cc494256e81b3d23eeb8e867321a1",
+      "bytes": 13636
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Cap.uasset",
+      "sha256": "8697235f1138995a5d29051c28cdd5e73b6a51c67adc0ff3b05498391cf390c0",
+      "bytes": 101975
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Full.uasset",
+      "sha256": "1034e53691de6488cfd524644e6567c696781c798a0f96f2f7335b89decb1a72",
+      "bytes": 350339
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Liquid.uasset",
+      "sha256": "37dfff360215a017db5ef3faadbc63f7eba83e9410e2eb6faf2f94ccb715f328",
+      "bytes": 106673
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Shell.uasset",
+      "sha256": "268e947b5165bc70e6c807d71a9d333f79979153522ef9fa4fa995cd2417b5e6",
+      "bytes": 326256
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Capsule_BC.uasset",
+      "sha256": "2a233e927af68cc9a63d409550e202f2a79dd226443c2da33915065683354148",
+      "bytes": 294556
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Capsule_R.uasset",
+      "sha256": "84e3741387c509b654db822150bc3f7cffb0551f0f1bf0e0d57fe24bd2a2647e",
+      "bytes": 306377
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Cork_BC.uasset",
+      "sha256": "463d66f12c0253b308db24ef3aaad23a69c49b6be95bceefa6b83ba92f922491",
+      "bytes": 327455
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_BC.uasset",
+      "sha256": "449b0050532282d4bea45cfef8a0836dd14dcab0934a0ee59022fa7f486470fa",
+      "bytes": 1227266
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_N.uasset",
+      "sha256": "b6bbdb639bfe855bb19b3e2259b5a18176e115fe92402dd67380903ccae50806",
+      "bytes": 5073202
+    },
+    {
+      "path": "Content/Items/Consumables/BaifeiWine_20261202/Textures/T_BaifeiWine_Label_R.uasset",
+      "sha256": "cd7fe2c02e8cd171686cd7742db8443175a2a7326f5a2ee196a98d133840ce1e",
+      "bytes": 1392877
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-WINE-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-WINE-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-WINE-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

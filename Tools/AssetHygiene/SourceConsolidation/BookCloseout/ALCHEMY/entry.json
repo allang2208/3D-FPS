@@ -1,0 +1,132 @@
+{
+  "id": "BK-ALCHEMY-R01",
+  "files": {
+    "AlchemyManualV2_Master.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/AlchemyManualV2_Master.blend",
+      "sha256": "57b22200d2dce334dffcd286a4f0710acc119ef6ac2906d80c589ecb2c82b9e3"
+    },
+    "Vellum.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-Engraved/Art/Vellum.png",
+      "sha256": "1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667"
+    },
+    "author_alchemy_manual_meshes.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AlchemyManual/author_alchemy_manual_meshes.py",
+      "sha256": "bda068fd48941dd8c37b633fd753319afeeaa6c5a62888eec1f78d4468561f33"
+    },
+    "author_alchemy_cover_preview.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AlchemyManual/author_alchemy_cover_preview.py",
+      "sha256": "2407fc42c9e78be118a8f3daebf9d7ea4307f1781269d7faff738d15361cb32c"
+    },
+    "alchemy_ornaments.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AlchemyManual/alchemy_ornaments.py",
+      "sha256": "761e37b797fa242e350f3c0212ca0016fb08aef457ce7d28b0422876fb82ca7c"
+    },
+    "author_alchemy_manual_assets.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AlchemyManual/author_alchemy_manual_assets.py",
+      "sha256": "b16a428614ba6853e5c4a1c840ccac8b1c2abcbfe991abb58cac5b8f14950f1f"
+    },
+    "author_calming_manual_plates.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AlchemyManual/author_calming_manual_plates.py",
+      "sha256": "719c81bb5f6584511edec56fb69aa406a013a8289e861f776160b41c0d79d18b"
+    },
+    "RawIllustrations/cover_emblem.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/cover_emblem.jpg",
+      "sha256": "f2510fc656c36506c5171ab5762474411b2b516c1126803a0a4008d4ee7913ae"
+    },
+    "RawIllustrations/reagents_t1.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/reagents_t1.jpg",
+      "sha256": "783c65d9eef5536de01d827b432a5929e642d3f697ce459eacd6f5ff9b61c39b"
+    },
+    "RawIllustrations/reagents_t2.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/reagents_t2.jpg",
+      "sha256": "6a7feb6c7465423937fdec3ad659dd195616406bcbd5e4cc7bddf9fcef230988"
+    },
+    "RawIllustrations/steps_t1.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/steps_t1.jpg",
+      "sha256": "87fcd1893f82d1a2ebd812a20cc838e1e0f4544af8df65ea04d683dadb74de92"
+    },
+    "RawIllustrations/steps_t2.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/steps_t2.jpg",
+      "sha256": "48f14159234b1bd0020ad33f5f60e466e4f591a840d49f664d09cbf54ee3ef81"
+    },
+    "RawIllustrations/title_crest.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/title_crest.jpg",
+      "sha256": "044e7695dc8557f49ec27a14c23bcba8120ada30e2039da211adddcf2dc28122"
+    },
+    "SpringIrisEtching/pass_color.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_color.png",
+      "sha256": "4d244850829d7d2fa46c5272e838866e6d723e147caf0f5a1692f8977a8562f6"
+    },
+    "SpringIrisEtching/pass_depth.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_depth.png",
+      "sha256": "f2140c76c4591a2edcd4d517e3b96519d394f288b268c37c2fdcb245d0e9eb11"
+    },
+    "SpringIrisEtching/pass_normal.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_normal.png",
+      "sha256": "59c8b27e8523329c8bc053f0333f39ce6e0607a5900c8b6eeb7ff7d6dd78322b"
+    },
+    "SpringIrisEtching/pass_shade.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_shade.png",
+      "sha256": "5e836e3c9e8bce1c64ff8c6c97ebc079bb4007d94ce03ecf2812c19da534cd68"
+    },
+    "LXGWWenKai-Medium.ttf": {
+      "path": "F:/FPSGAMEData/Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8"
+    },
+    "LXGWWenKai-Regular.ttf": {
+      "path": "F:/FPSGAMEData/Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf",
+      "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba"
+    },
+    "Icons/hp_potion.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/hp_potion.png",
+      "sha256": "15522d8007c329edb5827825458dc3905214690ea20577a111ca0553b29f9cca"
+    },
+    "Icons/hp_potion_medium.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/hp_potion_medium.png",
+      "sha256": "ed5ebdb8df652acec95d8568bba4bf7ea1b22712fd3a22373dbdbc8a523eeb42"
+    },
+    "Icons/hp_potion_high.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/hp_potion_high.png",
+      "sha256": "b555b7d8b54c422c5825e625774fe926942b517daa3337ee33066143f661c18a"
+    },
+    "Icons/hp_potion_special.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/hp_potion_special.png",
+      "sha256": "e595f252129495407212a9873e7e3a0c09eabf49ca53d5ec618e6895447517d8"
+    },
+    "Icons/mp_potion.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/mp_potion.png",
+      "sha256": "0554140c59b04745d6e3d35e1d9b184c0c4a223499791ad449325c9697c060df"
+    },
+    "Icons/mp_potion_medium.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/mp_potion_medium.png",
+      "sha256": "d84d411cae1425a8cf849b50a27a2509022ddf75da389b5d33a94cc22b29ab36"
+    },
+    "Icons/mp_potion_high.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/mp_potion_high.png",
+      "sha256": "e7fa50661b5e5aef6949b3b002e11e50828d6fa0e4002f87e5c47044f53c2062"
+    },
+    "Icons/mp_potion_special.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/mp_potion_special.png",
+      "sha256": "7a758e848dc3e58b1edc3c0156f90a047082ff1d531640ed7ae8419454ff20ce"
+    },
+    "Icons/stamina_elixir.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/stamina_elixir.png",
+      "sha256": "8bca342d6920018d6728809521c98b6582caf67e92037641107694cd94ca10ed"
+    },
+    "Icons/purify_elixir.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/purify_elixir.png",
+      "sha256": "26c35d6c298461536a6162533f2e193025260472ae3363f0e3ca6bba6ae435c8"
+    },
+    "Icons/focus_elixir.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/focus_elixir.png",
+      "sha256": "47026774461566c0a43bfcb3fd93ad4487dbf429e46fd06c7791ac438d142efd"
+    },
+    "Icons/calming_incense_oil.png": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/Icons/calming_incense_oil.png",
+      "sha256": "44d800067db097f19a119145a681bc5e5f5a3cd54f71b34d9efbee003e2ed0c3"
+    }
+  },
+  "worker": "e09b8c14de3090273b5f349576a9a4558d7f6426ea1d855d66bad9e0c919d7f5",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "edge": "1a7fa2bbad9290770f9dd025122066455ebb41bc960ae8951168d0db9082de33"
+}

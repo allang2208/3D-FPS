@@ -1,0 +1,628 @@
+{
+  "parts": {
+    "SM_AlchemyBody": {
+      "package": "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody",
+      "levels": [
+        311610,
+        111955,
+        43326
+      ],
+      "screens": [
+        1.0,
+        0.3,
+        0.1
+      ],
+      "slots": [
+        "PW_wood",
+        "PW_endgrain",
+        "PW_SurfaceAtlas",
+        "PW_PrintedLabels",
+        "PW_Display",
+        "PW_DisplayGlyph",
+        "PW_glass",
+        "PW_greenliquid",
+        "PW_clearliquid",
+        "PW_redliquid",
+        "PW_blueliquid",
+        "PW_amberglass",
+        "PW_Herbs",
+        "PW_LampDiffuser"
+      ],
+      "role": "potion"
+    },
+    "SM_AlchemyCentrifugeLid": {
+      "package": "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyCentrifugeLid",
+      "levels": [
+        8096,
+        3664,
+        1628
+      ],
+      "screens": [
+        1.0,
+        0.28,
+        0.1
+      ],
+      "slots": [
+        "PW_SurfaceAtlas"
+      ],
+      "role": "potion"
+    },
+    "SM_AlchemyCentrifugeRotor": {
+      "package": "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyCentrifugeRotor",
+      "levels": [
+        47398,
+        42308,
+        19038
+      ],
+      "screens": [
+        1.0,
+        0.48,
+        0.2
+      ],
+      "slots": [
+        "PW_SurfaceAtlas",
+        "PW_glass",
+        "PW_greenliquid",
+        "PW_clearliquid"
+      ],
+      "role": "potion"
+    },
+    "SM_SL12_Base": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Base",
+      "screens": [
+        1.0,
+        0.42,
+        0.18,
+        0.067
+      ],
+      "levels": [
+        9850
+      ],
+      "slots": [
+        "Black",
+        "Graphite"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          4.1,
+          28.8,
+          28.8,
+          8.2
+        ]
+      ]
+    },
+    "SM_SL12_Yoke": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Yoke",
+      "screens": [
+        1.0,
+        0.42,
+        0.18,
+        0.067
+      ],
+      "levels": [
+        46674
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          10,
+          13,
+          23,
+          4
+        ],
+        [
+          0,
+          -16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          -13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          13,
+          13,
+          10.5,
+          7,
+          8
+        ]
+      ]
+    },
+    "SM_SL12_Head": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        202063,
+        58598,
+        15154,
+        3234
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 36.4,
+      "boxes": [
+        [
+          0,
+          0,
+          0.4,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          14.3,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          -13.6,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          20,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          24,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    },
+    "SM_SL12_Preview": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        258587,
+        74991,
+        19394,
+        4138
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          4.1,
+          28.8,
+          28.8,
+          8.2
+        ],
+        [
+          0,
+          0,
+          10,
+          13,
+          23,
+          4
+        ],
+        [
+          0,
+          -16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          -13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          36.8,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          50.7,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          22.799999999999997,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          56.4,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          60.4,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    },
+    "SM_TailoringWorkbench": {
+      "package": "/Game/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench",
+      "screens": [
+        1.0,
+        0.52,
+        0.22
+      ],
+      "levels": [
+        79650,
+        33452,
+        13540
+      ],
+      "role": "tailoring"
+    }
+  },
+  "bindings": {
+    "PW_wood": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood",
+    "PW_endgrain": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain",
+    "PW_SurfaceAtlas": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps",
+    "PW_PrintedLabels": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels",
+    "PW_Display": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display",
+    "PW_DisplayGlyph": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph",
+    "PW_glass": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass",
+    "PW_greenliquid": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid",
+    "PW_clearliquid": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid",
+    "PW_redliquid": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid",
+    "PW_blueliquid": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid",
+    "PW_amberglass": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass",
+    "PW_Herbs": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs",
+    "PW_LampDiffuser": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+  },
+  "inputs": {
+    "SM_AlchemyBody_LOD0.fbx": "1166eae72aa8570baf624e48cbb12843de261482920e6cbd490076a6a080b29b",
+    "SM_AlchemyBody_LOD1.fbx": "127fda66cc9b8f871f5c4027b9ffc43b8dadf98fa05ea1ae6c4ea85e209c0647",
+    "SM_AlchemyBody_LOD2.fbx": "078bdf6233ba175fd6bdc8738b74741bd31d24e394b8855390758aeec1742de0",
+    "SM_AlchemyCentrifugeLid_LOD0.fbx": "7df39be5378d8653607605eac247afc9f057733e8415b80a44271affa2ffb040",
+    "SM_AlchemyCentrifugeLid_LOD1.fbx": "c5027021a5b304091c93d5271911b8b882fa6d78645ca9275a669df49c9860b5",
+    "SM_AlchemyCentrifugeLid_LOD2.fbx": "0a683b4b6c7b7b7a597d3751758d2b9a8c398d25761b08b79ec88658a69b97fe",
+    "SM_AlchemyCentrifugeRotor_LOD0.fbx": "b586917da42edb5a6daed521693913d26bd7930a15cce2969f18bf4a1668a047",
+    "SM_AlchemyCentrifugeRotor_LOD1.fbx": "4ba95a49139dd907abb039081bfc7b4782838cfe1b3365b3187a265a9dd3ac69",
+    "SM_AlchemyCentrifugeRotor_LOD2.fbx": "60a8214a8d8417a3989c097a14099a4fb93e207dcc3185645166345fdc5c3be5",
+    "SM_SL12_Base.fbx": "5edbb9e7e080037cf630f4a51df654a037a8b640b60298fc29cb5b76308e585d",
+    "SM_SL12_Head.fbx": "46cd60c3b9353593dadc61d9e7fb415b7c0fec0c646ede729bc4b278c878d7c6",
+    "SM_SL12_Preview.fbx": "79ab691d04b6ee119751a67fd7378f1305311e1c23bec4985865a4c285d22212",
+    "SM_SL12_Yoke.fbx": "3d33e43ec048a5effdbbb8e7040b42f39f073e5a392b8b4f4fdbd443aba56983"
+  },
+  "alchemySource": "SourceAssets/Building/PotionWorkbench/Upgrade20261204/Meshes",
+  "lampSource": "SourceAssets/Items/Searchlight12/20261212-V1/DefenseR2",
+  "receipt": "dd3ec823eab4daab830b8ab4eaf73e21c133c2fd92d71d746e49faa782e39c67",
+  "shared": "0df93d8b3cb3a2a81ea35bd7c4171d55030f23723ea8c741d167d34671929b31",
+  "preservedElixirs": [
+    "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Stamina",
+    "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Purify",
+    "/Game/Items/Consumables/PotionTiersV1/Materials/MI_Potion_Focus"
+  ],
+  "host": {
+    "potion": [
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.uasset",
+        "sha256": "10eeb554002274f68fc244f43af0ddf339a5d4f0b8a22c47b6f4393edff7e29a"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.uasset",
+        "sha256": "b869e85044def2d2f11079c3385b23b158abcf3af787102cdeeeabd5d9e138e4"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.uasset",
+        "sha256": "fc0d9e366214652126ddad236e6d812e7deba9e1f40a036a5bb77ff50289ce87"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.uasset",
+        "sha256": "08d9d7ffbc7d09c66803559347f4e28df8d06c8bfda9c7f42c25f90a762f0c9d"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.uasset",
+        "sha256": "3432a1165110a0551e103c94da175244c7a1b7dbd1c3e77f0731293638e4882a"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.uasset",
+        "sha256": "40b0bed6d78d2f0b2d9e20c3091fc04b17d8cf595c39736f85133af293f1f045"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.uasset",
+        "sha256": "97d565d6fd825d6a19c0d6da7dec54492ded0944e6fb10d5133278a533eb8ea3"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.uasset",
+        "sha256": "cafc9fb2df4289d8d5e820fdd84c000437556b350e83afee732a55345daaf3a4"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.uasset",
+        "sha256": "b81d4d0cdce24389f22cb34683e5f88cbc2cdaa48ccbc5293118348e87cbbc8f"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.uasset",
+        "sha256": "62aad920de9e1bd70effb595372060089dc0d8201159ea60a4d9ae8356d6418b"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.uasset",
+        "sha256": "32f4d485a530f85f6688a40d8b7461dfe05014ed4bdb9adb59004c30da785d71"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.uasset",
+        "sha256": "ecbfddb939f559a554658d02133ce86c8478b094fdc559033ac67a805965191b"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.uasset",
+        "sha256": "0d35c7b40b06bbc4333030183824977967fb014dbb3d63457052a5db424b4d49"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.uasset",
+        "sha256": "47f278a88d48f4233d97c008d562cd0cd127c8d529327dc0378b3908263d8a36"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_MicroDetail_R2_Mask.uasset",
+        "sha256": "bdb5100d7274005bcf1efb00e0daa9fca0a17894e32dcbeee044a75c4f5ae413"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_MicroDetail_R2_Normal.uasset",
+        "sha256": "712ca3ce2a189151c9aa27f6d282abf18128ede674581a01bbe093adc124e095"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_PrintedLabels_R2_Normal.uasset",
+        "sha256": "72534b07c99d84701dbbd55078efacaffc0fefad6937ad2e0d361a56c5676792"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_PrintedLabels_R2_ORM.uasset",
+        "sha256": "883d4e0178990aeb0b6869e199e806f68ce58435ea354a555eb0df04e9b9cdb7"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_T_PotionWorkbench_BaseColor.uasset",
+        "sha256": "619b934128f8cdfc0bb4420e3284c7f857fa80c391d600f73bfd96586983785d"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_T_PotionWorkbench_Labels.uasset",
+        "sha256": "73ff8ec8184bf12357594de8e676a3d07daf322bbc9c9d4275349f312b95eb00"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_T_PotionWorkbench_Normal.uasset",
+        "sha256": "057fa786b3c80cc89e0677b14b7b9a7e954ca68095daeefa5a6450c2b78e8d30"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_T_PotionWorkbench_ORM.uasset",
+        "sha256": "9d141ace599fb79d361f7cb13bd56834515f0caf449230e5a3c16baec7b183ba"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutEndGrain_R2_BaseColor.uasset",
+        "sha256": "2739b94c8f5b3c2f6915a0ff72f3bbf445609c11efbd391f314bec7d4c7660ec"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutEndGrain_R2_Normal.uasset",
+        "sha256": "cbf2ec84c6be9c21a6d0d4d2f01caf159c22d98e6d61624941372f82c9d071d4"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutEndGrain_R2_ORM.uasset",
+        "sha256": "d642cc217b0814e4252a72904cc6b62fc13be4e3ae87ff64dd858404cd44ad5c"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutPlank_R2_BaseColor.uasset",
+        "sha256": "c299da23a91320a12df84f7d8d7bfe3e9a5b307644882c2294d9349c03aaf509"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutPlank_R2_Normal.uasset",
+        "sha256": "54b79295ea1c9b61ee8f2cd1540a5d9e1aa1a5d3d52d94f8b264d54cb7ba929c"
+      },
+      {
+        "package": "Building/PotionWorkbench20261015/V1/Textures/T_PW_WalnutPlank_R2_ORM.uasset",
+        "sha256": "f07de38a6479478138e28dca94a45b176691d5888f0a3f000f9bf5832bb8f4fc"
+      },
+      {
+        "package": "Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.uasset",
+        "sha256": "82ff9b10321092c723fc2c1b81d1aeb901978f66d0e51df39bf0c652945b42e2"
+      }
+    ],
+    "lamp": [
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Black.uasset",
+        "sha256": "5bab37411edfaeeb85844a9ded8ff23d12a7c9af6ae514d8b560338001689953"
+      },
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Cover.uasset",
+        "sha256": "d60ca62c3f2a78bd380c81f5c553f1bc05e296cc781956c6dc36fa136202788c"
+      },
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Emitter.uasset",
+        "sha256": "11c724fd69f9622dc2b690b0dbbf226ff74e576cec272511e51c9946306e8666"
+      },
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Graphite.uasset",
+        "sha256": "ad2fd1b4b2741085b357a3bcfb738e25b0e3ad3d53130517fb2705c0f310c51b"
+      },
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Mirror.uasset",
+        "sha256": "a6d6a8ead51b99a5b4f03abe43f09c98b1d1b79f1de1df52b1d9fb0d616a8c79"
+      },
+      {
+        "package": "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Steel.uasset",
+        "sha256": "150fe4cdd2d7e38ae9d1fdb9b16eae3062166cf4b9e7fbe0a942721a87e55e42"
+      }
+    ],
+    "tailoring": [
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_EndGrain_R2.uasset",
+        "sha256": "7a8e04bac81ba41171c79d67e551fcba9b9da4a491016a827334f44e0ba6ef9d"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_Glass_R2.uasset",
+        "sha256": "171681a535c2bad5bfa660b3e1d91d7c952205c5be070cb2f8ef882d0caafe74"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_LampDiffuser_R2.uasset",
+        "sha256": "34bd53f2457cd14a94aad6f806189cf4f8e455008ba4dd8d3883929348f6e5c4"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_SurfaceAtlas_R2.uasset",
+        "sha256": "0e38f80bb5606f11c08d4d67d66bd18f2f037989abc37ca1c503d5382569244a"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_Textiles_R2.uasset",
+        "sha256": "28314d61b14da95f1a51ab5bf6451dd9df0825d38d49ea00c551b33d56b871b6"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Materials/M_TW_Wood_R2.uasset",
+        "sha256": "56fed2e1fa90c06611af432ac7dead9ba6364f7c393fe931a75daf09b5777001"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+        "sha256": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_MicroDetail_Mask.uasset",
+        "sha256": "06af0861fa6ab209ebfe3290727289b339beca8dd9c89a37ac881616a09d84f1"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_MicroDetail_Normal.uasset",
+        "sha256": "c26efa7afe42944e64a6bebd06c9ec5f9fd8c0bb345b909ed45b310c3ffacd19"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_SurfaceAtlas_R2_BaseColor.uasset",
+        "sha256": "9d20cdda0b2c20c9759355c93f1314b3d27edbf4c3d940e8bd0f6200ed9e9acf"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_SurfaceAtlas_R2_Normal.uasset",
+        "sha256": "599f53869e0c7b22527f5d3934d3bfafd7cf93d08669400623d975d5322898b3"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_SurfaceAtlas_R2_ORM.uasset",
+        "sha256": "ad7ec8d0865d42a53dc850c45a324e005942cd68911821bcd3aae672746a5bfd"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_Textiles_R2_BaseColor.uasset",
+        "sha256": "838039d79221fe2dae33aa8c48c3d5ce99b33419c1b3ea198d6d3b4367d18945"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_Textiles_R2_Normal.uasset",
+        "sha256": "b87ad148f899cac6d37ebb8ad9c05cefd27e938e23b2e9f0ae2b972f13e6e640"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_Textiles_R2_ORM.uasset",
+        "sha256": "6977a7e5f771330a28dbef5fb4e57012aa793e0f22f76ebeccc6f3ec76545968"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutEndGrain_R2_BaseColor.uasset",
+        "sha256": "8618f4216b21e35babe6560a4fa7cf10b322f2420ae7e78efbb13aab91e62811"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutEndGrain_R2_Normal.uasset",
+        "sha256": "6eb9584172afad6a3aa61233a8254be603b9da1e27cd206ee70cda0a0c595a78"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutEndGrain_R2_ORM.uasset",
+        "sha256": "fba11702c41ab62d5c254f53b9cd8e65557b09cfc50fe17f7b1f1868d9963a7a"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutPlank_R2_BaseColor.uasset",
+        "sha256": "a85988acf6c748ce52b7a013e7c471c9a23c25b149627a00baaba7b1f7e8aa9e"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutPlank_R2_Normal.uasset",
+        "sha256": "e7f6123e06dcaa6127e87a4ac9ee4a391d2fba73381ab53cbd322ca3996b2b09"
+      },
+      {
+        "package": "Building/TailoringWorkbench20261204/Textures/T_TW_WalnutPlank_R2_ORM.uasset",
+        "sha256": "b6c782e23ed395ac2ae3c34cd2e583ab2132e649cd89f92d55c9c0b00648e19b"
+      }
+    ]
+  }
+}

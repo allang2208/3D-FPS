@@ -1,0 +1,8 @@
+{
+  "id": "SMT-FLOW-R01",
+  "author": "Tools/Fluids/build_furnace_casting_mesh.py",
+  "files": {
+    "Tools/Fluids/build_furnace_casting_mesh.py": "997957b41561d415ac9aacdca036709430a6e51cacf9404f01f275c4a715a309"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

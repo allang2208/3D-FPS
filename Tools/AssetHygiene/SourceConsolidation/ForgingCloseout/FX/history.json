@@ -1,0 +1,41 @@
+{
+  "recordingSHA256": "bcdee3051da2d7596a5eeedb11281d88795adae9e5ebd1a52c9f8c249f5412ce",
+  "recordingMatchesUserOriginal": true,
+  "recordedImport": [
+    "../../../SourceAssets/ForgeInteraction20260927/SM_ForgeRing.fbx",
+    "4b0dbb1a904f5f9b5da831f7c6ad7ffa"
+  ],
+  "beforeFile": "SourceAssets/ForgeContrast20261024/BeforeAssets/Props/ForgeInteraction20260927/SM_ForgeRing.uasset",
+  "beforeFileSHA": "4035bd54364e59a1c25bc59eff63ee87ffb1ad20f5ace2ffea21761477a47e8e",
+  "beforeFBX": "SourceAssets/ForgeContrast20261024/BeforeSources/SM_ForgeRing.fbx",
+  "beforeFBXSHA": "5682e0d1416cf849d8fd5a7b78914895b5910b618bcc15fd5da1177092216473",
+  "beforeMD5": "c1bb5bf7495e39419058e1737fadfd7c",
+  "beforeBulk": "581df19f495ef1ef8137fcec088c21455abcb8c4a8299ed375b36bc8ae1269fe",
+  "beforePositions": 96,
+  "beforeFaces": 96,
+  "beforeUVMaxError": 2.9802322387695312e-08,
+  "firstSave": {
+    "SourceAssets/ForgeContrast20261024/FirstSaveDiskFull/Props/ForgeInteraction20260927/M_ForgeGuide.uasset": {
+      "prior": "24d9088a7ec53e943b07632b34935e1f5d39483b7a1ab324cb69fe16884f85f9",
+      "current": "ab3a1bdb56e37cbe8fad9441dbdd09c5721fc95f0ad94cacc54a8b24f7b97265",
+      "unchanged": false
+    },
+    "SourceAssets/ForgeContrast20261024/FirstSaveDiskFull/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": {
+      "prior": "1b08d6cfc05f8c138b7c0a34a0641d65ac9517123cec1bbcc181f0e3edaefb09",
+      "current": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+      "unchanged": false
+    },
+    "SourceAssets/ForgeContrast20261024/FirstSaveDiskFull/Props/ForgeInteraction20260927/SM_ForgeRing.uasset": {
+      "prior": "249c576cb75c6e14181a5f2e265e7b44a7999fc85b3c13be8ef5512330e33d04",
+      "current": "321cd76a868c8c2894e82d040b16966b551b4f7dc55f34e20b90869a564de385",
+      "unchanged": false
+    },
+    "SourceAssets/ForgeContrast20261024/FirstSaveDiskFull/Props/ForgeInteraction20260927/HammerRefine20261024/M_ForgeHammerGuide.uasset": {
+      "prior": "d78a3bc11b90bc892836c2b77406399eb85a6869c6c3b46b249a08a63a3b1d72",
+      "current": "77baddacfb58dd1dd5b02f38675799b8670432d114fb01fe0983dbac85ec2d4e",
+      "unchanged": false
+    }
+  },
+  "current": "8109f57be2da034b3c91e9fbfa4adc1a0638a4ef347a91622355156d35ff7ee7",
+  "review": "Historical receipts only. The October update replaces the thin ring with the guide quad and preserves its old import metadata. Neither the old FBX nor the current rebuilt FBX is byte-identical to the September import."
+}

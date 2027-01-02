@@ -1,0 +1,37 @@
+diff --git a/SourceAssets/WoodworkingCrystalBench/export-contract.json b/SourceAssets/WoodworkingCrystalBench/export-contract.json
+--- a/SourceAssets/WoodworkingCrystalBench/export-contract.json
++++ b/SourceAssets/WoodworkingCrystalBench/export-contract.json
+@@ -1,5 +1,6 @@
+ {
+   "SM_WoodworkingBench": {
++    "screen_sizes": [1.0, 0.45, 0.18],
+     "files": [
+       "GameReady/SM_WoodworkingBench_LOD0.fbx",
+       "GameReady/SM_WoodworkingBench_LOD1.fbx",
+@@ -19,6 +20,7 @@
+     ]
+   },
+   "SM_WoodworkingBenchBody": {
++    "screen_sizes": [1.0, 0.55, 0.24],
+     "files": [
+       "GameReady/SM_WoodworkingBenchBody_LOD0.fbx",
+       "GameReady/SM_WoodworkingBenchBody_LOD1.fbx",
+@@ -39,13 +41,13 @@
+   },
+   "SM_WoodworkingSawBlade": {
+     "files": [
+-      "GameReady/SM_WoodworkingSawBlade_LOD0.fbx",
+-      "GameReady/SM_WoodworkingSawBlade_LOD1.fbx",
+-      "GameReady/SM_WoodworkingSawBlade_LOD2.fbx"
++      "../WoodworkingBenchV6Controls20261013/GameReady/SM_WoodworkingSawBlade_LOD0.fbx",
++      "../WoodworkingBenchV6Controls20261013/GameReady/SM_WoodworkingSawBlade_LOD1.fbx",
++      "../WoodworkingBenchV6Controls20261013/GameReady/SM_WoodworkingSawBlade_LOD2.fbx"
+     ],
+     "material_slots": [
+       "WW_PropsAtlas",
+       "WW_SawEdgePaint"
+     ]
+   }
+-}
+\ No newline at end of file
++}

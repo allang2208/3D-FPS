@@ -2,7 +2,7 @@
 import json,math,copy
 from pathlib import Path
 import numpy as np
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/BlueMageRobe20261018'
+P=Path(__file__).resolve().parents[2];R=P/'SourceAssets/BlueMageRobe20261018'
 SLOTS=['RobeBody','RobeSleeves','RobeCuffs','SleeveLining','RobeSkirt','RobeHood','RobeEmbroidery','RobeBelt','RobeSilver','RobeSimulationProxy','TorsoLining','RobeGem']
 def read(p):return json.loads(Path(p).read_text(encoding='utf-8-sig'))
 def write(p,d):p=Path(p);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(d,separators=(',',':')),encoding='utf-8')

@@ -1,0 +1,28 @@
+{
+  "id": "CK-BENCH-R01",
+  "models": [
+    "SM_CookingWorkbench_V2",
+    "SM_CookingWorkbench_V2_CleanStage"
+  ],
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/Upgrade20261130/kit_core.py": "776b1d110a0ab6c6814b9429062410529756a20420397c9525222a7075f1ce56",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_joinery_and_beds.py": "8e49fe0520df4bf03bb0bf79518401f3796be37b5ae235c5638e0849be75c800",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_1f_kit.py": "1be35fa760f16c3a92242c3ff0ecac09978324053465e9dc36e64ad49f2fbdc4",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_cooking_workbench_v2.py": "422e81ad449ad6f9df8a41d54570ac5ee0b5a78de6ca3005a1f095267b168ea1",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak.fbx": "f7195f634798bcd70c5c16b730476d188a4d211b3ea20522537aea9145cf03c5",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak_LOD1.fbx": "fe48761c306d59e316bd230ca1cf1cdccfb9f27b6c876f9e36ecd215c387a623",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak_LOD2.fbx": "c9d6e6009287f85ae6ea7d242227f1644fd3d68115380eb1a08970aed7b1f86c",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Export/SM_Bread.fbx": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10",
+    "D:/FPS3D/FPSGAME/SourceAssets/CropHarvest20261111/Models/Harvest_Carrot_LOD0.fbx": "522fc4009387bd3c129e87be0b68f24e9e9e0fef12cda85e55cf93882dad7867",
+    "D:/FPS3D/FPSGAME/SourceAssets/CropHarvest20261111/Models/Harvest_Carrot_LOD1.fbx": "d49016b48d8036b271b103ca491b099f4e48c7d6f7e526977e6796648944dfc0",
+    "D:/FPS3D/FPSGAME/SourceAssets/CropHarvest20261111/Models/Harvest_Carrot_LOD2.fbx": "c11feb10bf75bcaf1d58ca24c250a0373657fd08e0359871f904b8897f0cbc6d",
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageTavern/StonewareDetail/SM_TavernDish.fbx": "b021b077a556c2d1945d269415bfb327061f93a18094a0f8bcd24498ae2e029b",
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageTavern/StonewareDetail/SM_TavernPitcher.fbx": "0d3686b538c2b5f5caec218504306fa5293b4450e305563558a97477f32d7162",
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageTavern/DiningBowls/SM_TavernEatingBowl.fbx": "3377aa5d2ef1d3f4a0eeb96e715b43bd99712be215992e18891228255bd42875",
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageTavern/EatingUtensils/SM_TavernWoodSpoon.fbx": "16193a0855de75dc77faed3db0dcc5f6c88b0e8b4b949a2288cdf567ef0df98f"
+  },
+  "worker": "d7747cca0d668c854473991ed2c597a55c7eaff95f0caed6541745d8fd22b4c7",
+  "editable": "2f9cbbb0412cc9eda2cef807b7988c43e59193a4ce4273226b9e8f888c9e7720",
+  "master_exporter": "b5fef59e4d11c1c229daa62bc4f9be5f05792a3e125d67b588f953cd00bbed52"
+}

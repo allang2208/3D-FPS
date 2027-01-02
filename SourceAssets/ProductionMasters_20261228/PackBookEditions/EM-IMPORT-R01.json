@@ -1,0 +1,69 @@
+{
+  "id": "EM-IMPORT-R01",
+  "name": "工程材料 / PBR、图标和入库",
+  "scope": "重制三张 PBR 和背包图。隔离卷轴共用发布，迁移旧导入至 V4.2，控制部分保存和历史回执覆盖风险。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "EngineeringMaterials 20261212-V2 / 20261219 村防报价 / fffed0d300",
+  "inputs": [
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/import.ps1",
+      "output": "Project/Tools/Items/EngineeringMaterials/import.ps1",
+      "sha256": "4a59a841ca32f08e38bee5b57440b4b8c07db95422197297183736a1803d57d9"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/import_ue.py",
+      "output": "Project/Tools/Items/EngineeringMaterials/import_ue.py",
+      "sha256": "e0945cfd8942973eafe4aed540e258dfbbbdf3948a14c321546dac945c971ff7"
+    },
+    {
+      "root": "project",
+      "path": "Tools/Items/EngineeringMaterials/recover_icon.py",
+      "output": "Project/Tools/Items/EngineeringMaterials/recover_icon.py",
+      "sha256": "88edbc31e4f68dda4ae5754b7ba6d69a57b246dc5d7d0b952380dec01acd5dcc"
+    },
+    {
+      "root": "items",
+      "path": "EngineeringMaterials/20261212-V2/Icons/engineering_materials.png",
+      "output": "Icon/engineering_materials.png",
+      "sha256": "209c2f96ce63c3645af3736689db9329a031a00fb7366ab8ed529db46e3a07dc"
+    }
+  ],
+  "references": [
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/Textures/T_EngineeringMaterials_BC.png",
+      "digestOrLookup": "80adc4f857dad658f03432d5652e8c3012aacfdb20f93caacd29e575b9a6f38c"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/Textures/T_EngineeringMaterials_N.png",
+      "digestOrLookup": "40069cb8936e1a4c0fc0c65378d136dc16d02e606f96709e36e0ef87cc8713be"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials/20261212-V2/Textures/T_EngineeringMaterials_ORM.png",
+      "digestOrLookup": "ae9498735a4f1b5010db338b0c1f4a650e5e7c97de35e505c6d554a747a8b670"
+    },
+    {
+      "file": "Content/ColdSteelData/Icons/engineering_materials.png",
+      "digestOrLookup": "209c2f96ce63c3645af3736689db9329a031a00fb7366ab8ed529db46e3a07dc"
+    },
+    {
+      "file": "F:/FPSGAMEData/ArtProduction/EngineeringMaterials/20261212-V2/import.json",
+      "digestOrLookup": "2be65d4f13e1f99270c2b6f1654fc3a478444dbc6e1700b2ff2e034e34699e3f"
+    },
+    {
+      "file": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/packbook_guard.py",
+      "digestOrLookup": "bafa11403bf24a12bbb585dfc366dcb57967b9287d073d057af6ecd1271ef4da"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/EM-IMPORT-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/EM-IMPORT-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "EM-PACK-R01",
+    "EM-IMPORT-R01",
+    "EM-USE-R01"
+  ],
+  "dependencies": [
+    "VM-DEFENSE-R01"
+  ]
+}

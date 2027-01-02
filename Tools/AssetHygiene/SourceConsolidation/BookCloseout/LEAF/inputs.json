@@ -1,0 +1,10 @@
+{
+  "id": "BK-LEAF-R01",
+  "inputs": {
+    "SourceAssets/AlchemyManualPersistentLeaves20261016/author_model.py": "d289a3025af5395fd325610468351ab01079c751afa61e46c36a490a12cb3268",
+    "SourceAssets/AlchemyManualBindingTangents20261016/repair_binding_uv.py": "e960698bcaa1e374827820947c3d642160a88fb808d4354150c9f233b12a02c0",
+    "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualFinePress.blend": "d2e238370b9efef507e6cf5317b89f0482a6b263b8add9ec2f857fb8d8689e5f",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/LEAF/worker.py": "be92f3a25954d513646dc6ddb0c6ead18bc1554fe81e7afe91e1388d8b7af3ee"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

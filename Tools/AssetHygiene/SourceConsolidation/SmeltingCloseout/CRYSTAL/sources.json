@@ -1,0 +1,85 @@
+{
+  "id": "SMT-CRYSTAL-R01",
+  "authors": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/MagicCrystalOre_Master.blend",
+      "sha256": "bcf6737940c9ac13fdfcb6ed33684d09b999c622d868fac1874edec5c1bb6039"
+    },
+    {
+      "path": "Tools/Smelting/author_magic_crystal_items_blender.py",
+      "sha256": "dbf259f58c0d0ff349e2241c8a2892358e82a1b78f7e389e7ef828be2fd37907"
+    }
+  ],
+  "art": [
+    {
+      "path": "Content/ColdSteelData/Icons/magic_crystal_ore.png",
+      "sha256": "50dae4b46f926a98779114af2abbd62701e47a9bc352d02533bfe6d89ace0cdb"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/magicCrystalIngot.png",
+      "sha256": "2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_BC.png",
+      "sha256": "b47232523796dfea32975847783d8c1cd84f9b526483166987e90c51fa3194e8"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_Emissive.png",
+      "sha256": "645dfa385ea2b316998c1cbf0c803930382abe79aca2f3d639d6ef3c53b404b0"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_N.png",
+      "sha256": "006731dfccd73a828ac8a30a8e9252f0823a786e482a31362e4f915780a49f1f"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/Textures/T_MagicCrystalOre_ORM.png",
+      "sha256": "83fa476e5736732cd74a1f0e85f690cdc5d941040e26713de857db0138fa34cc"
+    }
+  ],
+  "compare": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD0.fbx",
+      "sha256": "1e69f9f5aa40968b6eb53ac24d034bd71949c508a87ce1ba18292b9da21729a3"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD1.fbx",
+      "sha256": "f8747746483dabac8f6f516f0bf9a8e4d4fb7f43e29d4ba9934d8e3718ec5fa1"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicCrystalOre/FBX/SM_MagicCrystalOre_LOD2.fbx",
+      "sha256": "5bebaaf359c69c70a0e2551f9b2bd5c936987a29c381f3c2bea1bb46821026ed"
+    }
+  ],
+  "entry": [
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt_magic_crystal",
+      "input": {
+        "item": "magic_crystal_ore",
+        "count": 2
+      },
+      "output": {
+        "item": "magicCrystalIngot",
+        "count": 1
+      },
+      "seconds": 12.0
+    }
+  ]
+}

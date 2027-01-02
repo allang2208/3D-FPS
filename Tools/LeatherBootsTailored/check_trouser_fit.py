@@ -20,7 +20,7 @@ for item,rigs in routes.items():
     asset=rigs['Jason'];row=lookup[asset];disk=P/'Content'/(asset.split('.')[0][6:]+'.uasset');assert hashlib.sha256(disk.read_bytes()).hexdigest()==row['asset_sha256'],asset
     if row.get('capture'):file=row['capture']
     else:
-        assert item=='ue_leather_pants';file=P/'SourceAssets/RangerLeatherPants20261021/RealisticCutV3/Integration20261022/Authored/ue_leather_pants/Jason_HighBootsFit.json'
+        assert item=='ue_leather_pants';file=P/'SourceAssets/RangerLeatherPants20261021/RealisticCutV3/Authored/ue_leather_pants/Jason_HighBootsFit.json'
     pants=read(file);points=np.asarray(pants['positions']);points=points[(points[:,2]>18)&(points[:,2]<37.3)];distances=[];previous=[]
     for q in points:
         near,_,i,_=tree.find_nearest(Vector(q));distances.append(float((q-np.asarray(near))@normals[i]));near,_,i,_=otree.find_nearest(Vector(q));previous.append(float((q-np.asarray(near))@on[i]))

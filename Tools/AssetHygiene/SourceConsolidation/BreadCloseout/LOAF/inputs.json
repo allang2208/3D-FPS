@@ -1,0 +1,30 @@
+{
+  "id": "BRD-LOAF-R01",
+  "files": {
+    "Content/ColdSteelData/Icons/bread.png": "3bf842250d230c3f7fbd54be0ec3a1ec7545ef84086ca695a083b897a3cabce4",
+    "Content/ColdSteelData/Icons/bread.uasset": "ba54ecdf4c7770c824be10b5acc79c49b6c83f6963da2a26dc27346c50908079",
+    "Content/Items/Consumables/Bread20261003/Materials/M_Bread.uasset": "9820a0ed30be3139adc824c2eb39f6da17baa39d100cb0707fe3e8ec5280a973",
+    "Content/Items/Consumables/Bread20261003/SM_Bread.uasset": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+    "Content/Items/Consumables/Bread20261003/Textures/T_Bread_AO.uasset": "5bf442120cc36b0b48f48792c044c213a09062a575783fc4c9f6b7dcc9419e09",
+    "Content/Items/Consumables/Bread20261003/Textures/T_Bread_BaseColor.uasset": "5d2441f33909949f72fe9420da5884deda36f053c1d07864cbf51e4181742378",
+    "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Normal.uasset": "b86109de23c71ceb46b9f7c03713e1ec99ea655917d8fef2ef4dc588b9233cff",
+    "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Roughness.uasset": "3efc2a2cdfabd5fa2508c17e4e1d72b4062d01c2e6fed395e5abf927a77cc6d3",
+    "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Specular.uasset": "7b357e2fd1c5f1102ae8cb669175e3a434764d6c94b289532d4139b6f92a05ee",
+    "SourceAssets/Bread20261003/Bread_Authored.blend": "4415f442149763a3f7770551a745f3a66fc2a874df86d7426124f7b3b314e7f2",
+    "SourceAssets/Bread20261003/Export/SM_Bread.fbx": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10",
+    "SourceAssets/Bread20261003/import_receipt.json": "be277f97ce9628ba89ed09721b0b9a69175cf45b02b026705e047a8ebe818f8e",
+    "SourceAssets/Bread20261003/manifest.json": "1ddbcd333a8316374b3a971a470d81096a23dfad78bb9b6f4df4326a5526b55f",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High.fbx": "07dca278d58d15b0045aafef3b06fbcb8fd325704987e4777a146516e952d34c",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_AO.jpg": "6493d23bca88b9dab1ff93689811ef60d4d010bbe7446a26f5b793331c47e0ab",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_BaseColor.jpg": "4822cb9c4e48e3adee4abb9bb999b9dc76d9205c8b45a970ef2d0db0d7cd2362",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Bump.jpg": "48ebafb7faab4db874d10b61d47b0668caea8768e23c0317db2924c2de9a3b1c",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Cavity.jpg": "4fe7511cfa6015a6f60dcb1c0a33db7412f7d4a3bb158910efc6427c77756dbe",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Displacement.jpg": "e86a01195368b2eb556887842b471f1688dbe1aa895ce89f25b053e90abf4e5b",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Gloss.jpg": "2d0b002afb547cacf821c2c177ada551c5a30a190c7d393fa0688166250910b8",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Normal.jpg": "1d2bda17ded8ccbcb4e38aea48f4ea63107fa75e071fced3949381c20035995c",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Roughness.jpg": "a2eb2bd053bda1a5f7139d9cb8b38cfbd316382b12136d3df70fa0eb5d8cd859",
+    "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Specular.jpg": "7f883d53700b1ffc33d395f07c250edc03a6a4b809d73dd97719ebef87d5a506",
+    "SourceAssets/Bread20261003/Source/ukjkbef.json": "7877cd5a66c00a653cb854617cd8559a0f7fd2d4b73bbe7b2147a3676e1318ce",
+    "D:/FPS3D/资产/bread_ukjkbef_high.zip": "1fb83bd460058de927dad5638dc3cbc419977a6ef428f1e89968e31e8fed7740"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "T_CookIllust_dish_crystal_dumplings": {
+    "file": "dish_crystal_dumplings.ink.xz",
+    "layerSHA256": "9107eb83db205f06121be621e0603f8632fc36bd60aab464e849140f0d4158d2",
+    "layout": "Red Green Blue Alpha, signed little-endian int16 planes",
+    "basePixelSHA256": "37a14afd248aca1b6bf692b44bbbf7197762a7d5baa20749144eb552b7033c70",
+    "rawMeanAbsoluteDelta": [
+      2.910710334777832,
+      4.546529769897461,
+      6.903024673461914,
+      0.20405292510986328
+    ],
+    "countAdjustedPixels": 396258,
+    "shape": [
+      1024,
+      1024,
+      4
+    ],
+    "approvedPNG": "bbfd37cbc1d4dead0602d9179b74defdf93fade425f0e6964bee9596850fd22d",
+    "ueMD5": "5110ff2a4a275250c5b93b4e74da4652",
+    "bytes": 797096
+  },
+  "T_CookIllust_flour": {
+    "file": "flour.ink.xz",
+    "layerSHA256": "a303d024ddd1c854435f430abbec11c5886e1e37a97172c73f4f5c49389b0b2d",
+    "layout": "Red Green Blue Alpha, signed little-endian int16 planes",
+    "basePixelSHA256": "91e9b1c27676c85e248f373072afab27c054ee298620c01f9c68023114a574fa",
+    "rawMeanAbsoluteDelta": [
+      2.857769012451172,
+      4.122821807861328,
+      5.793861389160156,
+      0.17296981811523438
+    ],
+    "countAdjustedPixels": 99234,
+    "shape": [
+      512,
+      512,
+      4
+    ],
+    "approvedPNG": "06d864c13ab435a378225cd5a34460d9f313b970e6d3428efe654f182a6db236",
+    "ueMD5": "f4204ec6d57954608c949f0f4252da3c",
+    "bytes": 214148
+  }
+}

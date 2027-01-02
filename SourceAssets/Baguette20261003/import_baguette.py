@@ -1,10 +1,52 @@
 """Save the gameplay mesh and PBR materials; no maps or gameplay runs."""
+import hashlib
 import json
+import os
+import sys
 from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[1]
+
+
+def resolve_sources():
+    # The original manifest remains a provenance record. Do not follow its
+    # obsolete cache paths, even if a different download appears there.
+    spec = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8-sig'))
+    mesh = OUT / 'Export' / Path(spec['mesh']).name
+    if OUT.name == 'Bread20261003':
+        # The round loaf archive preparer derives its importer from this file.
+        textures = {k: OUT / 'Source' / Path(v).name for k, v in spec['textures'].items()}
+    else:
+        production = Path(os.environ.get('FPSGAME_ART_PRODUCTION',
+                                        (ROOT / 'Content').resolve().parent / 'ArtProduction'))
+        verified = production / 'StorageLayout/BreadClose-20270101-01a2cd38/BRD-BAGUETTE-R01/VerifiedSources'
+        record = json.loads((verified / 'manifest.json').read_bytes())
+        if record['id'] != 'BRD-BAGUETTE-R01' or set(record['textures']) != set(spec['textures']):
+            raise RuntimeError('Unexpected texture inventory')
+        if hashlib.sha256(mesh.read_bytes()).hexdigest() != record['currentMeshSHA256']:
+            raise RuntimeError('The approved FBX changed. Refresh the production record first.')
+        textures = {}
+        for channel, entry in record['textures'].items():
+            name = Path(spec['textures'][channel]).name
+            if name != entry['filename']:
+                raise RuntimeError('Texture name mismatch for ' + channel)
+            path = verified / 'Textures' / name
+            if hashlib.sha256(path.read_bytes()).hexdigest() != entry['sha256']:
+                raise RuntimeError('Source image changed for ' + channel)
+            textures[channel] = path
+    for path in [mesh, *textures.values()]:
+        if not path.is_file():
+            raise FileNotFoundError(path)
+    return dict(spec, mesh=str(mesh), textures={k: str(p) for k, p in textures.items()})
+
+
+sys.path.insert(0, str(ROOT / 'Tools/Build'))
+import ue_python_queue
+ue_python_queue.require_ue_ticket(__file__, writes=True)
+SPEC = resolve_sources()
 import unreal as u
 
-OUT = Path('D:/FPS3D/FPSGAME/SourceAssets/Baguette20261003')
-SPEC = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8'))
 DEST = '/Game/Items/Consumables/Baguette20261003'
 TOOLS = u.AssetToolsHelpers.get_asset_tools()
 EAL = u.EditorAssetLibrary

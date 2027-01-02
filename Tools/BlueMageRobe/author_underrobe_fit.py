@@ -7,7 +7,7 @@ import json, hashlib
 from pathlib import Path
 import numpy as np
 
-P=Path('D:/FPS3D/FPSGAME');ROOT=P/'SourceAssets/BlueMageRobe20261018'
+P=Path(__file__).resolve().parents[2];ROOT=P/'SourceAssets/BlueMageRobe20261018'
 OUT=ROOT/'UnderRobeFit20261020';OUT.mkdir(parents=True,exist_ok=True)
 AUTH=OUT/'Authored';AUTH.mkdir(exist_ok=True)
 REV='20261020-native-body-inner-pants-v1'

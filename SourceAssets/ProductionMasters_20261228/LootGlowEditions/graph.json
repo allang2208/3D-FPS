@@ -1,0 +1,19 @@
+{
+  "folder": "/Game/Items/LootFX",
+  "targets": {
+    "M_LootBeam": {
+      "sha256": "df69de231d3ad62382c4679536285d27a8bef447f78d8b96dcfa1a7bd6a013b6"
+    },
+    "M_LootCenter": {
+      "sha256": "a965109cceea5d3a95d8b7fdc17fcf362d068b3528e065dd4ea19efadfe733fb"
+    }
+  },
+  "LootColor": [
+    0.55,
+    0.05,
+    1.0,
+    1.0
+  ],
+  "Intensity": 5.0,
+  "fadeDistance": 4.0
+}

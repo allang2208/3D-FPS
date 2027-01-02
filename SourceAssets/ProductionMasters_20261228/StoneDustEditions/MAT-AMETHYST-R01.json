@@ -1,0 +1,88 @@
+{
+  "id": "MAT-AMETHYST-R01",
+  "scope": "复建已认可的物品低模、四张表面图和紫晶材质配方。沿用 VM-MILLS-R01、SMT-INGOT-R01、SMT-SULFUR-R01 和 SMT-METALS-R01，共用原件只读。 独立复建后正式复取，只移交已核准旧件。",
+  "base": "EnhancementMaterials5080_20260911 / Delivery + UE / MAT-AMETHYST-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/enhancement_stone_lod0_candidate.glb",
+      "sha256": "a35f5e171ca9aa2248f8cff54d66d846024d725c0f90323832fffcde765165fc"
+    },
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/enhancement_stone_three_views.png",
+      "sha256": "5f45ed24958617c1feeae0cfe14625fb882184f855951bbd83dfe53c63aa367a"
+    },
+    {
+      "path": "Tools/AssetPipeline/apply_amethyst_stone.py",
+      "sha256": "369a50d4cab55627c6ffc64f3143c4ce0a8eeb0be88662bfe29230439b5e1030"
+    }
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/StoneDust/rebuild.py",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/StoneDust-20270102-01a2cd38/MAT-AMETHYST-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/强化石与魔法粉尘/StoneDust-20270102-01a2cd38/MAT-AMETHYST-R01",
+  "item": "enhancement_stone",
+  "editable": "SourceAssets/EnhancementMaterials5080_20260911/Delivery/enhancement_stone_editable.blend",
+  "pickup": "/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone",
+  "visual": {
+    "slots": {
+      "Material_0.001": {
+        "slot": "Material_0_001",
+        "source": "M_enhancement_stone_0",
+        "material": "M_enhancement_stone_amethyst",
+        "maps": {
+          "Base Color": {
+            "file": "enhancement_stone_0_Base_Color.png",
+            "channel": "RGB",
+            "factor": 1.0
+          },
+          "Metallic": {
+            "file": "enhancement_stone_0_Metallic.png",
+            "channel": "B",
+            "factor": 1.0
+          },
+          "Roughness": {
+            "file": "enhancement_stone_0_Roughness.png",
+            "channel": "G",
+            "factor": 1.0
+          },
+          "Normal": {
+            "file": "enhancement_stone_0_Normal.png",
+            "channel": "RGB",
+            "factor": 1.0
+          }
+        }
+      }
+    },
+    "variants": {
+      "Material_0.001": {
+        "name": "M_enhancement_stone_amethyst",
+        "custom": {
+          "BASE_COLOR": [
+            "Amethyst: ore and crystal color",
+            "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); float l=dot(C,float3(0.2126,0.7152,0.0722)); float3 rock=lerp(C,l*float3(0.80,0.24,1.10),0.82); float3 crystal=float3(0.50,0.055,0.90)*max(l*2.1,0.055); return lerp(rock,crystal,vein);"
+          ],
+          "EMISSIVE_COLOR": [
+            "Amethyst: restrained crystal glow",
+            "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); return vein*float3(0.38,0.018,0.85)*0.42*saturate(peak*3.0);"
+          ],
+          "METALLIC": [
+            "Amethyst: mineral reflectance",
+            "float peak=max(max(C.r,C.g),C.b); float vein=smoothstep(0.10,0.34,(C.b-C.r)/max(peak,0.02))*smoothstep(0.025,0.12,peak); return lerp(0.25,0.06,vein);"
+          ]
+        },
+        "constants": {}
+      }
+    },
+    "packages": [
+      "M_enhancement_stone_0",
+      "M_enhancement_stone_amethyst",
+      "SM_enhancement_stone",
+      "T_enhancement_stone_0_Base_Color",
+      "T_enhancement_stone_0_Metallic",
+      "T_enhancement_stone_0_Normal",
+      "T_enhancement_stone_0_Roughness"
+    ],
+    "heightCm": 14,
+    "mesh": "SM_enhancement_stone"
+  },
+  "icon": "Content/ColdSteelData/Icons/enhancement_stone_realistic_v1.png"
+}

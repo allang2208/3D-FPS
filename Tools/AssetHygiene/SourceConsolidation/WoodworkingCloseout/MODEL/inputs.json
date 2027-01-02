@@ -1,0 +1,31 @@
+{
+  "id": "WD-MODEL-R01",
+  "files": {
+    "Content/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Leather_dark_worn_binding.uasset": "63491cf40fa4e2f99999385722b05244278cdd971b210bb6885fb2254b419c67",
+    "Content/Building/WoodworkingBenchV4/Materials/M_WW_ClearSawHood.uasset": "ea4b607860bae9f7fa1966a38e035a0806363538457b999aa5484145caa581fb",
+    "Content/Building/WoodworkingBenchV6Controls20261013/Materials/MI_SawEdgeMerged.uasset": "2e748963a03f214d2a38dd6be5180ef1582594955ac2742d3b7e4d9e99053622",
+    "Content/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBench.uasset": "c51b8103c23f5a1d4641fb6dc8534012ca102a0a7a1a1d3d2839ed3ee88e8bf2",
+    "Content/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBenchBody.uasset": "f7a4fd61f1044ab58e69c561540ad3e039b70f1d1782cc96b43720f3e717af3d",
+    "Content/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopDriveCrystal.uasset": "ab41d07a754cf34e00e44542d077f971292342e2ec8e316439b91229ffea1963",
+    "Content/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopOiledOak.uasset": "20d31975cdaec498dd107b1c0b8dd2cf7df110977af0800ed69a7b1339b5bc2d",
+    "Content/Building/WorkbenchSurfaces20261108/M_WBU_WoodworkingProps.uasset": "4a0070d6107d9bdddb8da342830ec519c0144408c917a46bfd28704e38029a29",
+    "Content/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterBrass.uasset": "39c1bab654996964598ed40f246df73e916ae7e65c5a8d24e55ff630b973e7b2",
+    "Content/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterCut.uasset": "8121f134e09308619ccb491158a4ba8e0c4bf26caded76f8c21caccdd20bbfdc",
+    "Content/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterIron.uasset": "7231712f0391856ca595beec0452b94ec85fa4250fcd68f27432632623b510bb",
+    "Content/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterSteel.uasset": "514d69e9350476b298ba948f91c20fdbb493f0fd481f52fa30ebe6a78a670da6",
+    "Source/FPSGAME/Building/WoodworkingSawVisualComponent.cpp": "b197485c8a25725a39d00ac0350dfaf0648e106a6a57a5a22eb2ae5d04cb3d55",
+    "SourceAssets/WoodworkingBenchV6Controls20261013/layout_manifest.json": "e7958fd7567ae98f98135089843bb543686a5251cb3d6360031ed005de3bb5e9",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBench_LOD0.fbx": "468e48cfe66ee96ea6888cd1c6ba4e6904a97b7efc096b69971dcb18c2ab99c6",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBench_LOD1.fbx": "d190b9d033d0ddce5dd3e546d87a3ff2565d51c315653137eb18241aa1e002b1",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBench_LOD2.fbx": "2eefa01dca53aa8849e5c9e4c0e85c864e993c807ea710cbc1bce5616f869f76",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBenchBody_LOD0.fbx": "384407b949328365b73432074602c4aeb0a61fe72761479f5cd74d844c0d85f3",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBenchBody_LOD1.fbx": "f1982b9fb8b0b6fc7608fdbaa6099c2476a0028f97aea0764b47ad938d72a895",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/SM_WoodworkingBenchBody_LOD2.fbx": "23747db47da94ef2630ec3275cdc3fe6dd61ecfc48909f30e2e02bfd5ac37a66",
+    "SourceAssets/WoodworkingCrystalBench/GameReady/WoodworkingCrystalBench.blend": "2c8860fb4215d0d3fc8bd18d34ea2ed7b37cbbc4e98fc76d731a3facaff1bf4e",
+    "SourceAssets/WoodworkingCrystalBench/geometry-export.json": "98272cd3573a26ec0649211553728cce93c5903890a4053c282d874e2bfcbb53",
+    "SourceAssets/WoodworkingCrystalBench/installed.json": "4b1c4e7a6cb2abaca91fc74fa18fc4db0be81a2a5f7c01c3f1b5a7bd10364e8a",
+    "SourceAssets/WoodworkingCrystalBench/mesh-import.json": "753203e2a9532c8dae21ccdd7df052f539bcc312ba281b6d445b3ea9191666c6",
+    "SourceAssets/WoodworkingCrystalBench/Surfaces/materials.json": "af55f946abc79eadbd9e21e6997e1bee5be7b16e9c92e0eee4481a88db0ba604",
+    "F:/FPSGAMEData/ArtProduction/HillsTavernPerfOpt20261216/receipt.json": "dd3ec823eab4daab830b8ab4eaf73e21c133c2fd92d71d746e49faa782e39c67"
+  }
+}

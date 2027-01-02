@@ -1,0 +1,255 @@
+{
+  "id": "SMT-METALS-R01",
+  "title": "铅钨矿锭、专用材质与高炉预加载",
+  "scope": "铅、钨矿和锭、图标与材质，排查并补齐炉内浇铸和成品架预加载。不改配方及数值。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 a21270948b、95916390d2。smelt_lead、smelt_tungsten 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/METALS/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/produce.py": "1a08b8b9f27615e9112b392959f69d162d94bddeeac3a14f282ec676ed0bd40d",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/CRYSTAL/rebuild.py": "cd20e3744a6aab24999365324c69ca430e9f0d6a3a8ae4a2e3845576bcafdd8f",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/METALS/README.md": "2d3776ff0a5915de617be2f29dbb2350d203ff7fef551943b7db70bf0ffa7148",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/METALS/sources.json": "b66d33e8502493911234c26db68659083e0ca8d31bffb06dd7b3fca44414f8e7"
+  },
+  "items": [
+    "leadOre",
+    "leadIngot",
+    "tungstenOre",
+    "tungstenIngot"
+  ],
+  "materialized": {},
+  "sources": {
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/AdditionalRefining.blend": "7cea7b4f702ed94134beffb1934b4147d1c0bf100aaaeec2c1d267ee106b786a",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/author_additional_refining.py": "e56ec33bf80096300fb817eac88b6a4517da871fe586ae20df5a3b25eda9b537",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/render_unified_ingot_icons_v2.py": "5a93345e91f649bd85fcea0df30fb94bb43962675a5c7b24009cbebd667cb103",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Production/ProductionHarvestAssets.cpp": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/CastingRack.cpp": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae",
+    "F:/FPSGAMEData/Content/ColdSteelData/smelting-recipes.json": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.cpp": "573d0501e99e31bf64557556734513ff59534de68bf49cdeb739b3651939e81d",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/SmeltingSystem.h": "b984eeb3bb6813db86783f0b64a1c93070c515ebe62052dec28d87f7543bcfb9",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/SmeltingSystem.cpp": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/CampfireCooking.cpp": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.h": "a40a228c8a9134be9d401b79b3b60585702fbfcbde101308e0e440e42284e4f4",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/import_additional_refining.py": "0aa543a91a0efc1f9cf3562d372d6668cb8a3c6c196abc5a7634f8bd06e61f79",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/M_CastRefineryMetal.uasset": "4ef228684c7f921794d09248b8a0b90a0bef56c0cc25f8da0825d3b54c3f52bc",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/leadOre.png": "111be0db6c4b4fd5c33f996bc4bc0b6d16d2b357f6bbe99100b4d9f4ff75bf02",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/tungstenOre.png": "5b6b8d2aa661d8295d624767856cf457d674be3cc5f61b080d901d6517477007",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/leadIngot.png": "b6515716fd683db9b361c0f0451e296846aad777c02ba32be43858b41564e260",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/sulfurmine_metals.png": "abdae273e54f81ffb5b37470975ee47cefbd6b4a7ff04fcaf509bfc362299130",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/tungstenIngot.png": "e43df4ede766b12295ac588e75041f05a1028b6c22eee846a005ff8c68842f45",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/leadOre.uasset": "ea31ac600f70ebd1c37d00906e0d9c44404bb9826479ce9d629d3ca86b9f1d89",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/tungstenOre.uasset": "2ef617a20cbe3ad10dd7ac5bed400384d5047ea3b59e1e153ae6c3da47055241",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/leadIngot.png": "b6515716fd683db9b361c0f0451e296846aad777c02ba32be43858b41564e260",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/leadIngot.uasset": "54f5d1e65bab83b1698163a10a8abb2beca27eb06a5ee24b92cf4337ec6bdb97",
+    "F:/FPSGAMEData/Content/ColdSteelUI/OutpostUpgrades/sulfurmine_metals.png": "abdae273e54f81ffb5b37470975ee47cefbd6b4a7ff04fcaf509bfc362299130",
+    "F:/FPSGAMEData/Content/ColdSteelUI/OutpostUpgrades/sulfurmine_metals.uasset": "ef7a6ad7e805acec8ff533669848db0ce7aa9b4dcef2cf04bf4c5d7bb9cc126a",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/tungstenIngot.png": "e43df4ede766b12295ac588e75041f05a1028b6c22eee846a005ff8c68842f45",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/tungstenIngot.uasset": "4b783e94fc7a0f7373c1cbdb1bb294bbf97388e34543605fb91c98e3eaa8590a",
+    "F:/FPSGAMEData/Content/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.uasset": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/MI_leadOre.uasset": "53f4c61469b05c8199b3bd013a680813baa34b68241ffdad5c6cc2f12a2c0d49",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_Ingot.uasset": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_leadIngot.uasset": "1242f19859990a28707ed102395dba0cdceae3f1f958fa018233a0f7d1158acb",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ore/MI_tungstenOre.uasset": "fbff94aa0a8ae03437d39836e936ecbe6c372f834396eb2af882737ac1c6a112",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_tungstenIngot.uasset": "74781c6c22dfaee55d4b089de4a57efda6c4849d936d5b9453ca8f67783a1a6f",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_ironIngot.uasset": "b424b5d0c2c548eec998a7ac9e54347726157950e70083309a24c92a31f88fe8",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_copperIngot.uasset": "58c40d7505decf990a35efaf76d5d6c7650e44dbd82374fb614a41bd4bd97ce2",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/SM_SulfurCake.uasset": "ebc5bfade6d94c5a77d4a7e3faace584691dcb7817af342df77234def2791e17",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_sulfurCake.uasset": "aee16d4404212a49387b9f6cde7d5b102241a8c981908b8e6d851c70710ea781",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_silverIngot.uasset": "54801d8866bf154aae6ac49315fe46bebe8419722d8d8abf687822e292addcfd",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.uasset": "d51685ee83029cf21fb661000124e7bd76a57c66060dcaa944332852a0794cde",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/MI_Ingot_Platinum.uasset": "d793e9778ee5d5c2047ca2b881f0842ead9e997f20d3e85250830d0036274362",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_goldIngot.uasset": "4ce7da26328810671313f472369de42959c63a8b2fe8b32196d2a44afb5ac155",
+    "F:/FPSGAMEData/Content/Items/Smelting/Ingot/MI_magicCrystalIngot.uasset": "4d97e429958573894a8d03b70bdcc823bbc4d611ed9bf8143a4b7b4bd998766d",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/SM_Ingot_Steel.uasset": "f779d46a6d554b0b2d0d883d0366f5804a5fff86b96aa2996187d106a8f29654",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/MI_Ingot_Steel.uasset": "73117bc1ff5bf61846b3bd629fecdadb700e89e1d0cd17752d1af8f9b75c2e2a"
+  },
+  "baselineFiles": [
+    {
+      "path": "Docs/Production/SulfurUpgrades_20261230.md",
+      "sha256": "17cb61ee329ecb554ad59c67937ddb31f4a2ee225a641e4eca6c04e1a3c4ead9"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.cpp",
+      "sha256": "d8f7b3361c0cc7a11295a37e041586df6a854ca6f1fe882a94aefb6af28ecafa"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Tools/Smelting/author_additional_refining.py",
+      "sha256": "e56ec33bf80096300fb817eac88b6a4517da871fe586ae20df5a3b25eda9b537"
+    },
+    {
+      "path": "Tools/Smelting/author_magic_crystal_items_blender.py",
+      "sha256": "dbf259f58c0d0ff349e2241c8a2892358e82a1b78f7e389e7ef828be2fd37907"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_assets_ue.py",
+      "sha256": "b6f26218685c563a654e1024a38c721d8a46b4afa499574b39b75a3be03828e5"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_blender.py",
+      "sha256": "1467047ec98c936f970bb2d02ca2aa44086ca69896750966c2f678bca50743d3"
+    },
+    {
+      "path": "Tools/Smelting/compose_ingot_icons_qa.py",
+      "sha256": "a2839283be679cf0f2a01ff6be18b5a613490753cd4628a4e740710a715f6bef"
+    },
+    {
+      "path": "Tools/Smelting/import_additional_refining.py",
+      "sha256": "0aa543a91a0efc1f9cf3562d372d6668cb8a3c6c196abc5a7634f8bd06e61f79"
+    },
+    {
+      "path": "Tools/Smelting/import_magic_crystal_items_ue5.py",
+      "sha256": "53fd674e8918896b899b038113aafd87da4732e273ff4e9b7c7e0ccbcd4260d6"
+    },
+    {
+      "path": "Tools/Smelting/probe_conn_names.py",
+      "sha256": "3959b2fcc67d8070e11be40e02b9533c95629cedc9819d40b2da0296934e1e33"
+    },
+    {
+      "path": "Tools/Smelting/probe_matprop.py",
+      "sha256": "5e28826bc3d649be768a4daedbd0d1262bd3c358480dbe71680e8622049df85b"
+    },
+    {
+      "path": "Tools/Smelting/probe_sig.py",
+      "sha256": "7b5ff8dd99cd9920a90cee0a64abe5e608189d057890c876f96ade1366ea7302"
+    },
+    {
+      "path": "Tools/Smelting/publish_unified_ingot_icons.py",
+      "sha256": "10e28d0de849a56884391a6678604bc4a75452ddc8d5429fa4b1efa40c26954b"
+    },
+    {
+      "path": "Tools/Smelting/render_ingot_icons.py",
+      "sha256": "dce64846f76424e52938b29a962ea8685871094039007b23dbab6110c82ea99a"
+    },
+    {
+      "path": "Tools/Smelting/render_unified_ingot_icons_v2.py",
+      "sha256": "5a93345e91f649bd85fcea0df30fb94bb43962675a5c7b24009cbebd667cb103"
+    },
+    {
+      "path": "Tools/Smelting/verify_ingot_assets.py",
+      "sha256": "5aba5f7ca522c276ed01e1e767c5983e67b631e3aa27b4e83e53a814fdeb098f"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/AdditionalRefining.blend",
+      "sha256": "7cea7b4f702ed94134beffb1934b4147d1c0bf100aaaeec2c1d267ee106b786a"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/leadIngot.png",
+      "sha256": "b6515716fd683db9b361c0f0451e296846aad777c02ba32be43858b41564e260"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/sulfurmine_metals.png",
+      "sha256": "abdae273e54f81ffb5b37470975ee47cefbd6b4a7ff04fcaf509bfc362299130"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/tungstenIngot.png",
+      "sha256": "e43df4ede766b12295ac588e75041f05a1028b6c22eee846a005ff8c68842f45"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/leadIngot.png",
+      "sha256": "b6515716fd683db9b361c0f0451e296846aad777c02ba32be43858b41564e260"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/leadIngot.uasset",
+      "sha256": "54f5d1e65bab83b1698163a10a8abb2beca27eb06a5ee24b92cf4337ec6bdb97"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/leadOre.png",
+      "sha256": "111be0db6c4b4fd5c33f996bc4bc0b6d16d2b357f6bbe99100b4d9f4ff75bf02"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/leadOre.uasset",
+      "sha256": "ea31ac600f70ebd1c37d00906e0d9c44404bb9826479ce9d629d3ca86b9f1d89"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/tungstenIngot.png",
+      "sha256": "e43df4ede766b12295ac588e75041f05a1028b6c22eee846a005ff8c68842f45"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/tungstenIngot.uasset",
+      "sha256": "4b783e94fc7a0f7373c1cbdb1bb294bbf97388e34543605fb91c98e3eaa8590a"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/tungstenOre.png",
+      "sha256": "5b6b8d2aa661d8295d624767856cf457d674be3cc5f61b080d901d6517477007"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/tungstenOre.uasset",
+      "sha256": "2ef617a20cbe3ad10dd7ac5bed400384d5047ea3b59e1e153ae6c3da47055241"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.uasset",
+      "sha256": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_CastRefineryMetal.uasset",
+      "sha256": "433a5b739611ea2165daeeb17a84b7b684a021b6f2716ff5d9d2aca7471d1a2b"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_Ingot_Slot.uasset",
+      "sha256": "77275c739b5b619fa0c73bd18f8f5c1f0fdfbc55ee631730ca6bf76174f6526e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_leadIngot.uasset",
+      "sha256": "1242f19859990a28707ed102395dba0cdceae3f1f958fa018233a0f7d1158acb"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_tungstenIngot.uasset",
+      "sha256": "74781c6c22dfaee55d4b089de4a57efda6c4849d936d5b9453ca8f67783a1a6f"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/SM_Ingot.uasset",
+      "sha256": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ingot.uasset",
+      "sha256": "85f91dd984acc0f51b93c238f47ad394164c2a200dc35fd9bfd7d7ab5fe07c3c"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ore_Tinted.uasset",
+      "sha256": "56cce8b3f8c3b48cd64aa8e201a43c27d0108a8a1de36029ef15cae23ee9f097"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_leadOre.uasset",
+      "sha256": "53f4c61469b05c8199b3bd013a680813baa34b68241ffdad5c6cc2f12a2c0d49"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_tungstenOre.uasset",
+      "sha256": "fbff94aa0a8ae03437d39836e936ecbe6c372f834396eb2af882737ac1c6a112"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-METALS-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-METALS-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-METALS-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "铅钨两锭、矿场组合及五张图匹配。预载按九条高炉配方和旧钢锭去重，排除篝火。V4.2 实际编译链接。沿用并行更新的 Nanite 材质，已重新复取。",
+  "retained": "铅钨共用锭体与强化石，专用材质和矿场组合图保留。预载归并到配方，保留旧档钢锭及服务端排除。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

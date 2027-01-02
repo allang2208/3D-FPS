@@ -1,0 +1,48 @@
+{
+  "id": "TF-CANVAS-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-CANVAS-R01",
+  "inputs": [
+    {
+      "file": "Source/Blends/SM_TailorFabric_Canvas.blend",
+      "sha256": "db385ab7932249bf6ad0c00bf1d533d6306e5b2a431f766ad2b60f3d7fda1b09"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Canvas.fbx",
+      "sha256": "89cfe22a654b8fab374684e5ed0a7961d791ea13e2f237be89dd42c3042b1e6b"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Canvas_LOD1.fbx",
+      "sha256": "b5b6adb009722cfaab0cd06830d1066541b111e3b089a0e0756390ff264ba605"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Canvas_LOD2.fbx",
+      "sha256": "6b778a8181ead5286daecd073fad1444efcb77edd16ebbafd574994a65f1a66c"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Canvas_BaseColor.png",
+      "sha256": "2821950b3adf32d12d56324128bdfa74e6d316cae8b351286beb6ad6ad8d4525"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Canvas_ORM.png",
+      "sha256": "d60aa144c7a06d496958f07a1168481a9e0ee9c576a824c3fc60ebb599719e74"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Canvas_NormalGL.png",
+      "sha256": "98adb7dc8f0f2ab320de799053ad086f92d6fd702a6e55ad1b84dd8fdf5bf1ff"
+    },
+    {
+      "file": "Source/Icons/tailor_fabric_canvas.png",
+      "sha256": "fdbd686294c3133bd594c522b5bedaf7db9938c4a281cc00e416c6069ef93c75"
+    },
+    {
+      "file": "Finishing/Icons/tailor_fabric_canvas.png",
+      "sha256": "fdbd686294c3133bd594c522b5bedaf7db9938c4a281cc00e416c6069ef93c75"
+    }
+  ],
+  "item": "tailor_fabric_canvas",
+  "shared": "TF-SHARED-R01",
+  "name": "加密帆布"
+}

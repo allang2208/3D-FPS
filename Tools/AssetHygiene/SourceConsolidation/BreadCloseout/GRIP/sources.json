@@ -1,0 +1,38 @@
+{
+  "id": "BRD-GRIP-R01",
+  "authors": {
+    "SourceAssets/FoodGrip20261003/author_grips.py": "482eb912b50c20bb4029e80d3805084ab151bb7c3c7fc91befa3316b4b13ea77",
+    "SourceAssets/FoodGrip20261003/natural_food_motion.py": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7",
+    "SourceAssets/FoodGrip20261003/publish_food_motion.py": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+    "SourceAssets/Consume20261006/fit_baguette.py": "1b5a51a26395ab25cda2c370b9178ee30ed655512f30edb06f9c9644f8f5b6d6",
+    "SourceAssets/Consume20261006/food-geometry.json": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe",
+    "SourceAssets/Bread20261003/Bread_Authored.blend": "4415f442149763a3f7770551a745f3a66fc2a874df86d7426124f7b3b314e7f2",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/Authored/M4.json": "d3ec291c73dd3767d2d8a838596e081ac7d2747a8e1df2721051d40ae6d0dc55",
+    "SourceAssets/BareSkinV9M4_20261017/m4data.py": "08e1e4b5c636b547ace2074b96a25d15152a68ac5094a3405ad7bc0f84c36b9b",
+    "SourceAssets/BareSkinV9M4_20261017/geometry.py": "450ffaecabbe9598d6d8ad77b3fa42b6ede99d75db4a956ff41fe168ef445b8c",
+    "SourceAssets/BareSkinV9M4_20261017/weights.py": "37d9ba7b65e0c33245593f4b4c0f653dbfc705a66871be89b35d35eff3d47f11",
+    "SourceAssets/BareSkinV9M4_20261017/payload.py": "a6239097c05c21b209a7aee70c4932fc4d836ca8907368c7a8393b4d647cfb8f",
+    "SourceAssets/ModularOutfit20260924/OriginalShapeBareM4/WristContourV4/T_M4OriginalShape_SkinSurface.png": "9bbf379cef4f06318df6f7c3040ccce35e580b1a32c5838241cd85c06c81f0a2",
+    "SourceAssets/BareHandAudit20261016/Final/56a5bcfd1c23.json": "20b52db90aa70fd8da2ba12eeba108f4536f8c566d5dcc1688145d5b38081a1f",
+    "SourceAssets/FoodThirdPerson20261017/food_geometries.json": "2f3a06cfd95b95817c65900eb7fc4fbb2992b90d9399f14d8d10c51ec78eaada",
+    "Tools/CampfireUpgrade/fit_eating_grips.py": "ebe7cc3c1a93aa96296cdc1d71ab79c2ce858659c9920070ca5e415a368e65d3"
+  },
+  "reference": {
+    "Source/FPSGAME/Items/FPSPotionUseComponent.cpp": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+    "Source/FPSGAME/Items/PotionArmPose.cpp": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+    "Source/FPSGAME/Items/PotionUseMotion.cpp": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+    "Source/FPSGAME/Items/PotionUseMotion.h": "8c6039ecf7317d5905362a594c05eddc841cfa60fe06fa60d4ad25e8476887c8",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/bake.py": "5eee06bd1d4e621b8ca45c935ca33e6dcc2e064a25f8583db4e6728bdd31a6d3",
+    "Tools/PlayerBody/publish_consume20261006.py": "73f72a466483d85eb984c5a2eaab703ac40a8783f2dfbb8606215430343f80b8",
+    "SourceAssets/Consume20261006/baguette-grip.json": "d3d8484818a9ef02c0ba38c5fdbe2954e884b5c162b92952ff36439cd00b3ad9",
+    "SourceAssets/FoodGrip20261003/grip_profiles.json": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f"
+  },
+  "seed": {
+    "file": "solver-seed.json",
+    "sha256": "28b0d55fe3a834e386f7babd7c3706616ff675ab7211ae26f338a002a74e444d",
+    "provenance": "SourceAssets/Consume20261006/baguette-previous.json",
+    "originalSHA256": "407771404791730a828bc5e01ae2d7d31c6ad751cc51cbbf711629ae6de194be",
+    "use": "Only initial palm coordinates and finger angles. No historical motion, fitted pose or runtime output enters either solver."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "CF-GRIP-R01",
+  "files": {
+    "Tools/PlayerBody/author_food_native20261010.py": "28ea789b9f5d1dc7b0f09b92bd9e8d2c5f96ccdf56cc03b2cd1b37a45503964d",
+    "SourceAssets/ThirdPersonWizardDrink20261010/inputs.json": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+    "SourceAssets/ThirdPersonWizardDrink20261010/authored.json": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+    "SourceAssets/Consume20261006/contact-anatomy.json": "b7df477cac5636e1cca967a53bad53a96524ca9c55432fe46f4bfbf02e547e21",
+    "SourceAssets/Consume20261006/food-geometry.json": "7b70b1fa16aa7dc9c3e1016ec9a70b4efac900885ca0fcccfe461db8914edefe",
+    "SourceAssets/LambTwoView20261017/author_body.py": "11c37c9e152cba59f3f9c738673f62bef04b53e99718f4fa8d550dc103e49ee4",
+    "SourceAssets/LambTwoView20261017/body_rig.json": "a452c8f471f8b7b7044d8fe6f5ec265fc34c209f1358f7cd7c31c0c737b6e3af",
+    "SourceAssets/LambTwoView20261017/native_grasp.json": "b1d3c758358a966ff43e5cb5dbc8a2e293427df67fcb75dc72adf2c53a9b86e0",
+    "SourceAssets/LambTwoView20261017/fps_motion.json": "e48d58e81f7c5ebf8277765a1e0585d2ba3fae2672d4b041b03444257c32a628",
+    "SourceAssets/FoodGrip20261003/grip_profiles.json": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f",
+    "SourceAssets/FoodGrip20261003/natural_food_motion.py": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7",
+    "SourceAssets/FoodGrip20261003/publish_food_motion.py": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+    "Content/ColdSteelData/potion_use_motion.json": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+    "Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+    "Content/ColdSteelData/campfire-recipes.json": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe"
+  },
+  "programs": {
+    "stage.py": "790fe0e51f678f93b61e6c0fd43cd0caeb201847cc11b6d11e5e307ac295908d",
+    "bake.py": "5eee06bd1d4e621b8ca45c935ca33e6dcc2e064a25f8583db4e6728bdd31a6d3"
+  }
+}

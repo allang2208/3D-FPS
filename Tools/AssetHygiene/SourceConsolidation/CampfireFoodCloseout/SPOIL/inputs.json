@@ -1,0 +1,11 @@
+{
+  "id": "CF-SPOIL-R01",
+  "files": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "SourceAssets/SpoiledFood20261016/SpoiledFood_Editable.blend": "6962fadd88ce5473cec769e04a3cca287dc682f5825fb1af42da6b41fc9ed528",
+    "SourceAssets/SpoiledFood20261016/T_SpoiledFood_BaseColor.png": "3e13af9bafb2a71ed01a2ed4e8092178341e309276aa3982de54483f196c2b95",
+    "SourceAssets/SpoiledFood20261016/T_SpoiledFood_NormalGL.png": "6c9acaa519a66fedaf389102550c9efb5e25cdf5329b06e357d7348661a32081",
+    "SourceAssets/SpoiledFood20261016/T_SpoiledFood_Roughness.png": "a96b2b3144809c35a85fc68923fa1af0811614c2724f44f0634f30fc42d166fb"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

@@ -1,0 +1,61 @@
+{
+  "id": "WS-CORE-R01",
+  "name": "织绳卷轴 / 纸卷、编绳、三档 FBX 与 PBR",
+  "scope": "重制 24 cm 物品母版与三档网格、图集和双遮罩。沿用 SD-QUARRY-R01、VM-DEEP-R01，保护矿洞装饰与旧腰封。 隔离重建与正式复取，独占旧件仅同卷移交。",
+  "base": "Woven 20261212 / Learning / AlchemyGreen 20261221 / CORE / 329 项物品",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/织绳卷轴与设计图/WovenClose-20270102-01a2cd38/WS-CORE-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/WovenClose-20270102-01a2cd38/WS-CORE-R01/Closeout.json",
+  "files": [
+    {
+      "path": "Tools/Items/ScrollBands/Woven/atlas.py",
+      "sha256": "ae3b45e00e0ec4a98dbf4ce111d7223b86b4be4ebbb4b02ad8eec079f2a4dc65",
+      "kind": "producer"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/Woven/form.py",
+      "sha256": "29e9b3a2b8e26c3cb43427db77a678b0cfd11ee00b7d841b316760cc0d01a6c9",
+      "kind": "producer"
+    },
+    {
+      "path": "Tools/Items/ScrollBands/bands.json",
+      "sha256": "f09efcc4eec273a02832beafddf9bdb5364f229efe7c8280fa938f9dc5ff9bcd",
+      "kind": "producer"
+    }
+  ],
+  "project": "FPSGAME",
+  "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MagicScroll/20261212-Woven",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WovenCloseout/import_recipe.json",
+  "geometry": {
+    "art": "WovenScroll",
+    "body_height_cm": 24,
+    "source": "20261212-Woven",
+    "lods": [
+      {
+        "file": "FBX/SM_magic_scroll.fbx",
+        "triangles": 23984
+      },
+      {
+        "file": "FBX/SM_magic_scroll_LOD1.fbx",
+        "triangles": 7928
+      },
+      {
+        "file": "FBX/SM_magic_scroll_LOD2.fbx",
+        "triangles": 3030
+      }
+    ],
+    "master_triangles": 83960
+  },
+  "materials": [
+    "EnchantBlue",
+    "DesignGold",
+    "DesignRed",
+    "CraftIvory",
+    "AlchemyGreen"
+  ],
+  "preserve": [
+    "SD-QUARRY-R01",
+    "VM-DEEP-R01",
+    "20261212-Bands",
+    "/Game/Items/MagicScroll/magic_scroll/SM_magic_scroll"
+  ]
+}

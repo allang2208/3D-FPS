@@ -9,7 +9,17 @@ import sys
 
 ROOT = Path(sys.argv[sys.argv.index('--')+1]).resolve()
 FBX = ROOT/'FBX'
-FBX.mkdir(exist_ok=True)
+# Author only in a new workspace. Never save over a hand-corrected master.
+if ROOT.is_relative_to(Path("F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials").resolve()):
+    raise ValueError("Select a separate candidate directory")
+for name in ("EngineeringMaterials.blend","SM_EngineeringMaterials.glb","authoring.json"):
+    if (ROOT/name).exists() or (ROOT/name).is_symlink():
+        raise FileExistsError(ROOT/name)
+for channel in ("BC", "ORM", "N"):
+    texture = ROOT / "Textures" / f"T_EngineeringMaterials_{channel}.png"
+    if not texture.is_file() or texture.resolve() != texture:
+        raise ValueError(f"Missing or redirected input: {texture}")
+FBX.mkdir(exist_ok=False)
 KEY = 'EngineeringMaterials'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene

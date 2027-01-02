@@ -1,0 +1,112 @@
+{
+  "id": "SMT-METALS-R01",
+  "authors": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/AdditionalRefining.blend",
+      "sha256": "7cea7b4f702ed94134beffb1934b4147d1c0bf100aaaeec2c1d267ee106b786a"
+    },
+    {
+      "path": "Tools/Smelting/author_additional_refining.py",
+      "sha256": "e56ec33bf80096300fb817eac88b6a4517da871fe586ae20df5a3b25eda9b537"
+    },
+    {
+      "path": "Tools/Smelting/render_unified_ingot_icons_v2.py",
+      "sha256": "5a93345e91f649bd85fcea0df30fb94bb43962675a5c7b24009cbebd667cb103"
+    }
+  ],
+  "art": [
+    {
+      "path": "Content/ColdSteelData/Icons/leadOre.png",
+      "sha256": "111be0db6c4b4fd5c33f996bc4bc0b6d16d2b357f6bbe99100b4d9f4ff75bf02"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/tungstenOre.png",
+      "sha256": "5b6b8d2aa661d8295d624767856cf457d674be3cc5f61b080d901d6517477007"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/leadIngot.png",
+      "sha256": "b6515716fd683db9b361c0f0451e296846aad777c02ba32be43858b41564e260"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/sulfurmine_metals.png",
+      "sha256": "abdae273e54f81ffb5b37470975ee47cefbd6b4a7ff04fcaf509bfc362299130"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/AdditionalRefining_20261231/tungstenIngot.png",
+      "sha256": "e43df4ede766b12295ac588e75041f05a1028b6c22eee846a005ff8c68842f45"
+    }
+  ],
+  "compare": [],
+  "entry": [
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.cpp",
+      "sha256": "573d0501e99e31bf64557556734513ff59534de68bf49cdeb739b3651939e81d"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.h",
+      "sha256": "b984eeb3bb6813db86783f0b64a1c93070c515ebe62052dec28d87f7543bcfb9"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FluidPresentationSubsystem.h",
+      "sha256": "a40a228c8a9134be9d401b79b3b60585702fbfcbde101308e0e440e42284e4f4"
+    },
+    {
+      "path": "Tools/Smelting/import_additional_refining.py",
+      "sha256": "0aa543a91a0efc1f9cf3562d372d6668cb8a3c6c196abc5a7634f8bd06e61f79"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_CastRefineryMetal.uasset",
+      "sha256": "4ef228684c7f921794d09248b8a0b90a0bef56c0cc25f8da0825d3b54c3f52bc"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt_lead",
+      "input": {
+        "item": "leadOre",
+        "count": 2
+      },
+      "output": {
+        "item": "leadIngot",
+        "count": 1
+      },
+      "seconds": 10.0
+    },
+    {
+      "id": "smelt_tungsten",
+      "input": {
+        "item": "tungstenOre",
+        "count": 2
+      },
+      "output": {
+        "item": "tungstenIngot",
+        "count": 1
+      },
+      "seconds": 20.0
+    }
+  ]
+}

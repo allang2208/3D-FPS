@@ -1,0 +1,404 @@
+{
+  "id": "CF-MEAT-R01",
+  "title": "小肉块与大肉排的烤制分支",
+  "baseline": "底册 1f37d4e8b2、2f6c4f353b、2cc127999b。roast_meat_chunk、roast_large_steak 正式入口及后续修订。",
+  "scope": "补齐两种熟食及配方转换，复用 WL-TROPHY-R01 生肉与 CK-BENCH-R01 供体，不改皮革、掉落和旧野味。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_meat_chunk",
+    "roasted_meat_chunk",
+    "raw_large_steak",
+    "roasted_large_steak"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/inputs.json": "c204a9c7d17e78d9895fffabf9ecd9642e646a58c96d460d0310e35c1b0882d6",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/producer.py": "11334474ee16a6e7fa9bff0f55ba738b4836685254f4822f7afc513689de2fc7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/README.md": "ec43aa7a0c9aa197f8ee43062cd52abc49cd6cbbe1015da1b0c2188141761aae",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/MEAT/rebuild.py": "13f8f2e60adbfbb2596d7a7b6d09e6f5480767465f9eb04c73b1025815bec819"
+  },
+  "materialized": null,
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/WildlifeLoot20261207/README.md",
+      "sha256": "8164741a73ca8519b301aacd228bf1daa81746d804d47ba8dd05b7c9b240f195",
+      "bytes": 1194
+    },
+    {
+      "path": "Tools/WildlifeLoot20261207/archive_legacy_wildlife_loot.py",
+      "sha256": "787c54bf32d78a5f72f97e805afc92a14387c8f2eb00a68fa4667fb2721a20c1",
+      "bytes": 5469
+    },
+    {
+      "path": "Tools/WildlifeLoot20261207/author_wildlife_loot_models.py",
+      "sha256": "24ef61f59d1631b9aca603c5e7b6df3efd7bea6e310f1d5305a3cd076e16d559",
+      "bytes": 101401
+    },
+    {
+      "path": "Tools/WildlifeLoot20261207/import_wildlife_loot_ue.py",
+      "sha256": "f568961dac02d02a244d1bae54baddc70d0455a3bae2c6634281805bdd2f0779",
+      "bytes": 20350
+    },
+    {
+      "path": "Tools/WildlifeLoot20261207/publish_wildlife_loot_data.py",
+      "sha256": "94fc1d7416932fd1394ed33705a6ae8b0d1a021921c8ea7ba5b0b851ca0a3e29",
+      "bytes": 23839
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/authoring_manifest.json",
+      "sha256": "9b8745fe58e33b21be9d9168efaaebbaf7e93a280888a2ac5d981d627e226e5f",
+      "bytes": 9690
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RawLargeSteak.blend",
+      "sha256": "240c85bd4e2e955cef5fd06b8f6c34136991439b65b194222e94ce3c1a07446d",
+      "bytes": 2805797
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RawMeatChunk.blend",
+      "sha256": "d8abcd33e28ce55f86a2c791bac95d33bf3cd0255356ee6882b27c90c299a459",
+      "bytes": 2931317
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RoastedLargeSteak.blend",
+      "sha256": "15e5a96f4d0d97805115c121bc1f6bd635a43e0d24435bdc5a951624a37e4820",
+      "bytes": 2540593
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Blends/SM_RoastedMeatChunk.blend",
+      "sha256": "c09ba3682104f236d03f28eab38cce8e20ff31ba7e2951da0ff4fc75fea03215",
+      "bytes": 2853103
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawLargeSteak.fbx",
+      "sha256": "02686646350cc06b0725156d201da597218e6a44876a3ddc74bcfac977bcf585",
+      "bytes": 207996
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawLargeSteak_LOD1.fbx",
+      "sha256": "9448bf6d4304b98bbb4664809540cf7e74546d5b96def4c14cbfbb71b9b09da0",
+      "bytes": 121788
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawLargeSteak_LOD2.fbx",
+      "sha256": "91cf94bcb5baeeffac71b3535252998086758c3ea87980d2ebd3f34e1ff408b6",
+      "bytes": 70860
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawMeatChunk.fbx",
+      "sha256": "caf7aca4ecba71db2b012df96b273cd436bb4811dc97c4770b0a5565d605a978",
+      "bytes": 104764
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawMeatChunk_LOD1.fbx",
+      "sha256": "76785e6093298fb5654094645dd57c60fec0fee630f39698f5e05328cc29434c",
+      "bytes": 71020
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RawMeatChunk_LOD2.fbx",
+      "sha256": "3e848385f99e25091cdc26e8f897d709aff7101f2bd36ef253ac4f2028483949",
+      "bytes": 45196
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak.fbx",
+      "sha256": "f7195f634798bcd70c5c16b730476d188a4d211b3ea20522537aea9145cf03c5",
+      "bytes": 206764
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak_LOD1.fbx",
+      "sha256": "fe48761c306d59e316bd230ca1cf1cdccfb9f27b6c876f9e36ecd215c387a623",
+      "bytes": 121324
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedLargeSteak_LOD2.fbx",
+      "sha256": "c9d6e6009287f85ae6ea7d242227f1644fd3d68115380eb1a08970aed7b1f86c",
+      "bytes": 70364
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedMeatChunk.fbx",
+      "sha256": "0f3542879f4ab43bbea25a91bb33dc9b3598785f45d18f79c5e845d8b35ef561",
+      "bytes": 105148
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedMeatChunk_LOD1.fbx",
+      "sha256": "72f8f3c5bbda13791a664b421538edf43922d936d28dcfb83bbc0801a277d46a",
+      "bytes": 71452
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Export/SM_RoastedMeatChunk_LOD2.fbx",
+      "sha256": "430b6d7b17ebe784dfcf0a5b0569196f4380927c2d61c70b300636250386d7a5",
+      "bytes": 45228
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Icons/raw_large_steak.png",
+      "sha256": "52663abfb71dafaed442e31bf6383babf4c173d4c9019a9755f6112cdd4f94c0",
+      "bytes": 200457
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Icons/raw_meat_chunk.png",
+      "sha256": "7003c98379cb50f38fac521c803c23ded4fdd181bf51cec26d5a854b2263883b",
+      "bytes": 93655
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Icons/roasted_large_steak.png",
+      "sha256": "0ef1962e99d247c353b2c3da5e152d5c68ef96465f7f348e9fc9e484898e153a",
+      "bytes": 180197
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Icons/roasted_meat_chunk.png",
+      "sha256": "7e515668ca0e6bc0797402e5ba0d9f987a906363ea9ca2c3dd03ad28ddea24ba",
+      "bytes": 85599
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawLargeSteak_BaseColor.png",
+      "sha256": "17da1c1f091207a7d90523c866319b02e7419cfbfb3d8602e7e76df146321772",
+      "bytes": 1031501
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawLargeSteak_NormalGL.png",
+      "sha256": "cc321defc37c8b3d42a85216781ebd06ec44a413312f7cdce115f105b5a2197a",
+      "bytes": 770381
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawLargeSteak_ORM.png",
+      "sha256": "48c97d7be3b6a613bcd58c7e0a34c8c926808b3c9945c992ce85fbbb0198db47",
+      "bytes": 729707
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawMeatChunk_BaseColor.png",
+      "sha256": "b234720157dbbef99aedde789958b056ca2d0e4ee16d4de9c50e48bf93d420d4",
+      "bytes": 988263
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawMeatChunk_NormalGL.png",
+      "sha256": "769388101ee0b5f44bc3027d149ff4296b94b3c7f83a191feee84e651daf97bc",
+      "bytes": 1005038
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RawMeatChunk_ORM.png",
+      "sha256": "c92b9d3eb536d01a9e382bd118ffa354cd0dc092b474ea6c99b1e2bedd999401",
+      "bytes": 769481
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedLargeSteak_BaseColor.png",
+      "sha256": "5eda8f0635040433d43ad6a8433636021c36ce1d59d5fdcd35f0aa2a90dccee8",
+      "bytes": 806956
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedLargeSteak_NormalGL.png",
+      "sha256": "f2401a491b60f037960c0d0f4340a4c6d2a6c08a68a6355ec09a4dc23db487c4",
+      "bytes": 788150
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedLargeSteak_ORM.png",
+      "sha256": "37f89eae8961eebefca1320e225c10295f5c3d7fc0da79f2dc6b5ad7af55862f",
+      "bytes": 671498
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedMeatChunk_BaseColor.png",
+      "sha256": "ed384c002d247e2a77bb806a2fd1b48b4429b9d3b4a8d63eee2bd16ee8cfdc73",
+      "bytes": 795631
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedMeatChunk_NormalGL.png",
+      "sha256": "3f4d829faec0a74f8c8da50a55c24fdcba3e8aad5f715966789fb5e25f54739a",
+      "bytes": 1088935
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/WildlifeLoot20261207/Maps/T_RoastedMeatChunk_ORM.png",
+      "sha256": "34fff5c7b8f713b12e4d317b38a7b520b2b0d629a5de438aeaaa22e394260bef",
+      "bytes": 800820
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/raw_large_steak.png",
+      "sha256": "52663abfb71dafaed442e31bf6383babf4c173d4c9019a9755f6112cdd4f94c0",
+      "bytes": 200457
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/raw_large_steak.uasset",
+      "sha256": "dff51acb3449bed90fb85fdb18a09a82e3e417e02827dfa7253b84d9febe1b70",
+      "bytes": 188862
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/raw_meat_chunk.png",
+      "sha256": "7003c98379cb50f38fac521c803c23ded4fdd181bf51cec26d5a854b2263883b",
+      "bytes": 93655
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/raw_meat_chunk.uasset",
+      "sha256": "d27c94c7cbcec6640649590ed4fd8b69a16fb05e4c6b29ec89ad665487f7c7e3",
+      "bytes": 101993
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/roasted_large_steak.png",
+      "sha256": "0ef1962e99d247c353b2c3da5e152d5c68ef96465f7f348e9fc9e484898e153a",
+      "bytes": 180197
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/roasted_large_steak.uasset",
+      "sha256": "fde5d9403da10d8ea1aaeeea14d4d8e1e92c17bd97bdc19f07f0484a5e41f66d",
+      "bytes": 171233
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/roasted_meat_chunk.png",
+      "sha256": "7e515668ca0e6bc0797402e5ba0d9f987a906363ea9ca2c3dd03ad28ddea24ba",
+      "bytes": 85599
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/WildlifeLoot20261207/roasted_meat_chunk.uasset",
+      "sha256": "de667b6dc2ed7679dfbc30ccb28cba57ec31caecccd29c6c0ee34b216d99b2f4",
+      "bytes": 89576
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Materials/M_RawLargeSteak.uasset",
+      "sha256": "4b8b069ffba0764d4fc5e1743b0af94aad2817b48732d6072bd4ee9ac7c4082b",
+      "bytes": 8974
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Materials/M_RawMeatChunk.uasset",
+      "sha256": "27b45e6545c51f08ed58ffd0517c346d904e801e68fd7d80a37d4ed88413a7b2",
+      "bytes": 8962
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Materials/M_RoastedLargeSteak.uasset",
+      "sha256": "dbce854abd7bcfbdfbcd7f731c3c2af2e38450842cba143427d3364d13946bcb",
+      "bytes": 15376
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Materials/M_RoastedMeatChunk.uasset",
+      "sha256": "7f18a8662053ca5281534b21a3664a3c1821758e8ef8d52f540a3a5cd80c405c",
+      "bytes": 9010
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RawLargeSteak.uasset",
+      "sha256": "881a206a7998c12cf53ee870850001976121d2fd200eca9814efe7984e5f4f41",
+      "bytes": 504255
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RawMeatChunk.uasset",
+      "sha256": "c2d22cbefd91f3c2fe842015433b58e08e7286f3077ef010179158b85c63d398",
+      "bytes": 296374
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedLargeSteak.uasset",
+      "sha256": "0b2e399f21fa9a994c1b51b749ba30116efc4c0bc3476e785fcf2b5e055fe3e0",
+      "bytes": 504033
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedMeatChunk.uasset",
+      "sha256": "a1147fe5568d1da0d92a8c5947040c87d498116ec473cedc65bcaac0e91c0099",
+      "bytes": 297961
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawLargeSteak_BaseColor.uasset",
+      "sha256": "c377968e758b40792fb3150e3307df2cf39aa31b2e65b5f9aba3aac5aa84f915",
+      "bytes": 996716
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawLargeSteak_NormalGL.uasset",
+      "sha256": "4bd83bba4e3c63efdabd46b5c89593ef4b29ba4669d8ebd46162d54c7cfadd0e",
+      "bytes": 723431
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawLargeSteak_ORM.uasset",
+      "sha256": "01a8e4a574fb26d48b49a9f53206c7a99e002c2b5213e826598c1fa119f5a40a",
+      "bytes": 616617
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawMeatChunk_BaseColor.uasset",
+      "sha256": "379c06b9584d31dc0a84393da994b5dac9f35d70c6a84670b178b56186ef55b2",
+      "bytes": 956498
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawMeatChunk_NormalGL.uasset",
+      "sha256": "b2d991ca9e59afa59c548cf7b0857106f1f68394e247b9c3d5d212984c6dc8fc",
+      "bytes": 959051
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RawMeatChunk_ORM.uasset",
+      "sha256": "b5bef67f8cb0908be3b0af1bc025a5c519bf824de7d425c35792d8e85b5f9f64",
+      "bytes": 652645
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedLargeSteak_BaseColor.uasset",
+      "sha256": "8938f083c4bbf726cee9d4b991b4d759e33894d92661cc20bbebe3e4c678d9b1",
+      "bytes": 765721
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedLargeSteak_NormalGL.uasset",
+      "sha256": "9b8277adb860877a0fa88cc5cdec31086ca8f67d32eb9739916af200f749a35e",
+      "bytes": 752737
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedLargeSteak_ORM.uasset",
+      "sha256": "4ca5003a29dbcac8f7c85a21a136f9d218f026ca4d73a45fe164f6410e3fb267",
+      "bytes": 571314
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedMeatChunk_BaseColor.uasset",
+      "sha256": "5466f247ef6698104ca01b037fb9b696923f1a8d3cf7556d827c7d17675e21ad",
+      "bytes": 749903
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedMeatChunk_NormalGL.uasset",
+      "sha256": "e31bab5785a64719d7ce6e1cee3d98fef215522ffa1f6dcf13b1e6bd28415e26",
+      "bytes": 1054505
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Textures/T_RoastedMeatChunk_ORM.uasset",
+      "sha256": "b14dfe3bbafece33b2f69c8c154b611c0189753647d0f9782c63608764eb1ff8",
+      "bytes": 684766
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-MEAT-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-MEAT-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-MEAT-R01/RoastClose-20270101-01a2cd38",
+  "summary": "小肉块、大肉排生熟四件三档共 12 份 FBX 的 108 组数组完全一致，内嵌 12 张贴图匹配。旧野味按原映射转入肉块。",
+  "retained": "沿用 WL-TROPHY-R01 生肉与 CK-BENCH-R01 共用供体，补入熟食和转换。皮革及历史鹿肉、猪肉、狐狸肉等不在本批退役范围。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

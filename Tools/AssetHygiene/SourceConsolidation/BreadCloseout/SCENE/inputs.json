@@ -1,0 +1,83 @@
+{
+  "id": "BRD-SCENE-R01",
+  "files": {
+    "Content/ColdSteelData/items.json": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+    "Content/ColdSteelData/scene_search_loot.json": "dc204c87d0ce5a8a2b4756f4e46839e23901049dc5bfd1cc4bf56760daf976bf",
+    "Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e",
+    "Content/Items/Consumables/Bread20261003/SM_Bread.uasset": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+    "Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBaguette.uasset": "0bed86c6fcee86d222ca03018db7c9fd25dce9e2a793fb1a75cad6746af4cf35",
+    "Content/WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBread.uasset": "6b8d8bd9be178bd741236ef3bd32a504464745918c31ba67b5b12bbb3f30da78",
+    "Source/FPSGAME/Items/FoodSpoilage.cpp": "444f48932eceb137160c94fcb183e03b63708ac4861a1a61a3bab45d00c1b4f3",
+    "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+    "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+    "Source/FPSGAME/UI/ColdSteelShopModel.cpp": "2c2b1c6cad531dd29c231239a7f1f8e5e6b9dc726fb8313f79b91c91a3688016",
+    "Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp": "3a9942badf528d1ab938e81e03992a6ea6417ee6a43a422c3d82e3e00b426a2b",
+    "SourceAssets/Baguette20261003/Export/SM_Baguette.fbx": "b2ec6503e3fcccd247bfb64fc6247772eb754f0f38d2ec411280990f802f8604",
+    "SourceAssets/Bread20261003/Export/SM_Bread.fbx": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10",
+    "Tools/WorldGeneration/ForestVillage/author_quarry_camp_r1.py": "95824b8db844bfe4de58acdb6c569b6bb1dff15239b6fa22343cbe9fc7c678cb",
+    "Tools/WorldGeneration/ForestVillage/iron_mine_camp_dressing_r4.py": "54fbfa634588852f8ba0bcee36ed2c0b44330f62505cdacfea93021b3608b977",
+    "Tools/WorldGeneration/VillageBakery/apply_bakery_upgrade_r2.py": "440cd62e6469ff23c8f73a0f880e31e1a797735c9ca9102fe48205bf4720b6d8",
+    "Tools/WorldGeneration/VillageBakery/bakery_furnish.py": "4284d034152d4ddb7025ca43ed0cabb993bbd63585d19dcc71ba2ebc618a3b42",
+    "Tools/WorldGeneration/VillageBakery/bakery_oven_details.py": "a8f45822f92c64e1190cbe406fba99f761d5f272180e7c10e179176618f00743",
+    "Tools/WorldGeneration/VillageBakery/Furnishings/import_props.py": "bbdb68babc77c85ae1045f2f09555a23aa758c867005ca4b10f869e2bca36822",
+    "Tools/WorldGeneration/VillageCarpenter/Interior/layout.py": "c922bc0c7c86f790184405187e8571ea3630e67a424f4e65904fc98da9b78e53",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageBakery/Upgrade20261203/upgrade-receipt.json": "f5e52ee333abf774c76bcc0cdef531f724c8b324acd2024153d13d1de106bbad"
+  },
+  "references": {
+    "Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp": [
+      "SM_Bread",
+      "SM_Baguette",
+      "EProp::Baguette",
+      "EProp::Bread"
+    ],
+    "Source/FPSGAME/UI/ColdSteelShopModel.cpp": [
+      "baguette_bread",
+      "\"bread\""
+    ],
+    "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp": [
+      "baguette_bread",
+      "\"bread\""
+    ],
+    "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp": [
+      "baguette_bread"
+    ],
+    "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp": [
+      "baguette_bread",
+      "\"bread\""
+    ],
+    "Source/FPSGAME/Items/FoodSpoilage.cpp": [
+      "spoilDays",
+      "spoiled_food"
+    ],
+    "Tools/WorldGeneration/VillageCarpenter/Interior/layout.py": [
+      "BakeryCounterBread",
+      "fitted(BREAD"
+    ],
+    "Tools/WorldGeneration/ForestVillage/author_quarry_camp_r1.py": [
+      "BakeryCounterBread",
+      "\"bread_loaf\""
+    ],
+    "Tools/WorldGeneration/ForestVillage/iron_mine_camp_dressing_r4.py": [
+      "BakeryCounterBread",
+      "\"bread_loaf\""
+    ],
+    "Tools/WorldGeneration/VillageBakery/apply_bakery_upgrade_r2.py": [
+      "CounterBaguette",
+      "CounterBread"
+    ],
+    "Tools/WorldGeneration/VillageBakery/Furnishings/import_props.py": [
+      "pitch=90",
+      "remove_collisions"
+    ]
+  },
+  "stage": [
+    "Content/ColdSteelData/items.json",
+    "Content/ColdSteelData/scene_search_loot.json",
+    "Tools/WorldGeneration/VillageBakery/apply_bakery_upgrade_r2.py",
+    "Tools/WorldGeneration/VillageBakery/bakery_oven_details.py",
+    "Tools/WorldGeneration/VillageBakery/bakery_furnish.py",
+    "Tools/WorldGeneration/VillageBakery/Furnishings/import_props.py",
+    "Content/Items/Consumables/Bread20261003/SM_Bread.uasset",
+    "Content/Items/Consumables/Baguette20261003/SM_Baguette.uasset"
+  ]
+}

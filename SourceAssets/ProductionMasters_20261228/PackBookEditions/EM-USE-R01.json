@@ -1,0 +1,56 @@
+{
+  "id": "EM-USE-R01",
+  "name": "工程材料 / 堆叠、仓库与城防支付",
+  "scope": "核对 2×2 占格、每组五包、旧档、仓库和村防消耗，修正旧说明，独立复建引用清单。沿用 VM-DEFENSE-R01，不改游戏数据。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "EngineeringMaterials 20261212-V2 / 20261219 村防报价 / fffed0d300",
+  "inputs": [],
+  "references": [
+    {
+      "file": "Content/ColdSteelData/items.json",
+      "digestOrLookup": "live:engineering_materials"
+    },
+    {
+      "file": "Content/ColdSteelData/folio-pickup-bounds.json",
+      "digestOrLookup": "cf4317ea0626c243be1e590a20042f08c2701818d066d7ab12f7f565cffa9f33"
+    },
+    {
+      "file": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "digestOrLookup": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0"
+    },
+    {
+      "file": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "digestOrLookup": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559"
+    },
+    {
+      "file": "Source/FPSGAME/Items/EngineeringMaterials.h",
+      "digestOrLookup": "0a5e77b6dd7c601e41c0e231a469446129cd6b68356e1c34c6699aa9f5087513"
+    },
+    {
+      "file": "Source/FPSGAME/WorldGeneration/VillageWorkshopPayment.cpp",
+      "digestOrLookup": "03189cedd14bd65a632259b44d9ffbbaa71782423e0bbe526fc21e689350ff21"
+    },
+    {
+      "file": "Source/FPSGAME/WorldGeneration/VillageWorkshopPaymentAudit.cpp",
+      "digestOrLookup": "e285690babc4d343a0023a749a8ba1f31b31ed88e0b5634c51c9d45821e4cd45"
+    },
+    {
+      "file": "Source/FPSGAME/UI/SSiegeWorkshopMarket.cpp",
+      "digestOrLookup": "c135a97edbde06e10b5b6947916b82acfa82b7c53bab8b0bfbf0c9462ebca173"
+    },
+    {
+      "file": "Source/FPSGAME/UI/ColdSteelWarehouseRules.h",
+      "digestOrLookup": "7ff67c2d3a2d1f14e440cdb021bdc834abe0fc0a020c90f6800343943aa7fe00"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/EM-USE-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/EM-USE-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "EM-PACK-R01",
+    "EM-IMPORT-R01",
+    "EM-USE-R01"
+  ],
+  "dependencies": [
+    "VM-DEFENSE-R01"
+  ]
+}

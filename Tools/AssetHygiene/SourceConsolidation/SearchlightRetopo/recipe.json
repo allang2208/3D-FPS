@@ -1,0 +1,204 @@
+{
+  "edition": "SearchlightRetopo-20270102",
+  "blender": "5.1.2",
+  "master": "628d5a5e584aebf37f9a58b9bc65cdf29b71b7ce30f9eca31dfba5a5f6ce757f",
+  "screens": [
+    1.0,
+    0.55,
+    0.25,
+    0.1
+  ],
+  "baseFaces": 56524,
+  "slots": [
+    "Black",
+    "Graphite",
+    "Steel",
+    "Mirror",
+    "Emitter",
+    "Cover"
+  ],
+  "parts": {
+    "SM_SL12_Head": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        202063,
+        58598,
+        15154,
+        3234
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 36.4,
+      "boxes": [
+        [
+          0,
+          0,
+          0.4,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          14.3,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          -13.6,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          20,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          24,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    },
+    "SM_SL12_Preview": {
+      "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview",
+      "screens": [
+        1.0,
+        0.55,
+        0.25,
+        0.1
+      ],
+      "levels": [
+        258587,
+        74991,
+        19394,
+        4138
+      ],
+      "slots": [
+        "Black",
+        "Graphite",
+        "Steel",
+        "Mirror",
+        "Emitter",
+        "Cover"
+      ],
+      "role": "lamp",
+      "pivot": 0.0,
+      "boxes": [
+        [
+          0,
+          0,
+          4.1,
+          28.8,
+          28.8,
+          8.2
+        ],
+        [
+          0,
+          0,
+          10,
+          13,
+          23,
+          4
+        ],
+        [
+          0,
+          -16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          16.8,
+          27,
+          10.5,
+          3.6,
+          27
+        ],
+        [
+          0,
+          -13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          13,
+          13,
+          10.5,
+          7,
+          8
+        ],
+        [
+          0,
+          0,
+          36.8,
+          38.9,
+          36,
+          22
+        ],
+        [
+          0,
+          0,
+          50.7,
+          35,
+          25,
+          6.8
+        ],
+        [
+          0,
+          0,
+          22.799999999999997,
+          35,
+          25,
+          6.8
+        ],
+        [
+          -11,
+          0,
+          56.4,
+          4.4,
+          28,
+          3.5
+        ],
+        [
+          1.9,
+          0,
+          60.4,
+          15.7,
+          3.6,
+          6.6
+        ]
+      ]
+    }
+  }
+}

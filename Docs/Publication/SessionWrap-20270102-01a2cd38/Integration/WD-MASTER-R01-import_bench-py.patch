@@ -1,0 +1,59 @@
+diff --git a/SourceAssets/WoodworkingCrystalBench/import_bench.py b/SourceAssets/WoodworkingCrystalBench/import_bench.py
+--- a/SourceAssets/WoodworkingCrystalBench/import_bench.py
++++ b/SourceAssets/WoodworkingCrystalBench/import_bench.py
+@@ -1,15 +1,21 @@
+ """Install authored LODs on the two shipping models under their existing package names."""
++import hashlib
+ import json
++import sys
+ from pathlib import Path
+ import unreal as u
+
+ SOURCE = Path(__file__).resolve().parent
+ PROJECT = SOURCE.parents[1]
++sys.path.insert(0, str(PROJECT / 'Tools/Build'))
++import ue_python_queue
++ue_python_queue.require_ue_ticket(__file__, writes=True)
+ STAGE = PROJECT / 'Saved/WoodworkingCrystalBench/Host'
+ if Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve() != STAGE:
+     raise RuntimeError('Run the private bench authoring host')
+ DEST = '/Game/Building/WoodworkingBenchV6Controls20261013'
+-CONTRACT = json.loads((SOURCE/'export-contract.json').read_text(encoding='utf-8-sig'))
++CONTRACT_BYTES = (SOURCE/'export-contract.json').read_bytes()
++CONTRACT = json.loads(CONTRACT_BYTES.decode('utf-8-sig'))
+ SURFACES = json.loads((SOURCE/'Surfaces/materials.json').read_text(encoding='utf-8-sig'))
+ EDITOR = u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.new_object(u.StaticMeshEditorSubsystem)
+ ASSETS = u.EditorAssetLibrary
+@@ -44,6 +50,13 @@
+     template = required('/Game/CrystalBenchBaseline/'+name)
+     spec = CONTRACT[name]
+     files = [str(SOURCE/file) for file in spec['files']]
++    # The preview and running body have different performance revisions.
++    target = spec['screen_sizes']
++    if len(target) != len(files) or not (len(target)==3 and target[0]==1 and target[0]>target[1]>target[2]>0):
++        raise RuntimeError('Invalid LOD contract: '+name)
++    current = [round(float(s), 4) for s in EDITOR.get_lod_screen_sizes(template)]
++    if current != target:
++        raise RuntimeError(f'{name}: baseline LOD thresholds {current} differ from {target}. Reconcile before publishing.')
+     task = u.AssetImportTask()
+     task.filename = files[0]
+     task.automated = True
+@@ -103,9 +116,16 @@
+     mesh.add_socket(socket)
+     align_bounds(mesh,template)
+     ASSETS.set_metadata_tag(mesh,'WoodworkingBenchRevision','CrystalDrive')
+-    if not EDITOR.set_lod_screen_sizes(mesh,[1.,.45,.18]) or not ASSETS.save_loaded_asset(mesh,False):
++    if not EDITOR.set_lod_screen_sizes(mesh,target):
++        raise RuntimeError('Failed to apply LOD thresholds: '+name)
++    actual = [round(float(s), 4) for s in EDITOR.get_lod_screen_sizes(mesh)]
++    if actual != target or not ASSETS.save_loaded_asset(mesh,False):
+         raise RuntimeError('Failed to finish '+name)
+-    return dict(package=DEST+'/'+name,triangles=[mesh.get_num_triangles(i) for i in range(3)],collision_hulls=EDITOR.get_convex_collision_count(mesh),slots={str(s.material_slot_name):s.material_interface.get_path_name() for s in slots})
++    output = STAGE/'Content'/DEST.removeprefix('/Game/')/(name+'.uasset')
++    return dict(package=DEST+'/'+name,screen_sizes=actual,
++                contract_sha256=hashlib.sha256(CONTRACT_BYTES).hexdigest(),
++                output_sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
++                triangles=[mesh.get_num_triangles(i) for i in range(3)],collision_hulls=EDITOR.get_convex_collision_count(mesh),slots={str(s.material_slot_name):s.material_interface.get_path_name() for s in slots})
+
+ result=[create_bench(name) for name in NAMES]
+ (SOURCE/'mesh-import.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

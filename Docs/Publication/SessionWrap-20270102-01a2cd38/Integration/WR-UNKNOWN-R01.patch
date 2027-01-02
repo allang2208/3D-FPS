@@ -1,0 +1,28 @@
+diff --git a/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp b/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp
+--- a/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp
++++ b/Source/FPSGAME/Monsters/UnknownHumanoidPresentation.cpp
+@@ -18,6 +18,7 @@
+ #include "Animation/Skeleton.h"
+ #include "Components/CapsuleComponent.h"
+ #include "../Characters/FPSPlayerHeadAnimInstance.h"
++#include "../Characters/FPSHatHairDeformer.h"
+ #include "../Characters/FPSBodyHeadGrooms.h"
+ #include "../Skills/FPSFireballComponent.h"
+ #include "../UI/ColdSteelPickup.h"
+@@ -137,7 +138,15 @@
+             {
+                 AddGrooms(Head);
+                 ScalpStart=Grooms.Num();
+-                if (!CoversHair) AddGrooms(Object(Object(Head,TEXT("hair_styles")),String(Head,TEXT("default_hair"))));
++                if (!CoversHair)
++                {
++                    const auto Styles=Object(Head,TEXT("hair_styles"));
++                    const FString DefaultHair=String(Head,TEXT("default_hair"));
++                    const FName Adjusted=FPSFaceCatalog::ResolveHatAdjustedHairId(
++                        FName(*DefaultHair),FPSFaceCatalog::IsFemaleHead(Gear.Body),FPSHatHairDeformer::ParseHatHairMode(Headwear));
++                    const auto Style=Object(Styles,Adjusted.ToString());
++                    AddGrooms(Style ? Style : Object(Styles,DefaultHair));
++                }
+             }
+             Weapon = ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+             Add(Weapon);

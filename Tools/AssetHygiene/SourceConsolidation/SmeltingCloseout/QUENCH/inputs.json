@@ -1,0 +1,16 @@
+{
+  "id": "SMT-QUENCH-R01",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "producer": "656ed8227e7a1a72ed30fb11d02abdde2b48e1ea21238897d46fc5b9e1601561",
+  "files": {
+    "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/CastingStation_AnvilReference_Source.blend": "0e4337cc9ed6b8272d42752b8ffb9324fa11cd564bd5d5631e7b27fbfcc21954",
+    "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/manifest.json": "30ad9f9f57e52f306153c9e9750dfdcbd46af508e864834c80846e85ca9bd3b4",
+    "SourceAssets/CastingStationRealism20260927/author_geometry.py": "640a308f0bb137084283473e852dfbbe714abbb5ac7fb3408bd2c39e134749b9",
+    "SourceAssets/CastingStationRealism20260927/author_tool_rack.py": "b00e47133b372722df6c1b475a54001c9c6c302c5c0cfbf6b6cc24b3569ee666",
+    "Tools/Forging/author_quench_motion.py": "6ee348de27b1a72ad369bd0a7fc7d87a1c64dca7be103128a3c1ca5a9f0a22d0",
+    "Tools/Forging/forge_arm_pose.py": "1402ffb974d8b9a9707d08f668059d364cadb2ede98d5dc7553ea8cd9bba1d2a",
+    "SourceAssets/ForgeInteraction20260927/ForgeTools_V7_Grasp.blend": "a15260936d9c628171760b60473ae33d06086e5faeaf1322724dc1271d82b778",
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab"
+  }
+}

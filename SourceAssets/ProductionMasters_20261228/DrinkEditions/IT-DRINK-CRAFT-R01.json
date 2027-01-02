@@ -1,0 +1,245 @@
+{
+  "id": "IT-DRINK-CRAFT-R01",
+  "name": "大力士精酿",
+  "item": "beer_dalishi",
+  "base": "底册 5b78f26693、065b701a61。DalishiCraft_20261202 的定稿与 beer_dalishi 现役映射。",
+  "scope": "黑啤拉环罐、两次饮用、汽水动作复用及导入宿主副本。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/CRAFT/README.md",
+  "content": "/Game/Items/Consumables/DalishiCraft_20261202",
+  "method": "无替换",
+  "summary": "独立罐体的 17 组 FBX 数组及 6 张贴图两轮一致。共用汽水动作，独立握点 8.9 cm，两次饮用。",
+  "retained": "独立瓶罐网格、贴图与图标和共用抓握输入均在用。只退役旧导入宿主，保持正式物品映射。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/CRAFT/entry.json": "abd65bbd91216b42c171baf4c8942deed2591935fe568468ee961898cc531f4a",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/CRAFT/README.md": "71e4b50477d4f5cdfb517de5818075613e16bcaee2e317ef0d22f4c20741b05f",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/CRAFT/rebuild.py": "97fd840f73594e408652c27a2bb24344b22954af404d2c075501c2a88777c8a3",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/compare.py": "a4f90f8778fd454743a17b597a720e5d5d13116ba1e9d1212d4d8343c734b961",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/entry.json": "8623dde672e1486cf51b9ca873f4cd1d6db3528ce06282f856e1c251ba8dea61",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/pipeline.py": "0ca4dc6898e1a71e7e74cbfbfc3e42607cda5abd418302db08f3163714903227",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/README.md": "49f1cc0069a1192e5720c00be6d8c7ed82e0cfe48b4096a71f613d610499a69d",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/rebuild.py": "97fd840f73594e408652c27a2bb24344b22954af404d2c075501c2a88777c8a3",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/worker.py": "b02ce910d9b9080a0e0a44b61ed8dd7ef472cfa4e36e8e1a2accfbafd452908a"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/author_dalishi_craft.py",
+      "sha256": "28834ef9a7560bb5e91d84bca5db516f9df75202867595ada22ddbd16a8d5780",
+      "bytes": 23609
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/DalishiCraft_Master.blend",
+      "sha256": "72839301ac3018f20d0dda5ed8e9d92acb8a14f3290050fc1425fd9cf6c5442e",
+      "bytes": 7019249
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Export/SM_DalishiCan.fbx",
+      "sha256": "a61a47a2c283bedd952b27da72293c329745eeccb2cc66ca93f9a7d1c62a48f8",
+      "bytes": 117836
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/import_dalishi.py",
+      "sha256": "8fefe13f1efab4bf0004372ce6563273b0c92cd2d2df434413f9f9cb5e436881",
+      "bytes": 8015
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/import_receipt.json",
+      "sha256": "e49699d2890363da1f3122d9a2ffed5429e6814f0caf1dc99571edf5d48ff0b1",
+      "bytes": 1920
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/make_dalishi_textures.py",
+      "sha256": "0eb6038a943459f41ac9f9d6e1815c6f639e1120cef6f0986091bd3fb1e729c6",
+      "bytes": 25449
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/manifest.json",
+      "sha256": "894378686ead973d2acbaeff5ee6da1d0fa2fc2e2baca1bd37772d59c08f2c71",
+      "bytes": 1290
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Body_Color.png",
+      "sha256": "3a879741df5cfdee261968ceb682fe5180154c5110ac4df0c6d1a54533020ba2",
+      "bytes": 981132
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Body_Normal.png",
+      "sha256": "609179811a70ebabf308e8def09322dc3595a2567ab8a26b02820dd6ff6e9ca9",
+      "bytes": 2526266
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Body_ORM.png",
+      "sha256": "176304b4f8e56c2a5db943e3e44244512fa0c59d87f54d7f713f3f3d760bbe8d",
+      "bytes": 918610
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_Color.png",
+      "sha256": "8b4a02b15c6291276f6dc984e18b0f96107020aec20cbc66c10a6ccc8c41819c",
+      "bytes": 943022
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_Normal.png",
+      "sha256": "a0eed596444a548606e66bc6aaf9206c5dac9d302ca83624db6cdc19d301a200",
+      "bytes": 806036
+    },
+    {
+      "path": "SourceAssets/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_ORM.png",
+      "sha256": "b7d3d07925929fd54b176825a98ffb072ff54393ef5d4a1231a0afdb58ba76d9",
+      "bytes": 664257
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/manifest.json",
+      "sha256": "2af50abde60e81ceebd9e7b29083d0abd2f4bf1dd2ea82a5540c2777bfc537e9",
+      "bytes": 1290
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/author_grip.py",
+      "sha256": "25e862ddadc40fc9c460ddd3703ba1d9d0cd9d1cc9a5ddd696cd0460a87adb30",
+      "bytes": 9979
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/grip_profile.json",
+      "sha256": "c022df5f574fe79ac66c83d688c990b1b31dad7027d1c2bcca59e92894e75c16",
+      "bytes": 1414
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/README.md",
+      "sha256": "d635da2efeb9ce4442979bb7a251558de54062967855e28be580e0593639ae8a",
+      "bytes": 1511
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/DalishiCraft_20261202/import_receipt.json",
+      "sha256": "e49699d2890363da1f3122d9a2ffed5429e6814f0caf1dc99571edf5d48ff0b1",
+      "bytes": 1920
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/beer_dalishi.png",
+      "sha256": "6e8dbd0f6808589e44de69ba1520843883652d8443e6df5a5f7aa8fbedfd08a4",
+      "bytes": 281932
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/beer_dalishi.uasset",
+      "sha256": "7478e18b9bd69fa11621595e1bc824c7bcc048f221000792e3ba26624ba97fc0",
+      "bytes": 263469
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Materials/M_DalishiCan_Body.uasset",
+      "sha256": "ac7fbc2f48bd5671c53516b62ed1397b4b84da6b6b693403199a1628062b4dd9",
+      "bytes": 7123
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Materials/M_DalishiCan_GoldLid.uasset",
+      "sha256": "ea9f9bb1eb224b7a7983f30059801992a52d4b2d782c5f437c436962d68553d1",
+      "bytes": 7132
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Materials/M_DalishiCan_SilverBase.uasset",
+      "sha256": "baff007f84142a0d8569dfdf6c50c52882475de54e5464f870b951fa2e981911",
+      "bytes": 5981
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/SM_DalishiCan.uasset",
+      "sha256": "a2a19efb2d8bce8dfad022feae4050e4f4c9545f3511bff2dcbfa322d505331a",
+      "bytes": 155565
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Body_Color.uasset",
+      "sha256": "4a20763b5059c3e5393b388c085240e1b4edfcbbc67e39f86d1ab6d914598ba0",
+      "bytes": 1140352
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Body_Normal.uasset",
+      "sha256": "34378178681bf88363aee3368956812bfe6fc8169f987fc79237763b6c768c50",
+      "bytes": 2393090
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Body_ORM.uasset",
+      "sha256": "b6d37cd552044c3036b5bccb4ed6ec46692cace6909f0b5bccc3e1a45c6108c9",
+      "bytes": 882442
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_Color.uasset",
+      "sha256": "93cbdba75efea89203e5f58648e2921c1f4dbf1366312258ba011ab3ab200573",
+      "bytes": 1097154
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_Normal.uasset",
+      "sha256": "ee0161c23eb04b47526de3b032f8a567049d3fde9c23831ee514102703084adf",
+      "bytes": 956409
+    },
+    {
+      "path": "Content/Items/Consumables/DalishiCraft_20261202/Textures/T_DalishiCan_Lid_ORM.uasset",
+      "sha256": "7b85f4fe223078ac1ecfcc1d88476c03c95138af71d314876d34e86f7826bc00",
+      "bytes": 716906
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-CRAFT-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-CRAFT-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-CRAFT-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

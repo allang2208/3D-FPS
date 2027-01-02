@@ -1,0 +1,88 @@
+{
+  "id": "IT-POT-LABEL-R01",
+  "revision": "V2_WaistBand_20261220",
+  "author": "Tools/AlchemyWorkbench/author_potion_waistband_v2.py",
+  "recipeSha256": "e9ad0987454cb8a10040e97779373a3219f586c5b5e96f7ea4d4416e705eca21",
+  "root": "F:/FPSGAMEData/ArtProduction/PotionModelUpgrade20261220/LabelsAI_R2",
+  "specs": [
+    [
+      "hp_potion",
+      "HpT1",
+      "kraft_ink",
+      0.03
+    ],
+    [
+      "hp_potion_medium",
+      "HpT2",
+      "ivory_bronze",
+      0.08
+    ],
+    [
+      "hp_potion_high",
+      "HpT3",
+      "slate_silver",
+      0.08
+    ],
+    [
+      "hp_potion_special",
+      "HpT4",
+      "black_gold",
+      0.04
+    ],
+    [
+      "mp_potion",
+      "MpT1",
+      "kraft_ink",
+      0.04
+    ],
+    [
+      "mp_potion_medium",
+      "MpT2",
+      "ivory_bronze",
+      0.04
+    ],
+    [
+      "mp_potion_high",
+      "MpT3",
+      "slate_silver",
+      0.04
+    ],
+    [
+      "mp_potion_special",
+      "MpT4",
+      "black_gold",
+      0.04
+    ],
+    [
+      "stamina_elixir",
+      "Stamina",
+      "ivory_copper",
+      0.04
+    ],
+    [
+      "purify_elixir",
+      "Purify",
+      "white_jade",
+      0.04
+    ],
+    [
+      "focus_elixir",
+      "Focus",
+      "indigo_silver",
+      0.04
+    ]
+  ],
+  "raw": {
+    "hp_potion_raw.jpg": "f363819a193eb417ff174e9958ed281839b5ab7700e56514a50d39d74f985977",
+    "hp_potion_medium_raw.jpg": "2a77bec2125c9cc59b926b6cf6c5fd2b84fc29f619bb0a5b96e76d8e35affd44",
+    "hp_potion_high_raw.jpg": "e0b2e5934425e39f6632b40a46f2ce2a0090f1c09760655ce34e6104fe8249a7",
+    "hp_potion_special_raw.jpg": "98576967425bd78c972b7109f6569f9c9304572b70c9554e930a3fc472c42cda",
+    "mp_potion_raw.jpg": "fc9c36d2d842f72af4abda80923912312d72a261b13600663a78766310c46807",
+    "mp_potion_medium_raw.jpg": "70954d55acf0512af6aa6eac941d294c267108c0dc38f4bcdbc7fc2fd10960ab",
+    "mp_potion_high_raw.jpg": "f3f535e80bbd9ec2970ab865a8e3157095350c96d858216fb6a21fc732a8f046",
+    "mp_potion_special_raw.jpg": "03da8be49faf23b5167631b8df6ca25a44e4eded6f73067aa97c1dfc1ddf05be",
+    "stamina_elixir_raw.jpg": "36b4a3e6072a5784c635fb2ed26d0b1879ed62e4665f01c6bfba45122ab9c189",
+    "purify_elixir_raw.jpg": "6a64ac54a2a8d2ca3051c022d5a017f469492f4f09270ea3373be33b3a7538e2",
+    "focus_elixir_raw.jpg": "b58ce512c30db27897af8cb38c3852591127304a2d22e645cea95f9115c31545"
+  }
+}

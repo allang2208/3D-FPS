@@ -1,0 +1,1080 @@
+{
+  "id": "BK-FOLIO-R01",
+  "title": "《装备与武器设计图册》实体与展卷",
+  "definition": "equipment_blueprint_book",
+  "scope": "仅补装订模型三档、展卷模型、拼图框与五块拼片的重建复取及阅读、背包、掉落关系。图版和书封沿用 IC-BLUEPRINT-R01，不重复核销、不改动原批次。",
+  "baseline": "equipment_blueprint_book · 20261216-FolioLesson 与 20261230 材料统一修订，沿用 IC-BLUEPRINT-R01。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/compare.py": "6a7cf57834725500f85c0844e583726b38e36aec3cb1e949708fd7a246136295",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/entry.json": "a5ff6c4a32585935dee4710d174029fbfed59f209f110be71ece20f3bc2004f1",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/produce.py": "8eb64888105d52adba7c0520dea6d5d2272afe062a7523a695cc0cf0ad046e3b",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/README.md": "f1e0a9efe964567f8f9981a97f27e7b1655361201c670a3f9bf72fc936803fc4",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/FOLIO/rebuild.py": "fc3ad6ccf815e4a86e4adee438cf73a0f881bcf995eaf120ddffd43cb5cea906"
+  },
+  "formalFolder": "Content/Items/EquipmentBlueprint",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Books-20270101-01a2cd38/BK-FOLIO-R01",
+  "backup": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/书籍/BK-FOLIO-R01/Books-20270101-01a2cd38",
+  "summary": "装订三档、展卷、框与五拼片共 10 份 FBX。复取 114 组数组中 112 组逐值相同，切线分量最大差 2.39×10⁻⁷。GLB 及 3 图一致。沿用 IC-BLUEPRINT-R01 的 127 张图版和 2 张目录图。",
+  "retained": "实体装订与阅读器各有入口，拼片和书壳独立保留。沿用图版与图标回执，不复算历史清退；旧宿主已由原任务明确保护，本次不接管。",
+  "method": "无替换",
+  "inputs": [
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp",
+      "sha256": "39829abc1bc4a6d743a5ca2ba94b1184fb3e6714e8b2c0ec0e26d9c4376f126e",
+      "bytes": 19286
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "sha256": "27e32490f8e4b01802b22b6a011b4208cc5b017b6b6512680b4982467aa26daa",
+      "bytes": 76884
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp",
+      "sha256": "42219b2943574ebde479b7b7ecd0ae5f33b96ecf90d15f0b3c5132ea51cbe05f",
+      "bytes": 52917
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp",
+      "sha256": "e027a596b52003d60e232726bd87b7744e86c56b7e625acc6d295c7b2bbcf854",
+      "bytes": 104417
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioCollection.h",
+      "sha256": "52990cc6a90f45ce4c6f710577626badc20f417375ae8e69533c1a8e9cde55bf",
+      "bytes": 1989
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioDirectory.cpp",
+      "sha256": "b709f798eb90c8a79cd6c3239c81ba079075cc44cb6ad680c8c2b6ed0035e25c",
+      "bytes": 9395
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioDirectory.h",
+      "sha256": "ded35bbec6232a1fa5268d6ea45090b9b986a5a789a8bf9249abb2ee61ac5d5c",
+      "bytes": 2534
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioOrnaments.cpp",
+      "sha256": "f2c02caf6aef40ea31f843eb70b391e9ff9fb23968b4269a2c1802cd9303ebe5",
+      "bytes": 4634
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioOrnaments.h",
+      "sha256": "7aea02a937b8e668596d8b6f49044652b92356462eea1f2b4cdd557b8c61089d",
+      "bytes": 383
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioReader.cpp",
+      "sha256": "77700d46b0d006a6fda39b2c08fbddb52716c1f785831290b445555a95965c10",
+      "bytes": 42615
+    },
+    {
+      "source": "Source/FPSGAME/UI/DesignFolioReader.h",
+      "sha256": "6320c5008e9cd37abbea4a3583a24ba3ae134da9382e6bd0e0f1855cfc37eaec",
+      "bytes": 1479
+    },
+    {
+      "source": "SourceAssets/EquipmentBlueprint/README.md",
+      "sha256": "a8336d41c4e3fef68a60b2a3654eef86f886ec6d2865ded2d0a67a5e7677d370",
+      "bytes": 6058
+    },
+    {
+      "source": "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/IC-BLUEPRINT-R01/pages.json",
+      "sha256": "9f947e25a5823bbfd61bc0abb36435bbab960a58dc5191daa46e81e91f67d98f",
+      "bytes": 166366
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/Admission.json",
+      "sha256": "b1b432b97b827691ad6e59ad42dd2ddb7163b169dc190944e5a3672c7e54dac7",
+      "bytes": 13068
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/Backups.json",
+      "sha256": "ae9a1eefb6a5cf90415c1ce4b65b85088588820e18161458413721b50e743110",
+      "bytes": 1555
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/checkout.py",
+      "sha256": "ce20545c76f93e92b0866971bc57fb7402e2f33e77275137062ede90629f0e9d",
+      "bytes": 2460
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/closeout.json",
+      "sha256": "4033d1aa0278871f1346aeac33a36d5bb5e8ea6208d198153ddac6fbee806861",
+      "bytes": 1911
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/PlateIsolated.json",
+      "sha256": "2f6099b2cbdfefdad3c001998e2566e8309c1f6bc11fea3a2f4a3f7e88f62ba9",
+      "bytes": 58333
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/PlateOfficial.json",
+      "sha256": "21b729a8e4bcae771450d99d0df23dacea509c6a0f1a6dbba9008ca6a2a399e6",
+      "bytes": 58333
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/print_pages.py",
+      "sha256": "3e0f6ab6a6db61a8d75e4c24628c087adf4a4104f3d8ee8c385b17d22151d529",
+      "bytes": 3619
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/README.md",
+      "sha256": "303c75c599c1c3a239182cf0cf12a1038a063ac7a55ec0b5b636438a86e7a45e",
+      "bytes": 2107
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/Retention.json",
+      "sha256": "1cd97bfc7c9fe23dd3684153841ef34b4abd8b0a8a28f79d4957e256fb7a8410",
+      "bytes": 1679
+    },
+    {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/Retired.json",
+      "sha256": "3460e1a8af22db7c39c6cf05866e4aeec359e268ad359f07d451df4168f3a50c",
+      "bytes": 501
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/armor_patterns.py",
+      "sha256": "2588fc02197e278b426447f27e17b9a4f758128df5077f1f4a46a5f0cbcdb2a1",
+      "bytes": 5739
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Closeout20261216/assets.py",
+      "sha256": "e9094eacedaf2cc05176f9785bdae46fc47c7908bac121d8ff0a257c89a7972a",
+      "bytes": 5172
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Closeout20261216/catalog.py",
+      "sha256": "1213090213ebce3123d44b3d831f9bf297fa30115740f3f36a314570a533e95c",
+      "bytes": 8602
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Closeout20261216/release_metrics.py",
+      "sha256": "ccedf42dc31bdbf528d7a01ca3c03df55bacbb9543b2f0bec9358b3dfbc0968a",
+      "bytes": 3223
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/folio.py",
+      "sha256": "f13294c241a5ea4237e6011afb5017c86db5eb5bff48e4e712f636702ff398b0",
+      "bytes": 15338
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/icon.py",
+      "sha256": "01a76d81c5060744a3cc36987987e437a1dc907e786cb10e544925249ff974d2",
+      "bytes": 2823
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/import.ps1",
+      "sha256": "228ea6859e03485a7b7066a2888c3b94d49b0200ac3ed768cde788e90d13b4a1",
+      "bytes": 2064
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/import_ue.py",
+      "sha256": "9e2ade4fad463f1c784716058d186a50db129c89897014dd04e407513972ecba",
+      "bytes": 7239
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/item.json",
+      "sha256": "5431cd5a41cb7255935e15eca74363cc4ba7c493de56eb29eeb62e3accf6edb6",
+      "bytes": 809
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/catalog.py",
+      "sha256": "41c7199ae0a276bf9dee2fa2fcd633ba58b4f4b112b19b71dd2f3f08011ea657",
+      "bytes": 4482
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/generate_modification_plans.py",
+      "sha256": "135fa0b1921aaec8e6cca90149197e7fb69b4c8712a3553fbdf715ba4c56d9a4",
+      "bytes": 30743
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/icon.py",
+      "sha256": "2eb9b7b7cc752a7844ec63626f0355e2286599ce823865f58ab0ffa7a84c9119",
+      "bytes": 2870
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/import.ps1",
+      "sha256": "1cf1f34b564826ff38a56c8b24be5623fd7dcd9d6a6086d2274df88599fa35a7",
+      "bytes": 1998
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/import_ue.py",
+      "sha256": "6ef2f6ceb91b949b9ce4266bffc81892346bdd5233f5f4a6d8b20ef61a86991d",
+      "bytes": 1867
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/pages.ps1",
+      "sha256": "9dd5b1501c86d2f8fe3afe93c08a185b149e290d74f4bdf97f00f99bf3111465",
+      "bytes": 1997
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/pages_ue.py",
+      "sha256": "ed3750fa05eb967f97a7ebd707a9241ddf47001235ff71b18125d675d9a7e888",
+      "bytes": 2348
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Learning/scroll.json",
+      "sha256": "96be93d6c663006cd42130a5a88e5bfcbc3fcfc09a8ebce302a3b6e0c1f1d7ec",
+      "bytes": 125
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/catalog.py",
+      "sha256": "f20d1c1892e7e906798a84d0607850b80bbf1e95c110783d24340a33f663a326",
+      "bytes": 2892
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/copy.json",
+      "sha256": "b14f77293210e26b3619a4c678a50291d861dba1df8033a07cbb5e3bb5131f82",
+      "bytes": 2331
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/field.cjs",
+      "sha256": "7f5ee172a2465a4400523d19e255458fcc1351830d46417e4324ab346d9f732a",
+      "bytes": 3149
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/layout.css",
+      "sha256": "57f36d5459231f15f7e3bfc5e0ed998caf3dc75ac4a2566f9778b26167501e91",
+      "bytes": 2967
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/print.cjs",
+      "sha256": "0aa179813988d947f7c899a6aee3b0877fb75bf832e8023a55f45744aab2ce60",
+      "bytes": 7414
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Backpacks/proofs.cjs",
+      "sha256": "076182a86a8a4da57d1e0f20d87c8817b6267fe43ed82ff87adb527957306240",
+      "bytes": 4082
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Bows/critical_tuning.py",
+      "sha256": "3b2c06444152a9d08755d31cc72fbbd3a7478db1951b8467a4ede7aa73db46c3",
+      "bytes": 3269
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Bows/pages.json",
+      "sha256": "a780e2e3e4ecd6692d00410c9d38a92832fa34b2b2094a8884f3d21e4d49a9ea",
+      "bytes": 648
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Bows/publish_costs.py",
+      "sha256": "f8cc0d5578c0ea3a49742ff0f6ba33494da5205502327a3632c0057cc8ca6a96",
+      "bytes": 2575
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/collect_proofs.py",
+      "sha256": "9e13ea6909a1d8a221dc3aff1fc653291622a10b0b0800d93569902f0288c993",
+      "bytes": 1065
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/compose.cjs",
+      "sha256": "3bf75de517633eeeeb60c8cbd99cffecccf8dcb512af657c28ae0168ea0f2d0f",
+      "bytes": 4560
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Engraved/import.ps1",
+      "sha256": "c719f72d104864c4640791554863a94c15e635355e417e6cd47ca9966a9353af",
+      "bytes": 2015
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Engraved/import_ue.py",
+      "sha256": "7775334cf793eefc4295d0a06a99abbae9cf412069cf9b5a67e59193ad3f7197",
+      "bytes": 2275
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Engraved/layout.css",
+      "sha256": "d8aaddb0efe346276f62b796b3872f9dbc38f6374820e375997fbe1514475f2f",
+      "bytes": 6704
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Engraved/ornaments.cjs",
+      "sha256": "ea02c956f6c246d1b2da013fdbac94de17b61dabce332abeb17bede0caeb98e3",
+      "bytes": 4743
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Engraved/spread.cjs",
+      "sha256": "f495774a80a258456d0f28be7c6b3effadaa1d6d24266c7d402b2de91d93f647",
+      "bytes": 11439
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/finish_cost_pages.ps1",
+      "sha256": "a0344705b2162790af1f1004ef4e68d0dd0e5b8e7a244d7921814540393372a2",
+      "bytes": 3364
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/folio.html",
+      "sha256": "e23a254f70f923c649c87c968b5ae6804b0e7981b24082e3a2630ae923c6ce43",
+      "bytes": 5149
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/folio_costs.py",
+      "sha256": "68ce11a94c4bff0d816e85e45e5d951cf1335ff2322e2506aeedd447db49fada",
+      "bytes": 3344
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Heavy/armorial.cjs",
+      "sha256": "8639c4e6c9c73f55981f4f34f2b0e57fdb52bd7125def3b149a85aa8463e7e4c",
+      "bytes": 1516
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Heavy/copy.json",
+      "sha256": "227178bcfbe0ab68e6d798beb5f8e2609587983825865fafe6e67787a09d9d7a",
+      "bytes": 4178
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Heavy/heavy-designs.json",
+      "sha256": "2552586df25898cdee19bf8e5bbf53ac62cae1e57d5e4f6196a6a4e9fcbd9c7d",
+      "bytes": 1022
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Heavy/layout.css",
+      "sha256": "cb84d0543c412606f338e5f0bb32517ea9d363cbfda84acc55ffb9ff9fcc377b",
+      "bytes": 1613
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/import.ps1",
+      "sha256": "f9e00a21135b7c1f80caa36d412d7796d6f7ccdaff1226ed3d4aab3985390afc",
+      "bytes": 2003
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/import_ue.py",
+      "sha256": "2ee336c7dc0ba7f476bbef58e0e63f868e1ee580b90f2acd3b46f51e2b11b4cb",
+      "bytes": 2241
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/MachineGuns/costs.py",
+      "sha256": "18d170b553ff806503528986fc4842a34aa11facaa3b9adbb0925c7ceb3d902b",
+      "bytes": 305
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/MachineGuns/pages.json",
+      "sha256": "19ac7ebcea64e2cd83984883cdf2d1db1822db6a0efdc66e5b671837e9c7a8e2",
+      "bytes": 600
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Magic/catalog.py",
+      "sha256": "82242931aca32f03f263b380fa2c3157a8727cec280b8131138af896b9910927",
+      "bytes": 5116
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Magic/celestial.cjs",
+      "sha256": "c0e08fa7159a348627d71faa47c854c6a9d1541f107c04238429d42d2a9a7ed9",
+      "bytes": 1104
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Magic/copy.json",
+      "sha256": "9ca6bebbf90e7663cedd0b0cb738164bbca34a3af8a7a6c96b6cf20e4cabf70c",
+      "bytes": 2728
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Magic/layout.css",
+      "sha256": "e794bc82bf7d95a499c467ffafc12556acf98501f72068ae7ce8f1e84f925c86",
+      "bytes": 1424
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Magic/magic-designs.json",
+      "sha256": "af01b735e41f3149b85f64ab50344de14195f5ea565487122ee5a46947ba25df",
+      "bytes": 764
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Marksman/copy.json",
+      "sha256": "a2aa4fe2e3623df6f2a123fce8233b035b6b0421cbf85d145615ac067339806c",
+      "bytes": 1694
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Marksman/layout.css",
+      "sha256": "8fb2b851d92d52e64904e4a7edd8ae66bbac3bc7a25ee08903bc7d7af4397499",
+      "bytes": 1674
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Marksman/marksman-designs.json",
+      "sha256": "0b397cb58658b33b8cc937b479dc6fa5d62144732f3e48e4cea28025bc41435e",
+      "bytes": 565
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Marksman/woodland.cjs",
+      "sha256": "f8f15443681be6eb0e31709ff6e99bda4c9777684050801d24d2f21f5c176aa8",
+      "bytes": 1479
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/OneHanded/catalog.py",
+      "sha256": "996e2204d06d0b17605577fccfded4dfb25c4386226b458b1d4c28600f73fc6f",
+      "bytes": 3817
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/OneHanded/pages.json",
+      "sha256": "60192876c1623437691aa4bc139c389456592218b50636c85f82b8b1a54578d3",
+      "bytes": 1250
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/pages.json",
+      "sha256": "0991a61ae56d6224f2ef38bc330bc0015642bb45ab1c45fcc5c4541c1d4316aa",
+      "bytes": 725
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Pistols/pages.json",
+      "sha256": "729129c5a2e54f997cf965f21cb080fbcc1dfd93249aef4eca717bb2678eaa00",
+      "bytes": 1805
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/costs.py",
+      "sha256": "504c29141c17823df5eda1bce7355cfe35e775d899d1cc9e53f1ef26fbfbbe02",
+      "bytes": 2267
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/import_ue.py",
+      "sha256": "6386771bc3a1067d17796c461e7c42571a09a4ef5fa447d91d10feb7942e1c6c",
+      "bytes": 3371
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/pages.json",
+      "sha256": "615c074de0e230287ef79d6cbb53a48bb4b5b625934953a39f9aa3577f2465b0",
+      "bytes": 2005
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/print.cjs",
+      "sha256": "525732ebdef66e36ce7a47830714e762fcefe19f1508678e85678b9d69d77935",
+      "bytes": 13570
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/publish.ps1",
+      "sha256": "c79dcda99062b602c7b60fac06394a359830cd49c374e3ea80e8f13e464d4e54",
+      "bytes": 9025
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/review.cjs",
+      "sha256": "e2943a363c28e2ebd4ac3ac4c70615a638ea78d9f3b0ea184bd67382d50ac722",
+      "bytes": 2193
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Rifles/rifles.css",
+      "sha256": "c64c0771361adfb438900ff2420ebde1f5798d7f359b41cb0d347f523fa804b6",
+      "bytes": 4109
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Shields/catalog.py",
+      "sha256": "28736d5772056fe90e8989946f9320f5419f3538759ba2fa3ee11799a6ed87f5",
+      "bytes": 2250
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Shields/pages.css",
+      "sha256": "52c52266292aff609a57b9e2fdabfc1a1642dd1d394f3f8f1553972c79fa3a5e",
+      "bytes": 1456
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Shields/pages.json",
+      "sha256": "2dd6d3e8cb02943867cd34d81d909791a1c0cfab2b6ed675a8bab5bf14d594db",
+      "bytes": 219
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Shields/spread.cjs",
+      "sha256": "9ded62e2607453836ce6c1f6e126fce5f1935b05e706be5f2ebb87d267c8ede0",
+      "bytes": 3448
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Shotguns/pages.json",
+      "sha256": "7c63543d3f8cfbe5f128b6bb85c51907bfc6c43de1c3c6bc508aa68890a5dbe7",
+      "bytes": 985
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/board.cjs",
+      "sha256": "88d0f27a6a2b03ea783cbede58241fa07ed4a54a06923a8571c76aac943eb8cd",
+      "bytes": 4394
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/catalog.py",
+      "sha256": "c8289ca93f80d7a16191d4f1a7fa3a6c331ed96aff46be98f0adc6c33408756e",
+      "bytes": 5893
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/critical_tuning.py",
+      "sha256": "a45a8639e2be301f0c054ed46dbbc49ebe347380a2a0bb45645ac9521f477843",
+      "bytes": 4920
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/import_ue.py",
+      "sha256": "677a69dd49090ab0d6ade2584aea87fd51ed4c604fe039dbe8bc724e88c966c3",
+      "bytes": 5366
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/pages.json",
+      "sha256": "cf5dbdc17d8208025612de9dc9c31671225d422ff0c3898a0ce9060a512c8084",
+      "bytes": 526
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/pieces.py",
+      "sha256": "7f0db3c2e6920d7a1d6b4a7de0505ed31cc9d96258ab20357cfb2c25dcec76c3",
+      "bytes": 3930
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/publish.ps1",
+      "sha256": "9d0d52bd9e21773ae7cf660486f28710c6cf4b1540c68649c171f7dc7cf28cdd",
+      "bytes": 3958
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/publish_crit.ps1",
+      "sha256": "9ded5649f0254257c7deefa4069d75000f7e45dda62911a0535dd106b685998d",
+      "bytes": 5491
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Snipers/update_open_editor.py",
+      "sha256": "661b54a1dd46811b48526f3cfb6d84047f68756f222420dfb2fbd66d53061930",
+      "bytes": 3295
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Staffs/catalog.py",
+      "sha256": "9c2799d7134e129d60eafc53b12d511f0a1c865d0d7c25e14a3f19d0d35da595",
+      "bytes": 1963
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Staffs/pages.css",
+      "sha256": "0410d3803a1ed9c0b7a05d8a6878260d340b8f1ab6f02c8a2a6c5de8c236b070",
+      "bytes": 1191
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Staffs/pages.json",
+      "sha256": "102bdcd03f1543d5fefab53797bee6d08d564c85a7bb5609b3f0d1b7397219a2",
+      "bytes": 214
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Staffs/spread.cjs",
+      "sha256": "21c2fef1bbd964d547d76e952c7668894806b559051cb0e155a83dd646a3de1a",
+      "bytes": 3422
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/catalog.py",
+      "sha256": "bacd9c77389fd099d231ba542ac2014bd21a939bb5b9ddea0629c960bd438794",
+      "bytes": 3650
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/copy.json",
+      "sha256": "00bfa44f74906c0c582158fc2fc8749e15567eeaeb4a32f1d91f70924934551a",
+      "bytes": 3079
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/layout.css",
+      "sha256": "c7afbad0fd060d001e7f084563380048ddc7236b5db5520aeac99bf285d25730",
+      "bytes": 7576
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/print.cjs",
+      "sha256": "3cc9eb1fb50039e34fca88b21dbc8cbea2a9ac887d38f5a537fed9b4516590d1",
+      "bytes": 17331
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/proofs.cjs",
+      "sha256": "982d635d0a1ef39db550bf58c152553051b62e36d2e046547d0ba27093d57c92",
+      "bytes": 5283
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Tactical/tactical-designs.json",
+      "sha256": "222b4e33821434226a560a391128e4ee63a9186cd1e3cdf271c3a5a157f178a6",
+      "bytes": 871
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/TwoHanded/catalog.py",
+      "sha256": "cc5a133f1b370d530f917d4e45423e0730ca451fadc46b8385eb018e9c3b83e0",
+      "bytes": 3727
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/TwoHanded/pages.css",
+      "sha256": "7ba94d9604f548581aa72700ee09614ce19b77f080eb209ce289a7bea8392185",
+      "bytes": 1190
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/TwoHanded/pages.json",
+      "sha256": "be33497273b60869768030a65efdcdf61f30d5af79cc4c013388bfb12bf781de",
+      "bytes": 3295
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/TwoHanded/spread.cjs",
+      "sha256": "5efddc4c8c24cf92b101c6cfd5b30969f7b9f3a88fd47a315bccb07d69092459",
+      "bytes": 3982
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/update_cost_pages.ps1",
+      "sha256": "e29d423c4f0ffd6ba38ffae04ec5fc3395e333049a4d48c8edafa7602a920951",
+      "bytes": 2106
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/update_cost_pages.py",
+      "sha256": "70db756cdc85a13761f0ad6bc45a0ee11e03e9ea294845a86da4219753290add",
+      "bytes": 3349
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Work/copy.json",
+      "sha256": "5266199bc80e286c47e6f66376ca674c7f60888eccff16dffeb4aa223f5f9db0",
+      "bytes": 843
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Work/layout.css",
+      "sha256": "8ae0a6f4310b4ad8208f011ec4d2f18c8bd1c2349af4796c508cc43839adeb2b",
+      "bytes": 1249
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Work/pattern.cjs",
+      "sha256": "88fb7776441ef581f73ce383817a098bf732d8b7e26db11371e670406a076844",
+      "bytes": 1458
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Pages/Work/work-designs.json",
+      "sha256": "f7009b0d4835423c50b3c86798ea6e8f20fbebdba69c60bbda5ef0f6a8f88d51",
+      "bytes": 349
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/portable.py",
+      "sha256": "f1dfc077a54f0154d321d89789e2c95d0e8c9bda112a0dd94b01070b41d01478",
+      "bytes": 796
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/publish.py",
+      "sha256": "62899ee51eb29859991f7de78c9e2020151f3a432689f2490410ed231f286c46",
+      "bytes": 1893
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/publish_host.ps1",
+      "sha256": "f63534d4a82541d6f39c765ba5b4704dda4c5a89306f844dbe8280e23d3f7295",
+      "bytes": 2160
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Reader/case.py",
+      "sha256": "c272c0ed3fddc2be1dda1c6f1da1927463eef48d7adf2cff56b437964eb2ccb8",
+      "bytes": 8280
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Reader/import_ue.py",
+      "sha256": "b62f5861177837264698f8240394c296183f764c2859aef8c329e4c8ddb9f8ff",
+      "bytes": 2970
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/Reader/publish.ps1",
+      "sha256": "061f7d6812ca5822d0851b81b4d978340829c188f675d50acc2741fce6afb15e",
+      "bytes": 4044
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/reimport_material_unification_20261230_ue.py",
+      "sha256": "ab667e0bf038bd454928c7db1c695128938afe433b13cb61651fe194e9cde8cd",
+      "bytes": 8212
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/reimport_priestess_guard_cuirass_20261230_ue.py",
+      "sha256": "09b74080190218ed1c53bbe05be38430db72a28fdd1eeb722701c7bb8b7745be",
+      "bytes": 4802
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/stage.ps1",
+      "sha256": "36029e282ac6bf79f40d3da024f169097a4e3227f2d7c90adaf7c7b6e8a7a228",
+      "bytes": 2310
+    },
+    {
+      "source": "Tools/Items/EquipmentBlueprint/stocks.py",
+      "sha256": "061b22facaba8039bed59d833f21796d184d3631e1fd0a1b38201f4839108bfd",
+      "bytes": 6857
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-OpenCase/geometry.json",
+      "sha256": "86930961808e4d15421a0565b08786b4a816b33a8d52405a4811603da2ce66a8",
+      "bytes": 383
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-OpenCase/OpenCase.blend",
+      "sha256": "fbd93fa25e389fd088a919099b2b76ea99e8c539dac5904a27ed2ef8ce5648c8",
+      "bytes": 23785452
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-OpenCase/SM_EquipmentDraft_Open.fbx",
+      "sha256": "a6ab232bfb0631c2e7be21add799bb5ff4651fa05ec5243ead5232eba78dbc89",
+      "bytes": 951724
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Artwork/Cover.png",
+      "sha256": "ba176b52933ce558fb29ae905d6167b526e92cf1c88fefc2b9c25323532dd737",
+      "bytes": 3822537
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Artwork/Cover.prompt.txt",
+      "sha256": "3f15093aff7ba3ece091d9ba72759e280b072c05d619e0b5a01d8bac388a2889",
+      "bytes": 2564
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/EquipmentBlueprint.blend",
+      "sha256": "c608581af7cc7c597baa43a2b821ec627708e9377a91ee29746ff5f6580da0f9",
+      "bytes": 27750117
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/EquipmentBlueprint.glb",
+      "sha256": "3d68a4629466581391de1ea408243a300ca3254aa92e7ed3a11f4f58ea5ebca6",
+      "bytes": 28120044
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/FBX/SM_EquipmentBlueprint.fbx",
+      "sha256": "dff27979a90ea1090a8c7dbfc238bfab8c2b6289a8efba5f393ceac9bcbb14da",
+      "bytes": 616188
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/FBX/SM_EquipmentBlueprint_LOD1.fbx",
+      "sha256": "5dfc8fbed63d14e89bb7b651a03c533f74d92a69d951d90742f7e864a048a212",
+      "bytes": 261724
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/FBX/SM_EquipmentBlueprint_LOD2.fbx",
+      "sha256": "fe049dfa49b2d2a003f89dc1e64fbae0e6137ec2fdc0f9339554f3313b223522",
+      "bytes": 58636
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/geometry.json",
+      "sha256": "1646044d0d629547162816a50630355b6509776306d73038aea51af0e9892926",
+      "bytes": 395
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Icons/equipment_blueprint_book.png",
+      "sha256": "45fc733035e7017631efde6fdee773e78056b6e8627c5a2644309ee55db64ae2",
+      "bytes": 364771
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_BC.png",
+      "sha256": "0494ccf0f07d9f56923304ac2cbffc61f1f9878f4dde24702ca3a0574835d64a",
+      "bytes": 8125499
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_N.png",
+      "sha256": "4957f915343bc47e94c17abeac12921db148c984a26804d91f75d9b3c0ba7430",
+      "bytes": 9054393
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_ORM.png",
+      "sha256": "3ccebcf83ccc4647d647634675dc8b187e7af6418a7c76af0d289c84087e0c0d",
+      "bytes": 6693745
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/FolioPuzzle.blend",
+      "sha256": "89d50981cd661ee95db75b293bd8cd6a1d3912f7e000b7f57601138dbaeb237b",
+      "bytes": 1842230
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofFrame.fbx",
+      "sha256": "b8ec65434b829bac72bb8f2f90061b84b04b3946c999fc89e0c0b858d959e6e8",
+      "bytes": 112652
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofTile1.fbx",
+      "sha256": "6f5f88d7155d6b4457fe0c95b6b70966cbd9059cf76e0a480072a7a5841e7ba7",
+      "bytes": 42668
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofTile2.fbx",
+      "sha256": "18b89438aba1dce9e0ccc24f881025c552500ade9edb3d007ef86ee28d27d3e9",
+      "bytes": 42652
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofTile3.fbx",
+      "sha256": "1ea45e35c83455a69644cb93ecb56aba6851779ffa1468a79a04fb6d839dfb21",
+      "bytes": 42652
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofTile4.fbx",
+      "sha256": "afe71695f18c55fb260adcfbb913521f877ebe203f88f3aaee6c383501fe0679",
+      "bytes": 42668
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Mesh/SM_ProofTile5.fbx",
+      "sha256": "45faef71fac6eff169632c9a278c1378029d313d762967e998af2d9387fb2a44",
+      "bytes": 42652
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/plans.json",
+      "sha256": "c4d9fe31607141d07ba3be245ff6fe0229662206e3ab420afef0c6a14ba11ffa",
+      "bytes": 139704
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/plates.json",
+      "sha256": "6fa33ad054bee8142ec0d231bd5a00916c561fae74c4efce99ad65f331cd0ed6",
+      "bytes": 281
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/prepared.json",
+      "sha256": "568610dbec89e5fcbfa0569b0401e5dbed5080591881826a15e2137d78e9daff",
+      "bytes": 12844
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Snipers.html",
+      "sha256": "2e407a4cab371254867904b60ca17748cf55188899749a2c676273747f6ec7cc",
+      "bytes": 269716
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_ProofMat.png",
+      "sha256": "75952c294b4b38fcbb154bb136fdbc25e8cb0cccbce42261c689298321512ee1",
+      "bytes": 1719907
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_Workshop_Equipment120.png",
+      "sha256": "df0f6f2cb5b0fc7869e49df72bbe4819bbdd8cd47833cec982df40ff702bd098",
+      "bytes": 5865215
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_Workshop_ue_m24.png",
+      "sha256": "e80165547cc97b9b17cb4855dd445bae76b383ac82fa4ffbe5aeff1ba17fee50",
+      "bytes": 6889880
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_Workshop_ue_svch.png",
+      "sha256": "9afe911f9c47ba8aac565cc743314c985ca51fc5cfca45e056578d3af79b7269",
+      "bytes": 6912646
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/Spreads/T_Workshop_ue_svd.png",
+      "sha256": "35c02cf1220f21ae85d1889bfe567642952ea72368dbc0c957281fd7a57cf3fb",
+      "bytes": 6872015
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/T_ProofMat.html",
+      "sha256": "bcc62b51d319788d79af7fd6fa6a1db3fcc0138cf207bd1a9fdbe83a166382b4",
+      "bytes": 53188
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261215-Snipers/T_Workshop_Equipment120.html",
+      "sha256": "f80fa776566fceb3026bb657886095ef2becff1c9cce40184abe8e2abfd92774",
+      "bytes": 17653
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MaterialTierUnification_20261230/ue_import_receipt.json",
+      "sha256": "827fb5e4ce00349fd63c7a2092574aef167e4d1713bd4dd3b1f27d1f02effcd2",
+      "bytes": 46463
+    },
+    {
+      "source": "Content/ColdSteelData/folio-pickup-bounds.json",
+      "sha256": "cf4317ea0626c243be1e590a20042f08c2701818d066d7ab12f7f565cffa9f33",
+      "bytes": 616
+    },
+    {
+      "source": "Content/ColdSteelData/heavy-designs.json",
+      "sha256": "c027c58227e38e4b0781e0fdd1f8137bf22d227f92a1625614200360d33b9a19",
+      "bytes": 1230
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/equipment_blueprint_book.png",
+      "sha256": "45fc733035e7017631efde6fdee773e78056b6e8627c5a2644309ee55db64ae2",
+      "bytes": 364771
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/equipment_blueprint_book.uasset",
+      "sha256": "77914d1fec4a34002bd25398abae7410cb801b0103ecdfdd95814b544f8d72e0",
+      "bytes": 335230
+    },
+    {
+      "source": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "source": "Content/ColdSteelData/magic-designs.json",
+      "sha256": "af01b735e41f3149b85f64ab50344de14195f5ea565487122ee5a46947ba25df",
+      "bytes": 764
+    },
+    {
+      "source": "Content/ColdSteelData/marksman-designs.json",
+      "sha256": "0b397cb58658b33b8cc937b479dc6fa5d62144732f3e48e4cea28025bc41435e",
+      "bytes": 565
+    },
+    {
+      "source": "Content/ColdSteelData/tactical-designs.json",
+      "sha256": "222b4e33821434226a560a391128e4ee63a9186cd1e3cdf271c3a5a157f178a6",
+      "bytes": 871
+    },
+    {
+      "source": "Content/ColdSteelData/work-designs.json",
+      "sha256": "f7009b0d4835423c50b3c86798ea6e8f20fbebdba69c60bbda5ef0f6a8f88d51",
+      "bytes": 349
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/M_EquipmentDraft_Binding.uasset",
+      "sha256": "db39a9091442977fdb2334b0c1c036c9041079035cadf46870d6c04e11bb0140",
+      "bytes": 7477
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/M_EquipmentDraft_Plate.uasset",
+      "sha256": "f09995d15f2241620747c84311a8e936a58e9f8e6703de3eb91d2b099fe009e0",
+      "bytes": 7585
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Engraved/T_Workshop_Crystal.uasset",
+      "sha256": "3ac1e7706e6f04b75e62e55483daafa2a2bf3e17cf3b29b4d9f07c53f7979254",
+      "bytes": 8158565
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Engraved/T_Workshop_Index.uasset",
+      "sha256": "6b7b94dcad6f9ecb62e66e95ca973f3bf505631f8d09fa06b0803b0f6a6f1aee",
+      "bytes": 8176415
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Engraved/T_Workshop_Marks.uasset",
+      "sha256": "e1bae56a3fcd529619fafcedc691c3ca9b9ccbe2d0c3a305a57b247b5f624540",
+      "bytes": 767646
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Engraved/T_Workshop_Steel.uasset",
+      "sha256": "04a566bf712479d47f1ebfd6c3554f11d56c6b362b021941f1cca995664c0fa6",
+      "bytes": 8071032
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Engraved/T_Workshop_Supplement.uasset",
+      "sha256": "c560621c5133b1680f291c40a53d4932819d3993b642289c204b10f70bdaa29c",
+      "bytes": 7453035
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_BothKnown.uasset",
+      "sha256": "ab0d7407983bfc75dfa3be7ec9437ff9adb0c8eb0da6f23b32618de3ac797eab",
+      "bytes": 8182310
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_CrystalKnown.uasset",
+      "sha256": "b8f1cc5e2e65a03f3b5f9fafa3838768e2378df0cdac35000c98e0f4a20c780c",
+      "bytes": 8183762
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_Equipment.uasset",
+      "sha256": "e86efd653ac9512e27704f0419f6fdb086f5df5fe9e4cc49f78110af3f400305",
+      "bytes": 5833056
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_Start.uasset",
+      "sha256": "fb99afb6732940b7c7684461ed90bacfaeccfc2c7e0220fa1578ab57565edeb2",
+      "bytes": 8133110
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Learning/T_Workshop_SteelKnown.uasset",
+      "sha256": "95f1e7a5176ae9c5426ea7896734c43b16c38b820b001dd2676293baec0ddbad",
+      "bytes": 8130801
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_DE50Icon.uasset",
+      "sha256": "afe99c0cc67a7fb8347ef7587cb19ba4641a640483998faec4821ded3ab7abd2",
+      "bytes": 125806
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Silhouettes/T_Workshop_Crystal.uasset",
+      "sha256": "7692637f1a94295dc1a08613204cd4a7b9e644622e2b9851a78ed411781a5f45",
+      "bytes": 7947903
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Silhouettes/T_Workshop_Index.uasset",
+      "sha256": "52b71a420deea45ee776edb2405e2b57f0feed262dd2d9c58a8d63d913774672",
+      "bytes": 8178395
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Silhouettes/T_Workshop_Steel.uasset",
+      "sha256": "eb493c20b79af12550912d0b40ad73483185153343d31bf80333938bfcc89b42",
+      "bytes": 7866657
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/M_ProofGilt.uasset",
+      "sha256": "5a19b638b8c98c2443ac08614da9ff1ae627edfdba31b6352bb327215071a373",
+      "bytes": 6287
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/M_ProofInk.uasset",
+      "sha256": "e4934d4293f1ef9e681e411726d14d10eede18082faabd7f466f04bb807d33b6",
+      "bytes": 6253
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/M_ProofPaper.uasset",
+      "sha256": "815498c5875070e4b6831f81109ff382f5ccd95a501b3933d484224c285a3fa4",
+      "bytes": 7150
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofFrame.uasset",
+      "sha256": "10e98ac4a9c904305ff71a51c3dc816b5c33f5e6ee2c7a47c36c8fed036f273a",
+      "bytes": 71697
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile1.uasset",
+      "sha256": "2227105e103a5d339dbf58b79da6c08e35665b5786c31c5baab7548625ca3afb",
+      "bytes": 29113
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile2.uasset",
+      "sha256": "d54e63822c1b9251f7de245d1d7520c366c1835a10f6ee9bb65f56970c9bfab3",
+      "bytes": 29203
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile3.uasset",
+      "sha256": "56935aa6208aa314031bd7631e14d70523a2e3dfa81d6330074859f4020a70be",
+      "bytes": 29181
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile4.uasset",
+      "sha256": "48d41ad492604b79d28609a955fc4373b8b5062b093a305292f895b60204cecc",
+      "bytes": 29135
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/SM_ProofTile5.uasset",
+      "sha256": "e8ceb7ca2256923d27e80765d4ef0ebcb77e27269705333a151d2b618f2aa890",
+      "bytes": 29178
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/T_ProofMat.uasset",
+      "sha256": "8d40c470891f01053b757c8faed5de36a1e225e14f0ac99f5b063b22dffd5d3c",
+      "bytes": 1937056
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_Equipment120.uasset",
+      "sha256": "fec8337bcacdcad61d58a40907f4323fdc99a68c200f70ffba76ef64c957d99a",
+      "bytes": 5844346
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/Staffs/T_Workshop_ue_apprentice_staff.uasset",
+      "sha256": "de970e5a1e212d0f9696d2d247e0c4d91b2f93867b04f670d4c8abaff3706af0",
+      "bytes": 7980535
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/T_DesignFolio_Title.uasset",
+      "sha256": "2b73c38a2ea14581bb46c9041888c004d6547055c5b48f34acf2dd50a91682cc",
+      "bytes": 10154532
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Pages/T_DesignFolio_Twins.uasset",
+      "sha256": "363e8201fceab6b98504daacb3986a9e47fb70ad7abfe5294a4f212320032990",
+      "bytes": 9770815
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/Reader/SM_EquipmentDraft_Open.uasset",
+      "sha256": "995965d3d5b995f670617499145589d609a2e322396bd8310f902659b2f163c7",
+      "bytes": 473283
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/SM_EquipmentBlueprint.uasset",
+      "sha256": "e490039b60207f76961d83bd293b5868cdebd25a827b29d87dcdcb68014b7244",
+      "bytes": 588184
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/T_EquipmentDraft_BC.uasset",
+      "sha256": "6a80f382aa7c00aedf446e63699b3d21f96496cf9fda028d6ff4001aab48966e",
+      "bytes": 5042425
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/T_EquipmentDraft_Cover.uasset",
+      "sha256": "e6e07afe486d2d7b1720c590fa80904a197428fcba8539a7128dd1e8046765df",
+      "bytes": 3686562
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/T_EquipmentDraft_N.uasset",
+      "sha256": "c3bb2be5449af0e312189cc85640d0530f801bcf56130467265cd45ae91777bc",
+      "bytes": 10157739
+    },
+    {
+      "source": "Content/Items/EquipmentBlueprint/T_EquipmentDraft_ORM.uasset",
+      "sha256": "419418da14e2f0053d4a768ac5a420c135deb58d30998a6ee1a2a1af057a2faf",
+      "bytes": 6277385
+    }
+  ],
+  "shared": "详见 Consumers.json 和 Migration.json。独立复原时先回读 Baseline 和 Tools 两卷，按 manifest.json 在离线目录选择性复取。禁止覆盖其他分支。",
+  "runtimeTested": false
+}

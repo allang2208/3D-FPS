@@ -1,0 +1,83 @@
+diff --git a/Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp b/Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp
+--- a/Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp
++++ b/Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp
+@@ -8,0 +9 @@
++#include "../Characters/FPSHatHairDeformer.h"
+@@ -81,0 +83,14 @@
++// Stream and assemble the same groom, including the fallback for an unavailable hat variant.
++FObj ScalpStyle(const FObj& Head, const FObj& Headwear, FName HeadId, FName HairId)
++{
++	const FObj Styles = Obj(Head, TEXT("hair_styles"));
++	if (HairId.IsNone() || !Obj(Styles, HairId.ToString()))
++	{
++		HairId = FName(*Str(Head, TEXT("default_hair")));
++	}
++	const FName Adjusted = FPSFaceCatalog::ResolveHatAdjustedHairId(
++		HairId, FPSFaceCatalog::IsFemaleHead(HeadId), FPSHatHairDeformer::ParseHatHairMode(Headwear));
++	const FObj Style = Obj(Styles, Adjusted.ToString());
++	return Style ? Style : Obj(Styles, HairId.ToString());
++}
++
+@@ -399,2 +414,2 @@
+-		FObj Head = Obj(HeadsObj, MirrorConfig.HeadId.ToString());
+-		if (!Head) Head = Obj(HeadsObj, MirrorConfig.Body.ToString());
++		const FName HeadId = Obj(HeadsObj, MirrorConfig.HeadId.ToString()) ? MirrorConfig.HeadId : MirrorConfig.Body;
++		const FObj Head = Obj(HeadsObj, HeadId.ToString());
+@@ -427,4 +442 @@
+-				const FObj Styles = Obj(Head, TEXT("hair_styles"));
+-				FObj StyleObj = !MirrorConfig.HairId.IsNone() ? Obj(Styles, MirrorConfig.HairId.ToString()) : nullptr;
+-				if (!StyleObj) StyleObj = Obj(Styles, Str(Head, TEXT("default_hair")));
+-				GatherGroomsFromObj(StyleObj, DummyGrooms, Paths);
++				GatherGroomsFromObj(ScalpStyle(Head, Headwear, HeadId, MirrorConfig.HairId), DummyGrooms, Paths);
+@@ -580,2 +592,2 @@
+-	FObj Head = Obj(HeadsObj, MirrorConfig.HeadId.ToString());
+-	if (!Head) Head = Obj(HeadsObj, MirrorConfig.Body.ToString());
++	const FName HeadId = Obj(HeadsObj, MirrorConfig.HeadId.ToString()) ? MirrorConfig.HeadId : MirrorConfig.Body;
++	const FObj Head = Obj(HeadsObj, HeadId.ToString());
+@@ -621,4 +633 @@
+-				const FObj Styles = Obj(Head, TEXT("hair_styles"));
+-				FObj StyleObj = !MirrorConfig.HairId.IsNone() ? Obj(Styles, MirrorConfig.HairId.ToString()) : nullptr;
+-				if (!StyleObj) StyleObj = Obj(Styles, Str(Head, TEXT("default_hair")));
+-				GatherGroomsFromObj(StyleObj, Grooms, Unused);
++				GatherGroomsFromObj(ScalpStyle(Head, Headwear, HeadId, MirrorConfig.HairId), Grooms, Unused);
+@@ -633,0 +643 @@
++		bool bFollowBodyPose = false;
+@@ -642,0 +653,5 @@
++			Headwear->TryGetBoolField(TEXT("follow_body_pose"), bFollowBodyPose);
++			if (bFollowBodyPose)
++			{
++				Part->SkinCacheUsage.Init(ESkinCacheUsage::Enabled, FMath::Max(1, SkelHat->GetLODNum()));
++			}
+@@ -643,0 +659,5 @@
++			if (bFollowBodyPose)
++			{
++				Part->SetAnimationMode(EAnimationMode::AnimationBlueprint);
++				Part->SetAnimInstanceClass(UFPSPlayerHeadAnimInstance::StaticClass());
++			}
+@@ -648,2 +667,0 @@
+-			const FObj Fit = Obj(Obj(Headwear, TEXT("fits")), MirrorConfig.Body.ToString());
+-			const FVector Rot = Vec(Fit, TEXT("rotation"), FVector::ZeroVector);
+@@ -651,5 +669,16 @@
+-			Hat->SetupAttachment(Body, FName(*Str(Headwear, TEXT("attach_bone"))));
+-			Hat->SetRelativeTransform(FTransform(
+-				FRotator(Rot.X, Rot.Y, Rot.Z),
+-				Vec(Fit, TEXT("location"), FVector::ZeroVector),
+-				Vec(Fit, TEXT("scale"), FVector::OneVector)));
++			if (bFollowBodyPose)
++			{
++				Hat->SetupAttachment(Body);
++				Hat->SetRelativeTransform(FTransform::Identity);
++			}
++			else
++			{
++				const FObj Fit = Obj(Obj(Headwear, TEXT("fits")), MirrorConfig.Body.ToString());
++				const FVector Rot = Vec(Fit, TEXT("rotation"), FVector::ZeroVector);
++				const FString Bone = Str(Headwear, TEXT("attach_bone"));
++				Hat->SetupAttachment(Body, Bone.IsEmpty() ? FName(TEXT("head")) : FName(*Bone));
++				Hat->SetRelativeTransform(FTransform(
++					FRotator(Rot.X, Rot.Y, Rot.Z),
++					Vec(Fit, TEXT("location"), FVector::ZeroVector),
++					Vec(Fit, TEXT("scale"), FVector::OneVector)));
++			}
+@@ -660,0 +690 @@
++			if (bFollowBodyPose) Hat->AddTickPrerequisiteComponent(Body);

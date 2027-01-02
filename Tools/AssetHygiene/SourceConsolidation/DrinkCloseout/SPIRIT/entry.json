@@ -1,0 +1,14 @@
+{
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "fingerprints": {
+    "Chongtian_Authored.blend": "717c2e1fcb52a7bd8123af367335609235c704d2c8bdcdc3eecbca3d965f612c",
+    "Chongtian_Master.blend": "4edcf350f2684f8584e370ec3b9efc8a31e2c17243a2593baf0acf96b220ab4d",
+    "author_chongtian.py": "b4d1d796fccbe46148fdfb6a8c6ffec5d4a1a6333ba036e012b7e989163ba57b",
+    "make_chongtian_textures.py": "e61ba3f3a1e918c8840cec62b0707f0b0b8c6f9d75e43eb3b215a9e95b14d251"
+  },
+  "folder": "SourceAssets/Chongtian_20261202",
+  "id": "IT-DRINK-SPIRIT-R01",
+  "numpy": "2.4.6",
+  "pillow": "12.3.0",
+  "python": "3.11.5"
+}

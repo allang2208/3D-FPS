@@ -1,0 +1,82 @@
+{
+  "id": "CK-HEAT-R01",
+  "created": "2027-01-01T19:41:56+08:00",
+  "scope": "UE 5.8 三档源网格与 2026-12-08 19:11 炉具导出。仅以下配对受当前证据支持。",
+  "pairs": {
+    "SM_CookingWok": {
+      "package": "64858f31737b2b8f7f7da67d961363b92452a0c95967b70e4a514fd86b918ef1",
+      "recordedMD5": "8bbc2d2995ab34be874134816e5e178a",
+      "fileMD5": "df8e8a233ffceddf1a187cc6a2f52e3f",
+      "lods": [
+        "bee901f0b955cc8fb854f85da34f905eb913a2acc862205b33ee3a00526bcd65",
+        "9616d83de27e798acc04889a4ae44a97c138f187246e1eefce18735cfef05efa",
+        "af2651cc214ecbe12fe6c0dd208ee354e9371c531b239144e877ee57c9531a55"
+      ],
+      "sourceGeometry": [
+        "f994ed5fdf5b6bcc83f6b3c01d15c1cf4703d7fabe2817bebd15d0d4b5582581",
+        "17ddcce885e443c52b6c9ce855357dbf7d7fbd0185a23ef7daf60c184de1c888",
+        "a91173428bba519b3a2c9fbf8639df8de361c46c00b92047b752972a1e49e607"
+      ]
+    },
+    "SM_CookingSpatula": {
+      "package": "814a4b77736b43630b819a7ad64f13310d1bbffbd6fdb99f4d2b30797e84b627",
+      "recordedMD5": "0a0194794cfea3da8cbdb7be3ade130e",
+      "fileMD5": "6f3a651db5380c2a9369b21b4b58a720",
+      "lods": [
+        "ffbfdc4c1f8256c6c4768d6cbbd516aefe4aa57240478585ac403d555fc0d7b9",
+        "711881b24e4966454e182879a8823f8f26c0de80ee254d2a53701c7bb3dbfe81",
+        "18e2abbc48c9bd21468c9ce8188cb97005e02d4668bffecec03bb8ec9036d662"
+      ],
+      "sourceGeometry": [
+        "5c7ba200cf8a7940b79ab2d7a227e7eb12aff21dc2dc1757a9167de560256a0e",
+        "62ccf2d5d62de1a285ed3824c024f22695fb489f47a789217db9d7f1c2a8bd93",
+        "bd6d9192d6cc2f1e84125b050a2c9163a4b73875125e23bc9d5e967d92dfc40d"
+      ]
+    },
+    "SM_CookingHeatDialBase": {
+      "package": "268b0ec81a8767b46cc1e25e8b0e2b72b19fa76f2f6b750e6fcb0748bbabb7c5",
+      "recordedMD5": "067eadcdc8bac3a1adb809f544c40d81",
+      "fileMD5": "54dacea3e3238e4c37e4423cb5241510",
+      "lods": [
+        "03aa9905f8c4fb75ef6fdc339adfef14dccf952d2d4bd251b356c3957ec2a785",
+        "ba89cabca30d6fc19c3963fefe519c19397307fad8c4f3f1dd08247d0fdeecb1",
+        "a7a9334aec3da1d8d19afbf27b4d6f58bb9e714ee930ef82c3deea6ccd9b5659"
+      ],
+      "sourceGeometry": [
+        "13ddbc0f5b6383810a1da9bed346434e92434d54fce84c48b14c71d0bcc930c6",
+        "3db3d94ccd467ea74eb324aba1efb4acce7e702ca0273033a1d026e9d3dce945",
+        "63e2202303d4bfce33a90881827d6ead15dcbef721a1cda31de92ea939cae9e5"
+      ]
+    },
+    "SM_CookingHeatLever": {
+      "package": "42c9af2c5ccf1f09e2c040a0ad979cc06aa710db21b91a17fe21970108eb965f",
+      "recordedMD5": "fa26d5b620177f7906ce67132eb100c1",
+      "fileMD5": "8b6808a1d7dd21d3bf7e27c120a2b3c4",
+      "lods": [
+        "7d4cded3a580d69772c5c47060baa8e009f5909ab7221d7b8a8ba5f9aebffc90",
+        "4eb05cdbc1cb51981739a84e3055b7424c2e1f828fbe095bb21190128a008d6f",
+        "ebf04081fedde89e261267c9924e693063337078b920292f191c0babc2e48abb"
+      ],
+      "sourceGeometry": [
+        "e92c329fd04fc2c3e861e8953c154c4011f66f77d7e6456f34d4b727a5805f55",
+        "b7b797a79d9db3a316ce18db33a4c6b4bef59aae75041a573595ca5f2c81cc37",
+        "0ccc8b544c5534bf2643ca79a2e75bc7d2da3047c2e4bc5272e85074f23b3419"
+      ]
+    },
+    "SM_CookingKnife": {
+      "package": "ba4a26b4af2124b30d5c4ae6d2b64a804b02392b6ee52f797f6c2160e2e84f07",
+      "recordedMD5": "116ba9d8c697fc0a3cbd30e6d27f84d3",
+      "fileMD5": "116ba9d8c697fc0a3cbd30e6d27f84d3",
+      "lods": [
+        "5ee4ada519fcc0e448b8e52cb9753d9c2197ea66be671cebc4eadbea5332c807",
+        "b545ed7a8f0ebf4ad8d4f29b54783aaa4b35060fd6de315c026c601fe90635a8",
+        "55de3e4bb2e42b01314bcf8f430f1299f2978328e21e131c271623ed3ddb4bd6"
+      ],
+      "sourceGeometry": [
+        "964e2915279226b48fbe7bc1e60c1106aa6994925590471ca5b794220b223120",
+        "1c0bdb720d071806dde5b04ff9fa6df6df914319fd766a6bd33caa315e6822ef",
+        "37794d5f50325aeb0f88273a742d2c4ee8a6792333e52765d6b1e8f1734f7e78"
+      ]
+    }
+  }
+}

@@ -1,0 +1,477 @@
+{
+  "schema": 1,
+  "origin": "0639344722721304741-3e7eaa3fd1c7422282b9404d0054e9a3",
+  "objects": {
+    "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_AliceBackpack": {
+      "halfCm": [
+        24.165117263793945,
+        19.71453094482422,
+        23.0
+      ],
+      "keys": [
+        "ue_portable_backpack"
+      ],
+      "sha256": "fc2d9aeaa92b1300aa17cf3b8f9f1a8d0b6501ade2291fde63d12b0b03265600",
+      "path": "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_AliceBackpack.SM_Carry_SM_AliceBackpack"
+    },
+    "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_PathfinderBackpack": {
+      "halfCm": [
+        26.066505908966064,
+        26.81592607498169,
+        34.04905128479004
+      ],
+      "keys": [
+        "ue_pathfinder_backpack"
+      ],
+      "sha256": "cb963a36781b2fb5d9e0a481bc82c22480da1c84c91dafad9b2d13779effc2bc",
+      "path": "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_PathfinderBackpack.SM_Carry_SM_PathfinderBackpack"
+    },
+    "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_SpecialDutyBackpack": {
+      "halfCm": [
+        22.205007553100586,
+        18.81958770751953,
+        36.0
+      ],
+      "keys": [
+        "ue_special_duty_backpack"
+      ],
+      "sha256": "92950e1582baad97d46340f927bb5579956c98e58ceea7fe6c11465ca25ddd3e",
+      "path": "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_SpecialDutyBackpack.SM_Carry_SM_SpecialDutyBackpack"
+    },
+    "/Game/Characters/ExpeditionBackpack20261022/SM_ExpeditionBackpack": {
+      "halfCm": [
+        19.77463960647583,
+        16.359779357910156,
+        31.069873809814453
+      ],
+      "keys": [
+        "ue_expedition_backpack"
+      ],
+      "sha256": "d84b39b68649db7128b2db84b80b8c86688c877b0574662bff16b37e9df42ceb",
+      "path": "/Game/Characters/ExpeditionBackpack20261022/SM_ExpeditionBackpack.SM_ExpeditionBackpack"
+    },
+    "/Game/Characters/FarreachBackpack20261024/SlimFitR2_20261024/SM_FarreachBackpack": {
+      "halfCm": [
+        26.000000476837158,
+        25.36675262451172,
+        35.035377502441406
+      ],
+      "keys": [
+        "ue_farreach_backpack"
+      ],
+      "sha256": "e6832f70c2a3363bbdc41605e876507eeb291a9d822382ecfc3bddfa21d377b9",
+      "path": "/Game/Characters/FarreachBackpack20261024/SlimFitR2_20261024/SM_FarreachBackpack.SM_FarreachBackpack"
+    },
+    "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/EquipmentFit20261003/SM_SovietBackpack_Corrected": {
+      "halfCm": [
+        23.293136596679688,
+        27.01193141937256,
+        28.0
+      ],
+      "keys": [
+        "ue_mountain_backpack"
+      ],
+      "sha256": "fdcaebc7e14b0e4eb319c5b41210bf28d6a39b24582bfdfcd62252191ffa909e",
+      "path": "/Game/Characters/ModularOutfit20260924/JasonPlayer20261003/EquipmentFit20261003/SM_SovietBackpack_Corrected.SM_SovietBackpack_Corrected"
+    },
+    "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingBag": {
+      "halfCm": [
+        13.628419637680054,
+        15.362996101379395,
+        21.663005828857422
+      ],
+      "keys": [
+        "ue_simple_sling_bag"
+      ],
+      "sha256": "9cdf884a18a04b3b9c85348f7203db8ad1f124de4cfc59d4be1ff716980182ce",
+      "path": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingBag.SM_SimpleSlingBag",
+      "origin": "WR-SIMPLE-SLING-BAG-LOD-R01"
+    },
+    "/Game/Items/Consumables/Baguette20261003/SM_Baguette": {
+      "halfCm": [
+        2.172792434692383,
+        2.856743812561035,
+        15.00000125169754
+      ],
+      "keys": [
+        "baguette_bread"
+      ],
+      "sha256": "c5c12d4bcd160ee43e17ad237a47068d1f6448d96944e1cce8ea5682f775aa5e",
+      "path": "/Game/Items/Consumables/Baguette20261003/SM_Baguette.SM_Baguette"
+    },
+    "/Game/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Full": {
+      "halfCm": [
+        3.609494924545288,
+        3.6106666326522827,
+        13.867500305175781
+      ],
+      "keys": [
+        "wine_baifei_closed"
+      ],
+      "sha256": "1034e53691de6488cfd524644e6567c696781c798a0f96f2f7335b89decb1a72",
+      "path": "/Game/Items/Consumables/BaifeiWine_20261202/SM_BaifeiWine_Full.SM_BaifeiWine_Full"
+    },
+    "/Game/Items/Consumables/Beer1999_20261202/SM_Beer1999_Full": {
+      "halfCm": [
+        3.4549999237060547,
+        3.4549999237060547,
+        11.952500343322754
+      ],
+      "keys": [
+        "beer_1999_closed"
+      ],
+      "sha256": "2f212f5baf7d27e48d148e289103a97471e7253b51d8abf8b3779234f6ccfd1b",
+      "path": "/Game/Items/Consumables/Beer1999_20261202/SM_Beer1999_Full.SM_Beer1999_Full"
+    },
+    "/Game/Items/Consumables/Bread20261003/SM_Bread": {
+      "halfCm": [
+        2.392078995704651,
+        3.7372195720672607,
+        5.999999932944775
+      ],
+      "keys": [
+        "bread"
+      ],
+      "sha256": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+      "path": "/Game/Items/Consumables/Bread20261003/SM_Bread.SM_Bread"
+    },
+    "/Game/Items/Consumables/ChickenLeg20261014/Raw/SM_RawChickenLeg": {
+      "halfCm": [
+        12.566982746124268,
+        6.928630828857422,
+        2.8615132570266724
+      ],
+      "keys": [
+        "raw_chicken_leg"
+      ],
+      "sha256": "a70acfa0fac4aec7f7071cbb3fb1ac49406c03bbd929bb14b84d803b8a326e52",
+      "path": "/Game/Items/Consumables/ChickenLeg20261014/Raw/SM_RawChickenLeg.SM_RawChickenLeg"
+    },
+    "/Game/Items/Consumables/ChickenLeg20261014/Roasted/SM_RoastedChickenLeg": {
+      "halfCm": [
+        12.566982746124268,
+        6.928630828857422,
+        2.8615134954452515
+      ],
+      "keys": [
+        "roasted_chicken_leg"
+      ],
+      "sha256": "402e03ea13eb8ea24c536e56ee6ea48edfb07ac26b24309dd39077d06f8c2a06",
+      "path": "/Game/Items/Consumables/ChickenLeg20261014/Roasted/SM_RoastedChickenLeg.SM_RoastedChickenLeg"
+    },
+    "/Game/Items/Consumables/Chongtian_20261202/SM_Chongtian_Full": {
+      "halfCm": [
+        4.545908212661743,
+        3.8420000076293945,
+        10.800000190734863
+      ],
+      "keys": [
+        "liquor_chongtian_closed"
+      ],
+      "sha256": "f5c0c13ab57322e206be5c21c83182a12a8e2d4601f2c82657826d43acc682d9",
+      "path": "/Game/Items/Consumables/Chongtian_20261202/SM_Chongtian_Full.SM_Chongtian_Full"
+    },
+    "/Game/Items/Consumables/DalishiCraft_20261202/SM_DalishiCan": {
+      "halfCm": [
+        3.0999999046325684,
+        3.0999999046325684,
+        7.500000476837158
+      ],
+      "keys": [
+        "beer_dalishi"
+      ],
+      "sha256": "a2a19efb2d8bce8dfad022feae4050e4f4c9545f3511bff2dcbfa322d505331a",
+      "path": "/Game/Items/Consumables/DalishiCraft_20261202/SM_DalishiCan.SM_DalishiCan"
+    },
+    "/Game/Items/Consumables/LambRibs20261014/Raw/SM_RawLambRibs": {
+      "halfCm": [
+        7.22812294960022,
+        3.1149368286132812,
+        2.370513379573822
+      ],
+      "keys": [
+        "raw_lamb_ribs"
+      ],
+      "sha256": "b2b4b9c30f24c42b4c374bf8e3c95dfecfe13d231cac030b64fda91b024042ea",
+      "path": "/Game/Items/Consumables/LambRibs20261014/Raw/SM_RawLambRibs.SM_RawLambRibs"
+    },
+    "/Game/Items/Consumables/LambRibs20261014/Roasted/SM_RoastedLambRibs": {
+      "halfCm": [
+        7.22812294960022,
+        3.1149368286132812,
+        2.370513379573822
+      ],
+      "keys": [
+        "roasted_lamb_ribs"
+      ],
+      "sha256": "51fa77e3c48c2e25a483c657cc9505690e9d286e07c830b69ec6f74dd1281c16",
+      "path": "/Game/Items/Consumables/LambRibs20261014/Roasted/SM_RoastedLambRibs.SM_RoastedLambRibs"
+    },
+    "/Game/Items/Consumables/LargeLamb20261014/Raw/SM_RawLargeLamb": {
+      "halfCm": [
+        10.162095546722412,
+        9.395264863967896,
+        5.519257694482803
+      ],
+      "keys": [
+        "raw_large_lamb"
+      ],
+      "sha256": "5b9e2273cbea512de171be7f1d1717667069698c6d94e140c3106f697d2f1ea6",
+      "path": "/Game/Items/Consumables/LargeLamb20261014/Raw/SM_RawLargeLamb.SM_RawLargeLamb"
+    },
+    "/Game/Items/Consumables/LargeLamb20261014/Roasted/SM_RoastedLargeLamb": {
+      "halfCm": [
+        10.162095546722412,
+        9.395264863967896,
+        5.519257694482803
+      ],
+      "keys": [
+        "roasted_large_lamb"
+      ],
+      "sha256": "c8929f6f90f41fdb3363ebbbef440dd2ef4de0811f25edd67517add1cc92a430",
+      "path": "/Game/Items/Consumables/LargeLamb20261014/Roasted/SM_RoastedLargeLamb.SM_RoastedLargeLamb"
+    },
+    "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Full": {
+      "halfCm": [
+        2.9155776500701904,
+        2.915578842163086,
+        11.000000613231833
+      ],
+      "keys": [
+        "mineral_water_closed"
+      ],
+      "sha256": "520a02ae148d9e83e4bb628eafeb62f954df67e9afb7adaaedf844724b35ec7b",
+      "path": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Full.SM_MineralWater_Full",
+      "origin": "0639344739854884315-0f62daf5e2a24784b2dd592235d2f9a1"
+    },
+    "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Half": {
+      "halfCm": [
+        2.9155776500701904,
+        2.915578842163086,
+        11.000000613231833
+      ],
+      "keys": [
+        "mineral_water_half_closed"
+      ],
+      "sha256": "ab947d25b1a0bec37f8b60bd65641c1c06a22ba343f77d39d1bb963aa5d164da",
+      "path": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Half.SM_MineralWater_Half",
+      "origin": "0639344739854884315-0f62daf5e2a24784b2dd592235d2f9a1"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Closed": {
+      "halfCm": [
+        4.075999736785889,
+        4.026000022888184,
+        9.744999885559082
+      ],
+      "keys": [
+        "calming_incense_oil_closed"
+      ],
+      "sha256": "d4886dbda9fdff5a9938b82a1427156a0f913976b3255d23ba9c9a9d7dc2890f",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_CalmingIncense_Closed.SM_Potion_CalmingIncense_Closed"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed": {
+      "halfCm": [
+        3.560001850128174,
+        3.560001850128174,
+        8.75
+      ],
+      "keys": [
+        "hp_common_closed",
+        "mp_common_closed"
+      ],
+      "sha256": "9bdcc0d36d4814583c476c9c4a3a1bf9ac57391d71278d7fed5f5f6fb58fe09c",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Common_Closed.SM_Potion_Common_Closed"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed": {
+      "halfCm": [
+        3.947063446044922,
+        3.259854555130005,
+        9.25
+      ],
+      "keys": [
+        "hp_high_closed",
+        "mp_high_closed",
+        "elixir_focus_closed"
+      ],
+      "sha256": "80581d5a1337b8b21d9075f382b5806e579f4f78f13b5311167e0ef5e670c86a",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_High_Closed.SM_Potion_High_Closed"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed": {
+      "halfCm": [
+        3.9537086486816406,
+        2.974818706512451,
+        9.0
+      ],
+      "keys": [
+        "hp_medium_closed",
+        "mp_medium_closed",
+        "elixir_stamina_closed"
+      ],
+      "sha256": "ddbd4dc41eb1f6cb4c096f3d1a79ed617b05c9249b6dfc1e29ca072244934da7",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Medium_Closed.SM_Potion_Medium_Closed"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Closed": {
+      "halfCm": [
+        4.099867820739746,
+        3.3098552227020264,
+        9.5
+      ],
+      "keys": [
+        "elixir_purify_closed"
+      ],
+      "sha256": "0ea0f39986f5e62b2196363d41d2eb2b7fda84b91318597c5f36634bf9a0d19a",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Purify_Closed.SM_Potion_Purify_Closed"
+    },
+    "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed": {
+      "halfCm": [
+        4.187389135360718,
+        3.353421449661255,
+        9.5
+      ],
+      "keys": [
+        "hp_special_closed",
+        "mp_special_closed"
+      ],
+      "sha256": "7b7b44a5ed1b2436efd1317a6e169eb78fd36d4137444c460b8eae2158c1695d",
+      "path": "/Game/Items/Consumables/PotionTiersV1/SM_Potion_Special_Closed.SM_Potion_Special_Closed"
+    },
+    "/Game/Items/Consumables/Sausage20261014/Raw/SM_RawSausage": {
+      "halfCm": [
+        8.459732055664062,
+        2.2019805908203125,
+        2.0395044684410095
+      ],
+      "keys": [
+        "raw_sausage"
+      ],
+      "sha256": "3721e637e9c3a655160367f67c5359b14614c3e3743cbecce61661655209e1ab",
+      "path": "/Game/Items/Consumables/Sausage20261014/Raw/SM_RawSausage.SM_RawSausage"
+    },
+    "/Game/Items/Consumables/Sausage20261014/Roasted/SM_RoastedSausage": {
+      "halfCm": [
+        8.459732055664062,
+        2.2019805908203125,
+        2.0395044684410095
+      ],
+      "keys": [
+        "roasted_sausage"
+      ],
+      "sha256": "23fe4413e0db4423a23253f2d0575e3d5898ff6e05b4d3798f75cb46caf3428d",
+      "path": "/Game/Items/Consumables/Sausage20261014/Roasted/SM_RoastedSausage.SM_RoastedSausage"
+    },
+    "/Game/Items/Consumables/SodaCan20261003/SM_SodaCan": {
+      "halfCm": [
+        3.0488827228546143,
+        3.0488826036453247,
+        6.0999999851725875
+      ],
+      "keys": [
+        "soda_can"
+      ],
+      "sha256": "bfcbae8f6ffb596e90066b949bad97b4d31063d7c4f006f8f0f7ff71b4ee1178",
+      "path": "/Game/Items/Consumables/SodaCan20261003/SM_SodaCan.SM_SodaCan"
+    },
+    "/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone": {
+      "halfCm": [
+        5.0071563720703125,
+        6.027040719985962,
+        7.0
+      ],
+      "keys": [
+        "enhancement_stone"
+      ],
+      "sha256": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e",
+      "path": "/Game/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.SM_enhancement_stone"
+    },
+    "/Game/Items/EnhancementMaterials/magic_dust/SM_magic_dust": {
+      "halfCm": [
+        6.903545379638672,
+        6.903545379638672,
+        8.0
+      ],
+      "keys": [
+        "magic_dust"
+      ],
+      "sha256": "5d4e61d885370170f35e9383466494aa2c2e2f7d35380dee3e2392be4cc23111",
+      "path": "/Game/Items/EnhancementMaterials/magic_dust/SM_magic_dust.SM_magic_dust"
+    },
+    "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Canvas": {
+      "halfCm": [
+        15.627121925354004,
+        8.034805297851562,
+        4.194676876068115
+      ],
+      "keys": [
+        "tailor_fabric_canvas"
+      ],
+      "sha256": "151427d8bd9c77e80026e1411edc73b14d5b159454e90f7291155709927de0a2",
+      "path": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Canvas.SM_TailorFabric_Canvas"
+    },
+    "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Leather": {
+      "halfCm": [
+        15.403511047363281,
+        7.9697043895721436,
+        4.465291976928711
+      ],
+      "keys": [
+        "tailor_fabric_leather"
+      ],
+      "sha256": "f6176067f69670ac84c71b3e6c16a08a50bd0261eae5332e2807ad7530a7857d",
+      "path": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Leather.SM_TailorFabric_Leather"
+    },
+    "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Linen": {
+      "halfCm": [
+        15.325572967529297,
+        9.442614078521729,
+        3.8640666007995605
+      ],
+      "keys": [
+        "tailor_fabric_linen"
+      ],
+      "sha256": "e6d0f5af4505783c9ff99b2cd37fc35d5fe21fc541e4f2ca2f7806e8199f028d",
+      "path": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Linen.SM_TailorFabric_Linen"
+    },
+    "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Runesilk": {
+      "halfCm": [
+        15.478139877319336,
+        8.058534622192383,
+        4.489823818206787
+      ],
+      "keys": [
+        "tailor_fabric_runesilk"
+      ],
+      "sha256": "d1284b91dad010c2f958fc0f13a691e8ce6405727eeea022bef07e3cfe47dcd5",
+      "path": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Runesilk.SM_TailorFabric_Runesilk"
+    },
+    "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Starweave": {
+      "halfCm": [
+        15.518982887268066,
+        8.430412769317627,
+        4.460877418518066
+      ],
+      "keys": [
+        "tailor_fabric_starweave"
+      ],
+      "sha256": "2e2391615753112aa10bdc0745b5f1cf171481892fe2e6ced3ebc41f65eaae26",
+      "path": "/Game/Items/TailoringFabrics20261225/Meshes/SM_TailorFabric_Starweave.SM_TailorFabric_Starweave"
+    },
+    "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/FinishR5/Edge/Companions/SM_WearPart_b5142757be6a": {
+      "halfCm": [
+        20.26424217224121,
+        44.213436126708984,
+        14.8163743019104
+      ],
+      "keys": [
+        "ue_leather_pants"
+      ],
+      "sha256": "9e14a3a8c1a70ae99e6f18a9b39ed8f8856312700d85f1b4d3d67a0988cbdef2",
+      "path": "/Game/Characters/ModularOutfit20260924/Wardrobe20261226/FinishR5/Edge/Companions/SM_WearPart_b5142757be6a.SM_WearPart_b5142757be6a",
+      "origin": "0639344744114294976-d0977f88b0b84770840bdbf4270d5c4b"
+    }
+  },
+  "revisions": {
+    "MineralWater": "0639344739854884315-0f62daf5e2a24784b2dd592235d2f9a1",
+    "pants": "0639344744114294976-d0977f88b0b84770840bdbf4270d5c4b",
+    "simpleSlingDrop": "WR-SIMPLE-SLING-BAG-LOD-R01"
+  }
+}

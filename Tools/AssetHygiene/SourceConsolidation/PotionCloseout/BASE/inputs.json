@@ -1,0 +1,29 @@
+{
+  "id": "IT-POT-BASE-R01",
+  "files": [
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/design.json",
+      "sha256": "83fdc41c35904ca0ab2fbc64899e8a654a7fc40fcae998345683e647f7a833af"
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/author_bottles.py",
+      "sha256": "d3ed61b4a756fa42b1746e4aa31ab26a2884a9ea2fe00ef3094f794e6a010dfd"
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Common_editable.blend",
+      "sha256": "1a21187ca7c62ffc14ee87f25986171f2b97cdc731b30b0b8165193aa72f4ffc"
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_High_editable.blend",
+      "sha256": "b62ad4097075ed4de36889ab02767a86e4d4aca6daec4a42909f6c999a05df56"
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Medium_editable.blend",
+      "sha256": "b8f3ae687f9c2e110eaaeb7c2e68ece44d75bdc235426063976b3a0cd14f4461"
+    },
+    {
+      "path": "SourceAssets/PotionTiersBlender20260926/Potion_Special_editable.blend",
+      "sha256": "9e72da6e4bf16582d24e28add26d9647b31b2b44b78c5d82a0175dfb6d35c479"
+    }
+  ]
+}

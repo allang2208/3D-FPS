@@ -1,0 +1,36 @@
+{
+  "id": "IT-DRINK-WATER-R02",
+  "base": "IT-DRINK-WATER-R01 / 矿泉水 20261003",
+  "scope": "优化矿泉水整瓶、半瓶和饮用分件，保留瓶型、标贴、透材、液面、握持及新水壶隔离。",
+  "supersedes": "IT-DRINK-WATER-R01 / five game meshes only",
+  "archive": "Y:/备份/FPSGAME_WaterRetopo-20270102-01a2d566",
+  "tools": "Tools/AssetHygiene/SourceConsolidation/WaterRetopo",
+  "documentation": "Docs/Production/WaterRetopo-20270102.md",
+  "author": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/MineralWaterRetopo_20270102",
+  "reference": "SourceAssets/MineralWater20261003",
+  "packageHashes": {
+    "Shell": "a23e54fe09841edce96d642fd1bc7f4ebcc5ccc83525b90531dea833071dfca0",
+    "Cap": "a6ba135da537f0abfa69d4b11cde58627c8515d824b87c939503ad5fa869d317",
+    "Liquid": "5553f786a9a893944a08b69ab940385016ec10c13cd8deea74eb5edbd2ad7e30",
+    "Full": "520a02ae148d9e83e4bb628eafeb62f954df67e9afb7adaaedf844724b35ec7b",
+    "Half": "ab947d25b1a0bec37f8b60bd65641c1c06a22ba343f77d39d1bb963aa5d164da"
+  },
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/WaterRetopo-20270102-01a2d566",
+  "binding": {
+    "tier": "mineral_water",
+    "definitions": [
+      "mineral_water"
+    ],
+    "height_cm": 22,
+    "grip_height_cm": 17.2,
+    "shell": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Shell.SM_MineralWater_Shell",
+    "liquid": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Liquid.SM_MineralWater_Liquid",
+    "stopper": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Cap.SM_MineralWater_Cap",
+    "closed": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Full.SM_MineralWater_Full",
+    "half_closed": "/Game/Items/Consumables/MineralWater20261003/SM_MineralWater_Half.SM_MineralWater_Half",
+    "liquid_material": "/Game/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Liquid.M_MineralWater_Liquid",
+    "liquid_bottom_cm": 0.35,
+    "liquid_full_cm": 18.4
+  },
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/WaterRetopo-20270102-01a2d566/Closeout.json"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "CF-RACK-R01",
+  "files": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/Campfire_RoastingRack_Editable.blend": "b5da68fb39f77edd6a9eabf7fc19fcd14bb0371fe5bf6a86a180369453b938b0",
+    "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/export.py": "c48b32da0c71461721190566377a3fccf44a043562256e018999e9a9d5fa2954",
+    "SourceAssets/CampfireCooking20261014/prepare_assets.py": "712ff09e139a83ae47f0ab2f25135b48039ff9d63d1cbc59a94c52e062437f78",
+    "SourceAssets/CampfireCooking20261014/prepare_rack_preview.py": "a08d62d52c89b1eab96d85d4734cd8f98716be246c808498468b92d94739a6b2",
+    "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSupports.fbx": "346c8d09c42aaf80e64e2dd88ee25c925c7e3f0112b629577afd1dae8af8e0d8",
+    "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSpit.fbx": "ddfa867e94e4233f35c3230fdfdafe956c41f41fbf1373efe6f84922529e50a8"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

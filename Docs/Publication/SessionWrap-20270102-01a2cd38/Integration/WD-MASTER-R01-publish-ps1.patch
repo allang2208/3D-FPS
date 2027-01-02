@@ -1,0 +1,75 @@
+diff --git a/SourceAssets/WoodworkingCrystalBench/publish.ps1 b/SourceAssets/WoodworkingCrystalBench/publish.ps1
+--- a/SourceAssets/WoodworkingCrystalBench/publish.ps1
++++ b/SourceAssets/WoodworkingCrystalBench/publish.ps1
+@@ -1,6 +1,24 @@
+ param([string]$InstallBatch)
+ $ErrorActionPreference = 'Stop'
+ $project = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
++if(!$env:FPSGAME_QUEUE_BATCH){
++    $parameters=@{}
++    if($InstallBatch){ $parameters['InstallBatch']=$InstallBatch }
++    & (Join-Path $project 'Tools/Build/Invoke-QueuedTask.ps1') -Kind Commandlet -ScriptPath $PSCommandPath -Parameters $parameters -AssetMutex -Label 'Woodworking crystal bench'
++    if($LASTEXITCODE -ne 0){ throw "Woodworking publication failed ($LASTEXITCODE)" }
++    return
++}
++$queue = Join-Path $project 'Saved/BuildEditor/QueueV2'
++$ticket = $env:FPSGAME_QUEUE_BATCH
++if($ticket -notmatch '^\d{19}-[a-f0-9]{32}$' -or
++   !(Test-Path -LiteralPath "$queue/Leases/$ticket.live" -PathType Leaf) -or
++   (Test-Path -LiteralPath "$queue/Results/$ticket.json")){throw 'Missing live UE ticket'}
++$job=Get-Content -LiteralPath "$queue/Batches/$ticket.json" -Raw -Encoding utf8 | ConvertFrom-Json
++if($job.Id -ne $ticket -or $job.Kind -ne 'Commandlet'){throw 'Invalid bench publication ticket'}
++if($InstallBatch -and $InstallBatch -notmatch '^\d{8}-\d{6}-\d{3}$'){throw 'Invalid import batch'}
++$contractPath=Join-Path $PSScriptRoot 'export-contract.json'
++$contractHash=(Get-FileHash -LiteralPath $contractPath -Algorithm SHA256).Hash
++$contract=Get-Content -Raw -Encoding utf8 -LiteralPath $contractPath | ConvertFrom-Json
+ $work = Join-Path $project 'Saved/WoodworkingCrystalBench'
+ $stage = Join-Path $work 'Host'
+ $run = if($InstallBatch){Join-Path $work $InstallBatch}else{Join-Path $work (Get-Date -Format 'yyyyMMdd-HHmmss-fff')}
+@@ -11,6 +29,7 @@
+ $source = Join-Path $project 'Content'
+ $paths = @("$content/$rel","$content/CrystalBenchBaseline",$run,$backup)
+ $baseline=@{}
++$receiptFile=Join-Path $run 'bench-import.json'
+ if(!$InstallBatch){
+ New-Item -ItemType Directory -Force -Path $paths | Out-Null
+ @{
+@@ -44,11 +63,12 @@
+ $proc.WaitForExit()
+ $proc.Refresh()
+ if($proc.ExitCode -ne 0) { throw "Bench import failed ($($proc.ExitCode)). $engineLog" }
++Copy-Item -LiteralPath "$PSScriptRoot/mesh-import.json" -Destination $receiptFile -ErrorAction Stop
+ } else {
+-    if($InstallBatch -notmatch '^\d{8}-\d{6}-\d{3}$'){throw 'Invalid import batch'}
+     foreach($name in $names){$baseline[$name]=(Get-FileHash -LiteralPath "$backup/$name.uasset").Hash}
+ }
+-$receipt=Get-Content -Raw -Encoding utf8 -LiteralPath "$PSScriptRoot/mesh-import.json" | ConvertFrom-Json
++$receipt=Get-Content -Raw -Encoding utf8 -LiteralPath $receiptFile | ConvertFrom-Json
++if(@($receipt).Count -ne $names.Count){throw 'Incomplete import receipt'}
+ $mutex=[Threading.Mutex]::new($false,'Local\CodexUeMcp-Port-8000')
+ $held=$false
+ $committed=@()
+@@ -56,11 +76,22 @@
+     try { $held=$mutex.WaitOne() } catch [Threading.AbandonedMutexException] {$held=$true}
+     $openEditor=Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object { !$_.CommandLine -or $_.CommandLine -like '*FPSGAME.uproject*' }
+     if($openEditor){ throw 'Project editor open. Use the live asset bridge for these two packages.' }
++    if((Get-FileHash -LiteralPath $contractPath -Algorithm SHA256).Hash -ne $contractHash){throw 'Bench contract changed during import'}
+     foreach($name in $names){
+         $dst="$source/$rel/$name.uasset"
+         if((Get-FileHash -LiteralPath $dst).Hash -ne $baseline[$name]){throw "Target changed during import: $dst"}
+-        if(!($receipt | Where-Object package -eq "/Game/$rel/$name")){throw "Missing import receipt for $name"}
++        $row=@($receipt | Where-Object package -eq "/Game/$rel/$name")
++        if($row.Count -ne 1 -or $row[0].contract_sha256 -ne $contractHash -or
++           ($row[0].screen_sizes -join ',') -ne ($contract.$name.screen_sizes -join ',') -or
++           $row[0].output_sha256 -ne (Get-FileHash -LiteralPath "$content/$rel/$name.uasset" -Algorithm SHA256).Hash){
++            throw "Stale or incompatible staged mesh: $name"
++        }
++    }
++    foreach($name in $names){
++        $dst="$source/$rel/$name.uasset"
+         [IO.File]::Copy("$content/$rel/$name.uasset","$dst.crystal-tmp",$true)
++        $row=$receipt | Where-Object package -eq "/Game/$rel/$name"
++        if((Get-FileHash -LiteralPath "$dst.crystal-tmp" -Algorithm SHA256).Hash -ne $row.output_sha256){throw "Staged file changed: $name"}
+     }
+     foreach($name in $names){
+         $dst="$source/$rel/$name.uasset"

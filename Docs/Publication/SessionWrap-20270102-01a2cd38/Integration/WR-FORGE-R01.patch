@@ -1,0 +1,105 @@
+diff --git a/Source/FPSGAME/Building/ForgeInteraction.cpp b/Source/FPSGAME/Building/ForgeInteraction.cpp
+--- a/Source/FPSGAME/Building/ForgeInteraction.cpp
++++ b/Source/FPSGAME/Building/ForgeInteraction.cpp
+@@ -4,11 +4,14 @@
+ #include "ForgingSystem.h"
+ #include "FPSForgeWorkComponent.h"
+ #include "../Characters/FPSPlayerBodyComponent.h"
++#include "../Characters/FPSModularOutfitComponent.h"
++#include "../Characters/FPSFaceCustomizationApply.h"
+ #include "../Monsters/FPSCombatHealthComponent.h"
+ #include "VoxelBuildPrefabActor.h"
+ #include "VoxelBuildWorld.h"
+ #include "../FPSGAMECharacter.h"
+ #include "../UI/ColdSteelHUDWidget.h"
++#include "../UI/ColdSteelStatusModel.h"
+ #include "../UI/ColdSteelForgeActionWidget.h"
+ #include "Camera/CameraComponent.h"
+ #include "Components/PoseableMeshComponent.h"
+@@ -16,6 +19,7 @@
+ #include "Components/InstancedStaticMeshComponent.h"
+ #include "Components/PointLightComponent.h"
+ #include "Engine/AssetManager.h"
++#include "Engine/GameInstance.h"
+ #include "Engine/StreamableManager.h"
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
+@@ -50,6 +54,26 @@
+ {return FVector2D(.5+(P.Y-22)/24.,.375+(P.X-29)/60.);}
+ FVector2D ForgeCursorUV(const FVector& Origin,const FVector& P)
+ {return ForgePointUV(Origin+(P-Origin)*((91.-Origin.Z)/(P.Z-Origin.Z)));}
++
++// The drawer can outlive a possession change. Release the preload on the original
++// pawn before its replacement takes ownership of the same station pose source.
++void SetForgeWearer(UForgeArmsMeshComponent* Rig,TWeakObjectPtr<APawn>& Bound,APawn* Next,bool bShow)
++{
++    if(auto* Previous=Bound.Get();Previous&&Previous!=Next)
++        if(auto* Outfit=Previous->FindComponentByClass<UFPSModularOutfitComponent>())
++            Outfit->UnregisterExternalFirstPersonSource(Rig);
++    Bound=Next;
++    if(!IsValid(Rig))return;
++    Rig->SetVisibility(bShow);
++    if(!IsValid(Next)||!Next->IsLocallyControlled())return;
++    if(bShow)if(auto* GI=Next->GetGameInstance())if(auto* Model=GI->GetSubsystem<UColdSteelStatusModel>())
++        FPSFaceCustomizationApply::ApplySkinTone(nullptr,Rig,Model->PlayerFaceCustomization());
++    if(auto* Outfit=Next->FindComponentByClass<UFPSModularOutfitComponent>())
++    {
++        Outfit->RegisterExternalFirstPersonSource(Rig);
++        Outfit->RefreshVisibilityForSource(Rig);
++    }
++}
+ }
+
+ AForgeInteraction::AForgeInteraction()
+@@ -60,7 +84,8 @@
+     Camera->SetRelativeLocation(FVector(29,-43,148));Camera->SetRelativeRotation((FVector(29,22,92)-Camera->GetRelativeLocation()).Rotation());
+     Arms=CreateDefaultSubobject<UForgeArmsMeshComponent>(TEXT("NativeV7ForgeArms"));Arms->SetupAttachment(RootComponent);
+     Arms->SetCollisionEnabled(ECollisionEnabled::NoCollision);Arms->SetCastShadow(false);Arms->SetComponentTickEnabled(false);
+-    Arms->bReceivesDecals=false;Arms->SetOwnerNoSee(false);Arms->SetVisibility(true);
++    Arms->bReceivesDecals=false;Arms->SetOwnerNoSee(false);Arms->SetVisibility(false);
++    Arms->SetCanEverAffectNavigation(false);Arms->SetOnlyOwnerSee(true);Arms->ComponentTags.Add(TEXT("PreloadModularOutfit"));
+     auto Make=[this](const TCHAR* Name){auto* C=CreateDefaultSubobject<UStaticMeshComponent>(Name);C->SetupAttachment(RootComponent);C->SetCollisionEnabled(ECollisionEnabled::NoCollision);return C;};
+     Hammer=Make(TEXT("ForgingHammer"));Tongs=Make(TEXT("HandheldTongs"));Blank=Make(TEXT("SwordBlank"));
+     HeatRing=Make(TEXT("HeatSpot"));AimRing=Make(TEXT("HammerAim"));HeatRing->SetCastShadow(false);AimRing->SetCastShadow(false);
+@@ -125,6 +150,7 @@
+     for(int32 I=0;I<Reference.Num();++I)if(Ref.GetParentIndex(I)>=0)Reference[I]*=Reference[Ref.GetParentIndex(I)];
+     Pose=Reference;bReady=LoadGrip();
+     if(!bReady)LoadError=TEXT("锻造抓握数据未就绪");
++    else if(PC.IsValid())SetForgeWearer(Arms.Get(),WorkingPawn,PC->GetPawn(),false);
+ }
+ bool AForgeInteraction::LoadGrip()
+ {
+@@ -206,7 +232,8 @@
+ void AForgeInteraction::Enter()
+ {
+     auto* Player=PC.Get();if(!Player)return;
+-    bRunning=true;WorkingPawn=Player->GetPawn();PreviousView=Player->GetViewTarget();
++    bRunning=true;PreviousView=Player->GetViewTarget();
++    SetForgeWearer(Arms.Get(),WorkingPawn,Player->GetPawn(),true);
+     ColdSteelWorkstationView::BeginIdle(this,WorkingPawn.Get());
+     if(Station.IsValid())
+     {
+@@ -380,7 +407,7 @@
+ {
+     Super::Tick(DeltaTime);if(!bRunning)return;
+     auto* World=Station.IsValid()?Cast<AVoxelBuildWorld>(Station->GetOwner()):nullptr;
+-    if(!PC.IsValid()||PC->GetPawn()!=WorkingPawn.Get()||!Station.IsValid()||Station->IsFalling()||!World||!World->HasPrefabAt(Station->AnchorCell())){Stop(false);return;}
++    if(!PC.IsValid()||!WorkingPawn.IsValid()||PC->GetPawn()!=WorkingPawn.Get()||!Station.IsValid()||Station->IsFalling()||!World||!World->HasPrefabAt(Station->AnchorCell())){Stop(false);return;}
+     if(const auto* Health=WorkingPawn->FindComponentByClass<UFPSCombatHealthComponent>();Health&&Health->IsDead()){Stop(false);return;}
+     const double Now=FPlatformTime::Seconds();
+     auto* Work=WorkingPawn.IsValid()?WorkingPawn->FindComponentByClass<UFPSForgeWorkComponent>():nullptr;
+@@ -581,6 +608,7 @@
+         if(bHeldInput){Player->SetIgnoreMoveInput(false);Player->SetIgnoreLookInput(false);bHeldInput=false;Player->FlushPressedKeys();}
+         if(bHidPawn){Player->HiddenActors.Remove(WorkingPawn.Get());bHidPawn=false;}
+     }
++    SetForgeWearer(Arms.Get(),WorkingPawn,nullptr,false);
+     if(Prompt){Prompt->RemoveFromParent();Prompt=nullptr;}
+ }
+ void AForgeInteraction::Stop(bool bReturnPanel)
+@@ -596,5 +624,6 @@
+ {
+     RestoreQuenchWater();
+     if(bRunning){bRunning=false;if(System&&System->Active()){FString Why;System->Finish(Why);}if(WorkingPawn.IsValid())if(auto* Work=WorkingPawn->FindComponentByClass<UFPSForgeWorkComponent>())Work->RequestLeave();RestorePlayer();}
++    else if(WorkingPawn.IsValid())SetForgeWearer(Arms.Get(),WorkingPawn,nullptr,false);
+     if(Load.IsValid())Load->CancelHandle();Super::EndPlay(Reason);
+ }

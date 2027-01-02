@@ -1,0 +1,232 @@
+diff --git a/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py b/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py
+--- a/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py
++++ b/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py
+@@ -1,32 +1,28 @@
+-"""Photoreal Blender 5.1 asset & 2:1 cold-steel icon author for FPSGAME 6 Core Tailoring Fabrics (Scheme B).
++"""Photoreal Blender 5.1 asset & 2:1 cold-steel icon author for FPSGAME 5 Core Tailoring Fabrics (Scheme B).
+
+ Scheme B (2026-12-29 User-Approved): Crisp Multi-Layer Folded Tailor's Fabric Stacks + Bespoke Tailoring Accessories,
+ providing instant 100% silhouette separation from cylindrical strapped leather rolls (SM_Leather_T1..T5):
+
+   1. tailor_fabric_linen     -> SM_TailorFabric_Linen     (粗亚麻布: 3-layer folded coarse flax linen + kraft belly band + turned pine thread spool & trailing twine)
+   2. tailor_fabric_canvas    -> SM_TailorFabric_Canvas    (加密帆布: 3-layer structured waxed olive 2/2 twill canvas + stitched webbing band + blackened-iron binder clip & eyelet spec tag)
+   3. tailor_fabric_leather   -> SM_TailorFabric_Leather   (熟制柔革: 3-layer flat rectangular folded cognac garment hide w/ suede corner peek + cream tailor ribbon + brass awl & guild stud)
+-  4. tailor_fabric_wool      -> SM_TailorFabric_Wool      (精纺呢绒: 3-layer plush midnight-indigo herringbone wool + cream woven belly band + embossed antique-brass guild seal & tailor pin)
+-  5. tailor_fabric_runesilk  -> SM_TailorFabric_Runesilk  (符纹秘丝: 4-layer lustrous royal-plum jacquard silk + silver-piped brocade band + amethyst diamond clasp & ebony embroidery shuttle)
+-  6. tailor_fabric_starweave -> SM_TailorFabric_Starweave (星银织锦: 4-layer imperial silver metallic-thread star brocade + indigo bullion band + 8-point star brooch & 6 hanging bullion tassels)
++  4. tailor_fabric_runesilk  -> SM_TailorFabric_Runesilk  (符纹秘丝: 4-layer lustrous royal-plum jacquard silk + silver-piped brocade band + amethyst diamond clasp & ebony embroidery shuttle)
++  5. tailor_fabric_starweave -> SM_TailorFabric_Starweave (星银织锦: 4-layer imperial silver metallic-thread star brocade + indigo bullion band + 8-point star brooch & 6 hanging bullion tassels)
+
+ Pipeline contract:
+   - 3 authored LODs (100% / 36% / 14%), Non-Nanite E-class pickup budget, single baked PBR material (1 draw call)
+   - 1K PBR textures (BaseColor linear-light calibrated per prop-color-contrast-standard.md, ORM, NormalGL)
+   - 768x384 (2:1) transparent RGBA Cycles AgX - Base Contrast studio icons aligned dead horizontal via collection_icon_orientation.py
+
+-Dual-drive storage contract (WORKFLOW.md §4.1):
+-  - Script:        D:/FPS3D/FPSGAME/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py
+-  - Heavy sources: F:/FPSGAMEData/ArtProduction/SourceAssets/Items/TailoringFabrics20261225/
+-  - Review QA:     F:/FPSGAMEData/ArtReviews/TailoringFabrics20261225/
+-
+-Run via:
+-  "E:/Program Files/Blender Foundation/Blender 5.1/blender.exe" -b --factory-startup -t 8 --python-exit-code 1 --python D:/FPS3D/FPSGAME/Tools/TailoringFabrics20261225/author_tailoring_fabrics.py
++Set FPS_FABRIC_SOURCE to a separate writable build directory. This author never
++writes back into the approved material set. Run via Blender with --factory-startup
++and optionally pass -- --only tailor_fabric_linen.
+ """
+ from __future__ import annotations
+
+ import json
++import os
+ import math
+ import sys
+ from pathlib import Path
+
+@@ -34,13 +30,13 @@
+ import bpy
+ import numpy as np
+ from mathutils import Euler, Vector
+
+-SRC_ROOT = Path(r"F:/FPSGAMEData/ArtProduction/SourceAssets/Items/TailoringFabrics20261225")
+-REVIEW_ROOT = Path(r"F:/FPSGAMEData/ArtReviews/TailoringFabrics20261225")
+-for sub in ("Blends", "Export", "Maps", "Icons"):
+-    (SRC_ROOT / sub).mkdir(parents=True, exist_ok=True)
+-REVIEW_ROOT.mkdir(parents=True, exist_ok=True)
++TOOLS_ROOT = Path(__file__).resolve().parents[1]
++SRC_ROOT = Path(os.environ["FPS_FABRIC_SOURCE"]).resolve()
++REVIEW_ROOT = Path(os.getenv("FPS_FABRIC_REVIEW", SRC_ROOT / "Review")).resolve()
++APPROVED = Path("F:/FPSGAMEData/ArtProduction/SourceAssets/Items")
++
+
+ TEX_SIZE = 1024
+ ICON_W = 768
+ ICON_H = 384
+@@ -929,27 +925,8 @@
+         (band_x + 0.004, -0.007, band_z_top + 0.0142),
+         (band_x + 0.011, -0.001, band_z_top + 0.0008),
+     ]
+     parts.append(create_strap_ribbon("AwlKeeperLoop", keep_pts, width=0.011, thickness=0.0022, mat=mat_ribbon, closed=False, prio=2))
+-    return parts
+-
+-
+-def create_wax_seal_and_pin(band_x: float, band_z_top: float, mat_brass, mat_seal_gold):
+-    """Scheme B Signature Prop for Wool: Embossed antique-brass/gold guild seal medallion pierced by slender tailor's needle/pin."""
+-    parts = []
+-    sy = 0.004
+-    sz = band_z_top + 0.0034
+-    # Smooth round organic wax-cast antique-gold guild seal + crisp concentric rim + embossed 4-point crest
+-    parts.append(create_medallion("WoolGuildSealBase",  (band_x, sy, sz),          (0.0, 0.0, 0.0), 0.0200, 0.0046, 36, mat_seal_gold, raised_rim=True, wavy_wax=True))
+-    parts.append(create_medallion("WoolGuildSealRing",  (band_x, sy, sz + 0.0022), (0.0, 0.0, 0.0), 0.0146, 0.0028, 32, mat_brass, raised_rim=True))
+-    parts.append(create_medallion("WoolGuildSealCrest", (band_x, sy, sz + 0.0034), (0.0, 0.0, math.radians(45)), 0.0092, 0.0024, 8, mat_seal_gold, raised_rim=False, star_points=4))
+-    parts.append(create_rivet("WoolGuildSealCenter",    (band_x, sy, sz + 0.0044), 0.0038, mat_brass, squash_z=0.5))
+-
+-    # Slender antique-brass tailor's needle piercing diagonally beneath the seal & across the cream band!
+-    pin_p0 = (band_x - 0.040, sy - 0.024, band_z_top + 0.0046)  # spherical bead head at back-right
+-    pin_p1 = (band_x + 0.036, sy + 0.024, band_z_top + 0.0024)  # tapered needle tip emerging front-left
+-    parts.append(create_tube_along_points("WoolTailorPinShaft", [pin_p0, pin_p1], 0.00135, segs=10, closed=False, mat=mat_brass, prio=2))
+-    parts.append(create_rivet("WoolTailorPinHead", pin_p0, 0.0048, mat_brass, squash_z=1.0))
+     return parts
+
+
+ def create_embroidery_shuttle(loc, rot_z_deg: float, mat_ebony, mat_silver, mat_thread):
+@@ -1457,23 +1434,8 @@
+         au = math_op("ABSOLUTE", cu.outputs["Fac"])
+         d_tool = math_op("ABSOLUTE", math_op("SUBTRACT", au, 0.425))
+         pattern_mask = map_r(d_tool, 0.007, 0.020, 0.65, 0.0)
+
+-    elif weave_kind == "wool":
+-        # Crisp heavyweight worsted herringbone chevron twill + brushed wool nap + subtle cream selvedge pinstripe
+-        band_phase = math_op("SINE", math_op("MULTIPLY", cu.outputs["Fac"], 48.0))
+-        sign_dir = map_r(band_phase, -0.09, 0.09, -1.0, 1.0)
+-        u_term = math_op("MULTIPLY", math_op("MULTIPLY", cu.outputs["Fac"], 295.0), sign_dir)
+-        v_term = math_op("MULTIPLY", cv.outputs["Fac"], 1860.0)
+-        herring = math_op("MULTIPLY_ADD", math_op("SINE", math_op("ADD", u_term, v_term)), 0.5, 0.5)
+-        nap = n.new("ShaderNodeTexNoise"); nap.inputs["Scale"].default_value = 260.0; nap.inputs["Detail"].default_value = 6.0
+-        l.new(tc.outputs["Object"], nap.inputs["Vector"])
+-        weave_height = math_op("ADD", math_op("MULTIPLY", herring, 0.68), math_op("MULTIPLY", nap.outputs["Fac"], 0.32))
+-        weave_shade = map_r(herring, 0.12, 0.88, 0.80, 1.15)
+-        au = math_op("ABSOLUTE", cu.outputs["Fac"])
+-        d_pin = math_op("ABSOLUTE", math_op("SUBTRACT", au, 0.445))
+-        pattern_mask = map_r(d_pin, 0.004, 0.012, 0.82, 0.0)
+-
+     elif weave_kind == "runesilk":
+         # Lustrous fine silk satin slub + woven silver-violet arcane diamond-lattice jacquard + twin ornate border rails
+         s_vec = n.new("ShaderNodeVectorMath"); s_vec.operation = "MULTIPLY"; s_vec.inputs[1].default_value = (30.0, 190.0, 1.0)
+         l.new(cloth_vec.outputs["Vector"], s_vec.inputs[0])
+@@ -1683,37 +1645,10 @@
+     props = create_tailor_awl_and_stud(band_x, z_top, mat_walnut, mat_brass, mat_steel, mat_ribbon)
+     return join_objects([stack, band] + props, "SM_TailorFabric_Leather")
+
+
+-def build_wool():
+-    """4. 精纺呢绒 (Scheme B Middle): 3-layer plush midnight-indigo herringbone wool + cream woven belly band + embossed antique-brass guild seal & tailor pin."""
+-    mat_cloth = make_cloth_shader(
+-        "Mat_FabricWool", "wool",
+-        col_dark=(0.015, 0.028, 0.072), col_mid=(0.035, 0.064, 0.148), col_light=(0.068, 0.112, 0.228),
+-        r_lo=0.78, r_hi=0.93,
+-        accent_col=(0.50, 0.43, 0.29), accent_metallic=0.0, accent_rough=0.76,
+-        bump_strength=0.48, spec_val=0.22,
+-    )
+-    mat_ribbon = make_woven_strap_material(
+-        "Mat_WoolCreamBand", (0.45, 0.39, 0.29), (0.60, 0.54, 0.42),
+-        stitch_col=(0.065, 0.110, 0.240), r_lo=0.66, r_hi=0.80,
+-    )
+-    mat_brass = make_metal_material("Mat_WoolPinBrass", (0.84, 0.66, 0.28), metallic=0.94, rough_lo=0.16, rough_hi=0.26)
+-    mat_seal_gold = make_metal_material("Mat_WoolSealGold", (0.70, 0.51, 0.19), metallic=0.88, rough_lo=0.22, rough_hi=0.36)
+-
+-    band_x = 0.0
+-    stack, info = build_folded_fabric_stack(
+-        "WoolFoldStack", length=0.292, depth=0.158, num_layers=3, thickness=0.0210, pitch=0.0258,
+-        mat=mat_cloth, band_x=band_x, band_half_w=0.020, cinch_z=0.0028, cinch_y=0.0028,
+-        wave_amp=0.0012, stagger_x=0.0016, stagger_y=0.0014, top_corner_curl=0.0, seed=4,
+-    )
+-    band, z_top, _ = _add_snug_belly_band("WoolCreamBand", info, band_x, width=0.036, thickness=0.0034, mat=mat_ribbon, clearance=0.0011)
+-    props = create_wax_seal_and_pin(band_x, z_top, mat_brass, mat_seal_gold)
+-    return join_objects([stack, band] + props, "SM_TailorFabric_Wool")
+-
+-
+ def build_runesilk():
+-    """5. 符纹秘丝 (Scheme B): 4-layer lush royal-plum arcane jacquard silk + silver-piped brocade band + amethyst diamond clasp & silver-trimmed shuttle."""
++    """4. 符纹秘丝 (Scheme B): 4-layer lush royal-plum arcane jacquard silk + silver-piped brocade band + amethyst diamond clasp & silver-trimmed shuttle."""
+     mat_cloth = make_cloth_shader(
+         "Mat_FabricRunesilk", "runesilk",
+         col_dark=(0.044, 0.013, 0.082), col_mid=(0.102, 0.034, 0.172), col_light=(0.178, 0.068, 0.272),
+         r_lo=0.34, r_hi=0.52,
+@@ -1762,9 +1697,9 @@
+     return join_objects(parts, "SM_TailorFabric_Runesilk")
+
+
+ def build_starweave():
+-    """6. 星银织锦 (Scheme B Right): 4-layer imperial cool-silver metallic star brocade + indigo embroidered bullion band + star brooch + 6 flush hanging tassels."""
++    """5. 星银织锦 (Scheme B Right): 4-layer imperial cool-silver metallic star brocade + indigo embroidered bullion band + star brooch + 6 flush hanging tassels."""
+     mat_cloth = make_cloth_shader(
+         "Mat_FabricStarweave", "starweave",
+         col_dark=(0.095, 0.128, 0.190), col_mid=(0.175, 0.225, 0.305), col_light=(0.285, 0.348, 0.445),
+         r_lo=0.56, r_hi=0.74,
+@@ -2096,9 +2031,9 @@
+         cam.rotation_euler.rotate_axis("Z", math.radians(roll_deg))
+     bpy.context.view_layer.update()
+
+     # Align primary folded-stack X-axis strictly horizontal for 2x1 inventory slots (collection_icon_orientation.py)
+-    sys.path.insert(0, r"D:/FPS3D/FPSGAME/Tools/AssetPipeline")
++    sys.path.insert(0, str(TOOLS_ROOT / "AssetPipeline"))
+     from collection_icon_orientation import orient_collection_camera
+     orient_collection_camera(cam, 2, 1, forward=(1, 0, 0), dimensions=tuple(float(v) for v in ob.dimensions))
+     bpy.context.view_layer.update()
+
+@@ -2164,19 +2099,38 @@
+     # (item_id, key, sm_name, label_cn, builder, cam_offset, exposure, cal_cfg)
+     ("tailor_fabric_linen",     "TailorFabric_Linen",     "SM_TailorFabric_Linen",     "粗亚麻布", build_linen,        (0.34, 0.84, 0.56), -0.06, {"lin_sat": 0.86, "luma_scale": 0.82, "spec": 0.22}),
+     ("tailor_fabric_canvas",    "TailorFabric_Canvas",    "SM_TailorFabric_Canvas",    "加密帆布", build_canvas,       (0.34, 0.84, 0.56),  0.02, {"lin_sat": 0.86, "luma_scale": 0.88, "spec": 0.30}),
+     ("tailor_fabric_leather",   "TailorFabric_Leather",   "SM_TailorFabric_Leather",   "熟制柔革", build_soft_leather, (0.34, 0.84, 0.56),  0.04, {"lin_sat": 0.88, "luma_scale": 0.88, "spec": 0.46}),
+-    ("tailor_fabric_wool",      "TailorFabric_Wool",      "SM_TailorFabric_Wool",      "精纺呢绒", build_wool,         (0.34, 0.84, 0.56),  0.10, {"lin_sat": 0.88, "luma_scale": 0.90, "spec": 0.22}),
+     ("tailor_fabric_runesilk",  "TailorFabric_Runesilk",  "SM_TailorFabric_Runesilk",  "符纹秘丝", build_runesilk,     (0.34, 0.84, 0.56),  0.06, {"lin_sat": 0.88, "luma_scale": 0.88, "spec": 0.46}),
+     ("tailor_fabric_starweave", "TailorFabric_Starweave", "SM_TailorFabric_Starweave", "星银织锦", build_starweave,    (0.34, 0.84, 0.56), -0.06, {"lin_sat": 0.85, "luma_scale": 0.84, "spec": 0.50}),
+ ]
+
+
+ def main():
++    valid = {spec[0] for spec in SPECS}
+     only_arg = None
+-    for i, arg in enumerate(sys.argv):
+-        if arg == "--only" and i + 1 < len(sys.argv):
+-            only_arg = sys.argv[i + 1].strip()
++    if "--only" in sys.argv:
++        only_arg = sys.argv[sys.argv.index("--only") + 1].strip()
++        if only_arg not in valid:
++            raise ValueError(f"Unknown or retired fabric: {only_arg!r}")
++
++    # Read-only approved libraries. Do not replace an existing edition on a failed rebuild.
++    if not os.environ["FPS_FABRIC_SOURCE"].strip() or SRC_ROOT.is_relative_to(APPROVED.resolve()):
++        raise ValueError("FPS_FABRIC_SOURCE must be a separate candidate directory")
++    for sub in ("Blends", "Export", "Maps", "Icons"):
++        folder = SRC_ROOT / sub
++        if folder.resolve().parent != SRC_ROOT or folder.resolve() != folder:
++            raise ValueError(f"Unexpected source redirection: {folder}")
++        folder.mkdir(parents=True, exist_ok=True)
++    for item_id, key, mesh, *_ in SPECS:
++        if only_arg and item_id != only_arg:
++            continue
++        outputs = [SRC_ROOT / "Blends" / (mesh + ".blend"), SRC_ROOT / "Icons" / (item_id + ".png")]
++        outputs += [SRC_ROOT / "Maps" / f"T_{key}_{channel}.png" for channel in ("BaseColor", "NormalGL", "ORM")]
++        outputs += [SRC_ROOT / "Export" / (mesh + suffix + ".fbx") for suffix in ("", "_LOD1", "_LOD2")]
++        for path in outputs:
++            if os.path.lexists(path):
++                raise FileExistsError(f"Use a clean build directory: {path}")
+
+     manifest_fp = SRC_ROOT / "authoring_manifest.json"
+     existing = {}
+     if only_arg and manifest_fp.is_file():
+@@ -2224,9 +2178,12 @@
+             f"pbr={cal_stats} icon_fill=({fx:.2f},{fy:.2f}) luma={icon_luma:.3f}",
+             flush=True,
+         )
+
+-    manifest_fp.write_text(json.dumps({"items": manifest}, ensure_ascii=False, indent=2), encoding="utf-8")
++    candidate = manifest_fp.with_suffix(".json.pending")
++    with candidate.open("x", encoding="utf-8") as out:
++        json.dump({"items": manifest}, out, ensure_ascii=False, indent=2)
++    candidate.replace(manifest_fp)
+     print("TAILORING_FABRICS_BLENDER_AUTHOR_OK", len(manifest), flush=True)
+
+
+ if __name__ == "__main__":

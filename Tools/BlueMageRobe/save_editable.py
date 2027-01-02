@@ -3,7 +3,7 @@ import json,math,gc,sys
 from pathlib import Path
 import bpy,numpy as np
 from mathutils import Matrix,Vector
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/BlueMageRobe20261018';OUT=R/'Exports';OUT.mkdir(exist_ok=True)
+P=Path(__file__).resolve().parents[2];R=P/'SourceAssets/BlueMageRobe20261018';OUT=R/'Exports';OUT.mkdir(exist_ok=True)
 def material(name,kind='fabric'):
     m=bpy.data.materials.new(name);m.use_nodes=True;n=m.node_tree.nodes;l=m.node_tree.links;p=n['Principled BSDF']
     if kind in ('silver','gem'):

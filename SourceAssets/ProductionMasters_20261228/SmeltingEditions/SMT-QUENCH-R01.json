@@ -1,0 +1,607 @@
+{
+  "id": "SMT-QUENCH-R01",
+  "title": "淬火水面、冷却桶和淬火挂点",
+  "scope": "解决 SM_CoolingWater 摘要差异，独立核对水面、冷却桶和淬火动作取用，保留炼药台复用与 WR-FORGE。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 a7a63302dd、95f8c4d060。淬火水面、冷却桶和淬火挂点 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/QUENCH/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/QUENCH/inputs.json": "c6315c1f10bfe4b8049280c2c909d3209e49403064f1c801a47726a27d79f872",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/QUENCH/motion.py": "2ca04f15683ecde77c5cb11359efce18bd039680bf1157ebb4f7ea3d91cee141",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/QUENCH/published-colors.json": "ed03a3e5c814891bfb83626f8def86a61bbe77c8061ce496a2b2690734d4a967",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/QUENCH/README.md": "b9e9fae7cf39b33f23df4cd1975f46ff5af0a8b72d9d9d871774ef52b75123c6",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/STATION/produce.py": "656ed8227e7a1a72ed30fb11d02abdde2b48e1ea21238897d46fc5b9e1601561",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/STATION/rebuild.py": "606cc99106d1ac4cc5488af0f21ca1ea456b1f11090fcf9170067bc32d396b6b",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/STATION/source_compare.py": "6b4c9d9539bd79a8ad9b53c2e2f412ceafc0427952b8be702524370f0f26a093",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [],
+  "materialized": {
+    "id": "SMT-QUENCH-R01",
+    "sourceSearch": [
+      "D:/FPS3D/FPSGAME",
+      "F:/FPSGAMEData/ArtProduction",
+      "F:/FPSGAMEData/Content",
+      "Y:/备份/FPSGAME_完整工程_20261121-1412/Metadata/完整文件和目录清单.zip",
+      "Y:/备份/FPSGAME_AssetClean_20261226/manifest.jsonl",
+      "F:/FPSGAMEData/ArtProduction/AssetHygiene/Clean_20261226/manifest.jsonl"
+    ],
+    "searchResult": "11 月文件清单只有两条冷却水面同名记录，字节数与修改时间对应现存两件，无通用锭 FBX。12 月清理清单未见两项。未取回历史导入时的原件字节。",
+    "originalBytesRestored": false,
+    "importDataPreserved": true,
+    "original": "../../../SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingWater.fbx",
+    "md5": "d38519606774bf2c1febc2fd0ffa9f84",
+    "package": "Content/Props/CastingStation20260926/SM_CoolingWater.uasset",
+    "packageSHA256": "a611cb0465e4fabaef01de6a54171878ec26f410988c618a95736b3605c03178",
+    "verified": {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-QUENCH-R01/VerifiedExports/SM_CoolingWater.fbx",
+      "sha256": "0360015e7173605def78ee2ecf8fd2864866c2e6ad05b4d82e68e538d06970c5",
+      "bytes": 109612
+    },
+    "current": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingWater.fbx",
+      "sha256": "e79b3772c178b96913f78229c83df9524c31cbff5e28a19ef2c22e885ea663df",
+      "bytes": 109564
+    },
+    "method": "18:06 为独立水面原始导入，20:31 重导，20:37 工具架批次未重存该包。沿用现有写实版 FBX 和独立水材质，复建件供核对。炼药台只读复用。"
+  },
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "F:/FPSGAMEData/Content/ColdSteelData/mine_cavern_catalog.json": "1c52c4ee5f6014e155cc195764224416f0dacd4ef8ba8f6c210aff99159add1a",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/RealismV5/M_OakBarrel.uasset": "48bca9fab2913240cb51d5317368a5c9bd8aa8bfa7057ced6de4c8e8eeb12410",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/RealismV5/M_QuenchWater.uasset": "7a2b33d0e89331c8b6625357e4fe1dca55517b721adea4fc61461ac927cb2772",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/RealismV5/MI_DarkForgedIron.uasset": "c664ddc9fc195f4d35c274b7c08bded21def2d9f99dddb2d8af4d614831768f3",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/SM_CastingStation.uasset": "6655d4d9207fd42e18a3e1d20d034d6854bf28085e13498c02f07b47eeeb139b",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/SM_CastingStationBareRack.uasset": "26c141662b2208678afb49ce0f622f7ad196a1498e5bfadae1709bf8dc5c1991",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/SM_CoolingBarrel.uasset": "f73e06110ce9bb348c4b0acba66542110b58fb0fbb702420f4d52ad2953c086a",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/SM_CoolingWater.uasset": "a611cb0465e4fabaef01de6a54171878ec26f410988c618a95736b3605c03178",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/CastingToolRackComponent.cpp": "cec16db259fa7d95cb4863bc2767019f256317824c94b8ada0d883eb3ec87e50",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeInteraction.cpp": "657ea29fb1f2da75715145dff81f2826eefc91a132a0ee5d6c30a666a310e0a6",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/PotionWorkbenchVisualComponent.cpp": "b953d76c38903b823476d9616ff0524dcf925c44805f84c8eafeae0c25e25ae0",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/SmeltingCasting.cpp": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/VoxelBuildPrefabActor.cpp": "0bacb1578c30de10f622a36016d1fe2d254822b688b8efb2cee85e887f71bf3e",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/CastingStation_AnvilReference_Source.blend": "0e4337cc9ed6b8272d42752b8ffb9324fa11cd564bd5d5631e7b27fbfcc21954",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/manifest.json": "30ad9f9f57e52f306153c9e9750dfdcbd46af508e864834c80846e85ca9bd3b4",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/author_geometry.py": "640a308f0bb137084283473e852dfbbe714abbb5ac7fb3408bd2c39e134749b9",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/author_tool_rack.py": "b00e47133b372722df6c1b475a54001c9c6c302c5c0cfbf6b6cc24b3569ee666",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/Authored/Forge_Quench_Motion.blend": "7efcfaf531c95e7998ca369eb7bbde5818f6e5788b744876343807c38b20cc60",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/Authored/manifest.json": "bfe1511adb6ce4e2f5b4e77ceb717159899f387bcc60f00effa7420f2d54c3ef",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingBarrel.fbx": "6b827f3a8d6861a3331af0cce67b4c82322cb70be8c9266d4307be346b231a09",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingWater.fbx": "e79b3772c178b96913f78229c83df9524c31cbff5e28a19ef2c22e885ea663df",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/install-20260927-181834.json": "fe8a8fc47358fd61ae3605aae23e48964066c12ad0833aee86ef5df7729d3bea",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/tool-rack-20260927-192215.json": "86dbd8114f0d9a928bfc3a51850adf3a01e29d503b64d7d9329bafa0a3213c92",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/tool-rack-20260927-203032.json": "e7b184a278ea5ab42a9c9cbaa1f610a20e540bcf87648032c53059f3d6626bfb",
+    "D:/FPS3D/FPSGAME/SourceAssets/CastingStationRealism20260927/tool-rack-20260927-203741.json": "bc69901d038894a49048fc4a36cff4dbc92878e0c7ae7430c61a8feff233f2a4",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/ForgeTools_V7_Grasp.blend": "a15260936d9c628171760b60473ae33d06086e5faeaf1322724dc1271d82b778",
+    "D:/FPS3D/FPSGAME/SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_quench_motion.py": "6ee348de27b1a72ad369bd0a7fc7d87a1c64dca7be103128a3c1ca5a9f0a22d0",
+    "D:/FPS3D/FPSGAME/Tools/Forging/forge_arm_pose.py": "1402ffb974d8b9a9707d08f668059d364cadb2ede98d5dc7553ea8cd9bba1d2a"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/CastingToolRackComponent.cpp",
+      "sha256": "cec16db259fa7d95cb4863bc2767019f256317824c94b8ada0d883eb3ec87e50"
+    },
+    {
+      "path": "Source/FPSGAME/Building/ForgeQuenchPresentation.cpp",
+      "sha256": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224"
+    },
+    {
+      "path": "Source/FPSGAME/Building/PotionWorkbenchVisualComponent.cpp",
+      "sha256": "b953d76c38903b823476d9616ff0524dcf925c44805f84c8eafeae0c25e25ae0"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/aged_material_blender.py",
+      "sha256": "633c8dee42aef98d93927083e7853f96ba8cb84aef6db4cb8a0376a66c6d3b23"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/apply_aged_material.py",
+      "sha256": "a43b113d297ea0de8411c5441d4518fbb6d4a49f795bbbed38eeae2d92b83840"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/CastingStation_AnvilReference_Source.blend",
+      "sha256": "0e4337cc9ed6b8272d42752b8ffb9324fa11cd564bd5d5631e7b27fbfcc21954"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/manifest.json",
+      "sha256": "30ad9f9f57e52f306153c9e9750dfdcbd46af508e864834c80846e85ca9bd3b4"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/SM_CastingAnvil.fbx",
+      "sha256": "bdb101a20b7e0373f55da0dad13d62a9bcbc20f8197455060959e38f1cf1bfe9"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Authored/SM_CastingStation.fbx",
+      "sha256": "3d0a127f1cca811425bacc9dae94a6be6d7f684131487bb1c0e30238342ae9e6"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/complete_material.py",
+      "sha256": "d7e6c09bec9535a54772647ccd4bfa6ccab142385b4817958a160dac45e7d43d"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/install.py",
+      "sha256": "46b9b3373550a1c02fd7ce640bf9bb436a468c1d95ff4f99f7ea1f51a7707922"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/make_worked_surface.py",
+      "sha256": "42b3c06c09282ae55566f723d1a3bc40fb7bcc8400fca7d2d1cf7a4cf52b299f"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/README.md",
+      "sha256": "90ff507705f3a1cef0afbd4a14e767792efbfe531dd68cffc325eb6e5b809f6d"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/rebuild_anvil.py",
+      "sha256": "ec053300e19a8d892d4dc5aa7c2ecc052ca8b6b85aca27454b5271be1d28e86e"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Receipts/aged-material-20260926-202144.json",
+      "sha256": "28484cf0ba3e0fea39c8a90d52a6e094982b99c9372d19f979421d1f29cf87b1"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Receipts/install-20260926-194502.json",
+      "sha256": "b30009843f6cb675a3e732032d6766420f49b15db93b161eb32835647bf04690"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Receipts/install-20260926-201404.json",
+      "sha256": "382356509361931fa9edb28ce69a171e8b2846bba8bb3216b46cb16e1df1e014"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Receipts/material-20260926-194921.json",
+      "sha256": "43fe7c1abf4fb6f1dc848ad5084c40d82bb464c0c541cd08ff7d50a4e763abdb"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/References/London_anvil_face_reference.jpg",
+      "sha256": "8aa4dea702b5ef0cb090034315759261009dc19396ba62a228d58b580f96fcbe"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/References/README.md",
+      "sha256": "e05ef7914a7baf3f16bb9cb98ef29101827d6f5086974b4b693bb061c1491b61"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/resume_interrupted_import.py",
+      "sha256": "260f751477a698ffd6684a4f30f9d7842630f6555c061d77b99a107298743ba4"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Textures/provenance.json",
+      "sha256": "87224b57c0bc1ea3cacf98dc751542e26faaa35e354fa09f27cecfb1b7f70f27"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_BaseColor.png",
+      "sha256": "59437f93658d166447b96adc5c2902dbf7db4787ad281de51962d476289ef4cd"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_Normal.png",
+      "sha256": "e1c295be2f8e72973526809a5fe9156d824aa99d924746f51ae19fe0d8bbe88f"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_ORM.png",
+      "sha256": "a7b3fdeed748548f16c12dcb88a248f4631e7cebb3851d55bd6b15bb4b894319"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/author_station.py",
+      "sha256": "a7d80fcfb427197c15dcfdc909ff76a58b1f0e94a46f6fb8778a886f983fa0c5"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/CastingStation_Source.blend",
+      "sha256": "600c60d582e51f175427ccea0716537413ec5474308cddc7417286999eb156fd"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/manifest.json",
+      "sha256": "e2be5ce024802326f4bf2d60df3702fe4996951842daea792db8e43d562388c4"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/SM_BlacksmithTongs.fbx",
+      "sha256": "302800d9db141a2b6c44f5b9b4e97435c1f6aaa0c3ebae4dd35023fdf418c8d0"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/SM_CastingAnvil.fbx",
+      "sha256": "2df2e25986093de5c6dffcfd99d470f0662d9fc3d2c4eb80d9ecd150248be157"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/SM_CastingStation.fbx",
+      "sha256": "2920563cf4e8c0835a2c6a0b77fb6b5a84dba96ca28998538fbbcea39b2ba882"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/SM_CoolingBarrel.fbx",
+      "sha256": "4f3c73f89d6ee9a4d39f86c05465229a26ff834a06acebf089dce83e0fc7383b"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Authored/SM_CoolingWater.fbx",
+      "sha256": "e3c20bd319efd7608dd9fb1b94d06eeb96057934b5b23df9a675a0935c540804"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/install_buffered_materials.py",
+      "sha256": "65e31a6ec6ae6a4405b1cc74666baf586f2dc45a4aa05df65e0ba5cfba528d85"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/install_station.py",
+      "sha256": "529bfbac11c326f7c0630fbc9d4735d1892a1d9642a122e62d92892213e2c6e6"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/README.md",
+      "sha256": "0c2ae4cda09dea3cef5aa7abc68f233897ad53112df20e2b8608a0aeca2aa44f"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Receipts/completion-20260926.json",
+      "sha256": "cea79ca38619531ee6be672590b1aaf2a8562216efd7b48c35bde9a9a85377a2"
+    },
+    {
+      "path": "SourceAssets/CastingStation20260926/Receipts/import-20260926-183150.json",
+      "sha256": "9abb57cabe36efcb8bc0c204f98640c80097ff623bd725940f300ed3973f063d"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/author_geometry.py",
+      "sha256": "640a308f0bb137084283473e852dfbbe714abbb5ac7fb3408bd2c39e134749b9"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/author_tool_rack.py",
+      "sha256": "b00e47133b372722df6c1b475a54001c9c6c302c5c0cfbf6b6cc24b3569ee666"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/CastingStation_RealismV5.blend",
+      "sha256": "5baafafaf6c96e803c5f1d704cdcb386d1858f1df28889cd2f3d153834c35ebf"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/Forge_Quench_Motion.blend",
+      "sha256": "7efcfaf531c95e7998ca369eb7bbde5818f6e5788b744876343807c38b20cc60"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/manifest.json",
+      "sha256": "bfe1511adb6ce4e2f5b4e77ceb717159899f387bcc60f00effa7420f2d54c3ef"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_BlacksmithTongs.fbx",
+      "sha256": "bc41062a830b55925d37fb19edc489175d59d1c8db0d27926a23c4907d9f2524"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_CastingStation.fbx",
+      "sha256": "52e515f9995ca2c175f377a602145d69bfbf401c051b9c29863f265e87d5d028"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_CastingStationBareRack.fbx",
+      "sha256": "b545740f1d75b613e1ce2cc51c2697277c8421b907b62b6f18f768a4773398bf"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingBarrel.fbx",
+      "sha256": "6b827f3a8d6861a3331af0cce67b4c82322cb70be8c9266d4307be346b231a09"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_CoolingWater.fbx",
+      "sha256": "e79b3772c178b96913f78229c83df9524c31cbff5e28a19ef2c22e885ea663df"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_RackFile.fbx",
+      "sha256": "cf73d482215871df2376023d580c92744bbd466caf9f8d3e65ac0e9ec500dd4d"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_RackHammer.fbx",
+      "sha256": "5a95230d651144ce3a6208ced04f84318700776ee099fb66e660eff687205122"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_RackPoker.fbx",
+      "sha256": "5f963a0dff3de6ba613bec1e3d064298c4cb6f76b2be5632020bfebbde133b72"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/Authored/SM_RackTongs.fbx",
+      "sha256": "5766d24dc0bbc5d4eae2a6e18615378b793f9453cc9eebde7fea7fb8ddce2da7"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/BasinWaves.hlsl",
+      "sha256": "9261d753d5bd553059f4051278379250a668a92b575afcc1de72e1f5afa86a6f"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/black-anvil-20260927-184906.json",
+      "sha256": "91f8c15d4047fbe8df224e02d8767a50de00472e60d82c83c46bfb100c2fe62a"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/furnace-style-source.json",
+      "sha256": "c73f0c2de64ca5fc79e8a9c7a3a3e266b05487a80461fb3b8b57b7899fcda49a"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/install-20260927-181834.json",
+      "sha256": "fe8a8fc47358fd61ae3605aae23e48964066c12ad0833aee86ef5df7729d3bea"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/install.py",
+      "sha256": "ab097972042936efe0f8809de86129fc07527d00d757c5c318adf9a3298cc4b0"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/install_black_anvil.py",
+      "sha256": "b7b3834ca6f3dd273bf8ddeb2e203a668465d87ff7581552d4f9d19ea1601f1a"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/install_tool_rack.py",
+      "sha256": "6f6fec906db5ec026573e6b390cdec1ade61096bb17755d81dafc0abea1d1617"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/install_wind_weathering.py",
+      "sha256": "cd964dcab58e94bc481677beae5b3508b704ca79fc54af1a14a8b3df061246e8"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/materials.py",
+      "sha256": "13afb757c471cfbe9d86eea1d3674c75f92e7a996d17ddd537928e9937597535"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/read_furnace_style.py",
+      "sha256": "b606d6b96ca705f134c882d59dc61ae012df8995392722b673614618a67da3b6"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/read_sources.py",
+      "sha256": "19e19a40a0cdbe21dda0e7ca8c2a588c3fcf7da331f19fe918c3493a01312403"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/README.md",
+      "sha256": "5e7858be436ca71aaa18511166f82828243093f9541f598e87d1f4812b343166"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/resume_water.py",
+      "sha256": "7ea3eb03af4558de63c1287794aa9355819ac95f952b10683d53385edbe38aa3"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/sources.json",
+      "sha256": "34ccaa5b859729ece454fd9aca1cbd5db9e033ab29a00ea9dfb0bfdfff86105f"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/tool-rack-20260927-192215.json",
+      "sha256": "86dbd8114f0d9a928bfc3a51850adf3a01e29d503b64d7d9329bafa0a3213c92"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/tool-rack-20260927-203032.json",
+      "sha256": "e7b184a278ea5ab42a9c9cbaa1f610a20e540bcf87648032c53059f3d6626bfb"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/tool-rack-20260927-203741.json",
+      "sha256": "bc69901d038894a49048fc4a36cff4dbc92878e0c7ae7430c61a8feff233f2a4"
+    },
+    {
+      "path": "SourceAssets/CastingStationRealism20260927/wind-weathering-20260927-203032.json",
+      "sha256": "8cc680117223bac352e435349abb65e7b2218b913f6f5d8cd717c942d248e7ff"
+    },
+    {
+      "path": "Tools/Forging/author_quench_motion.py",
+      "sha256": "6ee348de27b1a72ad369bd0a7fc7d87a1c64dca7be103128a3c1ca5a9f0a22d0"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/mine_cavern_catalog.json",
+      "sha256": "1c52c4ee5f6014e155cc195764224416f0dacd4ef8ba8f6c210aff99159add1a"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Materials/M_AnvilForged.uasset",
+      "sha256": "d183cb4eec7eb0a5155c1f3cbb95dba641c5e396c870ff8fb4d69add3be743c7"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Materials/M_AnvilWorkedFace.uasset",
+      "sha256": "da24e6cfaa1085d423345e17043c7f85d7dfa7626ea7862de1966ff7704865ba"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Materials/M_AnvilWorkedHorn.uasset",
+      "sha256": "41a4e00cb690f76569aadc43ef0a6a958d581b28ac7685f6da3593f9bf487f99"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Forged_BaseColor.uasset",
+      "sha256": "a0b50b86e68dc1f33127d4ecfa7de513e0d322d022bc270b554787c26d4640ab"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Forged_Normal.uasset",
+      "sha256": "1d8597449841c919689756685d2adbbc0c9defdb90124ea2a824677b9be8a3b3"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Forged_ORM.uasset",
+      "sha256": "27146022518abe4c448a91e0b72c7bb71e7bf3e49c7846342f15e0c006deb97f"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Worked_BaseColor.uasset",
+      "sha256": "5977c8299077c353e0c3c844f1563c116558e43b6b058707830cd48ad8103826"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Worked_Normal.uasset",
+      "sha256": "c4d7e0fde6f3e2156014c44a0682eaee5998f83e873f93504552cae585ae49a2"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilRealismV2/Textures/T_Anvil_Worked_ORM.uasset",
+      "sha256": "9ca80e6ad38b1aaaea4cc30a16cbb8a37cbe54a2fd2fe3539de1f08123962837"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilReferenceV3/Materials/M_AnvilReferenceSteel.uasset",
+      "sha256": "cc476befcf4acd4408e8dc6a1ccce329d1c064bcc6cfc740e0a0697cc2bf8dc4"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilReferenceV3/Materials/M_AnvilReferenceSteel_BrightV3Archive.uasset",
+      "sha256": "565ba3326a1728476f0e3ab52b6b1909f193be11e3657f0d2105db822da82723"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_BaseColor.uasset",
+      "sha256": "a1f66b0b3fcf9b854cea20779bfd436f218ac73ea617b175a7b9770772abb80a"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_Normal.uasset",
+      "sha256": "213d9abcc7df408dbcea3e3f9888071a1e0aa249e53207f26551885a600713b2"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/AnvilReferenceV3/Textures/T_Anvil_Worked_ORM.uasset",
+      "sha256": "1a02171373e6e44546b8f77458803de4a6a9e188ac234d81cb7e8942d0218549"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/Materials/M_AnvilFace.uasset",
+      "sha256": "2104d02ce6922e9381a1cd5bb30883ad0a4e6efad74e4e541f4b95a6a504cdb6"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/Materials/M_CoolingWater.uasset",
+      "sha256": "2cbbc11b75998459acf5e69448106185345c789d70af2023d436690a95b4b85d"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/Before/SM_CastingStation.uasset",
+      "sha256": "12f10ae829fc9a859c2b75646aef016d130d4e9d74494901f9718d398d8f132f"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/Before/SM_CoolingBarrel.uasset",
+      "sha256": "cfe07b9b1205fdd4af7260fc79a836103774bf88eb16795d0169c9f95e44347e"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/Before/SM_CoolingWater.uasset",
+      "sha256": "1edd960b8222f2fef4d958b5e135bc5286b45da73b208e623818c83b0a8a165b"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeRackV6/SM_BlacksmithTongs.uasset",
+      "sha256": "e858a64064f9d2f335236cd54d30d9983a682df35c5343f8312c8a013f91b730"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeRackV6/SM_CastingStation.uasset",
+      "sha256": "9d5388c344e67eb82deb232aeda9b7de1bbf4ad134e59d1b00c0719d32c89b6e"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/M_BlackenedAnvil.uasset",
+      "sha256": "997d7e1a27bed8cdcab80cf8e68a4df2e0aab5527ca6213f7934c47b8a33f2b1"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/M_OakBarrel.uasset",
+      "sha256": "c47569fb818e99382e866eb682e0ae61de7cd8c99f9a0feddcb11789d9e57126"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/M_OakDry.uasset",
+      "sha256": "aae5a2a820bf0929e2807d794f0045b3469c7a511f1efd311bcd8951ba4bd7bf"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/M_WorkedAnvil.uasset",
+      "sha256": "3fc5245ac944e6cffa6847e4533674d8d94e90be140ba37481e4442aecfbfa29"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/MI_DarkForgedIron.uasset",
+      "sha256": "f55a41e36c8e2a856b4fa5c7ec42f23ec97353e6b5c0ebe7830ec71cb50dd42f"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_BlacksmithTongs.uasset",
+      "sha256": "83884052bfe41f0f36b3fa8d2b1f934747c4a0d57c6c74d720614a6473d7ea4e"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_CastingStation.uasset",
+      "sha256": "001463487481fbcb972a450dfa4345ba3b281d88775375d81313ec8edb0a47b2"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_CastingStationBareRack.uasset",
+      "sha256": "f28f2dba74a17fe257106722490143421cb9ab86a111b84fa9e5f31e1f7d157c"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_CoolingBarrel.uasset",
+      "sha256": "810d053e91833296773535302f2c0754fc5563fcfe1a224602c182e6972b3808"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_RackFile.uasset",
+      "sha256": "1054a6808ba2c8e001c90980e04cccd939d3af3b651af0adac30cc95ccf5009c"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_RackHammer.uasset",
+      "sha256": "6366842eb255114959e16732dbf07151483b1571825c8d68a7c3dc8251c4bbb6"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_RackPoker.uasset",
+      "sha256": "2f97043bf7a9ed370184cc6f77c489bae9a99e4efb2d0585444989be57db785c"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/BeforeWindV7/SM_RackTongs.uasset",
+      "sha256": "13693e3d60e564a840a1718c5ba24391f51c20ed89492bb1292ff516903e631c"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/M_BlackenedAnvil.uasset",
+      "sha256": "a6c23938ede2525ef25cff51ec4d3484f070c413c5fed27df0fdd3491c584677"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/M_OakBarrel.uasset",
+      "sha256": "48bca9fab2913240cb51d5317368a5c9bd8aa8bfa7057ced6de4c8e8eeb12410"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/M_OakDry.uasset",
+      "sha256": "24f85fa2d060e02c7c6ae6075581929007580090cff1a531739ef807ed322847"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/M_QuenchWater.uasset",
+      "sha256": "7a2b33d0e89331c8b6625357e4fe1dca55517b721adea4fc61461ac927cb2772"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/M_WorkedAnvil.uasset",
+      "sha256": "27ccab648a7768907edfa7dfc822e6d2b5080e4c395880d164abdba7aa1f87a6"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/RealismV5/MI_DarkForgedIron.uasset",
+      "sha256": "c664ddc9fc195f4d35c274b7c08bded21def2d9f99dddb2d8af4d614831768f3"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_BlacksmithTongs.uasset",
+      "sha256": "3af3f78b98ddcd54e4433827d644c1cd212777cd4e197b443bdeea7dcc722315"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_CastingAnvil.uasset",
+      "sha256": "d2f00fee129dcf013900a172bc63b29baa5c223fbb16906029067f820b74baad"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_CastingStation.uasset",
+      "sha256": "6655d4d9207fd42e18a3e1d20d034d6854bf28085e13498c02f07b47eeeb139b"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_CastingStationBareRack.uasset",
+      "sha256": "26c141662b2208678afb49ce0f622f7ad196a1498e5bfadae1709bf8dc5c1991"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_CoolingBarrel.uasset",
+      "sha256": "f73e06110ce9bb348c4b0acba66542110b58fb0fbb702420f4d52ad2953c086a"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_CoolingWater.uasset",
+      "sha256": "a611cb0465e4fabaef01de6a54171878ec26f410988c618a95736b3605c03178"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_RackFile.uasset",
+      "sha256": "a6914bba6715ddfc6434cc6263123b54f4383912ae2f6c1b56a6f349157dc5f3"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_RackHammer.uasset",
+      "sha256": "8af7608fd68b449bd6127b12fe59c5ea0e43c428cb67d00d4a94b2a91dd522d7"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_RackPoker.uasset",
+      "sha256": "64742dfe1b4fec4c60e0c92dc86507c99373ead72a4a8aa06592b236a8b50009"
+    },
+    {
+      "path": "Content/Props/CastingStation20260926/SM_RackTongs.uasset",
+      "sha256": "e547cfe4c86e9367f17e76b1590da1dfb126459865dd3f6afa844a63e8f82b88"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-QUENCH-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-QUENCH-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-QUENCH-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "水面 1153 顶点和 2208 个有向三角面一致，11 组重建数组相同。现存 FBX 晚于导入，保留旧摘要。水桶和淬火动作独立核对，炼药台仍复用。",
+  "retained": "冷却桶、淬火水面与锻造动作挂点，炼药台仍共用水面。保留原材质、动画、历史导入信息和风化前副本。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

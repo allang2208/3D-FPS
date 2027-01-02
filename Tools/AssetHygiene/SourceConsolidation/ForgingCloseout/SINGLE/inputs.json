@@ -1,0 +1,32 @@
+{
+  "id": "FG-SINGLE-R01",
+  "production": [
+    "Tools/Forging/author_single_handed_blank.py",
+    "SourceAssets/Kukri20261020/model.json"
+  ],
+  "files": {
+    "Tools/Forging/author_single_handed_blank.py": "91ffe73e734718b9e7f6b7e87fa5942dc07b58cb1acc80239fe22dffa3f83664",
+    "SourceAssets/Kukri20261020/model.json": "5a637247412c4ee11042d5762905c3ed4e4c35392f2cb34267082f3ee497c63f",
+    "SourceAssets/ForgeAllMelee20261024/authored.json": "aa70e629bdf6243168cad703fda3d5a87d65fd04d8c2d10c0f0e95d37f1e2a9e",
+    "SourceAssets/ForgeAllMelee20261024/import_receipt.json": "c06c688e22cc2def16cac82ff128e98e67ac061dccc2e920da929ec0898a20f5",
+    "SourceAssets/ForgeAllMelee20261024/single_handed_profile.json": "87f6b845ae3964cbfbd60353a6d8356f89d5a3fe06dd7be90190ed4971765319",
+    "SourceAssets/ForgeAllMelee20261024/Single_Handed_Blank_Editable.blend": "426b5a68b4fb801757bdb4437bb91c6ea64405a47d58c1fbddd4427322ae610a",
+    "Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "Content/ColdSteelData/forging-recipes.json": "62a6726bc7585846a3afd2a8d18df51f44ca0afba3e290e9c7bcf3fce3d5d8d5",
+    "Content/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+    "Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224",
+    "Source/FPSGAME/Building/ForgeHeatPresentation.cpp": "1ad2623f59ec53be90f37dd78e91b7515c7982774e41e6104ddf22aeab0fec8e",
+    "Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "Source/FPSGAME/Building/ForgeBlankProfile.h": "282ac10519b96ef20cf7b395de9adfad5f6c010848b9d4e431bb0658535b39ae",
+    "SourceAssets/ForgeAllMelee20261024/Export/SM_ForgeSingleHandedBlank0.fbx": "145548e1d1ffa39a84ecb00242a124a49e6ea50ba06958acf55371fb49d55980",
+    "Content/Props/ForgeInteraction20260927/SingleHanded20261024/SM_ForgeSingleHandedBlank0.uasset": "ea70d9c9e577de913ed402a524ee30c5f2f04d3c6785e51bf3b8d0907c457209",
+    "SourceAssets/ForgeAllMelee20261024/Export/SM_ForgeSingleHandedBlank1.fbx": "0a39f63a1358c36a9f9e919013dba4f5e953d09cab07e3713502ec8e9d4dd3c2",
+    "Content/Props/ForgeInteraction20260927/SingleHanded20261024/SM_ForgeSingleHandedBlank1.uasset": "4fd6812bc09e56b779856c7a3d4f3154e6852b500ec66dcae5fcddccb3a3fb89",
+    "SourceAssets/ForgeAllMelee20261024/Export/SM_ForgeSingleHandedBlank2.fbx": "f1e7250ee0a2fd264f59f167f330b79cc136394d5c3139d93ae6697f04e843f1",
+    "Content/Props/ForgeInteraction20260927/SingleHanded20261024/SM_ForgeSingleHandedBlank2.uasset": "be01232bd0ca5a26a8008373d9f3612b87738b7394f619503494d711e3d2f8b8",
+    "Content/Props/ForgeInteraction20260927/HammerRefine20261024/SM_ForgeHammerGuide.uasset": "0c4cc0d2ceb158eb06c906e21fd3a8a93a3a9980fd118608e894c3d382d7dc9f",
+    "Content/Props/ForgeInteraction20260927/HammerRefine20261024/M_ForgeHammerGuide.uasset": "77baddacfb58dd1dd5b02f38675799b8670432d114fb01fe0983dbac85ec2d4e"
+  }
+}

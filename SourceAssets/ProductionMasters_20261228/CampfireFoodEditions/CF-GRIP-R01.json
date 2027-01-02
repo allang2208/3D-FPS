@@ -1,0 +1,1425 @@
+{
+  "id": "CF-GRIP-R01",
+  "title": "六款烤物的徒手进食",
+  "baseline": "底册 3ac1fd3361、6bae50670c、034cd7677f。roast_chicken_leg、roast_lamb_ribs、roast_sausage、roast_large_lamb、roast_meat_chunk、roast_large_steak 正式入口及后续修订。",
+  "scope": "六个进食分支，核对第一人称与 Jason、Kaitlin 取用和双手挂点。排除 CK-EAT-R01 餐勺及面包本体。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_chicken_leg",
+    "roasted_chicken_leg",
+    "raw_lamb_ribs",
+    "roasted_lamb_ribs",
+    "raw_sausage",
+    "roasted_sausage",
+    "raw_large_lamb",
+    "roasted_large_lamb",
+    "raw_meat_chunk",
+    "roasted_meat_chunk",
+    "raw_large_steak",
+    "roasted_large_steak"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/bake.py": "5eee06bd1d4e621b8ca45c935ca33e6dcc2e064a25f8583db4e6728bdd31a6d3",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/compare.py": "0ad90ff10270c53e56d83eba1451a18642b31beecb107b7253ee5479c19ee5a4",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/inputs.json": "f3f981588078ceec77f68a785c4b8812da629d4ad2de493b6c65b8a575587c42",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/README.md": "6eb1cc8d166a916035273c8963974580d7302dc3248e86e3a678be738c21ab8c",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/rebuild.py": "71143568dea50d2ff51f0da1da0fa3fbafff66121134413721d58347d3fcd409",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/references.json": "73e0cd4d533910330f33accc3c8d39930f4b7e0e2c27daf7b05e3b0d084fd824",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/GRIP/stage.py": "790fe0e51f678f93b61e6c0fd43cd0caeb201847cc11b6d11e5e307ac295908d"
+  },
+  "materialized": null,
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "sha256": "571c3480db4480276f245d0d790a50f8ffaff8c19a87187d44c0fc37e16e2557",
+      "bytes": 237146
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/author_chicken_grip.py",
+      "sha256": "1a66677bd14ed3a432c4878794e1163dc89fac0335cf60b2da314db0d4e153e9",
+      "bytes": 10586
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/author_chicken_grip_tail.py",
+      "sha256": "898920c8f75a46736f065bc4c9e974c986e42ae120a01db92478fdcca10eb3de",
+      "bytes": 6321
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/before-sha256.json",
+      "sha256": "0f53854e67ce4e00ec0d3af6d629adc9658a16084d55ba66c51dc317aece9ada",
+      "bytes": 1195
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/build_native.ps1",
+      "sha256": "f1cabf04136d68d4d847bc9769e977712f54e56547713257e8d8e4c170ee10ad",
+      "bytes": 969
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/chicken-geometry.json",
+      "sha256": "48a10ca20d57a6154cc6eba48676792e177a083126002a10b5a1d8d0ec3ea5ae",
+      "bytes": 251098
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/chicken_use_clock.py",
+      "sha256": "f5a0f89dca8da6fea3c329d22fb35029287848a7bc3656a2e462d1ce3fd94f57",
+      "bytes": 789
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/delivery.json",
+      "sha256": "e820d9bd10894c4c6164652fd3df3708bc11abcafa757c1178b2eb61ec24a2d2",
+      "bytes": 3096
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/editor-build-backup-2026.10.14-09.24.15.json",
+      "sha256": "61a5e56970e9a03b1ad502e64f0e94f5d2aee85a8a8aa19c300e1e195dd54f76",
+      "bytes": 40359
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/editor-build.json",
+      "sha256": "2fff1552adf99673babdf0c73e1415ef056080dbe1fb341ea0503e20850b42cc",
+      "bytes": 33462
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/followup-state.json",
+      "sha256": "f867fd6c6ddd70278fb8c855ead803c31ad59479f644a6db711d469f55bac1b1",
+      "bytes": 1338
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/game-build-backup-2026.10.14-05.16.19.json",
+      "sha256": "1bb7d14f7d05ce83c509fc0b4890508e1b07c05cbf90fc6d8074b003e27190f3",
+      "bytes": 43786
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/game-build.json",
+      "sha256": "108ac175b400bbc359a500440ddc7fea104065fadef47e088450decaf23b04c4",
+      "bytes": 32710
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/grip-production.json",
+      "sha256": "bcc2c27963f158aba594be5c3473c163fd7e5e61b9f440846b1ac75adc5e0ac6",
+      "bytes": 710
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/grip_profile.json",
+      "sha256": "c5af05c8475705455b61a455f35b5c2df220fe9e5da9b567ba89d97577458492",
+      "bytes": 4522
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/prepare.py",
+      "sha256": "fe0175f34513ae4cff6209fc2947cfae100977367a697566a7282c735b3b9105",
+      "bytes": 460
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/publish_catalog.py",
+      "sha256": "345790265a9ef05c6c9cfa00b78f874c3262184d689259b604abf615b90fc5ff",
+      "bytes": 1445
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/read_geometry.py",
+      "sha256": "3aeb9b712b1ce5556de36fbf0e895e85966f3cf832cb5f8ee203cfdfd60ef810",
+      "bytes": 1346
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/recheck_delivery.py",
+      "sha256": "022601399718ed0a7a10a79564b063ac2e97bba27b3865c53c39bbef90b03ac2",
+      "bytes": 3216
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/source-changes.diff",
+      "sha256": "7c45c64b7a469515eda5b40f8ec149c93aced2c7a4413f5ac7f24bf7bd9ef39a",
+      "bytes": 20892
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/static-review.json",
+      "sha256": "9a6243951f80e822083e425bdcc7a0436f2eb7f13b649d730b0a5d166f505427",
+      "bytes": 3998
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/static_review.py",
+      "sha256": "8c2805c6f013145bb115ccb62e3d00935fab3ba9a16ffbf30eaebea16944f9ea",
+      "bytes": 4342
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/write_delivery.py",
+      "sha256": "7f6bc60b7b219269c2397474bcc67bfbb60bc8234b31bed6c76381c018dbd796",
+      "bytes": 2770
+    },
+    {
+      "path": "SourceAssets/ChickenEatingDurationDouble20261014/apply_duration.py",
+      "sha256": "e74ef21e0a0b20621de1053885e445323330c4636dc159387eae42bc46cd24c9",
+      "bytes": 3572
+    },
+    {
+      "path": "SourceAssets/ChickenEatingDurationDouble20261014/before-sha256.json",
+      "sha256": "4d4c013a395a8890bbe0c3268e5a77c0db7e6e3544c2c9c13cc61ffe5fa38583",
+      "bytes": 775
+    },
+    {
+      "path": "SourceAssets/ChickenEatingDurationDouble20261014/changes.diff",
+      "sha256": "ebd96f670ecb8b219edfe6a649e400be721564d75174e39223517c6872160757",
+      "bytes": 10420
+    },
+    {
+      "path": "SourceAssets/ChickenEatingDurationDouble20261014/delivery.json",
+      "sha256": "af648ac14faafed5caf8953450e3903b7db1a377469d191c8bf40c65a5d0a261",
+      "bytes": 3987
+    },
+    {
+      "path": "SourceAssets/ChickenEatingDurationDouble20261014/review_duration.py",
+      "sha256": "97c6d700e7abdf41ffd5f46ccab6a2bec1ec6662577470e90c4f83f6e8153322",
+      "bytes": 5887
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/author_grips.py",
+      "sha256": "0bc778e34fd27975a1ab7917a6b79654fcca5c8b8a0da59af57b5f80bace1db7",
+      "bytes": 8852
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/contact_geometry.json",
+      "sha256": "9d3e33395075bae0d1bc7d00186a52eb901e8162fe8f5de058742f70a91d6fec",
+      "bytes": 6760
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/grip_profiles.json",
+      "sha256": "86c7c723892b9235b6ce9a99e6793ce32c0a66c99c9f708c47c5d1bdb40fcf5f",
+      "bytes": 8788
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/lamb_food_motion.py",
+      "sha256": "d63e7ad3f9d3e20b1db2ef9a3a7e05211b2068184e634de8cf50a157e74e9786",
+      "bytes": 5115
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/lamb_thumb_profiles.json",
+      "sha256": "9fb8b712568d38a39829e9fc08457f1528a8c85caeefea59fca77fd713cc742d",
+      "bytes": 1077
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/large_lamb_natural_grasp.json",
+      "sha256": "7f53b7716466d7ae19a32c3cb4a58992aa218ca20933086184484e0cb28b3fd9",
+      "bytes": 3120
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/natural_food_motion.py",
+      "sha256": "211a2345b2f2245fa7b895fc63a5e85b650d85a0a09aa760e9b053266f75d0f7",
+      "bytes": 2620
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/publish_food_motion.py",
+      "sha256": "00fafc29372e89959d5438e64f654fc814cba1186f2d3890e014ee85f39b5457",
+      "bytes": 2635
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/read_contact_geometry.py",
+      "sha256": "0cbdbbb76d1b59dffaf3e401781ea95de234f56dd919ef7b6b1b826def8acad5",
+      "bytes": 2452
+    },
+    {
+      "path": "SourceAssets/FoodGrip20261003/README.md",
+      "sha256": "fc1a8aabb766a200598008eef22a48fca48ad9743b91d3afeb9d0cbce7e03046",
+      "bytes": 2548
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/arm_folds_source.json",
+      "sha256": "855208e83492774f688e460dc26a27a4b1aa629ad4a5a541b5c77aa4bd843a64",
+      "bytes": 122352
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/body_geometry.json",
+      "sha256": "c5b21bb10c1b50d9495d5c113070d565fb0c63221ebbde39a1fe55b6d129e7f4",
+      "bytes": 8272150
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/bread_thumb_pad_fit.json",
+      "sha256": "bd73a61a9ac9f19207928e4b0fb60603f399ad63fbccafc615ecf8f1a2adb5b0",
+      "bytes": 1693
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/delivery.json",
+      "sha256": "d293bf9565b1f7b66431d5d9889e65524a30ece6687a6bb5f7e45a9ceeb417d5",
+      "bytes": 8457
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/elbow_fit.json",
+      "sha256": "9ebbebfe0dc87aaa6a8f3beb8d62066a22d7a2c711e4a22f11b0f100e0873636",
+      "bytes": 7284
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_comparison.json",
+      "sha256": "c5205e33903efa2d36f08fc42e1d66af9accc3cc686c5764a315c094fef2811b",
+      "bytes": 4080
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_comparison_final.json",
+      "sha256": "848ffdf47617477b9bbd09c539585a0ebc257e22de5cc8bc877c130fe8e40efc",
+      "bytes": 3650
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/final_graph_fit.json",
+      "sha256": "c473fdb2b2b5d958c49ad6ca5656627fb0760679c5101b24c4d0b2436379f283",
+      "bytes": 11148
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_bread_thumb_pad.py",
+      "sha256": "8199a49ac22a0f6e624fdd1a81ba2ee97e2e3b4674076c0a048ea1ff63238a65",
+      "bytes": 827
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_elbow_helpers.py",
+      "sha256": "a33abf521ddb0f6475be7b9a000154918fec8cec2d0f31b7941c97fbdde47dcd",
+      "bytes": 4034
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_final_graph.py",
+      "sha256": "af2315fe3d493579b08b8d2fcca208bab94a4e538587a6fe9dcc67f463e4d3b2",
+      "bytes": 1365
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/fit_thumb_hinge.py",
+      "sha256": "a6a91989964ab81a0dd45bc4f2b4c976b097676edf1add6442ab0821ed5871e2",
+      "bytes": 1894
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/food_geometries.json",
+      "sha256": "2f3a06cfd95b95817c65900eb7fc4fbb2992b90d9399f14d8d10c51ec78eaada",
+      "bytes": 2483883
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_after.json",
+      "sha256": "78a62b5afa9df984d8d373602badf59e873b50827625a2d2e5c9d178d194218f",
+      "bytes": 84547
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_before.json",
+      "sha256": "78a62b5afa9df984d8d373602badf59e873b50827625a2d2e5c9d178d194218f",
+      "bytes": 84547
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_final.json",
+      "sha256": "770d9a452c4cbb01de6ccc8f759c69907e00857d99ddee79b63bc15df14be65e",
+      "bytes": 22541
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/geometry_source.json",
+      "sha256": "0a194a2ec45a8d02f09bbbf8a624ba4ae6c9001efb7f4ae560607af7f333dd7d",
+      "bytes": 7339
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_after.json",
+      "sha256": "f10f80df97659eb6245b44d68a37bfe2e0dd02f34d69c5fa2edc6b8aa2c0aa45",
+      "bytes": 124914007
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_before.json",
+      "sha256": "e6dd700f538e1fb2e3ec72edb05c9d8c8f1f1c2a0f0114a91239d358f97e4d80",
+      "bytes": 124915698
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_final.json",
+      "sha256": "6e6b7d2bc8bf9f2e20c82ef187eade5a8d137a81d8dda693a573af9fb127df37",
+      "bytes": 124913921
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/graph_source.json",
+      "sha256": "6adae24df92dc4b38333e176c2bdef511b43a5dcb6c15022241e95b9cafb3720",
+      "bytes": 11630816
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_assets.py",
+      "sha256": "31d5ec187bd366a37d00456c7d9f97849b7976938f7faa76c4492dec2192b234",
+      "bytes": 3774
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_after.py",
+      "sha256": "2e4343fecf20d88dbf1028c4dfeb31bb95f321900c8a140091ae27a0a46558da",
+      "bytes": 433
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_before.py",
+      "sha256": "1df2009e79d27ec90d91833cafefdf68cfb14f3da9a71d23f774fd7720b98fd1",
+      "bytes": 415
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/read_graph_final.py",
+      "sha256": "29817aac7f2d6969716cad326431023c7e17b55e4a69f3d1e74f6f204b1a7732",
+      "bytes": 421
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/record_delivery.py",
+      "sha256": "139e5f10ec5aa36943d6c7fc4fb4b5c5c0868b2e1d630692ab7b04b3d056e9c2",
+      "bytes": 2091
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/refine_single_elbow.py",
+      "sha256": "18720fcb9532cf6d308c84450b9c7d375830376aff0d2b3375170e082c42d90f",
+      "bytes": 940
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/render_palms.py",
+      "sha256": "740fb0e708a95fcd89c275945d0e87af04984ea72575ef9e100d7973d49e19bf",
+      "bytes": 1683
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_arm_folds.py",
+      "sha256": "05854c917e4c1f597a2c357c7ffa5b3e719bf817fb15beee1e3bee160b26cb81",
+      "bytes": 2008
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_fixed_graph.py",
+      "sha256": "47899d183a21b6f9b5c0bc4d86c99af38289ae2b0be3da5263d6129c89fb5ff8",
+      "bytes": 2132
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_geometry.py",
+      "sha256": "230293bcdb4c80e6fa6606836abcbe08bf1c2a9c2c8778adaaf178052b995c48",
+      "bytes": 6178
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/review_thumb_skin.py",
+      "sha256": "afb27fcd29b1b54fbaf968f966b0fedd36265ad5d37771277a116190228fb212",
+      "bytes": 1512
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/saved_clips_before.json",
+      "sha256": "bc0eae3ec7c23d844497b31199a936e64ef0c79411ee38b9f8480cbc24194495",
+      "bytes": 40430780
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/single_elbow_refinement.json",
+      "sha256": "bcb90807cd69d5449fefd2c6be5eaa75ea08b3944f43fc5d01cabeb51aca18e1",
+      "bytes": 3070
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_hinge_fit.json",
+      "sha256": "c0bee85d56e3de177101e9a6fa91b241462c25eb6d9627f6c71b27e12833c4f0",
+      "bytes": 652
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_after.json",
+      "sha256": "21ae6e937c5032af8abf0124fc943097acb4fb4954bf5a3fc1671c9a20447afe",
+      "bytes": 144968
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_before.json",
+      "sha256": "9bc5c75b7c0c3da3852250d971535d02632e7659df6e5757f4c87964f1cb11f6",
+      "bytes": 144968
+    },
+    {
+      "path": "SourceAssets/FoodThirdPerson20261017/thumb_skin_final.json",
+      "sha256": "21ae6e937c5032af8abf0124fc943097acb4fb4954bf5a3fc1671c9a20447afe",
+      "bytes": 144968
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/20261017-002704/FPSGAME.json",
+      "sha256": "37f658e9da8643b6f1fe7b41aac1c660a6f2ffaabd71f6b490cf850f82ae6f7e",
+      "bytes": 48846
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/20261017-002704/FPSGAMEEditor.json",
+      "sha256": "99067d13e46195c987083461a2fdb477f705aef6e90d9fd72bba783fdf1fe7c1",
+      "bytes": 52672
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/20261017-002704/result.json",
+      "sha256": "b5fa3306507c8d3932b42d1d7d1ddca989d79a1baf12da8ff0b38d4c36e09702",
+      "bytes": 173
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/author_thumb.py",
+      "sha256": "91269fe4053572f2e2dc4e0dd2d60e83535c6e68c08528a5865324554abd25b1",
+      "bytes": 5238
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/before_motion.json",
+      "sha256": "4d325cad63471b889c90de176d27821777a85ee5cca07dd315261e85e487b514",
+      "bytes": 5712
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/build.ps1",
+      "sha256": "fe9420bdbec66dc0cf47b299118963de061eb71958b31418aa8377466a2501b2",
+      "bytes": 3258
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_bite_front.png",
+      "sha256": "3b9a064eac4db2136b7eab6db8d1a05a06b61250f973e38c60c592a30f95b872",
+      "bytes": 1212503
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_bite_pose.json",
+      "sha256": "20a17597641ff5a595b871d726431a335a20647180b44eee437c3e1ca1af9db9",
+      "bytes": 1293
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_bite_side.png",
+      "sha256": "4931fd1b518c6399465fe34aef20657ad0ef8bb6a6995c7424d28838cae497c8",
+      "bytes": 1136863
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_bite_top.png",
+      "sha256": "8068409c09d2607bc00df026b63fb8c2c225c79de411f474a93bc1edd92413f7",
+      "bytes": 1052252
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_motion.json",
+      "sha256": "2058d550c4c3061243fefaea6c5d469b220ebf15959d8cecc712b0121ca95219",
+      "bytes": 6482
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_present_front.png",
+      "sha256": "563f3bfb0cd5d6190503f9b0206fbb969a3bc10ee5f20c99a6b75023d472492c",
+      "bytes": 1201779
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_present_pose.json",
+      "sha256": "18b6ecb1acaee87f236a4ef39a60a16c6553c17eeb0ea11ad59048c6fedb9c14",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_present_side.png",
+      "sha256": "6bb452db8b3012da81d354b0e8c2e551524fd4c03bfe7887489e8e4deb0802b5",
+      "bytes": 1054221
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/candidate_present_top.png",
+      "sha256": "463b0d65fe57378e385119436e0026149e771547e96eca682b3ad583cbba34fb",
+      "bytes": 1039949
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_bite_front.png",
+      "sha256": "45ace5ee5648ef7b541d1f47779e9468180bd4a767ef9f03fa945cfe77183ea3",
+      "bytes": 1213899
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_bite_pose.json",
+      "sha256": "20a17597641ff5a595b871d726431a335a20647180b44eee437c3e1ca1af9db9",
+      "bytes": 1293
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_bite_side.png",
+      "sha256": "7056df048244507285cee40f1f14924b8436bcbb7dee5c09bec2bc832b5170ca",
+      "bytes": 1141190
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_bite_top.png",
+      "sha256": "e2185bacff744a0e18f0a64614d1a76b729084f810369ea9f2a7588913ef5f07",
+      "bytes": 1055404
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_present_front.png",
+      "sha256": "31335418bd1d6785f326b1ff57d697a4e8ccea67be65837404794cf572f48bdb",
+      "bytes": 1203191
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_present_pose.json",
+      "sha256": "18b6ecb1acaee87f236a4ef39a60a16c6553c17eeb0ea11ad59048c6fedb9c14",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_present_side.png",
+      "sha256": "554f10d35ea2eb5f87b8394566cfde945889d8276ed40c31fe993cc4d7aac05e",
+      "bytes": 1058505
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/current_present_top.png",
+      "sha256": "109ce707ced58708484d2cb9930d2d580ff72081477e1fa574a4cb11cf931cb5",
+      "bytes": 1041699
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/data_receipt.json",
+      "sha256": "a3b75686a611b43257fef8ffb4f078e5bde8d2f688c25cfe2a0072790eef4547",
+      "bytes": 484
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/delivery.json",
+      "sha256": "5461224d290f654c1d56014983190507afa268a776e918e6d93488ed09a96ae0",
+      "bytes": 5390
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/diagnose.py",
+      "sha256": "d5d2aacf82a3ef5614b7a355404076d83d6c82c22a4d486590dcc28979fbbb03",
+      "bytes": 1705
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/diagnosis_before.json",
+      "sha256": "762a750d910c772323ec256e427569481af0e8237f1e85436103cf8d38b3dc5c",
+      "bytes": 2597
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_bite.blend",
+      "sha256": "333accbe0e27d01d0c6bac8bdff8628787da6c6baab54d9811bf749759a4fcaf",
+      "bytes": 1593640
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_bite_front.png",
+      "sha256": "f6d38b172e6d37731e70f5608ee30e5e39a0f98e1f700538821c4b69de680072",
+      "bytes": 1212562
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_bite_pose.json",
+      "sha256": "20a17597641ff5a595b871d726431a335a20647180b44eee437c3e1ca1af9db9",
+      "bytes": 1293
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_bite_side.png",
+      "sha256": "4f7e661fd1b8a127ba0c04905bad6fbe5e70864dba70f5fdecdfb8716ce0f72f",
+      "bytes": 1136922
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_bite_top.png",
+      "sha256": "c5ef59358c0e10ae4dce87037d706392f4d17707626953a9dda32dc84b85f543",
+      "bytes": 1052311
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_present.blend",
+      "sha256": "221d6f24068d17c3f8b7bfe19234e3d4b19a09fc37b6fd824b572b8fa3b61cd6",
+      "bytes": 1591801
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_present_front.png",
+      "sha256": "fd661cb930c77e333aaaee92d91fb0444fbd5b66f9df685fdcafe8479b60fc5b",
+      "bytes": 1201779
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_present_pose.json",
+      "sha256": "18b6ecb1acaee87f236a4ef39a60a16c6553c17eeb0ea11ad59048c6fedb9c14",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_present_side.png",
+      "sha256": "00fd413409c575a8e5e4d8bbded17fd8892b4dfbd3e1d7f6ecf358f282dc07ce",
+      "bytes": 1054221
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/final_present_top.png",
+      "sha256": "2486517d9247bc882afe595f0b7188d28e715c00f7fe4bda3ddfcca8904a5a23",
+      "bytes": 1039949
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/pose_model.py",
+      "sha256": "183e1df77f6bd3d583e023771439e1660dae7068fd45a8f5fbb4b7e77de4aa6a",
+      "bytes": 10335
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/publish.py",
+      "sha256": "e4b623d5a78817d80ba0b2111d9b1f5048240eea4ef68c7634fd88fdce63fc36",
+      "bytes": 1423
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/README.md",
+      "sha256": "dbcf92320f248a8c50f0ff32eada3eb57b61257bc1f5f8320fd81f4494e693bc",
+      "bytes": 1488
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/record_delivery.py",
+      "sha256": "ae885efa278bfe52870c00e8b5ba33019e183b233f2600b74d7b3c29fc1d27de",
+      "bytes": 1657
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/review_saved.py",
+      "sha256": "121a984876fa475813bca0a09992168ed2607a75a643edb09161cb1d5d94a552",
+      "bytes": 3353
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/saved_pose_review.json",
+      "sha256": "13109e513bcc5ea57cf8b5a10b5339e224618f1b26418877a65d2e44cedfd638",
+      "bytes": 33426
+    },
+    {
+      "path": "SourceAssets/LambGripV8_20261017/thumb_fit.json",
+      "sha256": "72f7ca6ef71d3fa1c6b965ba71549bcfcf496ffc27473a4f28855d4c5bee5497",
+      "bytes": 1355
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/20261016-153510/FPSGAME.json",
+      "sha256": "654e47dd78ced87c451efe4d940c68909c58772a80645e0954c6a28038e20721",
+      "bytes": 50959
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/20261016-153510/result.json",
+      "sha256": "752cdc373ef37145fe8eaedb73f1662c2a9cc40b3d1d1bef8961c633d7607dfd",
+      "bytes": 138
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/before_motion.json",
+      "sha256": "e8ea21ab7dcff7596259ae54f6fd4472a409c43fd4af5beeaa337d9c9261df40",
+      "bytes": 4745
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/candidate.json",
+      "sha256": "ad23ee6d230d52194936ea810960ea047778dc976c890e7ed643546960745b34",
+      "bytes": 5326
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/digit_search.py",
+      "sha256": "08ed1f3d0a11d2c857e2700edeaaeba5364aa360d17b298d8ec11751afe0335c",
+      "bytes": 2062
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/digit_search_report.json",
+      "sha256": "279427eb790ec94489656ea03eff276b31f58daf37e7a5b1041f591af6d356fc",
+      "bytes": 6669
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/fit_grasp.py",
+      "sha256": "b3599c520ac4a9ae69b1bb716cafae1b7255dd0b65d6f159e0bc5c6882e7dee1",
+      "bytes": 8959
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/fit_report.json",
+      "sha256": "cbc8708452e91da7cf304ac05f5305c9e7233271ea516d62134b2f189ede176d",
+      "bytes": 6866
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/fitted.json",
+      "sha256": "a94f3956e69383c0a730783f6f4fbd8a0d8cabb73b381c58523758a00fe5276e",
+      "bytes": 5483
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/render_final.py",
+      "sha256": "ae10a037ffeac1d43e7ec17845645c833a5655a35c2ccdd2b9ed4602c7cb5c51",
+      "bytes": 646
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/review_pose.py",
+      "sha256": "2c3437e8a8ef668b537a33f5b74bb3d5f568cb5254994dac8782d294d3412e33",
+      "bytes": 9702
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/surface_and_motion_review.json",
+      "sha256": "f0772a8e39cbf84fbe175d8c02096aed8bbb5304962230fff47521ee14aa046e",
+      "bytes": 49190
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Authoring/verify_pose.py",
+      "sha256": "1db6d9e1b2e18d112be84d4095067bb7a51f9cfa38c78e856e27cc0066da2e17",
+      "bytes": 3712
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/build.ps1",
+      "sha256": "1585fd2dc98bfb3055c2f3e749fc95d48761e133e08db7b0644bbcdbf5080185",
+      "bytes": 3254
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/data_manifest.json",
+      "sha256": "0845b12fb34bfe637f702234f5abe0e8297b2aa6ebaf806429e648dad3e2b983",
+      "bytes": 865
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/delivery-before-editor-attempt-20261016-0836.json",
+      "sha256": "cf93e14165467b3afbecf73b441600f87c9e7f8b7d2405bcd2680cb857825f88",
+      "bytes": 7042
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/delivery.json",
+      "sha256": "9025830a83c2844055835b806bba0b1ee70cd4ad6b3fd46568e4d0a93f1dbc49",
+      "bytes": 17864
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/editor-build-blocker-20261016.json",
+      "sha256": "53d745a82625753b3baae03be71333a88ce6ba41dedc24cdcf77fa886f5ba74e",
+      "bytes": 1695
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/build-20261016-180543.json",
+      "sha256": "24865f6d557ae58942813c430208dab8a4d35611455c6be64a324f7dc15955ae",
+      "bytes": 50097
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/compiled_source_checksums.json",
+      "sha256": "6bcd8765d3e0a9d8f9d6a16e0685929050a81b1147ffa4c598d7869882d92e78",
+      "bytes": 2164
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/delivery-before.json",
+      "sha256": "101708c08ad56166e83933d9d9b5d056c3409e62414303f2bb97445d4b85c81c",
+      "bytes": 8928
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/editor_verification.json",
+      "sha256": "af13077b47319b232176eb4f4a0c94c010bffa8df3f22bd0b9e744b4c69277ce",
+      "bytes": 8495
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/FPSPotionUseComponent.cpp.dep.json",
+      "sha256": "3b6020149f7b758915ac09451e2b23e5a0598a27821cd87fd70856e59adfc480",
+      "bytes": 28619
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/inspect_editor_checksums.py",
+      "sha256": "db43727c74b6bdf8e124ed929daf1d31f4f01921cdaa35fc863b04b25099023f",
+      "bytes": 2483
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/PotionArmPose.cpp.dep.json",
+      "sha256": "68263ab5cd854213644a63fbbcd9787875cfe9c2159cfe9ab6b1e00d0cee31c5",
+      "bytes": 1083
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/PotionUseMotion.cpp.dep.json",
+      "sha256": "6837f4f49af0e02c4b7e034552c1d2edc51e40309ce6aae975fd42781654eee3",
+      "bytes": 638
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/task-note-before.md",
+      "sha256": "f2ac8d0ff18b1a243bf81079b1e040ce044cf0f1562314fa831847a47c8c89b1",
+      "bytes": 3333
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/EditorVerification-20261016-102758Z/UnrealEditor-FPSGAME.dll.rsp",
+      "sha256": "615ad51768f407422242d4c32f9517b614987e4a33a3581048302e0c90a3336e",
+      "bytes": 66298
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/library_uploads.json",
+      "sha256": "de32940c7361843b43bedde1c64e724ccf0c3100b998ac27177c6aab1fc6da8f",
+      "bytes": 1103
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/before_saved_front.png",
+      "sha256": "0d221aca529a76ea84c93df75a18cbf58416c8b45a344a4d630b79c5f0f8a83c",
+      "bytes": 1214914
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/before_saved_side.png",
+      "sha256": "ce99ac7ce4ec89a85fc9a2b6258b70ef88f8d005729ceff1f86763df84de1c5b",
+      "bytes": 1029959
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/before_saved_top.png",
+      "sha256": "849a399e8876dc157ac83e8e1e116a377cf73c9877dbd74654d2f7e74dafd867",
+      "bytes": 1064211
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_bite.blend",
+      "sha256": "4d11be4ad22de22609ec91e458fc2a853199716318e1aecdf8b2b0755d2f660a",
+      "bytes": 1593549
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_bite_front.png",
+      "sha256": "526b5a8d7a22de0c9da40fcb5b9e979178fbd36999166c0d800488db2fc77f44",
+      "bytes": 1214732
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_bite_pose.json",
+      "sha256": "20a17597641ff5a595b871d726431a335a20647180b44eee437c3e1ca1af9db9",
+      "bytes": 1293
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_bite_side.png",
+      "sha256": "0243f664e4959441d32041a4d98a1765cc176724cbf24ad2eca491dd2e6e11f9",
+      "bytes": 1142016
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_bite_top.png",
+      "sha256": "c7e4771371bb75c03c7bf2735bd63a04c7e52f61fc78b4e010a0e3c879741c3b",
+      "bytes": 1055988
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_present.blend",
+      "sha256": "1efb659a722ebecbe7a7f257345c6df21b48b659f446f7b9822ccd41cdcadeb2",
+      "bytes": 1591621
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_present_front.png",
+      "sha256": "136d1a93b42da04556fca045da66f348a36dcf374aea29dc8361231b010e2163",
+      "bytes": 1203953
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_present_pose.json",
+      "sha256": "18b6ecb1acaee87f236a4ef39a60a16c6553c17eeb0ea11ad59048c6fedb9c14",
+      "bytes": 1294
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_present_side.png",
+      "sha256": "ffb271eca9f33d684762696db324fe618d7f9b4681a31d1c8b1ccbaf9a936799",
+      "bytes": 1058789
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/Previews/final_present_top.png",
+      "sha256": "51279b58f40ef4460fe9f25002e288d83dd23cf95c11c4ef1fd77884b5ce03d3",
+      "bytes": 1042852
+    },
+    {
+      "path": "SourceAssets/LambNaturalGrip20261016/source_manifest.json",
+      "sha256": "22d847d9077340bfddb72b95c63036f2ccc109b7f1d45a7cfe9e6fdeb671387d",
+      "bytes": 1179
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/20261015-185638/FPSGAME.json",
+      "sha256": "8d1573c997935e0788859c629f6880200bd45d5946047e2b7af9fedfcc288af6",
+      "bytes": 18791
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/20261015-185638/FPSGAMEEditor.json",
+      "sha256": "ad07b2276f2024958188746fd563b5f18264e778844b402a67ab627849c408be",
+      "bytes": 18299
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/20261015-185638/result.json",
+      "sha256": "b6a5b03e40c0ecc373e2bc898fdf4094a027cc3c2b85c740baa3cbcadf94db01",
+      "bytes": 86
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/author_lamb_grip.diff",
+      "sha256": "112d77b3fa2ae2126ba7fa0253303069dcbb99db3741eb65f3b07d994b0285d5",
+      "bytes": 1716
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/author_large_lamb_grip.diff",
+      "sha256": "847aac1060774acab8492920a5fee5d267c32c1645c495b5af815833be4f7ce2",
+      "bytes": 3002
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/build.ps1",
+      "sha256": "71ba6e1fda80d0066b2f9525ae3c0aa9b74e568079660c12e0712cabd2cfe1cc",
+      "bytes": 3188
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/CampfireCookingPresentation.diff",
+      "sha256": "8551fe520c23a6b5d4c2a44a94a01a38bdde4314ea7ca9591fd463abed5d7c65",
+      "bytes": 1362
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/delivery.json",
+      "sha256": "378a348db2c3830e53306763f40997195f7bd3c408e84ba37c2aa1d36d03a70e",
+      "bytes": 2848
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/geometry-review.json",
+      "sha256": "09f3f11b8b17a678798f1fafa7202bffe43d7109d7b388dcbd0ca9d781744c05",
+      "bytes": 174608
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/publish_motion.py",
+      "sha256": "2f378174e7b0d050f678934351296a1b59b77c1d5be8f087022ca75bebf9ebdc",
+      "bytes": 1172
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/record_delivery.py",
+      "sha256": "ac435d352503acc914c9ba18eeaf3e24d8de42a56003ab06593ea465c16081c1",
+      "bytes": 2387
+    },
+    {
+      "path": "SourceAssets/LambPresentationFix20261015/review_geometry.py",
+      "sha256": "a145917cfbb2043dfbdb7a3b18d44bac8c32594be400238b1f0a86ff5fb6de07",
+      "bytes": 6580
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/20261015-220352/FPSGAMEEditor.json",
+      "sha256": "33c291e422b1779ad373b06ecb0bd766c84d48431fbe95eada5aac8b1cca32c2",
+      "bytes": 115088
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/20261015-220910/FPSGAMEEditor.json",
+      "sha256": "a6767e7d75e095708e34108a83e6e30b1330200446fb46d9ed72e5b99c89b05a",
+      "bytes": 343237
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/20261015-223527/result.json",
+      "sha256": "ba65adf1b46ef70d98af9da782a511834883449618db42543fb15581904e53f4",
+      "bytes": 760
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/author_thumb.py",
+      "sha256": "8cb236e39de7c7774e9762ecf91aed2a2b7a3b5e1131a5f24c3a4fca6391ad18",
+      "bytes": 13810
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/build.ps1",
+      "sha256": "1065840e9c025d6a3f3e78dea79d05b5f4200f7860c89aa4cccef53652bf1946",
+      "bytes": 3237
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/delivery.json",
+      "sha256": "cf09f2cda57d5153639142e55b01484f38c80c4702402181d916b80f20a864ae",
+      "bytes": 4523
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/read_contacts.py",
+      "sha256": "85b3cac272cd86e1c989e8c7189fae48705a33b73ae04f0fa6ca5b556c652386",
+      "bytes": 1445
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/read_shared_thumb.py",
+      "sha256": "b3019cc11702575ca1676c4d06cd2b63e8f04098c43b7cfc9c03a4881a41d78f",
+      "bytes": 485
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/read_thumb_root.py",
+      "sha256": "62095aae08f35e0ee87c366b0e283257e2f55c661ceba268a836284709091e1f",
+      "bytes": 661
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/record_delivery.py",
+      "sha256": "03eba686e24e3ca6a8171d4c9153172fa42e9a50190de391d843dc24abbd784f",
+      "bytes": 3220
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/saved-contacts.json",
+      "sha256": "a73efd17d2a7fa0ee3dea696f587e140a0e90a2609bf466ef80e6bb99bb76ec0",
+      "bytes": 1921
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/thumb-authoring.json",
+      "sha256": "01cfd77d0d0393a0714e78be4ad3033a3a41930f847431212288f0cb9d04e379",
+      "bytes": 3544
+    },
+    {
+      "path": "SourceAssets/LambThumbClose20261015/thumb_profiles.json",
+      "sha256": "9fb8b712568d38a39829e9fc08457f1528a8c85caeefea59fca77fd713cc742d",
+      "bytes": 1077
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/20261016-202452/FPSGAME.json",
+      "sha256": "dd19cdee3cefbe1e7f0f6f9552cea8c081777f5fc298d026ca1235c4cf71d5ec",
+      "bytes": 52043
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/20261016-202452/FPSGAMEEditor.json",
+      "sha256": "0dacc8eab7178fc8d3b81b497539bf9c129e57360334030983f6377a71537f88",
+      "bytes": 53882
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/20261016-202452/result.json",
+      "sha256": "5bf5421521cc866448686c69dce456d6b451206f25e023702ac003fd090eb8cc",
+      "bytes": 173
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/build.ps1",
+      "sha256": "1e808310ea06a1e91adc227e9b9eac14dea33d86f0520ff90a3bc6e8eb802603",
+      "bytes": 3256
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/delivery.json",
+      "sha256": "8c2949604c74ba79a402e67859bd0e0e94e0d8548d3660dfb67c3f78ba485f36",
+      "bytes": 3030
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/diagnose_thumb.py",
+      "sha256": "56cba59795088d17fd2fe7148625b4d4fbbd79283ca2e17779d3042029b8744b",
+      "bytes": 3703
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/diagnosis.json",
+      "sha256": "21e48b23642d63dbe5094540d4d8065ac6cc539d50384fd18f9a50a271b24fa2",
+      "bytes": 2539
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/publish_thumb.py",
+      "sha256": "7b9cdf7ff635e5ebc1d5e5345c3f3ec82c6bcad237e04bb04caee4da8d8c7f08",
+      "bytes": 1026
+    },
+    {
+      "path": "SourceAssets/LambThumbUntwist20261016/record_delivery.py",
+      "sha256": "23c01e87b88b1b1919d21250ede22f14f87f8f3d6a6807423a225bc016ce5eeb",
+      "bytes": 2033
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/20261017-091343/FPSGAME.json",
+      "sha256": "f498723d5fe2480d3410d5ad1fdd6ebe9502908b17a50e63226d6bd202b393ef",
+      "bytes": 127021
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/20261017-091343/FPSGAMEEditor.json",
+      "sha256": "b8cc30cd4e7c3ea050b91278093e454e6b4ad5ac72b2da0cf3867ce3fe757e1a",
+      "bytes": 18879
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/20261017-095621/FPSGAME.json",
+      "sha256": "a66219840d3505b4893f819a4e0451618cdc84a757dd4790454c8b3615fd52c2",
+      "bytes": 18725
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/20261017-095621/result.json",
+      "sha256": "1b7093692f8d9dadcd4a5549962109eab040da8232688d1a05132dac6d39bb51",
+      "bytes": 389
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/author_body.py",
+      "sha256": "11c37c9e152cba59f3f9c738673f62bef04b53e99718f4fa8d550dc103e49ee4",
+      "bytes": 10222
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/authored_body.json",
+      "sha256": "b02f96cbd12b7a154d87c3f7765e94bbf2be671be63bcd59aa3948a287321839",
+      "bytes": 22006569
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_0.55_front.png",
+      "sha256": "4b188cd42e74dbd3a7d8c3a633ad14b5fceaf055b346d97d7e650cfda02ed306",
+      "bytes": 826385
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_0.55_side.png",
+      "sha256": "a41ce9abcc2d8f0c3142ffeca23cd71059ff5bf6c0ce11b954e25e6f6af4d4f2",
+      "bytes": 750131
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_1.65_front.png",
+      "sha256": "ff8967c7a9182e1eb386c893fdb6277cdee1302bf5a8d98da447a88a2342690b",
+      "bytes": 802720
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_1.65_side.png",
+      "sha256": "2c0701b3ffbe83f10d001ace51d1bd48d37a97d18e61f871c425f8bab5322f8d",
+      "bytes": 764491
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_2.75_front.png",
+      "sha256": "0b50abc5b36d14f92ed1c896a61e0ab4f57baf579bd852e91c8cb35e1b3c15c2",
+      "bytes": 819122
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_2.75_side.png",
+      "sha256": "a50e5d4a89479f467246cc4116d8964bd98e9d3402c91c0c74116c1172179f3c",
+      "bytes": 770583
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_4.65_front.png",
+      "sha256": "20d0795b70d9ebd2acc5782e9f6c3b88d35dd2a546da29ebeb1463e1c6ff2332",
+      "bytes": 842767
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_4.65_side.png",
+      "sha256": "1da057de9cc641228a00d07a2b5807593621531e608ed4756d59fd137fe1daac",
+      "bytes": 782671
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_5.30_front.png",
+      "sha256": "57da709f13ec598626b95c26369dd3e7d387449cf4bc0c52312390275886fe4c",
+      "bytes": 810637
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_5.30_side.png",
+      "sha256": "23fe98a3a47690268f397f886de476e470ebcf5a24b1949c8e43067b0645e4ed",
+      "bytes": 750539
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_continuity.json",
+      "sha256": "ccdb0c2860e55853fa900a8c56e39bccf40ac415d437b41a928f28d11bec7748",
+      "bytes": 286
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_fit.json",
+      "sha256": "01d49d6f7fb6220aafefa513b1003cb9d36cd103f05ae0f1354beb3b75397f63",
+      "bytes": 552875
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_geometry.json",
+      "sha256": "669c997d34cc92131b03d0064df059d3f3bcb11d65ff1ac44d527e6353eabd3b",
+      "bytes": 8272268
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_rig.json",
+      "sha256": "a452c8f471f8b7b7044d8fe6f5ec265fc34c209f1358f7cd7c31c0c737b6e3af",
+      "bytes": 68123
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/body_surface_review.json",
+      "sha256": "ba54afea59b93ef0675f8d60ca6aab8e72a2d9f72a21b119033e11394cedf6ed",
+      "bytes": 3598
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/build.ps1",
+      "sha256": "99e0edbc9298ded9bc4e7c99c8ed00bc74aaad8132af0cb225d28535db5ae020",
+      "bytes": 3253
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/build_game.ps1",
+      "sha256": "14df68827826998ae5908aefd98ee4fd3f25eaa8aa202d89ad939f311c0472cd",
+      "bytes": 1930
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/delivery.json",
+      "sha256": "229cc488a88d6845d97d8c9dce3ca5efa08d70825a028567e4054a9182c583d1",
+      "bytes": 2922
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/export_grip.py",
+      "sha256": "7d38e16c040726438f1eb937932b417df7364627400d6300ef8afd7f1285a7ef",
+      "bytes": 663
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/fps_exit_review.json",
+      "sha256": "5e15a7d90ca584e0c2ede32164fbcbd7e577d0006cdc2ccff7b7c40d67187c94",
+      "bytes": 33149
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/fps_motion.json",
+      "sha256": "e48d58e81f7c5ebf8277765a1e0585d2ba3fae2672d4b041b03444257c32a628",
+      "bytes": 6643
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/import-body-01.txt",
+      "sha256": "d0071901608949c528e06024bb49de6fd0c0d81a8e06530f7c6bb9c1a87ec7c2",
+      "bytes": 35314
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/import-body-03.txt",
+      "sha256": "29aa0fff15581b28fc6297f05f277f855bc03b44f2af456406f9ca2d85d7eed4",
+      "bytes": 33444
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/import_assets.py",
+      "sha256": "976e7b077a1c3c82123a137f06cea326ae29b00f43990c6aed3a3194c33e32da",
+      "bytes": 3448
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/import_receipt.json",
+      "sha256": "dfa3629c46bdc6f9bec27814f8a31e4997c87c11bc1df26008dc547f011fa85a",
+      "bytes": 272
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/LargeLamb_BodyReview.blend",
+      "sha256": "5575c51d7e4057d4d68ff49d151125d25acc0d1389721edb7469a036af76cf72",
+      "bytes": 2222044
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/native_grasp.json",
+      "sha256": "b1d3c758358a966ff43e5cb5dbc8a2e293427df67fcb75dc72adf2c53a9b86e0",
+      "bytes": 18147
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/publish_fps.py",
+      "sha256": "3d5f574ff4e631740085633e63cbdd194866e2fad652b0ef114352b7a4282097",
+      "bytes": 1104
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/read-body-04.txt",
+      "sha256": "23661a19fc364367583366c6516b97c43ffe383efb234abc53d0b12b6f7c3b82",
+      "bytes": 32709
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/read_body.py",
+      "sha256": "b5c7657bd9af8b4de3f3499a4a01d6f97af483849dfe8ab6dfa0bbea386ce2a3",
+      "bytes": 2031
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/README.md",
+      "sha256": "bd03f0085e024310b35c16bb175f6332ca6fd8a2b84134a1ea9677f0eee92c56",
+      "bytes": 2802
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/record_delivery.py",
+      "sha256": "02b48ac20fb29ae1c69973f9daa052f6bbfb843bea6e00241757b94a8df9cde3",
+      "bytes": 1309
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/render_review.py",
+      "sha256": "184ba8e45ef76913799bc36fe43a7089e8ce591519eebbc029a509125b9c4a48",
+      "bytes": 5323
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/review_continuity.py",
+      "sha256": "3b76c377b17022a292bffc5a1aa21193fd6f8e6fd90709e71c0ee4fd566fb109",
+      "bytes": 1050
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/review_fps_exit.py",
+      "sha256": "80b58a06ab4fa88ca005600b38878f4e20926a1ac619ff76c69fdca575db4998",
+      "bytes": 1335
+    },
+    {
+      "path": "SourceAssets/LambTwoView20261017/run_import.ps1",
+      "sha256": "7b6e271c532e7074da1053b6960abe72c5166f27bf7c9fea72117c7e10cab0b8",
+      "bytes": 2922
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/assets-saved.json",
+      "sha256": "4151e0687dbfec946e72f885abc4f353ac3559168f05ca84655096ef627d62c8",
+      "bytes": 919
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/author-fit.json",
+      "sha256": "30098333935a3ce69b08c3d5e86d0d350557d23587945d4cf82fcb46bcd69427",
+      "bytes": 145658
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/authored.json",
+      "sha256": "952d5e4d709bc716850006a91df06d5c51c8eb7db9c66c5a3406e9f0515fa512",
+      "bytes": 18673225
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/delivery.json",
+      "sha256": "20cf7eb989b07058834954beeaaced03899e93b591770e766817cef10d8d2f24",
+      "bytes": 1217
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/end-play-mcp.json",
+      "sha256": "26ca9055f450d1cf59ce864d8cff327227d07866ac951d4adb57158c49345c61",
+      "bytes": 123
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/save-mcp-02.json",
+      "sha256": "41984945fcf88e2463c4dd22d55cc290a46cfc0a7c467661e55a0176b06f549a",
+      "bytes": 210
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodNative20261010/save-mcp.json",
+      "sha256": "0682692ea48b812ced5e549c989205cb2bfdf03fc9ef90e529cb5d2a07aaf9af",
+      "bytes": 423
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/after-saved-poses.json",
+      "sha256": "75541f514f96bc29c1f16a264b89510f6a99bbae67036683b657c59ee32c376e",
+      "bytes": 548273
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/delivery.json",
+      "sha256": "eccf01cb910600cdd800c9350eaaef0b4fa2a49079c74abbca3cf088ab97f89f",
+      "bytes": 652
+    },
+    {
+      "path": "SourceAssets/ThirdPersonFoodUpperarmFix20261010/diagnosis.json",
+      "sha256": "cbea8ea920a77bddcd29b48432d07bf1c30bedb7b1a3c872e070bb20808c677f",
+      "bytes": 2032
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_Bread_NativeArm.uasset",
+      "sha256": "a64865d6bb01c80fc5fd562c93842170101dc8dea4517cf66ab1b179269839c7",
+      "bytes": 456358
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_LargeLamb_TwoHands_20261017.uasset",
+      "sha256": "9a93743d34d206cb12e8363139b6085147fa5e9a7ac33c5c644f8573f578ff6b",
+      "bytes": 2865717
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_364fdbf60b_J_LargeLamb_TwoHands_20261017.uasset",
+      "sha256": "c15eac5798df000d6347913eb8d708d28728db84a651d60f5e0778d351668669",
+      "bytes": 1848589
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_b55f19eb23_J_Food_Bread_NativeArm.uasset",
+      "sha256": "225553b66276f1acd5ccfd09acd51ec90f6bc746e71383cec1195460d3d7ca33",
+      "bytes": 508812
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/player_body.json",
+      "sha256": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+      "bytes": 2387788
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/SM_RawChickenLeg.uasset",
+      "sha256": "a70acfa0fac4aec7f7071cbb3fb1ac49406c03bbd929bb14b84d803b8a326e52",
+      "bytes": 275804
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/SM_RoastedChickenLeg.uasset",
+      "sha256": "402e03ea13eb8ea24c536e56ee6ea48edfb07ac26b24309dd39077d06f8c2a06",
+      "bytes": 215408
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/SM_RawLambRibs.uasset",
+      "sha256": "b2b4b9c30f24c42b4c374bf8e3c95dfecfe13d231cac030b64fda91b024042ea",
+      "bytes": 531295
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/SM_RoastedLambRibs.uasset",
+      "sha256": "51fa77e3c48c2e25a483c657cc9505690e9d286e07c830b69ec6f74dd1281c16",
+      "bytes": 531344
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Raw/SM_RawLargeLamb.uasset",
+      "sha256": "5b9e2273cbea512de171be7f1d1717667069698c6d94e140c3106f697d2f1ea6",
+      "bytes": 1364849
+    },
+    {
+      "path": "Content/Items/Consumables/LargeLamb20261014/Roasted/SM_RoastedLargeLamb.uasset",
+      "sha256": "c8929f6f90f41fdb3363ebbbef440dd2ef4de0811f25edd67517add1cc92a430",
+      "bytes": 1364898
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/SM_RawSausage.uasset",
+      "sha256": "3721e637e9c3a655160367f67c5359b14614c3e3743cbecce61661655209e1ab",
+      "bytes": 215444
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/SM_RoastedSausage.uasset",
+      "sha256": "23fe4413e0db4423a23253f2d0575e3d5898ff6e05b4d3798f75cb46caf3428d",
+      "bytes": 215493
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RawLargeSteak.uasset",
+      "sha256": "881a206a7998c12cf53ee870850001976121d2fd200eca9814efe7984e5f4f41",
+      "bytes": 504255
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RawMeatChunk.uasset",
+      "sha256": "c2d22cbefd91f3c2fe842015433b58e08e7286f3077ef010179158b85c63d398",
+      "bytes": 296374
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedLargeSteak.uasset",
+      "sha256": "0b2e399f21fa9a994c1b51b749ba30116efc4c0bc3476e785fcf2b5e055fe3e0",
+      "bytes": 504033
+    },
+    {
+      "path": "Content/Items/WildlifeLoot20261207/Meshes/SM_RoastedMeatChunk.uasset",
+      "sha256": "a1147fe5568d1da0d92a8c5947040c87d498116ec473cedc65bcaac0e91c0099",
+      "bytes": 297961
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-GRIP-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-GRIP-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-GRIP-R01/RoastClose-20270101-01a2cd38",
+  "summary": "六种熟食 1555 个采样时刻。Jason 单手 145 帧、双手 361 帧逐值一致，Kaitlin 核对重定向与事件，不重跑引擎。",
+  "retained": "保留专用双手和单手供体、角色骨架、握持标定和时间修订。排除餐勺、法棍和面包模型。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

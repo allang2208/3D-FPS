@@ -5,7 +5,7 @@ No preview rendering and no UE/editor operations.
 import gc,importlib.util,json,sys
 from pathlib import Path
 import bpy,numpy as np
-P=Path('D:/FPS3D/FPSGAME');R=Path(globals().get('ROOT_OVERRIDE',P/'SourceAssets/RangerLeatherPants20261021'));OUT=R/'Exports';OUT.mkdir(exist_ok=True)
+P=Path(__file__).resolve().parents[2];R=Path(globals().get('ROOT_OVERRIDE',P/'SourceAssets/RangerLeatherPants20261021'));OUT=R/'Exports';OUT.mkdir(exist_ok=True)
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def module(name,path):
     s=importlib.util.spec_from_file_location(name,str(P/path));m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m

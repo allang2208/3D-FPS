@@ -3,7 +3,7 @@ import json,sys,math,shutil,hashlib,importlib.util
 from pathlib import Path
 import bpy,numpy as np
 from mathutils import Vector,Matrix
-P=Path('D:/FPS3D/FPSGAME');OUT=P/'SourceAssets/BlueMageSetIcons20261019'
+P=Path(__file__).resolve().parents[2];OUT=P/'SourceAssets/BlueMageSetIcons20261019'
 FAMILIES={'ue_blue_mage_robe':'BlueMageRobe20261018','ue_blue_mage_hat':'BlueMageHat20261019','ue_blue_mage_gloves':'BlueMageGloves20261019'}
 def read(p):return json.loads(p.read_text(encoding='utf-8-sig'))
 def module(name,path):

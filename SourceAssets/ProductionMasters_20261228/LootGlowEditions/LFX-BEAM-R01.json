@@ -1,0 +1,25 @@
+{
+  "id": "LFX-BEAM-R01",
+  "scope": "提取光柱现役着色配方，重建拾取与地图标记共用材质，保留预加载与原包。沿用 FX-CORE-R01，不改运行时。",
+  "base": "FX-CORE-R01 · 20260911 + 20261009 · M_LootBeam d3cfeac18bf4786d",
+  "inherits": "FX-CORE-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/LootGlow/Invoke-Rebuild.ps1",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/掉落光效/LootGlow-20270102-01a2cd38/LFX-BEAM-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/LootGlow-20270102-01a2cd38/LFX-BEAM-R01/Closeout.json",
+  "shader": "SourceAssets/ProductionMasters_20261228/LootGlowEditions/M_LootBeam.hlsl",
+  "graph": "SourceAssets/ProductionMasters_20261228/LootGlowEditions/graph.json",
+  "package": "/Game/Items/LootFX/M_LootBeam",
+  "productionHash": "d3cfeac18bf4786d6d8b1ea127c14ad025f0febb3f14fcbfe0a0332a603dae36",
+  "consumers": [
+    "Source/FPSGAME/UI/ColdSteelMapMarkers.cpp",
+    "Source/FPSGAME/UI/ColdSteelPickupGlow.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRarity.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRarity.h",
+    "Source/FPSGAME/UI/ColdSteelPickup.cpp",
+    "Source/FPSGAME/UI/ColdSteelPickup.h",
+    "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+    "Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h",
+    "Config/DefaultGame.ini"
+  ],
+  "behavior": "装备按实例强化等级，普通掉落按稀有度，地图按标记色"
+}

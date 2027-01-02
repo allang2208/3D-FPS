@@ -1,0 +1,443 @@
+{
+  "id": "SMT-INGOT-R01",
+  "title": "通用金属锭与铂金、钢锭分支",
+  "scope": "复建 Saved 失效的 SM_Ingot，核对铁铜银金、铂金及旧钢锭、共用矿石和图标来源。只读共用图标与其他锭消费方。 逐项回读、独立复建和正式复取，正式游戏包只读。",
+  "baseline": "底册 8bb1404f8d、a4e55d06b8、a3f0a1de3d。smelt_iron、smelt_copper、smelt_silver、smelt_platinum、smelt_gold 正式入口及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/inputs.json": "957a22d9cf6ea31c6c30e08f84db2383cc9caf854856fef86fe96c6e3f8d6bf4",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/inspect_ingots.py": "c8049875da0dcb5023b81f4acae19f89e660eee7b6e8bff90b8deed37f2388b5",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/producer.py": "c6241afad2b32efbea43d944df373e437084215407150c88d45c7e0391032437",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/README.md": "f8e3de94d1e17731bd9c9a328d35f73726c10846f9b1ab9bb7dcaa43b451024a",
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/rebuild.py": "6dc67c7b0ffa7a347f8da0e005bc98bcd4546afc3dc0f1844f2f6896f324caa1",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "iron_ore",
+    "ironIngot",
+    "copper_ore",
+    "copperIngot",
+    "silver_ore",
+    "silverIngot",
+    "platinum_ore",
+    "platinumIngot",
+    "gold_ore",
+    "goldIngot"
+  ],
+  "materialized": {
+    "id": "SMT-INGOT-R01",
+    "sourceSearch": [
+      "D:/FPS3D/FPSGAME",
+      "F:/FPSGAMEData/ArtProduction",
+      "F:/FPSGAMEData/Content",
+      "Y:/备份/FPSGAME_完整工程_20261121-1412/Metadata/完整文件和目录清单.zip",
+      "Y:/备份/FPSGAME_AssetClean_20261226/manifest.jsonl",
+      "F:/FPSGAMEData/ArtProduction/AssetHygiene/Clean_20261226/manifest.jsonl"
+    ],
+    "searchResult": "11 月文件清单只有两条冷却水面同名记录，字节数与修改时间对应现存两件，无通用锭 FBX。12 月清理清单未见两项。未取回历史导入时的原件字节。",
+    "originalBytesRestored": false,
+    "importDataPreserved": true,
+    "original": "../../../../Saved/IngotPipeline/SM_Ingot.fbx",
+    "md5": "cabfec237c700ab2ae1fe536f11bdbba",
+    "package": "Content/Items/Smelting/Ingot/SM_Ingot.uasset",
+    "packageSHA256": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35",
+    "verified": {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-INGOT-R01/VerifiedExports/SM_Ingot.fbx",
+      "sha256": "c481ba31c0836e9fee874d278108030ac0e1368ae59de49890dec2aadd5514ef",
+      "bytes": 17036
+    },
+    "editable": {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-INGOT-R01/VerifiedExports/SM_Ingot.blend",
+      "sha256": "ac9189d506575eadac29a8574402d76fb6d581c2cbb331b74aa4026a7d0853ed",
+      "bytes": 87964
+    },
+    "method": "由留存建模配方重建，后续改模使用独立入口，禁止将 Saved 作为现役输入。"
+  },
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/producer.py": "c6241afad2b32efbea43d944df373e437084215407150c88d45c7e0391032437",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/build_ingot_blender.py": "1467047ec98c936f970bb2d02ca2aa44086ca69896750966c2f678bca50743d3",
+    "D:/FPS3D/FPSGAME/SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Platinum.blend": "39dd980a6db7985b3aa8583f5fe8259ec5e5e3f6209cdc053a3df06c1c6f64fa",
+    "D:/FPS3D/FPSGAME/SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Steel.blend": "d0e85a6f94d1517e82b4a7e10eb8f5669826e34ff0c39b40d803403aca827c05",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/UnifiedIngotIcons_Master.blend": "08b68fa37342f66f83571bd919a14d11e86969c2d219fed5c1bf10cc431f8292",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/ironIngot.png": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/copperIngot.png": "b66de0b7d6ef760be2286f9a00244fbfa2cca193fc759971ee0d9250fc9ecaa0",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/silverIngot.png": "6ffad4bdb9153a92d5e4ea06485aa003fa9dbe315d3dc6549abd7c51191c6db5",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/goldIngot.png": "3170b5f6638e48ae633dc14ac6fffcbf194529cfe0d6aa3a397c290d66a5fba6",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/platinumIngot.png": "02023bb5cebaf9ef6d77855f3739a86ae9a33f2bb2f3c13abbc1588ff723da94",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/steelIngot.png": "d13d06e9fb7f7fd8ac0cc20eff7f6d78971d43c23522cc9adebea82c7acfb53d",
+    "F:/FPSGAMEData/Content/Items/CraftingMaterialTiers20261026/M_MetalTier.uasset": "20a600172ad953393a049eef5398a466e95836a777bb1d0ef4d63933ad07a57e",
+    "F:/FPSGAMEData/Content/Items/EnhancementMaterials/enhancement_stone/T_enhancement_stone_0_Base_Color.uasset": "1597516e0891c639cc3997a830f175187cab9d5f47bc0ff1e4346b55133a65b7",
+    "F:/FPSGAMEData/Content/Items/EnhancementMaterials/enhancement_stone/T_enhancement_stone_0_Normal.uasset": "d3f0fbf62e4d75b800fe38a8f3a0f425996bf3455fe455115506a19a7a1225e1"
+  },
+  "baselineFiles": [
+    {
+      "path": "Source/FPSGAME/Building/SmeltingCasting.cpp",
+      "sha256": "dc9287fce932643d1f449e9c949935275d3d37383fc925ee03129a54b772c263"
+    },
+    {
+      "path": "Source/FPSGAME/Building/SmeltingSystem.cpp",
+      "sha256": "0980f6d9aa40f9fd7171924bf11677bbd512f983bc5ad77bc839ae34b07b414c"
+    },
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Platinum.blend",
+      "sha256": "39dd980a6db7985b3aa8583f5fe8259ec5e5e3f6209cdc053a3df06c1c6f64fa"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Steel.blend",
+      "sha256": "d0e85a6f94d1517e82b4a7e10eb8f5669826e34ff0c39b40d803403aca827c05"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/build-Editor.json",
+      "sha256": "a8c2565ed276d703f5a35ccf69d282e7f38c31037121eac7e36ffb2126180211"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/build-Editor.log",
+      "sha256": "464d28c5b1cad273a66f55128510f1ebd456060dcf983e2bdc97bf42f0df204f"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/build-Game.json",
+      "sha256": "3cab7f4af339cecd1f10e47bacf5f8e897c2bd48ceadd6db5d4649936b67c2ac"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/build-Game.log",
+      "sha256": "10dc15021c22b1cf24acc47279ddeb8acc6491d1006b03897c5b979771b68fea"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/delivery.json",
+      "sha256": "3e1bfa68b9a324b051b0bfaf7b39268e9aefab5d0b5861f8e8b54169ec2ce1d8"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Export/SM_Ingot_Platinum.fbx",
+      "sha256": "0b5af4b967bdf149437ac738013385989db23a2532bd7783fbef071c7ef9787a"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Export/SM_Ingot_Steel.fbx",
+      "sha256": "31e86835b1eb765b8d0d4d047e7b4e9aeab31e0c80df548ed3f8be14086977c0"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Icons/platinumIngot.png",
+      "sha256": "e5b1cc769e7f56c83c4aa2ebb90bf648eb000042e03964a47ce6dab6ed2f6392"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/Icons/steelIngot.png",
+      "sha256": "8ad713b7eb9c764d465499522fcd92ebe5867dd0e24847ad89945159baefc412"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/installation.json",
+      "sha256": "2fc8f7fa4cfb5588cccaeb0d24fc2ae748602c607d3317f294c5fd94cf1a5c13"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/installation.log",
+      "sha256": "290e510221b1bc6addb74e6725aad028feaa9c9d0a5fcc9fa887bf4750903448"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/materials.json",
+      "sha256": "6bfde1ddb1f2b8206715c7ba6fd0a47e31781ee8f1d9e7217390f50feb44621a"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/metal_surface.hlsl",
+      "sha256": "f3cd632f14c4dcbd0e95f83ed077b40343e1bd0657fd1e24118a4d631d6742cc"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/model-authoring-02.log",
+      "sha256": "cb4c58db6700b35091eb63afd64f469728c11c3964cc6a5225ecafb93ea8f8bb"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/model-authoring.json",
+      "sha256": "f7dc11cb199b7c8e417a5e497b223d15e48abc4a5c08f0d1739e11d4db8d2399"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/README.md",
+      "sha256": "ad655cf08f4ffde26da195481d971dc68e0a57b37ff8d479070db309ad2446cc"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/ue-authoring.json",
+      "sha256": "8d8f05ee60b1e3afdabc5b0758af48f47ef819f55e7fde3369fbda6493ca03c1"
+    },
+    {
+      "path": "SourceAssets/CraftingMaterialTiers20261026/wood_surface.hlsl",
+      "sha256": "a5f1cca325aa0cce7c2d1c26452b7ba7ae8268a906517e36553f57e2674fa5e7"
+    },
+    {
+      "path": "SourceAssets/SmeltingPanel20260923/ingot-icons.json",
+      "sha256": "652646f92c518951b006f0ad996b32a82be9d3442cbc8561afc415c24dc96ea1"
+    },
+    {
+      "path": "SourceAssets/SmeltingPanel20260923/make_ingot_icons.py",
+      "sha256": "525c9bbe02a8bd30419268361a37941852e002e489f20801ad337b5ad4eb1494"
+    },
+    {
+      "path": "SourceAssets/SmeltingPanel20260923/README.md",
+      "sha256": "88b2f7e8047593212adb7c73b73d8781c42b9b4dfba7039ff535032876136cc1"
+    },
+    {
+      "path": "Tools/CraftingMaterialTiers/author_models.py",
+      "sha256": "757ff61bc7d6f3956192d73f669305501579b377a15ae98ae5469fd732a01c52"
+    },
+    {
+      "path": "Tools/CraftingMaterialTiers/author_ue.py",
+      "sha256": "1534e733665bc3a200ce6926d972a30f36e1ff87254d8ce8c03aa3c1826af52f"
+    },
+    {
+      "path": "Tools/CraftingMaterialTiers/install.py",
+      "sha256": "3a069e3a0f4f896bc319d2803561b98d05bac6fbeb7674f7950af56c08dd81ab"
+    },
+    {
+      "path": "Tools/Smelting/author_additional_refining.py",
+      "sha256": "e56ec33bf80096300fb817eac88b6a4517da871fe586ae20df5a3b25eda9b537"
+    },
+    {
+      "path": "Tools/Smelting/author_magic_crystal_items_blender.py",
+      "sha256": "dbf259f58c0d0ff349e2241c8a2892358e82a1b78f7e389e7ef828be2fd37907"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_assets_ue.py",
+      "sha256": "b6f26218685c563a654e1024a38c721d8a46b4afa499574b39b75a3be03828e5"
+    },
+    {
+      "path": "Tools/Smelting/build_ingot_blender.py",
+      "sha256": "1467047ec98c936f970bb2d02ca2aa44086ca69896750966c2f678bca50743d3"
+    },
+    {
+      "path": "Tools/Smelting/compose_ingot_icons_qa.py",
+      "sha256": "a2839283be679cf0f2a01ff6be18b5a613490753cd4628a4e740710a715f6bef"
+    },
+    {
+      "path": "Tools/Smelting/import_additional_refining.py",
+      "sha256": "0aa543a91a0efc1f9cf3562d372d6668cb8a3c6c196abc5a7634f8bd06e61f79"
+    },
+    {
+      "path": "Tools/Smelting/import_magic_crystal_items_ue5.py",
+      "sha256": "53fd674e8918896b899b038113aafd87da4732e273ff4e9b7c7e0ccbcd4260d6"
+    },
+    {
+      "path": "Tools/Smelting/probe_conn_names.py",
+      "sha256": "3959b2fcc67d8070e11be40e02b9533c95629cedc9819d40b2da0296934e1e33"
+    },
+    {
+      "path": "Tools/Smelting/probe_matprop.py",
+      "sha256": "5e28826bc3d649be768a4daedbd0d1262bd3c358480dbe71680e8622049df85b"
+    },
+    {
+      "path": "Tools/Smelting/probe_sig.py",
+      "sha256": "7b5ff8dd99cd9920a90cee0a64abe5e608189d057890c876f96ade1366ea7302"
+    },
+    {
+      "path": "Tools/Smelting/publish_unified_ingot_icons.py",
+      "sha256": "10e28d0de849a56884391a6678604bc4a75452ddc8d5429fa4b1efa40c26954b"
+    },
+    {
+      "path": "Tools/Smelting/render_ingot_icons.py",
+      "sha256": "dce64846f76424e52938b29a962ea8685871094039007b23dbab6110c82ea99a"
+    },
+    {
+      "path": "Tools/Smelting/render_unified_ingot_icons_v2.py",
+      "sha256": "5a93345e91f649bd85fcea0df30fb94bb43962675a5c7b24009cbebd667cb103"
+    },
+    {
+      "path": "Tools/Smelting/verify_ingot_assets.py",
+      "sha256": "5aba5f7ca522c276ed01e1e767c5983e67b631e3aa27b4e83e53a814fdeb098f"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/copperIngot.png",
+      "sha256": "b66de0b7d6ef760be2286f9a00244fbfa2cca193fc759971ee0d9250fc9ecaa0"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/goldIngot.png",
+      "sha256": "3170b5f6638e48ae633dc14ac6fffcbf194529cfe0d6aa3a397c290d66a5fba6"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/ironIngot.png",
+      "sha256": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/platinumIngot.png",
+      "sha256": "02023bb5cebaf9ef6d77855f3739a86ae9a33f2bb2f3c13abbc1588ff723da94"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/silverIngot.png",
+      "sha256": "6ffad4bdb9153a92d5e4ea06485aa003fa9dbe315d3dc6549abd7c51191c6db5"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/steelIngot.png",
+      "sha256": "d13d06e9fb7f7fd8ac0cc20eff7f6d78971d43c23522cc9adebea82c7acfb53d"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/UnifiedIngotIcons_Master.blend",
+      "sha256": "08b68fa37342f66f83571bd919a14d11e86969c2d219fed5c1bf10cc431f8292"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/copper_ore.png",
+      "sha256": "0a8cc7bd8c0921913b1c0cb6b995bc9f6ec3b0c1a9f1ef14f4223b3249ab6924"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/copper_ore.uasset",
+      "sha256": "bd3646cd17fff75b3ea80d30646ecf553c03232a12b4e1bfca4d9c0ef860a3d0"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/copperIngot.png",
+      "sha256": "b66de0b7d6ef760be2286f9a00244fbfa2cca193fc759971ee0d9250fc9ecaa0"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/gold_ore.png",
+      "sha256": "85d052cd67425ec164e28089536d80ca0b5414add42a8d42392a93d34fb528e5"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/gold_ore.uasset",
+      "sha256": "e8e587d38f4e939d7b46025a8e0d21c8c43b53d614dff1d9763d46767f2a07bc"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/goldIngot.png",
+      "sha256": "3170b5f6638e48ae633dc14ac6fffcbf194529cfe0d6aa3a397c290d66a5fba6"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/iron_ore.png",
+      "sha256": "74dadcbb7a1dd519d9041c767b504089fc6098b8dc177fc3d8a9371b7d3ad446"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/iron_ore.uasset",
+      "sha256": "a4af03ce2012945f8535d5122f7b2bd904e763e4742c63b5074e630e32846fde"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/ironIngot.png",
+      "sha256": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/platinum_ore.png",
+      "sha256": "2322bf0806c3ab54f630a43c282dd263dbf99aa4751c9e3ab092037466aeb451"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/platinum_ore.uasset",
+      "sha256": "6d9853837e1fbe8628a6841aa39a641b142901b7ddfd2158027617522149b09e"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/platinumIngot.png",
+      "sha256": "02023bb5cebaf9ef6d77855f3739a86ae9a33f2bb2f3c13abbc1588ff723da94"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/platinumIngot.uasset",
+      "sha256": "189f39b6466750280db2f61b1ccf22ee175cc7fa3bbbb35c31c8f83eecb92ec9"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/silver_ore.png",
+      "sha256": "05b13dc19330eb967e27b5181bde626482f9c9fd88d68e6bb936deb19fb5a390"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/silver_ore.uasset",
+      "sha256": "cc115bba3eb945e9281f8a4e8e77e34d73f3144f15f2fc44d884bdfba50a055d"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/silverIngot.png",
+      "sha256": "6ffad4bdb9153a92d5e4ea06485aa003fa9dbe315d3dc6549abd7c51191c6db5"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/steelIngot.png",
+      "sha256": "d13d06e9fb7f7fd8ac0cc20eff7f6d78971d43c23522cc9adebea82c7acfb53d"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/steelIngot.uasset",
+      "sha256": "04da66f7e1389c98938e14e16057aca258c64c750bb31ea29f0f7c6ba1eaf8d4"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Content/Items/CraftingMaterialTiers20261026/MI_Ingot_Platinum.uasset",
+      "sha256": "d793e9778ee5d5c2047ca2b881f0842ead9e997f20d3e85250830d0036274362"
+    },
+    {
+      "path": "Content/Items/CraftingMaterialTiers20261026/MI_Ingot_Steel.uasset",
+      "sha256": "73117bc1ff5bf61846b3bd629fecdadb700e89e1d0cd17752d1af8f9b75c2e2a"
+    },
+    {
+      "path": "Content/Items/CraftingMaterialTiers20261026/SM_Ingot_Platinum.uasset",
+      "sha256": "d51685ee83029cf21fb661000124e7bd76a57c66060dcaa944332852a0794cde"
+    },
+    {
+      "path": "Content/Items/CraftingMaterialTiers20261026/SM_Ingot_Steel.uasset",
+      "sha256": "f779d46a6d554b0b2d0d883d0366f5804a5fff86b96aa2996187d106a8f29654"
+    },
+    {
+      "path": "Content/Items/EnhancementMaterials/enhancement_stone/SM_enhancement_stone.uasset",
+      "sha256": "079e6913a48bada77a1d6b96a2ce4a249bb9e859e1ac259a5f0ff0d86becc83e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/M_Ingot_Slot.uasset",
+      "sha256": "77275c739b5b619fa0c73bd18f8f5c1f0fdfbc55ee631730ca6bf76174f6526e"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_copperIngot.uasset",
+      "sha256": "58c40d7505decf990a35efaf76d5d6c7650e44dbd82374fb614a41bd4bd97ce2"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_goldIngot.uasset",
+      "sha256": "4ce7da26328810671313f472369de42959c63a8b2fe8b32196d2a44afb5ac155"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_ironIngot.uasset",
+      "sha256": "b424b5d0c2c548eec998a7ac9e54347726157950e70083309a24c92a31f88fe8"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/MI_silverIngot.uasset",
+      "sha256": "54801d8866bf154aae6ac49315fe46bebe8419722d8d8abf687822e292addcfd"
+    },
+    {
+      "path": "Content/Items/Smelting/Ingot/SM_Ingot.uasset",
+      "sha256": "bc3c6c46b122e59a4ba06f70805eedc82a518b04283e5df019e4b61129657f35"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ingot.uasset",
+      "sha256": "85f91dd984acc0f51b93c238f47ad394164c2a200dc35fd9bfd7d7ab5fe07c3c"
+    },
+    {
+      "path": "Content/Items/Smelting/M_Ore_Tinted.uasset",
+      "sha256": "56cce8b3f8c3b48cd64aa8e201a43c27d0108a8a1de36029ef15cae23ee9f097"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_copper_ore.uasset",
+      "sha256": "f212d88cc5ee4dca0c50384578d58fa6821fcd3bc5776119a62e1528d6e91de5"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_gold_ore.uasset",
+      "sha256": "b347cd15d09bcbfbe63cb575d304c2e590d4680b147757602f087c52a5aa40b5"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_iron_ore.uasset",
+      "sha256": "cbaf5359846d7ea11400d159921ee53e93bf978a78457d7ddad2c847bd49f132"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_platinum_ore.uasset",
+      "sha256": "d286a62fe28d95a05b8ea7d95686aca752baf1b1dad1efe75f18493ad279c59c"
+    },
+    {
+      "path": "Content/Items/Smelting/Ore/MI_silver_ore.uasset",
+      "sha256": "8e678591bc4c88df917c56b9d688c746d61aecbbc8da9159de336776109c11d1"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-INGOT-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/SmeltClose-20270101-01a2cd38/SMT-INGOT-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/冶炼与铸造/SMT-INGOT-R01/SmeltClose-20270101-01a2cd38",
+  "summary": "由定稿配方复建通用锭 FBX 和可编辑工程，68 顶点、128 面，最大位置差约 0.00000127 cm。原始 FBX 字节未找回。铂金、钢锭和六张金属图标独立比对。",
+  "retained": "四种常规锭、铅钨及高密度魔晶锭使用通用锭。铂金、旧钢锭独立取用。保留六张定稿图、专用来源和供体。旧钢锭只兼容，不恢复配方。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。铅钨的 cpp 和共用母材质按 Tools 里的后续修订，禁止批量覆盖。",
+  "runtimeTested": false
+}

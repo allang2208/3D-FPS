@@ -1,0 +1,10 @@
+{
+  "asset": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_AO.uasset",
+  "packageSHA256": "7c6a0e1b585f1605ff83ecc69afd7518b576e8580f38e91c8e20f090e68ad09a",
+  "source": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/Inputs/wjojcfp_4K_AO.jpg",
+  "original": "D:/FPS3D/VaultCache/FabLibrary/Medieval_Banquet-d422ac6c/fbx/high/medieval_banquet_high_extracted/wjojcfp/wjojcfp_4K_AO.jpg",
+  "sourceMD5": "4be8928296631594a399acdb8a533cf2",
+  "sha256": "d031a56939e651e90513ab91dba791bb010aee2f8befb827514c3ff0f1ef63fc",
+  "bytes": 2128403,
+  "scope": "Exact UE editor source image retained for AO, absent in embedded Blender material. No FBX or mesh bytes reconstructed."
+}

@@ -7,6 +7,9 @@ from pathlib import Path
 
 args=sys.argv[sys.argv.index('--')+1:]
 src,dest=map(Path,args[:2])
+dest=dest.resolve()
+if dest.is_relative_to(Path("F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EngineeringMaterials").resolve()) or dest.is_relative_to(Path("F:/FPSGAMEData/Content").resolve()):
+    raise ValueError("Use a separate output directory for candidates")
 dest.mkdir(parents=True,exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=str(src/'EngineeringMaterials.blend'))
 sc=bpy.context.scene
@@ -81,7 +84,10 @@ rim=light('Hide edges',(.32,.69,.63),18,.69,.31,(1,.88,.72))
 def draw(name,width,height):
     sc.render.resolution_x=width
     sc.render.resolution_y=height
-    sc.render.filepath=str(dest/(name+'.png'))
+    output = dest/(name+'.png')
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+    sc.render.filepath=str(output)
     bpy.ops.render.render(write_still=True)
     print('REVIEW_IMAGE',sc.render.filepath,flush=True)
 camera.type='PERSP'

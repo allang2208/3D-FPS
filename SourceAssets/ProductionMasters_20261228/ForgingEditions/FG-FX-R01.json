@@ -1,0 +1,183 @@
+{
+  "id": "FG-FX-R01",
+  "title": "红热钢、热浪、火星、瞄准环与击打声",
+  "scope": "核对瞄准环、火星导入差异与锤形载体，保留热钢和音效修订。统一环形导出，安全重复件同卷移交。 逐件回读、独立重建、正式复取。",
+  "baseline": "底册 a822ae7bfe、d05c059fc5、17813accdf、feebbd9175。红热钢、热浪、火星、瞄准环与击打声 现役入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/history.json": "1925160525c4fce961a8f919155060da5304c012eb01428b3888c2f10c106645",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/inputs.json": "190f21b3603c6c7f65f701859f3a5bfadc07ae6bc5da1af3683885799f2d6fb4",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/produce.py": "438ff4ab8faf8ce120975e803297bf852312c7bf27a5c4668e3f46b9257eb5c8",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/README.md": "7d86fdc89d74b2604a10da2570276c785392b3184c03ce3a200857fb628fb4ba",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/FX/rebuild.py": "813d4069941a35c610249439e2a9e2cdea60429b71fd5b041e63fd8fac9cace4",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8",
+    "Tools/Forging/author_guide_carrier.py": "6305ca300899313dbd29a92f43a7dd1370e45367cdb4f8315f7fe0c261241494"
+  },
+  "items": [
+    "SM_ForgeRing",
+    "SM_ForgeSpark",
+    "SW_ForgeHammerImpact"
+  ],
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_guide_carrier.py": "6305ca300899313dbd29a92f43a7dd1370e45367cdb4f8315f7fe0c261241494",
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_forge.py": "2e070b23bd96c0975815fba08693578a98f631b2c39362853238133929ff107b",
+    "D:/FPS3D/FPSGAME/Tools/Forging/forge_guide_material.py": "a24483a3ecef957a44ce126b6287a1f4fefe22a935b6d0c7cc928aa1c01f2ef0",
+    "D:/FPS3D/FPSGAME/Tools/Forging/forge_materials.py": "f92497a01427a9620f7ca57750aeb0a17e574e40bbe91253620fde2412edc609",
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_sound.py": "3e6ca95b668c8348b1ccc9508def1dcd2e5328671b6af6c44df599d2cc8c0977",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeHeat20260927/SteelSurface.hlsl": "cb43d315264a5258d7a51c3f1dcd57dc57b89ac6eb98f28a8b772e3fe488ef85",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeHeat20260927/SteelIncandescence.hlsl": "3b0ae9c68dfa14b4d531a1ef51ccd01c44953f3f41f481163900be2e41c05ae4",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeHeat20260927/HeatVeil.hlsl": "58df316e446d98568d1832ff7990b97cf2b02facfd9d2c8aac81e51b588f9302",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeContrast20261024/Guide.hlsl": "578d402b6ae40b2691737e459459c0ae95fc053e77887402cf0c4247444311f2",
+    "D:/FPS3D/FPSGAME/SourceAssets/ImpactSmokeCorrosion20260924/RollingSmoke.hlsl": "1917c4486531222c630789beda24f449dc272e8e4d030f81fe1577eb4f09a452",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/AudioSource/ForgeHammerImpact.mp3": "bcdee3051da2d7596a5eeedb11281d88795adae9e5ebd1a52c9f8c249f5412ce",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeRing.fbx": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeSpark.fbx": "c6bdf1fec7251e5337b44e5268b61f48d1f22346f8c4429f5303cfb200886506",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeHammerRefine20261024/Export/SM_ForgeHammerGuide.fbx": "1c20fb1bc646bd5a77659ef399be26d68b2a1cbe5a783ca9726065bb5de3c22a",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SM_ForgeRing.uasset": "321cd76a868c8c2894e82d040b16966b551b4f7dc55f34e20b90869a564de385",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SM_ForgeSpark.uasset": "515c17ca1ee537e87c43ed13cc27a85fdda589cb0d11b70c7f357f633ae75679",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/HammerRefine20261024/SM_ForgeHammerGuide.uasset": "0c4cc0d2ceb158eb06c906e21fd3a8a93a3a9980fd118608e894c3d382d7dc9f",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeGuide.uasset": "ab3a1bdb56e37cbe8fad9441dbdd09c5721fc95f0ad94cacc54a8b24f7b97265",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/HammerRefine20261024/M_ForgeHammerGuide.uasset": "77baddacfb58dd1dd5b02f38675799b8670432d114fb01fe0983dbac85ec2d4e",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeFume.uasset": "33101975695a5de57329f46579a78cfd3eee36b71dc7e470bd8fc30a13f98e66",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeHeatVeil.uasset": "347e1b21c687730dc7005f141097d8c0aaf046b690b6d5b3dc2f9b4c7be71fa9",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeScaleSpark.uasset": "90714712870b631eedf6b1a344cb71514e85b188fe68a0fd361e86ae963e9582",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SW_ForgeHammerImpact.uasset": "0ba3f2bb7a4bbd06b414d4814365ccd49a54684e214e438235661d9687b933e9",
+    "F:/FPSGAMEData/Content/Weapons/GunplayFX/T_MuzzleSmokeMantaflowV14.uasset": "68c479215bde276e8ef1216626fea98d1bdaf395b97bc0ba782bb2362994444b",
+    "F:/FPSGAMEData/Content/Realistic_Starter_VFX_Pack_Vol2/Textures/T_NoiseNormal_A.uasset": "daf7d642a000641ecd7f3e0bffae6e0b9ca840943beadd09cc0a94c9d8ef57a6",
+    "D:/FPS3D/FPSGAME/Tools/Forging/improve_forge_contrast.py": "2acf9a041ec3a3ffe171eb5528e7d0f70ec68808f64c49b9f0054245e28f5daf",
+    "D:/FPS3D/FPSGAME/Tools/Forging/import_forge_audio.py": "9e044be07c41d0fe8df863f383e95915d2172ac70aaa14b8519cfddf3c96924c",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/AudioSource/README.md": "ec583aee5b809fdad05300d52faea3d96d192aca18b7bad1b26e4952f6997705",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/audio-import-20260927-184530.json": "3b9b3f9e1beb6af2dca0973e98364382e3e59c9715e76b697b16a6b2d6e86758",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/ForgeHammerImpact.wav": "d14615eb1aa430d385521c2e07bbf0c1ac3ddbd67fca0b8b9e2f6caa94999acc",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/import-20260927-104229.json": "dc32891d0f0c9bdaae6940ca8ed93ddce0b86ae2d6de6dd29c3f90eb0ec67e91",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeContrast20261024/Guide_Carrier_Editable.blend": "a10185df86280682e140b50dd71300b984641df39b9645d8f39fdd8dfe99efc0",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeContrast20261024/saved_assets.json": "6931fb357fc10ef6536f862183c5957ca54a39b38eb2d343c44e5dd65d89158a",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeHeatPresentation.cpp": "1ad2623f59ec53be90f37dd78e91b7515c7982774e41e6104ddf22aeab0fec8e",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224"
+  },
+  "materialized": {
+    "id": "FG-FX-R01",
+    "lookup": "当前项目、2026-11-21 完整备份及瞄准环两处修订记录。12 月 26 日清理清单未命中这七个名称。",
+    "entries": {
+      "SM_ForgeRing": {
+        "approved": {
+          "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeRing.fbx",
+          "sha256": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+          "bytes": 16060
+        },
+        "package": {
+          "path": "D:/FPS3D/FPSGAME/Content/Props/ForgeInteraction20260927/SM_ForgeRing.uasset",
+          "sha256": "321cd76a868c8c2894e82d040b16966b551b4f7dc55f34e20b90869a564de385",
+          "bytes": 15142
+        },
+        "verified": {
+          "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-FX-R01/VerifiedExports/SM_ForgeRing.fbx",
+          "sha256": "64fadaea5e74ad40f3a0139a6712c59e42bd84016ed6e9e16fabe41f12e45ed5",
+          "bytes": 16060
+        },
+        "originalImportMD5": "4b0dbb1a904f5f9b5da831f7c6ad7ffa",
+        "currentMD5": "fc95e923e8ec6d5425195b5f0a9fddce",
+        "sourceSearch": [
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeRing.fbx",
+            "md5": "fc95e923e8ec6d5425195b5f0a9fddce",
+            "sha256": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+            "matchesImport": false,
+            "bytes": 16060
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeRing.fbx",
+            "md5": "fc95e923e8ec6d5425195b5f0a9fddce",
+            "sha256": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+            "matchesImport": false,
+            "bytes": 16060
+          },
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeContrast20261024/BeforeSources/SM_ForgeRing.fbx",
+            "md5": "c1bb5bf7495e39419058e1737fadfd7c",
+            "sha256": "5682e0d1416cf849d8fd5a7b78914895b5910b618bcc15fd5da1177092216473",
+            "matchesImport": false,
+            "bytes": 20380
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeContrast20261024/BeforeSources/SM_ForgeRing.fbx",
+            "md5": "c1bb5bf7495e39419058e1737fadfd7c",
+            "sha256": "5682e0d1416cf849d8fd5a7b78914895b5910b618bcc15fd5da1177092216473",
+            "matchesImport": false,
+            "bytes": 20380
+          },
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeContrast20261024/Export/SM_ForgeRing.fbx",
+            "md5": "fc95e923e8ec6d5425195b5f0a9fddce",
+            "sha256": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+            "matchesImport": false,
+            "bytes": 16060
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeContrast20261024/Export/SM_ForgeRing.fbx",
+            "md5": "fc95e923e8ec6d5425195b5f0a9fddce",
+            "sha256": "1e53371a80a855d947d00183c02b1d65b9959454621e174b5bb33199fbd09a95",
+            "matchesImport": false,
+            "bytes": 16060
+          }
+        ],
+        "originalBytesFound": false,
+        "details": "Official.json",
+        "decision": "环和火星 24 组数组一致。瞄准环现用双三角形载体，火星 188 面中保留 84 面。保留六款材质、原声和历史差异件，旧重复导出移交。"
+      },
+      "SM_ForgeSpark": {
+        "approved": {
+          "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeSpark.fbx",
+          "sha256": "c6bdf1fec7251e5337b44e5268b61f48d1f22346f8c4429f5303cfb200886506",
+          "bytes": 27724
+        },
+        "package": {
+          "path": "D:/FPS3D/FPSGAME/Content/Props/ForgeInteraction20260927/SM_ForgeSpark.uasset",
+          "sha256": "515c17ca1ee537e87c43ed13cc27a85fdda589cb0d11b70c7f357f633ae75679",
+          "bytes": 19034
+        },
+        "verified": {
+          "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-FX-R01/VerifiedExports/SM_ForgeSpark.fbx",
+          "sha256": "8d4b63c12219ccffe3cc7b719d4a3ea71bcccb5f87513130d9d25a401f55b5bc",
+          "bytes": 27724
+        },
+        "originalImportMD5": "c56a82316c2ab5fdfc349b8a4ec48328",
+        "currentMD5": "d4d03b93b3c23253093a603192cca483",
+        "sourceSearch": [
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeSpark.fbx",
+            "md5": "d4d03b93b3c23253093a603192cca483",
+            "sha256": "c6bdf1fec7251e5337b44e5268b61f48d1f22346f8c4429f5303cfb200886506",
+            "matchesImport": false,
+            "bytes": 27724
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeSpark.fbx",
+            "md5": "d4d03b93b3c23253093a603192cca483",
+            "sha256": "c6bdf1fec7251e5337b44e5268b61f48d1f22346f8c4429f5303cfb200886506",
+            "matchesImport": false,
+            "bytes": 27724
+          }
+        ],
+        "originalBytesFound": false,
+        "details": "Official.json",
+        "decision": "环和火星 24 组数组一致。瞄准环现用双三角形载体，火星 188 面中保留 84 面。保留六款材质、原声和历史差异件，旧重复导出移交。"
+      }
+    },
+    "importMetadataModified": false,
+    "source": "优先取本组独立作者入口与现役资料，保留复取对照。不依据文件头或时间重新覆盖游戏资源。"
+  },
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-FX-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-FX-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/锻造系统/FG-FX-R01/ForgeClose-20270101-01a2cd38",
+  "summary": "保留两件生效网格、对比度修订、锤导向面、热钢、声源和独有的改前与失败恢复记录。",
+  "retained": "保留两件生效网格、对比度修订、锤导向面、热钢、声源和独有的改前与失败恢复记录。",
+  "restore": "按 Baseline、Tools 卷的 verified.json 和 manifest.json 分别核验并选择性恢复。导入入口采用 Tools 中的新版本，禁止回填旧版配方或覆盖现行锤胚。历史工具不得原位执行。",
+  "runtimeTested": false
+}

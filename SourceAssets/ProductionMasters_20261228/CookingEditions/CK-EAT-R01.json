@@ -1,0 +1,1792 @@
+{
+  "id": "CK-EAT-R01",
+  "title": "端碗、端盘及双手持勺进食",
+  "scope": "共用勺、碗盘握持、1P 两种动作与第三人称 Jason 制作及 Kaitlin 重定向关系；只读核对在用包。 隔离重建并从正式入口复取，原始输入、共用数据和正式包只读。",
+  "base": "CookingWorkbench20261207 · Consume.EatBowlSpoon 与碗盘双分支",
+  "models": [
+    "SM_EatingSpoon"
+  ],
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/compare.py": "0e7837c823d4ddbbf975ef04177f9ff21208d3842272a1bbbf426669fee347ed",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/inputs.json": "917e31c67e0a20e4bacd391d65a8a3382194a84a577f1e1a1319e327f7363cbf",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/README.md": "caea7245119603982ddb7c390e65054315d1d4d7a213f3bc7be0f7fa2b95de19",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/rebuild.py": "ca31edd705261741f8d8a2f4b1a5d73d949ef2e5eae5417d856808da3e3da6de",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/references.json": "6f9210ab4019197544684cce8147d638f7225e166fbe8b4c57e8bda55ddba8cf",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/worker.py": "3d84253864cffd775c74cbdfe6894748c4080d5dd9c570b8bae80791fc667acd"
+  },
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CookingSystem.cpp",
+      "sha256": "6872b5c0d959f1b077a211ad056aac9b962d84aa11a3c57b20f992d7faeadf1a",
+      "bytes": 83302
+    },
+    {
+      "path": "Source/FPSGAME/Building/CookingTabletopTypes.h",
+      "sha256": "bf201efd22402c09fa5575a1432c753988fe9965081a912b4da98a4634f968e9",
+      "bytes": 5031
+    },
+    {
+      "path": "Source/FPSGAME/Building/CookingWorkbenchVisualComponent.cpp",
+      "sha256": "d57be37df44c78c9d65e108e29686bdbf0aa0771070c43be4d0180482315254a",
+      "bytes": 82607
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyAnimInstance.cpp",
+      "sha256": "571c3480db4480276f245d0d790a50f8ffaff8c19a87187d44c0fc37e16e2557",
+      "bytes": 237146
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/CookingWorkbench20261207/README.md",
+      "sha256": "9a14a486ab3788065c40b7f5dcfd0dd577811d73d01e6d099287b4ba730078b5",
+      "bytes": 2155
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/assets-saved.json",
+      "sha256": "f4b9c8425f11e638a6e83ed0ccf90bb6f387b270456802b3c83d6e1c338d53c3",
+      "bytes": 421
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/author-fit.json",
+      "sha256": "412376c7db67c5a4ce152d4d1c2cfb7fda7219d71204e74c1694511b1e0f5e89",
+      "bytes": 2555
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/authored.json",
+      "sha256": "2d345937f4ab5d966b470ce62a65bb2aada72782d44e596fdeb49e103dc49bd4",
+      "bytes": 14065373
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/barearms_skin_hull.json",
+      "sha256": "4f99225af82242bac91a473bb14cf5b73fa22eb2e20c732a4dae7bcdcb779cff",
+      "bytes": 97013
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/bowl_spoon_1p_profile.json",
+      "sha256": "632671ff2cdd7d344b73467329e78c7a06526d8c38d75131de1a815521bf8c28",
+      "bytes": 7917
+    },
+    {
+      "path": "SourceAssets/ThirdPersonBowlSpoon20261209/fitted_hands_shared.json",
+      "sha256": "5f27270ce7a7e541f0fe81e6de426300d9897bd3db9c2107867a742dd6bacd3d",
+      "bytes": 3682
+    },
+    {
+      "path": "SourceAssets/ThirdPersonWizardDrink20261010/authored.json",
+      "sha256": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+      "bytes": 9762568
+    },
+    {
+      "path": "SourceAssets/ThirdPersonWizardDrink20261010/inputs.json",
+      "sha256": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+      "bytes": 12116761
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_aaa_seasonings_and_dish.py",
+      "sha256": "7c16b016d608390eba0c9796eec62a5c64f5252be2d7dfc1abcda16a01f03e3e",
+      "bytes": 97438
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_bowl_spoon_eat_3p.py",
+      "sha256": "5c0a789e3a253c6d73720678b7544032e26577c43c909c028dbaf9a9e9a191bf",
+      "bytes": 49097
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_claypot_and_soup.py",
+      "sha256": "3319cb25e6038643f1f85d00f0bfc3a0943294d8086642c62bd3c4150cd6a65a",
+      "bytes": 43326
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_cooking_hourglass.py",
+      "sha256": "c7e56747f531abce724f74971632083fbb14d6b9ac5f88b81046d1475533e739",
+      "bytes": 20243
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_cooking_props_and_stage.py",
+      "sha256": "662b0eb67824885209dde1599a498d2ddc42228b6d8ea5c498b9802ce920ce3f",
+      "bytes": 67742
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_cooking_workbench_v2.py",
+      "sha256": "422e81ad449ad6f9df8a41d54570ac5ee0b5a78de6ca3005a1f095267b168ea1",
+      "bytes": 64803
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_crystal_dumplings.py",
+      "sha256": "b222ad63b37d3a470171309131ccb2dfcf937efc4e4ba569a3bfa30b010773d4",
+      "bytes": 65271
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_eating_spoon.py",
+      "sha256": "35a70ea5492cc81ef659af1a48243c6c0cd44f8a2d9da855a4316847ed6fa5be",
+      "bytes": 30948
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_egg_and_tomato_eggs.py",
+      "sha256": "112e67028b3b73934da7c797f293d2d9ff3053b9a3100bcbf1cfcb8cefce9038",
+      "bytes": 35827
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_flour_sack.py",
+      "sha256": "5a14a53b9b98d8fe551e83bd0dccf481a9f170c29a560f150b035601d8df4f74",
+      "bytes": 74503
+    },
+    {
+      "path": "Tools/CookingWorkbench/author_heightmap_dishes.py",
+      "sha256": "47e45fe657eb9cef312e29ad68e7b30e4c1d493ad196164013c74e74babdf6f1",
+      "bytes": 59050
+    },
+    {
+      "path": "Tools/CookingWorkbench/fit_bowl_spoon_hands.py",
+      "sha256": "184ba81280db8ba9a4a045501fdb602c557afeec5b44590933f6b11d4ffb0bf9",
+      "bytes": 53118
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_claypot_and_soup_ue.py",
+      "sha256": "0294bb6743656ed673b181c70d79065c897dfe8ac68474a7547cf15df6121c63",
+      "bytes": 6148
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_cooking_hourglass_ue.py",
+      "sha256": "fc7935c9d92d8ef6d09929be969565db64e37af1ab4d3ad08085c39d20ac370d",
+      "bytes": 3128
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_cooking_props_ue.py",
+      "sha256": "5690327389891de61575a88192fe31f0dcd3e07892c27f36469476264cf92d30",
+      "bytes": 30828
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_cooking_workbench_v2_ue.py",
+      "sha256": "c08550320081ae31254f2d82ef4de4b71f4c831ece813e4839d638803bf22881",
+      "bytes": 15813
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_crystal_dumplings_ue.py",
+      "sha256": "50c8338895d17717f01fa47bbe491a9560cb4b68edbcd7a9cd017bce439c9db7",
+      "bytes": 13133
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_eating_spoon_ue.py",
+      "sha256": "5992d3512c2e46eb24c99790173b2ece50229411614b4aa8cabf2d3be0f30166",
+      "bytes": 2724
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_egg_and_dish_ue.py",
+      "sha256": "fd4d941cc3bb419c3f26ceb5142d6d407ecc02aece082226a6734ca5d4978bf0",
+      "bytes": 6205
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_flour_sack_ue.py",
+      "sha256": "71cfcd8aca12a97a11ab902451f3fb676ad1b1da257c592932cf3565c198386c",
+      "bytes": 11363
+    },
+    {
+      "path": "Tools/CookingWorkbench/import_heightmap_dishes_ue.py",
+      "sha256": "012c44b30c757d265ed0fd59575ae361d290470a80bf13c17a75e9e9085d0644",
+      "bytes": 14286
+    },
+    {
+      "path": "Tools/CookingWorkbench/render_1p_bowl_spoon_qa.py",
+      "sha256": "ca5183f375bd0369c20580e969ce90e9968ef750e34ca3e5b85fb0a79bf4018c",
+      "bytes": 34760
+    },
+    {
+      "path": "Tools/CookingWorkbench/render_dish_icons_2x1_topdown.py",
+      "sha256": "f7f6131297f9b5db32536941f355d47ed977705c5bfbd48f29eaf8730fd2dcf7",
+      "bytes": 28393
+    },
+    {
+      "path": "Tools/CookingWorkbench/save_bowl_spoon_eat_ue.py",
+      "sha256": "11862bb6635a876f5fcd81b95b4da59632f6a5b2925344822fc61ed9741c7a03",
+      "bytes": 8177
+    },
+    {
+      "path": "Tools/CookingWorkbench/verify_bowl_spoon_d3d12.py",
+      "sha256": "65311e6b67b1b93318811ae6bb8aca11fceeb31b2a34774dd9f98a84068cbcca",
+      "bytes": 14315
+    },
+    {
+      "path": "Tools/CookingWorkbench/verify_cooking_tabletop_d3d12.py",
+      "sha256": "5279b32fd24310fca2ba6df734b121bcd57235a5e5fba91de6471b8420096cd4",
+      "bytes": 13392
+    },
+    {
+      "path": "Tools/CookingWorkbench/verify_crystal_dumplings_d3d12.py",
+      "sha256": "c085f2058dc76bb0b809acf3c8b5a05e5b3c6c0f2d7c6c962c0d66ab489f1098",
+      "bytes": 10470
+    },
+    {
+      "path": "Tools/CookingWorkbench/verify_flour_sack_d3d12.py",
+      "sha256": "53db98d5266f82991bcc616311c99ae5c63c6f154a0f0dde179f62dbc8e65512",
+      "bytes": 11294
+    },
+    {
+      "path": "Tools/CookingWorkbench/verify_kitchen_redesign_d3d12.py",
+      "sha256": "4eb5b79c9f5f7bd763cf9ab672ef5d710647f854da57d89e34ce59e01b78cb17",
+      "bytes": 12561
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_claypot_soup_receipt.json",
+      "sha256": "a612793ba6d114de10194b2e1a063fc0459cfd3532d98a2646e671e53835d078",
+      "bytes": 1954
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_crystal_dumplings_receipt.json",
+      "sha256": "ed0573c2c40ffc22e02d349b3eff37b08db3b8771d9bf5bc55cb39d02dc500d7",
+      "bytes": 1175
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_eating_spoon_receipt.json",
+      "sha256": "b6a030193133e066b6c5b63cd97b67fbec1f2dd32484b70c9156b3fbc737bd26",
+      "bytes": 646
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_egg_dish_receipt.json",
+      "sha256": "4285d1effa9ff74c3a72eabb9b5f8b82a6ad8bd24d40fa31fce1fb53f19b5a0f",
+      "bytes": 1157
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_flour_sack_receipt.json",
+      "sha256": "305e64acf81c4e826ed3175636419692d55b187390363e2c131b48567b51c521",
+      "bytes": 747
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_heightmap_dishes_receipt.json",
+      "sha256": "2d2827ce59d7e5f8412d80d2e598a25a364f3723b88fb74276c90933156c707d",
+      "bytes": 2022
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_hourglass_receipt.json",
+      "sha256": "704fa606359134a8ac25d38e3771d7ddd36069a82143d1123be1cdbcabc74848",
+      "bytes": 1529
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_props_receipt.json",
+      "sha256": "6088e42d93547e035b6d612d4b98b23495999d66496ab2007f1952b900146915",
+      "bytes": 4273
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_receipt.json",
+      "sha256": "d93fc192c72735e1e50b7060f3d9ab5ad79d49cb8185a83193f5e70a38afa728",
+      "bytes": 1346
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/CookingWorkbench20261207/ue_import_v2_receipt.json",
+      "sha256": "6056930eff54867541336fb662778898797ebe1f0509b18eab54bf440fc0719e",
+      "bytes": 5272
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Blends/CookingWorkbench_V2.blend",
+      "sha256": "2f9cbbb0412cc9eda2cef807b7988c43e59193a4ce4273226b9e8f888c9e7720",
+      "bytes": 2185104
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_ButcherWood_BaseColor.png",
+      "sha256": "012e36a83278420ab32aeced8efec7d2e1160baa97b48bc1ef54b315bc77e8d7",
+      "bytes": 622583
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_ButcherWood_NormalGL.png",
+      "sha256": "3778e82f7d35c8e0e0e23a6e411569e44491c105ce8f3ee8c02baaf3b0d1ff8b",
+      "bytes": 654434
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_ButcherWood_ORM.png",
+      "sha256": "11e751e558dfc2f7687e1459eae1dd6c328b322f9eb6094a59103a1506f8a94d",
+      "bytes": 564151
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_CulinaryProps_BaseColor.png",
+      "sha256": "bfb9486878fd3f14e4ad646da3fd04f781cd20f855984377629f699d2621ab8e",
+      "bytes": 677560
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_CulinaryProps_NormalGL.png",
+      "sha256": "d415e659369cd33b2294165dbfa0c97b3fd469a46e09824697c82f9e2ba13e2f",
+      "bytes": 567912
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_CulinaryProps_ORM.png",
+      "sha256": "ddfeb84c849827aa13c5f0e0afe9b34e61df6e8cb1bfda5a376566eafa2932bb",
+      "bytes": 638957
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_EmberGlow_BaseColor.png",
+      "sha256": "2a7fa0bf7d825bf0e5dd04fb0e273cd0a9e21d6033f516ddb598bfa21c9bc30a",
+      "bytes": 235649
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_EmberGlow_NormalGL.png",
+      "sha256": "31f1243702452be7347a609ece289d76840f25d46c0eae1b1cd93c15ab9ab19b",
+      "bytes": 99281
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_EmberGlow_ORM.png",
+      "sha256": "750c3b6bb4a2cbaba6d7a1bc6b10aa74c23e92c46dfa57176eaad700f629678d",
+      "bytes": 4588
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_Metals_BaseColor.png",
+      "sha256": "537124aa9d5080ff4de41e516171adc22661aed67c7a5be0da9b3aeac82dd508",
+      "bytes": 867890
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_Metals_NormalGL.png",
+      "sha256": "e5d517fbcfba55415874a4d95075b9dbc4d044d596ac9b3bdbccfeaf0dca17b1",
+      "bytes": 921413
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_Metals_ORM.png",
+      "sha256": "f8026a38812d65be17acb78ebf87ae6e3b9f9b09e1c09d0fbdecb2beab02b215",
+      "bytes": 712375
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_StoneBrick_BaseColor.png",
+      "sha256": "d22beb889ca5b66ae78e1051efd4bf1e23a0a929d915fbb73aef99dac1cabee4",
+      "bytes": 490265
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_StoneBrick_NormalGL.png",
+      "sha256": "42f4c310c72fb1bf4a9a4ebe865def91f7ea82c7721d7fe07e0a76635c779204",
+      "bytes": 608868
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/Maps/T_CW_StoneBrick_ORM.png",
+      "sha256": "bec749c41643b3f8a19c81f0ea3adb36d01dbb353ee7781dd60ebf73a7dbe007",
+      "bytes": 697545
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_BC.png",
+      "sha256": "d49fd1769740304aa0620c718c3b1f9a57ee98c07216f4cd120eaf83f4a22c23",
+      "bytes": 1575573
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_N.png",
+      "sha256": "78508da256bde42e33e68c92f5be9c92779b497ae7e3ece6456ef2b0f3538e6b",
+      "bytes": 2577452
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_ORM.png",
+      "sha256": "4d62ee6c5872b8f6a0908cd97c58e25522a9a924510ee9954751b580129883ca",
+      "bytes": 1592988
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_BC.png",
+      "sha256": "f00f580061242507e5a228d7db45672425b56f2b2190a23f0f3de747a03646c8",
+      "bytes": 1280565
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_HMask.png",
+      "sha256": "c3fe6fb7f7f894c24f1e354058a539f7a1919d86db89caf9a150c419121f7efb",
+      "bytes": 396258
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_N.png",
+      "sha256": "17b5ec050eb0fa30013a6a8e3a374f1c3231c3071f4c9d89445f5a1d83bc194e",
+      "bytes": 1735709
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_ORM.png",
+      "sha256": "6f0529eae46dd4b256f25a24af69ba49f5bd3bcb9a5033a316770238a58e0374",
+      "bytes": 1132815
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/veg_meat_soup_height_cm.npy",
+      "sha256": "409bbd2f1facac743708e8aecad5d2fc0ec8b9c5f53482a69970bd9db79a94f6",
+      "bytes": 16777344
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/EatingSpoon/eating_spoon_meta.json",
+      "sha256": "e65113aedc132566a5b8a928133328e5ef69ca57fd5f9e8df1a88bbe67227c0f",
+      "bytes": 859
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/EatingSpoon/T_Cook_EatingSpoon_BC.png",
+      "sha256": "005d80ad800f3698dea85956a3aea55e3c601b38a012197b5133b19f79326cf6",
+      "bytes": 2103067
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/EatingSpoon/T_Cook_EatingSpoon_N.png",
+      "sha256": "802dfaa94bda66d039a4e73a3f2ae35b40f3f81e1002acd1f779d177a4d49b56",
+      "bytes": 1717179
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/EatingSpoon/T_Cook_EatingSpoon_ORM.png",
+      "sha256": "8545fb6ce9444151a24a490988e2e05451eec7d5b1f4f4ae9f7238121fc29857",
+      "bytes": 2472954
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/claypot_soup_manifest.json",
+      "sha256": "857c889bcd15dc3b04b69cf4edc4659c5e048e13f65e053319138fc590379978",
+      "bytes": 5506
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/cooking_props_manifest.json",
+      "sha256": "001fecd00ec4ece3bf16c600e9697f3b01e0039e952625aa75191517029a022a",
+      "bytes": 31415
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/eating_spoon_manifest.json",
+      "sha256": "13725420464f4ba625361ba4d4abe684a86d0d77967183994181ad74e43b03fb",
+      "bytes": 1133
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/egg_dish_manifest.json",
+      "sha256": "7d88ea7d20444fb54932efba20d3a3686f131ee12a732d417d44a22e83838f72",
+      "bytes": 4208
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/heightmap_dishes_manifest.json",
+      "sha256": "991449401dcf64e91b7f95b43cb1da77273842b3a136bcd9e38025b91abf32f9",
+      "bytes": 5759
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/hourglass_manifest.json",
+      "sha256": "4cd23cd01a9a527d32e9a281cc0f473f88e180e84ba07194b79e0c2a593f05e0",
+      "bytes": 4665
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingBrothSurface_LOD0.fbx",
+      "sha256": "72b8ffb14db34916c584e8c06fb1cb0769f030e6b7e85af9353ef473aa40c23f",
+      "bytes": 25164
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingBrothSurface_LOD1.fbx",
+      "sha256": "a3d2977f6e59283d9539c9049da7861d50b5d40785a9511a18fde4645aa36d52",
+      "bytes": 21484
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingBrothSurface_LOD2.fbx",
+      "sha256": "0371fc91e60dfb40d583b09601711f2ec32de0064423cf83c1b7bbc7240a00ce",
+      "bytes": 19292
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPot_LOD0.fbx",
+      "sha256": "d4f307112207cb609b1d22186898c278b3b55ac48bfc1dfc36f0bb2bcc03f050",
+      "bytes": 93436
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPot_LOD1.fbx",
+      "sha256": "7f17a3b5be03080c5441fdaca2c08ef4a18813f8dd596b2e09fbb7bdeea5db15",
+      "bytes": 54172
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPot_LOD2.fbx",
+      "sha256": "a795bb35b54e8271dea927ce54e76ef145e9d24d93f6d6b7444f7ebfcd90ef07",
+      "bytes": 32268
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPotLid_LOD0.fbx",
+      "sha256": "59d1de36166fecb5957a4607aae43932f26012f3a7667b2c7555e5f17ea94620",
+      "bytes": 48204
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPotLid_LOD1.fbx",
+      "sha256": "d0589f08013700059647278c3e7dbc9a519a3e285ea667aabd3ad80bbb3f63dc",
+      "bytes": 36332
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingClayPotLid_LOD2.fbx",
+      "sha256": "7a50715111251792b8d0728e13adf467eee9d0350319018832171cbe91d06e44",
+      "bytes": 24508
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatDialBase_LOD0.fbx",
+      "sha256": "03aa9905f8c4fb75ef6fdc339adfef14dccf952d2d4bd251b356c3957ec2a785",
+      "bytes": 63148
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatDialBase_LOD1.fbx",
+      "sha256": "ba89cabca30d6fc19c3963fefe519c19397307fad8c4f3f1dd08247d0fdeecb1",
+      "bytes": 39484
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatDialBase_LOD2.fbx",
+      "sha256": "a7a9334aec3da1d8d19afbf27b4d6f58bb9e714ee930ef82c3deea6ccd9b5659",
+      "bytes": 31932
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatLever_LOD0.fbx",
+      "sha256": "7d4cded3a580d69772c5c47060baa8e009f5909ab7221d7b8a8ba5f9aebffc90",
+      "bytes": 44764
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatLever_LOD1.fbx",
+      "sha256": "4eb05cdbc1cb51981739a84e3055b7424c2e1f828fbe095bb21190128a008d6f",
+      "bytes": 28620
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHeatLever_LOD2.fbx",
+      "sha256": "ebf04081fedde89e261267c9924e693063337078b920292f191c0babc2e48abb",
+      "bytes": 27276
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassFrame_LOD0.fbx",
+      "sha256": "c33abaabd4dca52a8cbd12ae3ea1539ca7a066dcc3085b4aa2b35e5a93eca43a",
+      "bytes": 145612
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassFrame_LOD1.fbx",
+      "sha256": "2b4508032281f0290f071189c75f7a0f417728d963c7d0f1684d82d591f0f3a1",
+      "bytes": 83500
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassFrame_LOD2.fbx",
+      "sha256": "da6b565a4eb22e22afd80fe2efacb1203008d5c44f27bfc4280320400679b44b",
+      "bytes": 53068
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandLower_LOD0.fbx",
+      "sha256": "187b2faccb094c1a2554af9392ca9dda657bf8f02cf7d1a575e319ad33ff2b66",
+      "bytes": 31164
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandLower_LOD1.fbx",
+      "sha256": "07216dae85e9aec7ff7c7edd9a1304f94560c08c8c5a1650f07875463229a065",
+      "bytes": 26732
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandLower_LOD2.fbx",
+      "sha256": "89f8ce241a2dc9352475e2a5e90fb372c0a55cdf076302ac5f6b3f2e65a0ae51",
+      "bytes": 23308
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandUpper_LOD0.fbx",
+      "sha256": "c58735266ba2d5f56721247c614bdfddadadef381a1ed4b869cc11c9454b4154",
+      "bytes": 34108
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandUpper_LOD1.fbx",
+      "sha256": "1a43d7f9d928e7b903e57abc089d05e80aad00f8c0418eb979071cf4ad59d033",
+      "bytes": 28508
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassSandUpper_LOD2.fbx",
+      "sha256": "8c6a5d87ceb92ae012bb223cc632f164a3b50dd38d3f76490ab6f18022bf322d",
+      "bytes": 24204
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassStream_LOD0.fbx",
+      "sha256": "8b2741a36332539461e1d1ad77f5b23d5d9e5fb15fbf6b1efeb26dd6cbe49ec9",
+      "bytes": 21628
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassStream_LOD1.fbx",
+      "sha256": "39c94b2563ff454f918aa629ddc603fa3ca4a2952957e39cd1e0fa2c26d1088a",
+      "bytes": 20860
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingHourglassStream_LOD2.fbx",
+      "sha256": "c3f36f312a324dc879af4e93e4d04b6aacbf3f6023cfc0ceda36b5fda42398fe",
+      "bytes": 20060
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingKnife_LOD0.fbx",
+      "sha256": "5ee4ada519fcc0e448b8e52cb9753d9c2197ea66be671cebc4eadbea5332c807",
+      "bytes": 51164
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingKnife_LOD1.fbx",
+      "sha256": "b545ed7a8f0ebf4ad8d4f29b54783aaa4b35060fd6de315c026c601fe90635a8",
+      "bytes": 32332
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingKnife_LOD2.fbx",
+      "sha256": "55de3e4bb2e42b01314bcf8f430f1299f2978328e21e131c271623ed3ddb4bd6",
+      "bytes": 29772
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Egg_LOD0.fbx",
+      "sha256": "17b39b7c2fe43e57ef9843f6fcccc747c609fc52977ebfcc3852bc4722346987",
+      "bytes": 24492
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Egg_LOD1.fbx",
+      "sha256": "05c40bade02f164ce2b1e5e2542edd530d0bb6da51d3c38c2811dbb3b0d5b007",
+      "bytes": 17612
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Egg_LOD2.fbx",
+      "sha256": "a0f78f5cce00d4bad07748da99f74ecea2868723fb37a48aa897cab0543958f8",
+      "bytes": 15868
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Meat_LOD0.fbx",
+      "sha256": "97a38aa79c6942658e4cf73fb48ee39b0e621bd51a7b1cb8e4e7e177606076b6",
+      "bytes": 18956
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Meat_LOD1.fbx",
+      "sha256": "74323f739e1528fb0e57235c049c12f9d8406a21f44287c9e3d0b7fc6bf1c961",
+      "bytes": 17484
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Meat_LOD2.fbx",
+      "sha256": "ef9beb698651990d47574b6665884bcc7941f82b957578d909a9a60409a75f07",
+      "bytes": 16412
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Tomato_LOD0.fbx",
+      "sha256": "20ff05e4972a6d74cf95e25b0bd442996c77946c838413af72237df883e24fb1",
+      "bytes": 24540
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Tomato_LOD1.fbx",
+      "sha256": "ca079c2c12b37ae7daf99a8b1684222763a7edd295fec8da84c7497ec6b19b63",
+      "bytes": 17692
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Tomato_LOD2.fbx",
+      "sha256": "b4ee3bd47d6a0fc9bb31121191ce74c9a55c8fb5cd5ef81b3ab46f378b914d99",
+      "bytes": 15900
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Veggie_LOD0.fbx",
+      "sha256": "6c433b36b06832562fb028641def4f01feb262f935cbbf5c7c17fe72d418fd8b",
+      "bytes": 24412
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Veggie_LOD1.fbx",
+      "sha256": "3dd7043213f14f3311c9e66505391d1eac47bcab92c83c48afbf57cb0f4951cd",
+      "bytes": 17596
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPiece_Veggie_LOD2.fbx",
+      "sha256": "f1748570a44b0435765f4e04e335404804728a423cc2dd5d094689c1e03d3ca1",
+      "bytes": 15884
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPlate_LOD0.fbx",
+      "sha256": "5d1af3fdc2b902b3f52be4c2f03ba89c12c868e8adc43c64badfce29a7edd397",
+      "bytes": 35388
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPlate_LOD1.fbx",
+      "sha256": "ecbacc9990f6eed427b3c2dca4b570a3714ff926d1739e66b933a14e8e8bf2e7",
+      "bytes": 26204
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingPlate_LOD2.fbx",
+      "sha256": "7210c207e1111c791b9443b196b4d402062e54425c12d5e679f3a95b93c974f3",
+      "bytes": 21948
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingSpatula_LOD0.fbx",
+      "sha256": "ffbfdc4c1f8256c6c4768d6cbbd516aefe4aa57240478585ac403d555fc0d7b9",
+      "bytes": 89772
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingSpatula_LOD1.fbx",
+      "sha256": "711881b24e4966454e182879a8823f8f26c0de80ee254d2a53701c7bb3dbfe81",
+      "bytes": 54764
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingSpatula_LOD2.fbx",
+      "sha256": "18e2abbc48c9bd21468c9ce8188cb97005e02d4668bffecec03bb8ec9036d662",
+      "bytes": 42748
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewLid_LOD0.fbx",
+      "sha256": "a2e1fd5b5b5c61f2d50c9cc8851781872ef9ab7380625359cdb33b64fda24b75",
+      "bytes": 36828
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewLid_LOD1.fbx",
+      "sha256": "787991a7cc8f43e4ee3f0b5e1ab8a6a1d570a13b05f0e931e14f08de32f4b9a7",
+      "bytes": 32060
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewLid_LOD2.fbx",
+      "sha256": "812e4501d7a2f78210d015f38a09bd05bbddbf0e1725e53a51ea56400608caff",
+      "bytes": 29996
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewPot_LOD0.fbx",
+      "sha256": "7f2fbb6391da8c8bc3f864a0e45718f18e623f8b08bac29eb5211f53d64eb057",
+      "bytes": 65564
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewPot_LOD1.fbx",
+      "sha256": "e66c84babc2ec5faddd08398735a0653269061e711b4ed24c775c204e1a3b27e",
+      "bytes": 48172
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingStewPot_LOD2.fbx",
+      "sha256": "1994c7886ef10131bfd38fd837c1edc18bc743cedb2ad6c07779d86698eeb125",
+      "bytes": 42812
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingWok_LOD0.fbx",
+      "sha256": "bee901f0b955cc8fb854f85da34f905eb913a2acc862205b33ee3a00526bcd65",
+      "bytes": 134012
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingWok_LOD1.fbx",
+      "sha256": "9616d83de27e798acc04889a4ae44a97c138f187246e1eefce18735cfef05efa",
+      "bytes": 84812
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_CookingWok_LOD2.fbx",
+      "sha256": "af2651cc214ecbe12fe6c0dd208ee354e9371c531b239144e877ee57c9531a55",
+      "bytes": 60620
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoScrambledEggs_LOD0.fbx",
+      "sha256": "fde966235efe72f6d788caef012fb9b36eb7103c5a4d4f5cef23ad7292eee9fa",
+      "bytes": 327916
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoScrambledEggs_LOD1.fbx",
+      "sha256": "b2829413f23423861cd144bca3b305b122e18f7104ee97692090ff82304fac4c",
+      "bytes": 118092
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoScrambledEggs_LOD2.fbx",
+      "sha256": "adaf96e667a4c2627c4bc67bffd29c733be15d720e19c1d18eaa7f798cb11bf7",
+      "bytes": 43116
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoStirFryPork_LOD0.fbx",
+      "sha256": "00871427b7561c2e7a56e0b9ee3f638ec992d0e61cb9b64b86747f56127c842f",
+      "bytes": 327500
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoStirFryPork_LOD1.fbx",
+      "sha256": "76ef0326a3ddfc1ae0e9f27e83e8c312c95ca699e446b0efd4901704873c595a",
+      "bytes": 117964
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_TomatoStirFryPork_LOD2.fbx",
+      "sha256": "c8f43f50c6091b343497498d2a3340f9c53f83882840630ca228970ae434453e",
+      "bytes": 43148
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_VegetableMeatSoup_LOD0.fbx",
+      "sha256": "65009b7855bde56f526697e70b64b2d86ca479dc2828eb189e5ba32a06c6c6d7",
+      "bytes": 300428
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_VegetableMeatSoup_LOD1.fbx",
+      "sha256": "bb9670378ab968b905231a8bf47d42fc23abc2ff8c0fb5adc641e4cf0d3af1b4",
+      "bytes": 109916
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Dish_VegetableMeatSoup_LOD2.fbx",
+      "sha256": "2e6c037241c9cfc81963040a226e2ca0e3284a4ffaff35f6ee6f0a0d327f16d3",
+      "bytes": 43052
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_EatingSpoon_LOD0.fbx",
+      "sha256": "ee13bef9ecb4802118079bd35ca5fc752843d8265c92afa72f4ffe5f641b715d",
+      "bytes": 147020
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_EatingSpoon_LOD1.fbx",
+      "sha256": "3660d74c7409f54f84902250253c0790ae6d5232f269b2070561e7c4ae8b1f11",
+      "bytes": 57788
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_EatingSpoon_LOD2.fbx",
+      "sha256": "fcf2c892eebe6074165af4a07061a5c553d77dc6d9c8716549f7918296a97faa",
+      "bytes": 33020
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Ingredient_Egg_LOD0.fbx",
+      "sha256": "c547d20ae3f300510dda389e206dae71b0d9828d6a0b32a91f691a4453107982",
+      "bytes": 164284
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Ingredient_Egg_LOD1.fbx",
+      "sha256": "674d74f60bf984d45faa2be833f2fab01ba8dcfb0de1a326499e70f8578c9964",
+      "bytes": 80188
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Ingredient_Egg_LOD2.fbx",
+      "sha256": "8c20bcabbb8d9ab9124b5758e21245cb677a1ea849852e702b8cd7274fb00f54",
+      "bytes": 40108
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Oil_LOD0.fbx",
+      "sha256": "52bf9482be7d8ef3555f8f91175337740f3a0c58fc3191c551d7e6b98dffd15a",
+      "bytes": 183084
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Oil_LOD1.fbx",
+      "sha256": "6549634b961da977288767f39b9796503127ccdf66db23e7cce177d02b54c0b0",
+      "bytes": 106508
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Oil_LOD2.fbx",
+      "sha256": "7624e3a13885609c402a9d8f204f1c25811a1e5f293cd9c8f6539b5727255957",
+      "bytes": 66268
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Salt_LOD0.fbx",
+      "sha256": "813fabc73de43a122665369bb4fc728e38fab39c144663582e22bd09e286981f",
+      "bytes": 183292
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Salt_LOD1.fbx",
+      "sha256": "55016fcf79eeba8a9614bccb585ee5f694351c3ae144be228f7fa5f376dd696e",
+      "bytes": 99356
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Salt_LOD2.fbx",
+      "sha256": "6e46207125df177ac6f81595c9659ea8c04dd826ef31ec2a259472c5b452236c",
+      "bytes": 54524
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Sugar_LOD0.fbx",
+      "sha256": "79dec290cdd40ec6312f1570649e7c8d021f7f2841a2ddd5da86cf80bbb5b912",
+      "bytes": 208076
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Sugar_LOD1.fbx",
+      "sha256": "c71c2741ccd1b7a542e8ad007ebc226cce939ff9cd1fbfb9038e87733fa99eb4",
+      "bytes": 106556
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Sugar_LOD2.fbx",
+      "sha256": "d9ec823d49d87110a8e6431f069a0dd3e3311fc06a2bb8fe18fe041d5c971526",
+      "bytes": 59980
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Vinegar_LOD0.fbx",
+      "sha256": "a19e0bc22a6fe5e7c7d3d0a21cc2fa2da453ae65579f0a9ee5469782895fd8b6",
+      "bytes": 163740
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Vinegar_LOD1.fbx",
+      "sha256": "631d2a03eb54c0bfa9b38317a689d86163517ca245673f8c6bddcb423e345713",
+      "bytes": 85708
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Export/SM_Seasoning_Vinegar_LOD2.fbx",
+      "sha256": "8d48ce4f8f8b41e86cc87c86a97e80f15f4c2ad2a3a24d8f2dbe694764e062c4",
+      "bytes": 43644
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_BC.png",
+      "sha256": "38f85c6c4949a3ad7ffaf3f49f36dc80c8c18c47fbee8e14b797f9c688078760",
+      "bytes": 2069941
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_HMask.png",
+      "sha256": "c1cd1fec3f1021df8cd8c14a5dd538adb1ae9d0a6e6a66be872640dbf71851da",
+      "bytes": 744778
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_N.png",
+      "sha256": "4df4eee8eae4495d0bef41a62f062ae92c67dbaba10cc0b6c45953a5f40c05d5",
+      "bytes": 4981583
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoEggs_ORM.png",
+      "sha256": "48e0b6131267d3b996592b7678393a64a35399f4e055fda463c1d1c954489ad8",
+      "bytes": 1668443
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_BC.png",
+      "sha256": "83e22e039ec783dacf4331fdd9a2b3aedff25f71abb178bb1888447af281977e",
+      "bytes": 1982389
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_HMask.png",
+      "sha256": "4d0eda7d64bf9c4ec0fe7c4972d6909afd797e11ecb958d74cc9d75caddbbcd7",
+      "bytes": 622434
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_N.png",
+      "sha256": "3957d5ffd131abd294d9a08fa96e3fd7e5492861f45d69561bd96a32763282c4",
+      "bytes": 3546663
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/T_Dish_TomatoPork_ORM.png",
+      "sha256": "d42c892f3f048e1118aa01d9b668762e6396cfc2a294dfe30ab3c8f2e0c9a914",
+      "bytes": 1369147
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_eggs_height_cm.npy",
+      "sha256": "8510d9a9dbc874b258488a97f716feac882c255812d6902b1f4ab954f21b0634",
+      "bytes": 16777344
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/HeightmapDishes/tomato_pork_height_cm.npy",
+      "sha256": "8bb77012fe2dbcb21e4501f23fbf96ec8ccc00c3b1697bb2e53de701e8bc84ab",
+      "bytes": 16777344
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_BC.png",
+      "sha256": "0a865856e5304d9784fd3be37c9b7b37cf848db49f4acf10db5eed35e72fcf75",
+      "bytes": 4246904
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_N.png",
+      "sha256": "898315c120ab7da7dde4bdc57d9385fb7d49da050d6f0d3b4abb64ce1d0883f8",
+      "bytes": 5975253
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_ORM.png",
+      "sha256": "b37199048d1418ce15bac538067bfe85314387af25c2f8dc6a667b04b49e1315",
+      "bytes": 3959538
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/dish_tomato_scrambled_eggs.png",
+      "sha256": "9697010f1a4c64df95be40ef8fc2bb7f5ebf1a1e4ccd457badab746eebf55557",
+      "bytes": 298084
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/dish_tomato_stir_fry_pork.png",
+      "sha256": "55899ecd9d4ddb7bf8f5e90aaa42b44604dd460a8fcced864ad275d66e9dcdcb",
+      "bytes": 281292
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/dish_vegetable_meat_soup.png",
+      "sha256": "3e762034b8bd82630b342b1660279ed1f36696545bab12f460df10bb7863a265",
+      "bytes": 234544
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/egg.png",
+      "sha256": "c4ba97c3fac46c22522b8039e8eb1b3b00c76072abfdda220108d6a9b5168624",
+      "bytes": 265558
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/seasoning_oil.png",
+      "sha256": "2f9b8969cbbb8af1da8839bd5af7c0932fc6742d0edc7eacde15aa5f4d5e7a46",
+      "bytes": 245661
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/seasoning_salt.png",
+      "sha256": "40f2e54795f8f8421b77b99aeb954a9ebe6bd945331dc8c73a9ca243879a6fcb",
+      "bytes": 256172
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/seasoning_sugar.png",
+      "sha256": "e5c2bc0c2dac60b8aeebff7dacb5e6cdc46765b9d4d4b78a0d4675992d294860",
+      "bytes": 247058
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Icons/seasoning_vinegar.png",
+      "sha256": "dcbbed5b38a18b7476cb13f68e7d3fc20b3afc9efd4731b07d240b567cd5f7f5",
+      "bytes": 253830
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_BC.png",
+      "sha256": "558753982c723a7aa2212bb3e6f047140fce6f698003be28a02139188fe17041",
+      "bytes": 2553859
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_N.png",
+      "sha256": "c8ee045b3e5a7b25ed64155e65c4f224fb24a249b8e0d3f51e1e6350c8cd7cc9",
+      "bytes": 4395039
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_EggAndDish_ORM.png",
+      "sha256": "dceaae3733a071648dbbb27906f4c5f88fc33c95abbfa9e4a1f2c62f6ca5f0e5",
+      "bytes": 2461015
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_BC.png",
+      "sha256": "3ad469bf901a254118c4ba89b809e21610ee5cd3da74a99a2bf39c5a46d0e545",
+      "bytes": 2204283
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_N.png",
+      "sha256": "12df9b44fc5ab059dd393a0ae6c56e5667cfed554e7db3cd448412d7e47b5603",
+      "bytes": 2700022
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_ORM.png",
+      "sha256": "95bcc00d9b8f6b998c9d85e898c5b2b4a8760d43072fe37d2a6dce1817bf7c0f",
+      "bytes": 1549562
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_BC.png",
+      "sha256": "ff3ba22931bec040a92e7ba23f09eb7d296a6ce084418fb92855c16ede3aa180",
+      "bytes": 2564004
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_N.png",
+      "sha256": "0ee87727f12b8192efeb5bb46ed590114eb4b42643b6b666ba5e556963ec32ab",
+      "bytes": 3877558
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_Seasonings_ORM.png",
+      "sha256": "143eae651537d3c1d7635bad0f4e0ea60ef5c736ffa3df3b8e5775c7bf3cd82e",
+      "bytes": 2423811
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/CookingFlourCloseout20261209/cleanup-manifest.json",
+      "sha256": "f89a6f35fdc84df603da2a6a548fad526894f7a86a5df1cd5d93b769b382727b",
+      "bytes": 128062
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_Cook_CrystalDumpling.uasset",
+      "sha256": "fafbf9854e00db298dd913d3cd15fe79ccaae892b2b22ff8406f50254a2dc353",
+      "bytes": 28800
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_Cook_FlourSack.uasset",
+      "sha256": "463fe4a170e954104629a2b65409ec270dc720deca763835802ea48905634aa8",
+      "bytes": 20952
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingBurnerGlow.uasset",
+      "sha256": "ac728dcd4c932d22aaa975e4725eb2516cfc3e1d0c7e7dbffdaa8bc8ab5c8b09",
+      "bytes": 12968
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingClayPot_PBR.uasset",
+      "sha256": "15a2aa932fec7a63a444eea07df25c2c8a50526720705667a3d8665a19bddc36",
+      "bytes": 6921
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingDishRelief_PBR.uasset",
+      "sha256": "66138e5d6d3c1bff962155eb6680b7f32ea3fd712425998f7a90154a0b148a17",
+      "bytes": 14822
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingEatingSpoon_PBR.uasset",
+      "sha256": "0bc0d23599bc8581a3ad3b3699ee87714857281f21234e023cb58d198f9e5657",
+      "bytes": 6969
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingEgg_PBR.uasset",
+      "sha256": "11bda7f7db27bab7ff8d795542ed89fc057037af8bddda21bab508e8787f4c5b",
+      "bytes": 10145
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingFood_PBR.uasset",
+      "sha256": "aa8ed198b197c55d0314780ae2244d4d9d6d84ddc3ddeb8e01b3fd51334a9048",
+      "bytes": 10084
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingGlass_PBR.uasset",
+      "sha256": "3253cba1eac3dfc8e1a60f13957a13328f36018333fc58be0e28a6fee9bcfe2f",
+      "bytes": 7630
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingHourglass_PBR.uasset",
+      "sha256": "84f061b00cae8608d870fadbabe014d12576ee6aa1cfe323bfaf844a8f2f1737",
+      "bytes": 7328
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingHoverOutline.uasset",
+      "sha256": "dd4eae23b00608b125695222c2dfeb82fadc4830f2aa38383d5b77e8bd15d309",
+      "bytes": 9852
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingProp_PBR.uasset",
+      "sha256": "d5cc14b51cea4e3a4e4b4c1f22a4c032b413d9a0aef6b8ce2be3af9f015d20d7",
+      "bytes": 19023
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingSeasoning_PBR.uasset",
+      "sha256": "d6d9d8961976c066c8ca9c48446f0aba0c5ee80ffbb25c2fd5ff4c42f01b92a3",
+      "bytes": 6891
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CookingWorkbench_StoveEmber.uasset",
+      "sha256": "9fb9fc55b5f10ae0301295a04a516997cf4f1fcb4499fefd4967fafb10570f0b",
+      "bytes": 25878
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_ButcherWood.uasset",
+      "sha256": "bec0dcd953e9dd4d114395ca91a929c1f0279b8d0a4d8144bd1410eee32efa08",
+      "bytes": 7478
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_CulinaryProps.uasset",
+      "sha256": "06d2a813720fa9aec043b5cae01c87e42a7e00b225fa7c7bd9b0ed7b72fa3bb8",
+      "bytes": 7502
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_EmberGlow.uasset",
+      "sha256": "8dc84283a40b078a77b6f3d9262fd4a02c805c180f8a7f47e00ceb7692d9e369",
+      "bytes": 8578
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_Glass.uasset",
+      "sha256": "8e9bf5e79f302cd6e2f997a806b360349dae42134e5c14ea315bdd7c92076e49",
+      "bytes": 6495
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_Metals.uasset",
+      "sha256": "f62ab2100febea3aba673a5692515f4c049be5d82120f90bc7518117fef8fdc0",
+      "bytes": 7418
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/M_CW_StoneBrick.uasset",
+      "sha256": "cb38adcded54dde31c0ee624399c8224e1f4c7b34a8769ba8c3d62dcf1305574",
+      "bytes": 7466
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_BrothSurface.uasset",
+      "sha256": "13af2227d617738400c98297e99dc98fa09d451940d935373d86cde111f20981",
+      "bytes": 5662
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_CookedTomato.uasset",
+      "sha256": "c36ad6fba078581ff29c3dcfbfc7a31f47565265722851a484ec0c9231941e19",
+      "bytes": 5662
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_Dish_TomatoEggs.uasset",
+      "sha256": "f4b201491bddb93c8fc51a940e281ac4175657b1dc4a30da6bd12499d95501d3",
+      "bytes": 6740
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_Dish_TomatoPork.uasset",
+      "sha256": "6bf17c3ef97452e937149ed973add0490877903f1fe7e049722a1da85d2ecace",
+      "bytes": 6740
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_Dish_VegMeatSoup.uasset",
+      "sha256": "4892e54ffca28cbfca30bfe06539290802aa0f41d3623aac6c3be92477b7b4ab",
+      "bytes": 6754
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_OilGlass.uasset",
+      "sha256": "57a8c403b50e8dd340e7b71778160e6dbffeecb49c90f3155b47e2b8671b6059",
+      "bytes": 5642
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_OilLiquid.uasset",
+      "sha256": "ff0d7649950ad59d3ef9d59bd9e1b935aaae8cc5fb6bd34a6e17540ddee34f5a",
+      "bytes": 5647
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_SaltBand.uasset",
+      "sha256": "f7397455af87a19ae5deff6c58baee32caa028689052d032270915ee3c8f1ebb",
+      "bytes": 5642
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_SaltCrystal.uasset",
+      "sha256": "c422b7dc3131c7568a397a64c025bbcd78766022c767bc0f26767b113f78763f",
+      "bytes": 5657
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_Scallion.uasset",
+      "sha256": "1f65799921c7944e6ef53ab63b06b8f61b686efeb23ad0d3534bd2b10d31d5b4",
+      "bytes": 5642
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_SearedPork.uasset",
+      "sha256": "601ff3d04a92774fc4d72eb9ca73cb2de5d86632f1f930d00b5173095f0d30cf",
+      "bytes": 5652
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_SugarCrystal.uasset",
+      "sha256": "dccd23ca37feac92eae8e378a3f11ea4eeac4edb59de5db8accc12400bfadace",
+      "bytes": 5662
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_TomatoSauce.uasset",
+      "sha256": "5756bbec6ee3ad8b04438904eb411c6936f52635c861fa52052c0d003f370764",
+      "bytes": 5657
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_VeggiePiece.uasset",
+      "sha256": "aed72eb0015c55ca9400b1bb8ea6a4b766a9e022b89295c195eb28abef7a4b12",
+      "bytes": 5657
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_WaxRed.uasset",
+      "sha256": "4d8b552a4e6f21bea46cd557e0438b37ef2b85435406bef317f3ae5452ee2fb3",
+      "bytes": 5632
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Materials/MI_Cook_WokIron.uasset",
+      "sha256": "97f8ee68b0f11221efc43d16eecd9dd470ffdcd4328f2813b5da5be1ee4cfd68",
+      "bytes": 5637
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Meshes/SM_CookingWorkbench.uasset",
+      "sha256": "a7ce931279b3c83724fdd1618fc5e3f8c10dfbf68b71682f81bd75b8abb7abbb",
+      "bytes": 945948
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Meshes/SM_CookingWorkbench_V2.uasset",
+      "sha256": "d7c159f2a694c3ac55c56ed6d6c428ff7f2fb9b29c99550c5a170c00c2124f01",
+      "bytes": 5353172
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Meshes/SM_CookingWorkbench_V2_CleanStage.uasset",
+      "sha256": "260efa58c6e821ce0e1f801e3454874b2891c83d9eacf5b76c522c4a06acb73a",
+      "bytes": 3999671
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingBrothSurface.uasset",
+      "sha256": "221fe7f52655231930886fd6f693fedb82a74b8f6101da9ed2c9f52851eb8582",
+      "bytes": 231676
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingClayPot.uasset",
+      "sha256": "8dda1738649c2cd9236e2d3a3d2bbb9be5021baa463fd939b7e5dfe436e5ae62",
+      "bytes": 390385
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingClayPotLid.uasset",
+      "sha256": "aff4d20ea3b0afdda12b3db6a7ab261f2a717d40d4f585447c8f0fa4bba502a5",
+      "bytes": 307439
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHeatDialBase.uasset",
+      "sha256": "268b0ec81a8767b46cc1e25e8b0e2b72b19fa76f2f6b750e6fcb0748bbabb7c5",
+      "bytes": 300092
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHeatLever.uasset",
+      "sha256": "42c9af2c5ccf1f09e2c040a0ad979cc06aa710db21b91a17fe21970108eb965f",
+      "bytes": 266219
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHourglassFrame.uasset",
+      "sha256": "0b35f9752a3d6b7ecec5011e8298f69b33f76a8265896cec35b51bb6f8e38b6d",
+      "bytes": 497342
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHourglassSandLower.uasset",
+      "sha256": "583c248f286811c0037f7354ee60a3a108679826bbcf6f2a026d2b4f4e75d8a7",
+      "bytes": 248342
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHourglassSandUpper.uasset",
+      "sha256": "592bceca01199dda1ee93a483b985eaeddc3421afa1161e048f484518264dc08",
+      "bytes": 256062
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingHourglassStream.uasset",
+      "sha256": "9c8c96c47e46d09aff4edbef700daaa9be14eeb412970a5ffb7f27013b1a4d8f",
+      "bytes": 220342
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingKnife.uasset",
+      "sha256": "ba4a26b4af2124b30d5c4ae6d2b64a804b02392b6ee52f797f6c2160e2e84f07",
+      "bytes": 276199
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPiece_Dumpling.uasset",
+      "sha256": "6535e63981d2c5f0580c8f838fc5e81b13350cca6a14758ffd3f62adafc25bd2",
+      "bytes": 318637
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPiece_Egg.uasset",
+      "sha256": "c81e27a7fc1ea04e916fe438b39693a1170dca02a67267f5a4021fbf9cb3fd42",
+      "bytes": 227835
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPiece_Meat.uasset",
+      "sha256": "5340e6a21d8c7dd45cbaba4c11cf657ed2bc03b5fa723a62b666e6ae339150e8",
+      "bytes": 221573
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPiece_Tomato.uasset",
+      "sha256": "8066239143257fa616284d0bfb81a10433384d4d75180799836f474a803b0007",
+      "bytes": 228247
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPiece_Veggie.uasset",
+      "sha256": "2e436374a63ddc94cb9f0f3d8ea3ac4a9d00689ab307b64e10d8c73cfc40458e",
+      "bytes": 227858
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingPlate.uasset",
+      "sha256": "3c3080d16afbe8c108e6716337899c87f9729892ab2257a7109c1da041a1030f",
+      "bytes": 270842
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingSpatula.uasset",
+      "sha256": "814a4b77736b43630b819a7ad64f13310d1bbffbd6fdb99f4d2b30797e84b627",
+      "bytes": 361083
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingStewLid.uasset",
+      "sha256": "e9cea566f2e279023caeeaedd810ec3e6ca097419236f17dce584ad7ae23f7d8",
+      "bytes": 264395
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingStewPot.uasset",
+      "sha256": "bb935c5729773074dd7411fd2398f49f3051cb789c7f60e8e77e605a7ce0f1d0",
+      "bytes": 321261
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_CookingWok.uasset",
+      "sha256": "64858f31737b2b8f7f7da67d961363b92452a0c95967b70e4a514fd86b918ef1",
+      "bytes": 453945
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Dish_CrystalDumplings.uasset",
+      "sha256": "6a764162842c978f53d3dc7afd64ba3d149cc716d9fbd40ef6d6a57d0b3690b7",
+      "bytes": 1078796
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoScrambledEggs.uasset",
+      "sha256": "d094b4caf4e6758048796dec1478451073af4765f01a23fc58825c4894096743",
+      "bytes": 796824
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Dish_TomatoStirFryPork.uasset",
+      "sha256": "a552b54e303f91768d1943f769b60ea2e731be06a104dddefa5d8324e5fc9a0a",
+      "bytes": 795328
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Dish_VegetableMeatSoup.uasset",
+      "sha256": "a7166fdf1125f314b266cf8c9089c65d798b0f59d81a39efb1c24aa240d7e32f",
+      "bytes": 709373
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_EatingSpoon.uasset",
+      "sha256": "66faa45ccc9411b9321f9096dae1b41657d9dc848871b70cb47cdfb3e457f18b",
+      "bytes": 435486
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Ingredient_Egg.uasset",
+      "sha256": "416671f4dd91d58383a71f9dc2307b7d9667426e7b67ab2508a114a1b75dcb90",
+      "bytes": 506347
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Ingredient_Flour.uasset",
+      "sha256": "3070e25d6eec007135ff102b7d29aa625400336d86b22425a1ff91027f9dd760",
+      "bytes": 910389
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Seasoning_Oil.uasset",
+      "sha256": "ab7167748970656baab2027aaec02a51a7399eaf5fd97823c3942df31fdb37af",
+      "bytes": 583997
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Seasoning_Salt.uasset",
+      "sha256": "3c2c65c62ea2baf02372c81465e96e8b0305888a93a43613d14440064a8f43a9",
+      "bytes": 568505
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Seasoning_Sugar.uasset",
+      "sha256": "5fc044eb4e929de418f917332bbc5ec41f08c7fd65af4ac6db0ae7928ef5d6a1",
+      "bytes": 618356
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Props/SM_Seasoning_Vinegar.uasset",
+      "sha256": "640a00cc0d164bff370dd7215994dc241a580a314538d5784ec77fd92b1ae376",
+      "bytes": 526848
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_ClayPot_BC.uasset",
+      "sha256": "d89cd7d77a7ae83a5d4ee81b42ce8aa65093e0b9f43f1ec66f8b86b02812821e",
+      "bytes": 1976363
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_ClayPot_N.uasset",
+      "sha256": "3575eef9eecf187283123ffe56b708226e0556e28059121b524a9ed7e41bf627",
+      "bytes": 3021577
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_ClayPot_ORM.uasset",
+      "sha256": "7b399bb48abe534858220861a968bde20aad37f57bd69bb3e5cd557191a11f72",
+      "bytes": 1836420
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_CrystalDumpling_BC.uasset",
+      "sha256": "737e5c885e6972883333421ad8e0fce9709474090bb3d5493cfd8ee322ee05f2",
+      "bytes": 2458535
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_CrystalDumpling_N.uasset",
+      "sha256": "ff8d51b74274cb92c96b35f19706a43eec2fe630da2765f52665fb2e6397c1e8",
+      "bytes": 4130054
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_CrystalDumpling_ORM.uasset",
+      "sha256": "ba2ff6eb0adc53d80e4a193399832650c6544ce9639724d2c95159d6900d3ca9",
+      "bytes": 1378390
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EatingSpoon_BC.uasset",
+      "sha256": "274dcd0d5f8924051018ffd2eacba5119a360f49c6509f8e99de74c103125141",
+      "bytes": 2483524
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EatingSpoon_N.uasset",
+      "sha256": "d9aef8d013a7b85705b2dcade827f7b9efed6bf5078c6219f2c1e72010b02bc3",
+      "bytes": 1924897
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EatingSpoon_ORM.uasset",
+      "sha256": "4a4efd622be2f0368c0a50b3d59862f84e1ed0dc8e84f05012c309a77fdb72a0",
+      "bytes": 2770322
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EggAndDish_BC.uasset",
+      "sha256": "e4ea098ca8a1fb98e2cfda57ff1794a8264cec34c286f83217f1c601a7004b9e",
+      "bytes": 2843509
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EggAndDish_N.uasset",
+      "sha256": "8bc9752f4ef258c553307a0e5ad0d77bc0018874161776cca5a6e534df3283c2",
+      "bytes": 4841570
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_EggAndDish_ORM.uasset",
+      "sha256": "003f714f1552545cbd4bd8e04ba49e0e5fc472a221cb0ecc13d73fb09442751d",
+      "bytes": 2637275
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FlourSack_BC.uasset",
+      "sha256": "d521768c90699ee94174c6f0e58e9b04967d631b701e8ca6eaf927c2daa893b8",
+      "bytes": 4245922
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FlourSack_N.uasset",
+      "sha256": "b258a3cd89667fa5e35ad11316b2eab8b988278aea86ed81875532ba22262757",
+      "bytes": 12559047
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FlourSack_ORM.uasset",
+      "sha256": "35f6c1530d4ac346fb56694846879a95fd88e1cb2fe4f8684b57e6a65a39a5c4",
+      "bytes": 3725949
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FlourWeaveDetail_N.uasset",
+      "sha256": "8824335f938fb47f518105978931c70c311e8453818bbe9d5bc9299f4c77f6a9",
+      "bytes": 676611
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FoodDish_BC.uasset",
+      "sha256": "b9fc50ebad8eaadd08ef71db9d5d01ecef5df384507888957e11f15e86a5e7ab",
+      "bytes": 2617276
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FoodDish_N.uasset",
+      "sha256": "6afbfbd07cdc6ca5e2481b2e404b1e585c907996af2729d20a6ec99516cb15d7",
+      "bytes": 3202251
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_FoodDish_ORM.uasset",
+      "sha256": "a8df9b884c2719315d47332951540f717d752f55b870e04247e8743baedc4b90",
+      "bytes": 1760207
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Hourglass_BC.uasset",
+      "sha256": "5fc7160dc4bcd089dd6ca03505b13ea9731ea068324150dd5357e5c07ce5fb79",
+      "bytes": 4506065
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Hourglass_N.uasset",
+      "sha256": "d5c9df0bb0ad8cf0014dec3c07d87eb816f409f41f422232cf35a41585412067",
+      "bytes": 6973590
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Hourglass_ORM.uasset",
+      "sha256": "a9fc70037d0cb42dda032138d122d9e2368a2adba312f0b8ed1eb2b6cd584507",
+      "bytes": 4037137
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Seasonings_BC.uasset",
+      "sha256": "dda347149949012847908c3aa183eec6b01af3cf2702dff4267d28eee6b68c83",
+      "bytes": 2929671
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Seasonings_N.uasset",
+      "sha256": "92cc1705bd76046c661dd3a86ee0fa344e57f939c515daeaa98df6e93bbec6a5",
+      "bytes": 4337749
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Cook_Seasonings_ORM.uasset",
+      "sha256": "3ea9aa2c6196bb4770e571d606ca03d0d34f2b399dd5c9396a4ff32f030035b2",
+      "bytes": 2567919
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_ButcherWood_BaseColor.uasset",
+      "sha256": "9698b4adab135ea0500506ce6043528b766e3aeb618c5cecd2420dad9d2b211a",
+      "bytes": 627663
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_ButcherWood_NormalGL.uasset",
+      "sha256": "438fc673f443b3e5c40449cdd1c6012ebc63422c9dbf16e587fc6e69b8f2db64",
+      "bytes": 650075
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_ButcherWood_ORM.uasset",
+      "sha256": "bd32abe95477375c4d3745d5e1d111e1ec2078deb8a52e74b48528bb666ee546",
+      "bytes": 514858
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_CulinaryProps_BaseColor.uasset",
+      "sha256": "3eda09304fb43af2e568ea2a786b961659ea135fbdb6f8b51b094657286a1bee",
+      "bytes": 589542
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_CulinaryProps_NormalGL.uasset",
+      "sha256": "940dfa904b40afa42b3b6b3cf4f74600cfcf63a05c31d445f12e5ccf3d41f349",
+      "bytes": 504559
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_CulinaryProps_ORM.uasset",
+      "sha256": "e6eb634185676802a6d3114db1c253594950f15fb06d022f35a698c5cf0ecc89",
+      "bytes": 498083
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_EmberGlow_BaseColor.uasset",
+      "sha256": "f3364001d618f8f64bf9bb737be4f2bec3af41f1bdb0ae021b194fbe038a57cd",
+      "bytes": 197550
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_EmberGlow_NormalGL.uasset",
+      "sha256": "42764b85e00d5c52c5443595f7878d156c3b0b46079b831174567901140d3bdc",
+      "bytes": 89939
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_EmberGlow_ORM.uasset",
+      "sha256": "ca57aba3300d7a3b591527fee7fb2dbf83d88ff2313ba97cae8b9f8fe60b21a6",
+      "bytes": 11879
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_Metals_BaseColor.uasset",
+      "sha256": "d496508bb1dc6b35cecd23ddc8ad0f58445e0a2e78e3fe727d8d7e83848ce398",
+      "bytes": 774308
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_Metals_NormalGL.uasset",
+      "sha256": "2754fca32442fc081d2cc5749094ad0088b93955704011bc9bc91b082a12b227",
+      "bytes": 875748
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_Metals_ORM.uasset",
+      "sha256": "a966d4435173891846b04a1a911548860ada8a8a2499836658d45e690a7a971f",
+      "bytes": 585208
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_StoneBrick_BaseColor.uasset",
+      "sha256": "c25d4b7d263b1d187bee046bfb59659c6a0b7ce54cefb2ce5387ff13e86d4b29",
+      "bytes": 483672
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_StoneBrick_NormalGL.uasset",
+      "sha256": "c3a0142945d801ac3e614920a072dc85e69c3c441e9bd5a4a655778825a92b83",
+      "bytes": 615431
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_CW_StoneBrick_ORM.uasset",
+      "sha256": "69d387cbe7ab5b450fab0b9d4928c84038cbc3b89e2a4ba1a951e01d5a8d8a30",
+      "bytes": 588369
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoEggs_BC.uasset",
+      "sha256": "602c21e7af261b819ff326f5babe8afaa62ca7923b618c0887621cc42f6a9847",
+      "bytes": 2371008
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoEggs_HMask.uasset",
+      "sha256": "c9942a191e4b3436e21e952ebd8981d0a24f24f0880a98e40731c67e2174dd2b",
+      "bytes": 866570
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoEggs_N.uasset",
+      "sha256": "fb977f179416c815ddc43ac164fe50d1ea6d93338d11be341b8dc29c33b3fdc5",
+      "bytes": 5689335
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoEggs_ORM.uasset",
+      "sha256": "b85b49d40a9a3a5b4cf1a1ce37d2d320951da9c4c8fb6a46290bc828adc273e2",
+      "bytes": 1878728
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoPork_BC.uasset",
+      "sha256": "3805b17b2bbc989f254f3b40d0fa2f7e14b0d9a34bd561112727ef63b89e0fb5",
+      "bytes": 2328776
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoPork_HMask.uasset",
+      "sha256": "21afc3ee4e315872f5deac0077da29503a2e051e5ca70ccc210514366a2b830b",
+      "bytes": 722070
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoPork_N.uasset",
+      "sha256": "cf5c97df6234f623618d83957249d942a64dd3a9e9dffff393eb7497420c573a",
+      "bytes": 4035996
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_TomatoPork_ORM.uasset",
+      "sha256": "d1d04a5938a941253c9391c5a046e564b287ee32288ea8ecd14e4048bab3a21d",
+      "bytes": 1588610
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_VegMeatSoup_BC.uasset",
+      "sha256": "df4882f76eba74ffe32834b27ad4064451b07d59ecc52578854b243fb4296623",
+      "bytes": 1569129
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_VegMeatSoup_HMask.uasset",
+      "sha256": "487d960992cebf9ce50e09cbc4469dde557cdd054b4727496e0f593307ba7996",
+      "bytes": 438385
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_VegMeatSoup_N.uasset",
+      "sha256": "b6d46a752a66593a0271cd4fee4aa1a599366fbc60aa3d381776adcdbf4fb1fa",
+      "bytes": 1962041
+    },
+    {
+      "path": "Content/Building/CookingWorkbench20261207/Textures/T_Dish_VegMeatSoup_ORM.uasset",
+      "sha256": "904e3801a091074d0f4ef067357fed76e81d897857c3742ca05970bbcfac6af7",
+      "bytes": 1309598
+    },
+    {
+      "path": "Content/Characters/JasonPlayer20261003/FoodNative20261010/Animations/J_Food_BowlSpoon_TwoHands.uasset",
+      "sha256": "7534b6e23cfcfc30e2ce7f5a3e7ba7ce3e43b78899d6993768e7002161b47423",
+      "bytes": 1374447
+    },
+    {
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Animations/K_9ff98e3473_J_Food_BowlSpoon_TwoHands.uasset",
+      "sha256": "ebf190dcd700f9adc7abc0bacd338d6690bb8dbc4f755cf9a6fd36b7730ae951",
+      "bytes": 1365583
+    },
+    {
+      "path": "Content/ColdSteelData/cooking-recipes.json",
+      "sha256": "edab3c307b7aaa2a3806e6e2af8ab9e8653c768071d2b01016f6260669700a9a",
+      "bytes": 12470
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/cooking_workbench.png",
+      "sha256": "726eb82875ec72b467d1c09ccdc51961ffc29e79631b5829dad68bc96c6426be",
+      "bytes": 255346
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/cooking_workbench.uasset",
+      "sha256": "706f15e566f1b77b4a5307b956c235284fd8234e97301e964f00c02380d130f7",
+      "bytes": 243202
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_crystal_dumplings.png",
+      "sha256": "be6424688606880fa3b7e1689b54f4a0e55a8273ced87c12ff732f10bc78169e",
+      "bytes": 194046
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_tomato_scrambled_eggs.png",
+      "sha256": "9697010f1a4c64df95be40ef8fc2bb7f5ebf1a1e4ccd457badab746eebf55557",
+      "bytes": 298084
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_tomato_scrambled_eggs.uasset",
+      "sha256": "1e974fc77c9781b1445270f2eba641d87ecaf9b46e3103fd18bbb336bfafc3bc",
+      "bytes": 323272
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_tomato_stir_fry_pork.png",
+      "sha256": "55899ecd9d4ddb7bf8f5e90aaa42b44604dd460a8fcced864ad275d66e9dcdcb",
+      "bytes": 281292
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_tomato_stir_fry_pork.uasset",
+      "sha256": "cc3c2917aaf257e4938934cf9569b49ce58ed20a5fffda0058f669873da38b7d",
+      "bytes": 311362
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_vegetable_meat_soup.png",
+      "sha256": "3e762034b8bd82630b342b1660279ed1f36696545bab12f460df10bb7863a265",
+      "bytes": 234544
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/dish_vegetable_meat_soup.uasset",
+      "sha256": "5b6c012cb99a53ce7b67b7a223fe5f976563f7250b9f32f1758405f0fa7d4e05",
+      "bytes": 272539
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/egg.png",
+      "sha256": "c4ba97c3fac46c22522b8039e8eb1b3b00c76072abfdda220108d6a9b5168624",
+      "bytes": 265558
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/egg.uasset",
+      "sha256": "182beb3c08e56885c1e339d693a11201f5cb7e7ac78da5f87c32e5a2646143f6",
+      "bytes": 259146
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_oil.png",
+      "sha256": "2f9b8969cbbb8af1da8839bd5af7c0932fc6742d0edc7eacde15aa5f4d5e7a46",
+      "bytes": 245661
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_oil.uasset",
+      "sha256": "34433e386d44bc4cb490da06870d537de4b44d4226cc9e677d1df1ade0db8f1d",
+      "bytes": 229474
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_salt.png",
+      "sha256": "40f2e54795f8f8421b77b99aeb954a9ebe6bd945331dc8c73a9ca243879a6fcb",
+      "bytes": 256172
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_salt.uasset",
+      "sha256": "b2484b854628f974e5480c8c799e6935826e952461b7fa0b34bad241517d5f47",
+      "bytes": 242822
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_sugar.png",
+      "sha256": "e5c2bc0c2dac60b8aeebff7dacb5e6cdc46765b9d4d4b78a0d4675992d294860",
+      "bytes": 247058
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_sugar.uasset",
+      "sha256": "01d65fb49cafc552d385fc031345f0e359f0c146cf5bae2b680874973f0c67fb",
+      "bytes": 234007
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_vinegar.png",
+      "sha256": "dcbbed5b38a18b7476cb13f68e7d3fc20b3afc9efd4731b07d240b567cd5f7f5",
+      "bytes": 253830
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/CookingWorkbench20261207/seasoning_vinegar.uasset",
+      "sha256": "82a80391c0ec4defc46400f44265c983f9fb734ecc0fa35e7dca71568bf9b5ea",
+      "bytes": 235652
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/player_body.json",
+      "sha256": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+      "bytes": 2387788
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    }
+  ],
+  "consumerIndex": "F:/FPSGAMEData/ArtProduction/StorageLayout/CookClose-20270101-01a2cd38/CK-EAT-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/CookClose-20270101-01a2cd38/CK-EAT-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/烹饪/CK-EAT-R01/CookClose-20270101-01a2cd38",
+  "summary": "餐勺三档及双手挂点、碗盘动作与 Jason 232 帧逐值一致。Kaitlin 复核正式重定向记录及包内事件，未重跑重定向。浅盘沿用仰碗时序和汤音效，记录待体验。",
+  "retained": "保留原生双臂、碗盘两条握持、Jason 与 Kaitlin 各自的正式动作及重定向源。早期握持资料仅供追溯，未替换游戏配置和正式包。",
+  "restore": "先在独立空目录核对 Baseline 和 Tools 两份 manifest.json 与 payload.zip，按 D/、F/ 分盘取回所需成员，不回盖其他分支。正常制作不读取恢复卷。",
+  "runtimeTested": false
+}

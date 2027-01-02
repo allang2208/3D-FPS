@@ -1,0 +1,705 @@
+{
+  "date": "2027-01-02",
+  "id": "SlingStationLight-20270102-01a2cd38",
+  "scope": [
+    "WR-SIMPLE-SLING-BAG-LOD-R01",
+    "FW-POTION-R03",
+    "VM-DEFENSE-SL12-R03"
+  ],
+  "parents": [
+    "WR-SIMPLE-SLING-BAG-SRC-R01",
+    "FW-POTION-R02",
+    "VM-DEFENSE-SL12-R02"
+  ],
+  "selected": {
+    "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_SimpleSlingPouch": {
+      "role": "Pouch",
+      "fullResolutionFile": "F:/FPSGAMEData/ArtProduction/SourceAssets/Equipment/SlingRetopo-20270102/Game/SM_Carry_SM_SimpleSlingPouch.fbx",
+      "fullResolutionSHA256": "9c241587f02fa5c5f72e268fa51237375eadeac44ebbf7a38b314b79af466b84",
+      "packageSHA256": "a45383da27af4cce4ad8524e22242b2ca1477cb14328141f2c2216150061ded3",
+      "roles": "佩挂包体",
+      "metrics": {
+        "package": "/Game/Characters/BackpackFit20261024/Carry20261226/R1/Companions/SM_Carry_SM_SimpleSlingPouch",
+        "triangles": [
+          101029,
+          42521,
+          16515,
+          6415
+        ],
+        "sections": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "vertices": [
+          71796,
+          31646,
+          14987,
+          6948
+        ],
+        "uv": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "materials": [
+          [
+            "Sling_0",
+            "/Game/Characters/SimpleSlingBag20261022/M_SimpleSlingBag.M_SimpleSlingBag"
+          ],
+          [
+            "Sling_1",
+            "/Game/Characters/SimpleSlingBag20261022/M_SlingBinding.M_SlingBinding"
+          ]
+        ],
+        "extent": [
+          13.566668510437012,
+          9.026801109313965,
+          16.73999786376953
+        ],
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "sockets": [],
+        "screens": [
+          1.0,
+          0.29499998688697815,
+          0.11599999666213989,
+          0.04399999976158142
+        ],
+        "simple": 0,
+        "convex": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+        "nanite": false,
+        "rayTracing": true,
+        "positive": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "negative": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reimport": "F:/FPSGAMEData/ArtProduction/SourceAssets/Equipment/SlingRetopo-20270102/Game/SM_Carry_SM_SimpleSlingPouch.fbx"
+      }
+    },
+    "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingBag": {
+      "role": "World",
+      "fullResolutionFile": "F:/FPSGAMEData/ArtProduction/SourceAssets/Equipment/SlingRetopo-20270102/Game/SM_SimpleSlingBag.fbx",
+      "fullResolutionSHA256": "218e3d717d2e1a085f146f849fa535d2729652b3e6f8a0d73a6a099853e1f669",
+      "packageSHA256": "9cdf884a18a04b3b9c85348f7203db8ad1f124de4cfc59d4be1ff716980182ce",
+      "roles": "地面掉落包",
+      "metrics": {
+        "package": "/Game/Characters/SimpleSlingBag20261022/SM_SimpleSlingBag",
+        "triangles": [
+          87474,
+          32398,
+          13434,
+          5344
+        ],
+        "sections": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "vertices": [
+          71487,
+          28266,
+          13439,
+          6232
+        ],
+        "uv": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "materials": [
+          [
+            "Sling_0",
+            "/Game/Characters/SimpleSlingBag20261022/M_SimpleSlingBag.M_SimpleSlingBag"
+          ]
+        ],
+        "extent": [
+          13.628419637680054,
+          15.362996101379395,
+          21.663005828857422
+        ],
+        "origin": [
+          -0.023273229598999023,
+          0.005635738372802734,
+          0.062310218811035156
+        ],
+        "sockets": [],
+        "screens": [
+          1.0,
+          0.29499998688697815,
+          0.11599999666213989,
+          0.04399999976158142
+        ],
+        "simple": 0,
+        "convex": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+        "nanite": false,
+        "rayTracing": true,
+        "positive": [
+          0.04080390930175781,
+          0.00969839096069336,
+          0.12334346771240234
+        ],
+        "negative": [
+          0.0555119514465332,
+          -4.76837158203125e-07,
+          9.5367431640625e-07
+        ],
+        "reimport": "F:/FPSGAMEData/ArtProduction/SourceAssets/Equipment/SlingRetopo-20270102/Game/SM_SimpleSlingBag.fbx"
+      }
+    },
+    "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody": {
+      "role": "Body",
+      "fullResolutionFile": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/PotionWorkbench/AlchemyBodyRetopo-20270102/SM_AlchemyBody_LOD0.fbx",
+      "fullResolutionSHA256": "05860672e7c79f4b57cc4a89f498676039f8b4f3d9de564e3d3745d9509575fc",
+      "packageSHA256": "b34aeed1af70bc2118efce2695e18e2f8bcbc71d5fda8394032407ea0eabcd5a",
+      "roles": "制药台台身",
+      "metrics": {
+        "package": "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody.SM_AlchemyBody",
+        "triangles": [
+          148298,
+          69459,
+          41667,
+          32983
+        ],
+        "vertices": [
+          202005,
+          107036,
+          71727,
+          63343
+        ],
+        "sections": [
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ]
+        ],
+        "materials": [
+          [
+            "PW_wood",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          ],
+          [
+            "PW_endgrain",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+          ],
+          [
+            "PW_SurfaceAtlas",
+            "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps"
+          ],
+          [
+            "PW_PrintedLabels",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+          ],
+          [
+            "PW_Display",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+          ],
+          [
+            "PW_DisplayGlyph",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+          ],
+          [
+            "PW_glass",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          ],
+          [
+            "PW_greenliquid",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+          ],
+          [
+            "PW_clearliquid",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+          ],
+          [
+            "PW_redliquid",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+          ],
+          [
+            "PW_blueliquid",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+          ],
+          [
+            "PW_amberglass",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+          ],
+          [
+            "PW_Herbs",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+          ],
+          [
+            "PW_LampDiffuser",
+            "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+          ]
+        ],
+        "screens": [
+          1.0,
+          0.550000011920929,
+          0.23999999463558197,
+          0.0949999988079071
+        ],
+        "simple": 0,
+        "convex": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+        "extent": [
+          130.00000304712103,
+          129.97001527808607,
+          77.25
+        ],
+        "origin": [
+          129.99999695287897,
+          -130.03001523949206,
+          77.25
+        ],
+        "nanite": false,
+        "sockets": [],
+        "rayTracing": true,
+        "uv": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "reimport": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/PotionWorkbench/AlchemyBodyRetopo-20270102/SM_AlchemyBody_LOD0.fbx"
+      }
+    },
+    "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head": {
+      "role": "Head",
+      "fullResolutionFile": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/SearchlightRetopo-20270102/SM_SL12_Head.fbx",
+      "fullResolutionSHA256": "064a4009e3f3d41397526cbcf5339aaf134201502e569455d0c97f12b4572a9c",
+      "packageSHA256": "905e7ee63fc902cc71294f056e33e65bdb322ba410fbf508c5330c2a92fba88d",
+      "roles": "十二芯灯头",
+      "metrics": {
+        "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head.SM_SL12_Head",
+        "sockets": [],
+        "materials": [
+          [
+            "SL12_Black",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Black.M_SL12_Black"
+          ],
+          [
+            "SL12_Graphite",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Graphite.M_SL12_Graphite"
+          ],
+          [
+            "SL12_Steel",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Steel.M_SL12_Steel"
+          ],
+          [
+            "SL12_Mirror",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Mirror.M_SL12_Mirror"
+          ],
+          [
+            "SL12_Emitter",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Emitter.M_SL12_Emitter"
+          ],
+          [
+            "SL12_Cover",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Cover.M_SL12_Cover"
+          ]
+        ],
+        "triangles": [
+          118634,
+          40928,
+          11508,
+          2492
+        ],
+        "vertices": [
+          293496,
+          107100,
+          31053,
+          6972
+        ],
+        "sections": [
+          6,
+          6,
+          5,
+          5
+        ],
+        "uvs": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "screens": [
+          1.0,
+          0.550000011920929,
+          0.25,
+          0.10000000149011612
+        ],
+        "simple": 5,
+        "boxes": [
+          [
+            0.0,
+            0.0,
+            0.4,
+            38.900001525878906,
+            36.0,
+            22.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            14.3,
+            35.0,
+            25.0,
+            6.800000190734863,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -13.6,
+            35.0,
+            25.0,
+            6.800000190734863,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -11.0,
+            0.0,
+            20.0,
+            4.400000095367432,
+            28.0,
+            3.5,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.9,
+            0.0,
+            24.0,
+            15.699999809265137,
+            3.5999999046325684,
+            6.599999904632568,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "convex": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+        "origin": [
+          0.6715288162231445,
+          0.0,
+          3.9670190811157227
+        ],
+        "extent": [
+          19.82848072052002,
+          19.829092025756836,
+          23.596035957336426
+        ],
+        "nanite": false,
+        "rt": true,
+        "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/SearchlightRetopo-20270102/SM_SL12_Head.fbx"
+      }
+    },
+    "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview": {
+      "role": "Preview",
+      "fullResolutionFile": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/SearchlightRetopo-20270102/SM_SL12_Preview.fbx",
+      "fullResolutionSHA256": "431b7e33b9f40f65b1caa1f97e5e10ca2cb42ac1c5c3380ba47ba4731111d087",
+      "packageSHA256": "334e3acf1844c1396960fa825601ac4bc441d5f47b5727f8963b3e990ed1a894",
+      "roles": "整灯预览",
+      "metrics": {
+        "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview.SM_SL12_Preview",
+        "sockets": [],
+        "materials": [
+          [
+            "SL12_Black",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Black.M_SL12_Black"
+          ],
+          [
+            "SL12_Graphite",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Graphite.M_SL12_Graphite"
+          ],
+          [
+            "SL12_Steel",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Steel.M_SL12_Steel"
+          ],
+          [
+            "SL12_Mirror",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Mirror.M_SL12_Mirror"
+          ],
+          [
+            "SL12_Emitter",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Emitter.M_SL12_Emitter"
+          ],
+          [
+            "SL12_Cover",
+            "/Game/WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/M_SL12_Cover.M_SL12_Cover"
+          ]
+        ],
+        "triangles": [
+          175158,
+          60429,
+          16990,
+          3678
+        ],
+        "vertices": [
+          434000,
+          159343,
+          45421,
+          10232
+        ],
+        "sections": [
+          6,
+          6,
+          5,
+          5
+        ],
+        "uvs": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "screens": [
+          1.0,
+          0.550000011920929,
+          0.25,
+          0.10000000149011612
+        ],
+        "simple": 11,
+        "boxes": [
+          [
+            0.0,
+            0.0,
+            4.1,
+            28.799999237060547,
+            28.799999237060547,
+            8.199999809265137,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            10.0,
+            13.0,
+            23.0,
+            4.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -16.8,
+            27.0,
+            10.5,
+            3.5999999046325684,
+            27.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            16.8,
+            27.0,
+            10.5,
+            3.5999999046325684,
+            27.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -13.0,
+            13.0,
+            10.5,
+            7.0,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            13.0,
+            13.0,
+            10.5,
+            7.0,
+            8.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            36.8,
+            38.900001525878906,
+            36.0,
+            22.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            50.7,
+            35.0,
+            25.0,
+            6.800000190734863,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            22.799999999999997,
+            35.0,
+            25.0,
+            6.800000190734863,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -11.0,
+            0.0,
+            56.4,
+            4.400000095367432,
+            28.0,
+            3.5,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.9,
+            0.0,
+            60.4,
+            15.699999809265137,
+            3.5999999046325684,
+            6.599999904632568,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "convex": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX: 2>",
+        "origin": [
+          0.6715288162231445,
+          0.0,
+          31.9814841472471
+        ],
+        "extent": [
+          19.82848072052002,
+          22.170806884765625,
+          31.98157050973532
+        ],
+        "nanite": false,
+        "rt": true,
+        "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/SearchlightRetopo-20270102/SM_SL12_Preview.fbx"
+      }
+    }
+  },
+  "otherBindings": "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingStationLight-20270102-01a2cd38/Common/Consumers.json",
+  "inventory": "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingStationLight-20270102-01a2cd38/Common/Metrics.json",
+  "notes": [
+    "Docs/Production/SlingRetopo-20270102.md",
+    "Docs/Production/AlchemyBodyRetopo-20270102.md",
+    "Docs/Production/SearchlightRetopo-20270102.md"
+  ],
+  "workflows": [
+    "Tools/AssetHygiene/SourceConsolidation/SlingRetopo",
+    "Tools/AssetHygiene/SourceConsolidation/AlchemyBodyRetopo",
+    "Tools/AssetHygiene/SourceConsolidation/SearchlightRetopo"
+  ],
+  "receipts": [
+    "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingRetopo-20270102/Closeout.json",
+    "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingStationLight-20270102-01a2cd38/FW-POTION-R03/Closeout.json",
+    "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingStationLight-20270102-01a2cd38/VM-DEFENSE-SL12-R03/Closeout.json"
+  ],
+  "archiveIndex": "F:/FPSGAMEData/ArtProduction/StorageLayout/SlingStationLight-20270102-01a2cd38/Common/ArchiveIndex.json"
+}

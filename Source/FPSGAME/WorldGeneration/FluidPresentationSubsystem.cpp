@@ -58,10 +58,21 @@ void UFluidPresentationSubsystem::OnWorldBeginPlay(UWorld& World)
         Wants.Add(CastingTemplate.ToSoftObjectPath());
         Wants.Add(FSoftObjectPath(TEXT("/Game/Fluids/FurnaceCasting20260926/M_CastingStreamBuffered.M_CastingStreamBuffered")));
         Wants.Add(FSoftObjectPath(TEXT("/Game/Fluids/FurnaceCasting20260926/M_CastingPoolBuffered.M_CastingPoolBuffered")));
-        for(const TCHAR* Def:{TEXT("ironIngot"),TEXT("copperIngot"),TEXT("steelIngot"),TEXT("silverIngot"),TEXT("platinumIngot"),TEXT("goldIngot"),TEXT("magicCrystalIngot"),TEXT("sulfurCake")})
+        // 浇铸与货架只解析已加载的对象。由高炉配方决定预载范围，避免新增矿锭依赖玩家先采矿。
+        const auto AddProduct=[&Wants](const FString& Def)
         {
             Wants.AddUnique(ProductionHarvestAssets::PickupMesh(Def,0));
-            Wants.AddUnique(ProductionHarvestAssets::PickupMaterial(Def));
+            const FSoftObjectPath Material=ProductionHarvestAssets::PickupMaterial(Def);
+            if(Material.IsValid())Wants.AddUnique(Material);
+        };
+        AddProduct(TEXT("steelIngot")); // 旧存档货架仍可能保留已移出配方的钢锭。
+        if(auto* Instance=World.GetGameInstance())
+        {
+            if(const auto* Smelting=Instance->GetSubsystem<UColdSteelSmeltingSystem>())
+            {
+                for(const FColdSteelSmeltingRecipe& Recipe:Smelting->Catalog())
+                    if(!Recipe.bCampfire)AddProduct(Recipe.Output);
+            }
         }
         TapMeshLoad=UAssetManager::GetStreamableManager().RequestAsyncLoad(Wants,
             FStreamableDelegate::CreateWeakLambda(this,[this](){TapAsset=TapTemplate.Get();}));

@@ -1,0 +1,51 @@
+{
+  "id": "FG-DAO-R01",
+  "title": "唐刀与斩马刀三阶段锻胚",
+  "scope": "三件现役刀胚、刃面及唐刀和斩马刀取用。与同目录的早期战锤分开。 逐件回读、独立重建、正式复取。",
+  "baseline": "底册 4d4043fcbd。唐刀与斩马刀三阶段锻胚 现役入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/DAO/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/DAO/inputs.json": "aaa4c83f648e51a0ad15efbebb6729560c8f5d6bc5540352926c532faff8b856",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/DAO/README.md": "b400a47d8e2403beb7d5bacb410a573667d5f2b175f5e6cb4a8ee0fce6ff7e96",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/DAO/rebuild.py": "d7a0a8b95bc03af1909d6c05732f76729652d18bb60ffe589da56b4d0e48e279",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/DAO/variants.py": "6421c3f91890111a681b89b9b4293ab30a738fe04aa5e2524255e293319a9926",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "ue_tang_dao",
+    "ue_zhanmadao"
+  ],
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_blank_variants.py": "c3e45e6d3dfa9dc3bfc2d072e8b584635d2880aa9f901f76b56fc1cb16b8c9a2",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/authored.json": "f784fc72d657b3195011759d3b7d50b8538ff5f21f7b7d14f3debbf9c0c4c92a",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/import_receipt.json": "9dfbd8bf61dbe5a2c2056da5a95631df2f2b062c3c7da8da6c45b40096dd2919",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/profiles.json": "a0252be4bf75498989289ea10437c545b54e75ecb8ff9160d4d78c34c050e863",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/Forge_Blank_Variants_Editable.blend": "b47c7b8bf3eb7bf8db4b81dd4b67b078f056976e1dab241264683fd39b7e6ac6",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "F:/FPSGAMEData/Content/ColdSteelData/forging-recipes.json": "62a6726bc7585846a3afd2a8d18df51f44ca0afba3e290e9c7bcf3fce3d5d8d5",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeHeatPresentation.cpp": "1ad2623f59ec53be90f37dd78e91b7515c7982774e41e6104ddf22aeab0fec8e",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeBlankProfile.h": "282ac10519b96ef20cf7b395de9adfad5f6c010848b9d4e431bb0658535b39ae",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank0.fbx": "b6068093b9c21bc7a07b1924ac29dc98402342eebba3aa60365395d9c17544e6",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank0.uasset": "622dae1cbd0aa2714ca06459101ab30015b11e4e723b1f3079c3a155ac4d6416",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank1.fbx": "c5055c0549e3b7c62ccb617af4df509519f8be0989f59cea6afdbae69e365edb",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank1.uasset": "e6a38e7771f1b3e0578617415110f665374276597e02955babbe831f4db8ff06",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeBlankVariants20261015/Export/SM_ForgeDaoBlank2.fbx": "904165fff51550d78e2ca3a94b55941892dd00c09ed38016da38197c277ce01b",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/BlankVariants20261015/SM_ForgeDaoBlank2.uasset": "80c21c70c9487dd767359af5f1bc0177085e89ece7b20033a1798f48af092072",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SM_ForgeRing.uasset": "321cd76a868c8c2894e82d040b16966b551b4f7dc55f34e20b90869a564de385"
+  },
+  "materialized": {},
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-DAO-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-DAO-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/锻造系统/FG-DAO-R01/ForgeClose-20270101-01a2cd38",
+  "summary": "早期目录中三件刀胚仍在用，保留共同可编辑工程、导出、截面、夹持与淬火。",
+  "retained": "早期目录中三件刀胚仍在用，保留共同可编辑工程、导出、截面、夹持与淬火。",
+  "restore": "按 Baseline、Tools 卷的 verified.json 和 manifest.json 分别核验并选择性恢复。导入入口采用 Tools 中的新版本，禁止回填旧版配方或覆盖现行锤胚。历史工具不得原位执行。",
+  "runtimeTested": false
+}

@@ -1,0 +1,50 @@
+{
+  "id": "AW-762-R01",
+  "base": "Ammo76220260921 · runtime-images.json 与 ammo_types.json / ammo_762",
+  "scope": "从与三份原图同摘要的现役文件复取 LP、PS 和 AP 分色定稿，迁出历史生成缓存依赖。只补轮盘制作源，保留 AB-PACK-R01 背包弹盒，排除弹药袋、手枪、玩法及图像生成。",
+  "prior": "AB-PACK-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/AmmoWheel/restore.py",
+  "legacy": "SourceAssets/Ammo76220260921/runtime-images.json",
+  "tiers": [
+    {
+      "item": "ammo_762",
+      "tier": "green",
+      "source": "SourceAssets/ProductionMasters_20261228/AmmoWheelEditions/Source762/762_lp.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo76220260921/762_lp.png",
+      "bytes": 2198320,
+      "sha256": "18f514fb1407e5ae143072f4604a46825db048405ab6793f53002e8ac6f8dd6b",
+      "sourceStatus": "final",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_762.png",
+      "backpackSha": "c2f2fa5cadd41897684ab1529989d60dd619c0bd0157587ff652cc68e183b243"
+    },
+    {
+      "item": "ammo_762_ps",
+      "tier": "blue",
+      "source": "SourceAssets/ProductionMasters_20261228/AmmoWheelEditions/Source762/762_ps.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo76220260921/762_ps.png",
+      "bytes": 2132695,
+      "sha256": "e7cff0b4266e6ab9d8ea2a2ae488ef59b700d4ede44952f2e8f1ab3816d6f4fb",
+      "sourceStatus": "final",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_762_ps.png",
+      "backpackSha": "3cc23b0aba79fb32affc05ad9bbc8814aeca25c6456a9efb076b45e375eafc88"
+    },
+    {
+      "item": "ammo_762_ap",
+      "tier": "red",
+      "source": "SourceAssets/ProductionMasters_20261228/AmmoWheelEditions/Source762/762_ap.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo76220260921/762_ap.png",
+      "bytes": 2258806,
+      "sha256": "d309fa851937406c8325dcf52c934956ee178c4183a61e504d49504e93514924",
+      "sourceStatus": "final",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_762_ap.png",
+      "backpackSha": "d9ac4043bf461d28f317df53571551639f38b3d533f78ec900ddbda2ca03af00"
+    }
+  ],
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/AmmoWheel-20270102-01a2cd38/AW-762-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/弹药轮盘/AmmoWheel-20270102-01a2cd38/AW-762-R01",
+  "code": [
+    "Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoPresentation.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp"
+  ]
+}

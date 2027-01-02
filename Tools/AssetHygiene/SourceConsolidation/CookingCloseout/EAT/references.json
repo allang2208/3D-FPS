@@ -1,0 +1,57 @@
+{
+  "id": "CK-EAT-R01",
+  "purpose": "Supplement for source bundle. Preserve the hand donor for both 1P profiles. The rigs and UE assets are read-only comparison or retarget dependencies.",
+  "files": [
+    {
+      "role": "retargetSourceReceipt",
+      "path": "SourceAssets/KaitlinPlayer20261023/native_install_receipt.json",
+      "sha256": "0b38f3ca629aa78cefc5d3d095fdf7f64717d1988c48a3fa49c6930b8d3cfacd",
+      "bytes": 71415
+    },
+    {
+      "role": "retargeter",
+      "path": "Content/Characters/KaitlinPlayer20261023/Motion/Rig/RTG_Jason_Kaitlin.uasset",
+      "sha256": "e1a8fabe3c3475c452c43c58449b34e7b665f5d04f9b95ebb67c423bcbb60332",
+      "bytes": 66782
+    },
+    {
+      "role": "nativeRig",
+      "path": "Content/Characters/ModularOutfit20260924/JasonPlayer20261003/EquipmentFit20261003/SK_Jason_Base.uasset",
+      "sha256": "2ff567a80476873068e2cb40f903d8ff74c142c5bfde531d4081f958a3328a1b",
+      "bytes": 12307283
+    },
+    {
+      "role": "retargetBody",
+      "path": "Content/Characters/KaitlinPlayer20261023/Native/Kaitlin/Body/SKM_MHC_Kaitlin_BodyMesh.uasset",
+      "sha256": "b98777e0cb0519a4351e626b703307bf598d5d554c6bc6ea1966dd35b0c557f9",
+      "bytes": 9084259
+    },
+    {
+      "role": "contactPose",
+      "path": "Source/FPSGAME/Characters/FPSBodyConsumePose.inl",
+      "sha256": "a47241d569c6c8675188941b77759f9f0673fb2b40ba8dcb7aa8c114de89f960",
+      "bytes": 13186,
+      "lines": {
+        "ConsumeBowlDrinkWeight": [
+          104,
+          112
+        ],
+        "ConsumePropContact": [
+          98,
+          126,
+          151
+        ],
+        "BowlLip": [
+          111,
+          112
+        ]
+      }
+    },
+    {
+      "role": "authoringInput",
+      "path": "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json",
+      "sha256": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+      "bytes": 15484354
+    }
+  ]
+}

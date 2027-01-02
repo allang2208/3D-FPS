@@ -1,0 +1,1100 @@
+{
+  "id": "BK-COOK-R01",
+  "title": "《主厨手记》",
+  "definition": "cooking_manual",
+  "scope": "闭册、展开装订、书签、纸面和插画制作源，逐项独立重建并复取。核对背包、工作台、翻页与配方。含水晶粉饺、面粉等追加插画，核定四份旧图和独占字节码。",
+  "baseline": "CookingManual20261208 · cooking_manual 现役正式包、配方及后续修订。共用翻页见 BK-LEAF-R01。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/capture_grade.py": "efe2ec60146e138c6845f86027484c2b859f80fcddae9c644c7cb8cfe4bac438",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/compare.py": "b61de59e04055f8549b5b253bb47ee7838c971d0c0ba5ea1adc0ffe77e112373",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/dish_crystal_dumplings.ink.xz": "9107eb83db205f06121be621e0603f8632fc36bd60aab464e849140f0d4158d2",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/flour.ink.xz": "a303d024ddd1c854435f430abbec11c5886e1e37a97172c73f4f5c49389b0b2d",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/ink.json": "3ad4a604bf63eccd7a6199764d1d558728d468ad99b3693559681109bd0996f6",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/inputs.json": "78d0c56073ea12e826e371fc3a1d6ffe5371bf9a34353ce4f2fdb3dd26c88941",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/README.md": "b0d49481f3809a3a416bc768bb30ba15c1f90e12564d90e0c7bee62ffffe9186",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/rebuild.py": "0181ec47a06f8513dba8ec003d2bdfcf96c8c1241fd2803e2e52a8486ac04f3e",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/release.json": "30caf9bd25e3a84b7bee40c6905fb1a96b8a2467a65458ce1e845f28cdc8f2e6",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/worker.py": "372a923806ca2391cce02e3c1c11124989702ec7708d9a2093bfb44cf7c69e84"
+  },
+  "formalFolder": "Content/Building/CookingManual20261208",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Books-20270101-01a2cd38/BK-COOK-R01",
+  "backup": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/书籍/BK-COOK-R01/Books-20270101-01a2cd38",
+  "summary": "10 幅原画复建。三件装订 29 组 FBX 数组与 33 张贴图两轮一致，粉饺和面粉使用定稿色差层。四份重复原画和一份旧字节码已移交。",
+  "retained": "以 RawIllustrations 为正式插画入口，保留原始 JPG、定稿母版、脚本、字体和两份修正层。四张旧图逐字节相同，非现役输入。旧字节码无生产依赖。",
+  "method": "已迁移",
+  "inputs": [
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualComponent.cpp",
+      "sha256": "8fcd06401aed7098a623d07d8754c534e80209af6021bd3262cc63307b80da1b",
+      "bytes": 15825
+    },
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualGeometry.h",
+      "sha256": "1c15b6439cb38123dfc486f45c465e910e9b48044e98255d8bf3be432088acc3",
+      "bytes": 324
+    },
+    {
+      "source": "Source/FPSGAME/Building/CookingManualArtwork.h",
+      "sha256": "d4c14feae3a240c30a299d2008ae10ad6155e9cc664d87cec2a5d64dd72703a7",
+      "bytes": 3509
+    },
+    {
+      "source": "Source/FPSGAME/Building/CookingManualComponent.cpp",
+      "sha256": "f4fb1a1055b0a9e1575b01d763c56580ef48ae44b28166f741beeef39e7a37f6",
+      "bytes": 19488
+    },
+    {
+      "source": "Source/FPSGAME/Building/CookingManualComponent.h",
+      "sha256": "5e20e8c4a208104fc8fd81200c1368c06ecb1e58019eb2e58f794a404a6a88d5",
+      "bytes": 3584
+    },
+    {
+      "source": "Source/FPSGAME/Building/CookingManualView.h",
+      "sha256": "95111e19a4a16c5164b345d24b85b75a61c01fc64a07e14550f784a1ac913ed1",
+      "bytes": 2519
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp",
+      "sha256": "39829abc1bc4a6d743a5ca2ba94b1184fb3e6714e8b2c0ec0e26d9c4376f126e",
+      "bytes": 19286
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "sha256": "27e32490f8e4b01802b22b6a011b4208cc5b017b6b6512680b4982467aa26daa",
+      "bytes": 76884
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp",
+      "sha256": "42219b2943574ebde479b7b7ecd0ae5f33b96ecf90d15f0b3c5132ea51cbe05f",
+      "bytes": 52917
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp",
+      "sha256": "e027a596b52003d60e232726bd87b7744e86c56b7e625acc6d295c7b2bbcf854",
+      "bytes": 104417
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "source": "Source/FPSGAME/UI/CookingManualLayout.cpp",
+      "sha256": "880e11f8ecbd7b5d99cf06b1c4a783d2c0b231cca811552b645fe6be678ceb8c",
+      "bytes": 2536
+    },
+    {
+      "source": "Source/FPSGAME/UI/CookingManualLayout.h",
+      "sha256": "a58cee32a825a831f792237aa5c86e22c91e80c3ae9cb31da35e8156860b18dc",
+      "bytes": 2840
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211712/FPSGAME.json",
+      "sha256": "ed5ea0a01447331bf1ddf779f24a1229d4cfb811fd83079b0096baa66f9377c6",
+      "bytes": 57042
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211712/result.json",
+      "sha256": "d38821367cf6314ce4a289048d4f5f76e510c02b777776569d32d2da4fc8218e",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/FPSGAME.json",
+      "sha256": "692db07947aabaafb6bc3b4ca82534586ee31908fff298a0e4bff99964106481",
+      "bytes": 16974
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/FPSGAMEEditor.json",
+      "sha256": "b494e2db08b40fbe31a44d1388efb38e8dcc6f6e1819f7ff5232d43055bc1165",
+      "bytes": 58798
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/result.json",
+      "sha256": "a28d928fe7191d01e06eb1f3083fa73952e1ed803a859cf01e2860c534bfc1ff",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/AlchemyManualBindingTangents.blend",
+      "sha256": "883303fe988b0a7be676ac3d9a4a21ac01acd6d45b3d70a27e642211d5340941",
+      "bytes": 28448912
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/ATTRIBUTION.md",
+      "sha256": "34eaabc6c601d089ca3978861cd521602bc069aacded950956f567b5b21ad225",
+      "bytes": 2205
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/author-receipt.json",
+      "sha256": "c341be578628ad14608680911bb1e39344df644d30c068140e08b32f6c9aa322",
+      "bytes": 406
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/author_binding.py",
+      "sha256": "64df75537d897829da4a657439fd603bd14d3973643e330eca8c837e1ba00fd1",
+      "bytes": 1980
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/binding-diagnosis.json",
+      "sha256": "b9ec445917fe294f6aeece1a660f0a38c1596493bccc75dd53cb48a638f47baf",
+      "bytes": 7959
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/delivery.json",
+      "sha256": "3c793564b7a3b1c1b016d4e9718cede665ca5f218434633024b4f732894eee45",
+      "bytes": 1238
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/Export/SM_AlchemyManualBinding.fbx",
+      "sha256": "fb464051c8248606b441957330903361d5b8e5ea2c650e6ccea59b9bc9030afb",
+      "bytes": 174812
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import-receipt.json",
+      "sha256": "30c3472a9b4cba6c780ec6277f1351d85233d0f01441984f7df1faefeec7cb6d",
+      "bytes": 239
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import.ps1",
+      "sha256": "2407bcdca9632e4831e4c6106d9960b2d2eb67d38ebac40e0f2f624295607f06",
+      "bytes": 1265
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import_binding.py",
+      "sha256": "c2242982c2026cc049d2422e7271c53ed3e8494942b874e6531dd2047605847c",
+      "bytes": 2962
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/inspect_binding.py",
+      "sha256": "f289c93f9e5db10230b8850c69ec2cf899a30b3ee3d21dcecb630843b4123b96",
+      "bytes": 2059
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/install-receipt.json",
+      "sha256": "ea41c801f1bc6b687c217b1a5507ab797ef14669e7bdde699b79f13f7d434932",
+      "bytes": 306
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/install_assets.py",
+      "sha256": "0734594c2899563317153cc4b7a3f86a6943efa189b16a51f2eee16bab21bbca",
+      "bytes": 1198
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/repair_binding_uv.py",
+      "sha256": "e960698bcaa1e374827820947c3d642160a88fb808d4354150c9f233b12a02c0",
+      "bytes": 1024
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095744/FPSGAME.json",
+      "sha256": "c382abca41ef9a0d504c54e5d3622bdcb6615dbe51808d97126bfdaf40e4bf6d",
+      "bytes": 59432
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095744/result.json",
+      "sha256": "4facd8cd0277114e133dde01f867e1009509e27380b5a2b6057a94b0f8ef005c",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095905/FPSGAMEEditor.json",
+      "sha256": "6d83c97b9dfd1ad5aeabf8663a413df288b091593e91c8f8593a495bd8a50dfc",
+      "bytes": 49287
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095905/result.json",
+      "sha256": "00ee995e5292b749b3a20f07046c2d31b224f51af61404a4dc24cb25101cb524",
+      "bytes": 157
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualArtwork.h",
+      "sha256": "bfffea7ea3b9d66fedcf6ec3ea5e3df4f80ac055dde93e1d1970edee7f0a313b",
+      "bytes": 997
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualFinePress.blend",
+      "sha256": "d2e238370b9efef507e6cf5317b89f0482a6b263b8add9ec2f857fb8d8689e5f",
+      "bytes": 28591869
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualGeometry.h",
+      "sha256": "28a14e854eb6d2b603ef09a2ff8fc6302f193f4041ce0abdfd09451b5067aa6a",
+      "bytes": 339
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/artwork.json",
+      "sha256": "aadc8d0aa4b0ce0ac0eb1ac4c2fa25c2f164158013af223afc9f4309df7c524e",
+      "bytes": 4201
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/ATTRIBUTION.md",
+      "sha256": "9ae895eb404a8d504b9c33dc8899b0c7146d490d3e9e5285bf2b3b1472b72009",
+      "bytes": 1368
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_fonts.py",
+      "sha256": "bf3daa894300c68d7b6c88641f62fa3004967400bfb4f809a1ca11909a5ccd06",
+      "bytes": 1423
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_model.py",
+      "sha256": "17b1ddddeb20322b46050316fc42c538f7e90b31e294d84d23ce6de85bd7ddfd",
+      "bytes": 8657
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_surfaces.py",
+      "sha256": "2ff227da25d443572db2cb2ab2d3c796407f2c55217c5c82f357a6c465518775",
+      "bytes": 4883
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/delivery.json",
+      "sha256": "b5bb6ea5f69aecfeab8bb4e01ae7cbe4742799bd9bcd6841ccd09fa0f6511fee",
+      "bytes": 10149
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualBookmarks.fbx",
+      "sha256": "566dbcaf954f4b5a3ec937dbaa6194bc3eaf70f3b328dc48a0fa1e3fe0c129c9",
+      "bytes": 87420
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualClosed.fbx",
+      "sha256": "088f6b9b87199ff6cc0c9ccc71e6513acf5dfc5bec135f91b5c7d9cd18b4ae08",
+      "bytes": 37868
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualLeaf.fbx",
+      "sha256": "344e80d8d5d7f4a342790c75af57aec13a3ac97e1f8a3349da45ca8fea4193bd",
+      "bytes": 128044
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualOpen.fbx",
+      "sha256": "2db96216f65276c57553ee68c880dad4a77aeda41950ea49b99f116f3e3dc773",
+      "bytes": 385100
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/font-receipt.json",
+      "sha256": "b47ba3a5fde350b896baacc70ff4441799ff3c6bdfe4a96f49e43d2053997694",
+      "bytes": 604
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Fonts/NotoSerifSC-Variable.ttf",
+      "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "bytes": 25125512
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Fonts/OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "bytes": 4350
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import-receipt.json",
+      "sha256": "680590dfef94a2d381fc349c82bd863c64047b9be6d4ee1b509f3c8cbdb68b08",
+      "bytes": 3335
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import.ps1",
+      "sha256": "61c5ad8ce1339abceffcdcc55092ba18cd6a19bcc4efce72b44eb80260df24f3",
+      "bytes": 1086
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import_assets.py",
+      "sha256": "e938aa4f1983b0979536cec6021ebfcb25c0de91f0e0c8b425386d08ec7405ed",
+      "bytes": 9040
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/install-receipt.json",
+      "sha256": "f894b7b366b7c59b58b3acd08c67218dd37c98e9d333d8c8255c1264d0580be8",
+      "bytes": 6780
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/install_assets.py",
+      "sha256": "79b91798a3ea9f3decaa2bc133699a291fdd68688cf527dd69af02f565c0518d",
+      "bytes": 1473
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/model.json",
+      "sha256": "a7f75a3c48450cf4358180cb449e22cd93085fa7ab18c220f14e80e1e29622f1",
+      "bytes": 1237
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_active_catalyst.png",
+      "sha256": "27a08c83d33ae1d48a15919b777d51d545d55cd9a98f13fb4ec1a3fb1eb618ae",
+      "bytes": 138640
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_bluemarrow_crystals.png",
+      "sha256": "af083868a89b43741920ba1e88cc36986b13a95adfb2f84a357de1d291e684fc",
+      "bytes": 161461
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_pure_base_fluid.png",
+      "sha256": "f6ea62454271ed7b0be2dd1dce8b98abcfa0ec76d6c7540108e130cc36c62674",
+      "bytes": 78974
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_redvein_extract.png",
+      "sha256": "fe92759d07d4828cda6c074e3ad163986b9be7c1df7667ee96963a12c01b5310",
+      "bytes": 76275
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion.png",
+      "sha256": "da1753757c1bca6c400df62bd7383b545149b3d18605ed2fee3d24120b7277c3",
+      "bytes": 97218
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_high.png",
+      "sha256": "649253cbb64d40b3565b271e46ea5d0f4578ee26bf75c2088daadbd8fa15b77a",
+      "bytes": 147257
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_medium.png",
+      "sha256": "45556ff796c6cc21c97e06c99053c8002ee83070f8b44f5eebc1eac98fff5e0b",
+      "bytes": 128069
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_special.png",
+      "sha256": "3a183274221767fb3b06c48d8a9b32b44eb49465be267b7c27e67d320eb6f033",
+      "bytes": 132741
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion.png",
+      "sha256": "287339a70dcbc6749481c8109731f120ab5a7064593ffb52e2177b62bd631a8d",
+      "bytes": 97066
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_high.png",
+      "sha256": "395235b2418f8ee5ace037f77f45e8de47e3fba5551298d5e22a5da91b88e599",
+      "bytes": 155896
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_medium.png",
+      "sha256": "d9c78f51987294ad344f7c07c0846b257744a0938676f62ede08aee752d0f02d",
+      "bytes": 131389
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_special.png",
+      "sha256": "5558abc724faa733e6ff5fd0dab7ce2451eafa62f4bbfa656554dd4e94674995",
+      "bytes": 136268
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualBookmarks.png",
+      "sha256": "2dcea5e7437367cacf8bf64b0ee178e7df43bc86783c34d74a8c40c40ba6d3fd",
+      "bytes": 270266
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualEdgeNormal.png",
+      "sha256": "158f664450335733ffccbe19210074d5a49517d5861b03f5a2f04b26ce202ccc",
+      "bytes": 17475
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPageEdges.png",
+      "sha256": "616e5f15bdfd8bb6fd23b59ea58fd2380f36296b7ec78a116ffddee80715f2f9",
+      "bytes": 41967
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaper.png",
+      "sha256": "b5f48f4fef9ed5277cd23e1a3986a20635c498c00da56884f8b158873dc4da52",
+      "bytes": 232918
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaperNormal.png",
+      "sha256": "9161b127b5f55082dfe3bd8e2bf6e57405de84d6cff33b3d54af552302e6bd6b",
+      "bytes": 688379
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaperRoughness.png",
+      "sha256": "96dde6dde0179455e384e9a89acba4482c77e2c08f34ddbb86e3523d58b99b20",
+      "bytes": 168879
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualRibbonNormal.png",
+      "sha256": "796d80dfd25a5615b92bc6ff0e2f198df89328838a6ca3941682328a93251f3a",
+      "bytes": 47605
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualRibbonRoughness.png",
+      "sha256": "99deefbe7480eace7cc68ffc74805494f6ef1bacf8efaad20e0111de51d3a2b3",
+      "bytes": 242756
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210130/FPSGAME.json",
+      "sha256": "63b2ade036deb0cedce1d2efed04ef22aa9339eae536bba55ca25460ae263452",
+      "bytes": 18946
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210130/result.json",
+      "sha256": "3336c9295f803dbe69b514f58f3610d9fb4ea9456f58b9afb5d62750a059d19e",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/FPSGAME.json",
+      "sha256": "366e7e1f4bac9df13a09ae6323fb6fb1dafc387fe608a2d4a812d178bef3f917",
+      "bytes": 18436
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/FPSGAMEEditor.json",
+      "sha256": "bc36084f1bf7d65f457c4db84500951e556140be9314120755fcebfbe7c724d0",
+      "bytes": 86584
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/result.json",
+      "sha256": "bf0415bec3daaf14c9f99bb351e20d3ce52f5eb69c9c267cc4410bd073e200f5",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/AlchemyManualPersistentLeaves.blend",
+      "sha256": "055ecbba1a7acb281f66ab65004a4a1c435934d30d91b70d47d21d857aa0f1d4",
+      "bytes": 28448690
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/ATTRIBUTION.md",
+      "sha256": "bdc8dbf0aba412708713ed616a9d0e88ff8a72de35ebe5bb36d68fd3c6374576",
+      "bytes": 1877
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/author_model.py",
+      "sha256": "d289a3025af5395fd325610468351ab01079c751afa61e46c36a490a12cb3268",
+      "bytes": 3693
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/delivery.json",
+      "sha256": "9ff04cc0a3398744209bea00bfc9c5116a4211af2676a72c0872d1505b59248a",
+      "bytes": 3028
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/Export/SK_BookLeafTemplate.fbx",
+      "sha256": "dfcb32caf0bb18bcef57077a9a69a0f620dd800ef360a30cf668950bfcd56396",
+      "bytes": 153708
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/Export/SM_AlchemyManualBinding.fbx",
+      "sha256": "247a77c600fd62226e15960c08adda1449f0091abd3ae4c4260be30fdf01babd",
+      "bytes": 171596
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import-receipt.json",
+      "sha256": "8be3d4f8dea8a3a5956d90446f9f9c8fada4896e1d05176d0677bc024eb4ca11",
+      "bytes": 988
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import.ps1",
+      "sha256": "d533b53056d7ea045b4ab50480895207b09e2bfb590df83396499941075dcff1",
+      "bytes": 1265
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import_assets.py",
+      "sha256": "3954f761473fdc607fd25714e7d563de1cf622918035a969dc9002d9ca430b62",
+      "bytes": 7037
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/install-receipt.json",
+      "sha256": "012b94201a2e908653c938a5f852998bd0ee887e57790de54ace406888a1956f",
+      "bytes": 1894
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/install_assets.py",
+      "sha256": "7e3295415b7e8921b4d05b088b0ced3ea93e093fab6b5da19e9b4db1ab6c3ab5",
+      "bytes": 1204
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/model-source.json",
+      "sha256": "60df9f0f28c1f547421fbda9e3e78556485988deb82df60483e4ac608542f5b0",
+      "bytes": 324
+    },
+    {
+      "source": "Tools/CookingManual/author_cooking_manual_assets.py",
+      "sha256": "016471942c968858147f1802e98b7272626dc858efa8aadef64b054c43e3f297",
+      "bytes": 47906
+    },
+    {
+      "source": "Tools/CookingManual/author_cooking_manual_meshes.py",
+      "sha256": "41c9cae57b0b47a879dbad58fc0ecfa88a704506ddae6ef3c31dc1ecc2789ab3",
+      "bytes": 34538
+    },
+    {
+      "source": "Tools/CookingManual/capture_cooking_manual_d3d12_qa.py",
+      "sha256": "69bd6ec3599b8f3bd169859d0a234b4571bee3399aef5c59bb9076c20fe4e8a2",
+      "bytes": 16344
+    },
+    {
+      "source": "Tools/CookingManual/import_cooking_manual_ue.py",
+      "sha256": "d55ed0d01499fd5af549f019649060f1f8260de74848bf2b2203255920d425b2",
+      "bytes": 22058
+    },
+    {
+      "source": "Tools/CookingManual/render_cooking_manual_icon.py",
+      "sha256": "319cdd04a367f65d4e2e522ff4ae132cc6b898c3fb6e26417a8878d7fcda86a5",
+      "bytes": 12384
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Icons/cooking_manual.png",
+      "sha256": "600b14b138a16fa292766a4da18143ef20c161628757d393b62a91dd6b2c389e",
+      "bytes": 317493
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_carrot.png",
+      "sha256": "05b9fc51136e4b5fb7206c4a7f77641cb41044983c06de2c567f960c745317e3",
+      "bytes": 264330
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_cleaver.png",
+      "sha256": "f5db5441c1f7a97856b92543d27ca33ba6a2cfc9409c93a3dd413c615a4e5294",
+      "bytes": 277435
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_crest.png",
+      "sha256": "7852cf5cf02b3cac81a687d067510b42cc7c0fdd1d378c24215487eed5e1146b",
+      "bytes": 1081230
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_dish_crystal_dumplings.png",
+      "sha256": "bbfd37cbc1d4dead0602d9179b74defdf93fade425f0e6964bee9596850fd22d",
+      "bytes": 1221014
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_dish_hunter_pot_stew.png",
+      "sha256": "71e3e02c2318407ac5f01e9cfd5865e873314bf2af9c75be5b5325e65712e0b4",
+      "bytes": 1325579
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_dish_tomato_scrambled_eggs.png",
+      "sha256": "5faaa89148278364b5c8a69ce77e12c1ebe2f1e7a4ac29a07639646f6c7fc0c4",
+      "bytes": 1356253
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_dish_tomato_stir_fry_pork.png",
+      "sha256": "9cdda38d4878c500497daa2646f3ad25ae797a1a44f5511b3c65a3453e6d69e1",
+      "bytes": 1406813
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_egg.png",
+      "sha256": "d6dff01f1e81b105b6842c05b81f770bae8bc28f9d3b52b5e553285346643597",
+      "bytes": 355463
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_flour.png",
+      "sha256": "06d864c13ab435a378225cd5a34460d9f313b970e6d3428efe654f182a6db236",
+      "bytes": 336286
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_hearth.png",
+      "sha256": "7466b356480354debaff1371d13d347ec510e7152d0fefb7eb7fe2c1ad5b1f13",
+      "bytes": 336966
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_method_simmer_stew.png",
+      "sha256": "b7d8aeb1566ba0355e76b215646fd6441b1d56bee1a93f7ca44ffac1f55bba30",
+      "bytes": 356331
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_platter.png",
+      "sha256": "5d6690a83a9a67b62f02ffedd0c72fb2b6dee1c9f937c2b672f7ca2381facb77",
+      "bytes": 268825
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_potato.png",
+      "sha256": "d2f925508d8eedd598ce6deac14c40808770195f103d08e8079439bb245f0217",
+      "bytes": 279659
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_raw_meat_chunk.png",
+      "sha256": "be9d386e5dcaa01a5e49d80fb93aea4918c419c9ba6bb10b72d66ccf92ec0da5",
+      "bytes": 331012
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_seasoning_oil.png",
+      "sha256": "1c75c1f1679d147e6b46da1211f6adf678ecc6b30845eacb2269c6b112649f3c",
+      "bytes": 202018
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_seasoning_salt.png",
+      "sha256": "4bd4870c3c3b0c5fd3062dabce9c2a93d8709d7db04b8c578e8369a18a8c86f0",
+      "bytes": 334027
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_tomato.png",
+      "sha256": "b8b3e9c15cb799d618878399970e605a35c4fc8b248cc1b015bbb3f84f6437f9",
+      "bytes": 343728
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookIllust_wok.png",
+      "sha256": "bf515404aba53ba15a2f67a3bbc57bfd309f55b00de3e0bba1ff9bf99cbaba76",
+      "bytes": 242313
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Bronze_BC.png",
+      "sha256": "8d5b43a969651ea3827775b4db21241ebf5833fc8226b4f2e5a4b5d80c5a2e5f",
+      "bytes": 565261
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Bronze_N.png",
+      "sha256": "bb9d2d2c3c97cd4fb686036590f613b585d4bec5442e154bfcf4d0da9b023772",
+      "bytes": 591797
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Bronze_ORM.png",
+      "sha256": "e8e4b999c1a56a4757bf7e93af14f426ab6718635531b4a9d2411ec9b69540a9",
+      "bytes": 638124
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Cover_BC.png",
+      "sha256": "bf7125a0e12dd53152582ac0fa73b5c5442e86a5c5766ecb91739c5a103ace5d",
+      "bytes": 4072990
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Cover_N.png",
+      "sha256": "9544ef71b3d67d9356af4b53d4b081eba907a37ad7c99751737c6321f6d6ac8d",
+      "bytes": 8685684
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Cover_ORM.png",
+      "sha256": "31827cf6d47b59ff054e1868980d25b5b20ce32ba113b4235aed5d45c5f926db",
+      "bytes": 4672037
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Leather_BC.png",
+      "sha256": "278f1b5c9e5fc62aae7a3c776be25c6ccd9990e7fb2305a01ee0567f518bdfba",
+      "bytes": 1027377
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Leather_N.png",
+      "sha256": "d618f92efb53ebd38ce54e65ab4ed37d7005e262c5015253aa9f0db696311427",
+      "bytes": 2460200
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Leather_ORM.png",
+      "sha256": "fb7fa5706e3c705990ad61e9880dc5888d83c69c5145d52917a2ba9ac071acc5",
+      "bytes": 1191946
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_PageEdges_BC.png",
+      "sha256": "5eeafa7dc54fe59dc36105aea133d0fdc49cae7813e0c0c670101cf584e3da52",
+      "bytes": 140994
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_PageEdges_N.png",
+      "sha256": "687cd30964cf698344dee689a6a1a3e5c7ae8f483e9dab05660c2500f73cda02",
+      "bytes": 161896
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Paper.png",
+      "sha256": "36bc689debf513aebea540a0ad1525749af131c37bfcf263f1a6c2a935a95b70",
+      "bytes": 8744504
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Ribbon_BC.png",
+      "sha256": "3b91aaee17ab62d6f4ea6d528cb687c5b120cccd9d82fdd35885ef943bb6d1d7",
+      "bytes": 3198927
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Ribbon_N.png",
+      "sha256": "1dc18b6e41617de7c9171a0cc6ba1c13d983b1edef8119f4da5f80bee08961c2",
+      "bytes": 5866065
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/Textures/T_CookingManual_Ribbon_ORM.png",
+      "sha256": "9912d5f6f0d9e1f4d5ed33aaeb22a5ddb7dc253d92977d9f5558cbf0a998a756",
+      "bytes": 2998558
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/CookingManual20261208/textures-manifest.json",
+      "sha256": "92940b56eb6ed259bcdd95fb69a068187f318a2f1667ef86cf49359d1d079260",
+      "bytes": 4469
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/CookingManual_Master.blend",
+      "sha256": "a71b8b5af980a0960f5d2123a9405e4e74051dd70d60519846369223256789d3",
+      "bytes": 28593512
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/Export/SM_CookingManual_Binding.fbx",
+      "sha256": "b1a0ff797be3d47949b167f65913003009bcc12ef92955c6f78bbcb698061527",
+      "bytes": 152252
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/Export/SM_CookingManual_Bookmarks.fbx",
+      "sha256": "7516ed06a89a6dee04b6712d8ca7bf312571f161b054e2b2015c9bfcbbdfa0cd",
+      "bytes": 162492
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/Export/SM_CookingManual_Closed.fbx",
+      "sha256": "4a1a4c2db3537f207beec923259a6c74d6fa978f074a5b49663b40bf3a3beabf",
+      "bytes": 225596
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/mesh-audit.json",
+      "sha256": "d162a1d9f20769ba103b163a395bdfe9084ff752ca80fa4a19f29fb4544c79f2",
+      "bytes": 1680
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/crest.jpg",
+      "sha256": "2a25c3d3c6a87acecbbe8c1247168e752b60872ce2534b4f98e4eb665a2408c8",
+      "bytes": 486061
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/crystal_dumplings.jpg",
+      "sha256": "d61a79f6fa40012164f9ce3b9f406123cfc1231feddb26f486f848eee6f3aa56",
+      "bytes": 482706
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/extra_items.jpg",
+      "sha256": "7b41e69cbc12f31e819e32c1480c7702cd1f130b18852f65caa738b4d651c6e9",
+      "bytes": 551096
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/flour.jpg",
+      "sha256": "c2bae44d777485abf419dd42f6c9e9e6909e830c4a90e0460da66bc4cb562d05",
+      "bytes": 513750
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/hunter_stew.jpg",
+      "sha256": "ea8ea21003301e3674214ede0ce71d19b59ad5408c99f5df191e29d59a975d51",
+      "bytes": 608384
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/ingredients.jpg",
+      "sha256": "19fa9e0e554e2ad0e00d5606a1d5cf3fcd1f2f15c4ab761b618163cf102bdf10",
+      "bytes": 538028
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/parchment.jpg",
+      "sha256": "01a59167421ebc0cf41f271367ce429b18783b1440c5a0c2024e81872f1d270d",
+      "bytes": 838182
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/tomato_eggs.jpg",
+      "sha256": "d42c307ed900a195ae150cfc08f0e339fdc0d4f1963f4ff7806ea4fb0154848e",
+      "bytes": 567950
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/tomato_pork.jpg",
+      "sha256": "b0082cfdbbfaa72193127710236f0f44b61adefc110277eb84d684899e3beff4",
+      "bytes": 621465
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/utensils.jpg",
+      "sha256": "64cc1639ea549a56267057ee6e33b56e7f3b5938f9d1023efdad447177d48cfe",
+      "bytes": 508240
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/ue-clarity-import-receipt.json",
+      "sha256": "aefebab2281a6ed38010f0b9c5b866ea555c6d10625a95de0fc20f04ae78acb4",
+      "bytes": 1989
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/ue-etchings-import-receipt.json",
+      "sha256": "b24b8aca58869dfde9ba37ee26244fe8a42a47f23ee62d99a34c55f55d97b47f",
+      "bytes": 303
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/ue-import-receipt.json",
+      "sha256": "22624036cbde1818a626b5fba109cfead855b7115529c92c6bbec4b16eae1b97",
+      "bytes": 5652
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_Bronze.uasset",
+      "sha256": "d502a55831c0b4819bb4cb23805756f80b754d9c2ad656e250491872d6e8199d",
+      "bytes": 7767
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_ClaspInteractive.uasset",
+      "sha256": "d2c610638f7417a1b898ed7abf683e3833bfa41f860680fb51d3d2c82353ac59",
+      "bytes": 19168
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_Cover.uasset",
+      "sha256": "916b2cfcde2329f19ca4a27dd7c4ec63fa0082cd3567e22ae0386f9a0d0e981a",
+      "bytes": 7756
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_LeatherBinding.uasset",
+      "sha256": "db055932ab2c6b26ef10cdf753c776ad05ebb072dda798eda3bd95c4b8115bd1",
+      "bytes": 7813
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_PageEdges.uasset",
+      "sha256": "7b2046a542c8645f71661f81cc97001ffa6c06298cc376e4e5031d46e04bf2c6",
+      "bytes": 7334
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_Paper.uasset",
+      "sha256": "910204f65ef5bce6124a4ed141c8f28bb98af121e271c615b8f89edc4db213b6",
+      "bytes": 17340
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_Ribbon.uasset",
+      "sha256": "7babb36bbc68605773d7003807f4065a6a02041d077833b76f3f28126fe59b48",
+      "bytes": 7767
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Materials/M_CookingManual_RibbonInteractive.uasset",
+      "sha256": "b5a463e0991c3f1679efe68665883709baef17528feebdc624336bf2ea18acd1",
+      "bytes": 19173
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Meshes/SM_CookingManual_Binding.uasset",
+      "sha256": "1b14a6e73e290b3a0973113446f5b6b0ff5e51e81b85a2bebfe7dc703349172e",
+      "bytes": 172283
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Meshes/SM_CookingManual_Bookmarks.uasset",
+      "sha256": "97b80c70ea24e9c39d54bd1bc855fb4a99a06eff6276a91c74c74b5d42239b28",
+      "bytes": 199393
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Meshes/SM_CookingManual_Closed.uasset",
+      "sha256": "194f0888fc461179a11406da9b77cc420e3f2c1d54732fac04ab0e62fc6971a7",
+      "bytes": 252910
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_carrot.uasset",
+      "sha256": "cc4c3b949f172a87c34952d92d5251eba9504d98f6d06ad35beb4f839500efeb",
+      "bytes": 284525
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_cleaver.uasset",
+      "sha256": "2d021944892a364b803cffd49091952b80cbb4cfd4b65d0ffcb8bf8e9e16038c",
+      "bytes": 291747
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_crest.uasset",
+      "sha256": "7aa0ece8e9ef7117f3da430bba8f906993b4608da82d7372a939f776690577a5",
+      "bytes": 1096663
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_dish_crystal_dumplings.uasset",
+      "sha256": "2ee7ebc3f46b44421a44a812e9e7cc6eec27e5697d6c34e08509f2829333ab22",
+      "bytes": 1231359
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_dish_hunter_pot_stew.uasset",
+      "sha256": "34d4a6e354f1abd8391a9ad958e5a654f47facbf779def2615b7f823cdea9965",
+      "bytes": 1370615
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_dish_tomato_scrambled_eggs.uasset",
+      "sha256": "771804b0d48751ad80746a2d6af602b72a0d1a8a696cb987f87ca3ef26d0534c",
+      "bytes": 1364705
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_dish_tomato_stir_fry_pork.uasset",
+      "sha256": "4d3daa2d1579ea413a6124dfc3dbc634a5b882a572ef000fa9a824d5d718f04b",
+      "bytes": 1417034
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_egg.uasset",
+      "sha256": "4bb5c6ab4b5f348a436561c8198b8bd1a964fdc1c9b7b116d608c8d7e51d0d55",
+      "bytes": 372446
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_flour.uasset",
+      "sha256": "878cf9418a9b959ca1c89279eb493aea1029af53dd50128d8bf131773814f1f3",
+      "bytes": 348132
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_hearth.uasset",
+      "sha256": "89db3fdcfa016997265a4e81f330090c1951cc5e1663c72f54c9771955b2770c",
+      "bytes": 361053
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_method_simmer_stew.uasset",
+      "sha256": "f6f3e41ceb7b6cf3b47c8cd79371c585e8d88e9988d414051972ebe23a0b9fab",
+      "bytes": 377579
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_platter.uasset",
+      "sha256": "1d94393aaab7b8b6bc4fc9615a1402fa94c2524cf6293c22098ff6930e057e6a",
+      "bytes": 291284
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_potato.uasset",
+      "sha256": "53d5ea7e52df0f999b3e1875cb571c518224e71c6fdc160457cf34f06d2336b1",
+      "bytes": 286862
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_raw_meat_chunk.uasset",
+      "sha256": "d83fc7e86bbc517f6e8d347d00d71b844a466d8f94ba90d72c84e9a9fb8bfae4",
+      "bytes": 350075
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_seasoning_oil.uasset",
+      "sha256": "a43cfcd816d32e496ef6fb8770ef2032fa001bc87310d92e571c0690b8bec9f1",
+      "bytes": 213807
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_seasoning_salt.uasset",
+      "sha256": "a846304d1f750b38f41fea82444e4811ecc9885b7ccd9a54983656bbdcd2fd7a",
+      "bytes": 353588
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_tomato.uasset",
+      "sha256": "a579ccbe97d2ab300f6f2788a1542851d1d6a0bacbf84799c87764702a587b43",
+      "bytes": 349189
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookIllust_wok.uasset",
+      "sha256": "6244f72f52f9804585deac04b13c2a58d99dfef4123bae3fc3170aa5d7654983",
+      "bytes": 258457
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Bronze_BC.uasset",
+      "sha256": "cb66de314ea79409526a057bd8120103191ef926cb0c7bbfa57fc0875803514e",
+      "bytes": 636420
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Bronze_N.uasset",
+      "sha256": "5b8b48642a159997208a81245ea6152023889111b92182ae1d8e482f45153cfe",
+      "bytes": 626453
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Bronze_ORM.uasset",
+      "sha256": "ee406ee7d46e5b120c18aacd9f991a17fee736e05a42dfb8d040a66d86820caf",
+      "bytes": 639402
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Cover_BC.uasset",
+      "sha256": "e8122b89b9c054878a143cc2aaa1982c9965cba115a58e62cd3c27ed479beaee",
+      "bytes": 4011640
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Cover_N.uasset",
+      "sha256": "422f0aed07556e0b986c6a45a8d8263691e435fd5b1693f76dd3aaece5a322c6",
+      "bytes": 8890434
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Cover_ORM.uasset",
+      "sha256": "f82a59c22bfd83b0f124b3d274ee37fac2df5988c86c9dbe89adfd7555c53cb2",
+      "bytes": 4224900
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Leather_BC.uasset",
+      "sha256": "ba479defb7b5cc6f573989191d2949b93be130bd4c0c0c84631fbdce22062133",
+      "bytes": 1010409
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Leather_N.uasset",
+      "sha256": "76065ecf9301e2f7ffa28ae50029153553246ebb7cbef988f8161855b667039b",
+      "bytes": 2961763
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Leather_ORM.uasset",
+      "sha256": "8123fed2f71d0adde6f2a1da88ff88fc30c69a94d45e40332d448ca50c2c0792",
+      "bytes": 1226276
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_PageEdges_BC.uasset",
+      "sha256": "7666fc8622873afaf3d5f5590d6ab706c31fe77d61118d468eeb4b14b9dfdee6",
+      "bytes": 202874
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_PageEdges_N.uasset",
+      "sha256": "45e9e83f5f843d7375abf8b7fd0021d05c02c94becada64a372dd1d30206eca0",
+      "bytes": 226544
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Paper.uasset",
+      "sha256": "5cf816038ea88c585b334d6d7adabc19ffee4a0483f32717e35d056b1e602a41",
+      "bytes": 9247093
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Ribbon_BC.uasset",
+      "sha256": "01cdc532a62d45f45da67fd69e94e902ec05e7234d141c2c5df94883eb6e6561",
+      "bytes": 2961631
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Ribbon_N.uasset",
+      "sha256": "96cb1979598e4216e6d2d072e57788aa3e66de85d2781f0a4e513de94ebadcd9",
+      "bytes": 7208497
+    },
+    {
+      "source": "Content/Building/CookingManual20261208/Textures/T_CookingManual_Ribbon_ORM.uasset",
+      "sha256": "46eb9972bd124e6553e3933bd9a4b82574af7ae478eca94e68e06a19761acce7",
+      "bytes": 2873966
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Materials/M_BookLeafEdge.uasset",
+      "sha256": "1b9985a01a67f2a10ef35f3e65d2707a207f822dec54cd5a730fb6cdd8b594b1",
+      "bytes": 7376
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Materials/M_BookLeafPaper.uasset",
+      "sha256": "8f279f48825c407070d472e807baff4a1e038df14ec94d094bc343404e3c4221",
+      "bytes": 13300
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SK_BookLeafTemplate.uasset",
+      "sha256": "a3744c8ee60df1cbb9f31540b9bda11e74abde771bf82d8a65455d5f3f73c612",
+      "bytes": 569707
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SK_BookLeafTemplate_Skeleton.uasset",
+      "sha256": "9b3467dae801653d41637ceb5e7a44ad69126cc18461c83ec06b6056c6bbdb6e",
+      "bytes": 7688
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SM_AlchemyManualBinding.uasset",
+      "sha256": "d37a0cc2f71fd1af80d61dc3edbb037a4eccc3f672bc166660783eb75b086f33",
+      "bytes": 174149
+    },
+    {
+      "source": "Content/ColdSteelData/cooking-recipes.json",
+      "sha256": "edab3c307b7aaa2a3806e6e2af8ab9e8653c768071d2b01016f6260669700a9a",
+      "bytes": 12470
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/cooking_manual.png",
+      "sha256": "600b14b138a16fa292766a4da18143ef20c161628757d393b62a91dd6b2c389e",
+      "bytes": 317493
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/cooking_manual.uasset",
+      "sha256": "e3873e9b2d36673fbfbc5fb965103676c958f7360cb4a0bd94386a0753232b9f",
+      "bytes": 322649
+    },
+    {
+      "source": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8",
+      "bytes": 24289708
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.uasset",
+      "sha256": "3e838489308245f1c836d7ae8997791f71e36cfc0b20b2e41fc385fdfb877e71",
+      "bytes": 24291192
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium_Font.uasset",
+      "sha256": "7b5004a97381121dc013d789bc66c58d2d92adfae964e0e83c16aaa52cfc8bcb",
+      "bytes": 6850
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf",
+      "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba",
+      "bytes": 24744500
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.uasset",
+      "sha256": "83f99582f71e1153d5b94fa488ae89b4a50b1efa3f1faa95cc412a0eb77417d4",
+      "bytes": 24745991
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular_Font.uasset",
+      "sha256": "ac902401d9b51880ecfec2fbb21e7be61ba0fcb015c3544868b47e24b82ef024",
+      "bytes": 6768
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/OFL.txt",
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "bytes": 5171
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/provenance.json",
+      "sha256": "8fd686cd9adfe6c14616d5a0a4949a7fbf769e9b8186b08afe9cb409a501ac4c",
+      "bytes": 486
+    }
+  ],
+  "shared": "详见 Consumers.json 和 Migration.json。独立复原时先回读 Baseline 和 Tools 两卷，按 manifest.json 在离线目录选择性复取。禁止覆盖其他分支。",
+  "runtimeTested": false
+}

@@ -1,0 +1,30 @@
+{
+  "id": "CK-EAT-R01",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "files": {
+    "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "SourceAssets/ThirdPersonBowlSpoon20261209/barearms_skin_hull.json": "4f99225af82242bac91a473bb14cf5b73fa22eb2e20c732a4dae7bcdcb779cff",
+    "SourceAssets/ThirdPersonWizardDrink20261010/authored.json": "27612ec9a812f1664aad6f8f7295c829661c377c45a55ac4765f9ceafcdf2ffb",
+    "SourceAssets/ThirdPersonWizardDrink20261010/inputs.json": "6293ae309bd68be076a714411fe2a2571696af88c835ffc13bc705235c44ccc7",
+    "Tools/CookingWorkbench/author_eating_spoon.py": "35a70ea5492cc81ef659af1a48243c6c0cd44f8a2d9da855a4316847ed6fa5be",
+    "Tools/CookingWorkbench/author_aaa_seasonings_and_dish.py": "7c16b016d608390eba0c9796eec62a5c64f5252be2d7dfc1abcda16a01f03e3e",
+    "Tools/CookingWorkbench/author_egg_and_tomato_eggs.py": "112e67028b3b73934da7c797f293d2d9ff3053b9a3100bcbf1cfcb8cefce9038",
+    "Tools/CookingWorkbench/author_heightmap_dishes.py": "47e45fe657eb9cef312e29ad68e7b30e4c1d493ad196164013c74e74babdf6f1",
+    "Tools/CookingWorkbench/render_1p_bowl_spoon_qa.py": "ca5183f375bd0369c20580e969ce90e9968ef750e34ca3e5b85fb0a79bf4018c",
+    "Tools/CookingWorkbench/fit_bowl_spoon_hands.py": "184ba81280db8ba9a4a045501fdb602c557afeec5b44590933f6b11d4ffb0bf9",
+    "Tools/CookingWorkbench/author_bowl_spoon_eat_3p.py": "5c0a789e3a253c6d73720678b7544032e26577c43c909c028dbaf9a9e9a191bf",
+    "Tools/AssetHygiene/SourceConsolidation/CookingCloseout/EAT/worker.py": "3d84253864cffd775c74cbdfe6894748c4080d5dd9c570b8bae80791fc667acd"
+  },
+  "camera": {
+    "shoulder": [
+      -3,
+      -19,
+      -19
+    ],
+    "elbow_pole": [
+      3,
+      -39,
+      -39
+    ]
+  }
+}

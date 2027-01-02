@@ -1,0 +1,173 @@
+{
+  "id": "FW-POTION-R02",
+  "parent": "FW-POTION-R01",
+  "scope": "仅补 FW-POTION-R01 未覆盖的 R3 旧写入入口。保护转子优化值、盖和台身各自阈值，分离旧药液写入，按九个 FBX 复建并复取。 只移交已核实的本批旧件，正式 UE 包只读。",
+  "base": "HillsTavernPerfOpt20261216 / R3 ThermometerV9 与 RuntimeV2",
+  "branch": "potion",
+  "inputs": [
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/PotionWorkbenchDesign20261015/ThermometerV9/Authored/PotionWorkbench_Thermometer.blend",
+      "dest": "Thermometer.blend",
+      "sha256": "a11adaf9206a996f497ffe392a42209741c990126d16d44aa4b59adf7580e5a5"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/PotionWorkbenchDesign20261015/IntegrationV1/Authored/PotionWorkbench_Buildable.blend",
+      "dest": "Buildable.blend",
+      "sha256": "64c09409e35e6995d2d8e7ec483e004a24830723172820c114133428c2cc5f7e"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/AlchemyWorkbench/author_workbench_meshes_r2.py",
+      "dest": "R2.py",
+      "sha256": "5444efdd6b8f90661d75c60195c260ce1eefec2e8ed730090d4b6687662342c2"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/AlchemyWorkbench/author_centrifuge_parts_r3.py",
+      "dest": "R3.py",
+      "sha256": "2d8e85af8fd3442dd62ba2e3122baf3128619dbf00d7aab894ad01c8cada6ea3"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/basis.json",
+      "dest": "Channels/basis.json",
+      "sha256": "c706f5d1035d26cda7d100fc0c789c68a4044735194a85661f971631f088cab3"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/basis.py",
+      "dest": "Channels/basis.py",
+      "sha256": "5558f3d3ef4c4835ba69030ddddd8d228df67c9fb18b9775af68780dd70a856e"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/compare_exports.py",
+      "dest": "Channels/compare_exports.py",
+      "sha256": "41ef15d308919a35b5cee47abffc42bcda3dff29c36ba69ea6bc00b699f554bb"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/DungeonSources/DS-GOLD-R01/compare_fbx.py",
+      "dest": "Reader/compare_fbx.py",
+      "sha256": "1ce889b17a28fa15c68677332697ed4a8093f68803dfa840c4a32ccd34f928da"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyBody_LOD0.z",
+      "dest": "Channels/Basis/SM_AlchemyBody_LOD0.z",
+      "sha256": "78f4cff93f968440143e9e000e567d259d751d81a29c2266824eb6222b1c5991"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyBody_LOD1.z",
+      "dest": "Channels/Basis/SM_AlchemyBody_LOD1.z",
+      "sha256": "e48c0e953f63eaf0a13b5a54ea574a9d95841c5d2e04ecb3cc7b0f7d78e56189"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyBody_LOD2.z",
+      "dest": "Channels/Basis/SM_AlchemyBody_LOD2.z",
+      "sha256": "0e96bbc206e1a9c29c8d9407cc4db6330a8bf33051b5e27984a8a3ae6e60e159"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeLid_LOD0.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeLid_LOD0.z",
+      "sha256": "5e7dc7499fa28cdff669eae546babedb9702ecb721bf371439ac0bff3a8ff6cf"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeLid_LOD1.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeLid_LOD1.z",
+      "sha256": "2e9e6843f9c5bd48836da0c025f421e2c6a494fef6728db6f5f872b34085cba1"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeLid_LOD2.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeLid_LOD2.z",
+      "sha256": "1c39dba62023e22488bf28b22f7d00d51835f7c0489820aba0a90639b501cb7e"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeRotor_LOD0.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeRotor_LOD0.z",
+      "sha256": "81e3b142c5a37b935d1b50fb8ff96b5be0d59ab777df373214dd5cf6f6138cca"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeRotor_LOD1.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeRotor_LOD1.z",
+      "sha256": "c9378c1a8055478c61884e4f4c88fac3ac5d5eecb273da8281e464addd9f920c"
+    },
+    {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-POTION-R01/Basis/SM_AlchemyCentrifugeRotor_LOD2.z",
+      "dest": "Channels/Basis/SM_AlchemyCentrifugeRotor_LOD2.z",
+      "sha256": "1bc7034b89f4ae9fa96e28bef52f09826d3dbdd2b14f5855f9e8bd75ac70687d"
+    }
+  ],
+  "tools": {
+    "Tools/AlchemyWorkbench/install_minigame_assets_r3.py": "6d85f4df8e233acd5a003d4db7bf99895bc44662c71122155ebe7534126d14f0",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/prepare_host.py": "848fe6c9fb04d01c01be826a21fcd0546c62b07e30b5b7d160ae019e709f1e43",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/lod_guard.py": "193f50c95dc6f0b9e2f72d2bc0fc141dd989c8d3ed54d0dd50972e45fbc7837c",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/Invoke-LOD.ps1": "430920c8137579454c26800bae957384d89f32dd99eb0e2f511ae685aa9133a3",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/rebuild.py": "cb78b7f09b1ca5f1f33c42f6ec19320a849fae4ac66fdf0901147ca07b294f48",
+    "Tools/AssetHygiene/SourceConsolidation/LodRestore/profiles.json": "7afaf6454f33e2d58e6b9a13b802ab86cf40fbcdcfba5e8d4717f0e944c1ec56"
+  },
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工作台与探照灯/LodRestore-20270102-01a2cd38/FW-POTION-R02",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/LodRestore-20270102-01a2cd38/FW-POTION-R02/Closeout.json",
+  "settings": {
+    "SM_AlchemyBody": {
+      "package": "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody",
+      "levels": [
+        311610,
+        111955,
+        43326
+      ],
+      "screens": [
+        1.0,
+        0.3,
+        0.1
+      ],
+      "slots": [
+        "PW_wood",
+        "PW_endgrain",
+        "PW_SurfaceAtlas",
+        "PW_PrintedLabels",
+        "PW_Display",
+        "PW_DisplayGlyph",
+        "PW_glass",
+        "PW_greenliquid",
+        "PW_clearliquid",
+        "PW_redliquid",
+        "PW_blueliquid",
+        "PW_amberglass",
+        "PW_Herbs",
+        "PW_LampDiffuser"
+      ],
+      "role": "potion"
+    },
+    "SM_AlchemyCentrifugeLid": {
+      "package": "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyCentrifugeLid",
+      "levels": [
+        8096,
+        3664,
+        1628
+      ],
+      "screens": [
+        1.0,
+        0.28,
+        0.1
+      ],
+      "slots": [
+        "PW_SurfaceAtlas"
+      ],
+      "role": "potion"
+    },
+    "SM_AlchemyCentrifugeRotor": {
+      "package": "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyCentrifugeRotor",
+      "levels": [
+        47398,
+        42308,
+        19038
+      ],
+      "screens": [
+        1.0,
+        0.48,
+        0.2
+      ],
+      "slots": [
+        "PW_SurfaceAtlas",
+        "PW_glass",
+        "PW_greenliquid",
+        "PW_clearliquid"
+      ],
+      "role": "potion"
+    }
+  }
+}

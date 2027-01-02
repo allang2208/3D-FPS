@@ -1,5 +1,7 @@
 # 强化材料写实三视图与 RTX 5080 对比
 
+2027-01-02 [现役制作、复取与独立候选入库](../../Docs/Production/StoneDust-20270102.md)。原始交付和历史回执继续保留。旧版直接导入命令停止使用，以下历史实测只对应当时的版本。
+
 日期：2026-09-11。阶段：已完成游戏接入及后续紫色矿石/蓝色粉尘材质变体；此处保留生成对比历史，最终接入见 `Docs/Art/enhancement-materials-20260911.md`、`enhancement-stone-amethyst-20260911.md`、`magic-dust-blue-20260911.md`。
 
 物品身份沿用 `enhancement_stone`（强化石）及 `magic_dust`（魔法粉尘）。参考来自当前 `Content/ColdSteelData/Icons/*_realistic_v1.png`。三视图使用内置 imagegen 生成，黑底隔离，分别裁切为 front/right/back 输入 TRELLIS.2。矿石隐藏面属于三维重建。粉尘第一版重复角度已弃用，最终版本纠正为方罐面朝镜头的正交视图，并调整背面粉堆方向。

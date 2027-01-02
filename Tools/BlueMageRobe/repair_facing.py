@@ -2,19 +2,40 @@
 import copy,json,hashlib,sys,gc
 from pathlib import Path
 import numpy as np
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/BlueMageRobe20261018';OUT=R/'FacingFix20261020'
+P=Path(__file__).resolve().parents[2];R=P/'SourceAssets/BlueMageRobe20261018';OUT=R/'FacingFix20261020'
 sys.path.insert(0,str(P/'Tools/BlueMageRobe'))
 from author_body import append_trim,fitted_tree
 from geometry import normals,write
 
 def main():
+    # Released bodies may no longer have the pre-correction inputs locally.
+    # Leave the signed report intact if every selected master already matches.
+    profiles=('Body','Body_Owner','Jason','Jason_Owner')
+    signed=OUT/'authored.json'
+    previous=json.loads(signed.read_bytes()) if signed.exists() else {}
+    if previous.get('completed') and all(
+        hashlib.sha256((R/'Authored/Body'/(profile+'.json')).read_bytes()).hexdigest()
+        ==previous.get('profiles',{}).get(profile,{}).get('author_sha256')
+        for profile in profiles):
+        print('ROBE_FACING_CURRENT',len(profiles),flush=True)
+        return
+    # Preflight all four channels before allowing a partial rewrite.
+    for profile in profiles:
+        src=R/'Authored/Body'/(profile+'.json')
+        before=OUT/'Before'/(profile+'.json')
+        if not before.is_file() and json.loads(src.read_bytes()).get('facing_revision')=='20261020-native-forward-v1':
+            raise RuntimeError('Supply the original pre-facing source before reauthoring '+profile)
     OUT.mkdir(exist_ok=True);report={'completed':False,'profiles':{},'runtime_tested':False}
     cfg=P/'Content/ColdSteelData/modular_outfits.json'
     before=OUT/'modular_outfits-before.json'
     if not before.exists():before.write_bytes(cfg.read_bytes())
     for profile in ('Body','Body_Owner','Jason','Jason_Owner'):
         src=R/'Authored/Body'/(profile+'.json');backup=OUT/'Before'/(profile+'.json');backup.parent.mkdir(exist_ok=True)
-        if not backup.exists():backup.write_bytes(src.read_bytes())
+        if not backup.exists():
+            # Already corrected release JSON must not become its own pre-correction reference.
+            if json.loads(src.read_bytes()).get('facing_revision')=='20261020-native-forward-v1':
+                raise RuntimeError('Supply the original pre-facing source before reauthoring '+profile)
+            backup.write_bytes(src.read_bytes())
         raw=backup.read_bytes();d=json.loads(raw);faces=np.asarray(d['triangles']);mats=np.asarray(d['triangle_materials'])
         # Adornments are separate islands; the collar and torso share their
         # embroidery/lining slots. Keep whole body islands, not slot-wide cuts.
@@ -43,7 +64,7 @@ def main():
         fixed['triangles'].extend([[v+offset for v in f] for f in trim['triangles']])
         fixed['facing_revision']='20261020-native-forward-v1'
         fixed['contract']=d['contract']+'; native toe-facing chest trim and clasp; fitted rear hood and lining'
-        target=OUT/'Authored'/f'{profile}.json';write(target,fixed);write(src,fixed)
+        target=src;write(target,fixed)
         report['profiles'][profile]={'before_sha256':hashlib.sha256(raw).hexdigest(),'author_sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'author_file':str(target),'retained_triangles':len(keep),'replaced_triangles':len(faces)-len(keep),'new_adornment_triangles':len(trim['triangles']),'forward_axis':'+Y','runtime_tested':False}
         write(OUT/'authored.json',report);print('ROBE_FACING_AUTHORED',profile,flush=True);del fixed,d,trim,cast;gc.collect()
     report['completed']=True;write(OUT/'authored.json',report)

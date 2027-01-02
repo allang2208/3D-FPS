@@ -321,7 +321,8 @@ void AScorchedFireMage::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bInc
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Weapons/ApprenticeStaff20260927/Meshes/SM_Staff_mana_line_chain_mana.SM_Staff_mana_line_chain_mana")));
 		Out.AddUnique(FSoftObjectPath(PavelOutfit::Robe));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Gloves/Jason/SK_ObsScholarGloves_Jason.SK_ObsScholarGloves_Jason")));
-		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Pants/Jason/SK_ObsScholarPants_Jason.SK_ObsScholarPants_Jason")));
+		// The equipped scholar boots select the high boot cut in shoe_fit_meshes.
+		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Pants/Jason/SK_ObsScholarPants_high_Jason.SK_ObsScholarPants_high_Jason")));
 		Out.AddUnique(FSoftObjectPath(TEXT("/Game/Characters/ModularOutfit20260924/ObservatoryScholarSet20261208/Boots/Jason/SK_ObsScholarBoots_Jason.SK_ObsScholarBoots_Jason")));
 		ColdSteelStaffVisualFX::Gather(Out);
 	}

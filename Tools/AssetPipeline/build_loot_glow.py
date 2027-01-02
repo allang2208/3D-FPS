@@ -1,55 +1,105 @@
-import unreal,json
+"""Build both LootFX candidates in a fresh content-only UE 5.8 commandlet project."""
+import json
+import os
 from pathlib import Path
-lib=unreal.MaterialEditingLibrary
-tools=unreal.AssetToolsHelpers.get_asset_tools()
-D='/Game/Items/LootFX'
-report={'reviewed':[]}
-for path in ['/Game/NiagaraExamples/Materials/MasterMaterials/M_Glow_Capsule','/Game/NiagaraExamples/Materials/MasterMaterials/M_FresnelGlow','/Game/NiagaraExamples/Materials/MasterMaterials/M_Flare','/Niagara/DefaultAssets/Templates/Emitters/StaticBeam','/Niagara/DefaultAssets/Templates/Emitters/DynamicBeam']:
- a=unreal.load_asset(path)
- entry={'path':path,'loaded':bool(a),'class':a.get_class().get_name() if a else None}
- if isinstance(a,unreal.Material):
-  entry['blend']=str(a.get_editor_property('blend_mode'))
-  entry['vector_parameters']=[str(n) for n in lib.get_vector_parameter_names(a)]
-  entry['scalar_parameters']=[str(n) for n in lib.get_scalar_parameter_names(a)]
- report['reviewed'].append(entry)
-for name,code in {
- 'M_LootBeam':'''float h=saturate(UV.x); float w=abs(UV.y-.5);
- float body=exp(-w*w*90)*.20+exp(-w*w*2000)*.62;
- float ends=smoothstep(0,.018,h)*pow(1-h,1.4);
- return body*ends*(.94+.06*sin(Time*2.4));''',
- 'M_LootCenter':'''float2 p=UV-.5;float r=length(p);
- float halo=exp(-r*r*34)*.23;float core=exp(-r*r*420)*.65;
- float spark=exp(-abs(p.x)*150-abs(p.y)*20)*.15+exp(-abs(p.y)*150-abs(p.x)*20)*.15;
- return saturate((halo+core+spark)*smoothstep(.5,.37,r))*(.95+.05*sin(Time*2.4));'''
-}.items():
- m=unreal.load_asset(D+'/'+name) or tools.create_asset(name,D,unreal.Material,unreal.MaterialFactoryNew())
- for e in list(lib.get_material_expressions(m)):lib.delete_material_expression(m,e)
- m.set_editor_property('blend_mode',unreal.BlendMode.BLEND_ADDITIVE)
- m.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
- m.set_editor_property('two_sided',True)
- m.set_editor_property('disable_depth_test',False)
- uv=lib.create_material_expression(m,unreal.MaterialExpressionTextureCoordinate)
- time=lib.create_material_expression(m,unreal.MaterialExpressionTime)
- custom=lib.create_material_expression(m,unreal.MaterialExpressionCustom);custom.set_editor_property('code',code);custom.set_editor_property('output_type',unreal.CustomMaterialOutputType.CMOT_FLOAT1)
- inputs=[]
- for n in ['UV','Time']:
-  i=unreal.CustomInput();i.set_editor_property('input_name',n);inputs.append(i)
- custom.set_editor_property('inputs',inputs)
- assert lib.connect_material_expressions(uv,'',custom,'UV')
- assert lib.connect_material_expressions(time,'',custom,'Time')
- color=lib.create_material_expression(m,unreal.MaterialExpressionVectorParameter);color.set_editor_property('parameter_name','LootColor');color.set_editor_property('default_value',unreal.LinearColor(.55,.05,1.,1.))
- power=lib.create_material_expression(m,unreal.MaterialExpressionScalarParameter);power.set_editor_property('parameter_name','Intensity');power.set_editor_property('default_value',5.)
- mul=lib.create_material_expression(m,unreal.MaterialExpressionMultiply)
- assert lib.connect_material_expressions(color,'',mul,'A')
- assert lib.connect_material_expressions(power,'',mul,'B')
- inverse=lib.create_material_expression(m,unreal.MaterialExpressionEyeAdaptationInverse)
- inverse_inputs=lib.get_material_expression_input_names(inverse)
- assert lib.connect_material_expressions(mul,'',inverse,str(inverse_inputs[0]))
- assert lib.connect_material_property(inverse,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR)
- fade=lib.create_material_expression(m,unreal.MaterialExpressionDepthFade);fade.set_editor_property('fade_distance_default',4.)
- assert lib.connect_material_expressions(custom,'',fade,'Opacity')
- assert lib.connect_material_property(fade,'',unreal.MaterialProperty.MP_OPACITY)
- lib.recompile_material(m);unreal.EditorAssetLibrary.save_loaded_asset(m)
-report['implementation']='Original analytic soft beam and center flare, UE basic plane and material billboard. Reviewed examples remain unchanged; no Borderlands assets used.'
-Path('D:/FPS3D/FPSGAME/Saved/LootFXAssetReview.json').write_text(json.dumps(report,indent=2))
-unreal.log('LOOT_FX_MATERIAL_PASS')
+import runpy
+import sys
+import unreal
+
+ROOT = Path(__file__).resolve().parents[2]
+PROJECT = next(p for p in (ROOT, *ROOT.parents) if (p / "FPSGAME.uproject").is_file())
+sys.path.insert(0, str(PROJECT / "Tools/Build"))
+from ue_python_queue import require_ue_ticket
+
+require_ue_ticket(__file__, writes=True)
+
+
+def require(condition, detail):
+    if not condition:
+        raise RuntimeError(detail)
+
+
+def empty_content(directory):
+    for item in directory.rglob("*"):
+        if item.lstat().st_file_attributes & 1024 or not item.is_dir():
+            return False
+    return True
+
+
+host = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())).resolve()
+content = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir())).resolve()
+require(host.is_relative_to(PROJECT / "Work") and host != PROJECT / "Work"
+        and content == host / "Content" and empty_content(content)
+        and (host / "LootGlow.uproject").is_file()
+        and "-run=pythonscript" in unreal.SystemLibrary.get_command_line().lower(),
+        "Use Invoke-Rebuild.ps1 with a new isolated host")
+record = host / "LootGlow.saved.json"
+require(not record.exists(), "This host is already in use")
+spec = runpy.run_path(str(ROOT / "Tools/AssetHygiene/SourceConsolidation/LootGlow/edition.py"))
+marker = json.loads((host / "LootGlow.json").read_bytes())
+require(marker == dict(root=ROOT.as_posix(), inputs=spec["inputs"]()), "Changed source edition")
+graph, programs = spec["recipes"]()
+folder = graph["folder"]
+lib = unreal.MaterialEditingLibrary
+library = unreal.EditorAssetLibrary
+tools = unreal.AssetToolsHelpers.get_asset_tools()
+require(hasattr(library, "save_loaded_assets"), "Missing batch save API")
+for key in programs:
+    require(not library.does_asset_exist(folder + "/" + key), "Existing candidate " + key)
+
+
+def build(name, code):
+    m = tools.create_asset(name, folder, unreal.Material, unreal.MaterialFactoryNew())
+    require(m and m.get_path_name() == folder + "/" + name + "." + name, name)
+    m.set_editor_property('blend_mode',unreal.BlendMode.BLEND_ADDITIVE)
+    m.set_editor_property('shading_model',unreal.MaterialShadingModel.MSM_UNLIT)
+    m.set_editor_property('two_sided',True)
+    m.set_editor_property('disable_depth_test',False)
+    uv=lib.create_material_expression(m,unreal.MaterialExpressionTextureCoordinate)
+    time=lib.create_material_expression(m,unreal.MaterialExpressionTime)
+    custom=lib.create_material_expression(m,unreal.MaterialExpressionCustom)
+    custom.set_editor_property('code',code)
+    custom.set_editor_property('output_type',unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+    inputs=[]
+    for n in ['UV','Time']:
+        i=unreal.CustomInput()
+        i.set_editor_property('input_name',n)
+        inputs.append(i)
+    custom.set_editor_property('inputs',inputs)
+    require(lib.connect_material_expressions(uv,'',custom,'UV'), "Cannot connect " + name)
+    require(lib.connect_material_expressions(time,'',custom,'Time'), "Cannot connect " + name)
+    color=lib.create_material_expression(m,unreal.MaterialExpressionVectorParameter)
+    color.set_editor_property('parameter_name','LootColor')
+    color.set_editor_property('default_value',unreal.LinearColor(*graph["LootColor"]))
+    power=lib.create_material_expression(m,unreal.MaterialExpressionScalarParameter)
+    power.set_editor_property('parameter_name','Intensity')
+    power.set_editor_property('default_value',graph['Intensity'])
+    mul=lib.create_material_expression(m,unreal.MaterialExpressionMultiply)
+    require(lib.connect_material_expressions(color,'',mul,'A'), "Cannot connect " + name)
+    require(lib.connect_material_expressions(power,'',mul,'B'), "Cannot connect " + name)
+    inverse=lib.create_material_expression(m,unreal.MaterialExpressionEyeAdaptationInverse)
+    inverse_inputs=lib.get_material_expression_input_names(inverse)
+    require(lib.connect_material_expressions(mul,'',inverse,str(inverse_inputs[0])), "Cannot connect " + name)
+    require(lib.connect_material_property(inverse,'',unreal.MaterialProperty.MP_EMISSIVE_COLOR), "Cannot connect " + name)
+    fade=lib.create_material_expression(m,unreal.MaterialExpressionDepthFade)
+    fade.set_editor_property('fade_distance_default',graph['fadeDistance'])
+    require(lib.connect_material_expressions(custom,'',fade,'Opacity'), "Cannot connect " + name)
+    require(lib.connect_material_property(fade,'',unreal.MaterialProperty.MP_OPACITY), "Cannot connect " + name)
+    lib.recompile_material(m)
+    require(m.get_editor_property("blend_mode") == unreal.BlendMode.BLEND_ADDITIVE
+            and m.get_editor_property("shading_model") == unreal.MaterialShadingModel.MSM_UNLIT
+            and m.get_editor_property("two_sided") and not m.get_editor_property("disable_depth_test")
+            and str(custom.get_editor_property("code")) == code, "Graph mismatch " + name)
+    return m
+
+
+pair = {name: build(name, code) for name, code in programs.items()}
+require(tuple(pair) == spec["TARGETS"] and spec["inputs"]() == marker["inputs"], "Inputs changed")
+require(empty_content(content), "Unexpected disk contents during authoring")
+require(library.save_loaded_assets(list(pair.values()), False), "Incomplete isolated save")
+saved = {name: spec["signature"](content / "Items/LootFX" / (name + ".uasset"), programs[name])
+         for name in pair}
+with record.open("x", encoding="utf8") as output:
+    json.dump(dict(ticket=os.environ["FPSGAME_QUEUE_BATCH"], saved=saved,
+                   livePublished=False, inputs=marker["inputs"]), output, indent=2)
+unreal.log("LootGlow pair saved in isolated host")

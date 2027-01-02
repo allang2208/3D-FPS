@@ -1,0 +1,13 @@
+{
+  "editions": {
+    "WS-CORE-R01": "1c203d18968309d6dc1a224bcb64fd4ca9b7052383f35c10d360902ef46a5f6a",
+    "WS-BLUE-R01": "7e81884d18916fababf3f86fd53ffbcbe87f8defad6323c0ba71cee4c49b1846",
+    "WS-GOLD-R01": "3c6b69eeb184ab2cc76789a770f226d08f7fecb9d1271ba004a3340c0afc082e",
+    "WS-RED-R01": "5602c93fdf51724923cffcd0b3ed1a1b50f8ab3c7f1de1d65338e92762098d38",
+    "WS-IVORY-R01": "9b5a897600e1937437fdd69587ecb45d8a769779ae77e43799e7bd13fbc7a335",
+    "WS-GREEN-R01": "6f5cc204c5177911c7a6a804801cd9f62f91c56c31dadd952f20fdac37d19c79",
+    "WS-PIPE-R01": "0d2653cf402b1e736330d8e879b625a79d64df37c4cb33052d7e0598a0211cab"
+  },
+  "version": "WovenClose-20270102-01a2cd38",
+  "reference": "Docs/Production/WovenCloseout-20270102.md"
+}

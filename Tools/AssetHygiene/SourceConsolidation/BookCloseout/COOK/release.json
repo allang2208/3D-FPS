@@ -1,0 +1,82 @@
+{
+  "id": "BK-COOK-R01",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "inputs": {
+    "author_cooking_manual_meshes.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/CookingManual/author_cooking_manual_meshes.py",
+      "sha256": "41c9cae57b0b47a879dbad58fc0ecfa88a704506ddae6ef3c31dc1ecc2789ab3"
+    },
+    "author_cooking_manual_assets.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/CookingManual/author_cooking_manual_assets.py",
+      "sha256": "016471942c968858147f1802e98b7272626dc858efa8aadef64b054c43e3f297"
+    },
+    "AlchemyManualBindingTangents.blend": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/AlchemyManualBindingTangents20261016/AlchemyManualBindingTangents.blend",
+      "sha256": "883303fe988b0a7be676ac3d9a4a21ac01acd6d45b3d70a27e642211d5340941"
+    },
+    "CookingManual_Master.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/CookingManual_Master.blend",
+      "sha256": "a71b8b5af980a0960f5d2123a9405e4e74051dd70d60519846369223256789d3"
+    },
+    "parchment.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/parchment.jpg",
+      "sha256": "01a59167421ebc0cf41f271367ce429b18783b1440c5a0c2024e81872f1d270d"
+    },
+    "tomato_eggs.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/tomato_eggs.jpg",
+      "sha256": "d42c307ed900a195ae150cfc08f0e339fdc0d4f1963f4ff7806ea4fb0154848e"
+    },
+    "tomato_pork.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/tomato_pork.jpg",
+      "sha256": "b0082cfdbbfaa72193127710236f0f44b61adefc110277eb84d684899e3beff4"
+    },
+    "hunter_stew.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/hunter_stew.jpg",
+      "sha256": "ea8ea21003301e3674214ede0ce71d19b59ad5408c99f5df191e29d59a975d51"
+    },
+    "ingredients.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/ingredients.jpg",
+      "sha256": "19fa9e0e554e2ad0e00d5606a1d5cf3fcd1f2f15c4ab761b618163cf102bdf10"
+    },
+    "extra_items.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/extra_items.jpg",
+      "sha256": "7b41e69cbc12f31e819e32c1480c7702cd1f130b18852f65caa738b4d651c6e9"
+    },
+    "utensils.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/utensils.jpg",
+      "sha256": "64cc1639ea549a56267057ee6e33b56e7f3b5938f9d1023efdad447177d48cfe"
+    },
+    "crest.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/crest.jpg",
+      "sha256": "2a25c3d3c6a87acecbbe8c1247168e752b60872ce2534b4f98e4eb665a2408c8"
+    },
+    "crystal_dumplings.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/crystal_dumplings.jpg",
+      "sha256": "d61a79f6fa40012164f9ce3b9f406123cfc1231feddb26f486f848eee6f3aa56"
+    },
+    "flour.jpg": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/CookingManual20261208/RawIllustrations/flour.jpg",
+      "sha256": "c2bae44d777485abf419dd42f6c9e9e6909e830c4a90e0460da66bc4cb562d05"
+    },
+    "LXGWWenKai-Medium.ttf": {
+      "path": "F:/FPSGAMEData/Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8"
+    },
+    "LXGWWenKai-Regular.ttf": {
+      "path": "F:/FPSGAMEData/Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf",
+      "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba"
+    },
+    "dish_crystal_dumplings.ink.xz": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/dish_crystal_dumplings.ink.xz",
+      "sha256": "9107eb83db205f06121be621e0603f8632fc36bd60aab464e849140f0d4158d2"
+    },
+    "flour.ink.xz": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/flour.ink.xz",
+      "sha256": "a303d024ddd1c854435f430abbec11c5886e1e37a97172c73f4f5c49389b0b2d"
+    },
+    "ink.json": {
+      "path": "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/BookCloseout/COOK/ink.json",
+      "sha256": "3ad4a604bf63eccd7a6199764d1d558728d468ad99b3693559681109bd0996f6"
+    }
+  }
+}

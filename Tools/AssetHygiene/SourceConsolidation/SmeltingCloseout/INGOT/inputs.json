@@ -1,0 +1,17 @@
+{
+  "id": "SMT-INGOT-R01",
+  "files": {
+    "D:/FPS3D/FPSGAME/Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/INGOT/producer.py": "c6241afad2b32efbea43d944df373e437084215407150c88d45c7e0391032437",
+    "D:/FPS3D/FPSGAME/Tools/Smelting/build_ingot_blender.py": "1467047ec98c936f970bb2d02ca2aa44086ca69896750966c2f678bca50743d3",
+    "D:/FPS3D/FPSGAME/SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Platinum.blend": "39dd980a6db7985b3aa8583f5fe8259ec5e5e3f6209cdc053a3df06c1c6f64fa",
+    "D:/FPS3D/FPSGAME/SourceAssets/CraftingMaterialTiers20261026/Blends/SM_Ingot_Steel.blend": "d0e85a6f94d1517e82b4a7e10eb8f5669826e34ff0c39b40d803403aca827c05",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/UnifiedIngotIcons_Master.blend": "08b68fa37342f66f83571bd919a14d11e86969c2d219fed5c1bf10cc431f8292",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/ironIngot.png": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/copperIngot.png": "b66de0b7d6ef760be2286f9a00244fbfa2cca193fc759971ee0d9250fc9ecaa0",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/silverIngot.png": "6ffad4bdb9153a92d5e4ea06485aa003fa9dbe315d3dc6549abd7c51191c6db5",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/goldIngot.png": "3170b5f6638e48ae633dc14ac6fffcbf194529cfe0d6aa3a397c290d66a5fba6",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/platinumIngot.png": "02023bb5cebaf9ef6d77855f3739a86ae9a33f2bb2f3c13abbc1588ff723da94",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/IngotIcons20261220/Icons/steelIngot.png": "d13d06e9fb7f7fd8ac0cc20eff7f6d78971d43c23522cc9adebea82c7acfb53d"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

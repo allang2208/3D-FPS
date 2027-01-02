@@ -9,7 +9,7 @@
 
 namespace FPSPreloadRegistry
 {
-    inline constexpr int32 PathCount = 367;
+    inline constexpr int32 PathCount = 369;
     inline const TCHAR* const Paths[] = {
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_01"),
         TEXT("/Game/Audio/MeleeBlock20260927/S_MeleeBlock_02"),
@@ -40,6 +40,8 @@ namespace FPSPreloadRegistry
         TEXT("/Game/Items/HarvestTimber/S_TreeLanding"),
         TEXT("/Game/Items/LootFX/M_LootBeam"),
         TEXT("/Game/Items/LootFX/M_LootCenter"),
+        TEXT("/Game/Items/MagicScroll/Woven/MI_AlchemyGreen"),
+        TEXT("/Game/Items/MagicScroll/Woven/MI_CraftIvory"),
         TEXT("/Game/Items/MagicScroll/magic_scroll/SM_magic_scroll"),
         TEXT("/Game/Items/ProductionTools/GripMotion20260913/A_Harvest_Axe_Idle"),
         TEXT("/Game/Items/ProductionTools/GripMotion20260913/SK_Harvest_Axe"),

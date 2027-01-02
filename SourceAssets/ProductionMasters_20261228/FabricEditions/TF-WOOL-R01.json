@@ -1,0 +1,18 @@
+{
+  "id": "TF-WOOL-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-WOOL-R01",
+  "inputs": [],
+  "retired": "tailor_fabric_wool",
+  "migration": "tailor_fabric_leather",
+  "active": [
+    "TF-LINEN-R01",
+    "TF-CANVAS-R01",
+    "TF-LEATHER-R01",
+    "TF-RUNESILK-R01",
+    "TF-STARWEAVE-R01"
+  ],
+  "policy": "只读取五款。旧存档保留迁移。工作台装饰和图册共用快照不动。"
+}

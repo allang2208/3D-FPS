@@ -3,7 +3,7 @@ import copy,json
 from pathlib import Path
 import numpy as np
 from scipy.ndimage import maximum_filter1d,gaussian_filter1d
-P=Path('D:/FPS3D/FPSGAME');R=Path(globals().get('ROOT_OVERRIDE',P/'SourceAssets/RangerLeatherPants20261021'));A=R/'Authored/ue_leather_pants'
+P=Path(__file__).resolve().parents[2];R=Path(globals().get('ROOT_OVERRIDE',P/'SourceAssets/RangerLeatherPants20261021'));A=R/'Authored/ue_leather_pants'
 source=json.loads((A/'Jason.json').read_text());original=np.array(source['positions'])
 def profile(z,kind):
     if kind=='HighBootsFit':

@@ -1,0 +1,50 @@
+{
+  "id": "AW-556-R01",
+  "base": "Ammo55620260921 · runtime-images.json 与 ammo_types.json / ammo_556",
+  "scope": "恢复 M193、M855A1、M995 三条轮盘路径和同口径共用底图。只补轮盘制作源，保留 AB-PACK-R01 背包弹盒，排除弹药袋、手枪、玩法及图像生成。",
+  "prior": "AB-PACK-R01",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/AmmoWheel/restore.py",
+  "legacy": "SourceAssets/Ammo55620260921/runtime-images.json",
+  "tiers": [
+    {
+      "item": "ammo_556",
+      "tier": "green",
+      "source": "Content/ColdSteelData/Icons/ammo_556.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo55620260921/556_m193.png",
+      "bytes": 1590709,
+      "sha256": "e716b0005397a61ed9e87caa0dcb4439297026c1ecc251bbaa1836112de6f259",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_556.png",
+      "backpackSha": "820b8b3bfb44ed2a407a2ca23c5ac09de5908480755999a37d6abd68285483f6"
+    },
+    {
+      "item": "ammo_556_m855a1",
+      "tier": "blue",
+      "source": "Content/ColdSteelData/Icons/ammo_556.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo55620260921/556_m855a1.png",
+      "bytes": 1590709,
+      "sha256": "e716b0005397a61ed9e87caa0dcb4439297026c1ecc251bbaa1836112de6f259",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_556_m855a1.png",
+      "backpackSha": "0d7795b18314454f781e20d735783b720742275b784ad0d49196c956d9f6c5be"
+    },
+    {
+      "item": "ammo_556_m995",
+      "tier": "red",
+      "source": "Content/ColdSteelData/Icons/ammo_556.png",
+      "wheel": "Content/ColdSteelData/Icons/Ammo55620260921/556_m995.png",
+      "bytes": 1590709,
+      "sha256": "e716b0005397a61ed9e87caa0dcb4439297026c1ecc251bbaa1836112de6f259",
+      "sourceStatus": "placeholder",
+      "backpack": "Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_556_m995.png",
+      "backpackSha": "4a6b057d56f73c6b2f6fd82ce9bc6a375bb29df6dc4b21d33fa7ab44e5072948"
+    }
+  ],
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/AmmoWheel-20270102-01a2cd38/AW-556-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/弹药轮盘/AmmoWheel-20270102-01a2cd38/AW-556-R01",
+  "code": [
+    "Source/FPSGAME/UI/ColdSteelAmmoRuntime.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoPresentation.cpp",
+    "Source/FPSGAME/UI/ColdSteelAmmoWheel.cpp"
+  ]
+}

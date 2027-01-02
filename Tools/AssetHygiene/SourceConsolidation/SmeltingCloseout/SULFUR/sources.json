@@ -1,0 +1,65 @@
+{
+  "id": "SMT-SULFUR-R01",
+  "authors": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.blend",
+      "sha256": "2a384808843cec236f118edb4393d110ff5c0ca5c1adc8c257b0aef00f9b0f2c"
+    }
+  ],
+  "art": [
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurOre.png",
+      "sha256": "27301d79e027b73f3d413064182b89af150e8aa21521d361f1e3e0c85edbcf6a"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/sulfurCake.png",
+      "sha256": "6ff14271d553de750bd9c0c99428f1dc473952b9655b1c7e2b7ec5c2bb67dac7"
+    }
+  ],
+  "compare": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake.fbx",
+      "sha256": "7076e74af5f67daa545c82b26de5fa6f18a5ac6a10d553c2d5d63d142dd19b65"
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/Smelting/SM_SulfurCake_LOD1.fbx",
+      "sha256": "eede4e7f5028c80d37fc85a9e67a99b5493966433af19434ef02dd5fb8751afe"
+    }
+  ],
+  "entry": [
+    {
+      "path": "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+      "sha256": "06b1e1c63ae624ae8b58988d95448de279ac9af08d615e5eff23d1f97a63e7a4"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/CastingRack.cpp",
+      "sha256": "b08b9396948236d41c1c0e59651f1abbf3956c9ef9a5e62206bda999f14635fb"
+    },
+    {
+      "path": "Source/FPSGAME/WorldGeneration/FurnaceCasting.cpp",
+      "sha256": "b8315312a1f116fa04d38f0603995d510306712c643e369d48281d2bcf21faae"
+    },
+    {
+      "path": "Content/ColdSteelData/smelting-recipes.json",
+      "sha256": "2767401a5521cff209ff98ea129ab53ed223ea4fe313cf5f0dbb23ce90cda1ba"
+    },
+    {
+      "path": "Tools/WorldGeneration/SulfurMine/build_v6_sulfur_cake_horizontal.py",
+      "sha256": "ac49470504f1963e6a0d00ac0bc35f52e520e77a9a3ce21acc799c7bffcdbacd"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt_sulfur",
+      "input": {
+        "item": "sulfurOre",
+        "count": 2
+      },
+      "output": {
+        "item": "sulfurCake",
+        "count": 1
+      },
+      "seconds": 10.0
+    }
+  ]
+}

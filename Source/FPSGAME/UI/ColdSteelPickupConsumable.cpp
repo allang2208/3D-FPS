@@ -1,4 +1,7 @@
 #include "ColdSteelPickup.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonSerializer.h"
 #include "../Items/PortableJournal.h"
 #include "../Movement/StableHorseGear.h"
 #include "../Items/PotionVisuals.h"
@@ -15,6 +18,36 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInterface.h"
+
+namespace
+{
+    // The inventory studio can use a deliberately rotated display copy.
+    // A dropped bag needs the rigid world mesh, never a fitted harness or an icon mesh.
+    FString BackpackPickupPath(const FString& Definition)
+    {
+        static const TMap<FString,FString> Paths=[]()
+        {
+            TMap<FString,FString> Result;
+            FString Raw;
+            TSharedPtr<FJsonObject> Root;
+            const TSharedPtr<FJsonObject>* Outfits=nullptr;
+            if(!FFileHelper::LoadFileToString(Raw,*(FPaths::ProjectContentDir()/TEXT("ColdSteelData/player_body.json")))||
+               !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Raw),Root)||!Root||
+               !Root->TryGetObjectField(TEXT("outfits"),Outfits)||!Outfits||!*Outfits)return Result;
+            for(const auto& Pair:(*Outfits)->Values)
+            {
+                const auto Entry=Pair.Value.IsValid()?Pair.Value->AsObject():nullptr;
+                FString Path;
+                if(Entry&&Entry->TryGetStringField(TEXT("world_static_mesh"),Path)&&!Path.IsEmpty())
+                    Result.Add(FString(*Pair.Key),MoveTemp(Path));
+            }
+            return Result;
+        }();
+        return Paths.FindRef(Definition);
+    }
+
+#include "ColdSteelPickupMeshBounds.inl"
+}
 
 bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
 {
@@ -37,13 +70,17 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         return true;
     }
     const bool bTailorFabric=Id.StartsWith(TEXT("tailor_fabric_"));
-    if(GetNetMode()==NM_DedicatedServer&&bTailorFabric)
+    const bool bServerOnly=GetNetMode()==NM_DedicatedServer||IsRunningDedicatedServer();
+    const auto TryMeasuredBox=[this,bServerOnly](const FString& Path, double MinHalf, float Height=0.f)
     {
-        // Measured bolt half-extents (27.4..34.4 x 15.5..17.4 x 6.9..11.4 cm); skip visual mesh/texture load on DS.
-        Body->SetBoxExtent(FVector(15.f,8.5f,5.5f));
+        if(!bServerOnly||Path.IsEmpty())return false;
+        const FVector* Half=MeasuredPickupExtent(Path);
+        if(!Half)return false;
+        const float Scale=Height>0.f ? Height/FMath::Max(2.f*Half->Z,.01f) : 1.f;
+        Body->SetBoxExtent((*Half*Scale).ComponentMax(FVector(MinHalf)));
         Mesh->SetStaticMesh(nullptr);
         return true;
-    }
+    };
     if(GetNetMode()==NM_DedicatedServer&&Id==TEXT("ghost_rose"))
     {
         // Measured SM_HM_GRS_GhostRose_Pickup half-extents (20.44 x 9.63 x 5.59 cm); skip visual mesh/texture load on DS.
@@ -63,6 +100,14 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
                 Id==TEXT("tailor_fabric_runesilk")?TEXT("SM_TailorFabric_Runesilk"):
                 Id==TEXT("tailor_fabric_starweave")?TEXT("SM_TailorFabric_Starweave"):nullptr;
             if(MeshKey)Path=FString::Printf(TEXT("/Game/Items/TailoringFabrics20261225/Meshes/%s.%s"),MeshKey,MeshKey);
+        }
+        if(TryMeasuredBox(Path,1.5))return true;
+        if(bServerOnly)
+        {
+            // Preserve the legacy fallback for unregistered fabric paths.
+            Body->SetBoxExtent(FVector(15.f,8.5f,5.5f));
+            Mesh->SetStaticMesh(nullptr);
+            return true;
         }
         if(auto* Asset=Path.IsEmpty()?nullptr:LoadObject<UStaticMesh>(nullptr,*Path))
         {
@@ -177,7 +222,10 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     if(Category==TEXT("equipment")||Category==TEXT("magic_book")||Category==TEXT("horse_equipment"))
     {
         FString Path=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+        if(Path.IsEmpty()&&Category==TEXT("equipment")&&ColdSteelInventory::Text(Item,TEXT("equipSlot"))==TEXT("backpack"))
+            Path=BackpackPickupPath(Id);
         if(Path.IsEmpty()&&Category==TEXT("horse_equipment"))Path=StableHorseGear::WorldMesh(Id);
+        if(TryMeasuredBox(Path,1.0))return true;
         if(auto* Asset=Path.IsEmpty()?nullptr:LoadObject<UStaticMesh>(nullptr,*Path))
         {
             const auto Bounds=Asset->GetBounds();
@@ -232,7 +280,9 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         Id==TEXT("ue_xm108_frag_grenade")||Id==TEXT("ue_m440_incendiary_grenade")||Id==TEXT("ue_m84x_stun_grenade")||
         Id==TEXT("baguette_bread")||Id==TEXT("bread")||Id==TEXT("soda_can")||Id==TEXT("beer_dalishi")||CampfireFood::Contains(Id)||bDocumentCollectible||bMaintenanceCollectible||bServerCollectible||bAlchemyMaterial||bIncinerationCollectible||bLivingCollectible||bWoodCore||bCavernForageMushroom)
     {
-        auto* Asset=LoadObject<UStaticMesh>(nullptr,*ColdSteelInventory::Text(Item,TEXT("world_mesh")));
+        const FString PickupPath=ColdSteelInventory::Text(Item,TEXT("world_mesh"));
+        if(TryMeasuredBox(PickupPath,1.0))return true;
+        auto* Asset=LoadObject<UStaticMesh>(nullptr,*PickupPath);
         if(!Asset)return false;
         const auto Bounds=Asset->GetBounds();
         Mesh->EmptyOverrideMaterials();Mesh->SetStaticMesh(Asset);
@@ -270,6 +320,7 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
         const int32 MaxUses=FMath::Max(1,int32(ColdSteelInventory::Number(Item,TEXT("maxUses"),1)));
         const int32 RemUses=FMath::Clamp(int32(ColdSteelInventory::Number(Item,TEXT("remainingUses"),MaxUses)),1,MaxUses);
         const FString& Closed=(bWater||bBeer)&&MaxUses>1&&RemUses<MaxUses&&!Visual.HalfClosed.IsEmpty()?Visual.HalfClosed:Visual.Closed;
+        if(TryMeasuredBox(Closed,1.0,Visual.HeightCm))return true;
         auto* Asset=LoadObject<UStaticMesh>(nullptr,*Closed);
         auto* LiquidMaterial=LoadObject<UMaterialInterface>(nullptr,*(Visual.LiquidMaterial.IsEmpty()?PotionVisuals::LiquidMaterial(bManaPotion):Visual.LiquidMaterial));
         if(!Asset||!LiquidMaterial)return false;
@@ -284,10 +335,11 @@ bool AColdSteelPickup::BuildConsumable(const FColdSteelItem& Item)
     }
     if(!bMaterial&&!bScroll)return false;
     const FString Path=bScroll?TEXT("/Game/Items/MagicScroll/magic_scroll/SM_magic_scroll.SM_magic_scroll"):FString::Printf(TEXT("/Game/Items/EnhancementMaterials/%s/SM_%s.SM_%s"),*Id,*Id,*Id);
+    const float Height=bScroll?24.f:Id==TEXT("enhancement_stone")?14.f:16.f;
+    if(TryMeasuredBox(Path,1.0,Height))return true;
     auto* Asset=LoadObject<UStaticMesh>(nullptr,*Path);
     if(!Asset){UE_LOG(LogTemp,Error,TEXT("ConsumablePickup: missing %s"),*Path);return false;}
     const FBoxSphereBounds Bounds=Asset->GetBounds();
-    const float Height=bScroll?24.f:Id==TEXT("enhancement_stone")?14.f:16.f;
     const float Scale=Height/FMath::Max(2.f*Bounds.BoxExtent.Z,.01f);
     Mesh->SetStaticMesh(Asset);Mesh->SetRelativeScale3D(FVector(Scale));Mesh->SetRelativeLocation(-Bounds.Origin*Scale);
     Body->SetBoxExtent((Bounds.BoxExtent*Scale).ComponentMax(FVector(1.f)));

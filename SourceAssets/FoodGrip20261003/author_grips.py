@@ -1,19 +1,19 @@
-"""Author separate V7 skin-contact grips against the saved food meshes.
+"""Create a private plain-bread grip candidate without replacing any shared profiles.
 
-The drinking action supplies the single left-hand lift/recovery convention.
-Each loaf gets its own palm contact and bounded finger wrap, baked into JSON;
-the game does no surface search. No rendering or gameplay tests are performed.
+For the fitted baguette and both runtime curves use BreadCloseout/GRIP/rebuild.py.
+The newer solver uses the saved UE surface and the whole sampled V7 hand.
 """
 import json
 import math
 import runpy
+import tempfile
 from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-ROOT = Path('D:/FPS3D/FPSGAME')
 OUT = Path(__file__).resolve().parent
+ROOT = OUT.parents[1]
 food_motion = runpy.run_path(str(OUT/'natural_food_motion.py'))['food_motion']
 v7 = ROOT/'SourceAssets/ModularOutfit20260925/BarePalmV7'
 source = json.loads((v7/'M4_original.json').read_text(encoding='utf-8-sig'))
@@ -96,20 +96,18 @@ def bounded(data, thumb=False):
         return 5 <= a <= 42 and 10 <= b-a <= 55 and 10 <= c-b <= 40 and c <= 115
     return 35 <= a <= 85 and 30 <= b-a <= 72 and 10 <= c-b <= 45 and c <= 180
 
-profiles = {}
-for definition, folder, model, height, across in (
-    ('bread','Bread20261003','Bread',5.5,.8),
-    ('baguette_bread','Baguette20261003','Baguette',15.0,.2),
-):
-    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'SourceAssets'/folder/f'{model}_Authored.blend'))
-    loaf = bpy.data.objects[f'SM_{model}']
+def author_bread():
+    height = 5.5
+    bpy.ops.wm.open_mainfile(filepath=str(OUT.parent/'Bread20261003/Bread_Authored.blend'),
+                             load_ui=False, use_scripts=False)
+    loaf = bpy.data.objects['SM_Bread']
     points = [loaf.matrix_world@v.co*100 for v in loaf.data.vertices]
     section = [p for p in points if abs(p.z-height)<.75]
     contact = Vector(((min(p.x for p in section)+max(p.x for p in section))*.5,
         (min(p.y for p in section)+max(p.y for p in section))*.5,height))
     # Upright object to semantic palm: X along fingers, -Y along loaf, Z palmar.
     object_to_palm = Matrix(((1,0,0),(0,0,-1),(0,1,0)))
-    center = Vector((8.2, across, 4.55 if definition=='bread' else 3.5))
+    center = Vector((8.2, .8, 4.55))
     parameters = {
         'index': {'spread':[-3,-3,-3], 'flex':[62,116,146]},
         'middle': {'spread':[-1,-1,-1], 'flex':[64,118,148]},
@@ -177,12 +175,24 @@ for definition, folder, model, height, across in (
                 center[axis] = best
                 surface = surface_at()
 
-    profiles[definition] = {
+    return {
         'grip_height': height, 'grip_in_object': [round(v,4) for v in contact],
         'grip_in_palm': [round(v,4) for v in center], 'digits':parameters,
         'opens_container':False,
         'authoring': 'V7 native palmar skin and this loaf surface; single left-hand drinking-action lift; independent food grasp.',
-        **food_motion(definition),
+        **food_motion('bread'),
     }
-(OUT/'grip_profiles.json').write_text(json.dumps(profiles,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-print('FOOD_GRIPS_AUTHORED', json.dumps({n:{k:d[k] for k in ('grip_in_object','grip_in_palm','digits')} for n,d in profiles.items()}))
+
+if __name__ == '__main__':
+    if not bpy.app.background:
+        raise RuntimeError('Use Blender -b so loading the bread cannot replace an open scene.')
+    bread = author_bread()
+    batches = ROOT/'Work/FoodGripCandidates'
+    if batches.resolve() != batches:
+        raise RuntimeError('Unexpected linked work directory')
+    batches.mkdir(parents=True, exist_ok=True)
+    output = Path(tempfile.mkdtemp(prefix='Bread-', dir=batches))/'bread.json'
+    with output.open('x', encoding='utf-8') as stream:
+        json.dump(bread, stream, ensure_ascii=False, indent=2)
+    print('BREAD_CANDIDATE', output)
+    print('No shared profile changed. For both foods use Tools/AssetHygiene/SourceConsolidation/BreadCloseout/GRIP/rebuild.py')

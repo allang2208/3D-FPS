@@ -1,0 +1,142 @@
+{
+  "id": "FG-TOOLS-R01",
+  "title": "锻锤、铁钳与第一人称落锤动作",
+  "scope": "核对锻锤和铁钳导入差异、V7 握持与落锤时序。沿用 WR-FORGE、SMT-STATION、SMT-QUENCH，世界身体旧动作仅追溯。 逐件回读、独立重建、正式复取。",
+  "baseline": "底册 17813accdf、c40a410b8d、feebbd9175。锻锤、铁钳与第一人称落锤动作 现役入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/inputs.json": "1abf5f99bd4627c60c2a494baa25102d95437ad0051dde8e000dc32c9948a159",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/motion.py": "9a77b5265fe15f2c964916f6dbc0abe9f60cd5ce345b6cbb31683b9ce044896b",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/README.md": "6720814d59a7cfd39b02fccac27d741a70a292f2e4ed8a12d5727228bc7d0d56",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/rebuild.py": "b5b09dd8d128dba44414c2ea759724a4b71e75141e0c9591ac2d731025a46881",
+    "Tools/AssetHygiene/SourceConsolidation/ForgingCloseout/TOOLS/V7.json": "46509ac1d59a69711d23b8e51c8c46b54feb409a7b9d3187d4c3ad4ed5de0760",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "SM_ForgeHammer",
+    "SM_ForgeTongs"
+  ],
+  "sources": {
+    "F:/FPSGAMEData/Content/Characters/ModularOutfit20260924/BarePalmV7/M4/SK_M4_BareArmsV7.uasset": "a2aa5a2901da6edd4fbc772597f1dfa1bb807b9146499127a2577915f7af4298",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "F:/FPSGAMEData/Content/ColdSteelData/forge-world-body.json": "8b1d57e4df93c4be4ae6e4f91dea31160df35eaacfd24da4182de5a7c4d096fe",
+    "F:/FPSGAMEData/Content/Props/CastingStation20260926/AnvilReferenceV3/Materials/M_AnvilReferenceSteel.uasset": "cc476befcf4acd4408e8dc6a1ccce329d1c064bcc6cfc740e0a0697cc2bf8dc4",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SM_ForgeHammer.uasset": "b1ec873be4e497d0322c6f0364021ca8d37bc6b7d12284cfea376e3c198333bd",
+    "F:/FPSGAMEData/Content/Props/ForgeInteraction20260927/SM_ForgeTongs.uasset": "90c50111cb22fff82085a20ccff609e088eb71b6d303913e5f6ec5fe798650b9",
+    "F:/FPSGAMEData/Content/UnrealNormandy/MaterialInstances/MI_Wood_00A.uasset": "4c11ddf0bf56f26740ef402cabe928cd5a5a299b6b5a1a47d83f3d0662dec7b8",
+    "D:/FPS3D/FPSGAME/Docs/Characters/workstation-third-person-idle-20261029.md": "4c5ebc01fc70981b1f042c89305864a88d93c7638fe028a08c2d2110dbd058e3",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/AlchemyWorldView.cpp": "c264322e4eebc18e792d17ec9384ae96ced8d8d8a7663d8460c9d1af4c424480",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeArmsMeshComponent.cpp": "a4a6c144c0874f9f4c1c6f235ed63f1eb07f7de891ad81ccbe7daefdca26ea87",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/ForgingSystem.h": "c6473726f72ce351dfe6603813ef454f8978c62c57c0aa716cda1de026edc535",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/GunAssemblyInteraction.cpp": "9ff353d72ed5d2af01f784cd6c9ebfa551781198290eb86207c2c7643549907a",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/ForgeTools_V7_Grasp.blend": "a15260936d9c628171760b60473ae33d06086e5faeaf1322724dc1271d82b778",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/import-20260927-104229.json": "dc32891d0f0c9bdaae6940ca8ed93ddce0b86ae2d6de6dd29c3f90eb0ec67e91",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/provenance.json": "0b5541833e553fc2f44d47d47b2f917eaa802226af4cd3c7ba332acdad4d21d5",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeHammer.fbx": "088a6b88adb4785257c694aa1c69fbd257abb0124f1dc2a46057b7459d1bea5b",
+    "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeTongs.fbx": "5fd675962813f9b0735ec0808de282cd209150be38d743ae46ca22d8f1b9d635",
+    "D:/FPS3D/FPSGAME/SourceAssets/MannyGraspDonor20260912/Final/m4/vertical/A_M4_Vertical_idle.blend": "a3ea32b15b48a2f95803fb6a91b023a6aa0d16bc0d2a530603984eb7663ef406",
+    "D:/FPS3D/FPSGAME/SourceAssets/MannyGraspDonor20260912/Opening/0.8/aligned_fit.json": "e6a7ea5fd072958b6bacea377c49b000a12c9fe4fdf4410557f2c2db06b2d50d",
+    "D:/FPS3D/FPSGAME/SourceAssets/ModularOutfit20260925/BarePalmV7/Authored/M4.json": "d3ec291c73dd3767d2d8a838596e081ac7d2747a8e1df2721051d40ae6d0dc55",
+    "D:/FPS3D/FPSGAME/SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+    "D:/FPS3D/FPSGAME/Tools/Forging/author_forge.py": "2e070b23bd96c0975815fba08693578a98f631b2c39362853238133929ff107b",
+    "D:/FPS3D/FPSGAME/Tools/Forging/forge_arm_pose.py": "1402ffb974d8b9a9707d08f668059d364cadb2ede98d5dc7553ea8cd9bba1d2a",
+    "D:/FPS3D/FPSGAME/Tools/Forging/forge_stroke.py": "f00ca399d8ce1e0bee72c0e852de92e0b246643beb541d518ba516f1f0853c88",
+    "D:/FPS3D/FPSGAME/Tools/Forging/rebake_forge_motion.py": "f579da06750a1046cba41f4b4a8f294fd8739ca614b3db13be82b78083293a34"
+  },
+  "materialized": {
+    "id": "FG-TOOLS-R01",
+    "lookup": "当前项目、2026-11-21 完整备份及瞄准环两处修订记录。12 月 26 日清理清单未命中这七个名称。",
+    "entries": {
+      "SM_ForgeHammer": {
+        "approved": {
+          "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeHammer.fbx",
+          "sha256": "088a6b88adb4785257c694aa1c69fbd257abb0124f1dc2a46057b7459d1bea5b",
+          "bytes": 112876
+        },
+        "package": {
+          "path": "D:/FPS3D/FPSGAME/Content/Props/ForgeInteraction20260927/SM_ForgeHammer.uasset",
+          "sha256": "b1ec873be4e497d0322c6f0364021ca8d37bc6b7d12284cfea376e3c198333bd",
+          "bytes": 72837
+        },
+        "verified": {
+          "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-TOOLS-R01/VerifiedExports/SM_ForgeHammer.fbx",
+          "sha256": "3a21f643b8139e06d3c36dfb538b96896a14c75df0e2e7dc802a1fd9ce92d259",
+          "bytes": 112876
+        },
+        "originalImportMD5": "d262e182de4ab6613fc26ff275bea059",
+        "currentMD5": "5d02421cb75f4b4c7caf26c281da8b51",
+        "sourceSearch": [
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeHammer.fbx",
+            "md5": "5d02421cb75f4b4c7caf26c281da8b51",
+            "sha256": "088a6b88adb4785257c694aa1c69fbd257abb0124f1dc2a46057b7459d1bea5b",
+            "matchesImport": false,
+            "bytes": 112876
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeHammer.fbx",
+            "md5": "5d02421cb75f4b4c7caf26c281da8b51",
+            "sha256": "088a6b88adb4785257c694aa1c69fbd257abb0124f1dc2a46057b7459d1bea5b",
+            "matchesImport": false,
+            "bytes": 112876
+          }
+        ],
+        "originalBytesFound": false,
+        "details": "Official.json",
+        "decision": "锤钳 26 组数组与定稿一致，铁钳剔除 32 个零面积面，其余 952 面逐一对应。V7 握持和 0.25 秒接触、0.73 秒周期独立核对。"
+      },
+      "SM_ForgeTongs": {
+        "approved": {
+          "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeTongs.fbx",
+          "sha256": "5fd675962813f9b0735ec0808de282cd209150be38d743ae46ca22d8f1b9d635",
+          "bytes": 77516
+        },
+        "package": {
+          "path": "D:/FPS3D/FPSGAME/Content/Props/ForgeInteraction20260927/SM_ForgeTongs.uasset",
+          "sha256": "90c50111cb22fff82085a20ccff609e088eb71b6d303913e5f6ec5fe798650b9",
+          "bytes": 57436
+        },
+        "verified": {
+          "path": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-TOOLS-R01/VerifiedExports/SM_ForgeTongs.fbx",
+          "sha256": "e3f2cf876c08201dd73ca45c5a2d86d71fddd4be754416e8f95a88775bdae217",
+          "bytes": 77516
+        },
+        "originalImportMD5": "d26c363f0ead0172141313bf964422a2",
+        "currentMD5": "6456a503aa783862637f045876e2e20f",
+        "sourceSearch": [
+          {
+            "path": "D:/FPS3D/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeTongs.fbx",
+            "md5": "6456a503aa783862637f045876e2e20f",
+            "sha256": "5fd675962813f9b0735ec0808de282cd209150be38d743ae46ca22d8f1b9d635",
+            "matchesImport": false,
+            "bytes": 77516
+          },
+          {
+            "path": "Y:/备份/FPSGAME_完整工程_20261121-1412/FPSGAME/SourceAssets/ForgeInteraction20260927/SM_ForgeTongs.fbx",
+            "md5": "6456a503aa783862637f045876e2e20f",
+            "sha256": "5fd675962813f9b0735ec0808de282cd209150be38d743ae46ca22d8f1b9d635",
+            "matchesImport": false,
+            "bytes": 77516
+          }
+        ],
+        "originalBytesFound": false,
+        "details": "Official.json",
+        "decision": "锤钳 26 组数组与定稿一致，铁钳剔除 32 个零面积面，其余 952 面逐一对应。V7 握持和 0.25 秒接触、0.73 秒周期独立核对。"
+      }
+    },
+    "importMetadataModified": false,
+    "source": "优先取本组独立作者入口与现役资料，保留复取对照。不依据文件头或时间重新覆盖游戏资源。"
+  },
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-TOOLS-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/ForgeClose-20270101-01a2cd38/FG-TOOLS-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/锻造系统/FG-TOOLS-R01/ForgeClose-20270101-01a2cd38",
+  "summary": "保留锤钳、握持供体、用户录音及落锤修订，第三人称按后续空手待机，旧世界身体动作仅追溯。",
+  "retained": "保留锤钳、握持供体、用户录音及落锤修订，第三人称按后续空手待机，旧世界身体动作仅追溯。",
+  "restore": "按 Baseline、Tools 卷的 verified.json 和 manifest.json 分别核验并选择性恢复。导入入口采用 Tools 中的新版本，禁止回填旧版配方或覆盖现行锤胚。历史工具不得原位执行。",
+  "runtimeTested": false
+}

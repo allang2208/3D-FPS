@@ -1,0 +1,199 @@
+{
+  "id": "IT-DRINK-SODA-R01",
+  "name": "罐装汽水",
+  "item": "soda_can",
+  "base": "底册 b953d43830、0aeefd27b0。SodaCan20261003 的定稿与 soda_can 现役映射。",
+  "scope": "罐体、图标工程与专用握持资料，追溯缺失 Fab 依赖，建立不依赖旧缓存的生产入口。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SODA/README.md",
+  "content": "/Game/Items/Consumables/SodaCan20261003",
+  "method": "已迁移",
+  "summary": "三张内嵌贴图匹配 UE 导入摘要。17 组数组中 14 组相同。单位往返最大位置差 9.54×10⁻⁷ cm，法线展开最大夹角 0.02138°。保留正式导出。",
+  "retained": "罐体与图标母版各自保留用途。三张 4K PNG 来自两份工程的内嵌数据，旧 Fab 下载包、原 FBX 及旧 TIFF 未找回。保留正式 FBX，旧缓存路径仅作为导入源历史记录。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SODA/inputs.json": "42818e31ec3943c63251de307ca7316ff44ba430f2fbb9bcc2d99b7ec85c398e",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SODA/README.md": "0f0452d8d0a5af837dbc356e21945e01ff205455b3226b3c84a08b78ce698db3",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SODA/rebuild.py": "dbc3cb040f47446260b0ee01e209334d14a2cacbe1e74e9b2221c74c35e9882c",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/compare_fbx.py": "23023d96fe367c8476dde8c96d3c3fd4f6940865b6c6d0c0bfcdf104949c45ef",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/export_blender.py": "09538200623ab52db57192b607f16a12186344f9951c645eb0499f64ce2181cc",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/inputs.json": "1da41b969354c36263529cdb9bdff1bbd74cef5ca9b1611e0e1119bca250dd21",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/README.md": "018e7ad6c89e0e924a42d936c184a37a95ad62df0318c541696f853537a47e0d",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/rebuild.py": "c3370e523252c864ab05902b775fc090fd98e83674b3401e3d6f2d62784a34b8"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/author_soda.py",
+      "sha256": "a0287d9976d9dce3073efc3bba6b0cfbe6576f9a53c595810b39ec26b2a2f31d",
+      "bytes": 5666
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/configure_soda.py",
+      "sha256": "598380a7aafceeb07941784380b508bf4325d59d9a46ba68bda521402d5bf363",
+      "bytes": 2762
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/Export/SM_SodaCan.fbx",
+      "sha256": "88cf1e79ed092b49797b8d140d8d1a4e1bff251fbd07f8245dddb214a5ba9ee9",
+      "bytes": 481356
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/import_receipt.json",
+      "sha256": "e77a238d9e5cfdf7fbfc4663e81f98059cabf9cf202c1fc9aa969cc60f30076a",
+      "bytes": 830
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/import_soda.py",
+      "sha256": "a88931f341f5601e830407a8c4189703e12ff09b8d6fe329f23029ccad9bd017",
+      "bytes": 4524
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/manifest.json",
+      "sha256": "2af50abde60e81ceebd9e7b29083d0abd2f4bf1dd2ea82a5540c2777bfc537e9",
+      "bytes": 1290
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/README.md",
+      "sha256": "d5fb1ca84a1c82333f8fedca1359bb28e83554ba3b84d15a406a51c7aac69c2b",
+      "bytes": 2464
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/render_icon.py",
+      "sha256": "9acdebac34039c2adbfcd39e7a0720694533566f235d43af674c34dbce390b8a",
+      "bytes": 3087
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/save_assets.ps1",
+      "sha256": "ceba119c5195dcd75559325a08ca5d63f982d84bd4092502ad65e7e31bd7843e",
+      "bytes": 1886
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/SodaCan_Authored.blend",
+      "sha256": "9a96ba965941c7f6fda3d4f653d3c3f8a45dd73b16136da9efc23b123dbaeeda",
+      "bytes": 15096860
+    },
+    {
+      "path": "SourceAssets/SodaCan20261003/SodaCan_InventoryIcon.blend",
+      "sha256": "68a5a033ffd6e59c9274b7a422e6018e39e8c45c158292394a48880db9928ef4",
+      "bytes": 15096796
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/author_grip.py",
+      "sha256": "25e862ddadc40fc9c460ddd3703ba1d9d0cd9d1cc9a5ddd696cd0460a87adb30",
+      "bytes": 9979
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/grip_profile.json",
+      "sha256": "c022df5f574fe79ac66c83d688c990b1b31dad7027d1c2bcca59e92894e75c16",
+      "bytes": 1414
+    },
+    {
+      "path": "SourceAssets/SodaCanGrip20261003/README.md",
+      "sha256": "d635da2efeb9ce4442979bb7a251558de54062967855e28be580e0593639ae8a",
+      "bytes": 1511
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/soda_can.png",
+      "sha256": "cf469089daf55f7d8688acba902e006e9a500e8fee74da2655fee2bb58c5f8cc",
+      "bytes": 99438
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/soda_can.uasset",
+      "sha256": "f556222c90e8f7ba65c293751f92968d9bc7f7f95e3764f668165f2e2bfc8c85",
+      "bytes": 100547
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/SodaCan20261003/Materials/M_SodaCan.uasset",
+      "sha256": "bdafb0c99ed26ad0f0a54a4bf9cf0f4b39d7fa4b16033e290c80ca724022c501",
+      "bytes": 6289
+    },
+    {
+      "path": "Content/Items/Consumables/SodaCan20261003/SM_SodaCan.uasset",
+      "sha256": "bfcbae8f6ffb596e90066b949bad97b4d31063d7c4f006f8f0f7ff71b4ee1178",
+      "bytes": 568453
+    },
+    {
+      "path": "Content/Items/Consumables/SodaCan20261003/Textures/T_SodaCan_BaseColor.uasset",
+      "sha256": "ce9fed9d7a3af7a90ece64e6f93248b9db611832341a706181d540e7db5b1cd7",
+      "bytes": 7215702
+    },
+    {
+      "path": "Content/Items/Consumables/SodaCan20261003/Textures/T_SodaCan_Metalness.uasset",
+      "sha256": "83f72b9efc588b9aef96516b426b5b5ef19adeea8a9e506fc16379430b0bf5a9",
+      "bytes": 63201
+    },
+    {
+      "path": "Content/Items/Consumables/SodaCan20261003/Textures/T_SodaCan_Roughness.uasset",
+      "sha256": "f44c84d1844e6cafe9fe292d2d2f79921f83158773a0e7a2d87179b2c8100ea0",
+      "bytes": 8120446
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-SODA-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-SODA-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-SODA-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "CK-POTS-R01",
+  "models": [
+    "SM_CookingStewPot",
+    "SM_CookingStewLid",
+    "SM_CookingBrothSurface",
+    "SM_CookingClayPot",
+    "SM_CookingClayPotLid",
+    "SM_CookingHourglassFrame",
+    "SM_CookingHourglassSandLower",
+    "SM_CookingHourglassSandUpper",
+    "SM_CookingHourglassStream"
+  ],
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "sources": {
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/Upgrade20261130/kit_core.py": "776b1d110a0ab6c6814b9429062410529756a20420397c9525222a7075f1ce56",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_joinery_and_beds.py": "8e49fe0520df4bf03bb0bf79518401f3796be37b5ae235c5638e0849be75c800",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageTavern/PolishV2_20261201/build_v2_1f_kit.py": "1be35fa760f16c3a92242c3ff0ecac09978324053465e9dc36e64ad49f2fbdc4",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_cooking_props_and_stage.py": "662b0eb67824885209dde1599a498d2ddc42228b6d8ea5c498b9802ce920ce3f",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_claypot_and_soup.py": "3319cb25e6038643f1f85d00f0bfc3a0943294d8086642c62bd3c4150cd6a65a",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_cooking_hourglass.py": "c7e56747f531abce724f74971632083fbb14d6b9ac5f88b81046d1475533e739",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_aaa_seasonings_and_dish.py": "7c16b016d608390eba0c9796eec62a5c64f5252be2d7dfc1abcda16a01f03e3e",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_egg_and_tomato_eggs.py": "112e67028b3b73934da7c797f293d2d9ff3053b9a3100bcbf1cfcb8cefce9038",
+    "D:/FPS3D/FPSGAME/Tools/CookingWorkbench/author_heightmap_dishes.py": "47e45fe657eb9cef312e29ad68e7b30e4c1d493ad196164013c74e74babdf6f1",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_BC.png": "d49fd1769740304aa0620c718c3b1f9a57ee98c07216f4cd120eaf83f4a22c23",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_N.png": "78508da256bde42e33e68c92f5be9c92779b497ae7e3ece6456ef2b0f3538e6b",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Cook_ClayPot_ORM.png": "4d62ee6c5872b8f6a0908cd97c58e25522a9a924510ee9954751b580129883ca",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_BC.png": "f00f580061242507e5a228d7db45672425b56f2b2190a23f0f3de747a03646c8",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_HMask.png": "c3fe6fb7f7f894c24f1e354058a539f7a1919d86db89caf9a150c419121f7efb",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_N.png": "17b5ec050eb0fa30013a6a8e3a374f1c3231c3071f4c9d89445f5a1d83bc194e",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/ClayPotAndSoup/T_Dish_VegMeatSoup_ORM.png": "6f0529eae46dd4b256f25a24af69ba49f5bd3bcb9a5033a316770238a58e0374",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_BC.png": "0a865856e5304d9784fd3be37c9b7b37cf848db49f4acf10db5eed35e72fcf75",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_N.png": "898315c120ab7da7dde4bdc57d9385fb7d49da050d6f0d3b4abb64ce1d0883f8",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Hourglass/T_Cook_Hourglass_ORM.png": "b37199048d1418ce15bac538067bfe85314387af25c2f8dc6a667b04b49e1315",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_BC.png": "3ad469bf901a254118c4ba89b809e21610ee5cd3da74a99a2bf39c5a46d0e545",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_N.png": "12df9b44fc5ab059dd393a0ae6c56e5667cfed554e7db3cd448412d7e47b5603",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/CookingWorkbench20261207/SeasoningsAndDish/Textures/T_Cook_FoodDish_ORM.png": "95bcc00d9b8f6b998c9d85e898c5b2b4a8760d43072fe37d2a6dce1817bf7c0f"
+  },
+  "worker": "d7747cca0d668c854473991ed2c597a55c7eaff95f0caed6541745d8fd22b4c7"
+}

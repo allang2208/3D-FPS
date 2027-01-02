@@ -1,0 +1,29 @@
+{
+  "id": "CF-RIBS-R01",
+  "base": "LambRibs",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "channels": {
+    "Raw": {
+      "BaseColor": "T_RawLambRibs_BaseColor.png",
+      "Roughness": "T_RawLambRibs_Roughness.png",
+      "Normal": "T_RawLambRibs_NormalGL.png"
+    },
+    "Roasted": {
+      "BaseColor": "wktqbjzs_4K_BaseColor.jpg",
+      "Roughness": "wktqbjzs_4K_Roughness.jpg",
+      "Normal": "wktqbjzs_4K_Normal.jpg",
+      "AO": "wktqbjzs_4K_AO.jpg",
+      "Specular": "wktqbjzs_4K_Specular.jpg"
+    }
+  },
+  "files": {
+    "SourceAssets/LambRibs20261014/RawLambRibs_Editable.blend": "e071cd8a4aa8105c91910134dc042dbf5d4a8b080eb51dedab31b4fc18be3373",
+    "SourceAssets/LambRibs20261014/RoastedLambRibs_Editable.blend": "1816a04a64d739960f9586ce9376c82d41637c2718e6a0ef059ce7396bd3cbea",
+    "SourceAssets/LambRibs20261014/T_RawLambRibs_BaseColor.png": "fbb33a3bb206aa1b72e12f9e85f2c62e8fd9eee0c550b035bb08ece7fa64010a",
+    "SourceAssets/LambRibs20261014/T_RawLambRibs_Roughness.png": "df3541764085507f8ae8c00a9ece7735317761b7e2fe6b1fc0f56b7a0ff03981",
+    "SourceAssets/LambRibs20261014/T_RawLambRibs_NormalGL.png": "d2b369e8c46033fba037f84de46a4c177ff050610ccb91be1b7f772c920a0db2",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/Inputs/wktqbjzs_4K_AO.jpg": "20e7971c9bb0d7d9cb8be4dcce66125aca0efd4b56496b19d771743fe2e14984",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/Inputs/normal_delta.json": "def330b44f8ebf6a2828c72272b2ae9483894f8e1e778fde893f2ebbd495fdc2",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a"
+  }
+}

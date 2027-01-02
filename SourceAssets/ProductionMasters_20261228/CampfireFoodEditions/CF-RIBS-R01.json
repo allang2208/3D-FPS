@@ -1,0 +1,350 @@
+{
+  "id": "CF-RIBS-R01",
+  "title": "生熟羊肋排",
+  "baseline": "底册 75241fb655。roast_lamb_ribs 正式入口及后续修订。",
+  "scope": "核对两处失效导入引用、共用几何与生熟材质和烤叉定位。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_lamb_ribs",
+    "roasted_lamb_ribs"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/Audit/restore_inputs.py": "1f3ae402ba913b209e3b1a44f2f64a0f2065238195452aa1b31a74eba6c91af7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/ao-source.json": "f2133ebcd0364b9de2bb969f8072b2347326f777d91b818101529999a5ab3a97",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/compare.py": "59eba39145fcff90257ef302f24cbf9193383742102250d4d7867bb24d8a9770",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/Inputs/normal_delta.json": "def330b44f8ebf6a2828c72272b2ae9483894f8e1e778fde893f2ebbd495fdc2",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/Inputs/wktqbjzs_4K_AO.jpg": "20e7971c9bb0d7d9cb8be4dcce66125aca0efd4b56496b19d771743fe2e14984",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/inputs.json": "fc9f0c0546eaff0a25d137110f056a1fb8f2b443714afa0cbadb474c792f6f21",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/preserve.py": "ae622fc04955fcb510e16ca3a6dd6827e6c8c48c89be44ffd1677de993c1b233",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/README.md": "8acba41583841cdccb19699dbaff63947d7e52d1f0fcb85e43913c321be2e70c",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/rebuild.py": "a385fd1f3bb5231717e07e8242e3ccaac2bdf09661cda1720816f7cea9daa14b",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-RIBS-R01/SourceMap.json",
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/approved_settings.json",
+      "sha256": "293b3e80c0b11ec78e6fc1cd4a2f3115343f134416afd88a45b1e74374a07547",
+      "bytes": 309
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/asset-import-06.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/asset-import-07.txt",
+      "sha256": "42a5da55208d6531db10635b45a3f55c1ac7e0b3d99c7d8bd0957aea94259f85",
+      "bytes": 432
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/asset-import-08.txt",
+      "sha256": "42a5da55208d6531db10635b45a3f55c1ac7e0b3d99c7d8bd0957aea94259f85",
+      "bytes": 432
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/asset-import-09.txt",
+      "sha256": "9c37837cfc6eceb290f17aedac141a127d421ce62766a8b36ebf4a45ebb0faa0",
+      "bytes": 75946
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/author_lamb_grip.py",
+      "sha256": "2bd049457a618dedfa0cf5a8a0e2927f770eab16a7ed27e59fd8ca712b864cbd",
+      "bytes": 10287
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/before-sha256.json",
+      "sha256": "e9472e3946c90792df589e214d0136097ea88e5bb9e3d64ab4f946bbe13afd38",
+      "bytes": 1186
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/build_native.ps1",
+      "sha256": "03904b0523956427682677dac87c3d803bb29dc2fc8b37803474e542cb9eb4cf",
+      "bytes": 959
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/capture_build_evidence.py",
+      "sha256": "d21e448a276182eadc01482f4fd7fe700fe5f93ae18de739a8aa6fce3c378408",
+      "bytes": 1907
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/catalog-published.json",
+      "sha256": "37967dd75bb015c77017439023fb3118e1189ad4c11cfed5d207dbb8fb558d5b",
+      "bytes": 273
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/delivery.json",
+      "sha256": "64800b0be1007df26caf065240fef9fff5bf43892d72731a1786246eb2484558",
+      "bytes": 9544
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/editor-build-evidence.json",
+      "sha256": "dcfa818d4c7648e1200c050d2b775e18ede13b93485174a66c7aad77931f77ac",
+      "bytes": 2435
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/game-build.json",
+      "sha256": "28d6b35a1d38d157e52cfefdf08a826ee8450a715db3828d0517d22dcfdb716d",
+      "bytes": 18466
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/grip-production.json",
+      "sha256": "cac2d02f78959441e8ab5d00917c7acc62b122815ce83b52d89e85854e7d036a",
+      "bytes": 729
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/grip_profile.json",
+      "sha256": "c5fccc055eb43885c61a319e753b417daa5e2ae0457f557d78712f67d0158f4f",
+      "bytes": 4471
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/import_assets.py",
+      "sha256": "b17132fef96af475ffb177897984cab665106dc75c72e11961d7a438c829ec9d",
+      "bytes": 5560
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/lamb-geometry.json",
+      "sha256": "08ba46f7c5f841b80a46050a2567f5a4b04cb91d79b0c73a674e1463adc98cb1",
+      "bytes": 818979
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/offline-delivery.json",
+      "sha256": "8df76bbb130fbe12f94348e283a0b9350dfdabf7c6661989c5122233577c82bc",
+      "bytes": 3340
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/offline-static-review.json",
+      "sha256": "3a2986fa88464730ad05fd167b8faf06cb4913f786815cb4a3b8c1a03bec59a9",
+      "bytes": 1428
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/preparation.json",
+      "sha256": "f9a6647d67658c1c98b660945f8b088b412d2df769b4e094449b54304141728d",
+      "bytes": 986
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/prepare_assets.py",
+      "sha256": "b43c6a0d0de9a310e7a97ea845ecd0ede6158b884102173ebe554f9c202ec2f7",
+      "bytes": 8446
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/publish_catalog.py",
+      "sha256": "d64909fd115cd9b477c2fc3f1174a493a38b6b55c632810ef04e09f2c304a060",
+      "bytes": 4365
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/raw_lamb_ribs.png",
+      "sha256": "b6ed77d0ca5533299ce3ad163f215851dd59c4b14bf8cd6f17eba04a51f83eed",
+      "bytes": 72637
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/raw_lamb_ribs_Icon.blend",
+      "sha256": "afed72d9f94bd75244ef1af36862ce47269a516b8e37613ebb6a3f04d0101281",
+      "bytes": 2942077
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/RawLambRibs_Editable.blend",
+      "sha256": "e071cd8a4aa8105c91910134dc042dbf5d4a8b080eb51dedab31b4fc18be3373",
+      "bytes": 2940099
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/read_source.py",
+      "sha256": "fb85fdaec8f31df9062d35cb3c2b8805cfe4b124ecec285021048464d9b5056d",
+      "bytes": 2073
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/roasted_lamb_ribs.png",
+      "sha256": "434a46bccb4f537fd4b1a428c2d39739fb37bec89af0958e2e75aa4a4ac6f9b8",
+      "bytes": 81917
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/roasted_lamb_ribs_Icon.blend",
+      "sha256": "1d90c98ec9a313547c0eb393aae577a7a89511064be7dc4158776688623e182b",
+      "bytes": 5783384
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/RoastedLambRibs_Editable.blend",
+      "sha256": "1816a04a64d739960f9586ce9376c82d41637c2718e6a0ef059ce7396bd3cbea",
+      "bytes": 5781938
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/run_assets.ps1",
+      "sha256": "84d019d8cc7ae07cc945898f315024371d6574e9dbafa93af73fbb53dcd20d09",
+      "bytes": 3421
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/source-changes.diff",
+      "sha256": "059b4ebb534b4859b34409a31bfafd54a049326de3ef2b02b883c2d14f56914b",
+      "bytes": 66478
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/static-review.json",
+      "sha256": "bd9aef209d95cc6d435cc4599232adb3ef0e8ea1c1f5658acd0d462963856611",
+      "bytes": 4772
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/static_review.py",
+      "sha256": "4362dc400f7ad57dd927289e560295912b372fec3a4b581bbb18fff2c6437bc1",
+      "bytes": 5417
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/T_RawLambRibs_BaseColor.png",
+      "sha256": "fbb33a3bb206aa1b72e12f9e85f2c62e8fd9eee0c550b035bb08ece7fa64010a",
+      "bytes": 2388154
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/T_RawLambRibs_NormalGL.png",
+      "sha256": "d2b369e8c46033fba037f84de46a4c177ff050610ccb91be1b7f772c920a0db2",
+      "bytes": 3521972
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/T_RawLambRibs_Roughness.png",
+      "sha256": "df3541764085507f8ae8c00a9ece7735317761b7e2fe6b1fc0f56b7a0ff03981",
+      "bytes": 869297
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/ue-assets.json",
+      "sha256": "0f086bcca4372485a27e7f61ffd4366f016bb671bc215cd9c252c34185faa223",
+      "bytes": 1962
+    },
+    {
+      "path": "SourceAssets/LambRibs20261014/write_delivery.py",
+      "sha256": "90a3b5994e3ad512d3e3270c832edc634cb63709e22a982fe756aa28f3baaaf0",
+      "bytes": 3505
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_lamb_ribs.png",
+      "sha256": "b6ed77d0ca5533299ce3ad163f215851dd59c4b14bf8cd6f17eba04a51f83eed",
+      "bytes": 72637
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_lamb_ribs.uasset",
+      "sha256": "12e28ee31433b675140727fa69eca30aef73a8705672fdc663b1f359e7abe2c5",
+      "bytes": 79704
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_lamb_ribs.png",
+      "sha256": "434a46bccb4f537fd4b1a428c2d39739fb37bec89af0958e2e75aa4a4ac6f9b8",
+      "bytes": 81917
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_lamb_ribs.uasset",
+      "sha256": "192a1c0f86dae9bedb946152ca2db3c8f9e6a1b901cc3b4e3e3816ad4bfc5131",
+      "bytes": 88518
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/M_RawLambRibs.uasset",
+      "sha256": "5ba01d7ddbaf215c15594bc3dcd7fe5b219307566d69165d930f4976b3be2f24",
+      "bytes": 7164
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/SM_RawLambRibs.uasset",
+      "sha256": "b2b4b9c30f24c42b4c374bf8e3c95dfecfe13d231cac030b64fda91b024042ea",
+      "bytes": 531295
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/T_RawLambRibs_BaseColor.uasset",
+      "sha256": "8155ab2cd3b6c60d9e8e2cd09cfcf3076b7361f57d9943c07af50c689447201f",
+      "bytes": 2183017
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/T_RawLambRibs_Normal.uasset",
+      "sha256": "d5aba8418d00ac173054649af78f00643b95479a12c33c7cb6052091a7e57128",
+      "bytes": 3189140
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Raw/T_RawLambRibs_Roughness.uasset",
+      "sha256": "6ca337e82235a3543658b65ef487a5677e2c7893b474a7f45760afaae6a14ef3",
+      "bytes": 590040
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/M_RoastedLambRibs.uasset",
+      "sha256": "f0c5cd3c803ce2659bb12bd5c4a1dd4ae1aa716d0d03494d8a8cf44537d40a30",
+      "bytes": 8116
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/SM_RoastedLambRibs.uasset",
+      "sha256": "51fa77e3c48c2e25a483c657cc9505690e9d286e07c830b69ec6f74dd1281c16",
+      "bytes": 531344
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_AO.uasset",
+      "sha256": "3b83ba138ee1d38208b965dfb1a427cd0b9d47e4dadbcbd24b94ba130c8ee0c1",
+      "bytes": 2009636
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_BaseColor.uasset",
+      "sha256": "bbb3e51be2adccb679f858f5f2adc58a07071ac1f4581b17dd9cab58773e39f9",
+      "bytes": 996391
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_Normal.uasset",
+      "sha256": "fbd172e7216df61df09f9c15212a9fa36e718b4d2b4c1ad96a4e76dd5a768ce2",
+      "bytes": 2829182
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_Roughness.uasset",
+      "sha256": "76577c7b7984e347e6182a3930e9577fd11d3a07c07e11c2680094a2f3af33cb",
+      "bytes": 450841
+    },
+    {
+      "path": "Content/Items/Consumables/LambRibs20261014/Roasted/T_RoastedLambRibs_Specular.uasset",
+      "sha256": "f1328b6ac625d71c8676b27aa38ffc7ccab63d632584e83b4460ddcf1b5b4426",
+      "bytes": 1172063
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-RIBS-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-RIBS-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-RIBS-R01/RoastClose-20270101-01a2cd38",
+  "summary": "两件复建导出各 4976 顶点、9948 三角面。位置和有向面一致，八张生熟贴图匹配。 历史 FBX 路径已登记替代来源，未回写原包。",
+  "retained": "源几何相同，生熟材质和图标独立，保留烤叉锚点、环境遮蔽原图及导出标定。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

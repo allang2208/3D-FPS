@@ -1,0 +1,180 @@
+{
+  "id": "BRD-LOAF-R01",
+  "title": "普通面包制作源与原始材质",
+  "scope": "普通面包原扫描压缩包、可编辑工程、贴图、图标和碰撞。沿用 CK-BENCH-R01、CAT-COOKDONORS-R01 的工作台记录。 独立复建与正式复取，游戏资产只读。",
+  "baseline": "底册 0a874bcc8a。bread 正式入口与后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/inputs.json": "d8e37dc183c034d0c972c76bf5e95a7706568b83d0d76581f0d780dde200a049",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/produce.py": "c5dc09fadcaae0e45f37940bb1b67b31218acb4b10c8bec447c139dcbf1b3487",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/README.md": "94ca69f3c69414a4168f463d17f43d1a16c1aeec3b209c3a4450109ae77c95bd",
+    "Tools/AssetHygiene/SourceConsolidation/BreadCloseout/LOAF/rebuild.py": "284513eb36d444ed83a61e82ecf5ef85d33a042b09d7e8dfbb436aa6d95de5b7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "items": [
+    "bread"
+  ],
+  "materialized": {},
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/bread.png": "3bf842250d230c3f7fbd54be0ec3a1ec7545ef84086ca695a083b897a3cabce4",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/bread.uasset": "ba54ecdf4c7770c824be10b5acc79c49b6c83f6963da2a26dc27346c50908079",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Materials/M_Bread.uasset": "9820a0ed30be3139adc824c2eb39f6da17baa39d100cb0707fe3e8ec5280a973",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/SM_Bread.uasset": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Textures/T_Bread_AO.uasset": "5bf442120cc36b0b48f48792c044c213a09062a575783fc4c9f6b7dcc9419e09",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Textures/T_Bread_BaseColor.uasset": "5d2441f33909949f72fe9420da5884deda36f053c1d07864cbf51e4181742378",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Textures/T_Bread_Normal.uasset": "b86109de23c71ceb46b9f7c03713e1ec99ea655917d8fef2ef4dc588b9233cff",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Textures/T_Bread_Roughness.uasset": "3efc2a2cdfabd5fa2508c17e4e1d72b4062d01c2e6fed395e5abf927a77cc6d3",
+    "F:/FPSGAMEData/Content/Items/Consumables/Bread20261003/Textures/T_Bread_Specular.uasset": "7b357e2fd1c5f1102ae8cb669175e3a434764d6c94b289532d4139b6f92a05ee",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Bread_Authored.blend": "4415f442149763a3f7770551a745f3a66fc2a874df86d7426124f7b3b314e7f2",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Export/SM_Bread.fbx": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/import_receipt.json": "be277f97ce9628ba89ed09721b0b9a69175cf45b02b026705e047a8ebe818f8e",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/manifest.json": "1ddbcd333a8316374b3a971a470d81096a23dfad78bb9b6f4df4326a5526b55f",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High.fbx": "07dca278d58d15b0045aafef3b06fbcb8fd325704987e4777a146516e952d34c",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_AO.jpg": "6493d23bca88b9dab1ff93689811ef60d4d010bbe7446a26f5b793331c47e0ab",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_BaseColor.jpg": "4822cb9c4e48e3adee4abb9bb999b9dc76d9205c8b45a970ef2d0db0d7cd2362",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Bump.jpg": "48ebafb7faab4db874d10b61d47b0668caea8768e23c0317db2924c2de9a3b1c",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Cavity.jpg": "4fe7511cfa6015a6f60dcb1c0a33db7412f7d4a3bb158910efc6427c77756dbe",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Displacement.jpg": "e86a01195368b2eb556887842b471f1688dbe1aa895ce89f25b053e90abf4e5b",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Gloss.jpg": "2d0b002afb547cacf821c2c177ada551c5a30a190c7d393fa0688166250910b8",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Normal.jpg": "1d2bda17ded8ccbcb4e38aea48f4ea63107fa75e071fced3949381c20035995c",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Roughness.jpg": "a2eb2bd053bda1a5f7139d9cb8b38cfbd316382b12136d3df70fa0eb5d8cd859",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Specular.jpg": "7f883d53700b1ffc33d395f07c250edc03a6a4b809d73dd97719ebef87d5a506",
+    "D:/FPS3D/FPSGAME/SourceAssets/Bread20261003/Source/ukjkbef.json": "7877cd5a66c00a653cb854617cd8559a0f7fd2d4b73bbe7b2147a3676e1318ce",
+    "D:/FPS3D/资产/bread_ukjkbef_high.zip": "1fb83bd460058de927dad5638dc3cbc419977a6ef428f1e89968e31e8fed7740"
+  },
+  "baselineFiles": [
+    {
+      "path": "SourceAssets/Bread20261003/author_bread.py",
+      "sha256": "87d3a30fa0c4ef0948521fee79b84e1d334ca528fee1e331304628037dce02c9"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Bread_Authored.blend",
+      "sha256": "4415f442149763a3f7770551a745f3a66fc2a874df86d7426124f7b3b314e7f2"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/build_and_save.ps1",
+      "sha256": "5f5a58f0e441fa03b7fb03e4dfaea9b405a08e4739a6d06d6ffa6865ffcd9a2b"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/configure_food.py",
+      "sha256": "de9bb8d47f1070348362c1afc97fe07eb754c954d6a2022067633d38e8e62591"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Export/SM_Bread.fbx",
+      "sha256": "d3345118ac94fc5dfcd8005cbe2ce6985993bc37a3c61c48021e4f5caf2a2f10"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/import_bread.py",
+      "sha256": "e4e787643b5e641ef202f39a04b32c6874aa979efdb95293cc059bd0774a0d9b"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/import_receipt.json",
+      "sha256": "be277f97ce9628ba89ed09721b0b9a69175cf45b02b026705e047a8ebe818f8e"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/manifest.json",
+      "sha256": "1ddbcd333a8316374b3a971a470d81096a23dfad78bb9b6f4df4326a5526b55f"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/prepare_sources.py",
+      "sha256": "7d77282667386826307d3ed29c7338ad24ac6e1cdd0e647ac825078bff2e89b0"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High.fbx",
+      "sha256": "07dca278d58d15b0045aafef3b06fbcb8fd325704987e4777a146516e952d34c"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_AO.jpg",
+      "sha256": "6493d23bca88b9dab1ff93689811ef60d4d010bbe7446a26f5b793331c47e0ab"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_BaseColor.jpg",
+      "sha256": "4822cb9c4e48e3adee4abb9bb999b9dc76d9205c8b45a970ef2d0db0d7cd2362"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Bump.jpg",
+      "sha256": "48ebafb7faab4db874d10b61d47b0668caea8768e23c0317db2924c2de9a3b1c"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Cavity.jpg",
+      "sha256": "4fe7511cfa6015a6f60dcb1c0a33db7412f7d4a3bb158910efc6427c77756dbe"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Displacement.jpg",
+      "sha256": "e86a01195368b2eb556887842b471f1688dbe1aa895ce89f25b053e90abf4e5b"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Gloss.jpg",
+      "sha256": "2d0b002afb547cacf821c2c177ada551c5a30a190c7d393fa0688166250910b8"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Normal.jpg",
+      "sha256": "1d2bda17ded8ccbcb4e38aea48f4ea63107fa75e071fced3949381c20035995c"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Roughness.jpg",
+      "sha256": "a2eb2bd053bda1a5f7139d9cb8b38cfbd316382b12136d3df70fa0eb5d8cd859"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/Bread_ukjkbef_High_4K_Specular.jpg",
+      "sha256": "7f883d53700b1ffc33d395f07c250edc03a6a4b809d73dd97719ebef87d5a506"
+    },
+    {
+      "path": "SourceAssets/Bread20261003/Source/ukjkbef.json",
+      "sha256": "7877cd5a66c00a653cb854617cd8559a0f7fd2d4b73bbe7b2147a3676e1318ce"
+    },
+    {
+      "path": "D:/FPS3D/资产/bread_ukjkbef_high.zip",
+      "sha256": "1fb83bd460058de927dad5638dc3cbc419977a6ef428f1e89968e31e8fed7740"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.png",
+      "sha256": "3bf842250d230c3f7fbd54be0ec3a1ec7545ef84086ca695a083b897a3cabce4"
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/bread.uasset",
+      "sha256": "ba54ecdf4c7770c824be10b5acc79c49b6c83f6963da2a26dc27346c50908079"
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Materials/M_Bread.uasset",
+      "sha256": "9820a0ed30be3139adc824c2eb39f6da17baa39d100cb0707fe3e8ec5280a973"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/SM_Bread.uasset",
+      "sha256": "33cda30d734645645bf4c6cfff3c08f61b3ffd26d57e8770bfa4add601998d5a"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_AO.uasset",
+      "sha256": "5bf442120cc36b0b48f48792c044c213a09062a575783fc4c9f6b7dcc9419e09"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_BaseColor.uasset",
+      "sha256": "5d2441f33909949f72fe9420da5884deda36f053c1d07864cbf51e4181742378"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Normal.uasset",
+      "sha256": "b86109de23c71ceb46b9f7c03713e1ec99ea655917d8fef2ef4dc588b9233cff"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Roughness.uasset",
+      "sha256": "3efc2a2cdfabd5fa2508c17e4e1d72b4062d01c2e6fed395e5abf927a77cc6d3"
+    },
+    {
+      "path": "Content/Items/Consumables/Bread20261003/Textures/T_Bread_Specular.uasset",
+      "sha256": "7b357e2fd1c5f1102ae8cb669175e3a434764d6c94b289532d4139b6f92a05ee"
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-LOAF-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/BreadClose-20270101-01a2cd38/BRD-LOAF-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/面包与法棍/BRD-LOAF-R01/BreadClose-20270101-01a2cd38",
+  "summary": "普通面包 5064 面、单凸包、五张导入原图与图标均已比对。原归档 11 个成员均在，保留独立工程和烹饪台共用取用。",
+  "retained": "保留扫描归档、可编辑母版、五张原图和额外扫描层；烹饪台共用圆面包，不改其他用品。",
+  "restore": "分别按 Baseline、Tools 卷的 verified.json 和 manifest.json 在空目录选取，生产取用路径优先以本索引和正式复取回执为准。三份修订脚本和法棍恢复原图取 Tools 卷新件，地牢事件及其他共用文件仅供定位，禁止批量覆盖。",
+  "runtimeTested": false
+}

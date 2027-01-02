@@ -3,10 +3,20 @@ import bpy, json, sys
 from pathlib import Path
 from mathutils import Vector
 src=Path(sys.argv[sys.argv.index('--')+1])
-out=src/'Icons'
-out.mkdir(parents=True,exist_ok=True)
+def workspace(folder):
+    root = folder.resolve()
+    project = Path(__file__).resolve().parents[4]
+    for data in (project/'Content', project/'SourceAssets', project/'Tools',
+                 Path('F:/FPSGAMEData/ArtProduction/SourceAssets')):
+        if root.is_relative_to(data.resolve()):
+            raise ValueError('Select an empty, independent work directory')
+    return root
+
+
+out=workspace(src)/'Icons'
+out.mkdir(parents=True,exist_ok=False)
 variants=json.loads((Path(__file__).resolve().parents[1]/'bands.json').read_text(encoding='utf-8'))
-bpy.ops.wm.open_mainfile(filepath=str(src/'WovenScroll.blend'))
+bpy.ops.wm.open_mainfile(filepath=str(src/'WovenScroll.blend'), use_scripts=False)
 sc=bpy.context.scene
 for c in sc.collection.children:
     c.hide_render=c.hide_viewport=c.name!='LOD0'
@@ -66,6 +76,8 @@ for axis in [(1,0,0),(0,1,0)]:
     cam.location+=d*((max(p)+min(p))*.5)
     if axis[1]:
         lens.ortho_scale=(max(p)-min(p))/.918
+if {k:v['icon'] for k,v in variants.items()} != {'EnchantBlue':'magic_scroll_realistic_v1','DesignGold':'mod_blueprint_special','DesignRed':'mod_blueprint_legendary'}:
+    raise ValueError("Unexpected source set")
 for variant,spec in variants.items():
     scroll.data.materials[0]=bpy.data.materials['MI_'+variant]
     sc.render.filepath=str(out/(spec['icon']+'.png'))

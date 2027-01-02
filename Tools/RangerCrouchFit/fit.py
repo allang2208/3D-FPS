@@ -8,7 +8,7 @@ import numpy as np
 from mathutils import Matrix,Quaternion,Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/RangerCrouchFit20261021'
+P=Path(__file__).resolve().parents[2];R=P/'SourceAssets/RangerCrouchFit20261021'
 sys.path.insert(0,str(P/'Tools/BlueMageRobe'))
 from geometry import normals,norm_weights,blend_weights
 from geometry import boundary

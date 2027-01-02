@@ -1,0 +1,66 @@
+{
+  "slots": [
+    "PW_wood",
+    "PW_endgrain",
+    "PW_SurfaceAtlas",
+    "PW_PrintedLabels",
+    "PW_Display",
+    "PW_DisplayGlyph",
+    "PW_glass",
+    "PW_greenliquid",
+    "PW_clearliquid",
+    "PW_redliquid",
+    "PW_blueliquid",
+    "PW_amberglass",
+    "PW_Herbs",
+    "PW_LampDiffuser"
+  ],
+  "screens": [
+    1.0,
+    0.55,
+    0.24,
+    0.095
+  ],
+  "package": "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody",
+  "materials": [
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain",
+    "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs",
+    "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser"
+  ],
+  "legacy": "f8335f7ddfba64c0c34a4f42ae168416e57c86be6949b2b3d00048217c68b477",
+  "kind": "FW-POTION-R03",
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "source": {
+    "Meshes/SM_AlchemyBody_LOD0.fbx": "1166eae72aa8570baf624e48cbb12843de261482920e6cbd490076a6a080b29b",
+    "Meshes/PotionWorkbench_R2_Master.blend": "90ccbf971d2c8bf3d3226c84667f409462636ec2d27e2dfed376aaf352df2d88",
+    "Textures/T_PW_MicroDetail_R2_Mask.png": "ff3264d2ef190a911f9b7184a4e23ebe3dfebdd85e6b9b628b5412b17e1e04e2",
+    "Textures/T_PW_MicroDetail_R2_Normal.png": "bad41684197cc6cd98f982c8e220fb01be6c8e2a8eff76e79caffb1f33e83233",
+    "Textures/T_PW_PrintedLabels_R2_BaseColor.png": "37e5cb41460cfa5248293374acf066f695dc5dfec975aaca6a6ec6f804e7e97d",
+    "Textures/T_PW_PrintedLabels_R2_Normal.png": "a92fd13f54a519ab44955588b48a06cd5464ec0cac08dbc5d1de0a4099db3f7a",
+    "Textures/T_PW_PrintedLabels_R2_ORM.png": "b8ce33fd246af86e49993eed9d709707723c2f84705309e390751b044f2cc2be",
+    "Textures/T_PW_SurfaceAtlas_R2_BaseColor.png": "de8a6cbc1c7c184d4d976d978bda9bbda604343e8f0a6b68e3351634c8aaddce",
+    "Textures/T_PW_SurfaceAtlas_R2_Normal.png": "d668abfd12d831af194ba5fdf64c720fdef22b6de1cbc69a63ad81436432b8fc",
+    "Textures/T_PW_SurfaceAtlas_R2_ORM.png": "e5b42302df4fa532487c0f768a072f46ff31be51f10d2b112d7f7eeab6f07441",
+    "Textures/T_PW_WalnutEndGrain_R2_BaseColor.png": "24a8150956069d3d143cad4425629675ec25e691bc052694c1fa09066a83e886",
+    "Textures/T_PW_WalnutEndGrain_R2_Normal.png": "79960151fd51c0ce4a6acef4847009459afcddddaa7c5c02fb88911bc55771d7",
+    "Textures/T_PW_WalnutEndGrain_R2_ORM.png": "011a12953c100df49cd14f8e94cefe2a13ddc50aeeaad871842034d5a48124b9",
+    "Textures/T_PW_WalnutPlank_R2_BaseColor.png": "733c3170296f6ab9841f8ae73240aa7cc6094694470e12935c4459ee10c34d72",
+    "Textures/T_PW_WalnutPlank_R2_Normal.png": "8dc85b19766cab232f0e6a474543b30e280d3e286ddc352c45f6797d4dbdef36",
+    "Textures/T_PW_WalnutPlank_R2_ORM.png": "a8f5c79ac2cfe63a83e644ba6f0dc2e70504290edf6856bf0e37d847da376e75"
+  },
+  "library": {
+    "LICENSE.md": "f03037ca7bad1e3eb7f4a63fa6084a8baabd5ba30d3c239a9a7f35705d873e26",
+    "meshopt_simplifier.mjs": "c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed"
+  }
+}

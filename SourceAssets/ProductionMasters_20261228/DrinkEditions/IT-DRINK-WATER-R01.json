@@ -1,0 +1,241 @@
+{
+  "id": "IT-DRINK-WATER-R01",
+  "name": "矿泉水",
+  "item": "mineral_water",
+  "base": "底册 453f07052a。MineralWater20261003 的定稿与 mineral_water 现役映射。",
+  "scope": "整瓶、半瓶及分件，追溯缺失 Fab 依赖，建立不依赖旧缓存的生产入口。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/README.md",
+  "content": "/Game/Items/Consumables/MineralWater20261003",
+  "method": "已迁移",
+  "summary": "全瓶、半瓶、瓶壳、盖及液体共 83 组 FBX 数组一致。新入口按正式瓶标复建，脱离缺失的 Fab 缓存。",
+  "retained": "矿泉水以现有可编辑母版及正式瓶标为准。旧 Fab 原始工程未找回，旧母版中的早期标签不再作为正式标签。保留全瓶和半瓶分支。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/compare_fbx.py": "23023d96fe367c8476dde8c96d3c3fd4f6940865b6c6d0c0bfcdf104949c45ef",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/export_blender.py": "09538200623ab52db57192b607f16a12186344f9951c645eb0499f64ce2181cc",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/inputs.json": "1da41b969354c36263529cdb9bdff1bbd74cef5ca9b1611e0e1119bca250dd21",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/README.md": "018e7ad6c89e0e924a42d936c184a37a95ad62df0318c541696f853537a47e0d",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/WATER/rebuild.py": "c3370e523252c864ab05902b775fc090fd98e83674b3401e3d6f2d62784a34b8"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/author_water.py",
+      "sha256": "d3e46dd6fc75eeda85759cf6c9e220952efd01aa228edfa5553902415c409afa",
+      "bytes": 9655
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/configure_item.py",
+      "sha256": "644158520422ed4e9ba2a973245e53cb2a1e240a57f93f3f531c27512016410d",
+      "bytes": 2449
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Export/SM_MineralWater_Cap.fbx",
+      "sha256": "43eb46d4302a596165b19b2d7573f44d4c5b800e07ea2b92b1d0b526cfda43d5",
+      "bytes": 2869884
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Export/SM_MineralWater_Full.fbx",
+      "sha256": "7584cc6fbbddb0ecd4bf6fe22dff1b44f34a31e700ba4d64c6080600405d40e0",
+      "bytes": 5658652
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Export/SM_MineralWater_Half.fbx",
+      "sha256": "17affe84a6c701e465a5b0dda06b7314086c0cb1e5045b393b8fb8df5ce40806",
+      "bytes": 5650380
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Export/SM_MineralWater_Liquid.fbx",
+      "sha256": "f94452853afe3804d1ae504551974d6e49b8d816d5a7e624b450b8fc13b44c39",
+      "bytes": 45484
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Export/SM_MineralWater_Shell.fbx",
+      "sha256": "e4855651201b891669791da9ec0f85cae2a881a1bbdd3fe7d453426f576ec88a",
+      "bytes": 2696796
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/import_receipt.json",
+      "sha256": "2db82871ebfc258b8cbf328840d89f745b5b1d71a5f7c27c8fd18b3064566756",
+      "bytes": 1922
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/import_water.py",
+      "sha256": "5edff66cf9cc044eeb8fb29dee5358e5b0180d672956ccb8216b9f951a254749",
+      "bytes": 7683
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/make_label.py",
+      "sha256": "b83d6f008edd6c84d894bf82a4807a9f3f8cd23e05150f477af39e9dae0e2bc5",
+      "bytes": 1310
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/manifest.json",
+      "sha256": "cc147556283ea905bc20284658920d1c0b53662fdf84e3777448fda4d6248833",
+      "bytes": 1754
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/MineralWater_Authored.blend",
+      "sha256": "2251723293c5d61920d852e18c291cc3b3c5fd95a1461c87848533fb1b72ec0e",
+      "bytes": 32133513
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/read_loaded_bottle.py",
+      "sha256": "9709134139c3b6f0efb39caddef6bd87040acb6b64581c045fe5655f58d237e6",
+      "bytes": 2937
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/read_source.py",
+      "sha256": "aa4d3b257559e4fdae9777f3699e1664f3e536d805cac746e52f2d507208e2a1",
+      "bytes": 918
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/source_geometry.json",
+      "sha256": "a7d8a5a38edd85723b34fd634c2c917ed7c65a5093c920f15be1d9215ec92bb8",
+      "bytes": 13505
+    },
+    {
+      "path": "SourceAssets/MineralWater20261003/Textures/T_MineralWater_Label.png",
+      "sha256": "99d8e440e43ae73062eb32694a9f028af60ea47935bac95973d6c2a96bf81ab2",
+      "bytes": 24789
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/mineral_water_full.png",
+      "sha256": "2b0ca6a9d7abbbedd8c0dc9563d95f3dc0172f7ccf6ef5f507a985f430a673bc",
+      "bytes": 197471
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/mineral_water_full.uasset",
+      "sha256": "8bec0d0fdf400143e41ff9e2b8ca1b951f854a3a725f9e236ce18ece25dd009a",
+      "bytes": 186483
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/mineral_water_half.png",
+      "sha256": "8c5ef968e6cfe6fd1d9ea9521eff73ebd5c320ed65721ff44c5584f345059787",
+      "bytes": 195360
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/mineral_water_half.uasset",
+      "sha256": "cd6e3478838fa7796b35eabe551034533a5db7e109f77612ff194b9fc0187a43",
+      "bytes": 184800
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Cap.uasset",
+      "sha256": "68c39128514a5a623c6cd4488032929fcb4ac1944258219ecfe442929ee3940c",
+      "bytes": 9482
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Label.uasset",
+      "sha256": "22af534e11e15439f1c0d3da07405a91307307310244de941796fa7e8cff1c5f",
+      "bytes": 10208
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_Liquid.uasset",
+      "sha256": "d7961c210ead6b897e37b3a0ce2f2ecd58616de7ed5dfc6881f01c5844d14320",
+      "bytes": 18469
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/Materials/M_MineralWater_PET.uasset",
+      "sha256": "bc7bfbfe8428cf6a6743ee2121ee28f221259c8a68419447d8b086aac2d38b6c",
+      "bytes": 11068
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/SM_MineralWater_Cap.uasset",
+      "sha256": "33435c2c41fc890b67179a2ba2253957e5aa59896c12895e6ef3016a83372356",
+      "bytes": 2356472
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/SM_MineralWater_Full.uasset",
+      "sha256": "f72b075ea2042c1f0a23461683143e32ae8caa41682f263081c65184a1dda2a9",
+      "bytes": 5090789
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/SM_MineralWater_Half.uasset",
+      "sha256": "bd81973bf1c03cc8c18a6677ec7d99981b9ed6b8c1534c127f8a3e2d533dcc4b",
+      "bytes": 5093590
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/SM_MineralWater_Liquid.uasset",
+      "sha256": "790f4a2d13662b2ce16bb825d23662ecbf5a42f453669237ed982e5ec16e2fbc",
+      "bytes": 104819
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/SM_MineralWater_Shell.uasset",
+      "sha256": "e2e56d5e1553814dce89f056e9bf1079e422fbca2176eadd15cb806707df5499",
+      "bytes": 2824161
+    },
+    {
+      "path": "Content/Items/Consumables/MineralWater20261003/Textures/T_MineralWater_Label.uasset",
+      "sha256": "116640ab779d29b494fe7b982e4e12b9379548d0627af403809a58060d009ff9",
+      "bytes": 34798
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-WATER-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-WATER-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-WATER-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

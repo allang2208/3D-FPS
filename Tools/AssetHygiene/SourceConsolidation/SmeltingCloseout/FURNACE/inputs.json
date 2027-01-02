@@ -1,0 +1,9 @@
+{
+  "id": "SMT-FURNACE-R01",
+  "author": "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/export_master.py",
+  "files": {
+    "Tools/AssetHygiene/SourceConsolidation/SmeltingCloseout/FURNACE/export_master.py": "424ef6cd075f19cea95e596553bbecc2a139e4dfc25f8e5a6f0f094ccc163504",
+    "SourceAssets/BlastFurnace20260923/Authored/BlastFurnace.blend": "7855281e61e921b2ba414e82cc54a417af5fc1c7b50b51a3bf6f27d856be7cbf"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5"
+}

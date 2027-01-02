@@ -1,0 +1,421 @@
+{
+  "id": "CF-SAUSAGE-R01",
+  "title": "生熟香肠",
+  "baseline": "底册 3a1e047641、5e24969ff5。roast_sausage 正式入口及后续修订。",
+  "scope": "恢复两处失效引用对应的可编辑来源，保留后续修正。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_sausage",
+    "roasted_sausage"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/Audit/restore_inputs.py": "1f3ae402ba913b209e3b1a44f2f64a0f2065238195452aa1b31a74eba6c91af7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/compare.py": "59eba39145fcff90257ef302f24cbf9193383742102250d4d7867bb24d8a9770",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/preserve.py": "ae622fc04955fcb510e16ca3a6dd6827e6c8c48c89be44ffd1677de993c1b233",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/rebuild.py": "a385fd1f3bb5231717e07e8242e3ccaac2bdf09661cda1720816f7cea9daa14b",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RIBS/worker.py": "01c8c1472e599d4777cb243d0cd5705d3fc39bfae2b46d2cc991a481b81d687a",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/ao-source.json": "f52ec87353f590955c95805be3e62ef4c42b2c8c6ece49a169f0b5fade299352",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/Inputs/normal_delta.json": "463b68ebf48fbd8a6a3a202378e6c9fd2c3d1f996d8a13d3c607ab3ae67284e4",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/Inputs/wjojcfp_4K_AO.jpg": "d031a56939e651e90513ab91dba791bb010aee2f8befb827514c3ff0f1ef63fc",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/inputs.json": "a5dadf46c796636fd5860c00cac3195f88a03326eb624ffdca3b07d0aad990fa",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/README.md": "7739ff0a7691b51702ee6dd382dddf4fc697598fe259404509ba67631e1e841b",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/SAUSAGE/rebuild.py": "69da584d147a1d07ca2e0fc196ef321e012459a2898611a550f868b2f65745bc",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-SAUSAGE-R01/SourceMap.json",
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/approved_settings.json",
+      "sha256": "e2958aa2a4d6cf28b78656616b81f6b96ea18ecee2e9b3475636c10486cd0475",
+      "bytes": 303
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/asset-import-01.txt",
+      "sha256": "eac35d4299a5d812926b1b43a346bf26a61c0cd832e9840174fff721cf22145e",
+      "bytes": 74056
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/author_sausage_grip.py",
+      "sha256": "78ced825b472f0d5daabec35f82a6270836c3ee933e8eaee021fcd51ce8872f7",
+      "bytes": 10707
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/before-sha256.json",
+      "sha256": "86ec594a6c91fd10e2698d5ce0d7bc8e6994c755f2d750d84d452a4bf424f76b",
+      "bytes": 1186
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/build_native.ps1",
+      "sha256": "f1621f0a989ab71590e606af89cd401b39416139fe7569a5345bdbdb444bf8f9",
+      "bytes": 958
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/capture_build.py",
+      "sha256": "e023ab2b5bc22241837df207c137866e879e048537f8bea118b0a1c097c9283a",
+      "bytes": 3066
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/catalog-published.json",
+      "sha256": "a056c88d5f8b6cdefd092872ace17215bb79fd40d8689e1475f2f61b7d71b1b8",
+      "bytes": 267
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/delivery.json",
+      "sha256": "9b16928b546f531d9597903ebf38ccba557664688a5654ec8d0dba1961651da7",
+      "bytes": 12421
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/editor-build-evidence.json",
+      "sha256": "ba8e60e90c154e72f833249c798f8f75e5de7f7cc385b2055c6894fb6dc657dd",
+      "bytes": 691
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/editor-build-failure-02.json",
+      "sha256": "ba8e60e90c154e72f833249c798f8f75e5de7f7cc385b2055c6894fb6dc657dd",
+      "bytes": 691
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/editor-build-failure.json",
+      "sha256": "286bfaf96408caeaed3d77040443bd82207c22208e9e957bbb368c77ffac86ab",
+      "bytes": 904
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/game-build-evidence.json",
+      "sha256": "0cc28c6374961959b68c75f47982325d78462170a5494f2955353118dbfa9b95",
+      "bytes": 2219
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/grip-production.json",
+      "sha256": "e2aa31b889a1bec836afead3c90e172ae847b55a4a40a90ee8cf060c667906fd",
+      "bytes": 799
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/grip_profile.json",
+      "sha256": "3deb08a20c0ad1d5d2f48f04808645498a220a2519f686dc605745206f72f6df",
+      "bytes": 4788
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/import_assets.py",
+      "sha256": "eff08f720817510855e318656fc897478493972cc81ff1deeb9fb3669ed85f31",
+      "bytes": 5631
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/preparation.json",
+      "sha256": "a0b99083fcfc3e730e0928d1afe21b2209e0030be499dd94b53b9d5f01a21fbb",
+      "bytes": 979
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/prepare_assets.py",
+      "sha256": "32f93d6ae81353c1ff37c4670b2b7de8dfe138cf6cd637bd5636a6f40ec63873",
+      "bytes": 8659
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/publish_catalog.py",
+      "sha256": "c17723b59d6c5871c700e044086022e45bf914baa9ec445ff6d1421540874bcb",
+      "bytes": 4070
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/raw_sausage.png",
+      "sha256": "30e1a1b818057138734e5e10f141e7c07cb5fe82dccec4e9c9506dcbb743dd5e",
+      "bytes": 51966
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/raw_sausage_Icon.blend",
+      "sha256": "67f5d45ee89bb4d937d6abd6ef212ddcb17e0fe09c2ed235c2805aa338364ebe",
+      "bytes": 2703628
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/RawSausage_Editable.blend",
+      "sha256": "88b4565fda2d53d63f9dce657dbca2e1d4b7b51997a7b99e1eaafa72e818bb86",
+      "bytes": 2701360
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/read_source.py",
+      "sha256": "9956acc86806d174e9caa21c87d52b277606d68dfc97d4f094c28327f509040e",
+      "bytes": 2123
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/roasted_sausage.png",
+      "sha256": "bc119c1faadf58e2ac60815c1575c83a8527369beabb59b501dcd9805117ba92",
+      "bytes": 59049
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/roasted_sausage_Icon.blend",
+      "sha256": "9dd276145c3bf1033236b0e5eb6c1375ba8565bd49324aa1d5a103049f815b84",
+      "bytes": 6278702
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/RoastedSausage_Editable.blend",
+      "sha256": "3204ece4fe05a344527c25e4bb9de2328c08eed41e69212ece2dde137dc593cc",
+      "bytes": 6277334
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/run_assets.ps1",
+      "sha256": "42476b99d515f86e266dda333b66bd29495d8de8dbc8e0afdd928b56e5c9230d",
+      "bytes": 3417
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/sausage-geometry.json",
+      "sha256": "efebdf6b4bc66e9f428b8e829efd7694517780f8130216653fa6724ca09cd707",
+      "bytes": 419229
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/setup_authoring.py",
+      "sha256": "34cdf8571c372d1b4758eced9b546c36b67e558c37c65d4a2a033313b0eaabe9",
+      "bytes": 4206
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/source-changes.diff",
+      "sha256": "af7d68023d366c10bc8154bec67c0be2796a5655b04fc84904f287d1f4053a7d",
+      "bytes": 23432
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/source-sha256.json",
+      "sha256": "4afdbe1af6bd74202dc04a755535f2cdb3ce0be0ba1084b80435ac2c98d94bb1",
+      "bytes": 962
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/stamina-buff-readonly-findings.md",
+      "sha256": "052c69a5bbd783b28d3bdd1cec641e7eed92429b9092f0749c48d26247ed4938",
+      "bytes": 3302
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/static-review.json",
+      "sha256": "2f0f508d0892805070d40cef59d1c50340a4cf30206225e8bd5a6ded3f9b38ad",
+      "bytes": 5322
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/static_review.py",
+      "sha256": "1ae47baf3bcf0e73ce978897bb1142e12ba9fd61e06bab54b33f0829d84962c3",
+      "bytes": 6456
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/T_RawSausage_BaseColor.png",
+      "sha256": "bc852fa9fc910055672e944b0a93ae08af4a929df0ed894c30eb131c56d76f86",
+      "bytes": 2406967
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/T_RawSausage_NormalGL.png",
+      "sha256": "3dc60bf9a944df2d64fb6889fe781d5f0e0895c2a2f80865d44a6816f2690ce9",
+      "bytes": 1207611
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/T_RawSausage_Roughness.png",
+      "sha256": "ca22efb4766c5338126cf99d6c3462de9bd8bbbdb99cebaf20e9314278b8eb56",
+      "bytes": 684037
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/ue-assets.json",
+      "sha256": "14150acc389005f8015ea0f111819d4d3819d24f635421ac9b89e479e7698ef4",
+      "bytes": 1934
+    },
+    {
+      "path": "SourceAssets/Sausage20261014/write_delivery.py",
+      "sha256": "d835e0da88687643c54de45f6f912494bdc66466adb4ab9df1aa7dad21603ff0",
+      "bytes": 3436
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/before-sha256.json",
+      "sha256": "168ecaa46dca9d6ffd49d624a2766a7e5ea88678aa59c6466e763df85ee2de40",
+      "bytes": 1775
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/build_native.ps1",
+      "sha256": "a7fb56750ae5984e209d7d6a659287056e22f7778f5278809436956dda7d271f",
+      "bytes": 1282
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/capture_build.py",
+      "sha256": "32dd5b93f0d8832a3448e2fd52fe2b3046310f1e9f84d2ea5482be3500983519",
+      "bytes": 2824
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/delivery.json",
+      "sha256": "f88384377d6ed7450c131c551a1cc2df46574b327f3e403f2ef6dd8895765ca3",
+      "bytes": 13255
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/editor-build-evidence-before-death-pause.json",
+      "sha256": "7b95e6f259c2a003e6da15cdd6a005d56a3373a687ac400dab846fcc417b1732",
+      "bytes": 4159
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/editor-build-evidence.json",
+      "sha256": "6a600261a666c5096857f77663d77101c5eabbb97e158cdfad160ad29ae30ab9",
+      "bytes": 4180
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/editor-build.json",
+      "sha256": "16a0c7632cab49d5a9bff34d185f71021e3f2f5be132a75a49786f831af0921a",
+      "bytes": 18368
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/game-build-evidence.json",
+      "sha256": "8ad78d960da97e677ceeda370e690c85f421830dd1df53ab4ddcd299459c6485",
+      "bytes": 4147
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/game-build.json",
+      "sha256": "df997e4108c6813554ff7fb71f5f21dd1ffb07bb4420203ff72820a204119299",
+      "bytes": 18733
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/implement.py",
+      "sha256": "c6e350612b7f5dc2c9cbb4fbb93d3d65088ce39ce7a7086d9e7a7c9a25538591",
+      "bytes": 12202
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/source-changes.diff",
+      "sha256": "e5c02853c5976025646bcb46f6916e8ebb794994128fd2c015a87e5a1d082ed7",
+      "bytes": 18746
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/static-review.json",
+      "sha256": "7055ef543b22c16c7c0bd51c2fa6af896016e9e2c8b4ffcd73495b48f648446e",
+      "bytes": 5463
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/static_review.py",
+      "sha256": "aa7a8b1534c76d23b802cf92a1956895c525097c08392d7fb8bf4fdcf67224b5",
+      "bytes": 6911
+    },
+    {
+      "path": "SourceAssets/SausageRecovery20261014/write_delivery.py",
+      "sha256": "62445cd463d61911acc58616016b6f64570dd392726f36050389d6d02aa8e9e7",
+      "bytes": 2521
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_sausage.png",
+      "sha256": "30e1a1b818057138734e5e10f141e7c07cb5fe82dccec4e9c9506dcbb743dd5e",
+      "bytes": 51966
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_sausage.uasset",
+      "sha256": "fcb196781c0302733e4f02a7044526a8e6e9aca78086b5e31bd1be3c5c7170d6",
+      "bytes": 59586
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_sausage.png",
+      "sha256": "bc119c1faadf58e2ac60815c1575c83a8527369beabb59b501dcd9805117ba92",
+      "bytes": 59049
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_sausage.uasset",
+      "sha256": "e0c7ba91150e658a443e1601cbcd007b3eb4ea6c56deaa16d5d8ebca86e39547",
+      "bytes": 64441
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/M_RawSausage.uasset",
+      "sha256": "71f13f2625af988a1b67a9e325c68096d74e905a1ff8af2ecd5982eb58ffad1c",
+      "bytes": 7148
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/SM_RawSausage.uasset",
+      "sha256": "3721e637e9c3a655160367f67c5359b14614c3e3743cbecce61661655209e1ab",
+      "bytes": 215444
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/T_RawSausage_BaseColor.uasset",
+      "sha256": "c5df58e643020da7f7278011ccde81a18ec9e9f70c82daebbb758d91234dad68",
+      "bytes": 2224309
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/T_RawSausage_Normal.uasset",
+      "sha256": "cb694e91bd4b33606001c144ee83744fe0b13431f723204599b5c9709bf93e3c",
+      "bytes": 889656
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Raw/T_RawSausage_Roughness.uasset",
+      "sha256": "96afbe22fdc65f5311e41d483a158fda0c33c759abbc77590bebcae008095ef8",
+      "bytes": 467371
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/M_RoastedSausage.uasset",
+      "sha256": "74016acd3509d5b45a806ce15dad7fc515742a4907543b08c052202dfb143496",
+      "bytes": 8094
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/SM_RoastedSausage.uasset",
+      "sha256": "23fe4413e0db4423a23253f2d0575e3d5898ff6e05b4d3798f75cb46caf3428d",
+      "bytes": 215493
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_AO.uasset",
+      "sha256": "7c6a0e1b585f1605ff83ecc69afd7518b576e8580f38e91c8e20f090e68ad09a",
+      "bytes": 2139767
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_BaseColor.uasset",
+      "sha256": "b81f198b43bd3b57975dfe4c143bf59a0667213d24f3ea4cd9615d763dc01742",
+      "bytes": 853721
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_Normal.uasset",
+      "sha256": "47a0805b7677174eaa22ed86fb489c08d561bc1aeaddf135c19a10cc2c0c1e8d",
+      "bytes": 2967007
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_Roughness.uasset",
+      "sha256": "2a16cc6063c39d08cfbbb5631c53d5002d521fac6d9745e2a4c1353ae707cade",
+      "bytes": 978272
+    },
+    {
+      "path": "Content/Items/Consumables/Sausage20261014/Roasted/T_RoastedSausage_Specular.uasset",
+      "sha256": "26c156bb407a12278a3656fb85cdf5c33a63171bed2a5fa1fb0e3e52f7ac4fd8",
+      "bytes": 1350062
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-SAUSAGE-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-SAUSAGE-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-SAUSAGE-R01/RoastClose-20270101-01a2cd38",
+  "summary": "两件复建导出各 2527 顶点、5050 三角面。位置和有向面一致，八张贴图匹配。 历史 FBX 路径已登记替代来源，未回写原包。",
+  "retained": "生熟材质用独立配置。保留 SausageRecovery20261014 的后续修复、握持和碰撞记录。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

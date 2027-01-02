@@ -5,9 +5,26 @@ from math import sin, cos, pi, exp, sqrt, tanh, atan2, ceil
 from mathutils import Vector, Matrix
 
 HERE=Path(__file__).resolve().parent
-root=Path(sys.argv[sys.argv.index('--')+1])
+def workspace(folder):
+    root = folder.resolve()
+    project = Path(__file__).resolve().parents[4]
+    for data in (project/'Content', project/'SourceAssets', project/'Tools',
+                 Path('F:/FPSGAMEData/ArtProduction/SourceAssets')):
+        if root.is_relative_to(data.resolve()):
+            raise ValueError('Select an empty, independent work directory')
+    return root
+
+
+root=workspace(Path(sys.argv[sys.argv.index('--')+1]))
+for output in [root/'geometry.json', root/'WovenScroll.blend']:
+    if output.exists() or output.is_symlink():
+        raise FileExistsError(output)
+for suffix in ('BC','ORM','N'):
+    image_path=root/'Textures'/f'T_WovenScroll_{suffix}.png'
+    if not image_path.is_file() or image_path.resolve()!=image_path:
+        raise ValueError(image_path)
 fbx=root/'FBX'
-fbx.mkdir(parents=True,exist_ok=True)
+fbx.mkdir(parents=True,exist_ok=False)
 variants=json.loads((HERE.parent/'bands.json').read_text(encoding='utf8'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0

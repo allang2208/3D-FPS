@@ -1,0 +1,48 @@
+{
+  "id": "WD-STOCK-R01",
+  "stage": [
+    "Content/ColdSteelData/woodworking.json",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/stock_surface.hlsl",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/author_materials.py",
+    "Source/FPSGAME/Building/WoodworkingSaw.h",
+    "Source/FPSGAME/Building/WoodworkingStockSurface.h",
+    "Source/FPSGAME/Building/WoodworkingStockSurface.cpp",
+    "Source/FPSGAME/Building/WoodworkingStockGeometry.h",
+    "Source/FPSGAME/Building/WoodworkingStockGeometry.cpp",
+    "Source/FPSGAME/Building/WoodworkingWorldView.h",
+    "Source/FPSGAME/Building/WoodworkingWorldView.cpp"
+  ],
+  "inputs": {
+    "Content/ColdSteelData/woodworking.json": "cbcaf67c3599f426b5603ba19011a2f6b81d117ead34e61b9ca42d433c70d478",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/stock_surface.hlsl": "448952f3c7ccaf26b3b4f092dbd366263058889b6db05bf847cc40c0604fe6cd",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/author_materials.py": "d8ae111d3dfe31516aa5972770a8767258e902e89696b233a6ad0d35db2c8bb5",
+    "Source/FPSGAME/Building/WoodworkingSaw.h": "db7fc919d83909ff06beb46f3aa70d22ab8a8325e6d5045d19d6b8edbf13afa4",
+    "Source/FPSGAME/Building/WoodworkingStockSurface.h": "0cb2466ebaab7d3654f61df3466ba3d91ea6c71272472a5a02894154b95800d6",
+    "Source/FPSGAME/Building/WoodworkingStockSurface.cpp": "52f73f4aeea8d027b6e4c5a791f5780d06eadf92c844b0d467f45497cec49a23",
+    "Source/FPSGAME/Building/WoodworkingStockGeometry.h": "65e5f2a92d9216e811f98ea29a088960d54f7e082b17ad816c3a4fc14af46a20",
+    "Source/FPSGAME/Building/WoodworkingStockGeometry.cpp": "6dd69fcd7dca3da405dc86aaa9d0838979d4ae3fc49e793a50f00c4e99bff908",
+    "Source/FPSGAME/Building/WoodworkingWorldView.h": "787c6ce94b94bfcba0c4c92bbe05bcf845d0daae8c7d7b6826851113c605ecda",
+    "Source/FPSGAME/Building/WoodworkingWorldView.cpp": "5e88b2c6dd898e2abbbc2381683d3c9bfb6c5713fc719e2a4da27a83e42d7541",
+    "Content/Building/WoodworkingSurfaceV2_20261026/M_WoodworkingMarksV2.uasset": "6dd3c0921f18b44ca9fc968d8d0a89832807547885837c7868b258bca653dea9",
+    "Content/Building/WoodworkingSurfaceV2_20261026/M_WoodworkingStockV2.uasset": "ee674fb8bda7ca3e5e61a3709f4ce2a943d6300b3ffccee0eb06684c5ea44e81",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/material-authoring.json": "5bed6840695522207e3672c85090b2fe80cb4e255f8bf7481576c86a8bde370a",
+    "SourceAssets/WoodworkingSurfaceV2_20261026/material-install.json": "0e13fa0904b7862655e4631869b92b94345df0c38af5656cc79f91d93cf8cca5"
+  },
+  "binding": {
+    "Source/FPSGAME/Building/WoodworkingStockSurface.cpp": [
+      "OriginalEdge?.18f:1.f",
+      "Boundary.Num()*9",
+      "Min3(.045,Units*.22,Thickness*.1)"
+    ],
+    "Source/FPSGAME/Building/WoodworkingWorldView.cpp": [
+      "M_WoodworkingStockV2",
+      "M_WoodworkingMarksV2",
+      "Review?.24f:.18f",
+      "MarkQuads"
+    ],
+    "Source/FPSGAME/Building/WoodworkingStockGeometry.cpp": [
+      "MaximumQuads",
+      "Perimeter"
+    ]
+  }
+}

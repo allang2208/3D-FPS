@@ -1,0 +1,31 @@
+{
+  "id": "FG-SWORD-R01",
+  "authors": [
+    "Tools/Forging/author_forge.py"
+  ],
+  "comparisons": {
+    "Content/ColdSteelData/forge-blanks.json": "7bf14a83adc247139ec5b88ff5c1a84a60ca878174c4792e586fc8d0bfc908db",
+    "Content/ColdSteelData/forge-grip.json": "2896ee8e423b63f4a882e0d130cfd949b2f621a53523b65dfeb7876a8b0781ab",
+    "Content/ColdSteelData/forging-recipes.json": "62a6726bc7585846a3afd2a8d18df51f44ca0afba3e290e9c7bcf3fce3d5d8d5",
+    "Content/ColdSteelData/Icons/ue_forged_steel_greatsword.png": "9d5bc57903ea4a22ba1d35754d7734366ab247ac13a602521091dd43406776d2",
+    "Content/ColdSteelData/Icons/ue_frost_crystal_sword.png": "2201bcbb549d7024a13247b93787fc599a952e18ec660d3bc8bf62a88e518fb4",
+    "Content/ColdSteelData/Icons/ue_highland_claymore.png": "7c3479ade40e420c6ee9228ac040253b15bd95fead2f8b833a8725c1951f6fdd",
+    "Content/ColdSteelData/Icons/ue_rune_sword.png": "9e75e21f1304d8991ffc024eef0f8de3b96ee7d05a6c3a9e9885efec647cf2ff",
+    "Content/ColdSteelData/Icons/ue_xuanchi_zhenyue.png": "df5aa23c5fa539b120b9be696778e523085f601714a68b3e402db3f2b6e0cddd",
+    "Content/Props/ForgeInteraction20260927/M_ForgeHotSteel.uasset": "32dd6febf5aa514b61ea0182af2be41671a3173d2990abb9e6c8201581decd52",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeBlank0.uasset": "32fc515f66ee111573469ec4d0322d05d5a4615e5771697c5e0596c15a00e4a0",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeBlank1.uasset": "bfb039191ffbed9ce4b4dfca45856808e5a9c04545ec1412f3d12c5a1166c2d3",
+    "Content/Props/ForgeInteraction20260927/SM_ForgeBlank2.uasset": "d4cc25c1626ddf1abf991a3b60df1ce2ed8b2ca10a40f81597d5d457ef5a261f",
+    "Source/FPSGAME/Building/ForgeHeatPresentation.cpp": "1ad2623f59ec53be90f37dd78e91b7515c7982774e41e6104ddf22aeab0fec8e",
+    "Source/FPSGAME/Building/ForgeInteraction.cpp": "b17ea89f11eed4b88ada1c85844259c9739d2b36dd0c713c0beeb6ec4325ea9e",
+    "Source/FPSGAME/Building/ForgeQuenchPresentation.cpp": "8bc6cc1ec80f87ead85c79980eb45162c440988d5db8e42abd9788c60b511224",
+    "Source/FPSGAME/Building/ForgingSystem.cpp": "79a48f2da2ec3c65a34064b638cd95bc8f94122f694118a3c56ae53a46afd250",
+    "Source/FPSGAME/Building/ForgingSystem.h": "c6473726f72ce351dfe6603813ef454f8978c62c57c0aa716cda1de026edc535",
+    "SourceAssets/ForgeInteraction20260927/import-20260927-104229.json": "dc32891d0f0c9bdaae6940ca8ed93ddce0b86ae2d6de6dd29c3f90eb0ec67e91",
+    "SourceAssets/ForgeInteraction20260927/provenance.json": "0b5541833e553fc2f44d47d47b2f917eaa802226af4cd3c7ba332acdad4d21d5",
+    "SourceAssets/ForgeInteraction20260927/SM_ForgeBlank0.fbx": "68f4f79c95b327fc26ac8787141797d45d4a15a2c906ee8526b2cb26f292c8e4",
+    "SourceAssets/ForgeInteraction20260927/SM_ForgeBlank1.fbx": "4e83786aab1098907ed3fbfb2fb5a552e00dd92649e77aa9c6ef5a2cbc1e8c6d",
+    "SourceAssets/ForgeInteraction20260927/SM_ForgeBlank2.fbx": "83fb68b71846deea82942af73addf82cb7b4a1beefe8798bfea8658875c457b1",
+    "Tools/Forging/author_forge.py": "2e070b23bd96c0975815fba08693578a98f631b2c39362853238133929ff107b"
+  }
+}

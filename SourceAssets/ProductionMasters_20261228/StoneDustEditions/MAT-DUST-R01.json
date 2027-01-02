@@ -1,0 +1,174 @@
+{
+  "id": "MAT-DUST-R01",
+  "scope": "仅复建已认可的人工分件版与八张表面图。按槽核对蓝色粉末、晶粒，保留玻璃和瓶盖。排除已叫停的高精度实验、对比图及历史任务。 独立复建后正式复取，只移交已核准旧件。",
+  "base": "EnhancementMaterials5080_20260911 / Delivery + UE / MAT-DUST-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/magic_dust_lod0_candidate.glb",
+      "sha256": "e7625ba0570f9475de8ade05e962b86f3d0bc140d364fabc4b3dbc9c4bb5bc65"
+    },
+    {
+      "path": "SourceAssets/EnhancementMaterials5080_20260911/magic_dust_three_views.png",
+      "sha256": "9009a349b578acd8158cbd15464af6f02d84ca5309b38419284d36429828fd19"
+    },
+    {
+      "path": "Tools/AssetPipeline/apply_blue_magic_dust.py",
+      "sha256": "c4212dfa7590297f66c69866db390464e0f20e999df1a38824d7514dad72d566"
+    }
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/StoneDust/rebuild.py",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/StoneDust-20270102-01a2cd38/MAT-DUST-R01/Closeout.json",
+  "archive": "F:/FPSGAMEData/RetiredSources/待转存NAS/强化石与魔法粉尘/StoneDust-20270102-01a2cd38/MAT-DUST-R01",
+  "item": "magic_dust",
+  "editable": "SourceAssets/EnhancementMaterials5080_20260911/Delivery/magic_dust_editable.blend",
+  "pickup": "/Game/Items/EnhancementMaterials/magic_dust/SM_magic_dust",
+  "visual": {
+    "slots": {
+      "Thick clear glass": {
+        "slot": "Thick_clear_glass",
+        "source": "M_magic_dust_0",
+        "material": "M_magic_dust_0",
+        "maps": {}
+      },
+      "Pale blue mineral grains": {
+        "slot": "Pale_blue_mineral_grains",
+        "source": "M_magic_dust_1",
+        "material": "M_magic_dust_blue_grains",
+        "maps": {}
+      },
+      "Weathered silver steel.001": {
+        "slot": "Weathered_silver_steel_001",
+        "source": "M_magic_dust_2",
+        "material": "M_magic_dust_2",
+        "maps": {
+          "Base Color": {
+            "file": "magic_dust_2_Base_Color.png",
+            "channel": "RGB",
+            "factor": 1.0
+          },
+          "Metallic": {
+            "file": "magic_dust_2_Metallic.png",
+            "channel": "B",
+            "factor": 0.9200000166893005
+          },
+          "Roughness": {
+            "file": "magic_dust_2_Roughness.png",
+            "channel": "G",
+            "factor": 1.0
+          },
+          "Normal": {
+            "file": "magic_dust_2_Normal.png",
+            "channel": "RGB",
+            "factor": 1.0
+          }
+        }
+      },
+      "Fine silver mineral powder.003": {
+        "slot": "Fine_silver_mineral_powder_003",
+        "source": "M_magic_dust_3",
+        "material": "M_magic_dust_blue_powder",
+        "maps": {
+          "Base Color": {
+            "file": "magic_dust_3_Base_Color.png",
+            "channel": "RGB",
+            "factor": 1.0
+          },
+          "Metallic": {
+            "file": "magic_dust_3_Metallic.png",
+            "channel": "B",
+            "factor": 0.12999999523162842
+          },
+          "Roughness": {
+            "file": "magic_dust_3_Roughness.png",
+            "channel": "G",
+            "factor": 1.0
+          },
+          "Normal": {
+            "file": "magic_dust_3_Normal.png",
+            "channel": "RGB",
+            "factor": 1.0
+          }
+        }
+      }
+    },
+    "variants": {
+      "Fine silver mineral powder.003": {
+        "name": "M_magic_dust_blue_powder",
+        "custom": {
+          "BASE_COLOR": [
+            "BlueDust: textured powder",
+            "float l=dot(C,float3(0.2126,0.7152,0.0722)); return float3(0.025,0.24,0.95)*max(l*1.65,0.025);"
+          ]
+        },
+        "constants": {
+          "EMISSIVE_COLOR": [
+            "BlueDust: soft blue glow",
+            [
+              0.004,
+              0.022,
+              0.065
+            ]
+          ],
+          "METALLIC": [
+            "BlueDust: nonmetallic mineral",
+            [
+              0.02,
+              0.02,
+              0.02
+            ]
+          ]
+        }
+      },
+      "Pale blue mineral grains": {
+        "name": "M_magic_dust_blue_grains",
+        "custom": {},
+        "constants": {
+          "BASE_COLOR": [
+            "BlueDust: ice blue grains",
+            [
+              0.1,
+              0.43,
+              0.95
+            ]
+          ],
+          "EMISSIVE_COLOR": [
+            "BlueDust: grain glow",
+            [
+              0.01,
+              0.05,
+              0.14
+            ]
+          ],
+          "METALLIC": [
+            "BlueDust: nonmetallic mineral",
+            [
+              0.02,
+              0.02,
+              0.02
+            ]
+          ]
+        }
+      }
+    },
+    "packages": [
+      "M_magic_dust_0",
+      "M_magic_dust_1",
+      "M_magic_dust_2",
+      "M_magic_dust_3",
+      "M_magic_dust_blue_grains",
+      "M_magic_dust_blue_powder",
+      "SM_magic_dust",
+      "T_magic_dust_2_Base_Color",
+      "T_magic_dust_2_Metallic",
+      "T_magic_dust_2_Normal",
+      "T_magic_dust_2_Roughness",
+      "T_magic_dust_3_Base_Color",
+      "T_magic_dust_3_Metallic",
+      "T_magic_dust_3_Normal",
+      "T_magic_dust_3_Roughness"
+    ],
+    "heightCm": 16,
+    "mesh": "SM_magic_dust"
+  },
+  "icon": "Content/ColdSteelData/Icons/magic_dust_realistic_v1.png"
+}

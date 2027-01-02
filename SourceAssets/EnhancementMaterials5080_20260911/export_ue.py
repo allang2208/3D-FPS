@@ -1,7 +1,24 @@
 import bpy,json
 from pathlib import Path
 from mathutils import Matrix
-P=Path(__file__).parent; OUT=P/'UE'; OUT.mkdir(exist_ok=True); manifest={}
+import sys
+import os
+
+def fresh_root():
+    root=Path(sys.argv[sys.argv.index('--')+1]).absolute()
+    project=Path(__file__).resolve().parents[2]
+    if root.resolve()!=root or not root.is_relative_to(project/'Work'):
+        raise ValueError('Use a fresh directory under project Work')
+    return root
+
+P=fresh_root()
+OUT=P/'UE'
+manifest={}
+for key in ('enhancement_stone','magic_dust'):
+    f=P/'Delivery'/(key+'.glb')
+    if not f.is_file() or f.resolve()!=f:
+        raise FileNotFoundError(f)
+OUT.mkdir(exist_ok=False)
 for asset in ['enhancement_stone','magic_dust']:
  bpy.ops.wm.read_factory_settings(use_empty=True)
  bpy.ops.import_scene.gltf(filepath=str(P/'Delivery'/(asset+'.glb')))

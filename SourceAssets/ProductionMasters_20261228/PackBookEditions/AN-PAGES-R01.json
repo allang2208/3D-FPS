@@ -1,0 +1,196 @@
+{
+  "id": "AN-PAGES-R01",
+  "name": "午后的笔记本 / 首册四篇、续页八篇和配图",
+  "scope": "独立生成四篇首版、八篇续页、封面和三幅插画，核对阅读源及发布，保护续写和现有正文。 隔离重建、正式复取，旧件只移交同卷。",
+  "base": "AfternoonNotebook 20261226-R1 / 20261227 第十二篇 / 86619f6d76",
+  "inputs": [
+    {
+      "root": "project",
+      "path": "Tools/Items/AfternoonNotebook/publish.py",
+      "output": "Project/Tools/Items/AfternoonNotebook/publish.py",
+      "sha256": "5ed26fa0618ce395150c4769ce977a190997dd5412d7cf80f0e3b7b3cae0c026"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-01-choice.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-01-choice.json",
+      "sha256": "18c8b4658d56359aa5e6e7d5ad32ce0bd52c2846de3bd10234c3b40c493115a7"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-02-blue.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-02-blue.json",
+      "sha256": "2153dcb1f50cedf2ecda42f792b62bc5313bf95d7286d97d65b1337d7389dae7"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-03-dragon.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-03-dragon.json",
+      "sha256": "f17aa2f62f8b60c5f058f5ed8119b85c9f228a84a42d4ef952be8070c4d1da24"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-04-binding.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Pages/20261226-04-binding.json",
+      "sha256": "e351fadc23279e51472b7ef3cc7be86a575495c05b344540734f6c0e9f462158"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261226-05-coffee.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261226-05-coffee.json",
+      "sha256": "aa2b04584e41506afc952463bc82f92a9d915d30fa02597d811be911658a87da"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-01-slope.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-01-slope.json",
+      "sha256": "fe3e4e1b84ec420153cd34a32c5ebf784116c22498ed7329c0028bddc71224a8"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-02-glass.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-02-glass.json",
+      "sha256": "f5c6836ca7f463feff416ea6793f489c3470abb2c3dde538d3443d9b6cc630e0"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-03-steps.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-03-steps.json",
+      "sha256": "eb04c03e9d4e4f13b014264b5bed52a5c34934a55d277308ae3ac1e1d556df97"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-04-cuff.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-04-cuff.json",
+      "sha256": "900d40ebb441be2b9318be5027d38c0bfee171e26386340fc3e184e6c197fe97"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-05-eaves.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-05-eaves.json",
+      "sha256": "d42b5bbc661955008cbadacc0b0093372dd583784e9542fb361340e5655fcc66"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-06-tide.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-06-tide.json",
+      "sha256": "8520874e761a3d59c52b75999842553911eab4a34e0181ead28c3ef9bc0e0d26"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/Entries/20261227-07-umbrella.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/Entries/20261227-07-umbrella.json",
+      "sha256": "eb0c57c49a90cf9598563254cfa9f82f631e9abf36a8e662641b572cdf7ee035"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Afternoon.png",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Afternoon.png",
+      "sha256": "2253240a26af99a326f2373bf639f9b1e18e3dad0b3268b29388822a14c909b0"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Coffee.png",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Artwork/Coffee.png",
+      "sha256": "be8fbf827bbfb114df2b52e7eb0f90a977ab7b15d7f3421b76df784d12f14c26"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Artwork/WhiteDragon.png",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Artwork/WhiteDragon.png",
+      "sha256": "687ec341429ed0d72da32dcfa145fd56d0920f2803f866182a7b218a448984f4"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/item.json",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/item.json",
+      "sha256": "94701cecaf8380785e4e8fd6fbe28ac142e2571e0db55e4a05da682d5dfbc1b9"
+    },
+    {
+      "root": "project",
+      "path": "SourceAssets/AfternoonNotebook/20261226-R1/Icons/afternoon_notebook.png",
+      "output": "Project/SourceAssets/AfternoonNotebook/20261226-R1/Icons/afternoon_notebook.png",
+      "sha256": "a426f659ec77b933301afa247862349e5512708949421edf51497017b4a5c2c7"
+    }
+  ],
+  "references": [
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-01-choice.json",
+      "digestOrLookup": "18c8b4658d56359aa5e6e7d5ad32ce0bd52c2846de3bd10234c3b40c493115a7"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-02-blue.json",
+      "digestOrLookup": "2153dcb1f50cedf2ecda42f792b62bc5313bf95d7286d97d65b1337d7389dae7"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-03-dragon.json",
+      "digestOrLookup": "f17aa2f62f8b60c5f058f5ed8119b85c9f228a84a42d4ef952be8070c4d1da24"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-04-binding.json",
+      "digestOrLookup": "e351fadc23279e51472b7ef3cc7be86a575495c05b344540734f6c0e9f462158"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-05-coffee.json",
+      "digestOrLookup": "aa2b04584e41506afc952463bc82f92a9d915d30fa02597d811be911658a87da"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-01-slope.json",
+      "digestOrLookup": "fe3e4e1b84ec420153cd34a32c5ebf784116c22498ed7329c0028bddc71224a8"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-02-glass.json",
+      "digestOrLookup": "f5c6836ca7f463feff416ea6793f489c3470abb2c3dde538d3443d9b6cc630e0"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-03-steps.json",
+      "digestOrLookup": "eb04c03e9d4e4f13b014264b5bed52a5c34934a55d277308ae3ac1e1d556df97"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-04-cuff.json",
+      "digestOrLookup": "900d40ebb441be2b9318be5027d38c0bfee171e26386340fc3e184e6c197fe97"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-05-eaves.json",
+      "digestOrLookup": "d42b5bbc661955008cbadacc0b0093372dd583784e9542fb361340e5655fcc66"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-06-tide.json",
+      "digestOrLookup": "8520874e761a3d59c52b75999842553911eab4a34e0181ead28c3ef9bc0e0d26"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261227-07-umbrella.json",
+      "digestOrLookup": "eb0c57c49a90cf9598563254cfa9f82f631e9abf36a8e662641b572cdf7ee035"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-01-choice.png",
+      "digestOrLookup": "be8fbf827bbfb114df2b52e7eb0f90a977ab7b15d7f3421b76df784d12f14c26"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-02-blue.png",
+      "digestOrLookup": "2253240a26af99a326f2373bf639f9b1e18e3dad0b3268b29388822a14c909b0"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/20261226-03-dragon.png",
+      "digestOrLookup": "687ec341429ed0d72da32dcfa145fd56d0920f2803f866182a7b218a448984f4"
+    },
+    {
+      "file": "Content/ColdSteelData/AfternoonNotebook/front.png",
+      "digestOrLookup": "1f4cf8fb376be607a627e2c280f4bdb758e878daf96b308607e680850eafb98f"
+    }
+  ],
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/工程材料与午后笔记本/PackBook-20270102-01a2cd38/AN-PAGES-R01",
+  "receipt": "F:/FPSGAMEData/ArtProduction/StorageLayout/PackBook-20270102-01a2cd38/AN-PAGES-R01/Closeout.json",
+  "producer": "Tools/AssetHygiene/SourceConsolidation/PackBookCloseout/recover.py",
+  "sharedBy": [
+    "AN-BIND-R01",
+    "AN-PAGES-R01",
+    "AN-PUBLISH-R01"
+  ],
+  "dependencies": [
+    "BK-FOLIO-R01",
+    "BK-LEAF-R01",
+    "BK-COOK-R01",
+    "IC-BLUEPRINT-R01"
+  ]
+}

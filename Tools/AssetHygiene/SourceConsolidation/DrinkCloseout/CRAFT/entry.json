@@ -1,0 +1,13 @@
+{
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "fingerprints": {
+    "DalishiCraft_Master.blend": "72839301ac3018f20d0dda5ed8e9d92acb8a14f3290050fc1425fd9cf6c5442e",
+    "author_dalishi_craft.py": "28834ef9a7560bb5e91d84bca5db516f9df75202867595ada22ddbd16a8d5780",
+    "make_dalishi_textures.py": "0eb6038a943459f41ac9f9d6e1815c6f639e1120cef6f0986091bd3fb1e729c6"
+  },
+  "folder": "SourceAssets/DalishiCraft_20261202",
+  "id": "IT-DRINK-CRAFT-R01",
+  "numpy": "2.4.6",
+  "pillow": "12.3.0",
+  "python": "3.11.5"
+}

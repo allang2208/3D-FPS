@@ -1,0 +1,12 @@
+diff --git a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+--- a/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
++++ b/Source/FPSGAME/WorldGeneration/LumberMillOperationsSubsystem.cpp
+@@ -71,7 +71,7 @@
+         FPSWorkerHeadAppearance::GatherWorkerHeadAssetPaths(FPSWorkerHeadAppearance::EWorkerSite::LumberMill, Out);
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Forearms.SK_WF2_Forearms"));
+         Out.Emplace(TEXT("/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered.M_Smith_Covered"));
+-        Out.Emplace(TEXT("/Game/Characters/ModularOutfit20260924/WorkwearSet20261024/Hat/SK_FieldHat.SK_FieldHat"));
++        // LumberMillWorkerActor requests the field hat only for roles that wear it.
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Carpenter.SK_WF2_Carpenter"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Artisan.SK_WF2_Artisan"));
+         Out.Emplace(TEXT("/Game/ForestPathStudy/VillageRegion/LumberMill/WorkersR2/SK_WF2_Smith.SK_WF2_Smith"));

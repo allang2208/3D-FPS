@@ -1,0 +1,2640 @@
+{
+  "id": "BK-ALCHEMY-R01",
+  "title": "《炼金手记》",
+  "definition": "alchemy_manual",
+  "scope": "闭册、展开装订、书签、纸面和插画制作源，逐项独立重建并复取。核对背包、工作台、翻页与配方。含定神熏香油和白鸢尾，保护旧版专用输入。",
+  "baseline": "AlchemyManual20261221 · alchemy_manual 现役正式包、配方及后续修订。共用翻页见 BK-LEAF-R01。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/compare.py": "b8f1d0493cf9b37190251c0a978fce1ab58e2552dbb4121e07868b74d9716aae",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/entry.json": "ca9a32fa45acef3899d9427fd8bd106d0fb79723726f52681b832b04f2a1b4ac",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/README.md": "ac16f987e720d2386a146950f00aeaf72d5f8495e10ff114b36c53a832d3e46b",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/rebuild.py": "1f3aeae49a839ef0d1197f1cc62d8a478a038ad09acf6a03e1871a0f773fe6ee",
+    "Tools/AssetHygiene/SourceConsolidation/BookCloseout/ALCHEMY/worker.py": "e09b8c14de3090273b5f349576a9a4558d7f6426ea1d855d66bad9e0c919d7f5"
+  },
+  "formalFolder": "Content/Building/AlchemyManual20261221",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Books-20270101-01a2cd38/BK-ALCHEMY-R01",
+  "backup": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/书籍/BK-ALCHEMY-R01/Books-20270101-01a2cd38",
+  "summary": "三件书模 37 组数组一致。正式复取 53 张贴图逐字节一致，试制纸面有 13 个颜色通道差一级。12 条配方含熏香油及白鸢尾，旧简介仍为三卷十一款。",
+  "retained": "新入口取工程原画与当前图标，解除私人绘图目录依赖。保留 9 份不同内容的版画和 V5 天文台手册、翻页供体及后续修复凭据。旧资料具备独立用途，本项不替换生产资产。",
+  "method": "已迁移",
+  "inputs": [
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualArtwork.h",
+      "sha256": "a9b3f557df39b8a90e080a0ee1b31c7ac5ff8a6f865b4efc1be0aa9620b8c24e",
+      "bytes": 3349
+    },
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualComponent.cpp",
+      "sha256": "8fcd06401aed7098a623d07d8754c534e80209af6021bd3262cc63307b80da1b",
+      "bytes": 15825
+    },
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualComponent.h",
+      "sha256": "b29eb02c062ccca98c23cf5f7892c232cb5d94448ab8d34c8411bd46f357a04e",
+      "bytes": 3381
+    },
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualGeometry.h",
+      "sha256": "1c15b6439cb38123dfc486f45c465e910e9b48044e98255d8bf3be432088acc3",
+      "bytes": 324
+    },
+    {
+      "source": "Source/FPSGAME/Building/AlchemyManualView.h",
+      "sha256": "124e9b35f498c7bb5dbccac326953712b07c17fb3ac6029f70b5c06977da79ef",
+      "bytes": 1610
+    },
+    {
+      "source": "Source/FPSGAME/Building/CookingManualComponent.cpp",
+      "sha256": "f4fb1a1055b0a9e1575b01d763c56580ef48ae44b28166f741beeef39e7a37f6",
+      "bytes": 19488
+    },
+    {
+      "source": "Source/FPSGAME/UI/AlchemyManualLayout.cpp",
+      "sha256": "c812946c48d98637bc0c59836f006dd92afbb6411027ed4b4bcde086c96015c1",
+      "bytes": 8758
+    },
+    {
+      "source": "Source/FPSGAME/UI/AlchemyManualLayout.h",
+      "sha256": "343b33a50b25f0a476493d8fed6c0f4948d3e60df32d2e2158e454d22101bd8f",
+      "bytes": 4858
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryPopup.cpp",
+      "sha256": "39829abc1bc4a6d743a5ca2ba94b1184fb3e6714e8b2c0ec0e26d9c4376f126e",
+      "bytes": 19286
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+      "sha256": "27e32490f8e4b01802b22b6a011b4208cc5b017b6b6512680b4982467aa26daa",
+      "bytes": 76884
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp",
+      "sha256": "42219b2943574ebde479b7b7ecd0ae5f33b96ecf90d15f0b3c5132ea51cbe05f",
+      "bytes": 52917
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelItemTooltipData.cpp",
+      "sha256": "e027a596b52003d60e232726bd87b7744e86c56b7e625acc6d295c7b2bbcf854",
+      "bytes": 104417
+    },
+    {
+      "source": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211712/FPSGAME.json",
+      "sha256": "ed5ea0a01447331bf1ddf779f24a1229d4cfb811fd83079b0096baa66f9377c6",
+      "bytes": 57042
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211712/result.json",
+      "sha256": "d38821367cf6314ce4a289048d4f5f76e510c02b777776569d32d2da4fc8218e",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/FPSGAME.json",
+      "sha256": "692db07947aabaafb6bc3b4ca82534586ee31908fff298a0e4bff99964106481",
+      "bytes": 16974
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/FPSGAMEEditor.json",
+      "sha256": "b494e2db08b40fbe31a44d1388efb38e8dcc6f6e1819f7ff5232d43055bc1165",
+      "bytes": 58798
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/20261016-211947/result.json",
+      "sha256": "a28d928fe7191d01e06eb1f3083fa73952e1ed803a859cf01e2860c534bfc1ff",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/AlchemyManualBindingTangents.blend",
+      "sha256": "883303fe988b0a7be676ac3d9a4a21ac01acd6d45b3d70a27e642211d5340941",
+      "bytes": 28448912
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/ATTRIBUTION.md",
+      "sha256": "34eaabc6c601d089ca3978861cd521602bc069aacded950956f567b5b21ad225",
+      "bytes": 2205
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/author-receipt.json",
+      "sha256": "c341be578628ad14608680911bb1e39344df644d30c068140e08b32f6c9aa322",
+      "bytes": 406
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/author_binding.py",
+      "sha256": "64df75537d897829da4a657439fd603bd14d3973643e330eca8c837e1ba00fd1",
+      "bytes": 1980
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/binding-diagnosis.json",
+      "sha256": "b9ec445917fe294f6aeece1a660f0a38c1596493bccc75dd53cb48a638f47baf",
+      "bytes": 7959
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/delivery.json",
+      "sha256": "3c793564b7a3b1c1b016d4e9718cede665ca5f218434633024b4f732894eee45",
+      "bytes": 1238
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/Export/SM_AlchemyManualBinding.fbx",
+      "sha256": "fb464051c8248606b441957330903361d5b8e5ea2c650e6ccea59b9bc9030afb",
+      "bytes": 174812
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import-receipt.json",
+      "sha256": "30c3472a9b4cba6c780ec6277f1351d85233d0f01441984f7df1faefeec7cb6d",
+      "bytes": 239
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import.ps1",
+      "sha256": "2407bcdca9632e4831e4c6106d9960b2d2eb67d38ebac40e0f2f624295607f06",
+      "bytes": 1265
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/import_binding.py",
+      "sha256": "c2242982c2026cc049d2422e7271c53ed3e8494942b874e6531dd2047605847c",
+      "bytes": 2962
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/inspect_binding.py",
+      "sha256": "f289c93f9e5db10230b8850c69ec2cf899a30b3ee3d21dcecb630843b4123b96",
+      "bytes": 2059
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/install-receipt.json",
+      "sha256": "ea41c801f1bc6b687c217b1a5507ab797ef14669e7bdde699b79f13f7d434932",
+      "bytes": 306
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/install_assets.py",
+      "sha256": "0734594c2899563317153cc4b7a3f86a6943efa189b16a51f2eee16bab21bbca",
+      "bytes": 1198
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBindingTangents20261016/repair_binding_uv.py",
+      "sha256": "e960698bcaa1e374827820947c3d642160a88fb808d4354150c9f233b12a02c0",
+      "bytes": 1024
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkLighting20261016/Apply-20261016-201213/result.json",
+      "sha256": "ebe4268677789b8ffc7105d5777ff8c75076994ac874cd542aa6ea0a3722bcfd",
+      "bytes": 178
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkLighting20261016/apply-receipt.json",
+      "sha256": "3e3a2edb88d0985f62f93c6bafd97d58c90a7be34c286e07466acea8c7947fa2",
+      "bytes": 569
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkLighting20261016/bridge-apply-01.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkLighting20261016/bridge-apply-02.txt",
+      "sha256": "41984945fcf88e2463c4dd22d55cc290a46cfc0a7c467661e55a0176b06f549a",
+      "bytes": 210
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkMaterialFix20261016/bridge-repair-01.txt",
+      "sha256": "d49bae38cd193865e447b9e4412aa9e27d03d5d16863919db6f76e76eb62c5e6",
+      "bytes": 688
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkMaterialFix20261016/bridge-repair-02.txt",
+      "sha256": "339b645131aa84cbf51995b16f385711bb2739d444ce2d32a3d25e69e9ae0201",
+      "bytes": 500
+    },
+    {
+      "source": "SourceAssets/AlchemyManualBookmarkMaterialFix20261016/repair-receipt.json",
+      "sha256": "cc049c45d4931d0150869fa3119250585012484279438fa5a59bdd9be175d451",
+      "bytes": 466
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/20261016-203436/FPSGAME.json",
+      "sha256": "03418d5eb792950e77259f0ffdb38a43ce9a332a3b09e5d7c37bdeb69ad36c18",
+      "bytes": 60501
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/20261016-203436/FPSGAMEEditor.json",
+      "sha256": "a3088d42a015aedfe5798cb7e1ae50af04d3cc27fffa27a850738a2b906e7e17",
+      "bytes": 62138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/20261016-203436/result.json",
+      "sha256": "469daaff5fcc1b5bd2b402d5048b7fd4053654526a163b782469485858d626c1",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/author_bookmark_print.py",
+      "sha256": "9c76eeee0f060071bccb51691b96d11d8a260d3da5a256a2d45f5c4838694846",
+      "bytes": 1820
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/delivery.json",
+      "sha256": "dc4020970740f4dc720d2eaf51bca04b4ba12810b320be8c23d75e6fddfc9416",
+      "bytes": 801
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/import-receipt.json",
+      "sha256": "36b4d83373d009ff4d17a1020e5f88feac05301edf89f27788c738ec8339f44e",
+      "bytes": 935
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/import.ps1",
+      "sha256": "0ecc7a24860c6f29883d3bbe56fbe33641da8334dcfa4663ce09f6daab9b978e",
+      "bytes": 1282
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/import_bookmarks.py",
+      "sha256": "7d51b19e1aa7117023e5810c491ffe397acbc5fa4f97afd66f29758c5c05c71b",
+      "bytes": 5787
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/install-receipt.json",
+      "sha256": "7850b1944cec4d3b1b1a5726631017f0a3c6ce7f680a1e128ab90b69133c0cac",
+      "bytes": 1473
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/install_assets.py",
+      "sha256": "3ae2dd64682503bf8ff693edbe1d63c8cebbbf5e195f5ff399d01adcd5933af4",
+      "bytes": 1190
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/leaf-source.json",
+      "sha256": "bd84afad548c90f3d58cc2400758b59da282bd291664460decf74322bf625aad",
+      "bytes": 262
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/print-source.json",
+      "sha256": "6d831cf87d066f03ab659696f79ff431745353522258640bff9d8c831a1cc3a1",
+      "bytes": 384
+    },
+    {
+      "source": "SourceAssets/AlchemyManualContinuousTurn20261016/Textures/T_ManualRibbonProportional.png",
+      "sha256": "1b91edc488e818522eec64282cf35d9a8fbdc90782b633b13335a6bec603b76e",
+      "bytes": 986473
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095744/FPSGAME.json",
+      "sha256": "c382abca41ef9a0d504c54e5d3622bdcb6615dbe51808d97126bfdaf40e4bf6d",
+      "bytes": 59432
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095744/result.json",
+      "sha256": "4facd8cd0277114e133dde01f867e1009509e27380b5a2b6057a94b0f8ef005c",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095905/FPSGAMEEditor.json",
+      "sha256": "6d83c97b9dfd1ad5aeabf8663a413df288b091593e91c8f8593a495bd8a50dfc",
+      "bytes": 49287
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/20261016-095905/result.json",
+      "sha256": "00ee995e5292b749b3a20f07046c2d31b224f51af61404a4dc24cb25101cb524",
+      "bytes": 157
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualArtwork.h",
+      "sha256": "bfffea7ea3b9d66fedcf6ec3ea5e3df4f80ac055dde93e1d1970edee7f0a313b",
+      "bytes": 997
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualFinePress.blend",
+      "sha256": "d2e238370b9efef507e6cf5317b89f0482a6b263b8add9ec2f857fb8d8689e5f",
+      "bytes": 28591869
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/AlchemyManualGeometry.h",
+      "sha256": "28a14e854eb6d2b603ef09a2ff8fc6302f193f4041ce0abdfd09451b5067aa6a",
+      "bytes": 339
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/artwork.json",
+      "sha256": "aadc8d0aa4b0ce0ac0eb1ac4c2fa25c2f164158013af223afc9f4309df7c524e",
+      "bytes": 4201
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/ATTRIBUTION.md",
+      "sha256": "9ae895eb404a8d504b9c33dc8899b0c7146d490d3e9e5285bf2b3b1472b72009",
+      "bytes": 1368
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_fonts.py",
+      "sha256": "bf3daa894300c68d7b6c88641f62fa3004967400bfb4f809a1ca11909a5ccd06",
+      "bytes": 1423
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_model.py",
+      "sha256": "17b1ddddeb20322b46050316fc42c538f7e90b31e294d84d23ce6de85bd7ddfd",
+      "bytes": 8657
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/author_surfaces.py",
+      "sha256": "2ff227da25d443572db2cb2ab2d3c796407f2c55217c5c82f357a6c465518775",
+      "bytes": 4883
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/delivery.json",
+      "sha256": "b5bb6ea5f69aecfeab8bb4e01ae7cbe4742799bd9bcd6841ccd09fa0f6511fee",
+      "bytes": 10149
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualBookmarks.fbx",
+      "sha256": "566dbcaf954f4b5a3ec937dbaa6194bc3eaf70f3b328dc48a0fa1e3fe0c129c9",
+      "bytes": 87420
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualClosed.fbx",
+      "sha256": "088f6b9b87199ff6cc0c9ccc71e6513acf5dfc5bec135f91b5c7d9cd18b4ae08",
+      "bytes": 37868
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualLeaf.fbx",
+      "sha256": "344e80d8d5d7f4a342790c75af57aec13a3ac97e1f8a3349da45ca8fea4193bd",
+      "bytes": 128044
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Export/SM_AlchemyManualOpen.fbx",
+      "sha256": "2db96216f65276c57553ee68c880dad4a77aeda41950ea49b99f116f3e3dc773",
+      "bytes": 385100
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/font-receipt.json",
+      "sha256": "b47ba3a5fde350b896baacc70ff4441799ff3c6bdfe4a96f49e43d2053997694",
+      "bytes": 604
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Fonts/NotoSerifSC-Variable.ttf",
+      "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+      "bytes": 25125512
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Fonts/OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "bytes": 4350
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import-receipt.json",
+      "sha256": "680590dfef94a2d381fc349c82bd863c64047b9be6d4ee1b509f3c8cbdb68b08",
+      "bytes": 3335
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import.ps1",
+      "sha256": "61c5ad8ce1339abceffcdcc55092ba18cd6a19bcc4efce72b44eb80260df24f3",
+      "bytes": 1086
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/import_assets.py",
+      "sha256": "e938aa4f1983b0979536cec6021ebfcb25c0de91f0e0c8b425386d08ec7405ed",
+      "bytes": 9040
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/install-receipt.json",
+      "sha256": "f894b7b366b7c59b58b3acd08c67218dd37c98e9d333d8c8255c1264d0580be8",
+      "bytes": 6780
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/install_assets.py",
+      "sha256": "79b91798a3ea9f3decaa2bc133699a291fdd68688cf527dd69af02f565c0518d",
+      "bytes": 1473
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/model.json",
+      "sha256": "a7f75a3c48450cf4358180cb449e22cd93085fa7ab18c220f14e80e1e29622f1",
+      "bytes": 1237
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_active_catalyst.png",
+      "sha256": "27a08c83d33ae1d48a15919b777d51d545d55cd9a98f13fb4ec1a3fb1eb618ae",
+      "bytes": 138640
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_bluemarrow_crystals.png",
+      "sha256": "af083868a89b43741920ba1e88cc36986b13a95adfb2f84a357de1d291e684fc",
+      "bytes": 161461
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_pure_base_fluid.png",
+      "sha256": "f6ea62454271ed7b0be2dd1dce8b98abcfa0ec76d6c7540108e130cc36c62674",
+      "bytes": 78974
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_alchemy_redvein_extract.png",
+      "sha256": "fe92759d07d4828cda6c074e3ad163986b9be7c1df7667ee96963a12c01b5310",
+      "bytes": 76275
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion.png",
+      "sha256": "da1753757c1bca6c400df62bd7383b545149b3d18605ed2fee3d24120b7277c3",
+      "bytes": 97218
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_high.png",
+      "sha256": "649253cbb64d40b3565b271e46ea5d0f4578ee26bf75c2088daadbd8fa15b77a",
+      "bytes": 147257
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_medium.png",
+      "sha256": "45556ff796c6cc21c97e06c99053c8002ee83070f8b44f5eebc1eac98fff5e0b",
+      "bytes": 128069
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_hp_potion_special.png",
+      "sha256": "3a183274221767fb3b06c48d8a9b32b44eb49465be267b7c27e67d320eb6f033",
+      "bytes": 132741
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion.png",
+      "sha256": "287339a70dcbc6749481c8109731f120ab5a7064593ffb52e2177b62bd631a8d",
+      "bytes": 97066
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_high.png",
+      "sha256": "395235b2418f8ee5ace037f77f45e8de47e3fba5551298d5e22a5da91b88e599",
+      "bytes": 155896
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_medium.png",
+      "sha256": "d9c78f51987294ad344f7c07c0846b257744a0938676f62ede08aee752d0f02d",
+      "bytes": 131389
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_Manual_mp_potion_special.png",
+      "sha256": "5558abc724faa733e6ff5fd0dab7ce2451eafa62f4bbfa656554dd4e94674995",
+      "bytes": 136268
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualBookmarks.png",
+      "sha256": "2dcea5e7437367cacf8bf64b0ee178e7df43bc86783c34d74a8c40c40ba6d3fd",
+      "bytes": 270266
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualEdgeNormal.png",
+      "sha256": "158f664450335733ffccbe19210074d5a49517d5861b03f5a2f04b26ce202ccc",
+      "bytes": 17475
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPageEdges.png",
+      "sha256": "616e5f15bdfd8bb6fd23b59ea58fd2380f36296b7ec78a116ffddee80715f2f9",
+      "bytes": 41967
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaper.png",
+      "sha256": "b5f48f4fef9ed5277cd23e1a3986a20635c498c00da56884f8b158873dc4da52",
+      "bytes": 232918
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaperNormal.png",
+      "sha256": "9161b127b5f55082dfe3bd8e2bf6e57405de84d6cff33b3d54af552302e6bd6b",
+      "bytes": 688379
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualPaperRoughness.png",
+      "sha256": "96dde6dde0179455e384e9a89acba4482c77e2c08f34ddbb86e3523d58b99b20",
+      "bytes": 168879
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualRibbonNormal.png",
+      "sha256": "796d80dfd25a5615b92bc6ff0e2f198df89328838a6ca3941682328a93251f3a",
+      "bytes": 47605
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFinePress20261016/Textures/T_ManualRibbonRoughness.png",
+      "sha256": "99deefbe7480eace7cc68ffc74805494f6ef1bacf8efaad20e0111de51d3a2b3",
+      "bytes": 242756
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184208/FPSGAME.json",
+      "sha256": "6016735308aadcfc2cf6c52ad4dabc485153f2595243905ea82b3e2b95b6ce69",
+      "bytes": 73075
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184208/FPSGAMEEditor.json",
+      "sha256": "e9babcd0a65497802a87efca73e54d928bbf02699f5fbf46e8d11b476f13773a",
+      "bytes": 49549
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184208/result.json",
+      "sha256": "d4e09a531dcc7fe368ba3efb0af5d7ac6727bcb52b9263c724d2d8ca173eec2d",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184745/FPSGAME.json",
+      "sha256": "8fb9b5fedd4987e902c9dc42ee6b1f4e7da6ff46daffe8927ec5d753721c29b3",
+      "bytes": 49574
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184745/FPSGAMEEditor.json",
+      "sha256": "810c2d1defce6c6d557d21d714f5a5c938dbbc613fdedb5ee54c7bc1609c2e4e",
+      "bytes": 50285
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-184745/result.json",
+      "sha256": "21e9b888d5ef617a9ba6f702bfbebe2a6158eeb7fa6bc590b9240ae7e49138ac",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-185117/FPSGAMEEditor.json",
+      "sha256": "d60f8bbccf755a55c620ed297b409d5e5c2fc2a700cea5bd12f7a937f6af72d2",
+      "bytes": 55191
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-185204/FPSGAME.json",
+      "sha256": "e6b1d75ac2ff8c48c40a0ed3fe62c85e14b1a0a5acac46b564af3bf259d4005a",
+      "bytes": 63394
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-185204/FPSGAMEEditor.json",
+      "sha256": "11cc32d80df1ea1f02a0736efd07a6b7b9016b4e59ed8c28a49b02c0410c1ab2",
+      "bytes": 50311
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/20261016-185204/result.json",
+      "sha256": "57cdb9b237083ec73da2856a2ee3cd0d4683df99ed833433c3cdb3016751c75f",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/report.txt",
+      "sha256": "8780120c6411bd1ef65ec5835072979a5f5a9e8509b50bfc46c045827145710c",
+      "bytes": 132
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/result.json",
+      "sha256": "ad8fb1b1c9333e7074d0e6632e8e1baad355bf0e793607fe9f49e4f38c297a2c",
+      "bytes": 193
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/PipInstall/extra_urls.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/PipInstall/Lib/site-packages/plugin_site_package.pth",
+      "sha256": "c7798ef0475e3e6ad104ae5a1865da98aed92615e5680a3a7e7d189202e67238",
+      "bytes": 108
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/PipInstall/merged_requirements.in",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/PipInstall/pyreqs_plugins.list",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Intermediate/ShaderAutogen/PCD3D_SM6/AutogenShaderHeaders.ush",
+      "sha256": "f939af64f4598a85195ebc03f855d50ac332f15bddae8acefe9d0eb973a859ce",
+      "bytes": 17202
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/Config/CrashReportClient/UECC-Windows-5D4EBB8E46D65C5294E9B9951A5B4E95/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/Config/WindowsEditor/Editor.ini",
+      "sha256": "0f6e5f6ee35d1d08016aa73927d665b380165b85189cb086957465d6a40923c6",
+      "bytes": 95
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/Config/WindowsEditor/EditorPerProjectUserSettings.ini",
+      "sha256": "6dbb5e60d5211e6852fbe51f16d4282aea6b30554da541749381596d412408b7",
+      "bytes": 78575
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/Crashes/UECC-Windows-5D4EBB8E46D65C5294E9B9951A5B4E95_0000/CrashContext.runtime-xml",
+      "sha256": "7b8227a36761310a2196a28afb05564107d8268571dcefb70d76efe7966617fb",
+      "bytes": 157462
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/Crashes/UECC-Windows-5D4EBB8E46D65C5294E9B9951A5B4E95_0000/CrashReportClient.ini",
+      "sha256": "ce69d7e7bbd1a64729bd4d5724f3c1efc47c6c3d555da9d2c6ad741eddc3d893",
+      "bytes": 239
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/SaveGames/ColdSteel_ManualFlowAudit_35DE01EE45BABCA80728238DAFD6815A_A.sav",
+      "sha256": "1fb8532303a6514b54486625694ebb49ec2a03eb7c0db3bbeae2b75f69bacbb0",
+      "bytes": 88262
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/SaveGames/ColdSteel_ManualFlowAudit_35DE01EE45BABCA80728238DAFD6815A_A.sha1",
+      "sha256": "accbc2f06afcc619d78ceaec450e7172c0e3050fc387086d626c4b6251305e3c",
+      "bytes": 40
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/SaveGames/ColdSteel_ManualFlowAudit_35DE01EE45BABCA80728238DAFD6815A_B.sav",
+      "sha256": "2ed61e12c234d973c87184bcf1733fd05a5281692d9c1d28cef30c500cf3552f",
+      "bytes": 88262
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/SaveGames/ColdSteel_ManualFlowAudit_35DE01EE45BABCA80728238DAFD6815A_B.sha1",
+      "sha256": "e1bd16f04ae08f2cf8ab196d4967091866f45c45eb03e0e9c21cb4adb81eed34",
+      "bytes": 40
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184402/User/Saved/ShaderDebugInfo/PCD3D_SM6/WorldGridMaterial_67bacdd81a65e5e9/Default/DDCKey-Editor.txt",
+      "sha256": "d4392cccfd82fde4b1dc8fd67d1ad3e3d6f5434a64421ac54f885fdcf1c10808",
+      "bytes": 3203462
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184858/report.txt",
+      "sha256": "8780120c6411bd1ef65ec5835072979a5f5a9e8509b50bfc46c045827145710c",
+      "bytes": 132
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-184858/result.json",
+      "sha256": "63988d609c90c5003d077467f460d8fb42cc25c0c2ec66c11ba5fc3212c2ce19",
+      "bytes": 193
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-185350/report.txt",
+      "sha256": "054b47f924f9681d3b92519d64898620cbc34bdf812c7fa6ad43a2652b22ab92",
+      "bytes": 2949
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/Audit-20261016-185350/result.json",
+      "sha256": "5d1a78e61363e196ea8f47e07989b99834a8d04e77ac0e077af9114137c87d0b",
+      "bytes": 193
+    },
+    {
+      "source": "SourceAssets/AlchemyManualFlowAudit20261016/delivery.json",
+      "sha256": "08422750488f775a0dd5dbf85b18845e0956b7dee71f2b80b36f34031f0e8749",
+      "bytes": 1695
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLayoutFix20261015/apply-current-01.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLayoutFix20261015/delivery.json",
+      "sha256": "11d48602100bd62ce0ddac24c83df7abca86207ca15f2cf3dbb01ea06cfd9510",
+      "bytes": 1817
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLayoutFix20261015/editor-tools-01.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLayoutFix20261015/live-compile-request.json",
+      "sha256": "ed563057333c145f2a38e53e24406234f8e19e183696e089b82028685475aa3a",
+      "bytes": 118
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/asset-read-1.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/delivery.json",
+      "sha256": "7c7c1ada3cde08067ef7f70da24104990b62016db0a1caca7957e2c1764d5d48",
+      "bytes": 437
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/material-repair-1.txt",
+      "sha256": "41984945fcf88e2463c4dd22d55cc290a46cfc0a7c467661e55a0176b06f549a",
+      "bytes": 210
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/read_assets.py",
+      "sha256": "ab2ea45f7f5d904f719098d7d316c8ae7ded34c3a5173633c4f342e6f6a3f39b",
+      "bytes": 1395
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/repair-receipt.json",
+      "sha256": "5fac5d4d8f599ae95e23ade424a958a1c92b104e6fde2764496be27e962c0d02",
+      "bytes": 1307
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/repair_material_slots.py",
+      "sha256": "2ebe310bcc209bb50216a7ecc1cc49dafc9399e379751b92d1810627c9f0da5a",
+      "bytes": 2575
+    },
+    {
+      "source": "SourceAssets/AlchemyManualLoadRepair20261016/save_headless.ps1",
+      "sha256": "44d45194343bb45bca41130f653760711a0e0860e91c50872aab37913ae48551",
+      "bytes": 2076
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-220344/FPSGAME.json",
+      "sha256": "a74a53841d718a9355182fa9fefc7ceddb0dd918b393703548a78cd62e7d325c",
+      "bytes": 50516
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-220344/FPSGAMEEditor.json",
+      "sha256": "2b07aa0b0d3b7e3b5fc6f2081dd24ec77642804aecd6ac022dc4f1282d2a8496",
+      "bytes": 50778
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-220344/result.json",
+      "sha256": "acae3823bc2cf330b1260ceefae7ac88214be2aace147c37b10cc2bdf3eb3e02",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-222950/FPSGAMEEditor.json",
+      "sha256": "b75bdc27a88af78e5a25797df1bad440e1613ab42175b7ac542fcf5a967e4536",
+      "bytes": 55490
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223028/FPSGAME.json",
+      "sha256": "ff618ff73598fa689f586680867218c023f360c89c6c05ba864557981eb0b9cb",
+      "bytes": 50408
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223028/FPSGAMEEditor.json",
+      "sha256": "f97ab9faff59332fff75b705c8148e98b9fc93d2022fcbaf67d28cfeafb41d0c",
+      "bytes": 50078
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223028/result.json",
+      "sha256": "365f15c96cf324805d920e7e51f1815ce3af406453fd27b742a0160727967036",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223440/FPSGAME.json",
+      "sha256": "ef14b00efac83ab05abcbb18b343c5d50c6442dacf585deaad4a65bdd3d14c3e",
+      "bytes": 49995
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223440/FPSGAMEEditor.json",
+      "sha256": "27dcd8d87251057b0d300e6a08bb939e62a54b6287782dff011cf96f1922a60d",
+      "bytes": 49834
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223440/result.json",
+      "sha256": "328e05307d134142e7615c8ad34f022a955897edabcfb2fb29aa134e4fec5ca1",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223606/FPSGAME.json",
+      "sha256": "ad8f4a1b4a9c61e6500dacb980050bd6d72ea3af5485572361258bf7250f1dc8",
+      "bytes": 50479
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223606/FPSGAMEEditor.json",
+      "sha256": "59b9bdb029060ec2e7054394925a4f0c67d42758b96ae2225dff26c4ba696f51",
+      "bytes": 50777
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-223606/result.json",
+      "sha256": "eaae1b0a70aab4cf3fc26c5accd738aad53a6edbb45bd59bfc0680ec97f194de",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-224024/FPSGAME.json",
+      "sha256": "ad449f5db3396df07815b1c8517051626252a5346303a96039138e133a945463",
+      "bytes": 51614
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-224024/result.json",
+      "sha256": "4c1c7cc8105c9eda57468e8488b3ef038a4009aed5ae43ebf53ebe5aa1b98ba1",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-225403/FPSGAME.json",
+      "sha256": "cb77d791bc6ca830491b80ccc5bca1875de63b55dcd8531e34375f21b56112b4",
+      "bytes": 18706
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-225403/FPSGAMEEditor.json",
+      "sha256": "ed06f3d9c69e9b99b5bb093956d0e740408839fb9aaec334c149f740b2ea26f0",
+      "bytes": 54255
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-225403/result.json",
+      "sha256": "df376bb6a4d7dce37936d0411f599503fc49f0cc3169f983002649a04a285311",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230019/FPSGAME.json",
+      "sha256": "46090233f7e8b3dfa04c5539b3132b192cb783d0d7888f73dd441d0a66f49b10",
+      "bytes": 50253
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230019/FPSGAMEEditor.json",
+      "sha256": "3efd95a320655b347223b49802ca639d33d13ba7c8c09eec469151e3c46d85a3",
+      "bytes": 50912
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230019/result.json",
+      "sha256": "a0a5ddec430e5e71ad5fa6c3aa24bf8bb9966f56811b06f74e700a4c2c659fb1",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230157/FPSGAMEEditor.json",
+      "sha256": "87088aa74be02b724aab76e5ce8a6d80ed5f21453d2d956db09953d824236350",
+      "bytes": 55972
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230342/FPSGAME.json",
+      "sha256": "e8e7a331e05f3689da4486fa0596ae7c9693c8783bb4f779dda6f3ec049c9e33",
+      "bytes": 50177
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230342/FPSGAMEEditor.json",
+      "sha256": "93e78083857d4124dbbc351fa879d7d1882691d5e7bca8f94381b2e01c2f0fe7",
+      "bytes": 50042
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230342/result.json",
+      "sha256": "47feefa49b204fb7b91ec307625ff9bb06f432dc38a32a1147b2efad55c791a4",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230749/FPSGAME.json",
+      "sha256": "d42d67fece53001b8c7bd0d5b69118d7cded388f82d4c38e5940a91b71edd938",
+      "bytes": 50160
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230749/FPSGAMEEditor.json",
+      "sha256": "78d1daff5b3901032d29e7e116a657298fbcd0c3fb126f84dd54ea2813051f9a",
+      "bytes": 50756
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/20261016-230749/result.json",
+      "sha256": "c1b151847bab1b0f4bf480ababd74eb28b748ab219d14f091dd94277b6dd8ec1",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/Audit-20261016-213625/report.txt",
+      "sha256": "054b47f924f9681d3b92519d64898620cbc34bdf812c7fa6ad43a2652b22ab92",
+      "bytes": 2949
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/Audit-20261016-213625/result.json",
+      "sha256": "02e0ebaf7274253808e1b69ccaf31bf1ee6bb509a471f23dae9ec8062a3b6c43",
+      "bytes": 250
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/Audit-20261016-221232/report.txt",
+      "sha256": "100ff67aa8db0097403b1a520ce8ded884f26ee44c2f02df8ceb326de5d0b429",
+      "bytes": 3979
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/Audit-20261016-221232/result.json",
+      "sha256": "72df57d89db0106f75bcea57bd3e4d2167d2af5593dd1d8953fc7533d5c4314c",
+      "bytes": 250
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/build.ps1",
+      "sha256": "f8bb3407107604fe9687a8654b83a07c8a5a31c9e0bd33773f9133d751ac9cef",
+      "bytes": 3269
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/delivery.json",
+      "sha256": "849a79bac8c15586a5e29b5f6fcb96eb2de821dabf99fd4928a47a1ea37c2b19",
+      "bytes": 2981
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/run_audit.ps1",
+      "sha256": "4331044260a5607f951a687829afea84dc1f2d7e4779bc1759d81d6494f5eb3f",
+      "bytes": 2471
+    },
+    {
+      "source": "SourceAssets/AlchemyManualNetworkAudit20261016/run_network.ps1",
+      "sha256": "64951f68ed0889e68e7099329448e110e361c060f781d747935621dfe95851b8",
+      "bytes": 4053
+    },
+    {
+      "source": "SourceAssets/AlchemyManualOpenCrash20261016/20261016-182438/FPSGAME.json",
+      "sha256": "211ff7cdc45d92b701d49e2c1de141fd1b858f37a8e205c8b9eb95e9a00e4cdb",
+      "bytes": 49790
+    },
+    {
+      "source": "SourceAssets/AlchemyManualOpenCrash20261016/20261016-182438/FPSGAMEEditor.json",
+      "sha256": "33252d27353a63f8a032cbba1be81d8bbaf56344f52e0a555bc7cfe9fe64c670",
+      "bytes": 50405
+    },
+    {
+      "source": "SourceAssets/AlchemyManualOpenCrash20261016/20261016-182438/result.json",
+      "sha256": "1106c4aebd6b18831dc99943d143e953d89d771d26db8b6813a6292d0d5bae58",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualOpenCrash20261016/Evidence/CrashContext.runtime-xml",
+      "sha256": "6ee636a6756881452379dcd0898a9a73ea9c3e64eb96794aca0712138bb85410",
+      "bytes": 232752
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-151302/FPSGAME.json",
+      "sha256": "aec00e3563fa13d0843e8be4a5bac0ede09d2c38d1d6c207ff2a654dbedaa62f",
+      "bytes": 97592
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-152154/FPSGAME.json",
+      "sha256": "44716ec49792fffad1a44173fbe0d1c0d9243e1c91002ddc636a794718e45793",
+      "bytes": 48049
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-152154/result.json",
+      "sha256": "825c9d8b2c24b6ccbce86ab63eb7f2cfd3ab55c20e3efaf6956655a72ffadb8c",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-153822/FPSGAME.json",
+      "sha256": "0320fbea15dac8c5be23eab6dc7a4c37cfb2e2825972816977d475b7930ec4e2",
+      "bytes": 18201
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-153822/FPSGAMEEditor.json",
+      "sha256": "3f15ba348c1a591d32ce88585700f14f76a2f5f495db0bbfa2b97a103c99939d",
+      "bytes": 18340
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/20261016-153822/result.json",
+      "sha256": "a64aacbf7620c100af5b281d0aa283b7874724cfb12f1f6f2f8a96c4cb3cd3eb",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPagingFix20261016/delivery.json",
+      "sha256": "639d23e1af6d54c3505575091b0f809231a3ad0a68060e8747bb987bd3cf75a2",
+      "bytes": 3094
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210130/FPSGAME.json",
+      "sha256": "63b2ade036deb0cedce1d2efed04ef22aa9339eae536bba55ca25460ae263452",
+      "bytes": 18946
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210130/result.json",
+      "sha256": "3336c9295f803dbe69b514f58f3610d9fb4ea9456f58b9afb5d62750a059d19e",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/FPSGAME.json",
+      "sha256": "366e7e1f4bac9df13a09ae6323fb6fb1dafc387fe608a2d4a812d178bef3f917",
+      "bytes": 18436
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/FPSGAMEEditor.json",
+      "sha256": "bc36084f1bf7d65f457c4db84500951e556140be9314120755fcebfbe7c724d0",
+      "bytes": 86584
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/20261016-210205/result.json",
+      "sha256": "bf0415bec3daaf14c9f99bb351e20d3ce52f5eb69c9c267cc4410bd073e200f5",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/AlchemyManualPersistentLeaves.blend",
+      "sha256": "055ecbba1a7acb281f66ab65004a4a1c435934d30d91b70d47d21d857aa0f1d4",
+      "bytes": 28448690
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/ATTRIBUTION.md",
+      "sha256": "bdc8dbf0aba412708713ed616a9d0e88ff8a72de35ebe5bb36d68fd3c6374576",
+      "bytes": 1877
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/author_model.py",
+      "sha256": "d289a3025af5395fd325610468351ab01079c751afa61e46c36a490a12cb3268",
+      "bytes": 3693
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/delivery.json",
+      "sha256": "9ff04cc0a3398744209bea00bfc9c5116a4211af2676a72c0872d1505b59248a",
+      "bytes": 3028
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/Export/SK_BookLeafTemplate.fbx",
+      "sha256": "dfcb32caf0bb18bcef57077a9a69a0f620dd800ef360a30cf668950bfcd56396",
+      "bytes": 153708
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/Export/SM_AlchemyManualBinding.fbx",
+      "sha256": "247a77c600fd62226e15960c08adda1449f0091abd3ae4c4260be30fdf01babd",
+      "bytes": 171596
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import-receipt.json",
+      "sha256": "8be3d4f8dea8a3a5956d90446f9f9c8fada4896e1d05176d0677bc024eb4ca11",
+      "bytes": 988
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import.ps1",
+      "sha256": "d533b53056d7ea045b4ab50480895207b09e2bfb590df83396499941075dcff1",
+      "bytes": 1265
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/import_assets.py",
+      "sha256": "3954f761473fdc607fd25714e7d563de1cf622918035a969dc9002d9ca430b62",
+      "bytes": 7037
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/install-receipt.json",
+      "sha256": "012b94201a2e908653c938a5f852998bd0ee887e57790de54ace406888a1956f",
+      "bytes": 1894
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/install_assets.py",
+      "sha256": "7e3295415b7e8921b4d05b088b0ced3ea93e093fab6b5da19e9b4db1ab6c3ab5",
+      "bytes": 1204
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPersistentLeaves20261016/model-source.json",
+      "sha256": "60df9f0f28c1f547421fbda9e3e78556485988deb82df60483e4ac608542f5b0",
+      "bytes": 324
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/archive-plan.json",
+      "sha256": "f27a17cf91a26de58ccd990b07f8fd9856112445e4408e76306005a500e51a1c",
+      "bytes": 121346
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/archive-result.json",
+      "sha256": "a3e1b6198ccf3ca3377a01c6af9a603de063faa1b4a242a72720cd8a71ca6e85",
+      "bytes": 249
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/archive.ps1",
+      "sha256": "d422b50d20224d941070a73cca7706d22480170606f97784a1452ad2b398d6f7",
+      "bytes": 3621
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/commit-message.txt",
+      "sha256": "4162c8b306807f7c740028eb9f2ae2f4ab47315bf5992364b0c741d4e284240c",
+      "bytes": 828
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/delivery.json",
+      "sha256": "77ddec8c75402abb74e27edf577c27fb48a44db309d10a27bf7fea96719dbe3d",
+      "bytes": 1179
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/git-diff-check.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/prepare_archive.py",
+      "sha256": "3c88034e6109cb1a80c8f9f0f691a723ee4b27774116b68e8628ef9eb3c90a7f",
+      "bytes": 4160
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/prepare_publication.py",
+      "sha256": "d8ef8d144ea632c478237013ea33e3df6f7ea71e26362daac50bfc1c4d995433",
+      "bytes": 6058
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/publication-review.json",
+      "sha256": "de2e0d99a15dda947dc8f3dd287eb64c2c5e1f71eb7d794dd87b215e7ace3df7",
+      "bytes": 326
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/stage-plan.json",
+      "sha256": "a07aa24df3802f9cd838d98af000641f5a34657f148e2c198dbb679698253087",
+      "bytes": 465374
+    },
+    {
+      "source": "SourceAssets/AlchemyManualPublication20261016/staged-review.patch",
+      "sha256": "8c5ad12ebab2a0e830cfa5bebde529b5e54bd962a47e72e914d61e2884b50928",
+      "bytes": 313678
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/20261016-003639/FPSGAME.json",
+      "sha256": "12747f9d8fcc804aee73813e676f3e1aa1c1b5f5213185c9923da91cdfb4d912",
+      "bytes": 59189
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/20261016-003639/FPSGAMEEditor.json",
+      "sha256": "072fdfeae7e840f89b92c40bab074bb936dc80dd789a292f2296648e0d89a4dc",
+      "bytes": 126657
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/20261016-093632/FPSGAME.json",
+      "sha256": "0de353a70e39f47f945ee2719e63785ed38b10b560c52ceed60774290514a571",
+      "bytes": 87960
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/20261016-094430/FPSGAME.json",
+      "sha256": "ff71073efe7ee1c48347c3dc583cf444aeb86342d47f4bee2ac80c2b25115a79",
+      "bytes": 54089
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/20261016-094430/result.json",
+      "sha256": "2fef4544f335869fc4db9e7d3e7af13b35697019a17b1f9cd14b255b3a2528ea",
+      "bytes": 138
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/artwork.json",
+      "sha256": "fc111fedb3c6711091be273f067cd765a9d2df5e8e4875c251e865f324818c7a",
+      "bytes": 3126
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/ATTRIBUTION.md",
+      "sha256": "d0c2265751067d86d47d7ee4cfc2d77dcd9f1b85d52f6f8b421fd85fa48b6d13",
+      "bytes": 989
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/delivery.json",
+      "sha256": "12943a01203e2ae7f8d5a4de5499ee4a5cb075bb37631c09140fa4faad2d9aa2",
+      "bytes": 9625
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/import-receipt.json",
+      "sha256": "8eb69680f61eea7a9c5dd10fc229672bd7895561f0b3228b9ff195a2553401ce",
+      "bytes": 2942
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/install-receipt.json",
+      "sha256": "62d976177380990ca5618bf495817bc079190972938226b2fed82ca6d05a2d74",
+      "bytes": 6056
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReader20261016/model.json",
+      "sha256": "8c371060e695d0c094416594109538679c9502091ec1d57dbd0daffddbc8a32a",
+      "bytes": 1043
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/20261016-161025/FPSGAMEEditor.json",
+      "sha256": "4a64de38350af82fa344f444d9b24b1089059cc8de61f98e035c84dc3780acbc",
+      "bytes": 72146
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/AlchemyManualGeometry.h",
+      "sha256": "1c15b6439cb38123dfc486f45c465e910e9b48044e98255d8bf3be432088acc3",
+      "bytes": 324
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/AlchemyManualReadingFit.blend",
+      "sha256": "7579e50d9e1555b876891f1a139f49a70a5815d3b21976145b31455ba562b80e",
+      "bytes": 28651686
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/author_bookmarks.py",
+      "sha256": "48170231b8d127b76a68f2006e5c035c8335b1aa87bea011deb802657303ff62",
+      "bytes": 5771
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/author_textiles.py",
+      "sha256": "28785891982cfa8603070057698b939f287d0e244e737b79e6584093a0ead291",
+      "bytes": 2147
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/delivery.json",
+      "sha256": "04f8999e28e3aab44e0569d992d0624d059a1c51d6872aa55cf4040d2d4248b8",
+      "bytes": 4123
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/Export/SM_AlchemyManualBookmarks.fbx",
+      "sha256": "2e14b4516a1b06cfd0d9f22a7535389d53e2b5015fea9f86ddaefc2d4e592bf4",
+      "bytes": 189884
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/host-geometry.json",
+      "sha256": "2463077b0f83fea4db1542e2246d739b3a671fdaf7dda815f7863c69e1c11c2f",
+      "bytes": 3015
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/import-receipt.json",
+      "sha256": "3ea92cb6010b44de27d0a4f2dcc21bf3937f8d7984a335e5b8b6cc14ee3f9328",
+      "bytes": 741
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/import.ps1",
+      "sha256": "d93c1b84a96a677285e7650a600f9e57a56a1a4162dcb9f91d99d083c05e22f6",
+      "bytes": 1223
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/import_assets.py",
+      "sha256": "5df87cba0ebceb92e379300ad1b4209e3182a6528da9a62e55dc624e29142829",
+      "bytes": 5234
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/install-receipt.json",
+      "sha256": "47fe1581519ce351d9b322da05a5929579b7fd37c81bdb96205678d1a15c96e6",
+      "bytes": 1448
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/install_assets.py",
+      "sha256": "6f9aef4c6d28d0e57af084f75fe6e0cad75742f085d27789cb5cddfee9793da4",
+      "bytes": 1379
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/model.json",
+      "sha256": "c4fc724b0e06fc5cb9385ffb060851e1e73acdb0a218597d8800ec4000472929",
+      "bytes": 664
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/read_host.py",
+      "sha256": "4177ac6f86b27b253b522902f8b3f56c2d1fb4eda9d8d20cf633e34478318e15",
+      "bytes": 1403
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/shared-build-receipt.json",
+      "sha256": "c69d70e4bab3d1a93a13df3d771d92618cd9e29a2892a45f5e9491bfdf6011df",
+      "bytes": 2564
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/Textures/T_ManualRibbonV6.png",
+      "sha256": "583faa2e23de69a9f7990a0e33f2fad2b01a703c174403deb8fed5b27425329f",
+      "bytes": 399221
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/Textures/T_ManualRibbonV6Normal.png",
+      "sha256": "1522828ac6d45bec745a29b1d7fee6e6e04fd6c7d03c2f5e5609753e660e091f",
+      "bytes": 25953
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/Textures/T_ManualRibbonV6Roughness.png",
+      "sha256": "9b475df4396ef604ee6b5d777f0f2ca75d7ccf6ce46856cae4a8cfcdd72abc92",
+      "bytes": 5636
+    },
+    {
+      "source": "SourceAssets/AlchemyManualReadingFit20261016/textures.json",
+      "sha256": "40a2358f7613d22df619a6d98ae2f402f9fa717c6a29f3cbdeca127acb2306da",
+      "bytes": 570
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-174842/FPSGAME.json",
+      "sha256": "bbce9440e80902d8cf547a64b82770c055d5ada82d0b778fcca61c525a7bf3b8",
+      "bytes": 18760
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-174842/FPSGAMEEditor.json",
+      "sha256": "ae457d7ff9b85eb7485240442ead90d0783fa118dd3d7e813e41d68b108e8376",
+      "bytes": 18305
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-174842/result.json",
+      "sha256": "b7d1799ffe7bc4ebfe3cfa35bb8689e876b3768c6c8d0bc18f8002f356ea5410",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-175628/FPSGAME.json",
+      "sha256": "3554c5cb1c72fc28917a6355ad4a3b49c24e7c9758174d4d4e123b2d8f254a42",
+      "bytes": 53152
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-175628/FPSGAMEEditor.json",
+      "sha256": "de291b7ebc451432f340282b295555964cbba137a84919ee49880f1cfbe0f44c",
+      "bytes": 51568
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/20261016-175628/result.json",
+      "sha256": "c4ba98916f69b5fb73f70ac6e80cbbb10991f5feb95a5106d1f8a07bead92bc0",
+      "bytes": 173
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/delivery.json",
+      "sha256": "4f53b657274fe7ea70184a5a5df03ab62efca690b9b1bbd50b29914f82a82955",
+      "bytes": 3577
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/import-receipt.json",
+      "sha256": "aee9d96eb471caeabf1e408e650a6830c5053df3dac229b6d73712ec0f45aebf",
+      "bytes": 565
+    },
+    {
+      "source": "SourceAssets/AlchemyManualUsability20261016/install-receipt.json",
+      "sha256": "25d9adbdaa3897155f0c0baef8f75d425f3fd971a2574c501994c39adfac45c1",
+      "bytes": 1011
+    },
+    {
+      "source": "Tools/AlchemyManual/alchemy_ornaments.py",
+      "sha256": "761e37b797fa242e350f3c0212ca0016fb08aef457ce7d28b0422876fb82ca7c",
+      "bytes": 11880
+    },
+    {
+      "source": "Tools/AlchemyManual/author_alchemy_cover_preview.py",
+      "sha256": "2407fc42c9e78be118a8f3daebf9d7ea4307f1781269d7faff738d15361cb32c",
+      "bytes": 39946
+    },
+    {
+      "source": "Tools/AlchemyManual/author_alchemy_manual_assets.py",
+      "sha256": "b16a428614ba6853e5c4a1c840ccac8b1c2abcbfe991abb58cac5b8f14950f1f",
+      "bytes": 16891
+    },
+    {
+      "source": "Tools/AlchemyManual/author_alchemy_manual_meshes.py",
+      "sha256": "bda068fd48941dd8c37b633fd753319afeeaa6c5a62888eec1f78d4468561f33",
+      "bytes": 12983
+    },
+    {
+      "source": "Tools/AlchemyManual/author_calming_manual_plates.py",
+      "sha256": "719c81bb5f6584511edec56fb69aa406a013a8289e861f776160b41c0d79d18b",
+      "bytes": 19105
+    },
+    {
+      "source": "Tools/AlchemyManual/import_alchemy_manual_ue.py",
+      "sha256": "35ac57af367a6070e3706f14000048454ecf9696d17f7975900ead7915fcc310",
+      "bytes": 20223
+    },
+    {
+      "source": "Tools/AlchemyManual/import_calming_manual_plates_ue.py",
+      "sha256": "f0f40892dad0904d7dd56dd07c4770b406bd4f60fee3bdb83323d9dd4aa0c521",
+      "bytes": 2012
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_alchemy_bluemarrow_crystals.png",
+      "sha256": "84989922ad7b141eb8b3e61ad1f78577358ec21c1aae8ab0f4786c82b49240cd",
+      "bytes": 310750
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_alchemy_pure_base_fluid.png",
+      "sha256": "7016d0ccfef1d2ae10bcab9699b114286025d2a7bc27344cdcfc9f69e01fa8cf",
+      "bytes": 210626
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_alchemy_redvein_extract.png",
+      "sha256": "9297865e71c415f3dd7a312f37307ab5e6f1d2a72fcdc076f16a76dc2a3d2dbf",
+      "bytes": 191784
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_cauldron.png",
+      "sha256": "745ba2b820393bf52ecc7e2ce19bf3d53cf8b3f0978d9c4c4a280f1522a85067",
+      "bytes": 624938
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_crest.png",
+      "sha256": "6272fe1dd2bc6a4994cad488fb8b6c0770fc6d207f6b527919b17eee9537da69",
+      "bytes": 1160404
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_step_bottle.png",
+      "sha256": "f93d6a79383cce9480f1520b189417ab4d23fa1bab52bc53d6015918c749c218",
+      "bytes": 325152
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_step_grind.png",
+      "sha256": "37f78321c9db7783486144fd8dae017d21a3b85d31cc7055a1b192b97d056fb1",
+      "bytes": 342596
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_step_pour.png",
+      "sha256": "01d0890d6239aef228af02a6df14ea3368a190e6780fb9a1a091aa9b2b084396",
+      "bytes": 185837
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Etchings/T_AlchIllust_step_stir.png",
+      "sha256": "ac40d812f385d8c5f47f2789f250786bb93a575eac34098dacbd0c4a3e0ddc63",
+      "bytes": 271923
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Icons/alchemy_manual.png",
+      "sha256": "db3bfdfb921d7097facc6a7e81c88f0db72e1154d872e3bf00a691d23d9c359d",
+      "bytes": 363498
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Alembic.png",
+      "sha256": "73e8f9e3048ac9dd5d2d65822be3848ba015393dbaa699ddb96b4aad80d2b09f",
+      "bytes": 17006
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_Elixir.png",
+      "sha256": "69ce4179d73024cb02bc030806fd750fcc2f0274a387ef569e3c491d2cc0d8e2",
+      "bytes": 96604
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_HP.png",
+      "sha256": "7232e3366407475ca0f5d98896f4d239cd442ca53f0247a550cf0467f77d7be8",
+      "bytes": 96473
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_MP.png",
+      "sha256": "e4b8f97265b44d6f7007142bacd96e47d1aa0b34fb4218372bd0075c815291ed",
+      "bytes": 101655
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Cobalt.png",
+      "sha256": "ce79d4b473d74605f9911ee707dac6ce0fafb7108e982eb414b90805c8590310",
+      "bytes": 13144
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Crimson.png",
+      "sha256": "5586274a618c1d63608884e328b306587e63203754676a6812b8def0dc5cc21d",
+      "bytes": 13185
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Emerald.png",
+      "sha256": "9aa3fcde959db060de27033f7c0bec17e9d319b133ca2a6949afaf52f4ffeb1d",
+      "bytes": 13180
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchDecor_Separator.png",
+      "sha256": "7d676d42bb9d17cba1d11a1392be7de2ab08ff059b4db8229ff873ac7e1da722",
+      "bytes": 1592
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_BC.png",
+      "sha256": "8dd38b909023a835949e686441d03a52b21f0a3b847db85bdbcdc0e974dc8358",
+      "bytes": 582741
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_N.png",
+      "sha256": "6c1fe0ee828b6c2a53f3ae880e2eb83ef532b254154938f55ae54378395f5103",
+      "bytes": 589558
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_ORM.png",
+      "sha256": "e93e76c736bd70acf92a482b56c7a1aba9aadf78d4fea5272a2e39a836d3d77b",
+      "bytes": 642362
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_BC.png",
+      "sha256": "53d9ba335ccdf36c9dad70b126fad3bf4dc7bb4bf0d8ced41c26ce6fc0cadcb3",
+      "bytes": 3907153
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_N.png",
+      "sha256": "ed7c7fe961d5973b63c8ce1480414b91b7b77e6b51f956a22e122cb1238c847a",
+      "bytes": 8822238
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_ORM.png",
+      "sha256": "a137adab0462cae1495ef836503fd2fa57ed2e323a3f39b92745293cf83b26b3",
+      "bytes": 4901071
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_BC.png",
+      "sha256": "5680b7e654ddfbe6b8d06d3d45e3e7834a5fc17176883792f535f25ef5e63a27",
+      "bytes": 999234
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_N.png",
+      "sha256": "6a0fb57f381cbf50d22e7a300cd639e1d3258a55995a1cd5ad2312df7aca3a08",
+      "bytes": 2472920
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_ORM.png",
+      "sha256": "46ae5f959380ae2839a65cc1f3cf69295aea14f0e5a8fcf0862a908ad7aae577",
+      "bytes": 1203831
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_PageEdges_BC.png",
+      "sha256": "bd8b430afca576fc48f90ea651a7bf95d75ebfffc8fb5d40b779f3b5ef8f2d47",
+      "bytes": 141396
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_PageEdges_N.png",
+      "sha256": "919580a5626f529654ea188f903b32931ecbd2392b7dd3440752778c75889abd",
+      "bytes": 157324
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Paper.png",
+      "sha256": "4a437b12942dac639df03d9d96ea58f12d9cf040c6454caa58f405ca02b66dab",
+      "bytes": 6790473
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_BC.png",
+      "sha256": "c9443a372f15324caa39299a39bc6c716d879bd8d629b441e047fd5e06d93eb8",
+      "bytes": 3306167
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_N.png",
+      "sha256": "c00350c9b68fea59ff5d29c26c82f3756b83dcaea40db08cec45b36da31381b6",
+      "bytes": 5866104
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_ORM.png",
+      "sha256": "bda01a412a5cef74de46b34b311a54f8224bbbc8cfa52a08ecdbbfa0743dac86",
+      "bytes": 2999157
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_active_catalyst.png",
+      "sha256": "40cd8f8f4f04d5e867ee6772fe6d9d121cb444a0ad5183b1ecfdcea9096a1b00",
+      "bytes": 258189
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_bluemarrow_crystals.png",
+      "sha256": "deb554b02c835a852c1746fda765edf3f734a72124d30d456fcb61cfa1f61aea",
+      "bytes": 311287
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_compound_stabilizer.png",
+      "sha256": "cc674b7daad33a312aad3d887e59822a52cb7e0d954519f75adf606b191e9982",
+      "bytes": 239456
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_pure_base_fluid.png",
+      "sha256": "5d9e09083309558eafc46ed6c3ae39d68000db0606dfbed75e396fcf46a729c2",
+      "bytes": 210844
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_redvein_extract.png",
+      "sha256": "b3c05816b8b5bffa62de727ff0648a5eaf3d1f1ff3efc99971e72fd0a08a9080",
+      "bytes": 192073
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_silverleaf_essence.png",
+      "sha256": "7740b389e4bf2638fe901bddf62975b3153bcf093fcd0b13504f6278551c2e9a",
+      "bytes": 230195
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_cauldron.png",
+      "sha256": "c53481146a5796464206cd491c14a7f06b86b587b2fd5e56f6a28883d13ec64b",
+      "bytes": 315737
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_crest.png",
+      "sha256": "fa20be583d387de2864728d42f72bbec194ccdcbff86a29b06037dd36de585e7",
+      "bytes": 1160933
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_mastery.png",
+      "sha256": "15d9316961a2961e4c715cd8071c54790a6a923f67d58b66b16d09d728ed292c",
+      "bytes": 299476
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_quill.png",
+      "sha256": "ad7ab55c84ddb44fdceec9f3ee6445814d2b5e0f903f7d9c1a8588f567fa7317",
+      "bytes": 246468
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_bottle.png",
+      "sha256": "6f5d274bfe687332623ee0d3c0b1c4e9f1aa8d0d9528f6a875e5cbff916383e0",
+      "bytes": 325535
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_centrifuge.png",
+      "sha256": "ff718d7ed2c924205b88227c638aa0351c4062992ed69de822c5de463d095ec6",
+      "bytes": 273629
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_cool.png",
+      "sha256": "1b5d62cf4a3663be13448b25a46b044e8eafe93ec4f7099fb62e7d52023a5d48",
+      "bytes": 228516
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_grind.png",
+      "sha256": "a6278bfc7e2050d0c3ad776589e10e879860df6b569b15d8fc3e4bcb11aa7183",
+      "bytes": 343335
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_heat.png",
+      "sha256": "42d806a8b6972fc40c4304a80d723aa946d63b6678264255fcc5438a96d73cb7",
+      "bytes": 198638
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_pour.png",
+      "sha256": "3189e7a90cbe5018fcf2d40d8cc95c57c47b4352a977c73d9397495e923c9cfb",
+      "bytes": 185841
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_step_stir.png",
+      "sha256": "fe6ac8d554f4477f6ed763880fbdbb516608cbb9a13708949f18a790e4c6a54d",
+      "bytes": 272046
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchIllust_sunken_spring_iris.png",
+      "sha256": "9bb07a47b85dd20d82b5baa793067ceb581cf9247b240474198295747831d605",
+      "bytes": 131212
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_calming_incense_oil.png",
+      "sha256": "fcb2c8ce37e72f60e55ee83dbfdaa4d2330107dbf3524ec6ea120481962080c8",
+      "bytes": 511524
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_focus_elixir.png",
+      "sha256": "d78f55ba0ac1d00788f3b7a641d5f7c48736184fc8ad6dc5f20aeef709e92781",
+      "bytes": 526780
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion.png",
+      "sha256": "d97c53607216e6e8b247423ae5673852c6371249a54b903cbdd4c7d4fb6004cf",
+      "bytes": 493449
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_high.png",
+      "sha256": "ba18d93d0cc52d926aa78f4a85ef76bfaa0ca2a79eb23c1f6991e25494b4afdd",
+      "bytes": 527444
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_medium.png",
+      "sha256": "3c62412a03c58e2ac1fc92e1bd3a201a7009a7c660e8c55fb71b7691c6b6bfeb",
+      "bytes": 504872
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_special.png",
+      "sha256": "8b918248785b939f230289b11b3b3db5850852ea834629bab11d670978dd6797",
+      "bytes": 584393
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion.png",
+      "sha256": "37918755759ec844cffcf26282aaa4f2c5a4107d117134aa2323ac0f15bd6bc9",
+      "bytes": 484948
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_high.png",
+      "sha256": "5ac5a248cbf6d0e9f0a83078c86da1d9380e448324f4882206acad1c4766fd07",
+      "bytes": 527365
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_medium.png",
+      "sha256": "ce098d03b5208722ba7628a13700c2a2cfd28b1eb4e968232116ae8f2a729c48",
+      "bytes": 482156
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_special.png",
+      "sha256": "bcf8783506d693ae22a87978c509c4b1a257cd49cc3eaaaa4534c19c8f43895a",
+      "bytes": 578317
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_purify_elixir.png",
+      "sha256": "a7bd38a25d756e3f42a5fdd648e3b116d6dcf1b9d782e12fc198482dda17765c",
+      "bytes": 496656
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/Textures/T_AlchPotion_stamina_elixir.png",
+      "sha256": "82ece3bcf9f65f9b7e439efb67b547fe298f8b515c1bfaa78c88f6a98d2b6ced",
+      "bytes": 504029
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/AlchemyManual20261221/textures-manifest.json",
+      "sha256": "8edc744bde4f4954bddba86db2246853d583a76000f441eebc2645eda1615131",
+      "bytes": 6984
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-Engraved/Art/Vellum.png",
+      "sha256": "1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667",
+      "bytes": 2367663
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/AlchemyManualV2_Master.blend",
+      "sha256": "57b22200d2dce334dffcd286a4f0710acc119ef6ac2906d80c589ecb2c82b9e3",
+      "bytes": 28579036
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/Export/SM_AlchemyManualV2_Binding.fbx",
+      "sha256": "ded5a7fb0167bbef4e78ed80b9638f96a5bb0921dd801065ce441941dc045eb6",
+      "bytes": 297228
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/Export/SM_AlchemyManualV2_Bookmarks.fbx",
+      "sha256": "9416fbff0fc1a81058e3c4640e24e706e9ad8a36c21745f1ca0698d2b0b25c6d",
+      "bytes": 313324
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/Export/SM_AlchemyManualV2_Closed.fbx",
+      "sha256": "786dbeb8f9c0b18f12ef576e6f1258cbbff7c9b7ac39e1c11e4c4edd7ca35cd6",
+      "bytes": 478092
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/mesh-audit.json",
+      "sha256": "f93edaaf84e445a191c925c25be1f68c0f39718043577041357673bce0477851",
+      "bytes": 1342
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/cover_emblem.jpg",
+      "sha256": "f2510fc656c36506c5171ab5762474411b2b516c1126803a0a4008d4ee7913ae",
+      "bytes": 477403
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/reagents_t1.jpg",
+      "sha256": "783c65d9eef5536de01d827b432a5929e642d3f697ce459eacd6f5ff9b61c39b",
+      "bytes": 415233
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/reagents_t2.jpg",
+      "sha256": "6a7feb6c7465423937fdec3ad659dd195616406bcbd5e4cc7bddf9fcef230988",
+      "bytes": 358854
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/steps_t1.jpg",
+      "sha256": "87fcd1893f82d1a2ebd812a20cc838e1e0f4544af8df65ea04d683dadb74de92",
+      "bytes": 441035
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/steps_t2.jpg",
+      "sha256": "48f14159234b1bd0020ad33f5f60e466e4f591a840d49f664d09cbf54ee3ef81",
+      "bytes": 463738
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/RawIllustrations/title_crest.jpg",
+      "sha256": "044e7695dc8557f49ec27a14c23bcba8120ada30e2039da211adddcf2dc28122",
+      "bytes": 510150
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_color.png",
+      "sha256": "4d244850829d7d2fa46c5272e838866e6d723e147caf0f5a1692f8977a8562f6",
+      "bytes": 577406
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_depth.png",
+      "sha256": "f2140c76c4591a2edcd4d517e3b96519d394f288b268c37c2fdcb245d0e9eb11",
+      "bytes": 384013
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_normal.png",
+      "sha256": "59c8b27e8523329c8bc053f0333f39ce6e0607a5900c8b6eeb7ff7d6dd78322b",
+      "bytes": 594377
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/SpringIrisEtching/pass_shade.png",
+      "sha256": "5e836e3c9e8bce1c64ff8c6c97ebc079bb4007d94ce03ecf2812c19da534cd68",
+      "bytes": 534089
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/UI/AlchemyManual20261221/ue-import-receipt.json",
+      "sha256": "84e697e598b33f6d89159126c85a863e8066c7c5d56fcc6743feb8aa22da2c44",
+      "bytes": 7899
+    },
+    {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/SunkenSpringIris/SM_HM_T3_SpringIris_V2_Master.blend",
+      "sha256": "71e1dc04884787b150fe08baa74beca4102f19dcc10240906bc0820b32d5d606",
+      "bytes": 350186
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_Brass.uasset",
+      "sha256": "3317517c2d3ae906997f119da440deeec6cc52964095b73f722373dd367f2eac",
+      "bytes": 7106
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_ClaspInteractive.uasset",
+      "sha256": "ba25eef6a6175e36a1216f2199d5ee29a6392cbf6693163ad18ddfe7e3d36e97",
+      "bytes": 13778
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_Cover.uasset",
+      "sha256": "ddd4a537d53814406f29c210230758bcc6eaedeb904f945fbb19bd70196043ae",
+      "bytes": 7106
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_LeatherBinding.uasset",
+      "sha256": "b79c19383fe6b37dba02b1808eac48c7f84b32ed3c34fb7405670dcdde0e4aa5",
+      "bytes": 7163
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_PageEdges.uasset",
+      "sha256": "90445c9652ce6e67a1dcd7753fdb923718e4faec6a2b4ccf083c7fe958fd17a9",
+      "bytes": 6684
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_Paper.uasset",
+      "sha256": "0e7e79636165c75c0f201c732ee6d036d60fa4f11eeb72f1b80f15bc1e505f0f",
+      "bytes": 13797
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_Ribbon.uasset",
+      "sha256": "b10e669761237a61e8c3dc44834e2387cd0842b3aab89c3a74ee41539985fd32",
+      "bytes": 7117
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Materials/M_AlchemyManual_RibbonInteractive.uasset",
+      "sha256": "6d2c436148d3cc969770b0cc2363100442b26e1231b6264c8a25e91602f149eb",
+      "bytes": 13789
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Meshes/SM_AlchemyManualV2_Binding.uasset",
+      "sha256": "ce2ee149dae1f2a09449ab0b514371b192a933579351162ed6cd42f27df5d95b",
+      "bytes": 193019
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Meshes/SM_AlchemyManualV2_Bookmarks.uasset",
+      "sha256": "c122ba8d311d8ccc176c1e9e6f3bb79d4f6ee06e598ff9db1898165a4187eed9",
+      "bytes": 254147
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Meshes/SM_AlchemyManualV2_Closed.uasset",
+      "sha256": "5db1a0d34d64248399fa8279cca892209cc0cbd2edd0fb17cb4339245d072e68",
+      "bytes": 361367
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Alembic.uasset",
+      "sha256": "117ba6b84d4fa55adeb92b8b28cc22923a597bdc278ceae38dcaa941922c3007",
+      "bytes": 26480
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_Elixir.uasset",
+      "sha256": "9860d034d4c6433a8a1828231c65375bf3f26ae87fb3ea16d7403dc4927ad96a",
+      "bytes": 92921
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_HP.uasset",
+      "sha256": "fdb2371d9fb44ee247c9603506b87f57b611991b7e6c4b10f7b3750693c92a6b",
+      "bytes": 92758
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Astrolabe_MP.uasset",
+      "sha256": "8978e4d8371998d2f6be41d01dd3890bb5bf2e68ca6873e67e2fc9e896bf9b12",
+      "bytes": 96226
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Cobalt.uasset",
+      "sha256": "f62a845c92809d8c3dc689d7c09863c4d82af2049841f38b040d6594e3777220",
+      "bytes": 24330
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Crimson.uasset",
+      "sha256": "2dbaadc6c12e6d63a79b2bb42d293f45af66204cb184f486365d40fc8c9c351e",
+      "bytes": 24274
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Seal_Emerald.uasset",
+      "sha256": "728cc204defe744156f575025e0c349da1bd54a6863b35cd92ab31619aceeb22",
+      "bytes": 24248
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchDecor_Separator.uasset",
+      "sha256": "bcafcf222ac452d6d7e143de1c2e9eebb125ff5be892212e74c15e05a9f49f12",
+      "bytes": 12893
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_BC.uasset",
+      "sha256": "f0f1e3570d1eb38f3861352fb4408e38385f7462b03fef1a07fb5f87b464c6d1",
+      "bytes": 651372
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_N.uasset",
+      "sha256": "08bbaf0714ae19b838efbf6a9a48f88b8628378f9db1a884dfcdcd39ba0b71c3",
+      "bytes": 625078
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Brass_ORM.uasset",
+      "sha256": "420a7f071e3d4a73bf0a57b9bb98caec4346b9013c5222c0b5b4b325c7571d62",
+      "bytes": 644811
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_BC.uasset",
+      "sha256": "f73ea23585ef194575d956d82f7d75a922433acd1b29fc28ebfb97a293514a63",
+      "bytes": 4012664
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_N.uasset",
+      "sha256": "aa73ea56d28cc98d291cdd7498a3419cb126fbb918785dc0d4770a5de811f4c4",
+      "bytes": 9063485
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Cover_ORM.uasset",
+      "sha256": "9afe64d71fdc2ca4fea2e4af4424656e0ead70974c73757ded501cdeae7d7969",
+      "bytes": 4415624
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_BC.uasset",
+      "sha256": "834ef39dc3cbfa4ba00e8b1f51540ae89f33a6fac6f17c62864a7646e263e6b2",
+      "bytes": 990520
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_N.uasset",
+      "sha256": "80e2619b594bff3b6ce4a77213ca8bb56ba8df1ae24376eb39f1860a66a24202",
+      "bytes": 2970779
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Leather_ORM.uasset",
+      "sha256": "631222ae8e581cd9b844a5040367d73f1edf836df188b79678eb7b2cc1918fdf",
+      "bytes": 1237261
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_PageEdges_BC.uasset",
+      "sha256": "875ec9907280c3891c9ae7bb107232f7599bf6f28a7d8f8184fe0d9c9042c996",
+      "bytes": 203237
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_PageEdges_N.uasset",
+      "sha256": "dd82e79826f6943c9d125a596ed52a8a759b12fc0a373947d50c7a6837b7e72c",
+      "bytes": 222395
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Paper.uasset",
+      "sha256": "b4ee9cb4d759b722b7115218a4e62cb60e3d3ff5bce274ff6652bd26510ceede",
+      "bytes": 7479922
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_BC.uasset",
+      "sha256": "3ccf70ba198a967157005de6b9b21ec085c1209eac34936a0ca5a68b47cf4a4a",
+      "bytes": 3056214
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_N.uasset",
+      "sha256": "2889f67de5ceab9998d526c4e8133626c02f1a91b8c8b9a959ec60357d05ac5f",
+      "bytes": 7214311
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchemyManual_Ribbon_ORM.uasset",
+      "sha256": "e727ae48b22c90db3e19c5d74cca73e9f1192186afdaedf86161ea2ac0cc44e4",
+      "bytes": 2874215
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_active_catalyst.uasset",
+      "sha256": "cdef86e8044c6eedc6513636df33143d2525e811fc6348d629605dbc2dfe597c",
+      "bytes": 280526
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_bluemarrow_crystals.uasset",
+      "sha256": "86337024cfd4f356038a00e0b1a8463e541b2c115085cc03def4f2e1d38aac0c",
+      "bytes": 333473
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_compound_stabilizer.uasset",
+      "sha256": "ef3bb9dc3e948d52b7a721b80087ca4c2246ec242048c0f84366aba5310a0010",
+      "bytes": 260148
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_pure_base_fluid.uasset",
+      "sha256": "659faf1b236e7fba45cfa8d605dd5e66f58226c1f77cb5116ddf6310cdbca1df",
+      "bytes": 233073
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_redvein_extract.uasset",
+      "sha256": "3f46431faa04e355f3a9036554403df384e490c04b901ab61d41870ecb8d945d",
+      "bytes": 203012
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_alchemy_silverleaf_essence.uasset",
+      "sha256": "ab4cf4361321504fe223942a35126d9b0dbf745e049e07fff95bc4ba302caab8",
+      "bytes": 248510
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_cauldron.uasset",
+      "sha256": "05c2191f830e2f5957ab196847fb68996de5802664f57ca870b98454baf2f021",
+      "bytes": 333327
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_crest.uasset",
+      "sha256": "00480b7b15e56cc11874c10f99b47a262fdb34e42f78c29e96fcfc0aa6d9732d",
+      "bytes": 1180439
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_mastery.uasset",
+      "sha256": "90426445c8a39179665ee117c16ecc9daad641d71c77ff6120b62a6df54e8734",
+      "bytes": 306909
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_quill.uasset",
+      "sha256": "f0a73f0e426cf8f90ab06e2becab45ec95c0fa3f428f954d2c31fdc1d8261c11",
+      "bytes": 260973
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_bottle.uasset",
+      "sha256": "3b6ad61e9d03a4c3823c3bc93dbeb1ee8cbf04c97547b94eedd932f0c4eb8f58",
+      "bytes": 350056
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_centrifuge.uasset",
+      "sha256": "30964fc3f9579308054df6200a727e294b9436d475854c23f1b668504d201fa1",
+      "bytes": 296489
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_cool.uasset",
+      "sha256": "27aa0b367d8dcdfa69897feb28e36f21835f2cd9d340bdbc5b6f2964a9996e4a",
+      "bytes": 251044
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_grind.uasset",
+      "sha256": "6178920513f89b75adab336cf8cac275a8ace4718e70887c8145dd4052b6c84a",
+      "bytes": 357331
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_heat.uasset",
+      "sha256": "563d1f627a0462774793b3708566c2e2f8cb2b534c2f2e4eac23b75c1a29a8d5",
+      "bytes": 215152
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_pour.uasset",
+      "sha256": "b7b1c57cb607ae7b8c7ca9fdefea4f7284b17c79c33f3f709dc80fa52ab131e2",
+      "bytes": 201363
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_step_stir.uasset",
+      "sha256": "6e2ab7445f38431b92866998c01be533a7f178e4f8204f08bef74401a8ef7e8e",
+      "bytes": 292909
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchIllust_sunken_spring_iris.uasset",
+      "sha256": "d402b877350f7e2297943e3a9bb41fb74114da6e7915d79d8782494ad33a3c6e",
+      "bytes": 136990
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_calming_incense_oil.uasset",
+      "sha256": "9f7bcb401467284f8b8355e7257e321d17c2da4411b3ccdc25d77a11ad388bb8",
+      "bytes": 536516
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_focus_elixir.uasset",
+      "sha256": "34377b5e8fec4b16efcf60859c62831053ae8b4abad15415d16a382b2e31bac8",
+      "bytes": 530992
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion.uasset",
+      "sha256": "5e64883ab0eec8ac9a83752a2098290144a81385e89f19c693fc1b9a9b12089d",
+      "bytes": 509436
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_high.uasset",
+      "sha256": "306017353a54ed04fa5e02c40b885d9a75d40bf75bb3a1dc0402417db5ee0238",
+      "bytes": 533921
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_medium.uasset",
+      "sha256": "eab455cdbd5711dd22066eb06a9df91a8486ef765a00c43a6165e3e7e4fe7e6f",
+      "bytes": 517270
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_hp_potion_special.uasset",
+      "sha256": "4828c000f3e599f50ebd95ea8cde924b3cc3daf0168ecae9c89e31bc4980e699",
+      "bytes": 596365
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion.uasset",
+      "sha256": "2db2de7e2c1d753964b4cc6dcf0ec6f762f17de199033a674e9ef5ccc3081a54",
+      "bytes": 499384
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_high.uasset",
+      "sha256": "a8dcf07f4a6ddaa7f3fbbaf006a534bd99dfa73d4374d0a8800b47a8b9392a8c",
+      "bytes": 531168
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_medium.uasset",
+      "sha256": "b322ce91e2156554f592e52cdcfa12902069197e3d9034af32bd5e953a4e3156",
+      "bytes": 494835
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_mp_potion_special.uasset",
+      "sha256": "71e13481a6ecbd956746734049c2f839a5bfb2f6bf0c1806159838accebba95b",
+      "bytes": 589370
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_purify_elixir.uasset",
+      "sha256": "41b47077b9f3d3dd6d25d9ade053f9850c020813d1da4ef414f8d0b41533a60e",
+      "bytes": 498890
+    },
+    {
+      "source": "Content/Building/AlchemyManual20261221/Textures/T_AlchPotion_stamina_elixir.uasset",
+      "sha256": "8b2b029b4c532c1c562f4f187d3290379ac44c1ed48d26e37e5eec131721249f",
+      "bytes": 519175
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV10/Meshes/SM_AlchemyManualBinding.uasset",
+      "sha256": "a5a558d55cca6eb431abbe6f488c05bb401e64abd0988178aecebd6b60757792",
+      "bytes": 175922
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV3/Materials/M_AlchemyManualPaper.uasset",
+      "sha256": "b1344590f40240f7fe92e5a39bd3f12a389850d0a201a0a2c32fe14605f16727",
+      "bytes": 9211
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV3/Meshes/SM_AlchemyManualClosed.uasset",
+      "sha256": "a20ee342b8e7b0744eb32d83e4b4d9f01a8f63e579e3cc68c47aa17e8b16d256",
+      "bytes": 29592
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV3/Meshes/SM_AlchemyManualLeaf.uasset",
+      "sha256": "1b2fa687d195404c6b134e661903c55411e902f4084840b96529ce0b4e358b5d",
+      "bytes": 37031
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV3/Meshes/SM_AlchemyManualOpen.uasset",
+      "sha256": "48620597633b35715ccca035c876e2f3cd1e3b5b7941223eed0a13c3b9331ed0",
+      "bytes": 180608
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Materials/M_AlchemyManualPaper.uasset",
+      "sha256": "7adef0f2377340065413e328bb14281488345cc749a7cdd496e1d3d6531bf572",
+      "bytes": 11108
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Materials/M_ManualBookmarks.uasset",
+      "sha256": "68913294e76fe6cb818dda61be8573f975d35d190d102bf6917413b299492a42",
+      "bytes": 5458
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Materials/M_ManualLeafEdge.uasset",
+      "sha256": "595ff3e13d4b379bf4d3e89e2f30d47905ea23c4e8c314d127e9252a718457a0",
+      "bytes": 7730
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Meshes/SM_AlchemyManualBookmarks.uasset",
+      "sha256": "92026fc6052b68985e2291569f33e77c382437016ed95cb26e498f25ce43abc8",
+      "bytes": 12580
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Meshes/SM_AlchemyManualClosed.uasset",
+      "sha256": "da4589a94656c268585622daf81a0b78bda2356f1a44aac6ce6637c8042f42ae",
+      "bytes": 29570
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Meshes/SM_AlchemyManualLeaf.uasset",
+      "sha256": "07fc2663aa991d01bae3bd179df061f02a7d2eb3d714214539e6eb0acdf45b57",
+      "bytes": 37561
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Meshes/SM_AlchemyManualOpen.uasset",
+      "sha256": "ebade887e1dd940fc443b29fddfdd8ec261e7c3288049d739fea4084cf754428",
+      "bytes": 184597
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_alchemy_active_catalyst.uasset",
+      "sha256": "94b1f943ffe13ad069e57a36be2637aa6f67708c152021aa1de02e9fa077364e",
+      "bytes": 82909
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_alchemy_bluemarrow_crystals.uasset",
+      "sha256": "ce7697ed04b521e79c4a760c4095900430fd592b4ed958a36fc2bb0eded7a54a",
+      "bytes": 96703
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_alchemy_pure_base_fluid.uasset",
+      "sha256": "7a4496b786fa3c123f1cb5275e0ac1761985a0a5f28106707059bcd172b219e2",
+      "bytes": 53652
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_alchemy_redvein_extract.uasset",
+      "sha256": "d96d5949cc042eee3a866101cf8c8a329a815b9146b6311f9e3eaa0f21da1ee8",
+      "bytes": 50613
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_cool.uasset",
+      "sha256": "7691b21c4091938dc56dd7dbf67f27e581ecb1109ac1c455d1e84004d9b8714c",
+      "bytes": 12747
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_grind.uasset",
+      "sha256": "1765e7eb1a398f0a519351bf3b5afae8f7f4011bf4bcc9735da628e1e6c47767",
+      "bytes": 12802
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_heat.uasset",
+      "sha256": "d8da832269eb1d22972b0c4e864e1164d83aa28f92f7d119ab6b7bea58ad6390",
+      "bytes": 12854
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_hp_potion.uasset",
+      "sha256": "dbf1fbff890fee073affb178a8c78b970844f9aadc4561f22687d80fee72e820",
+      "bytes": 59320
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_hp_potion_high.uasset",
+      "sha256": "02b5bc7bee2f3cc97a3c8f1984605025adddebb4ee23288c5b65094061ed1de2",
+      "bytes": 85207
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_hp_potion_medium.uasset",
+      "sha256": "0eebcba379ea0e557ac2086bb713f01a94d276ffc807358736b93bbda658de4a",
+      "bytes": 76541
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_hp_potion_special.uasset",
+      "sha256": "14f5a64e10450d2310ab1618b7d4913675d38dc8f39f301ad7ba49ff5aaab7b2",
+      "bytes": 76662
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_mp_potion.uasset",
+      "sha256": "639ad1d87d97b437d6117487b6b5c9efc40e263900fc495552baf5a9ec13ad23",
+      "bytes": 57457
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_mp_potion_high.uasset",
+      "sha256": "d22a9b4fde1ec4f14d63d86d5d497663148bb202f8349649b5a8ba5666291619",
+      "bytes": 89148
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_mp_potion_medium.uasset",
+      "sha256": "27c31ebc3a4563e1f9a42f7daa8001c1167d89f23af61ea4e4b780343cbdd975",
+      "bytes": 78227
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_mp_potion_special.uasset",
+      "sha256": "48d882f8d40490adce3ef9f606c703ca6b6d07c9b666318f54c5da8a7960f8ee",
+      "bytes": 78134
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_pour.uasset",
+      "sha256": "4cd664643e089caec2ae30109eef03efe306ad1bb3ec43c6751759822a41cc4b",
+      "bytes": 12933
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_Manual_stir.uasset",
+      "sha256": "fc71fd9388b6c2d64b83ba5f943327e620d20a6fe945dc35c04ff4c25225c4e0",
+      "bytes": 13105
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_ManualBookmarks.uasset",
+      "sha256": "abd17753f1de0e27846fc10449154af19c69114930bab8639ce20493a1c0aa8d",
+      "bytes": 16384
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV4/Textures/T_ManualPaper.uasset",
+      "sha256": "3a5eac2f4fb628017c6c17d87cfc0dc63c88e1e6ef322a0151d9dba2b7fe44c0",
+      "bytes": 1449798
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Materials/M_AlchemyManualPaper.uasset",
+      "sha256": "e756db9cb0120021ff42ee8d5f94d9fb7eb4767e98fabc039ad40f9848ff4a51",
+      "bytes": 12566
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Materials/M_ManualAntiqueBrass.uasset",
+      "sha256": "1ddfdd4f94c52f21946a1ef252ce3b8ff1242ca98f84f68a04b5565e07cd4379",
+      "bytes": 5596
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Materials/M_ManualBookmarks.uasset",
+      "sha256": "62b5c315f5697bbca28248000fdbdb9377c518fa1a212e33103dbde6c48a9121",
+      "bytes": 6889
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Materials/M_ManualLeafEdge.uasset",
+      "sha256": "c547997f59c22fade64d2c77619d5631ddcb9eca1c0a438269d7ce41dde026b0",
+      "bytes": 8693
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Materials/M_ManualLeatherBinding.uasset",
+      "sha256": "62d16b336143bb49f9121494fdab0493953e342da734e865339dbc86fd239f9b",
+      "bytes": 6184
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Meshes/SM_AlchemyManualBookmarks.uasset",
+      "sha256": "e482baa285b53557e6798df72c8782522e67dd22f3fea3bb61ac01c14555aae5",
+      "bytes": 100693
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Meshes/SM_AlchemyManualClosed.uasset",
+      "sha256": "f406b7cf26ae0422c2c392d97d96bcfcb490cbf73433868db62daaf4aaec6ce7",
+      "bytes": 29576
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Meshes/SM_AlchemyManualLeaf.uasset",
+      "sha256": "4a83a7e3f20cd7eca3077e5ff50a57b4a26f76305e4cb8b4ca82ae85c845c99a",
+      "bytes": 146710
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Meshes/SM_AlchemyManualOpen.uasset",
+      "sha256": "15a388b06463003b1e56b405f6b0297c877d5f06fae41c0a6925927943a6b2ca",
+      "bytes": 386391
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_alchemy_active_catalyst.uasset",
+      "sha256": "31ad11f56dc4c5e294f491b4fcc0c07bf45c6c1ee2ee499cdbcc7a08bc876e17",
+      "bytes": 157432
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_alchemy_bluemarrow_crystals.uasset",
+      "sha256": "56daf43a9c994bbaf583887210dfcc04826c3cc801e27f647a598bee423aafc5",
+      "bytes": 183507
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_alchemy_pure_base_fluid.uasset",
+      "sha256": "a14e363ca51cdae7bd1676e5bc3f8fa9a4d6b134130809750c45e23e82e88873",
+      "bytes": 94181
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_alchemy_redvein_extract.uasset",
+      "sha256": "ce9a415f472a7096b8002590d62de7dfabb1eb0998ef0f9edd79961ae7f001a2",
+      "bytes": 89365
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_hp_potion.uasset",
+      "sha256": "d4e9582b6358c781bc5bac337a4b6d0e45ba2b9dbae87a85104ee7a667475c86",
+      "bytes": 109415
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_hp_potion_high.uasset",
+      "sha256": "9249a24520fa44e650c7ee4582df22861364adb8b908ff7e53576830bebc81d5",
+      "bytes": 159902
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_hp_potion_medium.uasset",
+      "sha256": "56612bbda802f96b75dfaf18b3f53345b3c2d9b44ce9a550d1224505cfec585b",
+      "bytes": 142046
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_hp_potion_special.uasset",
+      "sha256": "0f5234957089080bda242e3cd284bc0e770aded1c4cdd41c349254cdb4afc031",
+      "bytes": 143336
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_mp_potion.uasset",
+      "sha256": "20327903b644d52286e1c51a46a3f56e16b515a320a914efc5d6bef0c223c51e",
+      "bytes": 106428
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_mp_potion_high.uasset",
+      "sha256": "5f578cf1ad44ef5bfbb5aeedaf4076ca7d25c6ed565b8d9022617cc3916bf6b7",
+      "bytes": 168348
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_mp_potion_medium.uasset",
+      "sha256": "07581da9cbe925a4125f027c826a2f28d0e76294800f6b2e9565d4aa27d36d49",
+      "bytes": 145042
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_Manual_mp_potion_special.uasset",
+      "sha256": "7fc1a9b7aa7aa905492d9aa5b3e28d86c10c0f38aeebc62f2173f62c9c25ab7c",
+      "bytes": 147375
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualBookmarks.uasset",
+      "sha256": "3ab5aeafcea721894a088f7a59add27404bda2c229d4deb9ba4d8606ee3fe43d",
+      "bytes": 286146
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualEdgeNormal.uasset",
+      "sha256": "0e707b88f29d381d6cb21cbbf2e49098750587af999a129a2826001bf21d2500",
+      "bytes": 40205
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualPageEdges.uasset",
+      "sha256": "caeecc5b83094ffae2d016f4815bacbea3af162512e8a50b083d6ea0cfb9627b",
+      "bytes": 70922
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualPaper.uasset",
+      "sha256": "c473b8ea1a13bf8e33c4d29f1f73481b1deb7cad362fb0280ae42598e7f2267b",
+      "bytes": 257926
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualPaperNormal.uasset",
+      "sha256": "cc1081e1c0803033181c976a4600b2aec1c1e93484920cb02e264fc21977b727",
+      "bytes": 834181
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualPaperRoughness.uasset",
+      "sha256": "466e522afc475ce9f4f3699afcca1bfa10a3e3076ba75f00442cf65c7a6f1b7b",
+      "bytes": 207455
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualRibbonNormal.uasset",
+      "sha256": "cfb154a47769bac3a58f3ca597c301d41ddf3df105659b82299caac29c63a367",
+      "bytes": 49157
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV5/Textures/T_ManualRibbonRoughness.uasset",
+      "sha256": "af4975b81879033b23b5a6e00782741ee1747a48b454302d446f39a2814f69ad",
+      "bytes": 212839
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Materials/M_ManualClaspV6.uasset",
+      "sha256": "f39d96c24e388a2a88b2c8974f7ebffdc193fa6ff9cbcf2665cdef0d93836056",
+      "bytes": 5571
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Materials/M_ManualRibbonV6.uasset",
+      "sha256": "1ef4cfee8644f5f1312a8bd58624158fcb9f0933490de4fa71a3ce7dded3c5db",
+      "bytes": 6890
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Meshes/SM_AlchemyManualBookmarks.uasset",
+      "sha256": "8250275612482674b4e4d4f7855e156be0a52dd39b64b0913b305ed636d4ee0e",
+      "bytes": 169351
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Textures/T_ManualRibbonV6.uasset",
+      "sha256": "2bb929ad9905e5555dadd5760d27ab67bbdd3de25a2f8163b3031e13942a5ff8",
+      "bytes": 436327
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Textures/T_ManualRibbonV6Normal.uasset",
+      "sha256": "057841ee7fa80c8042a393bb0bf7b3ac29b6ac3743c538bda7e4f705b404a108",
+      "bytes": 16745
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV6/Textures/T_ManualRibbonV6Roughness.uasset",
+      "sha256": "43f61b04a3a8619259b795729756d36a4d80cd0aeb8a5839559d9e934a4721e0",
+      "bytes": 12564
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV7/Materials/M_ManualClaspInteractive.uasset",
+      "sha256": "abe443984ab617593eb8d0bdae8fa295bc12e5b47b70a7563839f24c541eeba7",
+      "bytes": 16356
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV7/Materials/M_ManualLeafInteractive.uasset",
+      "sha256": "f105d97bf3f310b0cefbd99d6ab514c673931833d31a3cb6348c09425c46a5b8",
+      "bytes": 9276
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV7/Materials/M_ManualPaperInteractive.uasset",
+      "sha256": "1c0b6ebe9598ce931d37c7e42039e2f97b4be8fcee1e763dc228cf0457e8bf79",
+      "bytes": 13134
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV7/Materials/M_ManualRibbonInteractive.uasset",
+      "sha256": "a2825eb6cfa8386e442019d7105e6ad1184482bd9f42749eb737d1a597cad4af",
+      "bytes": 20036
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Materials/M_ManualClaspInteractive.uasset",
+      "sha256": "92e3ad348c84485d3542d627e6c25b84c2940661817982e8382e620273474093",
+      "bytes": 12282
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Materials/M_ManualLeafInteractive.uasset",
+      "sha256": "909982ed7225f2c3452197f7dc61e25e0a44a9ecef8b64556a8c11b52081e26e",
+      "bytes": 11027
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Materials/M_ManualPaperInteractive.uasset",
+      "sha256": "bc2f806231538e756d52ba60f7ca67b5890e77330221a8a8d09115ee3c58bd7c",
+      "bytes": 15284
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Materials/M_ManualRibbonInteractive.uasset",
+      "sha256": "a7214d6b6006b4a992f68b5be9d316dc7e0055a4944fdca3aef6a373b0827f89",
+      "bytes": 14560
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Meshes/SM_AlchemyManualLeaf.uasset",
+      "sha256": "2748a38ea2af37f27384ff167f4a7fce6aeced88678599d93454e9629acce8c6",
+      "bytes": 191084
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV8/Textures/T_ManualRibbonProportional.uasset",
+      "sha256": "dc717017226868c4715d49ae7eb847f2e8007d99aec91194630ea3bdc1100a4f",
+      "bytes": 1071913
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Materials/M_BookLeafEdge.uasset",
+      "sha256": "1b9985a01a67f2a10ef35f3e65d2707a207f822dec54cd5a730fb6cdd8b594b1",
+      "bytes": 7376
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Materials/M_BookLeafPaper.uasset",
+      "sha256": "8f279f48825c407070d472e807baff4a1e038df14ec94d094bc343404e3c4221",
+      "bytes": 13300
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SK_BookLeafTemplate.uasset",
+      "sha256": "a3744c8ee60df1cbb9f31540b9bda11e74abde771bf82d8a65455d5f3f73c612",
+      "bytes": 569707
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SK_BookLeafTemplate_Skeleton.uasset",
+      "sha256": "9b3467dae801653d41637ceb5e7a44ad69126cc18461c83ec06b6056c6bbdb6e",
+      "bytes": 7688
+    },
+    {
+      "source": "Content/Building/PotionWorkbench20261015/ManualV9/Meshes/SM_AlchemyManualBinding.uasset",
+      "sha256": "d37a0cc2f71fd1af80d61dc3edbb037a4eccc3f672bc166660783eb75b086f33",
+      "bytes": 174149
+    },
+    {
+      "source": "Content/ColdSteelData/alchemy-recipes.json",
+      "sha256": "202f152bd826d11ac7ef3cca565f0682e17cd60af438052b5bf7e9b9b5664f21",
+      "bytes": 33232
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/alchemy_manual.png",
+      "sha256": "db3bfdfb921d7097facc6a7e81c88f0db72e1154d872e3bf00a691d23d9c359d",
+      "bytes": 363498
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/alchemy_manual.uasset",
+      "sha256": "617e9bd43f58261051e96933cc5415a61b3f4c7852d7f76d4d284006566c3902",
+      "bytes": 329683
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/calming_incense_oil.png",
+      "sha256": "44d800067db097f19a119145a681bc5e5f5a3cd54f71b34d9efbee003e2ed0c3",
+      "bytes": 476529
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/focus_elixir.png",
+      "sha256": "47026774461566c0a43bfcb3fd93ad4487dbf429e46fd06c7791ac438d142efd",
+      "bytes": 584282
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/hp_potion.png",
+      "sha256": "15522d8007c329edb5827825458dc3905214690ea20577a111ca0553b29f9cca",
+      "bytes": 551448
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/hp_potion_high.png",
+      "sha256": "b555b7d8b54c422c5825e625774fe926942b517daa3337ee33066143f661c18a",
+      "bytes": 581173
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/hp_potion_medium.png",
+      "sha256": "ed5ebdb8df652acec95d8568bba4bf7ea1b22712fd3a22373dbdbc8a523eeb42",
+      "bytes": 562172
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/hp_potion_special.png",
+      "sha256": "e595f252129495407212a9873e7e3a0c09eabf49ca53d5ec618e6895447517d8",
+      "bytes": 648115
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/mp_potion.png",
+      "sha256": "0554140c59b04745d6e3d35e1d9b184c0c4a223499791ad449325c9697c060df",
+      "bytes": 546162
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/mp_potion_high.png",
+      "sha256": "e7fa50661b5e5aef6949b3b002e11e50828d6fa0e4002f87e5c47044f53c2062",
+      "bytes": 584902
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/mp_potion_medium.png",
+      "sha256": "d84d411cae1425a8cf849b50a27a2509022ddf75da389b5d33a94cc22b29ab36",
+      "bytes": 541855
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/mp_potion_special.png",
+      "sha256": "7a758e848dc3e58b1edc3c0156f90a047082ff1d531640ed7ae8419454ff20ce",
+      "bytes": 644021
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/purify_elixir.png",
+      "sha256": "26c35d6c298461536a6162533f2e193025260472ae3363f0e3ca6bba6ae435c8",
+      "bytes": 550995
+    },
+    {
+      "source": "Content/ColdSteelData/Icons/stamina_elixir.png",
+      "sha256": "8bca342d6920018d6728809521c98b6582caf67e92037641107694cd94ca10ed",
+      "bytes": 562755
+    },
+    {
+      "source": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Regular.ttf",
+      "sha256": "5810340754ddf9027a349c249fd7185e8d0aa54a6a57b5ac2f3175144bb3e1fa",
+      "bytes": 14854644
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Regular.uasset",
+      "sha256": "ae01d953646fc637b658d352515e3f6ca2b0d62dd1f3b71adc6a830b1d88ce12",
+      "bytes": 14856135
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Regular_Font.uasset",
+      "sha256": "83c42b8ae935881f11af32ce7f9ef99ded607208c6ff4a782323382d4dccbcbd",
+      "bytes": 7233
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Semibold.ttf",
+      "sha256": "b4ca2b01e31ca2203af324f19dd517cfa1ab7a70e2858c99cb359fd36f831a4a",
+      "bytes": 14854088
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Semibold.uasset",
+      "sha256": "1762445fc9a367aa63b9cd51599f7525a3d695b4301bbc5ed723d5efb48f8269",
+      "bytes": 14855586
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/FolioSerif-Semibold_Font.uasset",
+      "sha256": "37d27739e9f3a45eabcb09378ef3155ec73dd550f44b0793a3759445efe7eec4",
+      "bytes": 7195
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/OFL.txt",
+      "sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6",
+      "bytes": 4350
+    },
+    {
+      "source": "Content/UI/AlchemyManual/Fonts/provenance.json",
+      "sha256": "b47ba3a5fde350b896baacc70ff4441799ff3c6bdfe4a96f49e43d2053997694",
+      "bytes": 604
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+      "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8",
+      "bytes": 24289708
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.uasset",
+      "sha256": "3e838489308245f1c836d7ae8997791f71e36cfc0b20b2e41fc385fdfb877e71",
+      "bytes": 24291192
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Medium_Font.uasset",
+      "sha256": "7b5004a97381121dc013d789bc66c58d2d92adfae964e0e83c16aaa52cfc8bcb",
+      "bytes": 6850
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf",
+      "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba",
+      "bytes": 24744500
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.uasset",
+      "sha256": "83f99582f71e1153d5b94fa488ae89b4a50b1efa3f1faa95cc412a0eb77417d4",
+      "bytes": 24745991
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/LXGWWenKai-Regular_Font.uasset",
+      "sha256": "ac902401d9b51880ecfec2fbb21e7be61ba0fcb015c3544868b47e24b82ef024",
+      "bytes": 6768
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/OFL.txt",
+      "sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0",
+      "bytes": 5171
+    },
+    {
+      "source": "Content/UI/CookingManual/Fonts/provenance.json",
+      "sha256": "8fd686cd9adfe6c14616d5a0a4949a7fbf769e9b8186b08afe9cb409a501ac4c",
+      "bytes": 486
+    }
+  ],
+  "shared": "详见 Consumers.json 和 Migration.json。独立复原时先回读 Baseline 和 Tools 两卷，按 manifest.json 在离线目录选择性复取。禁止覆盖其他分支。",
+  "runtimeTested": false
+}

@@ -1,0 +1,14 @@
+{
+  "id": "WD-MASTER-R01",
+  "authors": {
+    "SourceAssets/WoodworkingBenchV4/GameReady/WoodworkingBench_GameReady.blend": "0efdb22dcdabd7cfbe6c60f5ce093850f7fcbe74fdcc7f36caab6b377afdde9e",
+    "SourceAssets/WoodworkingBenchV4/ProductionRecords/blend_inspection.json": "02d36f649bb7b0a0d98d458171aa122ed114365bef90a4b598fb4f3c054a51d1",
+    "SourceAssets/WoodworkingBenchV4/GameReady/game_manifest.json": "b2bd811e3f64e4fc6d6abbf6904f790bec34d84520087f68b6f2672f020b6071",
+    "SourceAssets/WoodworkingBenchV5Clean20261012/rearrange.py": "9f21d126caa44c791d4897fe2b88d9eceb483a5187b92523d83a0f707d0c5441",
+    "SourceAssets/WoodworkingBenchV6Controls20261013/refine.py": "c199863cd095f2980179e0c096bf7310714d3c70e69741aea75c839585821f14",
+    "SourceAssets/WoodworkingCrystalBench/author.py": "ab23519a7b84dfa908290cf43e8a4d7af4856cd9a58a67d2a2912f36a8fe4431",
+    "SourceAssets/WoodworkingBenchV2/Input/WoodworkingBench_Core.zip": "1153eadc9aea9b22edb40b46da816b437b5cd1b022f25a09a074f9cea0941781",
+    "SourceAssets/WoodworkingBenchV2/Input/WoodworkingBench_Textures_01.zip": "a998ba046f07488ef4d1921ed876476e8b9be1146c28d3f5a129f9b551cbbffd",
+    "SourceAssets/WoodworkingBenchV2/Input/WoodworkingBench_Textures_02.zip": "e1cea811283a7367aea50ef8c0af71a5b8d9b5973b0af708db54495ec3811fc7"
+  }
+}

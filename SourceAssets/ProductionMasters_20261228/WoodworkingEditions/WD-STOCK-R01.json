@@ -1,0 +1,41 @@
+{
+  "id": "WD-STOCK-R01",
+  "title": "木板几何、木纹与切面",
+  "scope": "动态木板、切边、标线和 V2 材质，旧材质与共用表面只读。 逐件回读、独立复建和正式复取，不更改游戏数据。",
+  "baseline": "底册 2568427062。木板几何、木纹与切面 现役入口、正式包及后续修订。",
+  "entry": "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/STOCK/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/masks.py": "c4beeca09123369167a153b57e91552f2cdde3672d97f55d50764bdd3e576c70",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/PATTERN/rebuild.py": "359e51bfb4e78f779649801058e840877568d5a231038a4140caf3e302fc4c50",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/STOCK/inputs.json": "6c427f6d2534f662a1c86d98abb86b0e91a81ae0b41ce793b1c490d6cb713f86",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/STOCK/README.md": "6295f0e208cbaba30adabaeab32c6082d1419bd65a60a9f6dbb88aac4fcbc246",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/STOCK/rebuild.py": "75c2e5b1de613cb06d795eb9b09529b59ab7a7244c26e4a8a7c9b4b8481b1509",
+    "Tools/AssetHygiene/SourceConsolidation/WoodworkingCloseout/STOCK/surface.py": "42e511876209cd9f26bcc07cf0cf2dda94dc1d15009bc42d05a4051d80ad8a7b"
+  },
+  "items": [
+    "wood"
+  ],
+  "sources": {
+    "F:/FPSGAMEData/Content/ColdSteelData/woodworking.json": "cbcaf67c3599f426b5603ba19011a2f6b81d117ead34e61b9ca42d433c70d478",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingSurfaceV2_20261026/stock_surface.hlsl": "448952f3c7ccaf26b3b4f092dbd366263058889b6db05bf847cc40c0604fe6cd",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingSurfaceV2_20261026/author_materials.py": "d8ae111d3dfe31516aa5972770a8767258e902e89696b233a6ad0d35db2c8bb5",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingSaw.h": "db7fc919d83909ff06beb46f3aa70d22ab8a8325e6d5045d19d6b8edbf13afa4",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingStockSurface.h": "0cb2466ebaab7d3654f61df3466ba3d91ea6c71272472a5a02894154b95800d6",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingStockSurface.cpp": "52f73f4aeea8d027b6e4c5a791f5780d06eadf92c844b0d467f45497cec49a23",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingStockGeometry.h": "65e5f2a92d9216e811f98ea29a088960d54f7e082b17ad816c3a4fc14af46a20",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingStockGeometry.cpp": "6dd69fcd7dca3da405dc86aaa9d0838979d4ae3fc49e793a50f00c4e99bff908",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingWorldView.h": "787c6ce94b94bfcba0c4c92bbe05bcf845d0daae8c7d7b6826851113c605ecda",
+    "D:/FPS3D/FPSGAME/Source/FPSGAME/Building/WoodworkingWorldView.cpp": "5e88b2c6dd898e2abbbc2381683d3c9bfb6c5713fc719e2a4da27a83e42d7541",
+    "F:/FPSGAMEData/Content/Building/WoodworkingSurfaceV2_20261026/M_WoodworkingMarksV2.uasset": "6dd3c0921f18b44ca9fc968d8d0a89832807547885837c7868b258bca653dea9",
+    "F:/FPSGAMEData/Content/Building/WoodworkingSurfaceV2_20261026/M_WoodworkingStockV2.uasset": "ee674fb8bda7ca3e5e61a3709f4ce2a943d6300b3ffccee0eb06684c5ea44e81",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingSurfaceV2_20261026/material-authoring.json": "5bed6840695522207e3672c85090b2fe80cb4e255f8bf7481576c86a8bde370a",
+    "D:/FPS3D/FPSGAME/SourceAssets/WoodworkingSurfaceV2_20261026/material-install.json": "0e13fa0904b7862655e4631869b92b94345df0c38af5656cc79f91d93cf8cca5"
+  },
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/WoodClose-20270101-01a2cd38/WD-STOCK-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/WoodClose-20270101-01a2cd38/WD-STOCK-R01/Complete.json",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/生产/木工制作/WD-STOCK-R01/WoodClose-20270101-01a2cd38",
+  "summary": "V2 运行材质、程序木纹、顶面、端面和切面单独复建。保留原材料、旧版对照与宿主，不动游戏包。",
+  "retained": "V2 运行材质、程序木纹、顶面、端面和切面单独复建。保留原材料、旧版对照与宿主，不动游戏包。",
+  "restore": "按 Baseline、Tools 卷的 verified.json 和 manifest.json 分别核验并选择性恢复。作者、导入、契约和发布用 Tools 版本。独立锯片直接取 V6，不恢复重复副本，不覆盖当前正式包。",
+  "runtimeTested": false
+}

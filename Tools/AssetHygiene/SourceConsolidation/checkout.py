@@ -36,10 +36,20 @@ def checkout(project, dest, group=None, inputs=False, preserved=False, source_ro
             record = plan["shared"][dep]
             files[dep] = (regular(src, record["source"]), record["sha256"])
     selected_inputs = {}
+    input_routes = {}
     if inputs:
         check(group, "select a specific input file or folder with --group")
-        for rel, record in plan.get("inputs", {}).items():
-            if not Path(rel).relative_to(project).is_relative_to(group):
+        physical = plan.get("inputs", {})
+        wanted = {rel for rel in physical if Path(rel).relative_to(project).is_relative_to(group)}
+        for alias, source in plan.get("input_routes", {}).items():
+            check(alias not in physical and source in physical, "invalid input route "+alias)
+            check(all(".." not in Path(v).parts and Path(v).is_relative_to(project)
+                      for v in (alias, source)), "input route escapes edition")
+            if Path(alias).relative_to(project).is_relative_to(group) or source in wanted:
+                wanted.add(source)
+                input_routes[alias] = source
+        for rel, record in physical.items():
+            if rel not in wanted:
                 continue
             source = regular(src, rel)
             check(source.stat().st_size == record["bytes"], "changed input "+rel)
@@ -73,6 +83,8 @@ def checkout(project, dest, group=None, inputs=False, preserved=False, source_ro
     result.parent.mkdir(parents=True,exist_ok=True)
     with result.open("x",encoding="utf-8") as f:
         scoped = {**plan, "sources":selected, "inputs":selected_inputs, "preserved":originals}
+        if "input_routes" in plan:
+            scoped["input_routes"] = input_routes
         scoped["groups"] = {key:[path for path in group_paths if path in selected]
                             for key,group_paths in plan.get("groups", {}).items()
                             if any(path in selected for path in group_paths)}

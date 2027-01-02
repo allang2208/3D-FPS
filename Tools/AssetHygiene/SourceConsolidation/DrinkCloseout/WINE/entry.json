@@ -1,0 +1,22 @@
+{
+  "id": "IT-DRINK-WINE-R01",
+  "authorRoot": "SourceAssets/BaifeiWine_20261202",
+  "inputs": {
+    "make_baifei_textures.py": "5d78887fcd46ddb38fb488111f4c31f4cd289aab10d6068b627a0b4cfc121eca",
+    "author_baifei_wine.py": "dd64afb9d043229a9a110a06a02efc3730ce38a80b7c31cdaefdc1c5fc9be2f9",
+    "BaifeiWine_Authored.blend": "6b1574c067a7dcd4b57f155f67c06e2f53f375a4619326863f03b598e53416ac"
+  },
+  "fonts": {
+    "georgia.ttf": "38dffcaf1fac89492f7c56c600a14daf36ae42f7c21985cd4134ae113124a58f",
+    "georgiab.ttf": "72a6cd94fab6c179392075d3fb361e269cdddfad41bb7ab385fa22a37e49a900",
+    "georgiai.ttf": "d3e4bad27651d120ac8f2cea42cf4b4f077264fb243f66b3caffcfd35465f49b",
+    "msyh.ttc": "d79c55e68b1131eea0cc1c47be4f572d964f28c682e143db2ad09c1e4cb07a3f",
+    "msyhbd.ttc": "4508821b3dffe01f0ef5e5326a3e60df705a44633858811f67b6982dce3f6ee6",
+    "simsun.ttc": "1526ac24375f51f6eb73bc2d3f8072dbe4a80a3a65217677c9d9a84f67dab2ab",
+    "times.ttf": "0bf1b21b27b370039b60eca23d532c3fe3fb308750d8f13816db70a6cb666804",
+    "timesbd.ttf": "cb8f85dedb0ab01792baad20da28d26773485ac9c21e112bb5c511a8b2001eee",
+    "timesi.ttf": "11e6aae7436a5f2442eada66493d1767c78dde02acedc0afa6e7d0afeb0f3a14"
+  },
+  "blender": "1e6624af112b3c936f4b038b025ebd2bf00ae72c4b62881a6787166d71c58fa5",
+  "schema": 1
+}

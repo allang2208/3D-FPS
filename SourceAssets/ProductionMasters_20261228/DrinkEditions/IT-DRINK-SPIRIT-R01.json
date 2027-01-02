@@ -1,0 +1,432 @@
+{
+  "id": "IT-DRINK-SPIRIT-R01",
+  "name": "冲天白酒",
+  "item": "liquor_chongtian",
+  "base": "底册 17908afd60、6466e8f801。Chongtian_20261202 的定稿与 liquor_chongtian 现役映射。",
+  "scope": "V2 瓷瓶及丝带独立分件，三次饮用和导入宿主副本。独有旧包原位保护。重建并复取，核对第一、第三人称、握持、丢弃、拾取及剩余次数。共用图标、数值和角色只读。",
+  "production": "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/README.md",
+  "content": "/Game/Items/Consumables/Chongtian_20261202",
+  "method": "无替换",
+  "summary": "V2 六份 FBX 共 84 组数组与 15 张贴图复建及复取一致，独立丝带和净瓶身保留。17 份旧包、14 份 FBX 配套图原位保护。",
+  "retained": "Master 与 Authored 均是原制作记录指定输出，保留独立丝带、净瓶身与模型配套图。Before 内 17 份为差异或无同名的历史包，本次仅退役可替代的导入宿主。",
+  "toolSHA256": {
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/compare.py": "a4f90f8778fd454743a17b597a720e5d5d13116ba1e9d1212d4d8343c734b961",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/entry.json": "8623dde672e1486cf51b9ca873f4cd1d6db3528ce06282f856e1c251ba8dea61",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/pipeline.py": "0ca4dc6898e1a71e7e74cbfbfc3e42607cda5abd418302db08f3163714903227",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/README.md": "49f1cc0069a1192e5720c00be6d8c7ed82e0cfe48b4096a71f613d610499a69d",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/rebuild.py": "97fd840f73594e408652c27a2bb24344b22954af404d2c075501c2a88777c8a3",
+    "Tools/AssetHygiene/SourceConsolidation/DrinkCloseout/SPIRIT/worker.py": "b02ce910d9b9080a0e0a44b61ed8dd7ef472cfa4e36e8e1a2accfbafd452908a"
+  },
+  "baseline": [
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionArmPose.cpp",
+      "sha256": "265e8db0f4393609766795d2e7776f7697e4a9748ebb1d0f6ca505663aa0d2ce",
+      "bytes": 9297
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionUseMotion.cpp",
+      "sha256": "ed692e1ccb9e69d7f75da03d556a00c2f358bf9d559962d733bbd795e47fe8f9",
+      "bytes": 15945
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.cpp",
+      "sha256": "9a7270bac7687513a559b81d9377f1dc73e0f233759ddeb6c80294052b55cd77",
+      "bytes": 3943
+    },
+    {
+      "path": "Source/FPSGAME/Items/PotionVisuals.h",
+      "sha256": "f26ce33553bafe53d63cdf00df7536f368c7451cc41056d000d60d72a9c398fb",
+      "bytes": 920
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelConsumablePresentation.cpp",
+      "sha256": "4447925caf2b84a572c4b1b59d103d3a1c6c2c2766bb30a365be2b0f4dbe5fb5",
+      "bytes": 27640
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "7f298f2c7c90f20a4ee6f0ebbc196316106fe5e9df153534c8bd78aff38418ad",
+      "bytes": 21691
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileItems.cpp",
+      "sha256": "791246d7bf524e0044186ac899945e3c83791423f09f4042c83c351434b4d4f3",
+      "bytes": 62497
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelProfileLoading.cpp",
+      "sha256": "4dede66baa76413bb1a16340497ce283a0e1195c05c6817e6a0ec398d815f7b0",
+      "bytes": 60138
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/author_chongtian.py",
+      "sha256": "b4d1d796fccbe46148fdfb6a8c6ffec5d4a1a6333ba036e012b7e989163ba57b",
+      "bytes": 50126
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Chongtian_Authored.blend",
+      "sha256": "717c2e1fcb52a7bd8123af367335609235c704d2c8bdcdc3eecbca3d965f612c",
+      "bytes": 330411
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Chongtian_Master.blend",
+      "sha256": "4edcf350f2684f8584e370ec3b9efc8a31e2c17243a2593baf0acf96b220ab4d",
+      "bytes": 330383
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_BodyOnly.fbm/T_Chongtian_Label_BC.png",
+      "sha256": "7f1a6a637fed5097030a7f50c955483da9fbddc0b4bb914750f270d747cf2fbc",
+      "bytes": 475818
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_BodyOnly.fbm/T_Chongtian_Label_N.png",
+      "sha256": "2f82f49013b543fe51a20640a8b74ad6a181b769efdcb972042eb7e76e86607b",
+      "bytes": 184438
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_BodyOnly.fbm/T_Chongtian_Porcelain_N.png",
+      "sha256": "5696233685175d72a8b6b0c3b3bbc91d46e0ae37eb0526b5dafa5cd1aa4f2768",
+      "bytes": 171021
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_BodyOnly.fbx",
+      "sha256": "884be202245b4a268932c17762f451fa8b84a6eeb55f3417d29d9bbe64e5d024",
+      "bytes": 166812
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Cap.fbm/T_Chongtian_Cap_N.png",
+      "sha256": "e978634d7980fd7feffc8e58130d41ea167bf63a700b19faebc9a07bb39b5985",
+      "bytes": 20252
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Cap.fbx",
+      "sha256": "eabb4afd70d5adf38761a3c84a53011907e77ecc79f41049070e6ef5ce2822c0",
+      "bytes": 69484
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbm/T_Chongtian_Cap_N.png",
+      "sha256": "e978634d7980fd7feffc8e58130d41ea167bf63a700b19faebc9a07bb39b5985",
+      "bytes": 20252
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbm/T_Chongtian_Label_BC.png",
+      "sha256": "7f1a6a637fed5097030a7f50c955483da9fbddc0b4bb914750f270d747cf2fbc",
+      "bytes": 475818
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbm/T_Chongtian_Label_N.png",
+      "sha256": "2f82f49013b543fe51a20640a8b74ad6a181b769efdcb972042eb7e76e86607b",
+      "bytes": 184438
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbm/T_Chongtian_Porcelain_N.png",
+      "sha256": "5696233685175d72a8b6b0c3b3bbc91d46e0ae37eb0526b5dafa5cd1aa4f2768",
+      "bytes": 171021
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbm/T_Chongtian_Ribbon_N.png",
+      "sha256": "5cd9ec7f4389763c664500cb58c132ebef67ecf8819f3279bc6d7e1727d1eb03",
+      "bytes": 312250
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Full.fbx",
+      "sha256": "f54923336f7169871b85c639d5727fff00dd460353f36e6d205ea3482aedaf6e",
+      "bytes": 413436
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Liquid.fbx",
+      "sha256": "d3baf7c029fd6e70553b914ab167aed24d3d403da93060a4aa50b584835c486c",
+      "bytes": 37340
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Ribbons.fbm/T_Chongtian_Ribbon_N.png",
+      "sha256": "5cd9ec7f4389763c664500cb58c132ebef67ecf8819f3279bc6d7e1727d1eb03",
+      "bytes": 312250
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Ribbons.fbx",
+      "sha256": "00a6cd8d64d75569a658a7707f30d362681ee0ec5f0342aff247aa7c06cd7248",
+      "bytes": 144412
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Shell.fbm/T_Chongtian_Label_BC.png",
+      "sha256": "7f1a6a637fed5097030a7f50c955483da9fbddc0b4bb914750f270d747cf2fbc",
+      "bytes": 475818
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Shell.fbm/T_Chongtian_Label_N.png",
+      "sha256": "2f82f49013b543fe51a20640a8b74ad6a181b769efdcb972042eb7e76e86607b",
+      "bytes": 184438
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Shell.fbm/T_Chongtian_Porcelain_N.png",
+      "sha256": "5696233685175d72a8b6b0c3b3bbc91d46e0ae37eb0526b5dafa5cd1aa4f2768",
+      "bytes": 171021
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Shell.fbm/T_Chongtian_Ribbon_N.png",
+      "sha256": "5cd9ec7f4389763c664500cb58c132ebef67ecf8819f3279bc6d7e1727d1eb03",
+      "bytes": 312250
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Export/SM_Chongtian_Shell.fbx",
+      "sha256": "8d5930d4c0cf148b93ae8152196350b83cda7923bd45a769359b0da3280e2a36",
+      "bytes": 321308
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/import_chongtian.py",
+      "sha256": "e80e1630df26b21ab85aa75a5aa968bd31c8431383f02a38c7b42851faea5ecb",
+      "bytes": 13761
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/import_receipt.json",
+      "sha256": "4ac91e51128e3ddbccf63ebb8cc0eb6179830a3bf708cc5231d96065cdc61164",
+      "bytes": 5962
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/make_chongtian_textures.py",
+      "sha256": "e61ba3f3a1e918c8840cec62b0707f0b0b8c6f9d75e43eb3b215a9e95b14d251",
+      "bytes": 25961
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/manifest.json",
+      "sha256": "a911bd67ca9aa3c3a5721936fe17925b4b3d2df8205360ab1e9c3c333014c029",
+      "bytes": 2028
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Cap_BC.png",
+      "sha256": "ef60772df1d75ac9f18dbffbb0250ba75764f8eccea4dfbcd3c1a4bd518b5f2d",
+      "bytes": 172405
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Cap_N.png",
+      "sha256": "e978634d7980fd7feffc8e58130d41ea167bf63a700b19faebc9a07bb39b5985",
+      "bytes": 20252
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Cap_ORM.png",
+      "sha256": "a5dce1eb21931602be596a629c39861e7b565e667a429b6a27ae8beab9bbcaf3",
+      "bytes": 5596
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Cap_R.png",
+      "sha256": "0ea984085d55de664c4c84db0317abda4ffac40bb0d93a6f54a2cb16a82f7d37",
+      "bytes": 2339
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Label_BC.png",
+      "sha256": "7f1a6a637fed5097030a7f50c955483da9fbddc0b4bb914750f270d747cf2fbc",
+      "bytes": 475818
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Label_N.png",
+      "sha256": "2f82f49013b543fe51a20640a8b74ad6a181b769efdcb972042eb7e76e86607b",
+      "bytes": 184438
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Label_ORM.png",
+      "sha256": "cc2ed03aff297eaf6a969ed134e75cb11b937468ec55dc7a10c05d1108f1a33e",
+      "bytes": 2676827
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Label_R.png",
+      "sha256": "4d1d2c739f2d28957829149426e9665edc4762eb582246db0b7719ce693952a8",
+      "bytes": 2011040
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Porcelain_BC.png",
+      "sha256": "033f925e609d5362c0c109d8cc49c2511601c0c645ae98bfebe9c36b82041b6e",
+      "bytes": 152734
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Porcelain_N.png",
+      "sha256": "5696233685175d72a8b6b0c3b3bbc91d46e0ae37eb0526b5dafa5cd1aa4f2768",
+      "bytes": 171021
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Porcelain_ORM.png",
+      "sha256": "fb5b8346c9ae43ad9133b43732f255202079c9bab94b831e1b5e8888b333db2b",
+      "bytes": 142857
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Ribbon_BC.png",
+      "sha256": "372c1213f4a2b090499e0aacd16d13654d9e2715ff2a14552f90e973a153f5a5",
+      "bytes": 412067
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Ribbon_N.png",
+      "sha256": "5cd9ec7f4389763c664500cb58c132ebef67ecf8819f3279bc6d7e1727d1eb03",
+      "bytes": 312250
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Ribbon_ORM.png",
+      "sha256": "98e611aff837f349ea2fb75f75c05f3473ee7cc927695f34aec350767df06aea",
+      "bytes": 129730
+    },
+    {
+      "path": "SourceAssets/Chongtian_20261202/Textures/T_Chongtian_Ribbon_R.png",
+      "sha256": "3a1253985c0a9c7f59a172f2463030bcfa5a255dc4a6ee8911d7efa27f0876da",
+      "bytes": 84193
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/Chongtian_20261202/import_receipt.json",
+      "sha256": "4ac91e51128e3ddbccf63ebb8cc0eb6179830a3bf708cc5231d96065cdc61164",
+      "bytes": 5962
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/liquor_chongtian.png",
+      "sha256": "68a95064254ad5ea6f8d6cdd63afe74e2fa336362e24ccc9c54a180d2b29e988",
+      "bytes": 311353
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/liquor_chongtian.uasset",
+      "sha256": "166f35e2ba77bb705b0f3e891581b920046099c35a2d70f4af6b2740ce8aeb89",
+      "bytes": 294060
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+      "bytes": 777872
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/ColdSteelData/potion_visuals.json",
+      "sha256": "f6918d7403793c4dd06183d88c7104ca8b3b7cfb08f6025e31f5ea773923b164",
+      "bytes": 13993
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Materials/M_Chongtian_Cap.uasset",
+      "sha256": "d2c3ff7fd304cb97c3fe8f1656d0db2f121c0bb85561ac9785a4a1e0e2d883ab",
+      "bytes": 7599
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Materials/M_Chongtian_Label.uasset",
+      "sha256": "220870efd399fbe6752781b4c67cbc73440d9fb3f59792c45839a8f8d66c6f69",
+      "bytes": 7621
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Materials/M_Chongtian_Liquid.uasset",
+      "sha256": "6fe39a3d5ecace92e7bd36333007e7980374bdc6436a015ed3a108afa98ec895",
+      "bytes": 13629
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Materials/M_Chongtian_Porcelain.uasset",
+      "sha256": "8c21135e35c46a8c30fd71f4a8c981b95defce5ca559acd2a7b432475aa956a3",
+      "bytes": 8124
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Materials/M_Chongtian_Ribbon.uasset",
+      "sha256": "c6de11e6e0ce2f68f35d7be459d04d636f5cf7eed96ddd2436a851dfb047d45f",
+      "bytes": 7674
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_BodyOnly.uasset",
+      "sha256": "989fc2640faa543350b5694bb4602e8af3a497c317f25e0fd837a34909bdf375",
+      "bytes": 274208
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_Cap.uasset",
+      "sha256": "8613832c6f45bd1f83a78da7addb70ed881e68efbbdf76dfea0edc05d5c58018",
+      "bytes": 145889
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_Full.uasset",
+      "sha256": "f5c0c13ab57322e206be5c21c83182a12a8e2d4601f2c82657826d43acc682d9",
+      "bytes": 464078
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_Liquid.uasset",
+      "sha256": "ef0f2dfe5214abb8349e0f7f4d27e999710d84a455291e73ab405282e84fdbb0",
+      "bytes": 101234
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_Ribbons.uasset",
+      "sha256": "fb539680b3755db6b7147aac2271eab286c613501774a8ec3aa68e4906c84414",
+      "bytes": 212309
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/SM_Chongtian_Shell.uasset",
+      "sha256": "b74108b8c9745740edf58ed93c663efdab7e5fef57719865bedbbd047b59df6c",
+      "bytes": 409475
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Cap_BC.uasset",
+      "sha256": "d2ab09f867795837962dfa4d9ae35a0d08c682b8ea441b588ff1f6171699fe15",
+      "bytes": 190104
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Cap_N.uasset",
+      "sha256": "70c0007afa353336bb5ac2ed28c814f780388eb72e3b7a1056bfe59e4938612e",
+      "bytes": 30105
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Cap_ORM.uasset",
+      "sha256": "18b976db8803de174b9a38ba4bc3588b19ec33fed175a564fcb820df6f27bea0",
+      "bytes": 15180
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Label_BC.uasset",
+      "sha256": "5a19d67d71846415dfd91a58d08a2174874992260f6c9f66328930fdc557e182",
+      "bytes": 482349
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Label_N.uasset",
+      "sha256": "23f4b2721cc2d5f57c31e4df98be8bc4fa8654a0a6c9a617ed6b7c29ef348827",
+      "bytes": 175276
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Label_ORM.uasset",
+      "sha256": "732c8c50b4fcbdb715d2381856e31651ff5a0af9813780d086b455b71758e5c8",
+      "bytes": 2753937
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Porcelain_BC.uasset",
+      "sha256": "275e7ba6b48ff58f115f6198f00b4ba95fcafd68fb519bb0914fe45052e4e137",
+      "bytes": 166348
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Porcelain_N.uasset",
+      "sha256": "cbc287c71138fa2f1d2e26ffefbe447ee0864560946e4891d4b614c085278d5b",
+      "bytes": 202287
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Porcelain_ORM.uasset",
+      "sha256": "4cb7786766ba5f2ee02e36c2d84995fb82e0c43ae9f2c934ce20da9376d99e2f",
+      "bytes": 157326
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Ribbon_BC.uasset",
+      "sha256": "ec3c0d7304b43c0c9ea7eaba604b4e6bd662dc857237a71fb648e4721dd4858f",
+      "bytes": 454765
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Ribbon_N.uasset",
+      "sha256": "d6a943609c9a24b93fbdacccd9d7e3138c97c1f804edf414fed25408f73e3c08",
+      "bytes": 219801
+    },
+    {
+      "path": "Content/Items/Consumables/Chongtian_20261202/Textures/T_Chongtian_Ribbon_ORM.uasset",
+      "sha256": "ebccbc8de6dbca2c3fa84fff3861b5c841812d1e299f9b708849ab13da336f25",
+      "bytes": 128370
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-SPIRIT-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/Drinks-20270101-01a2cd38/IT-DRINK-SPIRIT-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/饮品/IT-DRINK-SPIRIT-R01/Drinks-20270101-01a2cd38",
+  "restore": "在离线空目录分别回读 Baseline、Tools 的 manifest.json 及 payload.zip，再按原盘符与成员路径选择性复原。禁止覆盖并行修改，归档不作当前制作输入。",
+  "runtimeTested": false
+}

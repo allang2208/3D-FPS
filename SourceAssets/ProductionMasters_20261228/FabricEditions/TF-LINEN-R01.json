@@ -1,0 +1,48 @@
+{
+  "id": "TF-LINEN-R01",
+  "scheme": "SchemeB_FoldedFabricStack_20261229",
+  "materialTiers": "MaterialTierUnification_20261230",
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/FabricCloseout/rebuild.py",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/裁缝面料/FabricClose-20270101-01a2cd38/TF-LINEN-R01",
+  "inputs": [
+    {
+      "file": "Source/Blends/SM_TailorFabric_Linen.blend",
+      "sha256": "fe40b7578a80080d11d874e5115f70948e95819fe5569648d012ac3c7759b762"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Linen.fbx",
+      "sha256": "ec92f18c4e74dc29eb8702e9ff9d70f47f789c7564b5ba92f49a16e41666f186"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Linen_LOD1.fbx",
+      "sha256": "00ef7b26a8e5be13a57ec334b8f118a4f30e2a58eedea15455e3795e7e1725c8"
+    },
+    {
+      "file": "Source/Export/SM_TailorFabric_Linen_LOD2.fbx",
+      "sha256": "7ce13a62008eae7e3a58e1826a08fdab5820933dd7962b7af1dc4e3289330ef3"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Linen_BaseColor.png",
+      "sha256": "21e37e62751f6f4aa4261f0ac5736b8e8b5395be725524fe2235cdbee997acbd"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Linen_ORM.png",
+      "sha256": "abd0efd4840e77bf410b0b8febc12e8d2de629f963ea6eb67c64a4cf60d4b3c1"
+    },
+    {
+      "file": "Source/Maps/T_TailorFabric_Linen_NormalGL.png",
+      "sha256": "cd03545a55330af0399d34f2d1a412bd76358cced95457436129195c7e7357b8"
+    },
+    {
+      "file": "Source/Icons/tailor_fabric_linen.png",
+      "sha256": "8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b"
+    },
+    {
+      "file": "Finishing/Icons/tailor_fabric_linen.png",
+      "sha256": "8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b"
+    }
+  ],
+  "item": "tailor_fabric_linen",
+  "shared": "TF-SHARED-R01",
+  "name": "粗亚麻布"
+}

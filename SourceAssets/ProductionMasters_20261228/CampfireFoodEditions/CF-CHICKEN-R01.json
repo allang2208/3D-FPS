@@ -1,0 +1,568 @@
+{
+  "id": "CF-CHICKEN-R01",
+  "title": "生熟鸡腿",
+  "baseline": "底册 37442912d5、b2074ecb2c、3ac1fd3361。roast_chicken_leg 正式入口及后续修订。",
+  "scope": "生鸡腿与烤鸡腿分别取用，追溯烤鸡腿 Fab 失效路径，不改原始材质。 归档与独立复建、正式复取，正式游戏包及共享输入只读。",
+  "items": [
+    "raw_chicken_leg",
+    "roasted_chicken_leg"
+  ],
+  "entry": "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/README.md",
+  "tools": {
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/Audit/README.md": "6035cdd9dc85f7730b367d12ea6aed572d9843d45f022f17e10f180df5141eb0",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/Audit/restore_inputs.py": "1f3ae402ba913b209e3b1a44f2f64a0f2065238195452aa1b31a74eba6c91af7",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/inputs.json": "e3e4ffc29a1bef7d3faa002c46d62257e9a6d1800bb3eb798b974a28de0c680c",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/README.md": "0c51c3035964a6f97630091dba08713f5dd94635533467427558d9347c2c5a21",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/CHICKEN/rebuild.py": "263b1ea16c5933ad40cf8e4ff507a428da05bbb6f025d5f43526a318dbe6bc1d",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/compare.py": "661c31297237c280c4c31e951d5710552024cb55106c691283e0a04d8da0e9f0",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/producer.py": "8de97d03c5502ad2ca7ab7059708640337ff541b5b97dce74c3ce0b4b86d2049",
+    "Tools/AssetHygiene/SourceConsolidation/CampfireFoodCloseout/RACK/rebuild.py": "f126ad07046ce04cbb9377cd2649421da67f54c64fcc645e31d96dc2ec6cd612",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/mesh_layers.py": "961d57703b887ca165b74b2fa2b52c186944440a42494f998547ed5f6a2768a8"
+  },
+  "materialized": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-CHICKEN-R01/SourceMap.json",
+  "sources": [
+    {
+      "path": "Source/FPSGAME/Building/CampfireCooking.cpp",
+      "sha256": "f56a2711ff36ec158837f464e508d09b4134d88375d4ccd61ed588c32717942b",
+      "bytes": 19963
+    },
+    {
+      "path": "Source/FPSGAME/Building/CampfireCookingPresentation.cpp",
+      "sha256": "3aa1feb39d57a358c16ae7484e32f5457ee2e41777f1fdd9c661ee553c0b5e5d",
+      "bytes": 6919
+    },
+    {
+      "path": "Source/FPSGAME/Characters/FPSPlayerBodyConsumable.cpp",
+      "sha256": "2c20458b2260ec67df3e678168e6eebaaad8ef062206a85fc5186e09c507ecf7",
+      "bytes": 16307
+    },
+    {
+      "path": "Source/FPSGAME/Items/CampfireFoodCatalog.cpp",
+      "sha256": "8b881d71a9efe8b90e4848ea84337e0f0b0eac571fc9be5468d6655a3668caf1",
+      "bytes": 2384
+    },
+    {
+      "path": "Source/FPSGAME/Items/FPSPotionUseComponent.cpp",
+      "sha256": "5e7070366336ee470cb61478dbb832a91dcf74a7486655239dcb2dbf81c962e9",
+      "bytes": 44943
+    },
+    {
+      "path": "Source/FPSGAME/UI/ColdSteelPickupConsumable.cpp",
+      "sha256": "8122f090df2f19838cf164c196017c53bfad407f42a994e2b9996aed2a8fb559",
+      "bytes": 21900
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/author_chicken_grip.py",
+      "sha256": "1a66677bd14ed3a432c4878794e1163dc89fac0335cf60b2da314db0d4e153e9",
+      "bytes": 10586
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/author_chicken_grip_tail.py",
+      "sha256": "898920c8f75a46736f065bc4c9e974c986e42ae120a01db92478fdcca10eb3de",
+      "bytes": 6321
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/before-sha256.json",
+      "sha256": "0f53854e67ce4e00ec0d3af6d629adc9658a16084d55ba66c51dc317aece9ada",
+      "bytes": 1195
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/build_native.ps1",
+      "sha256": "f1cabf04136d68d4d847bc9769e977712f54e56547713257e8d8e4c170ee10ad",
+      "bytes": 969
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/chicken-geometry.json",
+      "sha256": "48a10ca20d57a6154cc6eba48676792e177a083126002a10b5a1d8d0ec3ea5ae",
+      "bytes": 251098
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/chicken_use_clock.py",
+      "sha256": "f5a0f89dca8da6fea3c329d22fb35029287848a7bc3656a2e462d1ce3fd94f57",
+      "bytes": 789
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/delivery.json",
+      "sha256": "e820d9bd10894c4c6164652fd3df3708bc11abcafa757c1178b2eb61ec24a2d2",
+      "bytes": 3096
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/editor-build-backup-2026.10.14-09.24.15.json",
+      "sha256": "61a5e56970e9a03b1ad502e64f0e94f5d2aee85a8a8aa19c300e1e195dd54f76",
+      "bytes": 40359
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/editor-build.json",
+      "sha256": "2fff1552adf99673babdf0c73e1415ef056080dbe1fb341ea0503e20850b42cc",
+      "bytes": 33462
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/followup-state.json",
+      "sha256": "f867fd6c6ddd70278fb8c855ead803c31ad59479f644a6db711d469f55bac1b1",
+      "bytes": 1338
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/game-build-backup-2026.10.14-05.16.19.json",
+      "sha256": "1bb7d14f7d05ce83c509fc0b4890508e1b07c05cbf90fc6d8074b003e27190f3",
+      "bytes": 43786
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/game-build.json",
+      "sha256": "108ac175b400bbc359a500440ddc7fea104065fadef47e088450decaf23b04c4",
+      "bytes": 32710
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/grip-production.json",
+      "sha256": "bcc2c27963f158aba594be5c3473c163fd7e5e61b9f440846b1ac75adc5e0ac6",
+      "bytes": 710
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/grip_profile.json",
+      "sha256": "c5af05c8475705455b61a455f35b5c2df220fe9e5da9b567ba89d97577458492",
+      "bytes": 4522
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/prepare.py",
+      "sha256": "fe0175f34513ae4cff6209fc2947cfae100977367a697566a7282c735b3b9105",
+      "bytes": 460
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/publish_catalog.py",
+      "sha256": "345790265a9ef05c6c9cfa00b78f874c3262184d689259b604abf615b90fc5ff",
+      "bytes": 1445
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/read_geometry.py",
+      "sha256": "3aeb9b712b1ce5556de36fbf0e895e85966f3cf832cb5f8ee203cfdfd60ef810",
+      "bytes": 1346
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/recheck_delivery.py",
+      "sha256": "022601399718ed0a7a10a79564b063ac2e97bba27b3865c53c39bbef90b03ac2",
+      "bytes": 3216
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/source-changes.diff",
+      "sha256": "7c45c64b7a469515eda5b40f8ec149c93aced2c7a4413f5ac7f24bf7bd9ef39a",
+      "bytes": 20892
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/static-review.json",
+      "sha256": "9a6243951f80e822083e425bdcc7a0436f2eb7f13b649d730b0a5d166f505427",
+      "bytes": 3998
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/static_review.py",
+      "sha256": "8c2805c6f013145bb115ccb62e3d00935fab3ba9a16ffbf30eaebea16944f9ea",
+      "bytes": 4342
+    },
+    {
+      "path": "SourceAssets/CampfireChickenUse20261014/write_delivery.py",
+      "sha256": "7f6bc60b7b219269c2397474bcc67bfbb60bc8234b31bed6c76381c018dbd796",
+      "bytes": 2770
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-01.txt",
+      "sha256": "8ccd7dc29891bd414ec5b1d98344e358879a7513b4047e92cd765ce5ff0aa710",
+      "bytes": 65462
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-02.txt",
+      "sha256": "7717a674d864fcdf505e05665a85a80fbfe6a07ccdfedcaca335adad47291116",
+      "bytes": 76096
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/asset-import-03.txt",
+      "sha256": "b26b24302af8c10be90f20809337370fb82b7f85aca00bfc2bbe0e5a962fd115",
+      "bytes": 74894
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/baseline.json",
+      "sha256": "04de1b9ff13f3988c481d801916b72ec5489277f5bb66bbbc7ef95818f6c8c3d",
+      "bytes": 567
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/build_native.ps1",
+      "sha256": "a978fdda9da870182c4e6a9e26655b489acb5ee8b085bfba6b17842058cf78f1",
+      "bytes": 914
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/catalog-published.json",
+      "sha256": "48529750e9210caef4460467d06b16cce03954458dcc28e04c80c76974f67321",
+      "bytes": 298
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/delivery.json",
+      "sha256": "2bdb4496eb2f94aea0b00bc1e47b349f6d2a5e7dcd1b6a8543536e3033b1847c",
+      "bytes": 9730
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/editor-build.json",
+      "sha256": "a935ede525d3c74df12bb978e57c20a109d3e10d22139f784ead21826b380b00",
+      "bytes": 57378
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/finish_assets.py",
+      "sha256": "097f9ed26bd48a5a821a29d8d6b76f257016c8e2e0bbb5040d8fd79a33f30a51",
+      "bytes": 308
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/game-build.json",
+      "sha256": "1eba7a8ea6e84315bbc32bb6ab218599e5134a693bb5aa2118c60bb9f036a73f",
+      "bytes": 76149
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/import_assets.py",
+      "sha256": "26b33ae19345b8ea1e47cdb6013b3c76bc295e5ac2f56ee539ca74b7af67febc",
+      "bytes": 7527
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/preparation.json",
+      "sha256": "897d2d64b1a80313f53913b231d135e2249ee253e71dfd6d27921f7610cde135",
+      "bytes": 927
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/prepare_assets.py",
+      "sha256": "712ff09e139a83ae47f0ab2f25135b48039ff9d63d1cbc59a94c52e062437f78",
+      "bytes": 9330
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/prepare_rack_preview.py",
+      "sha256": "a08d62d52c89b1eab96d85d4734cd8f98716be246c808498468b92d94739a6b2",
+      "bytes": 3770
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/raw_chicken_leg.png",
+      "sha256": "ca03936bae2384472e3f9124bdf792ce4ffdd657db74ae40e19530a94ff87920",
+      "bytes": 195623
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/raw_chicken_leg_Icon.blend",
+      "sha256": "8ea18355979c0ab948e2eebd7719fd87b54764ed9b61844cbff63a952ce65996",
+      "bytes": 2580883
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/roasted_chicken_leg.png",
+      "sha256": "066e0d99770a81aea5b3dee5d8f93628626180a82d974b33e2194ae7145b056d",
+      "bytes": 236505
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/roasted_chicken_leg_Icon.blend",
+      "sha256": "b3b799a662f8e3c7fe2b05381bcada6e51becad70f69c01bdf87ba03b4144dc1",
+      "bytes": 38327845
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_RoastSpit.fbx",
+      "sha256": "df1d071cbd8af3f75d6091ed8d1beb92f2f8c582df81115e566e69865cb61bf1",
+      "bytes": 130876
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_RoastSupports.fbx",
+      "sha256": "04e5fdcd9fcbf7a7ca08d534458df519934f4f28164baf0625d4d2a23e21118e",
+      "bytes": 272444
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/Prepared/SM_Campfire_WithRack.fbx",
+      "sha256": "6e58b27327d7b9447aacfac6b800fe25786185145788674a61f2ba98e5c33839",
+      "bytes": 666620
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/publish_catalog.py",
+      "sha256": "2b4d6dff320a1ba16899c5600d0b6267d943381d62a67708a3c7aee174e3ea5f",
+      "bytes": 3687
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-preview.json",
+      "sha256": "f8be2363d8d4f9245ea92bcf10e413e29ea77b4e9c0126297ea3dd51edd4a2cc",
+      "bytes": 435
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-registration-03.txt",
+      "sha256": "f2e0a7b2eefd4db0693f41e828c58c3c80054992b25684cbd7959a5076e1adb2",
+      "bytes": 67352
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-registration.json",
+      "sha256": "c5ef71eff95e927431df1ca9019c602e2c94b00dea57764abe8c12f81cebfa11",
+      "bytes": 1254
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-save-01.txt",
+      "sha256": "84182b78ab3a0083635d29753cc7645c59c7b421e513860417edb3af8217b77d",
+      "bytes": 71954
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/rack-save-02.txt",
+      "sha256": "849e7f8259ff0c853eb49855bfec6776309f1ddd7827d70aecee10aa7356f7cd",
+      "bytes": 76188
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/Campfire_RoastingRack_Editable.blend",
+      "sha256": "b5da68fb39f77edd6a9eabf7fc19fcd14bb0371fe5bf6a86a180369453b938b0",
+      "bytes": 3576741
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/export_manifest.json",
+      "sha256": "be454cf3d8756485b96f65f1d960ea8607ca6ffa2a14aa9ccfc7fafd0609cc9e",
+      "bytes": 671
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/fbx_reimport_check.json",
+      "sha256": "2dd9d9826756c7aaae058fa98893fc9c29a1350751d071782a12f567408e3faa",
+      "bytes": 884
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/grill_manifest.json",
+      "sha256": "48bcf95cc33b7944cf74339389ad5e2a550dc5d0e1b686aa6c16f7688e0cee07",
+      "bytes": 1017
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/README.txt",
+      "sha256": "50a0ba93a57522594f3becd8f91546a3408ebb2b88f23ad9ac06d4a384412eff",
+      "bytes": 2186
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/build.py",
+      "sha256": "63143d7a07590523b1576de25f895f71bbd345c2f901bd53dcee0be73710a6ea",
+      "bytes": 9547
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/check_export.py",
+      "sha256": "7315ca511779fc1a2edc77f69e222edfeb9c07fe7ad5d7117172b781c7d7773d",
+      "bytes": 711
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/scripts/export.py",
+      "sha256": "c48b32da0c71461721190566377a3fccf44a043562256e018999e9a9d5fa2954",
+      "bytes": 1671
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSpit.fbx",
+      "sha256": "ddfa867e94e4233f35c3230fdfdafe956c41f41fbf1373efe6f84922529e50a8",
+      "bytes": 137180
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/RackSource/Campfire_RoastingRack/SM_Campfire_RoastSupports.fbx",
+      "sha256": "346c8d09c42aaf80e64e2dd88ee25c925c7e3f0112b629577afd1dae8af8e0d8",
+      "bytes": 311628
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/register_rack.py",
+      "sha256": "2c4ec07007a9543ce9ceb7941b0e5a390bafe70333398d03ca386eb51b9e7dc4",
+      "bytes": 3550
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/repair_preview_uv.py",
+      "sha256": "b6cc989cadd562e7b5ecd0a4dc53444e8d81cc8d4f317d6b4d56f19ee91295d2",
+      "bytes": 2326
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/run_assets.ps1",
+      "sha256": "1dde4ff1fcd60f332e4efde753977cf32817d509923efdd0dcc81886945c03cd",
+      "bytes": 1890
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/source-changes.diff",
+      "sha256": "4dd133ebc975c20e7f3f1078def16a3c473c2eae360a0516c14617c2626ff21d",
+      "bytes": 3582
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/ue-assets.json",
+      "sha256": "b6c120b4dc51e5d3d9154097860a4918f109270e0257c51abec27debad11dc68",
+      "bytes": 3314
+    },
+    {
+      "path": "SourceAssets/CampfireCooking20261014/write_delivery.py",
+      "sha256": "042661925d64722f4d02daf8dbe8bc610adfc457da3fdb0686fcbc50e0f37cd1",
+      "bytes": 6308
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/delivery.json",
+      "sha256": "ea3ed573b8eaf30e1bf222cd6e9317e4439eeafd492b91fe6c6b2e0b4a3b93c7",
+      "bytes": 3192
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/import-bridge-01.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/import-bridge-02.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/import-bridge-03.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/import-bridge-04.txt",
+      "sha256": "c253af72d07528602c104c0f32bfa35ba7c4829ced5c5feaa7a3d15fc7f620d8",
+      "bytes": 1565
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/import_raw_chicken.py",
+      "sha256": "29160d66f621e8dfe9cdb49c17795d8ede54cd3fc3dfdc9d1abc5bb5a7206318",
+      "bytes": 4579
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/preparation.json",
+      "sha256": "5cd3e583e99a7e0b07738d0dc36f76545ca2edeeaccfee7082c01ca6a71d759f",
+      "bytes": 1209
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/prepare_raw_chicken.py",
+      "sha256": "73715567db42559b92cdd882e77a857c63750f9c98d3da244bd8248edf014f52",
+      "bytes": 5612
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/RawChickenLeg_Editable.blend",
+      "sha256": "3347a61c82ac80e785d85a9a96b03eb2649752c3756b21af8fb57f6991b18e4a",
+      "bytes": 2579938
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/SM_RawChickenLeg.fbx",
+      "sha256": "bca81602c6a550d9171c03077900913723d3fbb7aa97a6e4192f921cf7e05726",
+      "bytes": 179292
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/source-preservation.json",
+      "sha256": "b3893403b93e5e069906ba18c4e8ae8395c79709ccb1d84b09ca81f139fa9efc",
+      "bytes": 3932
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/source-sha256.json",
+      "sha256": "a4cd9a329f2253283c05fece8a3943ffe28282352ed39c9f950025577598909f",
+      "bytes": 2052
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_BaseColor.png",
+      "sha256": "cb92854c2ed6a189d6e311a4193d52620e9375a673a3da536fa1cf4738f706a6",
+      "bytes": 2287248
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_NormalGL.png",
+      "sha256": "c61426a54158bcba28082166c50dabe67665954496559d0c3215a152d7e8d35e",
+      "bytes": 4761075
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/T_RawChickenLeg_Roughness.png",
+      "sha256": "cad867b03148244169f67763c5a30de66e406515be96fd7d5bd034872f012611",
+      "bytes": 1346580
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/ue-import.json",
+      "sha256": "a0123d9572650dcb529f1f1cc194b05cf37204519f7ba6cd8dbae98286311b3b",
+      "bytes": 1579
+    },
+    {
+      "path": "SourceAssets/RawChickenLeg20261014/write_delivery.py",
+      "sha256": "3f1c607ef655dc7c41ddcb8d66d9b7d9b16d9cf0fb49b60012b5c6e19cd9b465",
+      "bytes": 7280
+    },
+    {
+      "path": "Content/ColdSteelData/campfire-recipes.json",
+      "sha256": "e3eadc040f6530c46a1f70202163c1a530b1353138dc9bc7b7aab4168897ecbe",
+      "bytes": 3754
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_chicken_leg.png",
+      "sha256": "ca03936bae2384472e3f9124bdf792ce4ffdd657db74ae40e19530a94ff87920",
+      "bytes": 195623
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/raw_chicken_leg.uasset",
+      "sha256": "3c26d0ed8405de9949e97124a15340b3f6421e2846e52826d3d87defaf4512af",
+      "bytes": 164777
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_chicken_leg.png",
+      "sha256": "066e0d99770a81aea5b3dee5d8f93628626180a82d974b33e2194ae7145b056d",
+      "bytes": 236505
+    },
+    {
+      "path": "Content/ColdSteelData/Icons/roasted_chicken_leg.uasset",
+      "sha256": "a1162f5371edba8774f0de217c0ebb1da2f18519a58b9263edec770a9a63fa0e",
+      "bytes": 221040
+    },
+    {
+      "path": "Content/ColdSteelData/items.json",
+      "sha256": "e825cb0330139a161c9fc5b12b641365d7634401e5ab47ffb262b57d761f5f17",
+      "bytes": 778006
+    },
+    {
+      "path": "Content/ColdSteelData/potion_use_motion.json",
+      "sha256": "75f8be9a84568ab95ea3f1cff33d0ef6eede168d983c55264dcad09366c251ff",
+      "bytes": 216827
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/M_RawChickenLeg.uasset",
+      "sha256": "de1074752417329dc0046e94ac8d71d1abf8276b1920773c13b4cbdf50275056",
+      "bytes": 13706
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/SM_RawChickenLeg.uasset",
+      "sha256": "a70acfa0fac4aec7f7071cbb3fb1ac49406c03bbd929bb14b84d803b8a326e52",
+      "bytes": 275804
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/T_RawChickenLeg_BaseColor.uasset",
+      "sha256": "5c07072e959ff73ddb7dbc6c7b195ea39f79277c2d94b89ddd3dbd3ac000332d",
+      "bytes": 2065996
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/T_RawChickenLeg_NormalGL.uasset",
+      "sha256": "f875474487c4fb92720dae968e9d13793cd5bfc0426199c6d72a21a63bf9b42c",
+      "bytes": 4437757
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Raw/T_RawChickenLeg_Roughness.uasset",
+      "sha256": "6060d92c9af18f62cf530392bacbf8bf4ec9a95dd6a0b44db52010b43ee29c3e",
+      "bytes": 961899
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/M_RoastedChickenLeg.uasset",
+      "sha256": "2fabe40b879f83b1504ade0a475b9055eca4d527bca2b17d11b04bc91630fb2d",
+      "bytes": 8160
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/SM_RoastedChickenLeg.uasset",
+      "sha256": "402e03ea13eb8ea24c536e56ee6ea48edfb07ac26b24309dd39077d06f8c2a06",
+      "bytes": 215408
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_AO.uasset",
+      "sha256": "2e19571bc41f14c2a0ea1dcefc299894848da8a755109cbbdd3570234a895a28",
+      "bytes": 10994077
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_BaseColor.uasset",
+      "sha256": "51801b6f9cdf5c0e13917249d64c6b59586a4fff9d3ddb41436d04546acdce66",
+      "bytes": 5839325
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_Normal.uasset",
+      "sha256": "3a1009a7cc4d5e1c55726763d4df89d6d4b253b49bcf4c052e78518dd8735749",
+      "bytes": 21662589
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_Roughness.uasset",
+      "sha256": "fa23ad0a140ba53f7c1866054e799edaf26cc6f4d54cc7f53a6b28cabee7f50b",
+      "bytes": 3877718
+    },
+    {
+      "path": "Content/Items/Consumables/ChickenLeg20261014/Roasted/T_RoastedChickenLeg_Specular.uasset",
+      "sha256": "1e1aed8fd70e392d309d1a30d78522d79f429ec9c72f15333e75587ede2f8353",
+      "bytes": 6764660
+    }
+  ],
+  "consumers": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-CHICKEN-R01/Consumers.json",
+  "evidence": "F:/FPSGAMEData/ArtProduction/StorageLayout/RoastClose-20270101-01a2cd38/CF-CHICKEN-R01",
+  "recovery": "F:/FPSGAMEData/RetiredSources/待转存NAS/物品/篝火烤制/CF-CHICKEN-R01/RoastClose-20270101-01a2cd38",
+  "summary": "生鸡腿原始导出仍在。烤鸡腿从图标工程复建，2505 顶点、5006 三角面对应，法线最大夹角 0.04802°。五张原始 JPEG 均匹配。 历史 FBX 路径已登记替代来源，未回写原包。",
+  "retained": "保留生鸡腿独立模型和程序贴图、熟食图标母版及正式 AO。原 Fab FBX 未找回，改用已验证的复建入口。",
+  "restore": "分别核对 Baseline 和 Tools 的 manifest.json 与 payload.zip，在离线空目录按 D/、F/ 前缀选择性复原。工作目录与归档不作为生产输入。",
+  "runtimeTested": false
+}

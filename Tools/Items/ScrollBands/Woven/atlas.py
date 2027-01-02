@@ -4,8 +4,18 @@ import sys
 import cv2
 import numpy as np
 
-out=Path(sys.argv[1])/'Textures'
-out.mkdir(parents=True,exist_ok=True)
+def workspace(folder):
+    root = folder.resolve()
+    project = Path(__file__).resolve().parents[4]
+    for data in (project/'Content', project/'SourceAssets', project/'Tools',
+                 Path('F:/FPSGAMEData/ArtProduction/SourceAssets')):
+        if root.is_relative_to(data.resolve()):
+            raise ValueError('Select an empty, independent work directory')
+    return root
+
+
+out=workspace(Path(sys.argv[1]))/'Textures'
+out.mkdir(parents=True,exist_ok=False)
 N=2048
 rand=np.random.default_rng(242662)
 bc=np.zeros((N,N,4),dtype='uint8')
