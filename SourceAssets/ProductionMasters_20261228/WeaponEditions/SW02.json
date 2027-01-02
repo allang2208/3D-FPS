@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW02",
+  "definition": "ue_frost_crystal_sword",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW02.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW02/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "a8ab983a8ffb8883e9cc26d53d538b6cbf862d4345126e7719ff79b75e523e90",
+  "result": "6ebb3dd962d1e70aa65c084198a7307b0729a6e2f54c03acde778469d5a2afd5",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW02",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW02/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW02"
+}

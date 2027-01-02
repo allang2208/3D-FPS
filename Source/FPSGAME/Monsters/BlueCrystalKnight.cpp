@@ -336,7 +336,7 @@ void ABlueCrystalKnight::GatherAssetPaths(TArray<FSoftObjectPath>& Out, bool bIn
         Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Props/SM_CrystalResearcher_Needle.SM_CrystalResearcher_Needle")));
         Out.AddUnique(FSoftObjectPath(TEXT("/Game/Monsters/MineZombies/BlueCrystalOreSpider/Materials/M_BlueCrystalSpider_Shockwave.M_BlueCrystalSpider_Shockwave")));
         Out.AddUnique(FSoftObjectPath(TEXT("/Game/Skills/IceSpike/P_IceSpikeImpact.P_IceSpikeImpact")));
-        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Skills/IceWall/FX/NS_IceWallLanding.NS_IceWallLanding")));
+        Out.AddUnique(FSoftObjectPath(TEXT("/Game/Skills/IceWall/SlamV3/NS_IceWallLanding.NS_IceWallLanding")));
     }
 }
 

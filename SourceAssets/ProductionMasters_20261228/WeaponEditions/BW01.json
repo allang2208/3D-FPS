@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "BW01",
+  "definition": "bow_dark",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/BW01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "b50cb1e46c56de943ce0a90fa925c06d18a160738f666b653dfff891d670639b",
+  "result": "3fe174d05919739c574b83fce1a20199b0f538ba39700144e7eb38d83b8f579f",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME BW01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME BW01"
+}

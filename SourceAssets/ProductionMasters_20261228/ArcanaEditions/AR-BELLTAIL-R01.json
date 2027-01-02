@@ -1,0 +1,345 @@
+{
+  "id": "AR-BELLTAIL-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "sources": {
+    "Monsters/BelltailSerpent/CombatAlignment_20261230/Rig/Belltail_Awaken_V5.blend": {
+      "sha256": "c946bcc2f778f9021848ad39c227ca2e412328dc82d6dae70aa0e02e6bfaf9b8",
+      "original": "bfd51c11d6812d857df33b25cca98e60b64b60a7fe259d61b4eb44974aa8ddf0",
+      "original_stream": "ae8e2fe10d679b8ee64b8ed86d928fd85a03076e147dccd816ccf650d2aa91e6",
+      "bytes": 9738981,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/CombatAlignment_20261230/Rig/Belltail_Awaken_V5.blend.rebuild",
+      "recipe_sha256": "bee96871b4c2877786379b825ee2b0dba6807e1db981144be06d9ee8ee761fb2",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_BT5_Awaken"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V2_20261224/Rig/BelltailSerpent_Anims_V2.blend": {
+      "sha256": "77f4db4ff345baf3fafa7d0f5d23b3fcba6e7eb5075fc9d4dc3e034d719455bf",
+      "original": "30ffd89fdc56d566b5c195c9c62b6f891502b6cf395cc037260c6369f0069472",
+      "original_stream": "7c3f65485fa8f701929e62e9e0d8708cff40204bbd0eb8cba66d4f39b2072bc8",
+      "bytes": 14257461,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V2_20261224/Rig/BelltailSerpent_Anims_V2.blend.rebuild",
+      "recipe_sha256": "54bcf4267f374e875a55e9507b4075bbeb86bb13e88f20f436bddd6d0d8df159",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_Awaken",
+        "A_Belltail_BellStrike_Whip",
+        "A_Belltail_CoilLunge",
+        "A_Belltail_Death",
+        "A_Belltail_FangBite",
+        "A_Belltail_HitReact",
+        "A_Belltail_Idle",
+        "A_Belltail_IdleToResonanceCharge",
+        "A_Belltail_IdleToSlither",
+        "A_Belltail_IdleToStun",
+        "A_Belltail_Pushback",
+        "A_Belltail_ResonanceCharge",
+        "A_Belltail_ResonanceChargeToIdle",
+        "A_Belltail_Slither",
+        "A_Belltail_SlitherToIdle",
+        "A_Belltail_SonicShriek",
+        "A_Belltail_Stun",
+        "A_Belltail_Stun_WeakpointOpen",
+        "A_Belltail_StunToIdle",
+        "A_Belltail_TailGroundSlam",
+        "A_Belltail_TailHammerSweep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V2_20261224/Rig/BelltailSerpent_Rig_V2.blend": {
+      "sha256": "38bcdd9a6cd48fcbc5cf3c052f72a0db8e4425c32be9b91da27cd040755aa3d2",
+      "original": "bd73ebf675b2e9644a3ae45150855bf99e2b0201e779d1183285fce831cd3804",
+      "original_stream": "a4c3bb14fc16dbb5f42fb0d63a424dda6462eb9ade6eb58b6a473475050e4107",
+      "bytes": 9431400,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V2_20261224/Rig/BelltailSerpent_Rig_V2.blend.rebuild",
+      "recipe_sha256": "b3bfcd32fda96f2f1a5f221fe4b3e63d82e709831019f7876e68975330d7b8d8",
+      "images": 3,
+      "dependencies": [],
+      "actions": [],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V3_20261224/Rig/BelltailSerpent_Anims_V3.blend": {
+      "sha256": "f4485ed483e4053d384a5ffc26444d374274ecfb916af6641f4b57f53f1b41f7",
+      "original": "2a983a0425bab817a2923653acef3523c5e3dc97ec5c9727a18bc2264671c5ec",
+      "original_stream": "8c42ae2e38d0377002ac82e4a7590f5339b8b5251647b89af9e3eb184e0a7b9d",
+      "bytes": 14368053,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V3_20261224/Rig/BelltailSerpent_Anims_V3.blend.rebuild",
+      "recipe_sha256": "8846d19cb7cda3fc187c9a37672adf624a857500a403888ee19d5fdb666fbcdd",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_Awaken",
+        "A_Belltail_BellStrike_Whip",
+        "A_Belltail_CoilLunge",
+        "A_Belltail_Death",
+        "A_Belltail_FangBite",
+        "A_Belltail_HitReact",
+        "A_Belltail_Idle",
+        "A_Belltail_IdleToResonanceCharge",
+        "A_Belltail_IdleToSlither",
+        "A_Belltail_IdleToStun",
+        "A_Belltail_Pushback",
+        "A_Belltail_ResonanceCharge",
+        "A_Belltail_ResonanceChargeToIdle",
+        "A_Belltail_Slither",
+        "A_Belltail_SlitherToIdle",
+        "A_Belltail_SonicShriek",
+        "A_Belltail_Stun",
+        "A_Belltail_Stun_WeakpointOpen",
+        "A_Belltail_StunToIdle",
+        "A_Belltail_TailGroundSlam",
+        "A_Belltail_TailHammerSweep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V4_A_20261224/Rig/Belltail_Hunt.blend": {
+      "sha256": "038c30be5fdc68631e3090442cb18e59b53b8a92cc8bc58210d36175ef03f809",
+      "original": "cf4bead39734f0fc8cd11c9148533fc6bb50a4c715122cd7970c1b0ad4530d49",
+      "original_stream": "5ef5b7c7bbb8bb3a849170be136ecfe1b55a3300113d5b628b33f9e0b79f7e32",
+      "bytes": 12037768,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V4_A_20261224/Rig/Belltail_Hunt.blend.rebuild",
+      "recipe_sha256": "d302a7a8eafae3168fe4a1cafd2d46360c95e995bdedceeb85cb31f784a3924a",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_V4A_Hunt_World",
+        "V4A_eye",
+        "V4A_side",
+        "V4A_Sidestep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V4_B_20261224/Rig/Belltail_Hunt.blend": {
+      "sha256": "e49e92111131007eb22d6985643055ac3dbea3b5e433d892b9375cc6e4402dad",
+      "original": "253ba2e799c36727687c420f43cf546a5df1089c7b179dabd3b49448fcf58806",
+      "original_stream": "6727b4f94aec1079d033cf4a37b944400ec168305d3e2c07c2dec15e71c72935",
+      "bytes": 12037781,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V4_B_20261224/Rig/Belltail_Hunt.blend.rebuild",
+      "recipe_sha256": "7595956a99196b8895c9c808e2640154a14df0ec7f54911d113e94d4eb044b46",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_V4B_Hunt_World",
+        "V4B_eye",
+        "V4B_side",
+        "V4B_Sidestep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V4_C_20261224/Rig/Belltail_Hunt.blend": {
+      "sha256": "df84c22dd31dc02dc24a3d1390ab59d4f483856382dc50a83241be6b06b881d5",
+      "original": "7e87998b458d660dc1111a72eabba9babc07e320a80208072c7cdbb3cea63a7f",
+      "original_stream": "c49e68ceeaaac2e504a7b511f7972579810b184338867994a029572555a268a4",
+      "bytes": 14378590,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V4_C_20261224/Rig/Belltail_Hunt.blend.rebuild",
+      "recipe_sha256": "3f8369d750ac00989564159fdca8516117370cfcaa280720ad2297ff5907968a",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_V4C_Hunt_World",
+        "V4C_eye",
+        "V4C_side",
+        "V4C_Sidestep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V4_D_20261224/Rig/Belltail_Hunt.blend": {
+      "sha256": "7e8c7643ff94c428154b3297666f508dabe20953de5b8db3c9f5a4aae9955025",
+      "original": "e2f2eeb3c0a297bebb2e70136eb6c70c1700f8094a623d27138ba4594a825801",
+      "original_stream": "e3045b7baadb71ab103eb104803baf1210d354e7faeb8586adb2344e04a55bcf",
+      "bytes": 14412147,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V4_D_20261224/Rig/Belltail_Hunt.blend.rebuild",
+      "recipe_sha256": "7aeb30bd546404bf4959349501f8bb6905e4cda5a444644f367f556041fb9c03",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_V4D_Hunt_World",
+        "V4D_eye",
+        "V4D_side",
+        "V4D_Sidestep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V4_I_20261224/Rig/A_Belltail_TailDrum.blend": {
+      "sha256": "d1887276fa35c9f8eb1e65867988d82052cc453654ea410cde9198a6a6e31420",
+      "original": "b833b21647be7e598e76802a303ecfff4a3a97f69a7f904d41b34ff946a42a2e",
+      "original_stream": "20b4a4923c293f0491d82efd3f00063015f8c7421104432abad8934b18d50b16",
+      "bytes": 10967791,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V4_I_20261224/Rig/A_Belltail_TailDrum.blend.rebuild",
+      "recipe_sha256": "7ca9dff21dc545e5b185fd1206b9e84a7bb67952e0b070c99ed0e1611bd5c174",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_TailDrum"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V51_Impact_20261230/Rig/Belltail_Impact_V51.blend": {
+      "sha256": "d56893ab268e08e49d8a70c5710002ee7ef7178f19737cca101f7d9c90c43803",
+      "original": "bf15c9cb15f5f1ce32d09bd75d0de1db5d3d1f65546eb5da6f55904aa8d9a5eb",
+      "original_stream": "9103142cc599465eb69faac1db31e515bfcd0217cdfb0b9bdfafe690ab5c4061",
+      "bytes": 12772852,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V51_Impact_20261230/Rig/Belltail_Impact_V51.blend.rebuild",
+      "recipe_sha256": "21eda572c695ff34130768631221c03421c08d47cb454dfdabfb2a0833058035",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_BT51_CoilLunge",
+        "A_BT51_FangBite",
+        "A_BT51_SonicShriek",
+        "A_BT51_TailDrum",
+        "A_BT51_TailHammerSweep",
+        "A_BT51_TailSlamDoubleBite"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/Rig/Belltail_Flow_V5.blend": {
+      "sha256": "f6a6d7b11a32ca37500fece26f9a8b7f1ee7917191619a21e8f17535c3b1eff7",
+      "original": "c60613dbe6badf861ae086643e956f261ce780034ebc797cbcc99487144c49fa",
+      "original_stream": "38dcc716364dc76d9cd4f5c9272d4db11a29259ae96413935bc9a8534beff5fb",
+      "bytes": 10981540,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V5_Phase1_20261229/Rig/Belltail_Flow_V5.blend.rebuild",
+      "recipe_sha256": "56fc6c3c08a28dc0663dad5b5e1974efbb276dfff457421b38e26e6eb4956eb5",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_BT5_FangBite",
+        "A_BT5_Idle",
+        "A_BT5_IdleToSlither",
+        "A_BT5_Pursuit",
+        "A_BT5_Slither",
+        "A_BT5_SlitherToIdle"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/Rig/Belltail_Control_V5.blend": {
+      "sha256": "94556f2c7548ea3527ad57bff6789cab56ee00554e6083617c4c58795c789b0c",
+      "original": "8f5627f4a21d3c9a64ff4ff385213d615c67814c0c8c265c9d31527f2974cbfe",
+      "original_stream": "901c12f7cb9e6e99f21bff917d42f6f5471b42ac429a999b02661fc32709ef36",
+      "bytes": 10929052,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Motion_V5_Phase4_20261230/Rig/Belltail_Control_V5.blend.rebuild",
+      "recipe_sha256": "dd31d628469a4674e4ddbf3b0b77476cc0ebee9512d4f79ba3baf920695f674b",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_BT5_Death",
+        "A_BT5_HitReact",
+        "A_BT5_IdleToStun",
+        "A_BT5_Pushback",
+        "A_BT5_Stun",
+        "A_BT5_Stun_WeakpointOpen",
+        "A_BT5_StunToIdle"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Rig/BelltailSerpent_Anims_V1.blend": {
+      "sha256": "56e2223c71adde8e144c12c0536aef26ebd6384e400abe279e01eef9f4f5d51d",
+      "original": "337a2a05b3ffeecd028b3d2cab49bbb98a9aed0e0ac0bbfbc0baba09a7a48f4d",
+      "original_stream": "d47d15b8a36a7898752a2f1599714d963b4e6f51fcbf7ecfc3003748e6f7d74b",
+      "bytes": 12479547,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Rig/BelltailSerpent_Anims_V1.blend.rebuild",
+      "recipe_sha256": "83d8d93c24b8ecf73a47e5854d16698c0e21983451dd2462d483169704384a79",
+      "images": 3,
+      "dependencies": [],
+      "actions": [
+        "A_Belltail_Awaken",
+        "A_Belltail_BellStrike_Whip",
+        "A_Belltail_CoilLunge",
+        "A_Belltail_Death",
+        "A_Belltail_FangBite",
+        "A_Belltail_HitReact",
+        "A_Belltail_Idle",
+        "A_Belltail_Pushback",
+        "A_Belltail_ResonanceCharge",
+        "A_Belltail_Slither",
+        "A_Belltail_SonicShriek",
+        "A_Belltail_Stun",
+        "A_Belltail_Stun_WeakpointOpen",
+        "A_Belltail_TailGroundSlam",
+        "A_Belltail_TailHammerSweep"
+      ],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    },
+    "Monsters/BelltailSerpent/Rig/BelltailSerpent_Rig_V1.blend": {
+      "sha256": "c2f9fea38b3a1657cfd3408c2a82515559becd3c7a60d8662bcaeb0bd927d449",
+      "original": "384e3f9cdb071f3a790a526d393ac45b2e83e459303bb760184d8bb17cea9da3",
+      "original_stream": "2d4cf5ffccf026d10d8046502c3a42d9b41411c47830d528e8954d3482a389b8",
+      "bytes": 9020065,
+      "recipe": "ProductionMasters_20261228/ArcanaRecipes/AR-BELLTAIL-R01/Monsters/BelltailSerpent/Rig/BelltailSerpent_Rig_V1.blend.rebuild",
+      "recipe_sha256": "7fa2668b03e70cd7f85d2b7156d2c03504ba9d38326a952c05b1d24ce020812f",
+      "images": 3,
+      "dependencies": [],
+      "actions": [],
+      "maps": {
+        "normal": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png",
+        "texture_0": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png",
+        "texture_0_metallic_roughness": "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png"
+      }
+    }
+  },
+  "images": {
+    "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_0_normal.png": "3dab1f2800084c6e589e0e313ae8419a46c2de16d0a16802aa73465d64e24aed",
+    "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_1_texture_0.png": "875de904e9869df288ffab4fedd6dbc88e002079c804167df7db65d97d266a1a",
+    "Monsters/BelltailSerpent/Textures/T_BelltailSerpent_Raw_2_texture_0_metallic_roughness.png": "62caa61c23eea36f3c563bddfec1c1f8d3720cca407f1f6f487cbbb9a26f0127"
+  },
+  "source_root": "FData/ArtProduction/SourceAssets",
+  "edit": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/SharedTextures/produce.py export AR-BELLTAIL-R01 NEW_NAME",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "9571af00bad388a278d169605e763b18ceca688dd6ab10b3bffc6c414465e5d4"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "ENV-TOOLS-R01",
+  "entries": {
+    "SourceAssets/HillsEcologyUpgrade20261114/build.ps1": "build",
+    "SourceAssets/HillsEcologyUpgrade20261114/run_assets.ps1": "ecology",
+    "SourceAssets/HillsLandscapeCapture20261117/Build-Capture.ps1": "capture",
+    "SourceAssets/HillsRainforestPocket20261111/build.ps1": "build",
+    "SourceAssets/HillsRainforestPocket20261111/run_background.ps1": "pocket",
+    "SourceAssets/HillsRainforestPocket20261111/read_palette.py": "palette",
+    "SourceAssets/TemperateBeechDominance20261110/build.ps1": "build",
+    "SourceAssets/TemperateEcologyConfig20261111/build.ps1": "build"
+  },
+  "receipt": "Project/SourceAssets/HillsRainforestPocket20261111/Receipts/available-palette.json"
+}

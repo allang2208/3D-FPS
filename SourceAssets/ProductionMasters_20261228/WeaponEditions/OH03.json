@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "OH03",
+  "definition": "ue_crystal_dagger",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/OH03.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH03/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "39b64972081a795ad35a7e3f4f4b2755553e07cf1961f65beca4b88169b83171",
+  "result": "21e803a40a0f8ff093d26e9c6d05adcaecb80e4fb32b1c82767e0d0f5ed02fa2",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME OH03",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH03/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME OH03"
+}

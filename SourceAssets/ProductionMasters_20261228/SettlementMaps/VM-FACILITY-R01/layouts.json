@@ -1,0 +1,21 @@
+{
+  "inputs": {
+    "catalog": {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json",
+      "sha256": "a6228b6035443ef3c03ac7d56040570fe6dc712e47179b3dcb5a35c43201f986"
+    },
+    "routes": {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/DungeonRoutes20260922/Config/catalog.json",
+      "sha256": "498481ac4eb6899516214da597662041fccfc31cf753c54b9923b6cc0998fb9e"
+    },
+    "bank": {
+      "file": "D:/FPS3D/FPSGAME/SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json",
+      "sha256": "32e39dc3dfbd40069f6c31daede4e0af63e6d1badfca80aad13eb49bb410c042"
+    },
+    "generator": {
+      "file": "F:/FPSGAMEData/Content/__ExternalActors__/GameMaps/L_Dungeon_Randomized/8/N2/KZ839Z5RGFD4Y0908097LH.uasset",
+      "sha256": "2d70b2bb51d6e3e588872dbf14566e3ce588bbe7c8e103acb1054b41b88d3bf6"
+    }
+  },
+  "verified": "8ce83ce443054746da3598ce9c8ec5c7cf21c94e265306f1c3359303a2934195"
+}

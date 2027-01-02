@@ -1,6 +1,15 @@
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p/'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project/'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__, writes=False)
 import unreal, json
 from pathlib import Path
-root=Path('D:/FPS3D/FPSGAME')
+from datetime import datetime, timezone
+root=_project
+work = root/'Work/WRT-AMMO-R01'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+work.mkdir(parents=True, exist_ok=False)
 report={}
 editor=unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem)
 world=editor.get_game_world() or editor.get_editor_world()
@@ -27,5 +36,5 @@ for row in rows:
     texture=unreal.RenderingLibrary.import_file_as_texture2d(world,str(path))
     report['direct_imports'].append({'id':row['id'],'file':str(path),'loaded':bool(texture),
         'width':texture.blueprint_get_size_x() if texture else 0,'height':texture.blueprint_get_size_y() if texture else 0})
-(root/'SourceAssets/Ammo12Gauge20261012/icon_diagnosis.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+(work/'icon_diagnosis.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 unreal.log('AMMO_ICON_DIAG '+json.dumps(report,ensure_ascii=False))

@@ -1,0 +1,30 @@
+{
+  "id": "NP-NUN-R01",
+  "inputs": {
+    "export_parts.py": {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/export_parts.py",
+      "sha256": "d7ee74feac14d58f32881725b64bde05a3f42d0f2c155c138c67e2beaafc1611"
+    },
+    "Nun_Crossed_Idle_R7.blend": {
+      "source": "SourceAssets/ChapelNun20261115/IdleCrossedR7/Nun_Crossed_Idle_R7.blend",
+      "sha256": "2d6f956f358e071a2b9fca7d59d9e0edbb0595f1b60e8c546bea3c57b2c8c646"
+    },
+    "nape_cards.json": {
+      "source": "SourceAssets/ChapelNun20261115/NapeHairR10/nape_cards.json",
+      "sha256": "f8b0ce4c44079f8d6e6cdeed051e595f4656c16ac2a70b7568e6fcb04ebd9f8b"
+    },
+    "nape_saved.json": {
+      "source": "SourceAssets/ChapelNun20261115/NapeHairR10/saved.json",
+      "sha256": "83f83b3cfc202fcf8526e1f624bd1967945571fc8da9ec26707ed35538798106"
+    },
+    "Nun_LowBun_Core_R5_points.npy": {
+      "source": "SourceAssets/ChapelNun20261115/HairNativeCombR9/Authored/Nun_LowBun_Core_R5_points.npy",
+      "sha256": "02eab947708b0e959d5dccb7420563eb3d7eebb308a437cc34e91668a948ce81"
+    },
+    "Nun_LowBun_Loose_R5_points.npy": {
+      "source": "SourceAssets/ChapelNun20261115/HairNativeCombR9/Authored/Nun_LowBun_Loose_R5_points.npy",
+      "sha256": "53dcb00db9ba247e91c528258ba05293abc75275c2ca31779cfb79cde49b5643"
+    }
+  },
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py"
+}

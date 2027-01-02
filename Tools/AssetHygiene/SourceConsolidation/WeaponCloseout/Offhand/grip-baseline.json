@@ -1,0 +1,131 @@
+{
+ "bones": 103,
+ "bind": "be9348a3da5ebc8edbf88a3f32597b7c8478f8a362edde89b0ac2cb5320fc2ad",
+ "anchor": [
+  [
+   0.7153503894805908,
+   -0.6424757242202759,
+   0.2747686505317688,
+   -0.48808249831199646
+  ],
+  [
+   0.6110812425613403,
+   0.765901505947113,
+   0.19993586838245392,
+   0.22236484289169312
+  ],
+  [
+   -0.3388994336128235,
+   0.02488160878419876,
+   0.9404932260513306,
+   -0.6546326875686646
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "objects": {
+  "V7_PhotoGrip_LeftSkin": {
+   "v": 9323,
+   "t": 18561,
+   "uv": 4,
+   "sha": "3037d99cb26478e6ea0a351025bf7c977ff4902f484a2a9f71fffb3701917e7c",
+   "weights": "25470120e669e6e50fb1ebe5412c5d80b70fa8f63f61298b84c745723fbdd4cb",
+   "constraints": []
+  },
+  "Alchemy_BluePurple_PhotoSpineGrip": {
+   "v": 224,
+   "t": 444,
+   "uv": 1,
+   "sha": "d570372ac9be16bcd7457b6b5e85379d0f97c58b2930d6ced8f9baa26b7ebd23",
+   "weights": "1d594fb692d7db531f704b780d59d372170eba5d292c3998b16a4cb76b95b7e7",
+   "constraints": [
+    [
+     "COPY_LOCATION",
+     "Spellbook_PhotoGripV3_V7_LeftArm",
+     "book_spine_grip_l"
+    ],
+    [
+     "COPY_ROTATION",
+     "Spellbook_PhotoGripV3_V7_LeftArm",
+     "book_spine_grip_l"
+    ]
+   ]
+  }
+ },
+ "images": [
+  [
+   "Image_0",
+   "sRGB",
+   "f294dc2b649b383a9c39d94f446681f7c55b286243df8e9aaa39fd2de62e6713"
+  ],
+  [
+   "Image_1",
+   "Non-Color",
+   "9ec3015db0673d13bc48d602973310aa54b912a71eb09b5f0c8dc772d07e5ca0"
+  ],
+  [
+   "Image_3",
+   "sRGB",
+   "11b32dbcec45c3fa588444756cbb957263499cb119dd51151a0e7ffd8904bd78"
+  ],
+  [
+   "T_BookCover_BaseColor.jpeg",
+   "sRGB",
+   "416cda6f7d601e329a624ec3d38bba8fe689c86eecb5bf7a01335f83f3fb20da"
+  ],
+  [
+   "T_BookCover_Metallic.jpeg",
+   "Non-Color",
+   "f16ccfadcdc6548bcb968b768ac8a58675a7f07bfcf23f8412b5817941f8478d"
+  ],
+  [
+   "T_BookCover_Normal.jpeg",
+   "Non-Color",
+   "79c967ea7a04b2957694b8641ffe413926ae587094b3bee74aea423597b2d55c"
+  ],
+  [
+   "T_BookCover_Roughness.jpeg",
+   "Non-Color",
+   "f4ba10d0c83b6d139d32c387a08c54959c858f086106ce3c83b9322b5a45118f"
+  ],
+  [
+   "normal",
+   "Non-Color",
+   "6abb29103c9f92c69419f2fc383af8d6940ef408a61b4a33f6ec0cc9a912dbe6"
+  ]
+ ],
+ "fps": 32,
+ "actions": {
+  "A_Spellbook_PhotoGripV3_Idle": {
+   "range": [
+    0.0,
+    0.0
+   ],
+   "count": 270,
+   "keys": 270,
+   "controls": "bc543c61d557fdf1afd6b2ae909cde024aeb60195de9842f8fdb9c65ac956070"
+  },
+  "A_Spellbook_PhotoGripV3_Run": {
+   "range": [
+    0.0,
+    32.0
+   ],
+   "count": 270,
+   "keys": 8910,
+   "controls": "2c46bcd7b309e9bb2f2e5e27ed83206462a4b9a84fd20e9ae36f41b79648505b"
+  },
+  "A_Spellbook_PhotoGripV3_Walk": {
+   "range": [
+    0.0,
+    32.0
+   ],
+   "count": 270,
+   "keys": 8910,
+   "controls": "fcbb3bf348b73c70559d7aea5a6f75da60a5ce1855fc0b62e0e3473efc76e063"
+  }
+ }
+}

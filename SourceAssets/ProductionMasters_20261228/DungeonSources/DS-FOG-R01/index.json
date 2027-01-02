@@ -1,0 +1,19 @@
+{
+  "id": "DS-FOG-R01",
+  "source": "Project/SourceAssets/FacilityAtmosphere20261107/Visibility20261108/effects-save.json",
+  "sha256": "3c9de3c6feaea19e45f363136c1615a61d7449bf6072225c1633e4a014b7fe99",
+  "files": [
+    {
+      "asset": "/Game/Dungeons/FacilityAtmosphere20261107/FX/NS_PipeSteam",
+      "retained": "SourceAssets/FacilityAtmosphere20261107/Visibility20261108/Backups/20261108-130328/Content/Dungeons/FacilityAtmosphere20261107/FX/NS_PipeSteam.uasset",
+      "sha256": "652c9c52cd371d3408483a79ffd66b3e5b9ebb6e62d7363d29b213ff91c2aa12",
+      "bytes": 701773
+    },
+    {
+      "asset": "/Game/Dungeons/FacilityAtmosphere20261107/FX/NS_SuspendedDust",
+      "retained": "SourceAssets/FacilityAtmosphere20261107/Visibility20261108/Backups/20261108-130328/Content/Dungeons/FacilityAtmosphere20261107/FX/NS_SuspendedDust.uasset",
+      "sha256": "312782f8df8f0a9cb2ce024d48ad878cc3f34e17033063df156db1196d42b16a",
+      "bytes": 698920
+    }
+  ]
+}

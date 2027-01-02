@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "OH01",
+  "definition": "ue_kukri",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/OH01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "d2e5779e1348562f8788f56e1fa5876ca1d10b48153acbb83886b3ca5ad551e6",
+  "result": "d809779bd8152007238870d6fa7d8a761376ff1e83c162e9d9f977ee430eb03c",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME OH01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME OH01"
+}

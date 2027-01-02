@@ -1,8 +1,14 @@
+from pathlib import Path as _BranchPath
+import sys as _branch_sys
+_branch_project = _BranchPath(__file__).resolve().parents[4]
+_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
+from ue_python_queue import require_ue_ticket as _require_ue_ticket
+_require_ue_ticket(__file__, writes=False)
 import unreal as u
 import json,sys
 from pathlib import Path
 OUT=Path(__file__).resolve().parent
-sys.path.insert(0,'D:/FPS3D/FPSGAME/Tools/Skills')
+sys.path.insert(0,str(_branch_project/'Tools/Skills'))
 from build_fireball_assets import API,ref,emitters,LIB
 H=getattr(u,'CampfireAssetTools',getattr(u,'RainAssetEditor',None));assert H
 base='/Game/Building/Campfire20261013/TorchFire';s=u.load_asset(base+'/NS_CampfireTorchFire');m=u.load_asset(base+'/M_CampfireTorchFire')

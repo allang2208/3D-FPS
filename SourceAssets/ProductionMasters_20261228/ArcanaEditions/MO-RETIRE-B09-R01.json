@@ -1,0 +1,29 @@
+{
+  "id": "MO-RETIRE-B09-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "removed": {
+    "HandBrain20260910/CombatR2/HandBrain_CombatR2.blend": "38ede737f1fab21d8ae9d9e92fc4e2a0a5cc2ae1b5f036fc5805fcefa65ecfea",
+    "ProductionMasters_20261228/Recipes/HandBrain20260910/CombatR2/HandBrain_CombatR2.blend.rebuild": "682be6a4dead4a91887a5200f7c767afc1f4a873b00bea8bf1eeddc324f40d50"
+  },
+  "entry": "Project/SourceAssets/ProductionMasters_20261228/Editions/HandBrainCollection_20261229.json",
+  "source": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-B09-R01/branch.py",
+  "remaining": 13,
+  "migrated": {
+    "Project/SourceAssets/ProductionMasters_20261228/Editions/HandBrainCollection_20261229.json": "dd8c164930c82f04fb2869fb886cac75d4edb75189e060ac2a8e8494ccd3c2b0",
+    "Project/Tools/HandBrain/R3/author.py": "7b464fd0891a76b63452f7ca91fc75abdefb798e9e3d8cbfffadd7d24139862a"
+  },
+  "required": {
+    "Project/SourceAssets/FleshHand20260926/Charge/FleshHand_Charge.blend": "c8de4e95d7664f34211a628035f42732d4110232feedb97e85fd55fceb451fd3",
+    "Project/SourceAssets/FleshHand20260926/LocalRig/FleshHand_Green_WithLODs.blend": "a514d0212b1946504582ffdc459bac52410a04b2c0dc06735434bf7d1cfbf207",
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/projected_features.json": "627d75f5c8a57f70966c8bac6abc48c875b304d1dea4f526b01b1f06a0190e82",
+    "Project/SourceAssets/MonsterStyleV1/handbrain/handbrain_StyleV1_Authoring.blend": "c2c372129366a045052a4f611e069674d43dcc73fb6866b6ca17b53fd35ea627",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-B09-R01/enamel.f32": "3731905a0d175be3c0b58528e9e09894cff4c5cd0eead5cce9d064e661790822",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-B09-R01/guard.py": "bf112638976e9f5f3c3e37359dee2aedd843546618bc1f8a7b10b35d013abade",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-B09-R01/seed.py": "d20c370704af72684f8ceaa7811eb81249695fe600263156b3a4a7a47546dc98",
+    "Project/Tools/HandBrain/R2/author.py": "7572d9a194987905061a495fe6da42cc269790aab21ae491a50776daff6854e5",
+    "Project/Tools/HandBrain/R3/author.py": "7b464fd0891a76b63452f7ca91fc75abdefb798e9e3d8cbfffadd7d24139862a"
+  },
+  "result": "7718b3ffd4651e497d0a96dc7e6914986056723ce61b2a4d52ed00ad3c4ea261",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "11a27645aa630f41d29fc3ca5a3daab74b8aacc52a579cabd6ed28d6a870b62f"
+}

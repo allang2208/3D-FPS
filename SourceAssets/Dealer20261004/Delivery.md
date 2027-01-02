@@ -1,5 +1,7 @@
 # 庄家扑克牌作者源
 
+当前按[离线复建及版本要求](../../Tools/AssetHygiene/SourceConsolidation/Branches69/BRN-DEALER-R01/README.md)取用。逐字节还原结算字形使用 Pillow 13.0.0。默认不发包，正式发布需专门指定 -Publish，后台原生构建只使用 V4.2 的 FPSGAMEEditor。下文保留各轮历史交付记录。
+
 当前发牌规则为两张随机底牌加五张公共牌，仍在第五次有效命中七张取最佳五张；算法见 `Docs/Combat/enchant-dealer-holdem-20261004.md`。当前显示改为 `SelectionV5`：首次抽牌显示上排两张底牌，下排五个公共牌槽位，七张各自漂浮；结算保留原位，用牌轮廓火焰标识实际入选五张。源码、原创 HLSL 和独立保存入口在 `SelectionV5`；完整恢复入口也已接入。说明 `Docs/Combat/enchant-dealer-seven-card-selection-20261004.md`，本次必要构建另记 `Saved/DealerSelectionV5/delivery.json`；未运行游戏、预览或测试。此前概率调整的构建回执为 `Saved/DealerHoldem20261004/delivery.json`。
 
 当前显示版本为 `InfernalV2`：独立水平悬浮牌、原创新字体 Infernal Dealer、九个英文结果、无背景边框及 ×4/×5/×7 分档火焰。完整作者入口和导入入口已切换到 V2；详情见 `Docs/Combat/enchant-dealer-infernal-v2-20261004.md`。首版构建回执为历史结果，本轮另记 `Saved/DealerInfernalV2/delivery.json`。

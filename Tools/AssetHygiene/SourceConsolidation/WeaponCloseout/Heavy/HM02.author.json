@@ -1,0 +1,238 @@
+{
+  "assemblies_sha": "dcc16ca765652be70bd106fc694ce5ca11edde49a6e169c6d955a5e8bf932810",
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py HM02 NEW_JOB",
+  "definition": "ue_runebound_warhammer",
+  "first": "Rune03",
+  "geometry": {
+    "cuts": {
+      "left": [
+        0,
+        -0.0354452141
+      ],
+      "neck": [
+        2,
+        0.842
+      ],
+      "right": [
+        0,
+        0.0345547859
+      ],
+      "shaft": [
+        2,
+        0.78
+      ],
+      "tail": [
+        2,
+        -0.085
+      ],
+      "wrap": [
+        2,
+        0.405
+      ]
+    },
+    "geometry": {
+      "grip": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          40.50000011920929
+        ],
+        "triangles": 25144
+      },
+      "hammer_heads": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 5.303998477756977e-06,
+          "/LayerElementNormal/Normals": 4.796241410076618e-05,
+          "/LayerElementTangent/Tangents": 4.7668348997831345e-05
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          91.60000085830688
+        ],
+        "triangles": 33860
+      },
+      "head_mount": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.0143052097409964e-05,
+          "/LayerElementNormal/Normals": 0.0003356143715791404,
+          "/LayerElementTangent/Tangents": 0.0003353387292008847
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "triangles": 73172
+      },
+      "neck": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          84.20000076293945
+        ],
+        "triangles": 24722
+      },
+      "pommel": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          -8.500000089406967
+        ],
+        "triangles": 17798
+      },
+      "shaft": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 6.476766429841518e-07,
+          "/LayerElementNormal/Normals": 4.795705899596214e-05,
+          "/LayerElementTangent/Tangents": 4.795333370566368e-05
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          77.99999713897705
+        ],
+        "triangles": 12882
+      }
+    },
+    "interface": "runebound_warhammer_modular_v1",
+    "segments": {
+      "grip": {
+        "tail": 99,
+        "wrap": 113
+      },
+      "hammer_heads": {
+        "left": 312,
+        "right": 365
+      },
+      "head_mount": {
+        "left": 313,
+        "neck": 413,
+        "right": 365
+      },
+      "neck": {
+        "neck": 413,
+        "shaft": 238
+      },
+      "pommel": {
+        "tail": 99
+      },
+      "shaft": {
+        "shaft": 238,
+        "wrap": 113
+      }
+    }
+  },
+  "id": "HM02",
+  "input_manifest": "9b096831d9123d093f3cb4d884605a64349541442668d8f263b73af8db7995a4",
+  "job": "LiveAHM02",
+  "live_fbx": [
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_factory.fbx",
+      "sha": "50b1d582dc4d99ea54ed443813b23d870ed0e3671b20bbcba58c8ec532775399"
+    },
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_factory.fbx",
+      "sha": "e041edc8754fd2515a1f45c65a19aa505ba7b3bfbec47b3de3fc7d691ed32f6e"
+    },
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_factory.fbx",
+      "sha": "6225377300f1c86ac35cfe2ca3f59426495d5dd3fe77885a7b9048981a7e2ad1"
+    },
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_neck_factory.fbx",
+      "sha": "b583552b758b78e9b9ad7048bab7b39d1915b39a5c046332c5a0bb4539c6143b"
+    },
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_factory.fbx",
+      "sha": "6a7ed0cd42986921d7492c2e3eb46fc0cf372bfa75680c568a91b2460f1dac21"
+    },
+    {
+      "path": "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_shaft_factory.fbx",
+      "sha": "63b5b40c64255ebb842a4ce12c20e8b27bd4a0d3e2adfbe13a292a196f92c978"
+    }
+  ],
+  "live_source_hashes": {
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend.rebuild": "1b3202bd00c4b8391ad3efd3a165d175ef48c7c4dd704a1a891c6c9a5b44d95e",
+    "SourceAssets/ProductionMasters_20261228/Textures/22/220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6.jpg": "220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6",
+    "SourceAssets/ProductionMasters_20261228/Textures/67/673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a.jpg": "673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c.jpg": "901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg": "9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg": "db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg": "e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_factory.py": "70cc6b856c0f4146164ebebe66e886408bab21b8032c87d86dcdcfb656c0d170",
+    "SourceAssets/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend": "24251564dc0eaf040f413216f789a824d3aabc6074af9300778f0001edab5159",
+    "caps.json": "d833bcb8bb558d090263fcb1461ed49afb48e86b137044b6a89509d9343ca842",
+    "caps.py": "1d361de46619023f2dda1163eb5feaefb0c5fa9d342c243b6cc75c8e69595827",
+    "tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba"
+  },
+  "reads": {
+    "denied": [],
+    "loaded": [
+      {
+        "images": [
+          "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/90/901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/67/673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/22/220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6.jpg",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+        ],
+        "libraries": [
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend"
+        ],
+        "scene": "SourceAssets/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend"
+      }
+    ],
+    "paths": [
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_neck_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_shaft_factory.fbx",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_factory.py",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/exports.json",
+      "SourceAssets/RuneboundWarhammer20261022/ModulesV1/interfaces.json",
+      "caps.json",
+      "caps.py",
+      "reads.json",
+      "scripts.json"
+    ]
+  },
+  "role": "Author rebuild, no game publication",
+  "runtime_tested": false
+}

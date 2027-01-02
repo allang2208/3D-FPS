@@ -1,0 +1,73 @@
+{
+  "id": "BRN-DEALER-R01",
+  "kind": 17,
+  "title": "庄家附魔 · 扑克牌",
+  "inputs": {
+    "SourceAssets/Dealer20261004/AudioV3/author_audio.py": "63789238ea2d8aaf0c7cb2b894978262f9650e61301bb44eb50c1adbdea6e5e2",
+    "SourceAssets/Dealer20261004/AudioV3/install_ue.py": "ddc0059fa41939f85fbb78b30520c8a94d1ce4a18d034cdfed71a9fd7a5947e4",
+    "SourceAssets/Dealer20261004/AudioV3/Original/169317_2389125-hq.mp3": "1ac359f7dde20b4cce0da488883b51fc702df9a03c503f483b32de39a35b4972",
+    "SourceAssets/Dealer20261004/AudioV3/Original/CC0-1.0.html": "abb4d48fc8b85de52b377dd105532c6c549f515d492a8e1712bc99e7316a1f12",
+    "SourceAssets/Dealer20261004/AudioV3/Original/freesound-169317.html": "f51b69631faee394f28e9851e9b193b90532a57f0db6d6ff013f0dd1fc12b93b",
+    "SourceAssets/Dealer20261004/AudioV3/run_install.ps1": "09b96e6d03a9077132b6343a0cd816100061787aec71b3e6691087bd7add1f94",
+    "SourceAssets/Dealer20261004/author_art.py": "2d8e71605a9ba84664c23def42c701e4de3532c16b06cb43c3b5f44251c8d06a",
+    "SourceAssets/Dealer20261004/author_model.py": "2de6a612111bcfaa4ca32ccfd6892ea40ff96ef18a665721f2626b1c0dd335d0",
+    "SourceAssets/Dealer20261004/DealerCardUV.hlsl": "c0edcd9f213c93125fbc1e983fe1a4b4dddf4dc8e56439f75dab66ce893f7fce",
+    "SourceAssets/Dealer20261004/InfernalV2/author_titles.py": "4ae67266f22ac5ba2c4dc52ec5727e424c63a6c5e6e2ba71ebffc165d986ab19",
+    "SourceAssets/Dealer20261004/InfernalV2/InfernalBurst.hlsl": "562ae4a9b369c1f14d6bc9fc005bf4f0a1a02f81dd239782deb4dfd58a407b41",
+    "SourceAssets/Dealer20261004/InfernalV2/InfernalTitle.hlsl": "7d84b8f9c2b9a97fdabcd63cf96b3143c21221f6eb60fba029973c9419bb76a8",
+    "SourceAssets/Dealer20261004/InfernalV2/install_ue.py": "0b5f8d7570aef5847ecb5c8616a410fb01153977d46b82b292f4c6409f5d4a57",
+    "SourceAssets/Dealer20261004/InfernalV2/run_install.ps1": "09b96e6d03a9077132b6343a0cd816100061787aec71b3e6691087bd7add1f94",
+    "SourceAssets/Dealer20261004/install_ue.py": "433bd77f78e68ce1de2201da3e44fb8c5be82d5d20f6355e19d8278565cfe8bf",
+    "SourceAssets/Dealer20261004/run_author.ps1": "537e641066ab5d83b53ae664d6f00dc834bdcf43bc5f7e667d755f4958462531",
+    "SourceAssets/Dealer20261004/run_build.ps1": "035d774eb0920d86961340e3966df4b6f8d323fce6f3f45f7526fa026a30827a",
+    "SourceAssets/Dealer20261004/run_install.ps1": "682208c1df9f90002aacc84baed70041bff2f3319e88d136fbced873cb36cbae",
+    "SourceAssets/Dealer20261004/SelectionV5/install_ue.py": "5752162626b29ab6f3b70d05554a7a9eaa7c0fdc7b99bf1a09aacf8377502026",
+    "SourceAssets/Dealer20261004/SelectionV5/run_install.ps1": "09b96e6d03a9077132b6343a0cd816100061787aec71b3e6691087bd7add1f94",
+    "SourceAssets/Dealer20261004/SelectionV5/SelectedFlame.hlsl": "069706e27220a2e2299b82c9c4d0a094be969e371f862920f5db8def1ce0b7db",
+    "Content/ColdSteelData/enhancement.json": "b08ac743932d760d814789e33501a23ca8e8b849b17bc46616043fcb04392ca3"
+  },
+  "packages": {
+    "Weapons/Dealer20261004/Audio/S_Dealer_DemonLaugh.uasset": "a1bb731d5fc23fe8fbe06287d48d67ee155a562577f60b05a174a25747f74e3b",
+    "Weapons/Dealer20261004/InfernalV2/Materials/M_DealerInfernalBurst.uasset": "13c479b5e81bcac80a24e71a6eea79fd56c10ed7e2d111e92bfdba16fd72ee15",
+    "Weapons/Dealer20261004/InfernalV2/Materials/M_DealerInfernalTitle.uasset": "4ce307e10db096a8bfafff0dcbc8a8c1fde9523483eb5bc61903caa1c7540353",
+    "Weapons/Dealer20261004/InfernalV2/Textures/T_DealerInfernalMasks.uasset": "dd61d80dc4549d3efe9137a6f633acc2b3fbbaf2389e3a7d9f9a6a1fe098e044",
+    "Weapons/Dealer20261004/Materials/M_DealerBack.uasset": "aa9cf0203800ad6d306b9e3ade868233752632bb70ed91f1d91d4ddac89f2389",
+    "Weapons/Dealer20261004/Materials/M_DealerEdge.uasset": "aad5a98f710595bc66fa7287e950bb4b5d79c598ee19a226349a2adf8bca3353",
+    "Weapons/Dealer20261004/Materials/M_DealerFace.uasset": "03e9b0ded24090c55f62f77f9ae3fe96883cd85df30a491daa95d296658d748c",
+    "Weapons/Dealer20261004/Materials/M_DealerResult.uasset": "93090f85fbe43926999fc9fe1adc05ed061fc6223e553408536d7a9f5d524ed7",
+    "Weapons/Dealer20261004/Meshes/SM_DealerCard.uasset": "ac468eb0b67f2f743f1719bbf192d1cd84c2a1ece969c75cd6a6a35fe32ff33e",
+    "Weapons/Dealer20261004/Meshes/SM_DealerResult.uasset": "20c39a3266218fc249b6ca26d8865bf52d616d562c745ce4654d6c15718903fa",
+    "Weapons/Dealer20261004/SelectionV5/Materials/M_DealerSelectedFlame.uasset": "13f26ae868eb61ea5244e101c7402f070bfd98973e9c426006b14d3d94ac177f",
+    "Weapons/Dealer20261004/Textures/T_DealerBack.uasset": "1bf09c3478e025c37faedac70473be77e32cef269bbfc114c0b81fdb41931520",
+    "Weapons/Dealer20261004/Textures/T_DealerFaces.uasset": "54a00be176bb87bdf568eb63d8ef45dc54b8e36f3cfc562c6a44e8b6b153af0f",
+    "Weapons/Dealer20261004/Textures/T_DealerResults.uasset": "12438be5973fa1d4a9954da3dbf64bd588eb655f0d567b03bcce1cc4ba425b40"
+  },
+  "shared": {
+    "FData/Content/ColdSteelData/enhancement.json": "b08ac743932d760d814789e33501a23ca8e8b849b17bc46616043fcb04392ca3"
+  },
+  "consumers": [
+    "Project/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h",
+    "Project/Source/FPSGAME/Weapons/DealerEnchantmentComponent.cpp"
+  ],
+  "writers": [
+    "SourceAssets/Dealer20261004/author_art.py",
+    "SourceAssets/Dealer20261004/install_ue.py",
+    "SourceAssets/Dealer20261004/run_author.ps1",
+    "SourceAssets/Dealer20261004/run_build.ps1",
+    "SourceAssets/Dealer20261004/run_install.ps1",
+    "SourceAssets/Dealer20261004/AudioV3/author_audio.py",
+    "SourceAssets/Dealer20261004/AudioV3/install_ue.py",
+    "SourceAssets/Dealer20261004/AudioV3/run_install.ps1",
+    "SourceAssets/Dealer20261004/InfernalV2/author_titles.py",
+    "SourceAssets/Dealer20261004/InfernalV2/install_ue.py",
+    "SourceAssets/Dealer20261004/InfernalV2/run_install.ps1",
+    "SourceAssets/Dealer20261004/SelectionV5/install_ue.py",
+    "SourceAssets/Dealer20261004/SelectionV5/run_install.ps1"
+  ],
+  "authoring": [
+    "SourceAssets/Dealer20261004/AudioV3/install_ue.py",
+    "SourceAssets/Dealer20261004/InfernalV2/install_ue.py",
+    "SourceAssets/Dealer20261004/install_ue.py",
+    "SourceAssets/Dealer20261004/SelectionV5/install_ue.py"
+  ]
+}

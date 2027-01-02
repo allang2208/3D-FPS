@@ -21,6 +21,7 @@ def tex(m,key,path,normal=False,color=False):
     return H.node(m,'TextureObjectParameter',parameter_name=key,texture=obj,sampler_type=sampler)
 
 def build():
+    raise RuntimeError("Historical material writer retired. See BRN-FREIGHT-R01 for package bindings.")
     # The user rejected both replacement surface passes. Keep the original
     # concrete bindings when rebuilding; environmental dressing remains active.
     original='/Game/Dungeons/WallUpgrade20260924/Materials/MI_WallConcrete.MI_WallConcrete'

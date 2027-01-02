@@ -1,0 +1,42 @@
+{
+  "masters": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/GraniteHarvest_20261219/Granite_Harvest.blend",
+      "sha256": "f4c2e5c9d95b9d5d2d78be91fb5b971b18a1a7fea3d5906d1784c3dd1f801185",
+      "type": "stone",
+      "pieces": [
+        {
+          "name": "SM_LS_Rock_00A_Stone",
+          "hulls": 3,
+          "tris": 89324,
+          "ucx_tris": 288
+        }
+      ]
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/GraniteSetABC_20261219/GraniteABC_Harvest.blend",
+      "sha256": "58ffe77c5603831d6e45804c9295d239099ad211e3d54703c2a3357e8907a82d",
+      "type": "stone",
+      "pieces": [
+        {
+          "name": "SM_LS_Rock_01A_Stone",
+          "hulls": 4,
+          "tris": 89568,
+          "ucx_tris": 478
+        },
+        {
+          "name": "SM_LS_Rock_02A_Stone",
+          "hulls": 4,
+          "tris": 88892,
+          "ucx_tris": 488
+        },
+        {
+          "name": "SM_LS_Rock_03A_Stone",
+          "hulls": 3,
+          "tris": 89388,
+          "ucx_tris": 476
+        }
+      ]
+    }
+  ]
+}

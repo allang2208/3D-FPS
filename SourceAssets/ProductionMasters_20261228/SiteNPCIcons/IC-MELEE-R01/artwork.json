@@ -1,0 +1,1517 @@
+{
+ "id": "IC-MELEE-R01",
+ "art": {
+  "AttachmentIcons20260913/ue_rune_sword_category_blade_1.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_1.png",
+   "digest": "c63ba5db34119d90513c4f2c94f6ab42aaf3af41fd5ddf831633d35cd20fe7d2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_category_blade_1",
+   "packageSha": "b2f3501390bd3d9ab5e1965a14a4abac111b9fa09f90ade2da3850884b40bd9e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_1_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_1.png",
+   "digest": "c63ba5db34119d90513c4f2c94f6ab42aaf3af41fd5ddf831633d35cd20fe7d2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_1_false",
+   "packageSha": "9997267effac1b7f8aee04743cf10ea8792cefe7101972a47fbd47276cd68ac9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_1_extended_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_extended_edge.png",
+   "digest": "17fb60c592ae3179a9bdf06a4564162da5614b2ce35b7033d09b8d53c811660a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_1_extended_edge",
+   "packageSha": "de46d8a40974f1f026e136789af9908df3af35b3c232cc74e45c76ba59ee09cb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_extended_edge.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_1_heavy_spine.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_heavy_spine.png",
+   "digest": "a6999a75d95b31beedfab99ac87fd7cfc0a9bd850697f80521b2149f27383b4e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_1_heavy_spine",
+   "packageSha": "8901fc8c8fbb842efa986a90822ae195b9fe5378890f5be6d1ba7302b02049e2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_heavy_spine.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_1_feather_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_feather_edge.png",
+   "digest": "948c503926108d71258955279160eda49465a9c91a022b4888cd772288aa1e3e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_1_feather_edge",
+   "packageSha": "5b16afa3cd8634b167d25e501f10934398697731804e649f510aff91f0bd65f6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_blade_1_feather_edge.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_category_blade_2.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_2.png",
+   "digest": "f3b094151d301c0fd0fab6ed13d242729bd40e327a3c72b26fd990ff8fdfe5b6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_category_blade_2",
+   "packageSha": "fba81eabc838001899845693d071933374e2d90a5887cd24fa4bbf9bcb707c9a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_2_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_2.png",
+   "digest": "f3b094151d301c0fd0fab6ed13d242729bd40e327a3c72b26fd990ff8fdfe5b6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_2_false",
+   "packageSha": "797d558a6ac3e2b60c6eb74c9c177acf3333ed9d846916ce8b371dfa9e536c49",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_2_resonance_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png",
+   "digest": "da930b4c40ea3a996c5a775dc11a3db929d7459194d7f44f841581c67b19c417",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_2_resonance_rune",
+   "packageSha": "4967d7fbd85729f20e46cb519ffee1171bfa478743c1c85a42ca49f53fa9b9dd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_2_erosion_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_erosion_rune.png",
+   "digest": "528bd0f281517d31df2d82b06a420299121dc0d8008a1851ac457fdae7e70e16",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_2_erosion_rune",
+   "packageSha": "c1d73416be2b2104f52bb3ffaee29011ec287e349ef6b3b544dcf9fd7c7a3a99",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_erosion_rune.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_2_conduction_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png",
+   "digest": "8479c0622bed297c503aead2f9a644ccc4a0cddb28b02b7d0b3e0d0da8736596",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_2_conduction_rune",
+   "packageSha": "31635af820ed760936e11ec278a93f5f24c9bdde2fe49ff5b088adf32848241e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_blade_2_golden_glow_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_golden_glow_rune.png",
+   "digest": "ed1d504b586e92767ae156dbd997815a207a712476edd0d06c36b924265a57ca",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_blade_2_golden_glow_rune",
+   "packageSha": "ab6285e13bd1ce645435f4a9f9fc16aa1d4fd94a65240fc66ed7827f515f41a4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_golden_glow_rune.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_category_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_guard.png",
+   "digest": "89f6b1b9f3bad25878d84f39bedb18b3e865d073c45cdfc7be046f840f04290f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_category_guard",
+   "packageSha": "5a85843317514e740312d12e79aae6b680490e2f8b9bcb634c4d88b8b70292ed",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_guard_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_guard.png",
+   "digest": "89f6b1b9f3bad25878d84f39bedb18b3e865d073c45cdfc7be046f840f04290f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_guard_false",
+   "packageSha": "df52c33f544be752ef3baa7ad90066090813604b648272301b0cb08265489dfd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_guard_bastion_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_bastion_guard.png",
+   "digest": "a06a808520ac89a9e02b709e68db1aebfce0a3db9f95f36c37ba84cf90cec147",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_guard_bastion_guard",
+   "packageSha": "e2865fd65875ad1e17a3cb566baf79f4a04e7f90b4821aead0015e47daa3cfdd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_bastion_guard.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_guard_riposte_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_riposte_guard.png",
+   "digest": "6099e2b6b35fa0396d05e4b7f67444a7a6a2489b84f38cdde8028fdd26b90c16",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_guard_riposte_guard",
+   "packageSha": "f14cd869f34e3525a33f889c753e721c757b1cf8a0b367ea4908e50a22ba4eed",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_riposte_guard.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_guard_light_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_light_guard.png",
+   "digest": "273971e0dc97baa30f2e6200b8a03d0d7b636bda360b2bc3367ee0f2c9c554be",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_guard_light_guard",
+   "packageSha": "66063f8fb0b0243cc671549f45e116018d2a63a942b494dc53bbcd614775b405",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_guard_light_guard.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_category_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_grip.png",
+   "digest": "c9197006ea51a302739d272cb678fae78878618a45a40d93e929c436596e5a72",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_category_grip",
+   "packageSha": "7656cb2453e57f0d92786cd076b06349a34b007bcca8e26f1ffcc36cf3144301",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_grip.png",
+   "digest": "c9197006ea51a302739d272cb678fae78878618a45a40d93e929c436596e5a72",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_false",
+   "packageSha": "d6a1b93e14a2fda0ed60ec580f99e690cb032ecacdc982f23e2ee72c08247ce7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_shock_wrap.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_shock_wrap.png",
+   "digest": "a77f1cfcd450d728935f2d1f386ebefb9ab4c45fb1988e25e6dd5c84d6824da3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_shock_wrap",
+   "packageSha": "468d77e28461820bea3e5a7eadc935f20c73f35eee264d5e4c8fec50359e022e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_shock_wrap.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_swift_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_swift_grip.png",
+   "digest": "0723b74f693b1b5698bc5afe99be377c749257245dded8d9e19ea560e06f5d88",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_swift_grip",
+   "packageSha": "f8aff2e41c1cd79054d76c6eaaddcc4da30eef77a52b67e1f382d5a547cedf44",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_swift_grip.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_long_twohand.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_long_twohand.png",
+   "digest": "ea74bd95b375b362daa384eaad589cad71c856c3d1350f9f3ce81823a7c04b3a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_long_twohand",
+   "packageSha": "f8ed8fabc062ec001751655374cd9d5359a5e7468fe266c2a2a65ec3696da682",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_long_twohand.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_category_pommel.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_pommel.png",
+   "digest": "7a2e8bc8c9a574265baaf02cf8bdd5c0ae1a25b03f30a8498ab03f0552b98467",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_category_pommel",
+   "packageSha": "1862e12c11353767739b4bc163e9f578bdb297fd28136befc6b2cb12904217f9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_pommel.png",
+   "digest": "7a2e8bc8c9a574265baaf02cf8bdd5c0ae1a25b03f30a8498ab03f0552b98467",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_false",
+   "packageSha": "7805da9ff33119192c5ad79d9f716548d6b499582a60d16d556106f600d86b29",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_hardened.png",
+   "digest": "d4131dae564d03c0cfd5189b983c6b72c6239e920b9f78d40054a29e9e0e289f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_pommel_hardened",
+   "packageSha": "102cf8484331ff3ca8ff2a5da3465b25e14dd477c9a73741c029b91e919bc957",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_runic.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_runic.png",
+   "digest": "0141b2906ab4a979efa30c8e5ca2446bc502a178483dda8ea8ddbd7ec667e36b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_pommel_runic",
+   "packageSha": "afa8f82fa291be729cac4e98d6715a72fc08a2e61d104c26388155ae67630c2b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_runic.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_mana_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_mana_orb.png",
+   "digest": "50c70f8bc79d004dc6ab55470fd4ed5942fb90a54c5b5fa70318e99693f56600",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_pommel_mana_orb",
+   "packageSha": "1d7acbf16fb04fab4e3ab015af64f348c13aa4ca484cc08931efa66d1150c3b7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_pommel_mana_orb.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_hardened.png",
+   "digest": "df6001f7abe0ac13452837b86c26d5b4d33e0237cde2bc98edd9aa1872ef98da",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_ballast_hardened",
+   "packageSha": "be275aa84faeafcabf453b59254de177cdc0449f254af02b050e006192a31f82",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_rune.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_rune.png",
+   "digest": "7731072e927aaa1dc053153b65a792aae55f47368bdba920545f97fe7cdd7269",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_ballast_rune",
+   "packageSha": "3e108f3bb7ea4c188f7066e5acd72b63fe6332675517ac9087d5aff8e8ca9a64",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_rune.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_magic_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_magic_orb.png",
+   "digest": "ddb56c025af5b8e0d1ceacae7cc5524089ca15349618178f49a2a444669689d7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_pommel_ballast_magic_orb",
+   "packageSha": "07113b529847b331680a6061673db97bafb0eeef8374a0815827a8eff92232b5",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_pommel_ballast_magic_orb.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_1.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_1.png",
+   "digest": "30ec1be089445a875e1c4dab87269bca2b1188f9939f8c9cbdab223253beff77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_1",
+   "packageSha": "1c4be06397ce85471fd89f8050b3bb8ba79e504d79f1fb1432851caf40374dd3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_1.png",
+   "digest": "30ec1be089445a875e1c4dab87269bca2b1188f9939f8c9cbdab223253beff77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_false",
+   "packageSha": "a0ec441eed696564be8c6077e69d0068df5628799620deb3c79caf2dc6bf5f3f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_extended_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_extended_edge.png",
+   "digest": "7969e90ca9ce2c0d732dba779e4dbc40be504cc69f4f18e2a74d3e1a22d13f91",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_extended_edge",
+   "packageSha": "7c15ede37cd42141876eceeee6ac4ce635e4b96470923c358248bf162016fd8a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_extended_edge.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_heavy_spine.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_heavy_spine.png",
+   "digest": "5dd5807d22b1d143f90936c0561f226dee4dee0776158b1ec731b7adcdfc6ba9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_heavy_spine",
+   "packageSha": "829221b00cac4deac1760d7a255f3cadb4d5d3af69c53db9a937506480ed93e5",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_heavy_spine.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_feather_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_feather_edge.png",
+   "digest": "419ce7cd531fea7ec8b4ca3a667c59c11f3620c11449a450bf5e2c0892f3cbc2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_feather_edge",
+   "packageSha": "4b65f65bf800a66d973410ff6e96ad47202764239eec27ac26acaffa91ae2c53",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_blade_1_feather_edge.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_2.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_2.png",
+   "digest": "551509f9098800ec14921d8fb1a4aec851928908b0dd49f348e59e352b7ca7c6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_2",
+   "packageSha": "b6751880d1e573298fd52032ae232dcc7f1525d83c8adb19448ddc7ba8a68927",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_2.png",
+   "digest": "551509f9098800ec14921d8fb1a4aec851928908b0dd49f348e59e352b7ca7c6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_false",
+   "packageSha": "288f6567205a64eacc2fefc5cbb880c021758023b5cc6153537588ff28e54de4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_resonance_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png",
+   "digest": "da930b4c40ea3a996c5a775dc11a3db929d7459194d7f44f841581c67b19c417",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_resonance_rune",
+   "packageSha": "063abda6992580bb8a7ee3bac8f34b22b58f460627ce572df418eff731a044fb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_spirit_burst_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_spirit_burst_rune.png",
+   "digest": "a1019185ec428eefaf5e077ff518ba31828eb0288966b5c53dcce6ea8b2dd5fb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_spirit_burst_rune",
+   "packageSha": "054c7dd4f224755452205248f33cee865fb1ddb23b9802be196088eb5eb6c016",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_spirit_burst_rune.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_conduction_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png",
+   "digest": "8479c0622bed297c503aead2f9a644ccc4a0cddb28b02b7d0b3e0d0da8736596",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_conduction_rune",
+   "packageSha": "ce78a8d41b0a2c16bdd72d1cfef6c2b9368e8bb561840881bd31b4442a501886",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_category_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_guard.png",
+   "digest": "c4df8ba69c1bdacc95ed188f4561b89108806fdc59408b0134bf042f1d3c39bc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_category_guard",
+   "packageSha": "cf0d67dc0da0b7d44d4da77835fc7af15e42b607fbd5b122c29600dc0cadc622",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_guard_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_guard.png",
+   "digest": "c4df8ba69c1bdacc95ed188f4561b89108806fdc59408b0134bf042f1d3c39bc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_guard_false",
+   "packageSha": "a868e4ef2ae8c446c350599bfdd6da22770d098c52a8cd0b2b63720445eb245b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_guard_bastion_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_bastion_guard.png",
+   "digest": "650ae5abaf071c4d7a067890ac07ce7a39a1365f5c7fea1982f49b3c83d479fa",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_guard_bastion_guard",
+   "packageSha": "073754d934dd9f90a4f5a90f6a00a3a56a0ac259559ac104ccfc855836ee9d6d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_bastion_guard.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_guard_riposte_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_riposte_guard.png",
+   "digest": "1f1f1a7fcfd5124133a975a97ad7109626f3a89b40a4b735b890b6584efda9e1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_guard_riposte_guard",
+   "packageSha": "8d136a958bf8cab28fba3ebe3e859a7bcecebafb3d4bfc84fb058f7174f790f6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_riposte_guard.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_guard_light_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_light_guard.png",
+   "digest": "781fc3e355710753cb545b8abcaa52047f8da3a703c25b54b84ee26590c51d98",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_guard_light_guard",
+   "packageSha": "4001f14169254cafa02e58212dc769431cb91bc85fbc52a5bf56adf47fdd0aaa",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_guard_light_guard.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_category_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_grip.png",
+   "digest": "27fcd73789e362a4060e778fa7a8fb20e6085399d92afecc0c306347fe35de2a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_category_grip",
+   "packageSha": "f153177363f971a6342b1a13dda2f302af53efeeea0cb133d442f277800761cd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_grip.png",
+   "digest": "27fcd73789e362a4060e778fa7a8fb20e6085399d92afecc0c306347fe35de2a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_false",
+   "packageSha": "7aa128bc5a418f05a1b0ec154ad299ea4a9f079012c4a851776730441046cdc1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_shock_wrap.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_shock_wrap.png",
+   "digest": "4fff48547ef1c7f8efc309e2baf8714c33a0f4be07b5b4deb8957103b6813401",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_shock_wrap",
+   "packageSha": "752450c995893dbc4f28087daacd952d0ffd195c88ba87abaab32ea071e0c2ca",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_shock_wrap.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_swift_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_swift_grip.png",
+   "digest": "bcdaf7cf71b3b020a928cf4f065481627d38b91b7d7e8a9d823164cfc81c600a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_swift_grip",
+   "packageSha": "13f67ebc36f8b2fd3e0d3b7e2c47bda4062b2eba477a3227d6ea60ec6312312c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_swift_grip.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_long_twohand.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_long_twohand.png",
+   "digest": "20eae426ee6c447f728f9a33133758d0928a666a409f9550d3f840416cf26c49",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_long_twohand",
+   "packageSha": "c5a78857bd473756f4b306abf2aa595e8298dc2eb0e745b4de28d0bbce03805d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_long_twohand.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_category_pommel.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_pommel.png",
+   "digest": "a80aff2d4b8c71aecc1378d34b8bb09a1e9a466e0064ca7d3061663c492a4a8b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_category_pommel",
+   "packageSha": "ea8f1b7ecb44525aca4508f01ab294082f58fc69699c7603e721f7190bf50b01",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_pommel.png",
+   "digest": "a80aff2d4b8c71aecc1378d34b8bb09a1e9a466e0064ca7d3061663c492a4a8b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_false",
+   "packageSha": "dfb71627acd0a7e41aaaaefe5506186b69af1132b7b07b4ffe073b45ccd0d582",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_hardened.png",
+   "digest": "c9dd27c96280b9be4983dee80f3715032a67947a6620c13e68489cdd00a58d1c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_hardened",
+   "packageSha": "2f03b8dbeaa771a674315ef10ed31cc0d4a07bf37cb8c69efdab985ad712eda0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_runic.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_runic.png",
+   "digest": "63f007307e4cc83deef728ed0eed195765b210d1128dff674dd47cf9035e2445",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_runic",
+   "packageSha": "98d553ad2ef1b3588c33f13ef50744d45a03ddd69553f0b263a49485ed5f8661",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_runic.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_mana_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_mana_orb.png",
+   "digest": "a4477b24e66e129f1f48ce7facd4334838595f52f3d1cb1d7476f08e18bc3961",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_mana_orb",
+   "packageSha": "acfecd5e764010a32ca768893dfae3a797bd4db80224771520bbfbc71793878f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_pommel_mana_orb.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_hardened.png",
+   "digest": "05c566a4847caa99ee52c3400eb534768830f3166e4777de1133a30351101d50",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_hardened",
+   "packageSha": "aa951ce24337c3785c2eed8d08d2bb9dc19b2c8931b7013515819899d4d5f22f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_rune.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_rune.png",
+   "digest": "4f536ba6e5e829431c2d220a42feccca49f6980bea3fbcb2dd7bb6fc875ad8a1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_rune",
+   "packageSha": "6b833610daa73bc8eec33e8696f5c906cec921020dcdbcb9f9e3ba3641b254cd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_rune.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_magic_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_magic_orb.png",
+   "digest": "c440e6ed7ba2f0c8630e7db5a12fd9b805196038671eb77870a41a3f2c77d3c1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_magic_orb",
+   "packageSha": "483b6ccdaa5e710659cc7be4f215bff826bbecb60cd84bd9616afe7bc5f1a68a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_pommel_ballast_magic_orb.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_category_blade_1.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_1.png",
+   "digest": "d6ecba4c2db71f5882f7bf83ac6660ad585139ed449f3cdcc6ccc7b4cd92d005",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_category_blade_1",
+   "packageSha": "58a69fbf8a41b09a5b7c136127bb48b0615e01a19638b2cdd1cfaf33325b8669",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_1.png",
+   "digest": "d6ecba4c2db71f5882f7bf83ac6660ad585139ed449f3cdcc6ccc7b4cd92d005",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_false",
+   "packageSha": "7d95b1307a3e58329a891de0fa7a3ea8be1b0ec104c98829830bad34a5120337",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_1.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_extended_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_extended_edge.png",
+   "digest": "607a28e1b10074ac549db4bda129e53a501a47fbabdb40962af803807da472b7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_extended_edge",
+   "packageSha": "b76f29f887a782ad7b3573291fb9bf0fdf0a2fd15be721ea0a1459f8ee21bacb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_extended_edge.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_heavy_spine.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_heavy_spine.png",
+   "digest": "c3477dac3f163c49dcbdf5a2bb9a114b98a196012a49aaac3ba8a4cb668fd15b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_heavy_spine",
+   "packageSha": "b1216c6f83657703fc3d3f8cec63b9896d9f91026724957f39f922e032787fe8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_heavy_spine.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_feather_edge.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_feather_edge.png",
+   "digest": "c238f5bf7090f87d08423d2c67a1b7ebe3dc3ff8ef8f9e121572a772a4efa455",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_feather_edge",
+   "packageSha": "6bf5e38b70d2d044a9d5c97bd24fd0ccaa887cc700810834ad53e906bf22bafe",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_feather_edge.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_broadblade.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_highland_broadblade.png",
+   "digest": "042c7b3063e913bec3d1315c50e11762cc1190c2c4e542b9d36590a9a821d8e0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_broadblade",
+   "packageSha": "8cf861a05b3ffc20eb5a27967c4d604a9c5b3941cb109f294bca25379638b2b7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_blade_1_highland_broadblade.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_ridge_piercer.png": {
+   "source": "Project/SourceAssets/HighlandRidgeIcon20261106/ue_highland_claymore_blade_1_highland_ridge_piercer.png",
+   "digest": "7b3813f091b0d5b66faee04963299c8e80fe64790cc716f7ee8fc33fe3398bee",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_ridge_piercer",
+   "packageSha": "b31c55aa396b0756e4d18b5a06de68d854916927e8d7715d7e80cf2fc5384789",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/HighlandRidgeIcon20261106/ue_highland_claymore_blade_1_highland_ridge_piercer.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_category_blade_2.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_2.png",
+   "digest": "ef538fd38fc3d07d575db1342c3437cb1ba78927f54edc04cdada68a294fe23d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_category_blade_2",
+   "packageSha": "4196cb19f609ade85c7bfaa3033c8e79238603e3fefccf6bab7cc45ef8abab38",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_2_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_2.png",
+   "digest": "ef538fd38fc3d07d575db1342c3437cb1ba78927f54edc04cdada68a294fe23d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_2_false",
+   "packageSha": "ce57c7f81867fd450a39f66aaf0c246458b1a4680809eb7a67e262a5dd49fa77",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_blade_2.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_2_resonance_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png",
+   "digest": "da930b4c40ea3a996c5a775dc11a3db929d7459194d7f44f841581c67b19c417",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_2_resonance_rune",
+   "packageSha": "3966ce8308e714ae1c458ab92a7fb72990f330ee58d233204546435ee5a5eab3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_resonance_rune.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_2_erosion_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_erosion_rune.png",
+   "digest": "528bd0f281517d31df2d82b06a420299121dc0d8008a1851ac457fdae7e70e16",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_2_erosion_rune",
+   "packageSha": "458967666350c9cd2667a82256c93643d78ce5d12d5e5104e8f228685d515bf9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_erosion_rune.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_2_conduction_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png",
+   "digest": "8479c0622bed297c503aead2f9a644ccc4a0cddb28b02b7d0b3e0d0da8736596",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_2_conduction_rune",
+   "packageSha": "a3611dfa617883bcbc02ec8d782d14563e1afcfbf491ae912c2be25e11672ac8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_conduction_rune.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_blade_2_wild_rune.png": {
+   "source": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_wild_rune.png",
+   "digest": "55d8205333dfd2f6ed4571639277f13266c60957269eb8f3be5f9b0ede070b46",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_blade_2_wild_rune",
+   "packageSha": "5c7457c7b02247d5ccccb75e290fda01725ff87e2558005716c2a3f68ad612c7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RuneSymbolIcons20261009/Masters/blade_2_wild_rune.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_category_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_guard.png",
+   "digest": "90ec4bd963908f6a3aad623ca7115e672f01de0d753e018155deba7cac75802a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_category_guard",
+   "packageSha": "a6083c5056061fa406c64a5e10578864cfe4058d0a0ad2c29e84abf4db0f44c6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_guard_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_guard.png",
+   "digest": "90ec4bd963908f6a3aad623ca7115e672f01de0d753e018155deba7cac75802a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_guard_false",
+   "packageSha": "8e89b2e17e98363397be4bcd76cb7399c2036607193ab691b6c149ab67a53ce7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_guard_bastion_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_bastion_guard.png",
+   "digest": "2ea2b318a935d52d3ce478c462d834f3833da0366f2311741d183b176966928a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_guard_bastion_guard",
+   "packageSha": "bc19562e342a77eb78717d6372f18392bcbd62b5ecc0ff7fd1c615f59c612b9a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_bastion_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_guard_riposte_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_riposte_guard.png",
+   "digest": "d93259e4bae92f4aa427a2c5d06e367400b0db669de5f092afadbf042d038523",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_guard_riposte_guard",
+   "packageSha": "2a4f91d1fe5cda75afde30417e0c9f7ca1798c8e5ec4fb190631cf09e3f46f61",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_riposte_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_guard_light_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_light_guard.png",
+   "digest": "03ececa9220819ddd84c24e83863e82daf0008d7374df6d88e056dbfa0f09ca5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_guard_light_guard",
+   "packageSha": "2c2627c511c8154a5bc67fa7b2db3d02deb5d61cf28619c21b73b4f07a7368e1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_light_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_guard_highland_cloven_guard.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_highland_cloven_guard.png",
+   "digest": "d9fe5a97cdbe2472687d00fb04e064aafec8cdc29ee4c166d54f2ab251345cc1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_guard_highland_cloven_guard",
+   "packageSha": "61517e06cd3448ed97b9bf2a2137df8b51fd699f32023f50dfcce3ab924680ff",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_guard_highland_cloven_guard.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_category_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_grip.png",
+   "digest": "8aa9e85da18cf9e8212a6bc78b294bb54dee61d412152c8c2c5ec5fc97f5a147",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_category_grip",
+   "packageSha": "3174ee0a095b2be32eca0806f33e9454d8d6ce9410fdd6ebf3e43a677adc9eeb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_grip.png",
+   "digest": "8aa9e85da18cf9e8212a6bc78b294bb54dee61d412152c8c2c5ec5fc97f5a147",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_false",
+   "packageSha": "67c4ee3281db196e8b47a291f95ac883777c92bacee1b421a965cd017acef985",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_grip.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_shock_wrap.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_shock_wrap.png",
+   "digest": "2deccea8bb6bc1e10124771a37c59191e63cbf10589d1a1aff187c11814e0dc4",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_shock_wrap",
+   "packageSha": "dc290ba1dcfd9cc28d559db4c85837ce02e246e421dc1043fca39105e53eb70c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_shock_wrap.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_swift_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_swift_grip.png",
+   "digest": "bf971cdb3240811c48315d4a53679e5c900570e7373e2fbc7d60ddaa47dd982d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_swift_grip",
+   "packageSha": "db3826ee07d9237e18357242d14968f5229885c99799c129e9ce5efaa212b4f0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_swift_grip.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_long_twohand.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_long_twohand.png",
+   "digest": "51f594dcae519f412756eedbfe8865f391db4beea9d7152b3a9b760b9a6fbf39",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_long_twohand",
+   "packageSha": "982d812d0e25023ef5edfdcc693d7f92bdf6794b9119060bd2ed1eb681491b6f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_long_twohand.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_category_pommel.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_pommel.png",
+   "digest": "072056fc1a41ea33473e3ebfb3161fb0d1341e8991adc60d6c788ddd9dd04a69",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_category_pommel",
+   "packageSha": "f5d87292ab36a856c022d492d520e7229a4bfb0b245b003908c7eb8f1138014d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_pommel.png",
+   "digest": "072056fc1a41ea33473e3ebfb3161fb0d1341e8991adc60d6c788ddd9dd04a69",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_false",
+   "packageSha": "33b8a66740d2fbb27a3d2d7353ac62e385a5a2127befc9c62f8c5f3d714d09f8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_category_pommel.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_hardened.png",
+   "digest": "ea933764869017d9465563bdf1c90e99392271241707ff2933bb15d25b2bacbf",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_hardened",
+   "packageSha": "0116aad8b43cc83c8359e806c25719ebf14d64854f50715fe89e94a9903e19b8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_runic.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_runic.png",
+   "digest": "d8d37dbd3b3565f268614059fa8f5143c1bc11647cec769362c2cd0c8eef8c7c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_runic",
+   "packageSha": "9cc64d75d1c4293eb34f0da1890eb5de26875ce2be66d80a6f425f6d57b3515a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_runic.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_mana_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_mana_orb.png",
+   "digest": "81c0379d5a016e109a1d6e4c434fcd5ffe0ee400d04e48b429a410bd4c386b7f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_mana_orb",
+   "packageSha": "6d67a6bf8a83d186a065652d97d0757a6a325fdea037d7c6ac8f012ab6b63d8f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_pommel_mana_orb.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_hardened.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_hardened.png",
+   "digest": "93d3f6324564b5a8c93fc48e086c81921ad6c3255ec7352b4b456278f21739dc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_hardened",
+   "packageSha": "36aab3a72fe1848e29d4d8bdf748b8f61a2b88cb8f4222465c8532b462c52c5c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_hardened.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_highland_thorn_crown.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_highland_thorn_crown.png",
+   "digest": "949a571d1d4f484fd54fc8590aadcdaefcc37d8c875017ed895c8f8ceedf4a38",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_highland_thorn_crown",
+   "packageSha": "4719b24e3d0a279fe8a2fc2ecd8a8f7ad41ed904ad1a0d919b1ac7b1ce0ba8bd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_highland_thorn_crown.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_rune.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_rune.png",
+   "digest": "cf25e448230c421834738eb49a3fdbc46a86210d623922cdceaa149400a2dedf",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_rune",
+   "packageSha": "819100693fadf5a8fcb3d504cb283771bc668ebc790f5a77e45091a71e41e244",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_rune.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_magic_orb.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_magic_orb.png",
+   "digest": "69436cb718815e5ddb2cf268efbb4cbc15c2c6799457f6f8ef12ce2d50ab3977",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_magic_orb",
+   "packageSha": "792633ea518a3ea1763ab8cb9fdf728d70e3a27d3a8df99a0d9bd6efd6386b2a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_pommel_ballast_magic_orb.png"
+  },
+  "AttachmentIcons20260913/tool_axe_category_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png",
+   "digest": "1395ce002cd4acc5b63e98da3f1d9437afc33c6bf0389b2316f5dc371937c200",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_category_grip",
+   "packageSha": "3070c8b05b7e49097df4f3dde007c562e4b8aad2b8331a167362b3f4260761c9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_axe_grip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png",
+   "digest": "1395ce002cd4acc5b63e98da3f1d9437afc33c6bf0389b2316f5dc371937c200",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_grip_false",
+   "packageSha": "ab7bc903a4089a431d17c5412f38a8918c9ef70313e4746e0648c5addf5d9215",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_axe_grip_cushion_wrap.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png",
+   "digest": "1395ce002cd4acc5b63e98da3f1d9437afc33c6bf0389b2316f5dc371937c200",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_grip_cushion_wrap",
+   "packageSha": "cfe75d4e678b99d63582bc4d144b265ebd4de9f2fd54b46b751a9452bcfd5bf3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_axe_grip_quick_hands.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png",
+   "digest": "1395ce002cd4acc5b63e98da3f1d9437afc33c6bf0389b2316f5dc371937c200",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_grip_quick_hands",
+   "packageSha": "63942b3861f602cacb36ec972e2e2ba776eac0868a8e9a0188e371487bf88e2b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_axe_grip_firm_hands.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png",
+   "digest": "1395ce002cd4acc5b63e98da3f1d9437afc33c6bf0389b2316f5dc371937c200",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_grip_firm_hands",
+   "packageSha": "56332c25fd2d29dc393f80b6c44fb1dc626e0c4d2efa5e8f261f087cdcb2c347",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_axe_category_shaft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png",
+   "digest": "9e7cb54c851df0a209e32221fa269aa48845c0903608f4dc855f39eb66990785",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_category_shaft",
+   "packageSha": "a72731c4d4be9b135ef04920b5b113d51304034472ac7222ce6cbfe3f257ce77",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_axe_shaft_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png",
+   "digest": "9e7cb54c851df0a209e32221fa269aa48845c0903608f4dc855f39eb66990785",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_shaft_false",
+   "packageSha": "82b78ab4e8f654a9c231f7b319320cc2edb14b67959218443ced1ab4d050aacc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_axe_shaft_long_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png",
+   "digest": "9e7cb54c851df0a209e32221fa269aa48845c0903608f4dc855f39eb66990785",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_shaft_long_haft",
+   "packageSha": "bd87423f86fb3b001b417e610931496a85456a087f0b24fe0e28ca3748d5af8f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_axe_shaft_ash_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png",
+   "digest": "9e7cb54c851df0a209e32221fa269aa48845c0903608f4dc855f39eb66990785",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_shaft_ash_haft",
+   "packageSha": "2dc26bac8d1de302be5a362c76d59dabd078e98230a599f6caad3965b6b5dd03",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_axe_shaft_ironbound_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png",
+   "digest": "9e7cb54c851df0a209e32221fa269aa48845c0903608f4dc855f39eb66990785",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_shaft_ironbound_haft",
+   "packageSha": "fc385414fc0cf20b7a913cebbd6bd5b6cddfcc118eff299d4ac2ff50f182cb3b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_axe_category_fitting.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png",
+   "digest": "1ba1c7606ab999de363df91aef90200c0458c78fe44c740843e0cb0dc374d5bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_category_fitting",
+   "packageSha": "92b0ad62b3142971d4208fe52878f7cfcae69255cffa64cf7c8ac6c0b7b55d83",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_axe_fitting_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png",
+   "digest": "1ba1c7606ab999de363df91aef90200c0458c78fe44c740843e0cb0dc374d5bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_fitting_false",
+   "packageSha": "16340ec88d8ec6c2ae2ae79a242cb8b10caec416ce4cecdc06a231e86e4801f4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_axe_fitting_wedge_kit.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png",
+   "digest": "1ba1c7606ab999de363df91aef90200c0458c78fe44c740843e0cb0dc374d5bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_fitting_wedge_kit",
+   "packageSha": "8654e59db6502cff98009de7f22c690b163956fb1336bd6e8dbf313e00c2f7df",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_axe_fitting_whetstone_kit.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png",
+   "digest": "1ba1c7606ab999de363df91aef90200c0458c78fe44c740843e0cb0dc374d5bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_fitting_whetstone_kit",
+   "packageSha": "96933e83da865065f9e26b0a6e14d2e24642b06b58d7d35a44c8aaa50926926f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_axe_fitting_lucky_charm.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png",
+   "digest": "1ba1c7606ab999de363df91aef90200c0458c78fe44c740843e0cb0dc374d5bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_fitting_lucky_charm",
+   "packageSha": "83a078e2590a1dc72367cf44b4015958e94409102b412e5a59e93eacdd49927c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_axe_category_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png",
+   "digest": "b232b5023c9726eed63808c8b37fa486961bc6303402d0780aa0b16bd1f8f86d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_category_head",
+   "packageSha": "4d1061b5db77f9701fdc1ad9f89f075dbec5b9a27e4fa854ba04a850c83db672",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_axe_head_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png",
+   "digest": "b232b5023c9726eed63808c8b37fa486961bc6303402d0780aa0b16bd1f8f86d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_head_false",
+   "packageSha": "05660e315a5a6b2788d5bcab025cedfaeed80d6cdec90267f02bba4040a2cbf3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_axe_head_felling_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png",
+   "digest": "b232b5023c9726eed63808c8b37fa486961bc6303402d0780aa0b16bd1f8f86d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_head_felling_head",
+   "packageSha": "c9bca78a06863b256710e750c75c8fb33ca287d9b00860045775d50321a8c98a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_axe_head_hardened_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png",
+   "digest": "b232b5023c9726eed63808c8b37fa486961bc6303402d0780aa0b16bd1f8f86d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_head_hardened_head",
+   "packageSha": "954f74497cc8e5c196d5375ad75bdf97e5d5fe7188da8b8bd4d9cf135b90f543",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_axe_head_splitting_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png",
+   "digest": "b232b5023c9726eed63808c8b37fa486961bc6303402d0780aa0b16bd1f8f86d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_axe_head_splitting_head",
+   "packageSha": "5dbd15e175483ca9ce5e9c372ea2d507eeda2ebd10db20b6f5518fce555d76d7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_axe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_category_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png",
+   "digest": "b05c5ee9fc02b3c1dcf865d6d0229c1c7c9af8332b8784db00b8d5fa79281522",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_category_grip",
+   "packageSha": "7ea5e1cd4da4022b7df68c9f4d7e8770165e5e6d9dac3e5f652864f05d8b43a2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_grip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png",
+   "digest": "b05c5ee9fc02b3c1dcf865d6d0229c1c7c9af8332b8784db00b8d5fa79281522",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_grip_false",
+   "packageSha": "29d446e347ac2e4a23051fea6b5b8e75da94e0900bbcebddbd187cc384a36ed9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_grip_cushion_wrap.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png",
+   "digest": "b05c5ee9fc02b3c1dcf865d6d0229c1c7c9af8332b8784db00b8d5fa79281522",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_grip_cushion_wrap",
+   "packageSha": "5ecc2eb1c232f20b7e84c03f5e8c66c671015cdb11a2781489cd5249136acc84",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_grip_quick_hands.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png",
+   "digest": "b05c5ee9fc02b3c1dcf865d6d0229c1c7c9af8332b8784db00b8d5fa79281522",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_grip_quick_hands",
+   "packageSha": "c999c2de7f7ab6695393270b5ca91152b2737543857fcf67f407345e6685ecc8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_grip_firm_hands.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png",
+   "digest": "b05c5ee9fc02b3c1dcf865d6d0229c1c7c9af8332b8784db00b8d5fa79281522",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_grip_firm_hands",
+   "packageSha": "7d70b12a24c1bfd7c615d3c4b5b12de27ae8acf80cf89cba2b0be5f7b9747c4b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_grip.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_category_shaft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png",
+   "digest": "c01de241db83d3a69f2ec42ce60155c96e851f395f52d42c9282a739110e9a89",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_category_shaft",
+   "packageSha": "89dad0a99c247c097e6b0d516bffd1a89f2d946a9a4604e3d384039e844823ee",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_shaft_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png",
+   "digest": "c01de241db83d3a69f2ec42ce60155c96e851f395f52d42c9282a739110e9a89",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_shaft_false",
+   "packageSha": "db781f91628e2efb92a21992273f98a07ee19e937fdee408f3b63c79c272227b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_shaft_long_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png",
+   "digest": "c01de241db83d3a69f2ec42ce60155c96e851f395f52d42c9282a739110e9a89",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_shaft_long_haft",
+   "packageSha": "4fcdd5818ea42b2a0e82ceeb1bffbb9594a18b6886d5ec78b39f4e9b7d512c70",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_shaft_ash_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png",
+   "digest": "c01de241db83d3a69f2ec42ce60155c96e851f395f52d42c9282a739110e9a89",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_shaft_ash_haft",
+   "packageSha": "89c1a00dd98a8a0a424a5863496f52cfdd129b61c89d6b885b460b613809385b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_shaft_ironbound_haft.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png",
+   "digest": "c01de241db83d3a69f2ec42ce60155c96e851f395f52d42c9282a739110e9a89",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_shaft_ironbound_haft",
+   "packageSha": "13a5f2d577465e45afc4c0c9381c34084d2c97d3a1880eb2a2499abddfbe96f8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_shaft.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_category_fitting.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png",
+   "digest": "dedad24fd412fe3030186cd892608e4f09cbde24c45304eb62ab68893a10090a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_category_fitting",
+   "packageSha": "6306b70e641f9dc93e18905a4ddd5056ffa85cdd4df6060025b81ec429d832ef",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_fitting_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png",
+   "digest": "dedad24fd412fe3030186cd892608e4f09cbde24c45304eb62ab68893a10090a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_fitting_false",
+   "packageSha": "03602495e3e6a70d6324ef113f82bef0be3e5da042019ae25c80ded902159291",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_fitting_wedge_kit.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png",
+   "digest": "dedad24fd412fe3030186cd892608e4f09cbde24c45304eb62ab68893a10090a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_fitting_wedge_kit",
+   "packageSha": "8125fe3115e5f043a3b80cfc3dd21f45e63c4392247e8b335bb5e2559743fe88",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_fitting_whetstone_kit.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png",
+   "digest": "dedad24fd412fe3030186cd892608e4f09cbde24c45304eb62ab68893a10090a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_fitting_whetstone_kit",
+   "packageSha": "f83452d8f2834b989b3cd35c369f69bfbd4c0ad90f76585fb634aa4c4f44c9db",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_fitting_lucky_charm.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png",
+   "digest": "dedad24fd412fe3030186cd892608e4f09cbde24c45304eb62ab68893a10090a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_fitting_lucky_charm",
+   "packageSha": "0e35e1afcfe61922f1686596ec4cfc6c6d3e378ac6d50c99e45a575fc2ed7e2d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_fitting.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_category_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png",
+   "digest": "d6dc115b6f430c9f70e41a0e87d4fd522ea3d5bfd2eaf996324799dfc532ba76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_category_head",
+   "packageSha": "035fe492f1e1235c776cee4e2deb4dc6927c42d1a01571775e3325d0272ef54b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_head_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png",
+   "digest": "d6dc115b6f430c9f70e41a0e87d4fd522ea3d5bfd2eaf996324799dfc532ba76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_head_false",
+   "packageSha": "209390f664ecd133de77f8aefa03ba7781b7d1ddd0fd32e43c8a4f552bba578f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_head_ore_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png",
+   "digest": "d6dc115b6f430c9f70e41a0e87d4fd522ea3d5bfd2eaf996324799dfc532ba76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_head_ore_head",
+   "packageSha": "ab0165bbb9140f6aa77b90f2b0e2d3aef20c80196a4d2a07a6960ae427fd02fc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_head_crushing_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png",
+   "digest": "d6dc115b6f430c9f70e41a0e87d4fd522ea3d5bfd2eaf996324799dfc532ba76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_head_crushing_head",
+   "packageSha": "116a408fac144e986c77cb4d0c316532f0aa3667a8208c93d6a87c801b45fa35",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png"
+  },
+  "AttachmentIcons20260913/tool_pickaxe_head_flanged_head.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png",
+   "digest": "d6dc115b6f430c9f70e41a0e87d4fd522ea3d5bfd2eaf996324799dfc532ba76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tool_pickaxe_head_flanged_head",
+   "packageSha": "145d39534c4eeb14d8b24e36d827b63f288fc35363419f2a51c6c34be9d4106c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tool_pickaxe_category_head.png"
+  },
+  "AttachmentIcons20260913/pommel_ballast_hardened.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_hardened.png",
+   "digest": "927c85c080f009316be559db5818d17d62e5de80463d9b19deca88fa78a38166",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_ballast_hardened",
+   "packageSha": "398f817f4bacdc4b1558084dc31fbc27f815a5663d3fe88b17441c24a2eb3bf1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_hardened.png"
+  },
+  "AttachmentIcons20260913/pommel_ballast_magic_orb.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_magic_orb.png",
+   "digest": "76f512e9a2c695f7ea29348474c00ba11270ff00e6b534a185c58e07dd9f8190",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_ballast_magic_orb",
+   "packageSha": "3179148e5bc86be8222cdadff0f48fbbc08598b7d62f4a3ec99e87564f754cc2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_magic_orb.png"
+  },
+  "AttachmentIcons20260913/pommel_ballast_rune.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_rune.png",
+   "digest": "0a105b27145b35f4b1e3b5be55c855946fa35b6d3c4a5605f8de84185933ab1d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_ballast_rune",
+   "packageSha": "2c8f8e0994e61a6833915c7532d10c68b173c56f22a53540663fb6a17badf917",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_ballast_rune.png"
+  },
+  "AttachmentIcons20260913/pommel_pommel_hardened.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_hardened.png",
+   "digest": "1026eec9dfb82456c08be678c5e252b2cf3fa8799f9ad328eb12fc68c8132220",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_pommel_hardened",
+   "packageSha": "4f53a26fe08ad932961e0f8a3ec0d62b2cdf4642fa243c518c81c8ad36137138",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_hardened.png"
+  },
+  "AttachmentIcons20260913/pommel_pommel_mana_orb.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_mana_orb.png",
+   "digest": "a846f6f56a773a5c7594a975d0d842bab72920548695b7e7f1c2a2f67448ccf6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_pommel_mana_orb",
+   "packageSha": "ca4e1b055b2ab88dbe7d4cd64ae57c4d6d22ca8fc7d89d97a254aca0fb1e1036",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_mana_orb.png"
+  },
+  "AttachmentIcons20260913/pommel_pommel_runic.png": {
+   "source": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_runic.png",
+   "digest": "1ffd3327063404611bb6b938f1ea5703f8b3d8a9ded38656cbecdbbcf1966954",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/pommel_pommel_runic",
+   "packageSha": "293608502387818200dbb51184e34e46073b9f4095e6e23228e5578f1a1c9d01",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/SharedPommelIcons20261005/Generated/pommel_pommel_runic.png"
+  }
+ },
+ "author": "8eb852e79a6b63294916a13a07d398227499096ec15e16b6296d4f98526a4bf5",
+ "checkout": {
+  "path": "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-INVENTORY-R01/take.py",
+  "sha256": "b2641a798086fb4be228868d86ab2f0b987ab520461fadfcc216d5c0cc553ffc"
+ },
+ "consumers": [
+  {
+   "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+   "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+  },
+  {
+   "path": "Project/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+   "sha256": "149db26508a34d414a8ed85666e1d28aa573d4457ff8cb2906ea845f883dcbbd"
+  }
+ ],
+ "elsewhere": []
+}

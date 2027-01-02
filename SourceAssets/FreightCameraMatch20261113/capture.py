@@ -56,28 +56,7 @@ def open_world():
     if not w or w.get_path_name().split('.')[0]!=TARGET:raise RuntimeError('Map not available')
     return w,previous
 def main():
-    world,prior=open_world()
-    try:
-        take(world,'before')
-        if Path(u.Paths.project_dir()).resolve() == (ROOT/'RenderHost').resolve():
-            started=time.monotonic()
-            for step in range(1,20):
-                job=ROOT/('request-%02d.json'%step)
-                while not job.exists():
-                    if time.monotonic()-started>2400:return
-                    time.sleep(.5)
-                row=json.loads(job.read_text('utf-8-sig'));started=time.monotonic()
-                if row.get('action')=='finish':return
-                try:
-                    runpy.run_path(str(ROOT/row['script']))['run'](world,row)
-                    if row.get('capture'):take(world,row['capture'])
-                    if row.get('save'):
-                        if not u.EditorLoadingAndSavingUtils.save_map(world,TARGET):raise RuntimeError('Private map save failed')
-                    (ROOT/('done-%02d.json'%step)).write_text(json.dumps(row),encoding='utf8')
-                except Exception:(ROOT/('error-%02d.txt'%step)).write_text(traceback.format_exc(),encoding='utf8')
-    finally:
-        if prior and prior!=TARGET and not prior.startswith('/Temp/'):u.EditorLoadingAndSavingUtils.load_map(prior)
-if __name__=='__main__':
-    try:main()
-    except Exception:
-        (ROOT/'capture-error.txt').write_text(traceback.format_exc(),encoding='utf8');raise
+    raise RuntimeError('Freight design archive (20261113). Map publication is retired. Use the WRT-FREIGHT-R01 offline recovery entry.')
+
+if __name__ == '__main__':
+    main()

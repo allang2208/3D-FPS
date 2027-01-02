@@ -1,0 +1,21 @@
+{
+  "id": "MG-FIREBALL-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "火球魔法制作源",
+  "scope": "fireball · 火焰系 · 7 个专精节点。复用现役表、脚本、图标、表现和音效，逐技能生成制作入口及公共挂接关系。保留左手聚集、熔核、飞行、命中、燃烧和冲击波。",
+  "base": "ArcanaRetirement-20270101-1345 / FIREBALL",
+  "group": "Magic",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/README.md": "89221a66167fe778e0721db44995d204006f38ea7e47ac48abd720eabdf1e00b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py": "1f5a7f3a995a36d2368a0aff9270e789068d063798313d080c4037cd80c481d1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/craft.py": "ae9648ec7879c43d7aa18244f8a917b3d77b9d5f64d5cf95624f1d114f25dc05",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/sources.json": "c15941365d969057e37335a37f27fd6547ea15ee429b58acac1c8fd97d41766b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "700ec7fdb9cfabadfc8af3d44b8f741b5af2021f854651bb7b3cf02fe849d311",
+  "inputs": "3d4aeea55c9b0f279581ee824c776bb1d1fd4e7925ff6f156fea52ab4670ca1a",
+  "records": 472,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MG-FIREBALL-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set."
+}

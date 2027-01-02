@@ -5,7 +5,7 @@ import bpy,json,hashlib,math,gc
 import numpy as np
 from pathlib import Path
 R=Path(__file__).resolve().parents[1];W=R.parent
-old=W/'BaselineV2/Authored/SM_GodSpaceCore_Starfield_V2.fbx'
+old=W/'Authored/SM_GodSpaceCore_Starfield_V2.fbx'
 new=R/'Authored/SM_GodSpaceCore_Starfield_V4.fbx'
 def measure(path,version):
     bpy.ops.wm.read_factory_settings(use_empty=True);gc.collect()

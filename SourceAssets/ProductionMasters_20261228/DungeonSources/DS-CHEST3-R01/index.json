@@ -1,0 +1,19 @@
+{
+  "branch": "DS-CHEST3-R01",
+  "inputs": {
+    "SourceAssets/GamedevTreasureChestV3_20261004/TreasureChest_v3.blend": "6b0d5930a7a61491af3b7e98ef9cf139c8a57c55512e5626a60911aa973c313c",
+    "SourceAssets/GamedevTreasureChestV3_20261004/UE/prepare_static_poses.py": "4d672a6f6e2d2131d74cd1a86132025e3fe0c56665aaa225acbd9be3d87dda63",
+    "SourceAssets/GamedevTreasureChestV3_20261004/scripts/export_materials_v3.py": "0361cfa55f0535b683b9c251b858c2d419579d026dbedabde1951ffa4bf9e89e",
+    "SourceAssets/GamedevTreasureChestV3_20261004/scripts/export_v3.py": "bd66ee86fef2a3385514fd443b294ef070038a42e14b63ae3d8d2e837f5346e2",
+    "SourceAssets/GamedevTreasureChestV3_20261004/exports/TreasureChest_v3.fbx": "3f0003e8289299a07b9977b5cee7c48e1779b00041bdee6db018db1e588227d7",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Gold_BaseColor.png": "25c4a44a17778a978eb56d77a798fd47b7a02982ca05da55c1d683bd2ad040fd",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Gold_Normal.png": "fcc51655c084cf865d9a54b50d41f80b9728779fa633fe8c44acf97630b4fb21",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Gold_ORM.png": "0f968363ebde33ecb9d379b5ab1d06648bc26954b059bb2a672c01a040a6caa0",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Iron_BaseColor.png": "2cf19302a695b3191658796562fb1b033bcf8c0f64bc67f60da46546d9bab6cb",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Iron_Normal.png": "0deec112b8c643410b5dc163657aeff1e8f4943f6d50e34e2dad80dcac3f7632",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_TreasureDetail_Iron_ORM.png": "70c83cb3b74dc685a3234236cddf02034b6d66377f6395d4edcb876f28e16794",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_WoodSurface_00A_BaseColor.png": "c9611871e5ffd0a39851f90c0d0f5a1febc2a5700f6f9235c5bbd604753fb055",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_WoodSurface_00A_Normal.png": "6df0d36d94370202996da37a0cfd111f3d27dcfbe974b2c7d7cd98d6ba8cb414",
+    "SourceAssets/GamedevTreasureChestV3_20261004/Textures/T_WoodSurface_00A_RHAOM.png": "a3554fb8e33c75fe3a369014444a385b818d28f1fff682c387b0500e66a5f715"
+  }
+}

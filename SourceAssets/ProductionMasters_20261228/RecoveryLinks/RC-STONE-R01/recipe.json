@@ -1,0 +1,221 @@
+{
+  "expected": {
+    "MF_ReliefProjection00": "b29bce93020b503a80fc92db8ca92d96b82ab6da1f553e885d22ac6ded3f0821",
+    "MF_ReliefProjection01": "afb0bf624b74fc8899c277af0a26895b2721b3e631d9eb1ea67c3bdeea2ea428",
+    "MF_VillageTextureSet00": "dac58cb94d81f7a650e9de24145cda4425dfc0e24865507c384a26e49e5dc5ab",
+    "MF_VillageTextureSet01": "6301ef6241155647bcb37ae831b970df0096424521ec78c39da795b505ccbebd",
+    "MI_Main_Mortar_00A": "d81cf6540866b092ed5768227a49b8a1d2d1710dedd39029cd23b4211caa90de",
+    "MI_Main_StoneWall_00A": "0753d6d15d72c8a5d0cb0827d6ced148f5240a5e5ed694ac62fac01f3bee8e69",
+    "MI_Main_StoneWall_00B_Gray": "af716d329350b8c23f91d57b716cd2595ede87c34d02a97da87c51d79e4cdf70",
+    "MI_StoneWall_Pieces_00A": "1722305eeda7926fc3b9f32df01c0b0e3613e1d7ef934449521c3bc07c675345",
+    "M_VillageRelief_Triplanar": "d8b4b63d062afdafaeaccaaae79c881dca8ecbed58ea4adca62b4e67cc5d565a",
+    "T_LC_BasaltCliff_00A_Height_Relief": "1ddcdbeaf76a8d79dd8b005a0af7d88254a41f3dd6fc4f85617465c67fe82a0d",
+    "T_Mortar_00A_Height_Relief": "466758e143bcf4bff4f8e1d01137ff86dd14f8938773514cc5124a4fa53af713",
+    "T_StoneSurface_01A_Height_Relief": "b9d907f840331350a9144fe452bbaa66d34177c053f81325d4e5bb84a95ad72b",
+    "T_StoneSurface_02A_Height_Relief": "36adf5cc5191812bda187eb8e5844c619eb8c1a642eb95c5f78d32ead825f2c1"
+  },
+  "source": {
+    "MF_ReliefProjection00": "b29bce93020b503a80fc92db8ca92d96b82ab6da1f553e885d22ac6ded3f0821",
+    "MF_ReliefProjection01": "afb0bf624b74fc8899c277af0a26895b2721b3e631d9eb1ea67c3bdeea2ea428",
+    "MF_VillageTextureSet00": "dac58cb94d81f7a650e9de24145cda4425dfc0e24865507c384a26e49e5dc5ab",
+    "MF_VillageTextureSet01": "6301ef6241155647bcb37ae831b970df0096424521ec78c39da795b505ccbebd",
+    "MI_Main_Mortar_00A": "d81cf6540866b092ed5768227a49b8a1d2d1710dedd39029cd23b4211caa90de",
+    "MI_Main_StoneWall_00A": "0753d6d15d72c8a5d0cb0827d6ced148f5240a5e5ed694ac62fac01f3bee8e69",
+    "MI_Main_StoneWall_00B_Gray": "af716d329350b8c23f91d57b716cd2595ede87c34d02a97da87c51d79e4cdf70",
+    "MI_StoneWall_Pieces_00A": "1722305eeda7926fc3b9f32df01c0b0e3613e1d7ef934449521c3bc07c675345",
+    "M_VillageRelief_Triplanar": "d8b4b63d062afdafaeaccaaae79c881dca8ecbed58ea4adca62b4e67cc5d565a",
+    "T_LC_BasaltCliff_00A_Height_Relief": "139b57e04604e3ff37fc4ed445630acf782ec575ca987e958bbb853a18b95dc8",
+    "T_Mortar_00A_Height_Relief": "926d70f17a2ab658650858f23742fda0694099e0cb71a571750746c374d2560f",
+    "T_StoneSurface_01A_Height_Relief": "f048348762e55279e3f2527b1b355782e358ba8035d6ff31694a1e1bd7837d9a",
+    "T_StoneSurface_02A_Height_Relief": "5ea261c7296b23ab6dcec5fb9a962caa925117d8aa25fb738a3d13c9f7e2279d"
+  },
+  "active": {
+    "MF_ReliefProjection00": "60cea0b0e61b6e53ecad506067679086d22378a388dcb1d507cf8cc2e764c358",
+    "MF_ReliefProjection01": "1921e9454e24d5f55a81833387a4f7f4e5b2ac1cd1ff32375b8dc6114a5d9b1e",
+    "MF_VillageTextureSet00": "c90456981b4eabc0fac0335f2422ad74098bb2ce43a8b755bb291381b336a394",
+    "MF_VillageTextureSet01": "4eb040efa3d15a89fa70de411e4e107cf5986aad1482fc11a80ef63e36a9c0ac",
+    "MI_Main_Mortar_00A": "b3c344a7c4462866c0a3de198001d9f2cb82c89a88e31e16c9df0e43fbdc8443",
+    "MI_Main_StoneWall_00A": "761c09fa8c6200615b1c1db3bbd0764b51dc801c28e35deed439d6019c4e3573",
+    "MI_Main_StoneWall_00B_Gray": "40042b3a3cb4fe006e3cb09ee026bd2486fff7f86e9ea0ee3fdc09e628396d25",
+    "MI_StoneWall_Pieces_00A": "c29633ef994d09d30bc412dac76a5e0650933fe6808f6eba5560428bd7f463ac",
+    "M_VillageRelief_Triplanar": "0d1c53e7c545aa2ef3535c18ede11ed5a3dd5ef9d932bd54748fcc084cf8ca45",
+    "T_LC_BasaltCliff_00A_Height_Relief": "139b57e04604e3ff37fc4ed445630acf782ec575ca987e958bbb853a18b95dc8",
+    "T_Mortar_00A_Height_Relief": "926d70f17a2ab658650858f23742fda0694099e0cb71a571750746c374d2560f",
+    "T_StoneSurface_01A_Height_Relief": "f048348762e55279e3f2527b1b355782e358ba8035d6ff31694a1e1bd7837d9a",
+    "T_StoneSurface_02A_Height_Relief": "5ea261c7296b23ab6dcec5fb9a962caa925117d8aa25fb738a3d13c9f7e2279d"
+  },
+  "identities": {
+    "T_LC_BasaltCliff_00A_Height_Relief": [
+      [
+        24,
+        "e5fa38f9bc2ab8243acea9873347d24c95538c50"
+      ],
+      [
+        274,
+        "4646353943423037303944373232313045334637333242363535303931454444"
+      ],
+      [
+        379,
+        "c232d5f0e79041468dc6658f641a1d16"
+      ],
+      [
+        2018,
+        "4646353943423037303944373232313045334637333242363535303931454444"
+      ],
+      [
+        9913,
+        "d5fcdbab23b18349baa3577cc995c955"
+      ],
+      [
+        10308,
+        "fc3d020b14c15f45b1889e17eab75cf6"
+      ]
+    ],
+    "T_Mortar_00A_Height_Relief": [
+      [
+        24,
+        "a2c83bf62639452871d45bf567dc2efe2a960e4f"
+      ],
+      [
+        266,
+        "3431373343373332364238423036433346353230303742443132334334394435"
+      ],
+      [
+        371,
+        "927e737cac2d1f498eba049bd3d619fa"
+      ],
+      [
+        1993,
+        "3431373343373332364238423036433346353230303742443132334334394435"
+      ],
+      [
+        9993,
+        "049b2cc780f41c4e86d1e40ae194cf6b"
+      ],
+      [
+        10388,
+        "a5adb6f3d94b344680b418d83671a3e3"
+      ]
+    ],
+    "T_StoneSurface_01A_Height_Relief": [
+      [
+        24,
+        "514f26cdec78decf0d17c59e22e9d8ae1bcbfcef"
+      ],
+      [
+        272,
+        "3437353237463245393534353443333436433536423944444241303135393738"
+      ],
+      [
+        377,
+        "21972b3102bb3d4e87e005dd3df03cae"
+      ],
+      [
+        2012,
+        "3437353237463245393534353443333436433536423944444241303135393738"
+      ],
+      [
+        10121,
+        "fe54dbd3298c67478153889c388a5fcf"
+      ],
+      [
+        10516,
+        "87a9b932317cb74fa7e90c7cae597afd"
+      ]
+    ],
+    "T_StoneSurface_02A_Height_Relief": [
+      [
+        24,
+        "b964ff13c1a9c155fdcaa7060350dcc679f40f12"
+      ],
+      [
+        272,
+        "3939434444423335354434463031364238333831384244414344343036443039"
+      ],
+      [
+        377,
+        "0f4b472e1c92204bb23ba4ea6a62d4d5"
+      ],
+      [
+        2012,
+        "3939434444423335354434463031364238333831384244414344343036443039"
+      ],
+      [
+        10121,
+        "9cd39028feaab8468e25d1a167a21940"
+      ],
+      [
+        10516,
+        "724ae77f7821e4449f8658be5605ec77"
+      ]
+    ]
+  },
+  "pixels": {
+    "T_LC_BasaltCliff_00A_Height_Relief": "27b8aaf8f8821ca5dbb67d6076ee46f8fd819567725d93c32136c13638b4184e",
+    "T_Mortar_00A_Height_Relief": "5e68444d6d62d8771246949246a0f3fe8eba519cadcea106826b06e72fd9a4b8",
+    "T_StoneSurface_01A_Height_Relief": "9d6b85f709ac5bd755eb34833c1c31ed650ef5f753042a17dee960663d5d1585",
+    "T_StoneSurface_02A_Height_Relief": "92dc1c3be046767f63f7eab20d092263268dc44307420c9fb73b3125e32f31cd"
+  },
+  "release": "0dfef0ec56a982b0e518deea1abed69e818f8b1906e7a9857eef9112e2c70c95",
+  "current_graph": {
+    "packages": [
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/T_LC_BasaltCliff_00A_Height_Relief",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MF_ReliefProjection00",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MF_VillageTextureSet00",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/T_StoneSurface_02A_Height_Relief",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MF_ReliefProjection01",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MF_VillageTextureSet01",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/M_VillageRelief_Triplanar",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MI_Main_StoneWall_00A",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MI_Main_StoneWall_00B_Gray",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MI_StoneWall_Pieces_00A",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/T_Mortar_00A_Height_Relief",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/T_StoneSurface_01A_Height_Relief",
+      "/Game/WorldGeneration/TemperateHills/VillageMasonry/Relief/MI_Main_Mortar_00A"
+    ],
+    "materials": {
+      "MI_Main_StoneWall_00A": {
+        "parent": "M_VillageRelief_Triplanar"
+      },
+      "MI_Main_StoneWall_00B_Gray": {
+        "parent": "MI_Main_StoneWall_00A"
+      },
+      "MI_StoneWall_Pieces_00A": {
+        "parent": "MI_Main_StoneWall_00A"
+      },
+      "MI_Main_Mortar_00A": {
+        "parent": "M_VillageRelief_Triplanar"
+      }
+    }
+  },
+  "failed": {
+    "name": "T_LC_BasaltCliff_00A_Height_Relief",
+    "fields": [
+      [
+        24,
+        "e592bd87068ed6c6d2ddc80d4705c4ea385261ae"
+      ],
+      [
+        274,
+        "3031423144373738323335323031304634423041433130383633323439344141"
+      ],
+      [
+        379,
+        "21de48ae680f934b8616f63d254d6361"
+      ],
+      [
+        2018,
+        "3031423144373738323335323031304634423041433130383633323439344141"
+      ],
+      [
+        9913,
+        "ddbe82cc11423847a1c87e80d542693e"
+      ],
+      [
+        10308,
+        "07f467d4559c5346a7e9bfa54d2495b2"
+      ]
+    ],
+    "sha256": "79bec6234beef1b51b6c0865ef3bff00338973fb2480c43be91e79921f0b2286"
+  }
+}

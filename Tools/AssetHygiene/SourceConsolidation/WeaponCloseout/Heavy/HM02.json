@@ -1,0 +1,1512 @@
+{
+  "bound_packages": {
+    "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/SM_RuneboundWarhammer_ConicalSeat_V1": "6238baeda788c2c866622953e443f6d1aac26747f2b2bcedafde36e3d5cfb94c",
+    "/Game/Weapons/RuneboundWarhammer20261022/AncientSealV1/SM_RuneboundWarhammer_AncientSeal_V1": "b1beb12cd1d788bd5d54e1c301c8712baa8622ee8b239b0983502074b82408ce",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_FinalTollHammerHeads_PBRV3": "a0c18c6ef61aa75bae80c6ab5589ce4a10a35c05227f025059d3fd3e03d745a4",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_StarOathHammerHeads_PBRV3": "7be1277ea837a7c61488254c128c648198cc10f903076d1aae143af6461786af",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_flanged_breaker_RuneV3": "e54238747e451b9bc4bddbd0a61b18124fa74de0fac3bd8cb29d793ceaa36c68",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_heavy_forged_RuneV3": "c1d3f49a2a7cdb6d3ee9289b3faeace4904b60c74a6c6842a524c753dd228797",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_light_drum_RuneV3": "6fd5f782cf06242d7e1d9dcc7852b0ee746d9231e62a31a0df01f5527eef7f9e",
+    "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_pointed_hammer_RuneV3": "a09277817a8d07489300d71da300c539a5863766f6371efe486830295eaba25c",
+    "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/SM_Runebound_EmpoweredManaOrb_V2": "7fee2347469526b9ab1f8c8247c90edffde5dd8861160e99ce2cd545c3d7863d",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_bias_speed_wrap": "67359aca664708df025082e7c0e31453ac9d9287aa5fb0effae76052be6bf5cd",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_diamond_power_wrap": "0c7f222e44e644b5bf23c0d298f47d3108db9126e62555b4bf4daee4b751a28e",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_factory": "ccfb4726ad304006757a82c68a097357eac0eb44a2a35f6080acca2e315b9c43",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_layered_cushion_wrap": "867dc70d093776b2fe1280985b5145568ea9ba7bf571cbbde0dc9c79ed1521ba",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_hammer_heads_factory": "03229d9fea0ae429cd7e41fb172a823195b8ee91204cc04b93ca5e0609c4c41d",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_factory": "6fd9e47ffb884e247204d0276c959005f22ea7cc32d18f0c97e6b513c222aab9",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_laminated_damper": "c53c909cd6739887e7c3666f6f9ae7053108a614ac93fefe18e1009ee9516459",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_reinforced_block": "153054c1cb666244c38b6404b5faeb59d757785e733dc3d5733493c3093c284c",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_ribbed_light": "bee08e5a4777a7195221af398ac1ccceb9d4988fb7023fb51258b3fa817e811c",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_neck_factory": "acf97a5f77bed6b928e89943b06f9a0c352d5f4619d67549fa5cafcb06a59740",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_caged_agility": "e31f9cac1a10919fbb57a499ae390f0f74ea3ac7021a07a60c546eaeabee696b",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_factory": "2d3e4d699565c77d0d9e6678e0ea8d00114b3760700a9ecedd8047cabadc9a2a",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_no_pommel": "4de0f9060c6a096fd51d516d22e745af43ce093a584cbbe73c591fb92419e8f0",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_octagonal_impact": "1e27c3a3c48010cda26517254c40d994cdc4494b66326e086ef2532665e0217c",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_twin_disc_balance": "88c4d60a915e768481453440d021b4f48de3f9dba0127b0b23e6575dc40ceae2",
+    "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_shaft_factory": "b7bda7c0e254022861dba72c418dd7a7b46cbb33b37caed487f6280081b4b9fb",
+    "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/SM_Runebound_StarTideCore_V1": "ea45b29c3ead62485b46204c34c40dd2351b226ac699522faa08af92c494a9d0",
+    "/Game/Weapons/RuneboundWarhammer20261022/StormDriveV3/SM_RuneboundWarhammer_StormDrive_V3": "851a955ed2348172a73952529f24c5eb7513a483a9929eec17f1e2852073367a"
+  },
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py HM02 NEW_JOB",
+  "fit": {
+    "components": {
+      "grip": {
+        "bias_speed_wrap": {
+          "appearance": "灰褐织带 · 连续螺旋搭接 · 窄边收口",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_bias_speed_wrap.SM_RuneboundWarhammer_grip_bias_speed_wrap",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_bias_speed_wrap_V1"
+        },
+        "diamond_power_wrap": {
+          "appearance": "黑褐编革 · 菱纹交叠 · 金属收口",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_diamond_power_wrap.SM_RuneboundWarhammer_grip_diamond_power_wrap",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_diamond_power_wrap_V1"
+        },
+        "factory": {
+          "appearance": "原装 · 握持包覆",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.50000011920929
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_factory.SM_RuneboundWarhammer_grip_factory"
+        },
+        "layered_cushion_wrap": {
+          "appearance": "棕色皮革 · 分节软垫 · 侧面缝线",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_grip_layered_cushion_wrap.SM_RuneboundWarhammer_grip_layered_cushion_wrap",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_layered_cushion_wrap_V1"
+        }
+      },
+      "hammer_heads": {
+        "factory": {
+          "appearance": "原装 · 双侧锤头",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000085830688
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_hammer_heads_factory.SM_RuneboundWarhammer_hammer_heads_factory"
+        },
+        "final_toll_soul_bell": {
+          "appearance": "三拱青铜钟室 · 符文音柱 · 黑铁平砧",
+          "exclusive_to": "ue_runebound_warhammer",
+          "heavy_attack": "final_toll_double_heavy",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            91.6
+          ],
+          "materials": {
+            "M_FinalToll_FineInlay_Brass": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_FinalToll_FineInlay_PBRV3.M_FinalToll_FineInlay_PBRV3",
+            "M_FinalToll_FineInlay_Brass_001": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_FinalToll_FineInlay_PBRV3.M_FinalToll_FineInlay_PBRV3",
+            "M_FinalToll_PBR_Surface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_FinalToll.M_RuneboundHeadSurface_FinalToll",
+            "M_FinalToll_Rune_Energy": "/Game/Weapons/RuneboundWarhammer20261022/FinalTollV2/M_FinalToll_Rune_Energy.M_FinalToll_Rune_Energy"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_FinalTollHammerHeads_PBRV3.SM_RuneboundWarhammer_FinalTollHammerHeads_PBRV3",
+          "model_revision": "HeadRunePBRV3"
+        },
+        "flanged_breaker": {
+          "appearance": "八道纵向棱翼 · 收边端面 · 成对棱锤",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "materials": {
+            "M_CommonHammerHeadSteel": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_flanged_breaker_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_flanged_breaker_M_CommonHammerHeadSteel",
+            "M_CommonHammerHeadSteel_005": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_flanged_breaker_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_flanged_breaker_M_CommonHammerHeadSteel",
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_flanged_breaker_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_flanged_breaker_M_RuneboundWarhammerSurface",
+            "M_RuneboundWarhammerSurface_003": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_flanged_breaker_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_flanged_breaker_M_RuneboundWarhammerSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_flanged_breaker_RuneV3.SM_RuneboundWarhammer_hammer_heads_flanged_breaker_RuneV3",
+          "model_revision": "HeadRunePBRV3",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_flanged_breaker_DesignV2"
+        },
+        "heavy_forged": {
+          "appearance": "宽方锤面 · 阶梯锤肩 · 成对锻钢头",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "materials": {
+            "M_CommonHammerHeadSteel": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_heavy_forged_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_heavy_forged_M_CommonHammerHeadSteel",
+            "M_CommonHammerHeadSteel_004": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_heavy_forged_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_heavy_forged_M_CommonHammerHeadSteel",
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_heavy_forged_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_heavy_forged_M_RuneboundWarhammerSurface",
+            "M_RuneboundWarhammerSurface_001": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_heavy_forged_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_heavy_forged_M_RuneboundWarhammerSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_heavy_forged_RuneV3.SM_RuneboundWarhammer_hammer_heads_heavy_forged_RuneV3",
+          "model_revision": "HeadRunePBRV3",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_heavy_forged_DesignV2"
+        },
+        "light_drum": {
+          "appearance": "紧凑鼓形 · 环槽束腰 · 内凹端面",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "materials": {
+            "M_CommonHammerHeadSteel": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_light_drum_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_light_drum_M_CommonHammerHeadSteel",
+            "M_CommonHammerHeadSteel_006": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_light_drum_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_light_drum_M_CommonHammerHeadSteel",
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_light_drum_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_light_drum_M_RuneboundWarhammerSurface",
+            "M_RuneboundWarhammerSurface_005": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_light_drum_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_light_drum_M_RuneboundWarhammerSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_light_drum_RuneV3.SM_RuneboundWarhammer_hammer_heads_light_drum_RuneV3",
+          "model_revision": "HeadRunePBRV3",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_light_drum_DesignV2"
+        },
+        "pointed_hammer": {
+          "appearance": "双侧直尖 · 纵向棱槽 · 锻钢收肩",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "materials": {
+            "M_CommonHammerHeadSteel": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_pointed_hammer_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_pointed_hammer_M_CommonHammerHeadSteel",
+            "M_CommonHammerHeadSteel_007": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_pointed_hammer_M_CommonHammerHeadSteel.M_RuneboundHeadSurface_pointed_hammer_M_CommonHammerHeadSteel",
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_pointed_hammer_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_pointed_hammer_M_RuneboundWarhammerSurface",
+            "M_RuneboundWarhammerSurface_007": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_pointed_hammer_M_RuneboundWarhammerSurface.M_RuneboundHeadSurface_pointed_hammer_M_RuneboundWarhammerSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_hammer_heads_pointed_hammer_RuneV3.SM_RuneboundWarhammer_hammer_heads_pointed_hammer_RuneV3",
+          "model_revision": "HeadRunePBRV3",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_pointed_hammer_V1"
+        },
+        "star_oath_sealing_anvil": {
+          "appearance": "层叠暗铁甲 · 封印核心 · 嵌金符印",
+          "exclusive_to": "ue_runebound_warhammer",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            91.6
+          ],
+          "materials": {
+            "M_StarOath_FineInlay_Brass": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_StarOath_FineInlay_PBRV3.M_StarOath_FineInlay_PBRV3",
+            "M_StarOath_FineInlay_Brass_001": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_StarOath_FineInlay_PBRV3.M_StarOath_FineInlay_PBRV3",
+            "M_StarOath_Optical_Crystal": "/Game/Weapons/RuneboundWarhammer20261022/StarOathV1/M_StarOath_Optical_Crystal.M_StarOath_Optical_Crystal",
+            "M_StarOath_PBR_Surface": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/M_RuneboundHeadSurface_StarOath.M_RuneboundHeadSurface_StarOath",
+            "M_StarOath_Rune_Energy": "/Game/Weapons/RuneboundWarhammer20261022/StarOathV1/M_StarOath_Rune_Energy.M_StarOath_Rune_Energy"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/HeadRunePBRV3/SM_RuneboundWarhammer_StarOathHammerHeads_PBRV3.SM_RuneboundWarhammer_StarOathHammerHeads_PBRV3",
+          "model_revision": "HeadRunePBRV3"
+        }
+      },
+      "head_mount": {
+        "ancient_breaking_seal_seat": {
+          "appearance": "古铜锻铁 · 凹刻古印 · 细银回纹",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "materials": {
+            "M_AncientSeal_Inlay": "/Game/Weapons/CommonHammerSeats20261024/AncientSealV1/M_AncientSeal_Inlay.M_AncientSeal_Inlay",
+            "M_AncientSeal_Runebound_Surface": "/Game/Weapons/CommonHammerSeats20261024/AncientSealV1/M_AncientSeal_Runebound_Surface.M_AncientSeal_Runebound_Surface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/AncientSealV1/SM_RuneboundWarhammer_AncientSeal_V1.SM_RuneboundWarhammer_AncientSeal_V1",
+          "model_revision": "AncientSealBuildV1",
+          "shared_option_library": "common-hammer-seats.json"
+        },
+        "conical_seat": {
+          "appearance": "切面钢锥 · 凹刻折纹 · 阶梯承力肩",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "materials": {
+            "M_ConicalSeat_Runebound_Surface": "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/M_ConicalSeat_Runebound_Surface.M_ConicalSeat_Runebound_Surface"
+          },
+          "mesh": "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/SM_RuneboundWarhammer_ConicalSeat_V1.SM_RuneboundWarhammer_ConicalSeat_V1",
+          "model_revision": "ConicalSeatV1_20261107",
+          "shared_option_library": "common-hammer-seats.json"
+        },
+        "factory": {
+          "appearance": "原装 · 中央锤座",
+          "location_cm": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_factory.SM_RuneboundWarhammer_head_mount_factory"
+        },
+        "laminated_damper": {
+          "appearance": "叠片盖板 · 深色垫片 · 四角拉杆",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_laminated_damper.SM_RuneboundWarhammer_head_mount_laminated_damper",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_CommonHammerSeat_laminated_damper_V1"
+        },
+        "reinforced_block": {
+          "appearance": "厚壁方芯 · 阶梯盖板 · 嵌入铆钉",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_reinforced_block.SM_RuneboundWarhammer_head_mount_reinforced_block",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_CommonHammerSeat_reinforced_block_V1"
+        },
+        "ribbed_light": {
+          "appearance": "三角减重窗 · 交叉支撑肋 · 连续内芯",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_head_mount_ribbed_light.SM_RuneboundWarhammer_head_mount_ribbed_light",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_CommonHammerSeat_ribbed_light_V1"
+        },
+        "storm_drive_seat": {
+          "appearance": "黑铁拱肋 · 青铜导雷 · 金色电弧",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "materials": {
+            "M_StormDrive_ClosedSilverTrim": "/Game/Weapons/CommonHammerSeats20261025/StormDriveV2/M_StormDrive_ClosedSilverTrim.M_StormDrive_ClosedSilverTrim",
+            "M_StormDrive_GoldInlay": "/Game/Weapons/CommonHammerSeats20261025/StormDriveV1/M_StormDrive_GoldInlay.M_StormDrive_GoldInlay",
+            "M_StormDrive_RunePlate_V3": "/Game/Weapons/CommonHammerSeats20261025/StormDriveV3/M_StormDrive_RunePlate_V3.M_StormDrive_RunePlate_V3",
+            "M_StormDrive_Runebound_Surface": "/Game/Weapons/CommonHammerSeats20261025/StormDriveV1/M_StormDrive_Runebound_Surface.M_StormDrive_Runebound_Surface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/StormDriveV3/SM_RuneboundWarhammer_StormDrive_V3.SM_RuneboundWarhammer_StormDrive_V3",
+          "model_revision": "StormDriveRuneV3",
+          "shared_option_library": "common-hammer-seats.json"
+        }
+      },
+      "neck": {
+        "factory": {
+          "appearance": "原装 · 锤颈套箍",
+          "location_cm": [
+            0.0,
+            -0.0,
+            84.20000076293945
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_neck_factory.SM_RuneboundWarhammer_neck_factory"
+        }
+      },
+      "pommel": {
+        "caged_agility": {
+          "appearance": "六肋镂笼 · 贯通窗口 · 内凹紧固件",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_caged_agility.SM_RuneboundWarhammer_pommel_caged_agility",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_caged_agility_V1"
+        },
+        "empowered_mana_orb": {
+          "appearance": "外露紫晶球 · 黑银护爪 · 魔力旋流",
+          "exclusive_to": "ue_runebound_warhammer",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_ManaOrbV2_Core": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_CoreV2.M_RuneboundManaOrb_CoreV2",
+            "M_ManaOrbV2_Filaments": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_FilamentsV2.M_RuneboundManaOrb_FilamentsV2",
+            "M_ManaOrbV2_Gem": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_GemV2.M_RuneboundManaOrb_GemV2",
+            "M_ManaOrbV2_Glass": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_ManaOrbV2_Glass.M_ManaOrbV2_Glass",
+            "M_ManaOrbV2_Metal": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_ManaOrbV2_Metal.M_ManaOrbV2_Metal",
+            "M_ManaOrbV2_Particles": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_ParticlesV2.M_RuneboundManaOrb_ParticlesV2",
+            "M_ManaOrbV2_Rune": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_RuneV2.M_RuneboundManaOrb_RuneV2",
+            "M_ManaOrbV2_Volume": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/M_RuneboundManaOrb_VolumeV2.M_RuneboundManaOrb_VolumeV2"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ManaOrbPommelV2/SM_Runebound_EmpoweredManaOrb_V2.SM_Runebound_EmpoweredManaOrb_V2",
+          "model_revision": "ManaOrbPommelV2"
+        },
+        "factory": {
+          "appearance": "原装 · 柄尾配重",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.500000089406967
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_factory.SM_RuneboundWarhammer_pommel_factory"
+        },
+        "no_pommel": {
+          "appearance": "无配重坠体 · 轻薄平整收口",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_no_pommel.SM_RuneboundWarhammer_pommel_no_pommel",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_NoWeightCap_V1"
+        },
+        "octagonal_impact": {
+          "appearance": "八棱锻钢 · 宽倒角 · 齐平锁盖",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_octagonal_impact.SM_RuneboundWarhammer_pommel_octagonal_impact",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_octagonal_impact_V1"
+        },
+        "star_tide_core": {
+          "appearance": "深蓝晶球 · 交错弧架 · 蓝晶环轨",
+          "exclusive_to": "ue_runebound_warhammer",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_StarTide_Core": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Core.M_RuneboundManaOrb_StarTide_Core",
+            "M_StarTide_Filaments": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Filaments.M_RuneboundManaOrb_StarTide_Filaments",
+            "M_StarTide_Gem": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Gem.M_RuneboundManaOrb_StarTide_Gem",
+            "M_StarTide_Glass": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_StarTide_Glass.M_StarTide_Glass",
+            "M_StarTide_Metal": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_StarTide_Metal.M_StarTide_Metal",
+            "M_StarTide_Particles": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Particles.M_RuneboundManaOrb_StarTide_Particles",
+            "M_StarTide_Rune": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Rune.M_RuneboundManaOrb_StarTide_Rune",
+            "M_StarTide_Volume": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/M_RuneboundManaOrb_StarTide_Volume.M_RuneboundManaOrb_StarTide_Volume"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/StarTideCoreV1/SM_Runebound_StarTideCore_V1.SM_Runebound_StarTideCore_V1",
+          "model_revision": "StarTideCoreV1"
+        },
+        "twin_disc_balance": {
+          "appearance": "双盘配重 · 刚性短芯 · 同心车纹",
+          "interface": "runebound_warhammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_pommel_twin_disc_balance.SM_RuneboundWarhammer_pommel_twin_disc_balance",
+          "model_revision": "HostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_twin_disc_balance_V1"
+        }
+      },
+      "shaft": {
+        "factory": {
+          "appearance": "原装 · 金属长柄",
+          "location_cm": [
+            0.0,
+            -0.0,
+            77.99999713897705
+          ],
+          "materials": {
+            "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/PassiveV1/M_RuneboundAwakeSurface.M_RuneboundAwakeSurface"
+          },
+          "mesh": "/Game/Weapons/RuneboundWarhammer20261022/ModulesV1/SM_RuneboundWarhammer_shaft_factory.SM_RuneboundWarhammer_shaft_factory"
+        }
+      }
+    },
+    "drive": "WPN_root",
+    "excluded": [
+      [
+        "blade_material",
+        "frost_crystal",
+        "excluded_options"
+      ],
+      [
+        "blade_material",
+        "time_sand_gold",
+        "excluded_options"
+      ],
+      [
+        "blade_material",
+        "red_magic_crystal",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "high_energy_magic_crystal",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "blackthorn_steel",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "whitehart_mithril",
+        "weapons"
+      ],
+      [
+        "rune",
+        "spirit_burst_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "golden_glow_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "silver_glow_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "wild_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "auspicious_cloud_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "mountain_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "zhenmo_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "jingang_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "beiwei_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "highland_oath_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "chixiao_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "zhufeng_rune",
+        "IsWarhammerRune"
+      ]
+    ],
+    "hand": "/Game/Weapons/SteelWarhammer20261014/SprintDragV1/SK_Warhammer_BareArmsSprintV1.SK_Warhammer_BareArmsSprintV1",
+    "head_seat_pairs": [
+      [
+        "factory",
+        "factory"
+      ],
+      [
+        "factory",
+        "heavy_forged"
+      ],
+      [
+        "factory",
+        "flanged_breaker"
+      ],
+      [
+        "factory",
+        "light_drum"
+      ],
+      [
+        "factory",
+        "pointed_hammer"
+      ],
+      [
+        "factory",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "factory",
+        "final_toll_soul_bell"
+      ],
+      [
+        "reinforced_block",
+        "factory"
+      ],
+      [
+        "reinforced_block",
+        "heavy_forged"
+      ],
+      [
+        "reinforced_block",
+        "flanged_breaker"
+      ],
+      [
+        "reinforced_block",
+        "light_drum"
+      ],
+      [
+        "reinforced_block",
+        "pointed_hammer"
+      ],
+      [
+        "reinforced_block",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "reinforced_block",
+        "final_toll_soul_bell"
+      ],
+      [
+        "ribbed_light",
+        "factory"
+      ],
+      [
+        "ribbed_light",
+        "heavy_forged"
+      ],
+      [
+        "ribbed_light",
+        "flanged_breaker"
+      ],
+      [
+        "ribbed_light",
+        "light_drum"
+      ],
+      [
+        "ribbed_light",
+        "pointed_hammer"
+      ],
+      [
+        "ribbed_light",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "ribbed_light",
+        "final_toll_soul_bell"
+      ],
+      [
+        "laminated_damper",
+        "factory"
+      ],
+      [
+        "laminated_damper",
+        "heavy_forged"
+      ],
+      [
+        "laminated_damper",
+        "flanged_breaker"
+      ],
+      [
+        "laminated_damper",
+        "light_drum"
+      ],
+      [
+        "laminated_damper",
+        "pointed_hammer"
+      ],
+      [
+        "laminated_damper",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "laminated_damper",
+        "final_toll_soul_bell"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "factory"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "heavy_forged"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "flanged_breaker"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "light_drum"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "pointed_hammer"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "ancient_breaking_seal_seat",
+        "final_toll_soul_bell"
+      ],
+      [
+        "storm_drive_seat",
+        "factory"
+      ],
+      [
+        "storm_drive_seat",
+        "heavy_forged"
+      ],
+      [
+        "storm_drive_seat",
+        "flanged_breaker"
+      ],
+      [
+        "storm_drive_seat",
+        "light_drum"
+      ],
+      [
+        "storm_drive_seat",
+        "pointed_hammer"
+      ],
+      [
+        "storm_drive_seat",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "storm_drive_seat",
+        "final_toll_soul_bell"
+      ],
+      [
+        "conical_seat",
+        "factory"
+      ],
+      [
+        "conical_seat",
+        "heavy_forged"
+      ],
+      [
+        "conical_seat",
+        "flanged_breaker"
+      ],
+      [
+        "conical_seat",
+        "light_drum"
+      ],
+      [
+        "conical_seat",
+        "pointed_hammer"
+      ],
+      [
+        "conical_seat",
+        "star_oath_sealing_anvil"
+      ],
+      [
+        "conical_seat",
+        "final_toll_soul_bell"
+      ]
+    ],
+    "mount": {
+      "location_cm": [
+        2.340870872418089e-08,
+        2.9104042001995044e-08,
+        -4.4859800020166056e-08
+      ],
+      "rotation_xyzw": [
+        -1.0325357424885687e-07,
+        1.4323398885712768e-07,
+        6.75819938650594e-08,
+        0.999999999999982
+      ],
+      "scale": [
+        0.009999999526628238,
+        0.010000003102907606,
+        0.010000000718721076
+      ]
+    },
+    "physical_count": 1372,
+    "placements_sha256": "46dc417a512048069a5ca488ae8104fc7e8884cb1d19de4816bf71ebf6a36823",
+    "root": "head_mount",
+    "rune_surfaces": {
+      "conduction_rune": {
+        "appearance": "导魔回路 · 蓝色流光"
+      },
+      "destruction_mana_rune": {
+        "appearance": "碎裂晶核与断环纹 · 锤柄赤红流光",
+        "surface_materials": {
+          "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/DestructionRedImpactV2/M_RuneboundDestructionRuneSurface.M_RuneboundDestructionRuneSurface"
+        }
+      },
+      "erosion_rune": {
+        "appearance": "侵蚀裂纹 · 紫色渐隐"
+      },
+      "factory": {
+        "appearance": "保留原生刻纹 · 不附加符文"
+      },
+      "haste_rune": {
+        "appearance": "疾风折纹 · 黄色流光"
+      },
+      "resonance_rune": {
+        "appearance": "共鸣环印 · 青绿呼吸微光"
+      },
+      "strength_rune": {
+        "appearance": "中轴重印 · 赤红微光"
+      },
+      "swift_mana_rune": {
+        "appearance": "上扬翼纹与菱形主印 · 锤柄蓝色流光",
+        "surface_materials": {
+          "M_RuneboundWarhammerSurface": "/Game/Weapons/RuneboundWarhammer20261022/SwiftManaRuneV1/M_RuneboundSwiftRuneSurface.M_RuneboundSwiftRuneSurface"
+        }
+      }
+    },
+    "slots": {
+      "blade_material": {
+        "damascus_steel": "大马士革钢",
+        "dark_iron": "玄铁",
+        "folded_steel": "折叠纹钢",
+        "meteoric_iron": "陨铁",
+        "mithril": "秘银"
+      },
+      "grip": {
+        "bias_speed_wrap": "斜纹速握包覆",
+        "diamond_power_wrap": "菱编蓄力包覆",
+        "layered_cushion_wrap": "叠革缓震包覆"
+      },
+      "hammer_heads": {
+        "final_toll_soul_bell": "终律·镇魂钟",
+        "flanged_breaker": "破韧棱锤",
+        "heavy_forged": "重铸方锤",
+        "light_drum": "轻量鼓锤",
+        "pointed_hammer": "双棱尖头锤",
+        "star_oath_sealing_anvil": "星誓·封界之砧"
+      },
+      "head_mount": {
+        "ancient_breaking_seal_seat": "破势古印座",
+        "conical_seat": "锥形锤座",
+        "laminated_damper": "叠片缓冲座",
+        "reinforced_block": "厚壁重铸座",
+        "ribbed_light": "镂肋轻型座",
+        "storm_drive_seat": "鸣雷疾驱座"
+      },
+      "pommel": {
+        "caged_agility": "镂笼灵巧配重",
+        "empowered_mana_orb": "强化魔力球",
+        "no_pommel": "无配重",
+        "octagonal_impact": "八棱镇击配重",
+        "star_tide_core": "星潮之核",
+        "twin_disc_balance": "双盘平衡配重"
+      },
+      "rune": {
+        "conduction_rune": "导魔符文",
+        "destruction_mana_rune": "破坏魔力符文",
+        "erosion_rune": "侵蚀符文",
+        "haste_rune": "急速符文",
+        "resonance_rune": "共鸣符文",
+        "strength_rune": "力量符文",
+        "swift_mana_rune": "迅捷魔力符文"
+      }
+    },
+    "weapon": "ue_runebound_warhammer"
+  },
+  "geometry": {
+    "cuts": {
+      "left": [
+        0,
+        -0.0354452141
+      ],
+      "neck": [
+        2,
+        0.842
+      ],
+      "right": [
+        0,
+        0.0345547859
+      ],
+      "shaft": [
+        2,
+        0.78
+      ],
+      "tail": [
+        2,
+        -0.085
+      ],
+      "wrap": [
+        2,
+        0.405
+      ]
+    },
+    "geometry": {
+      "grip": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          40.50000011920929
+        ],
+        "triangles": 25144
+      },
+      "hammer_heads": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 5.303998477756977e-06,
+          "/LayerElementNormal/Normals": 4.796241410076618e-05,
+          "/LayerElementTangent/Tangents": 4.7668348997831345e-05
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          91.60000085830688
+        ],
+        "triangles": 33860
+      },
+      "head_mount": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.0143052097409964e-05,
+          "/LayerElementNormal/Normals": 0.0003356143715791404,
+          "/LayerElementTangent/Tangents": 0.0003353387292008847
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "triangles": 73172
+      },
+      "neck": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          84.20000076293945
+        ],
+        "triangles": 24722
+      },
+      "pommel": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          -8.500000089406967
+        ],
+        "triangles": 17798
+      },
+      "shaft": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 6.476766429841518e-07,
+          "/LayerElementNormal/Normals": 4.795705899596214e-05,
+          "/LayerElementTangent/Tangents": 4.795333370566368e-05
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          77.99999713897705
+        ],
+        "triangles": 12882
+      }
+    },
+    "interface": "runebound_warhammer_modular_v1",
+    "segments": {
+      "grip": {
+        "tail": 99,
+        "wrap": 113
+      },
+      "hammer_heads": {
+        "left": 312,
+        "right": 365
+      },
+      "head_mount": {
+        "left": 313,
+        "neck": 413,
+        "right": 365
+      },
+      "neck": {
+        "neck": 413,
+        "shaft": 238
+      },
+      "pommel": {
+        "tail": 99
+      },
+      "shaft": {
+        "shaft": 238,
+        "wrap": 113
+      }
+    }
+  },
+  "id": "HM02",
+  "inputs": [
+    "FData/ArtProduction/SourceAssets/Weapons/TwoHandedMeleeCombatFix_20261225/ue5_import_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/leap_v3_author_summary.json",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/ue5_import_receipt.json",
+    "FData/Content/ColdSteelData/common-hammer-grips.json",
+    "FData/Content/ColdSteelData/common-hammer-heads.json",
+    "FData/Content/ColdSteelData/common-hammer-pommels.json",
+    "FData/Content/ColdSteelData/common-hammer-seats.json",
+    "FData/Content/ColdSteelData/items.json",
+    "FData/Content/ColdSteelData/melee-gunsmith.json",
+    "FData/Content/ColdSteelData/runebound-warhammer-gunsmith.json",
+    "FData/Content/ColdSteelData/runebound-warhammer-modules.json",
+    "Source/FPSGAME/Production/ConicalHammerSeat.h",
+    "Source/FPSGAME/Production/ProductionBluntCombo.h",
+    "Source/FPSGAME/Production/ProductionBluntHeavy.cpp",
+    "Source/FPSGAME/Production/ProductionBluntQuickCombat.cpp",
+    "Source/FPSGAME/Production/ProductionLeapStrike.cpp",
+    "Source/FPSGAME/Production/ProductionRuneboundFinalToll.cpp",
+    "Source/FPSGAME/Production/ProductionRuneboundPassive.cpp",
+    "Source/FPSGAME/Production/ProductionRuneboundStarOath.cpp",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp",
+    "Source/FPSGAME/Production/RuneboundHammerTuning.h",
+    "Source/FPSGAME/Production/RuneboundSealState.h",
+    "Source/FPSGAME/Production/WarhammerHeadMarker.h",
+    "Source/FPSGAME/Production/WarhammerHeavyMotion.h",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.h",
+    "Source/FPSGAME/Weapons/WarhammerGunsmith.cpp",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_AncientSeal_TargetMark.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_RuneboundWarhammer_AncientSeal_V1.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_SteelWarhammer_AncientSeal_V1.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/README.md",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_audio.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_icon_input.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_model.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/build_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_assets.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/production_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/publish.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/published.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_RuneboundWarhammer_StormDrive_V3.fbx",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_SteelWarhammer_StormDrive_V3.fbx",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/README.md",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/design_rune.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_assets.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_receipt.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/prepare_pipeline.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/publish.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/published.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/render_detail.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_receipt.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_rune.py",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/README.md",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/delivery.json",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_assets.py",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_receipt.json",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/publish.py",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/22/220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/23/236b51073ad627ead96fce9017bd3f184af761b898e16b5248be840a471cba2e.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/2b/2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/63/63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/67/673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/6e/6eb660353f2414b36ae9f43a8eda5347bee2c31d89c229501bb8550854c3f6d1.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/8f/8fc9cf99b955676b49e3db283197c556bdd16a5060c40fa47fb5de772214cd5e.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/90744695131c4668152822e6760cd7be53a85040d291f3899c333a54773d3300.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/99/995fe994c21b5d86c0b16c18ef2939b6f023e8b380b7f897467e514ecd76db36.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/9c/9c8a1cb36c0ff9493f3dbcdd3f7e10c4cbd4903637eaccb1b9a6511a133fbbdd.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b7/b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d1/d1c18f1398aab2372d2263fb062cc1908a79081fd369796acdc80655e1babdea.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d9/d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/f4/f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a.png",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/DestructionMote.hlsl",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/DestructionRune.hlsl",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/author_icon.py",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/authoring_manifest.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/delivery_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/icon_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/install_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/publication_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/README.md",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/author.py",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/prepare_and_author.py",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/published.json",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/README.md",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/author_common.py",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/author_legendary.py",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/import_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/published.json",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/surface_authoring.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/Export/SM_Runebound_EmpoweredManaOrb_V2.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/README.md",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/author_icon_input.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/author_model.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/end_preview_for_material_save.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/finish_volume_compilation.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/import_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/pixel_material_repair_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/production_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/published.json",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/repair_volume_material.py",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/special_tier_build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_bias_speed_wrap.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_diamond_power_wrap.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_layered_cushion_wrap.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_flanged_breaker.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_heavy_forged.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_light_drum.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_pointed_hammer.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_laminated_damper.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_reinforced_block.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_ribbed_light.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_neck_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_caged_agility.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_no_pommel.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_octagonal_impact.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_twin_disc_balance.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_shaft_factory.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/adapted_exports.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_adapted.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_factory.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_icons.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/catalog_base.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/delivery.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/exports.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/finish_publication.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/icon_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/import_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/interfaces.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/prepare.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/publication_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/record_delivery.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/register.py",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/shaft_runes.hlsl",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/shared_interfaces.json",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/workbench.json",
+    "SourceAssets/RuneboundWarhammer20261022/README.md",
+    "SourceAssets/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/Export/SM_Runebound_StarTideCore_V1.fbx",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/README.md",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/author_icon_input.py",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/author_model.py",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/derive_pipeline.py",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/import_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/production_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/published.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/SwiftRune.hlsl",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/author_icon.py",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/delivery_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/icon_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/install_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/publication_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/publish.py",
+    "SourceAssets/RuneboundWarhammer20261022/animation_manifest.json",
+    "SourceAssets/RuneboundWarhammer20261022/author.py",
+    "SourceAssets/RuneboundWarhammer20261022/author_icon.py",
+    "SourceAssets/RuneboundWarhammer20261022/build_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/delivery.json",
+    "SourceAssets/RuneboundWarhammer20261022/import_assets.py",
+    "SourceAssets/RuneboundWarhammer20261022/import_receipt.json",
+    "SourceAssets/RuneboundWarhammer20261022/record_delivery.py",
+    "SourceAssets/RuneboundWarhammer20261022/register.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM02.caps.json",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/caps.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/author_leap_v3.py",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/import_leap_v3_ue5.py"
+  ],
+  "job": "Rune03",
+  "retire": [],
+  "runtime_tested": false,
+  "sha256": {
+    "FData/ArtProduction/SourceAssets/Weapons/TwoHandedMeleeCombatFix_20261225/ue5_import_receipt.json": "39fd89882dc4862811ee87375fb977f7e13fd2f9a14700a56a9e01f1407ee48f",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/leap_v3_author_summary.json": "f5874257a9f25a363fd096e61aa7a381599cb375643381b20eb03093bfa2f377",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/ue5_import_receipt.json": "9c4ea0af2c5a94cb15341e79b5e5436f80236e8c89376c1f1bc3d05be578c9cd",
+    "FData/Content/ColdSteelData/common-hammer-grips.json": "8d3fc85e778fe9178e396bf9a2f5e9a4203c8f048e80834b6506f7f08db6c4c0",
+    "FData/Content/ColdSteelData/common-hammer-heads.json": "50cea0b2c8ce423643b3c542fc76f4276986c2dcb972de7a2acbbacfcc9feeb4",
+    "FData/Content/ColdSteelData/common-hammer-pommels.json": "04303422c08904d2a188c1d6192b943c38e2f52833f701c56fe2fb5df7144017",
+    "FData/Content/ColdSteelData/common-hammer-seats.json": "330ccc92e1532a956d6acb2aff87d527d078d26e1213017e4b0b8a918f4243d8",
+    "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+    "FData/Content/ColdSteelData/melee-gunsmith.json": "c002532a56acdf84cffeb8c5890bde75c2de3d5136f84f43b26002171358c216",
+    "FData/Content/ColdSteelData/runebound-warhammer-gunsmith.json": "114fa482a7f8c159bf601ad5eaa0bbea3da5d68d4ae96db11a5da9bccc9ef5e2",
+    "FData/Content/ColdSteelData/runebound-warhammer-modules.json": "1a310559b05e47883f0ece467eef245e14e2f52cddcc70a59a5a9d2cf82ed4dd",
+    "Source/FPSGAME/Production/ConicalHammerSeat.h": "db41623d41bfe08cf42cf836f1f7923825133b19036a3250d7ce273cc5c691d0",
+    "Source/FPSGAME/Production/ProductionBluntCombo.h": "6cf42c2afd5574f283ac4888ceec2bc68ebe46235d77bd4c2c2660aaf4e320d6",
+    "Source/FPSGAME/Production/ProductionBluntHeavy.cpp": "cbdaea380f69f336d8ca720cd2d87b11cfc60921570d65260305269781eb1f65",
+    "Source/FPSGAME/Production/ProductionBluntQuickCombat.cpp": "b123f50d6b9f0fa54195eeba7b5cffad7e6652e5b7dbaa2212638febadbf4f1a",
+    "Source/FPSGAME/Production/ProductionLeapStrike.cpp": "ceab1840605ca0385b8232f4133b50af8d515cfc7e9ba3504b473f9ebcf605e8",
+    "Source/FPSGAME/Production/ProductionRuneboundFinalToll.cpp": "f05b54d83bc7cdea32ddf98c9fee1f17d12f2152ac24e5d700631336e1cb5b98",
+    "Source/FPSGAME/Production/ProductionRuneboundPassive.cpp": "eaa92775019fa83afb84aac1743cc93833c5fa097db520bff72c26d5302373e4",
+    "Source/FPSGAME/Production/ProductionRuneboundStarOath.cpp": "68efd808aa71d5ab0b1151d28297e163bbfc1bd74a241d51bf62890becde8e75",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp": "a07dbc17bd1793ef5fc732a24d8bae372d0ceaa216774fdc5fe5056ad7f17b5e",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp": "13492e9e5d9c233aca299e1213afc0ed75a38208472a6cedaee13498effb4b01",
+    "Source/FPSGAME/Production/RuneboundHammerTuning.h": "4e19d1c6b91520a0e4f5d3e5e1a042ed39fa2893bbd09cb2b5898dc944ad9e9a",
+    "Source/FPSGAME/Production/RuneboundSealState.h": "176053439ce784f6f9387610f9c5fb8a96a04397637fece446bfbfdb8daf6954",
+    "Source/FPSGAME/Production/WarhammerHeadMarker.h": "5fd1929ace2da613ae940b987dbcb7593ec3aabdc0ac4433901e92c4390d21a2",
+    "Source/FPSGAME/Production/WarhammerHeavyMotion.h": "715d0b9ffa338f04d2e7afa8b6b8f69e430c4f2ea1f672c37b45439a658f959c",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h": "1647efbd84691354fc452996e92694390d46889e6cc6ca0d7dd58d23955812d1",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp": "f8ac4944c246f58a5b38f1bfe31271b807fdaa0a7bbf437ac23a8b08da82280b",
+    "Source/FPSGAME/Weapons/PojunGrip.h": "406e02587a6465aafadbbe8475a9373afe7325606addf72ec037d24212b1c216",
+    "Source/FPSGAME/Weapons/WarhammerGunsmith.cpp": "8ec90f4e1d6000678b0a2cddd00e374dac2f14577989df97eb09916b3ad74208",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_AncientSeal_TargetMark.fbx": "1a5bedf149aa08c46d73cdca5404fd58cdc091a38a92111b87943712c8798501",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_RuneboundWarhammer_AncientSeal_V1.fbx": "afb64b9d38f6169ac6cfd756a044ecfe7422ea9b23f2e17b1f826cfac040fbe5",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_SteelWarhammer_AncientSeal_V1.fbx": "4dcad718bb9cf5530f6872f8a374eaa26b08d33fe8e886c5afd045359f228c65",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/README.md": "dcc249bc4a7db6c8404b381c3fadbcc6a47b589b71ed2d6385c7df32324dd500",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_audio.py": "d1f871864ed7668f448c48c9027512a84c56b9a44eb7d429ed51ad0ca4304ddc",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_icon_input.py": "3a3433c83610b49ec12e7cb2fe9958f064ecca5fd36b53e399062ac1e577e480",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_model.py": "6a7f279151ac8840e4e816170ebff0aae61e2cbff69b8cf931e893871d4ac308",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/build_receipt.json": "0e207fae2b545ecc06c7c8349034a30845063f2a08eca31934ae8d60bd1c6aa0",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_assets.py": "d6a6fdc13efb939ac61f51c6129d2d0b1aa6010806b329a20d422855642dcfc6",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_receipt.json": "e26b94db71ebd60ae7fe20d4396a57cd1ea9424e77cd037a3256757742c5602b",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/production_receipt.json": "1a08b39b561c5cabc98a1ccf6db54fba085c6adba31b13131058db6c0ffcfd5e",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/publish.py": "76ef1068fd86b1ac9f0cb2a1aef73b7541811e1c23764119cf20cb61e0a48d0a",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/published.json": "4180206cdb1c17e0b6c6dd640e35c77a99647ea05539e57961793e9184bfa5a6",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_RuneboundWarhammer_StormDrive_V3.fbx": "758adc94c2d6f003ae0699e8d2d74b924af6ac9a1c01ce3eacc1554df216808c",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_SteelWarhammer_StormDrive_V3.fbx": "05a4b5ac9437f6424548e934f2b994f15fdaf924826636aa44e6f4d86a12a6ff",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/README.md": "a5d939a1fa6dfde267579485a019587788bf9cecd006f0ce2bf25b722e7e7173",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/design_rune.py": "b3db3cf93ba94c5c36cb5b426a4124bb6eb41689a312ac3e58018590d3eda67d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_assets.py": "12377947e9d8d2120a1d63e126360146fe0a035bfdf6342b10470ed78b8baa78",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_receipt.json": "e4ed0a8fc79c610966fbf3ff87d335b9574ece751c2da98f8949a7a66e28c12a",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/prepare_pipeline.py": "df5a0c319860fa37b833391cc0b490f049928bfa92d04c3e0d3eefecba73ba58",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/publish.py": "c75e2f7ecb82d9f5feefc46bfc68e11c91df43bbd5d20bfc84b5641cc6bc2b5d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/published.json": "3e5d7aa034f04de4eb1a589d81f1b6560e9469a9b1777469e14af7c51cf32d8d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/render_detail.py": "76686438a23adc0e2073a0af5066ba6bdee772d6b4e66322aedfb84b11877b31",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_receipt.json": "d6255d9fe1f8d7c7ba1657f071e2b117d10eb09169ced598555f1f8507d0d651",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_rune.py": "124a18772296edc556cb79d805b25f08d5da17aa4a0b9b7aad0f7ec363af1860",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/README.md": "a90fe83fbcb12f15cfe44871d4a6934f3cf32b219000ea411483d24948b7e415",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/delivery.json": "ee01d0479cd25c122fd440a920e367cc799d1474e927eed58ee661128ffdc797",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_assets.py": "2f2dd6946e34d91f1a38520973b45656da3ef384cdbd69d5c577a8bc08002125",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_receipt.json": "c87f1f486f04d89d7779f6ea66c6952e1934403e628778da5f2bc5049f8c6593",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/publish.py": "095016359cbcf16b13b22af1edd0c2bc99b9d856731f6d01dc4029aa03856e42",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend.rebuild": "34566be5fc3f769f2191288f99a62ba0d136b008bbe8e0fd1fb99b92705603f2",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend.rebuild": "c298b580201d61cdba259f9798efe10747c862697447f1a7236c5617aa4ec6c5",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend.rebuild": "c52247f7c219e9a62c5a0f3ae4e40f7f1b366031a755807f29394666fc434480",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend.rebuild": "72a897ebc8ca32da2dafec43e93314daed0ac8842c700b5d54ba3086ee885ce5",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend.rebuild": "2d1cccb6128d9b1403316ef2cf94d2030b5cd424dfe308f230a33ed9c870fa6a",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend.rebuild": "0e2655ddab16e8ea273edcef89abc2b43ab999a0074c4768e96ea54728eeac6d",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend.rebuild": "a8afbbadc971d9b79abcc0704f2d7426c0b00248dab9f79cca8f2ab437846060",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend.rebuild": "b468ec9b1f6474cf68087f3f54f6794e86c7b40de949556d5470a6ef17bb24b2",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend.rebuild": "14fd69e3e192a9a20602f658e99c003fd20bbe41901d4f4b77fdad5c543be1bc",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend.rebuild": "1b3202bd00c4b8391ad3efd3a165d175ef48c7c4dd704a1a891c6c9a5b44d95e",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend.rebuild": "190aee9224cdf4a74f9edd235cf8263a4fccf225dec0f09e3c3da37e0a80e0e0",
+    "SourceAssets/ProductionMasters_20261228/Recipes/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend.rebuild": "33139d5c197a1f2059027e80764e0b4a36635b436233d6764796b7788c73d13f",
+    "SourceAssets/ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c.png": "076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c",
+    "SourceAssets/ProductionMasters_20261228/Textures/22/220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6.jpg": "220fef7042dfe664461bd9514cb6960a284b251e160fa66305a242c61831c5c6",
+    "SourceAssets/ProductionMasters_20261228/Textures/23/236b51073ad627ead96fce9017bd3f184af761b898e16b5248be840a471cba2e.png": "236b51073ad627ead96fce9017bd3f184af761b898e16b5248be840a471cba2e",
+    "SourceAssets/ProductionMasters_20261228/Textures/2b/2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28.png": "2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7.png": "6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7",
+    "SourceAssets/ProductionMasters_20261228/Textures/63/63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2.png": "63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2",
+    "SourceAssets/ProductionMasters_20261228/Textures/67/673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a.jpg": "673ef7ad1282baed3b02f460517ad1da4abf6e31be9e9ce98103d6d88ad11d1a",
+    "SourceAssets/ProductionMasters_20261228/Textures/6e/6eb660353f2414b36ae9f43a8eda5347bee2c31d89c229501bb8550854c3f6d1.png": "6eb660353f2414b36ae9f43a8eda5347bee2c31d89c229501bb8550854c3f6d1",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122.png": "89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122",
+    "SourceAssets/ProductionMasters_20261228/Textures/8f/8fc9cf99b955676b49e3db283197c556bdd16a5060c40fa47fb5de772214cd5e.png": "8fc9cf99b955676b49e3db283197c556bdd16a5060c40fa47fb5de772214cd5e",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c.jpg": "901c629f7aacf5d1e54d2b0099c9292bfe1e292b7631534e6e83dea7598dbc3c",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644.png": "9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/90744695131c4668152822e6760cd7be53a85040d291f3899c333a54773d3300.png": "90744695131c4668152822e6760cd7be53a85040d291f3899c333a54773d3300",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc.png": "951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc",
+    "SourceAssets/ProductionMasters_20261228/Textures/99/995fe994c21b5d86c0b16c18ef2939b6f023e8b380b7f897467e514ecd76db36.png": "995fe994c21b5d86c0b16c18ef2939b6f023e8b380b7f897467e514ecd76db36",
+    "SourceAssets/ProductionMasters_20261228/Textures/9c/9c8a1cb36c0ff9493f3dbcdd3f7e10c4cbd4903637eaccb1b9a6511a133fbbdd.png": "9c8a1cb36c0ff9493f3dbcdd3f7e10c4cbd4903637eaccb1b9a6511a133fbbdd",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg": "9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1",
+    "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b.png": "9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b",
+    "SourceAssets/ProductionMasters_20261228/Textures/b7/b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8.png": "b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8",
+    "SourceAssets/ProductionMasters_20261228/Textures/d1/d1c18f1398aab2372d2263fb062cc1908a79081fd369796acdc80655e1babdea.png": "d1c18f1398aab2372d2263fb062cc1908a79081fd369796acdc80655e1babdea",
+    "SourceAssets/ProductionMasters_20261228/Textures/d9/d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49.png": "d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg": "db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg": "e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98",
+    "SourceAssets/ProductionMasters_20261228/Textures/f4/f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a.png": "f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/DestructionMote.hlsl": "9d7f0de5f39bb8db39971eacddfef5ec0f059045583b23676dfa814bc868a129",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/DestructionRune.hlsl": "241c17b705ee6b91858c8e52356ef43d13a989e7205f34400dc28efb378ef6af",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/author_icon.py": "d69d892536c1352de5d9e6fa66a2e3c53e0fe16bfbaad78f8d3ba83e04ab0b8b",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/authoring_manifest.json": "93200880f64ba5aa41fd1524f71aa9c07b1450d5258d61404290ba29f3815f44",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/build_receipt.json": "91336d2879b5daea1acc5a21f06d3d39a2aa0805d566bc2e3191bc86f12a7b2d",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/delivery_receipt.json": "71b7ffdf07aab41e54b70c9f9c0d25bb4b5432e3327eebd9ea99996fe6b69464",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/icon_receipt.json": "fff9aba4541374e670e23bfa964f933287ff3fdc797e0c742920b2bbd0ce15d1",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/import_receipt.json": "5826a0b4ae03c143f9b20031b35f7e02bdd2a57ad65201bc5038221c8612162d",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/install_assets.py": "788f986a2515297307560e55068f5744321e4b49fe8cf557f396ef5f277297ed",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/publication_receipt.json": "cfd137ce42b8845f0da351fc287c940bc41927000d230d5007cfd6956a6690ed",
+    "SourceAssets/RuneboundWarhammer20261022/DestructionManaRuneV1/publish.py": "3ee181aac62f9499fbc88bcfde4e0568f689f842c309b8e2884c7c90def0a940",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/README.md": "2f766e4cc6bff8c2baa886dd9826325562276f490712d4e005313b5b68827239",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/author.py": "b8e91e9a1f5a506ce7cfeeaf6d8310eb3dcdbe2ae16c6f5eea5fbb043750a23f",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/build_receipt.json": "eacee5e4b3c1b30332e89fab6734d1cda8a0ccb5db3764785fa470aa2d86cb57",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/prepare_and_author.py": "0cdf3e52237b8c6dc263ce580f0246c6bd214fe88ab691d355be3ef7e4f803cb",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/publish.py": "c3e8837868c6379c3f26b04c901e8a8467a46f2862c936abb1c378c6e3a7bfa4",
+    "SourceAssets/RuneboundWarhammer20261022/FinalTollDirectReuseV5/published.json": "285a3fa7f445df453e40761b36af664e3156b1109f3563b9f7ea1d05240fc996",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/README.md": "b66960d7a7d5d0b8ea1594feb1e4e50e2c4d3129abe259849eaa9989d7f6a092",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/author_common.py": "c51f88d15e35bfc65737b3345a9a834ca5a50977c3116836af3c972e16421ecf",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/author_legendary.py": "e63248cbf9da1555d73200fcbd95ff968aaad4db4bb34763a5baf52ad2114574",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/build_receipt.json": "c4e7fad7f280d99de1ece301ddd09dbaff4b1552a983656ce9d64ae3674e2a5d",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/common/RuneboundHeads_NativeRunes_Editable.blend": "69b2bf5a1f8857f737dbd645724fd956a82a2951d3055c3f3d5d656832e8f435",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Assembled_PBR.blend": "332f2df2bb7dec9f9c616d0a8051d04f853340710115dba4845277a5d85127bd",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/final_toll/FinalTollHammerHead_Editable.blend": "5599061742c17b7f739c70554fb1d4d0c7181bbc3cb9424979b38cd72e9c2ce3",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/import_assets.py": "de496399cf912e711425feee67b6e078dbdb8f0982980a2fd308556a7fd95f68",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/import_receipt.json": "bd3ca96f70da619777e6768064c0dd09d4959e7a6e96469936017c9b286fb4e9",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/publish.py": "2ee577a7242634136c5d2b2573ebaebad2f23f06a0c11578994c1bcd9873dd7d",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/published.json": "45a6562706faf73fc0d688559f3c5666bb425ab4c320e19ded6179e218fa3d8a",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Assembled_PBR.blend": "779123c400bc52e60f0a1e1c4d5cde025896453f686b059b52fcdad1ccd444e5",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/star_oath/StarOathHammerHead_Editable.blend": "6978f8f5ca3543fa170105ec2f9f4b62eae9e2b865b4d60049fa687747c209cc",
+    "SourceAssets/RuneboundWarhammer20261022/HeadRunePBRV3/surface_authoring.py": "2a1a5f615ca57d4d0899f4c2d4a851750b800646b79a72e7a6a8a972a614a934",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/Export/SM_Runebound_EmpoweredManaOrb_V2.fbx": "d87710abfc128541cea3ade9ab32caeff23eaf012c53308322d2b22a97d215e3",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Construction.blend": "37286748ada55994bcb15c8369df3485205c2aa6f76921c3f95581bd05267371",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/ManaOrbPommel_Editable.blend": "be9b3c292313f7a10a7bcd8df4d596ba1e11b947dfdd1360616d0f2dbeab0931",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/README.md": "086e41f71415685ff88856c69d05dcf2b8580cb8bbbcb094716010209dd23ba1",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/author_icon_input.py": "2bb673901a5c093ed8221a61bd65602b1d43b6771b2561f0eb992436e23b1f03",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/author_model.py": "d1009e38b27acc46e0f25d0b131ab270087499114b0f9648c34c4f0f42509168",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/build_receipt.json": "903c596764c7aaf4988a72495b54b9c6a5e3bd27378278aeb60fd3f837f5c567",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/end_preview_for_material_save.py": "026001ba92e5c0d3e80334f9f83035f8f001770ba95c1eb5538f3420e850a0d9",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/finish_volume_compilation.py": "4b78334a3b0e455fcb3ef63807c3635e78c26134a58e22f7bfe3dba2887f554e",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/import_assets.py": "22bde76c207e75bc317aec0c08a4cac8dae74a7dd8aabe253c9ae360bbc84e6d",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/import_receipt.json": "8caac20b58c66bfc4189e7b07c7b90cd30ca189bcd8386b19fb0ac24e970ccd6",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/pixel_material_repair_receipt.json": "085e616cb7173267bba4ea2f165cf5ce166012f6d530b9cf2742061e15ebc49a",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/production_receipt.json": "8eea575a93d289102b6ddc9c89279ae6d0af1064cf463449cc4c1a19feec15fd",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/publish.py": "252fea983ee152c3f539f6a16b2099ccbb4d2b1953b5dee7653f490420ae9409",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/published.json": "cbc334d47e58509f6facb5f3ce4287b3f83de7e45600fcfa7e61bf81e5798918",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/repair_volume_material.py": "aff456d3be7ab8d0c76a8c8883ea0d21b12b3089f1893cc4c3fe987af5794614",
+    "SourceAssets/RuneboundWarhammer20261022/ManaOrbPommelV2/special_tier_build_receipt.json": "7a2d920078e4410e1a1041f1f01f23a13629ea92f53ea0803569888e2e83d08b",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_bias_speed_wrap.fbx": "b698c2199bf95c3fd740e374888029510a2e5792034cc98632a2b391c1169cf7",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_diamond_power_wrap.fbx": "920145a7334a1a0184aa733c0ff9a518d96a5dc6778ea311a638b78894623dd6",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_factory.fbx": "437b1bdfc4044c6f936d31730106c4368ab6a1cd21b63c8592c2a1066c291c27",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_grip_layered_cushion_wrap.fbx": "c767142edf72653bab0edde950af7fe6be44e97f8532c8b7cde155b21f9564f5",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_factory.fbx": "c94d2d28b8d7cf7d27555bf69fd7ad0f6f8760741ca79fcdd0746bd95e0cab32",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_flanged_breaker.fbx": "7076946983c405970e34186d50c1605e3169dd277cc649a6a09a0218510fff05",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_heavy_forged.fbx": "22c37052ccc73e006b96eaac24364ace3e19a1ab0a9f8be996ad6d44492daa82",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_light_drum.fbx": "274f5dad2ae825bda29406bf6116e9a9c3b1024bd7106149e65a94cc98b42148",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_hammer_heads_pointed_hammer.fbx": "409d9e08baf30ad49340dfd929aa912581df6bebeed361365f3f75f2683dcbfc",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_factory.fbx": "90d5f7fb8a4c7c665da701b1916496157025eb91e59441602701742f8ab08027",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_laminated_damper.fbx": "b4a8116ec39fca9de71ef20f2b3b10a64288762fe58f959c620481122b4ad346",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_reinforced_block.fbx": "b72a3c8b8bf4e5fa3a69286a1ba01b5e97954234dc6c4b93309761bdd8fdf779",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_head_mount_ribbed_light.fbx": "0966da1fbac49088dc91c07fad30f0d7c16d88d1552b450b4f229c08ead3933c",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_neck_factory.fbx": "00bb7f9bfc2a952d8042f32b44c8c0314e5411cde48fd89074839ab08fd549b4",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_caged_agility.fbx": "543ce3e6b3d2b5e8a8f1bb5aaeaac9cfc5b131e4a55f901609a81ac15db21fe2",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_factory.fbx": "d4a14a22c535ff524738a4a0de2fce8a0f8e1805d3dc1b6ce0a11e82cb99ff0e",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_no_pommel.fbx": "7f1dd039863fd5cde2549390bd6a422e6a738fd47ecc1c0082a34868f33b63de",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_octagonal_impact.fbx": "6eb1cf00900bc85fac87df853ba78d2bc81a3c9ab0d0af077f2986b758296c4e",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_pommel_twin_disc_balance.fbx": "e61919a35149ec8597ad9113dab5982a8ff0ee0447c8b047358eaaba83acdfeb",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/Export/SM_RuneboundWarhammer_shaft_factory.fbx": "3a3cabf5d865b152ca93ced97a1955bc404dc3dc056e4c06d97a50a64c8a7e67",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_Modular_Editable.blend": "23d47ae9d30d110c61abca6c6fa52fce91d74c4aa405c1ce9610e09343709d96",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/RuneboundWarhammer_SharedParts_Editable.blend": "31f7587e40d2fb00285d670683541dc8681c95ebaf830f037df68a5fbcbaacd2",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/adapted_exports.json": "0ffa0fbbf1ba453a3349cca754cdfc434ecf8f0ab6ad51f0b9596419064e97e8",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_adapted.py": "c11a4802d525d5841b4708bf91c6e46a3af567a845bffc388604993a069a2987",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_factory.py": "70cc6b856c0f4146164ebebe66e886408bab21b8032c87d86dcdcfb656c0d170",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/author_icons.py": "ce538dd0d243ee0a2511dd67e0024db012962f7daacccc803cdaedfe4986d6b2",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/build_receipt.json": "e365acddf4e99bdf1d048cb2a7bc2fa10d0236b5dba6df0266c74a19a502976a",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/catalog_base.json": "3e19072bdbfe8daefda42e2f688293a4e5f2fa8b8fe06bd576f1aa66e3a56877",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/delivery.json": "6b246bb2ff8f94ce954621795bb53b0aa61694d3c9079ba8a4690acc3d699efc",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/exports.json": "db4201e8d06c38856afc8c683042a7386400d9622924ec0b039f12f9ef4bcabe",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/finish_publication.py": "1f71e7a6a0a67d0bde512a9d4eacad59b17f933f32cc87334004527e554db2e4",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/icon_receipt.json": "c3c6ecf45a6c0c3254525e437e8fa44a5a87e37b4b460d325b209f698742d7f4",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/import_assets.py": "0f024bec2389e1b1642cfb7249abb4fa56daa4c980eb51cb99d06e8eeb60adf9",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/import_receipt.json": "fe06a116afa614ac746daee3bf15ab69f21e020a28ad7c3526c726752c607729",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/interfaces.json": "231b2a793dbe7f080cbf295511055f2a8d4bb54fe96dcd8ddeabdb76a44d3e11",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/prepare.py": "fe03940c9cf5370b18ed5a92a5afc0e9bee47921d4240cf66664466c44bcf026",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/publication_receipt.json": "094b2b11e31ccb1d6fd2f8150ec6e1fb27ff0ebdddecf5349bff3d4b597e332f",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/record_delivery.py": "76eb52db57c0891f5e5486dbe614bdd5401922b64cbedf5ae7827acbc060e6dd",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/register.py": "03cae3e58c5dd8c6a8c4a2e574316042322f36a57ef4de64cfed06c185a0b460",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/shaft_runes.hlsl": "294b5e3a89fec47b7b14e365d5f3c3d9a2c7132449ab31b79a76645197897578",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/shared_interfaces.json": "96edac4cecb0154b0739782a0a3703c4975c011e666067c40a531ad907e947c2",
+    "SourceAssets/RuneboundWarhammer20261022/ModulesV1/workbench.json": "fce6088546651408ec7cef1e512ccc2cd38423ea56a0943881f6930064625114",
+    "SourceAssets/RuneboundWarhammer20261022/README.md": "6d8c26ed9f692c6bccbd432d71220ed3a3491d9a5c8863c5ec5ac05e1bbedb50",
+    "SourceAssets/RuneboundWarhammer20261022/RuneboundWarhammer_Editable.blend": "24251564dc0eaf040f413216f789a824d3aabc6074af9300778f0001edab5159",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/Export/SM_Runebound_StarTideCore_V1.fbx": "6cf7b322bd69ad7a1423551e2b73602b4301e1be92070f3ba2cba1a386b96009",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/README.md": "e5fa80063647ededda072ef2b195a50c1d9ed3d79db35be89de6c4aac2e80cb3",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Construction.blend": "6af1bb61f352146c191f126be7d50f1db72624e912f18c8a1ff9349bf3df954b",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/StarTideCore_Editable.blend": "e6be98bde3508c93d32ce40ef0306df2bfebdf775c38ee98da7d3a9928f9707e",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/author_icon_input.py": "027d40d9a6af6d09c85f525a2630c06fe6a5ff1abe6dba275029c40985176774",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/author_model.py": "1880f2b61f0f6a8c2be2183ab407450a38c2e0c3c02efdcf25d34873acfb1c7f",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/build_receipt.json": "229e71e55fa11f99b0bd79945ef3a2df8f383feab4b44f61ddb4a6edc28ed164",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/derive_pipeline.py": "e8643c1f9542525d18683e48ac073d2e4b2681c18f85995fe1e7a4e58e9ecc18",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/import_assets.py": "b6ee55c9772f21c763bb89514f2c5f2bce54b9869d23649a9826350ab8186885",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/import_receipt.json": "a4e11a2138bc76f8fa3d624eb44fef466c7eecd333634e763189720258aaf03b",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/production_receipt.json": "0f68cdd3c3667e95bec9f4c2b40f03e69fafd946a208e400a343974c7d65dedf",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/publish.py": "616db8db4b8f210562d582f193c2368e99330976a985d0e32b6638dcb8d0ad4b",
+    "SourceAssets/RuneboundWarhammer20261022/StarTideCoreV1/published.json": "3912b4293e807777fc9aefc3521677525e0f6fe2b668db1062828fb4d8d4987f",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/SwiftRune.hlsl": "9e39fa16d5dd10b7fce98baf9b690eb8da2b3923e6937ae941e9029cad86af92",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/author_icon.py": "d901c1fd93506910c5b5333e92b7b94618868ba0543ce82e17e391d032d3fdd6",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/build_receipt.json": "72174895bc95969d7ba4b1ddfd7fb0141e9405eafa3ed3982a022d0872e05669",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/delivery_receipt.json": "f99cd1e13a4f274ebd9f2e1b928ca1a216f6e8b0602b90db20e3a91e0891a448",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/icon_receipt.json": "f1b5aacc311dddcd3da0230eff4c00f198c522aa793757b34fb8a308f9af1cbc",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/import_receipt.json": "1af3a5686aee3dc7e959edba6f734ad9e14ea5db9760da5463f63bd99227b3a2",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/install_assets.py": "a25dc341864ff2c9fed15583418030260f7b27b0357100d9b515a7c1828a124b",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/publication_receipt.json": "9075b18181e6fb1bde9eb211a773b0a2125e06ebb90513f59b74316f295cc911",
+    "SourceAssets/RuneboundWarhammer20261022/SwiftManaRuneV1/publish.py": "765892b82319e7560177adebb43eabcdadfbf448c660f104a2defa222e43f263",
+    "SourceAssets/RuneboundWarhammer20261022/animation_manifest.json": "b7bcf9559c59bb3279512f9829c2e85f76b3cf2ca51cc4dbbc1689e3ee2a4071",
+    "SourceAssets/RuneboundWarhammer20261022/author.py": "2030ff00fde41ee9c3c1f64a1fa387bd0cab2019aadd831930c363c836af0e8e",
+    "SourceAssets/RuneboundWarhammer20261022/author_icon.py": "81bed74033d1f2aad9b6dac265ac2547d2d19f0e7ee375ee6952e4ecab29ba03",
+    "SourceAssets/RuneboundWarhammer20261022/build_receipt.json": "79f8ba8dd51581cb92fa430baea95665a33e0ee52b980ee99aff87a7c95baf67",
+    "SourceAssets/RuneboundWarhammer20261022/delivery.json": "b76f2b980284b0b6f78793cece2d11dd5e8ca6ed81f8a8b61e4147128135f520",
+    "SourceAssets/RuneboundWarhammer20261022/import_assets.py": "065cdd106be377260e257222c11a80bd536bad5de61054e21bc7bd945d8c9425",
+    "SourceAssets/RuneboundWarhammer20261022/import_receipt.json": "00e5e50cdfe1aadece159d55c1d1bb9eacb38e81c2ef55abd569f69cda1fe5f2",
+    "SourceAssets/RuneboundWarhammer20261022/record_delivery.py": "1b9063e85b67678cea2cbb2f7869830cb23953c8bee4234eb9ee893a82512b4d",
+    "SourceAssets/RuneboundWarhammer20261022/register.py": "d28f1dd863a0a21edde8b7dbdb7baff88c8a79dc717af40dda678a617ca3f518",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py": "46c692de8ec5f5843e58153fbc9ee9e76654853d5f4a9ff62b10cc933c4d8d24",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM02.caps.json": "d833bcb8bb558d090263fcb1461ed49afb48e86b137044b6a89509d9343ca842",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py": "d05ee49e460d9434580ee17dc0bd674b66fc8017d14015f9b372d5d377dbab34",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/caps.py": "1d361de46619023f2dda1163eb5feaefb0c5fa9d342c243b6cc75c8e69595827",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py": "3c57b9ee4d18cfad3d3f33e7f5c9df290f10d7f0e826f3e7ce63f1dc6d02420d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py": "4cd8c8a158b32971f7b685f038aece11e235bb567df990cd0ba1d7c39c09fbed",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py": "3b618350f6f4bfbf64552c7d87cd121ebb7b0b56ed6604013b4cf4b01a848da8",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py": "a199f2d5f5c638c1205b1e7b15dc66a0c5b5d2f6530e0207e8303b4b23539b1c",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py": "778cfa78739a6e2ac3f036ba82bba1d5c63dd1af74e3ced2c5230cc00a8c5524",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py": "7cd5fc04fd057121de3e862204e7e18af998922719b39c726f114703e729c191",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/author_leap_v3.py": "147be8a50073cb8a66dfbcf8deb8e1aae8051711c4efff0fd94fe7a6a385ad6c",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/import_leap_v3_ue5.py": "710787648bbebcc2f1cd7b814d2dbf03e095bd8a56be22c5ae792fffa2d48269"
+  }
+}

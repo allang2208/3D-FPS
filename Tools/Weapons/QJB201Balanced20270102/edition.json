@@ -1,0 +1,26 @@
+{
+  "id": "LG-MG03-LOD-R01",
+  "version": "QJB201Balanced-20270102-1605",
+  "target": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip",
+  "author": "ArtProduction/SourceAssets/Weapons/QJB201Balanced20270102/Production",
+  "dataRoot": "F:/FPSGAMEData",
+  "baseline": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+  "baseReceipt": "Project/SourceAssets/LMG201GripSolidJunction20261007/install_receipt.json",
+  "legacyCatalog": "Project/SourceAssets/ProductionMasters_20261228/LongGunEditions/QJB201.json",
+  "universal": "dca2603bf020cb2991d7ff82c0a2c7bfc9fae954a3bee55f15b1340cbeec8d15",
+  "screens": [
+    1.0,
+    0.17,
+    0.075,
+    0.031
+  ],
+  "materials": [
+    "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730",
+    "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+  ],
+  "manifest": "6ad6e8f1a150199e1b2dbfc1901ad91680ffc95f8567d6cb8f5c0ff6ad327328",
+  "form": "October 7 dedicated junction. Keep current UGR2 for all standardized equipment. No route or gameplay changes.",
+  "replaces": "b8f09eaa1379d8e40bb328039c4425ba17409390596c347229b552d5e893698a",
+  "triangleCount": 133979,
+  "refinement": "Rejected new microtriangles below the source minimum area and near-singular UV0 collapses. Original boundaries and attachment coordinates retained."
+}

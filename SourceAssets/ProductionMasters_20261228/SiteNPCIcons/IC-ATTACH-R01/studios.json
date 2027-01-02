@@ -1,0 +1,6856 @@
+{
+ "id": "IC-ATTACH-R01",
+ "studios": {
+  "ue_qbz191_stock_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_Part12": {
+      "geometry": "3fa1ee20eda3aceac14ba8b8337b92672dc4f7835dc50f36e744bc89f83b3ba5",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_FactoryStock_Metal": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Body_BaseColor",
+          "2922f3d119523fc6190ba334a9aa9efececce6b703b0b2f4bc53a6c8ac3e16ea",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Body_ORM",
+          "41e089b29ffdbfea2a0227d96bd450ea3a1d8717f4dec3eea10d7a67783b9124",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Body_Normal",
+          "1f52e4b5a8f675ccb6f9fbf74233202d6783f7c2b0d8f71c626b591abac9c5ad",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       11.713719,
+       0.0,
+       0.0,
+       0.183021,
+       0.0,
+       11.713719,
+       0.0,
+       -0.566236,
+       0.0,
+       0.0,
+       11.713719,
+       0.865891,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 406,
+      "type": "MESH",
+      "verts": 205
+     },
+     "Icon_QBZ_Stock": {
+      "geometry": "331de82b7fa5aebec17761ee8803d8aaf27dc0a71cbf493b322a7da45fc37ea2",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_FactoryStock_Polymer": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Polymer_BaseColor",
+          "6b55a93e1817a96f5c51e6bbd3964fc563552195e7c436ec137018935b949511",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Polymer_ORM",
+          "49756f24ed01fb7cc47f75489e0a1aa8030493a8dba17f798b52f3d03b806c31",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Polymer_Normal",
+          "90695d2114dcfe6179623075103ae7787a64c1de069994ae15d7bb6ffc8a9f93",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       11.713719,
+       0.0,
+       0.0,
+       0.183021,
+       0.0,
+       11.713719,
+       0.0,
+       -0.566236,
+       0.0,
+       0.0,
+       11.713719,
+       0.865891,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 4140,
+      "type": "MESH",
+      "verts": 2070
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "ff9e289b3d5758da4191d3c8042977e3c6f756c375d8ec0b2a486cdc8cf1d631",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_stock_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_qbz191_magazine_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_Magazine": {
+      "geometry": "a8cb786feaabd4bf58f55772614a095904f39cf1dc7b201df6f8cfc4c3e16010",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_Wear_Magazine": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Magazine_BaseColor",
+          "1faaae07a7dfbfc528aa5afe4d8ee99b2c8e5107d0b510b29b33eb8df1381389",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Magazine_ORM",
+          "ba70b574f20f0c8da454d1e38996760f11847139014568f26df75990c8f93db5",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Magazine_Normal",
+          "7b9979dbfc73bf3eec56f6922d6d7355b61fe6eafcef64b980eeac68fb8edc33",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       10.750627,
+       0.0,
+       0.0,
+       3.181798,
+       0.0,
+       10.750627,
+       0.0,
+       -0.518269,
+       0.0,
+       0.0,
+       10.750627,
+       1.599324,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 9864,
+      "type": "MESH",
+      "verts": 4934
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "2259ef8ac684976040b70200041632cdf919c3c0eddfa35de408463166b8ff39",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_magazine_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_qbz191_reargrip_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_PistolGrip": {
+      "geometry": "5463d15487507cea98d9063b427299d0710e61dc319a1dc61dee5a35f1795455",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_FactoryRearGrip": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Polymer_BaseColor",
+          "6b55a93e1817a96f5c51e6bbd3964fc563552195e7c436ec137018935b949511",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Polymer_ORM",
+          "49756f24ed01fb7cc47f75489e0a1aa8030493a8dba17f798b52f3d03b806c31",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Polymer_Normal",
+          "90695d2114dcfe6179623075103ae7787a64c1de069994ae15d7bb6ffc8a9f93",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       18.801584,
+       0.0,
+       0.0,
+       2.23496,
+       0.0,
+       18.801584,
+       0.0,
+       -0.907319,
+       0.0,
+       0.0,
+       18.801584,
+       2.462966,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1606,
+      "type": "MESH",
+      "verts": 805
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "b575b7e3c661b8ae98fc3ea6b5ff78cba5573d83c3fac592264d08f3b2f09190",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_reargrip_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_qbz191_barrel_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_Part19": {
+      "geometry": "b981f1f4388941ed76580197a4914aa0b8505fc3ffc9e89d942031e96b7accbc",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_Flash_Hider": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Steel_BaseColor",
+          "e244aef9e1b8476c21921f84c45a5e21921d663cd603bcbffbab835a95558907",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Steel_ORM",
+          "00ce2038ca87e806cc151767838e667a7685e20f2cd8e5a689188682c6acbe18",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Steel_Normal",
+          "04b65865d3fde7d3800034e17f55da59131a89f9d64d09ad99e18e6eabbb6c7f",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_QBZ191_Wear_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Steel_BaseColor",
+          "e244aef9e1b8476c21921f84c45a5e21921d663cd603bcbffbab835a95558907",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Steel_ORM",
+          "00ce2038ca87e806cc151767838e667a7685e20f2cd8e5a689188682c6acbe18",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Steel_Normal",
+          "04b65865d3fde7d3800034e17f55da59131a89f9d64d09ad99e18e6eabbb6c7f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       4.925222,
+       0.0,
+       0.0,
+       2.47449,
+       0.0,
+       4.925222,
+       0.0,
+       -0.237096,
+       0.0,
+       0.0,
+       4.925222,
+       0.229561,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 5734,
+      "type": "MESH",
+      "verts": 2857
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "1a6888ec7ecf5b10d712af7a49812630277b0a6e106d38e3219a8f1a7b370caf",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_qbz191_muzzle_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_Part19": {
+      "geometry": "210e72dfbe78b69d0e88028085200a49b1523f9e7d3faa519173a544ee5fb93a",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_Flash_Hider": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Steel_BaseColor",
+          "e244aef9e1b8476c21921f84c45a5e21921d663cd603bcbffbab835a95558907",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Steel_ORM",
+          "00ce2038ca87e806cc151767838e667a7685e20f2cd8e5a689188682c6acbe18",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Steel_Normal",
+          "04b65865d3fde7d3800034e17f55da59131a89f9d64d09ad99e18e6eabbb6c7f",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_QBZ191_Wear_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Steel_BaseColor",
+          "e244aef9e1b8476c21921f84c45a5e21921d663cd603bcbffbab835a95558907",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Steel_ORM",
+          "00ce2038ca87e806cc151767838e667a7685e20f2cd8e5a689188682c6acbe18",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Steel_Normal",
+          "04b65865d3fde7d3800034e17f55da59131a89f9d64d09ad99e18e6eabbb6c7f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       26.631897,
+       0.0,
+       0.0,
+       17.787428,
+       0.0,
+       26.631897,
+       0.0,
+       -1.282035,
+       0.0,
+       0.0,
+       26.631897,
+       1.125923,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 4151,
+      "type": "MESH",
+      "verts": 2079
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "6e3262d7c55ac49e442dd1eb52fd731e0812ca910c6d14fc8c5653d39c3754ed",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_muzzle_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_qbz191_optic_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_QBZ_Sight_FixedMounts": {
+      "geometry": "f43edd5b3292004d2b16c607a748163cb37029ff453b3b554903307e1e00ae8d",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_Wear_Sights": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Sights_BaseColor",
+          "ad2e49ef1edd722a44ab2ae2081ca5756fadba9a27ea13fb8314e54864f10135",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Sights_ORM",
+          "37abd33bf9beb9950cbb20fd923e24bdd0312b60fb11990a6ff2fc2c8ccd8e60",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Sights_Normal",
+          "a0b76d41d644f731a8fa4f8a1a51769fd33fb7b31d7689f94687b1597c6dc3e8",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       62.158119,
+       0.0,
+       0.0,
+       8.361291,
+       0.0,
+       62.158119,
+       0.0,
+       -2.996557,
+       0.0,
+       0.0,
+       62.158119,
+       -0.593871,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 872,
+      "type": "MESH",
+      "verts": 440
+     },
+     "Icon_SM_QBZ191_RearSight": {
+      "geometry": "fdc5ab267e0da470caaddf184aa7179992a653c67a4443595f94444600fc3132",
+      "hidden": false,
+      "materials": {
+       "M_QBZ191_Wear_Sights": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_QBZ191_Wear_Sights_BaseColor",
+          "ad2e49ef1edd722a44ab2ae2081ca5756fadba9a27ea13fb8314e54864f10135",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_QBZ191_Wear_Sights_ORM",
+          "37abd33bf9beb9950cbb20fd923e24bdd0312b60fb11990a6ff2fc2c8ccd8e60",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_QBZ191_Wear_Sights_Normal",
+          "a0b76d41d644f731a8fa4f8a1a51769fd33fb7b31d7689f94687b1597c6dc3e8",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       62.158119,
+       0.0,
+       0.0,
+       8.361291,
+       0.0,
+       62.158119,
+       0.0,
+       -2.996557,
+       0.0,
+       0.0,
+       62.158119,
+       -0.593871,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 2604,
+      "type": "MESH",
+      "verts": 1312
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "7c5348124d9f7fb0c48663ff6d463bd500e1e5b7addbd0bdc1f0f1f38eac5569",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_optic_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/QBZ191/QBZ191_RearGripSections_Editable.blend"
+  },
+  "ue_dan_wesson715_barrel_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_DW715_BarrelShroud": {
+      "geometry": "b8aa35bbc531cd27ccff934ffc9df2fcafa8958872c0cfb21fd9b4e4fc8ae591",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Frame": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Frame_BaseColor",
+          "ee588d87e3e3412b96485f807039a45d80419a66338e99da1aa0339665dda5aa",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Frame_ORM",
+          "7f056432fe009946b7431272ca26529b9bb96f2cf4ce3999ee832b92c312736d",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Frame_NormalGL",
+          "48c3223383690cebdf87e9a93f7a1fd32ad1ba8b9bc2716be590016589005608",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       13.264243,
+       0.0,
+       0.0,
+       1.981554,
+       0.0,
+       13.264243,
+       0.0,
+       -0.000939,
+       0.0,
+       0.0,
+       13.264243,
+       -0.554271,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 3699,
+      "type": "MESH",
+      "verts": 1907
+     },
+     "Icon_DW715_MuzzleInterior": {
+      "geometry": "120b626a8fb72edac31f62b92d5faa3f4761bebf8c5f424ab17c0b49ce59b132",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Steel": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Steel_BaseColor",
+          "94b8a8703465782a82c081cca298d6330d27884bec0a7aeb9b5791a16b794351",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Steel_ORM",
+          "066d425ba81d0776906ff338d5db61150b9ef6ace6f2a851da8254950118dd04",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Steel_NormalGL",
+          "0a13eef47e1a2fb469fcf0fd175ff8ecfce4df783f2d44d3f441cf345f17b14a",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       13.264243,
+       0.0,
+       0.0,
+       1.981554,
+       0.0,
+       13.264243,
+       0.0,
+       -0.000939,
+       0.0,
+       0.0,
+       13.264243,
+       -0.554271,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 4096,
+      "type": "MESH",
+      "verts": 2048
+     },
+     "Icon_DW715_Muzzle_128": {
+      "geometry": "055e1cf04fd3de5ecbfc6f8555a3f9da41a12f0e7b853887d45d32fbd2a859ee",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Steel": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Steel_BaseColor",
+          "94b8a8703465782a82c081cca298d6330d27884bec0a7aeb9b5791a16b794351",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Steel_ORM",
+          "066d425ba81d0776906ff338d5db61150b9ef6ace6f2a851da8254950118dd04",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Steel_NormalGL",
+          "0a13eef47e1a2fb469fcf0fd175ff8ecfce4df783f2d44d3f441cf345f17b14a",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       13.264243,
+       0.0,
+       0.0,
+       1.981554,
+       0.0,
+       13.264243,
+       0.0,
+       -0.000939,
+       0.0,
+       0.0,
+       13.264243,
+       -0.554271,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 5632,
+      "type": "MESH",
+      "verts": 2816
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "bd9dbf8291018fdb001c6e8ff47cd11f383f5d9a2f9bb9cf7c9715c24c576a83",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_false.blend",
+   "supplier": "SourceAssets/DanWesson715MetalFinish20260914/DanWesson715_MetalFinish_Editable.blend"
+  },
+  "reload_device_dw715_speedloader": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_DW715_LoaderBody": {
+      "geometry": "8411c0df9de88b698a2dbafa4ce51514bb12a5f17c96336dfef480a91b9ce546",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 3456,
+      "type": "MESH",
+      "verts": 1728
+     },
+     "Icon_DW715_LoaderKnob": {
+      "geometry": "490650c91571072466f86eb8486d42f8870a2c4702ccd37be7f5def8c1daf055",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Steel": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Steel_BaseColor",
+          "94b8a8703465782a82c081cca298d6330d27884bec0a7aeb9b5791a16b794351",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Steel_ORM",
+          "066d425ba81d0776906ff338d5db61150b9ef6ace6f2a851da8254950118dd04",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Steel_NormalGL",
+          "0a13eef47e1a2fb469fcf0fd175ff8ecfce4df783f2d44d3f441cf345f17b14a",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 2176,
+      "type": "MESH",
+      "verts": 1088
+     },
+     "Icon_DW715_LoaderSocket_0": {
+      "geometry": "3bd6f79e8d6789fb74fc9336212587085ac7cf5439d68e07ec9b574ad8d1656c",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_LoaderSocket_1": {
+      "geometry": "b0d0d151bfeff73e7eabfddabe093147b66155d5dd2e40694c428b16440f4c95",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_LoaderSocket_2": {
+      "geometry": "ed9c904fb2dc6bd2c012530182736e3e01d1987f9ca1c59c76002da8b7e5e409",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_LoaderSocket_3": {
+      "geometry": "52f6d5590ec942e09f9dbc95219642a3c453f640c2583f77cb1c202f6363e2f7",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_LoaderSocket_4": {
+      "geometry": "ed3250c4dff97f57cb5c8b1f0e32029c1ef6b2d0c6f5309aed0f34b682a0bd88",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_LoaderSocket_5": {
+      "geometry": "47d2d1424a5607ed65074ce4f1b37febfd39e1a4d86d94ea2768a96acaddc539",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Loader": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Loader_BaseColor",
+          "514d508f6c7baa96c3a3e8fd50d04c38d957378bc9d4b014e5ccfba74e3489bc",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Loader_ORM",
+          "7e4ebce1f61728baad20d42d1f825c5b0e9ae88008e515f113c6c49e5edaf5a9",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Loader_NormalGL",
+          "dfe5c9684dc44acbe6c3893971e05c2d59096daf2e981580b0e8dccc8e8a753f",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       55.865917,
+       0.0,
+       0.0,
+       0.039107,
+       0.0,
+       55.865917,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       55.865917,
+       -1.727374,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "249c97653c2636ffdab77f561e957213cacd3c1e6cd39e33dcbeaa3680beb211",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_dw715_speedloader.blend",
+   "supplier": "SourceAssets/DanWesson715MetalFinish20260914/DanWesson715_MetalFinish_Editable.blend"
+  },
+  "reload_device_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_DW715_Case_0": {
+      "geometry": "6053e673276082d69aae0444a15e0954b5fc81da4576ce7bb338e16fae870ff6",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Ammo": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Ammo_BaseColor",
+          "692678a933292a0159a92350267250a4af73af4a7a56b4d1824dadf3964a4a66",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Ammo_ORM",
+          "40846fa2dd38ce6f825f4ab4336d63ecfc52f1d1aa3f9eb61b9db7e26b2b71d3",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Ammo_NormalGL",
+          "085a752e2c4ec6b94b4662c8487febd4c4421de850ca18d897008a217e352c82",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       43.500351,
+       0.0,
+       0.0,
+       2.150585,
+       0.0,
+       43.500351,
+       0.0,
+       -0.000411,
+       0.0,
+       0.0,
+       43.500351,
+       -1.874969,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 4096,
+      "type": "MESH",
+      "verts": 2048
+     },
+     "Icon_DW715_Primer_0": {
+      "geometry": "5b06ef6bb0dd53aff7b8930a3b2340af879ab6bc6a11169d265bebf317ebcdfc",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Steel": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Steel_BaseColor",
+          "94b8a8703465782a82c081cca298d6330d27884bec0a7aeb9b5791a16b794351",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Steel_ORM",
+          "066d425ba81d0776906ff338d5db61150b9ef6ace6f2a851da8254950118dd04",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Steel_NormalGL",
+          "0a13eef47e1a2fb469fcf0fd175ff8ecfce4df783f2d44d3f441cf345f17b14a",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       43.500351,
+       0.0,
+       0.0,
+       2.150585,
+       0.0,
+       43.500351,
+       0.0,
+       -0.000411,
+       0.0,
+       0.0,
+       43.500351,
+       -1.874969,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 768
+     },
+     "Icon_DW715_Projectile_0": {
+      "geometry": "a52a878667ff66a71b3932739692cebbc608454d3d817619d6dce5bdd39cde2c",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Ammo": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Ammo_BaseColor",
+          "692678a933292a0159a92350267250a4af73af4a7a56b4d1824dadf3964a4a66",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Ammo_ORM",
+          "40846fa2dd38ce6f825f4ab4336d63ecfc52f1d1aa3f9eb61b9db7e26b2b71d3",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Ammo_NormalGL",
+          "085a752e2c4ec6b94b4662c8487febd4c4421de850ca18d897008a217e352c82",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       43.500351,
+       0.0,
+       0.0,
+       2.150585,
+       0.0,
+       43.500351,
+       0.0,
+       -0.000411,
+       0.0,
+       0.0,
+       43.500351,
+       -1.874969,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 2176,
+      "type": "MESH",
+      "verts": 1088
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "803a6a73d1d0f49adeafca59e24f2d5c8a1deb2c0856d1254cc09dc8c330c69a",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_false.blend",
+   "supplier": "SourceAssets/DanWesson715MetalFinish20260914/DanWesson715_MetalFinish_Editable.blend"
+  },
+  "ue_dan_wesson715_trigger_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_DW715_DW_Trigger0": {
+      "geometry": "880c73d34b0e68c53c06f288d25c1624883dc58d416b4482776cacbd88fd13c5",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Steel": [
+        [
+         [
+          "UV 贴图",
+          "UVMAP"
+         ],
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Finish_Steel_BaseColor",
+          "94b8a8703465782a82c081cca298d6330d27884bec0a7aeb9b5791a16b794351",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Finish_Steel_ORM",
+          "066d425ba81d0776906ff338d5db61150b9ef6ace6f2a851da8254950118dd04",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Finish_Steel_NormalGL",
+          "0a13eef47e1a2fb469fcf0fd175ff8ecfce4df783f2d44d3f441cf345f17b14a",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       75.164864,
+       0.0,
+       0.0,
+       2.625751,
+       0.0,
+       75.164864,
+       0.0,
+       -0.008346,
+       0.0,
+       0.0,
+       75.164864,
+       1.124408,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 766,
+      "type": "MESH",
+      "verts": 392
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "0f6703d5e9ef8f3d16b7c3c0c704c28c36b0aaf9d3b1df78eae5a367e22015d6",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_trigger_false.blend",
+   "supplier": "SourceAssets/DanWesson715MetalFinish20260914/DanWesson715_MetalFinish_Editable.blend"
+  },
+  "ue_dan_wesson715_optic_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_DW715_RearSight": {
+      "geometry": "7fdcbf21dd8222e60bf445f760b1360ee1cd510eb5cf495fe3c8e4797b1491cc",
+      "hidden": false,
+      "materials": {
+       "M_DW715_Hero_Sights": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_DW715_Hero_Sights_BaseColor",
+          "cf4b1291dda058afd87644555ed17897fa8d6c3a4b7a16eb89597b402d6ef046",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_DW715_Hero_Sights_ORM",
+          "5dfe92cf65e8a91efe7c4fb883b2a8e958a490c85da6ce8dcda6e8af27e17014",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_DW715_Hero_Sights_NormalGL",
+          "1fdeebeae2b207e6c1fe644ca2e3024affc7bb7186ae977dc25037132885dae5",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       187.025757,
+       0.0,
+       0.0,
+       3.357072,
+       0.0,
+       187.025757,
+       0.0,
+       -0.016258,
+       0.0,
+       0.0,
+       187.025757,
+       -11.138172,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 672,
+      "type": "MESH",
+      "verts": 338
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "a1f8870fc969819bc6dfee18dc376447bcedd0b7a074b4e6698f7c11a7569693",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_false.blend",
+   "supplier": "SourceAssets/DanWesson715MetalFinish20260914/DanWesson715_MetalFinish_Editable.blend"
+  },
+  "ue_m1911_barrel_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_M1911_Barrel_Rebuilt": {
+      "geometry": "a88105d1b764d1da1a86342d50e04ce4b9947ca564bf102ba8ca6230a116a02b",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       12.596471,
+       0.0,
+       0.0,
+       0.96347,
+       0.0,
+       12.596471,
+       0.0,
+       -0.0,
+       0.0,
+       0.0,
+       12.596471,
+       -0.369265,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 3072,
+      "type": "MESH",
+      "verts": 1536
+     },
+     "Icon_M1911_Bore_ShadowInsert": {
+      "geometry": "b10f17166a8318b4b1c9b467d39fed7dcd716daf8a6730cddc58475d7820f9ca",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       12.596471,
+       0.0,
+       0.0,
+       0.96347,
+       0.0,
+       12.596471,
+       0.0,
+       -0.0,
+       0.0,
+       0.0,
+       12.596471,
+       -0.369265,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 2304,
+      "type": "MESH",
+      "verts": 1152
+     },
+     "Icon_M1911_ChamberHood": {
+      "geometry": "1dc2db7b768a2dc5e8570fb029ca7caf405c6562baf5e389e79532d8fab15d82",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       12.596471,
+       0.0,
+       0.0,
+       0.96347,
+       0.0,
+       12.596471,
+       0.0,
+       -0.0,
+       0.0,
+       0.0,
+       12.596471,
+       -0.369265,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 108,
+      "type": "MESH",
+      "verts": 56
+     },
+     "Icon_M1911_ChamberRearShadow": {
+      "geometry": "f21986d291afc24af8412524207247598efd38b4353934c06c8cc3ba12ba6019",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       12.596471,
+       0.0,
+       0.0,
+       0.96347,
+       0.0,
+       12.596471,
+       0.0,
+       -0.0,
+       0.0,
+       0.0,
+       12.596471,
+       -0.369265,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 108,
+      "type": "MESH",
+      "verts": 56
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "c7a95286c1c5a0d66ebb210297c9f5e798e3e6d736ccebcffc09b3536f22dd08",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_false.blend",
+   "supplier": "SourceAssets/M1911RearRain20260913/M1911_RearFinish_Editable.blend"
+  },
+  "ue_m1911_muzzle_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_M1911_MuzzleBushing": {
+      "geometry": "8bd4cb982ffcf2fc719ef6d8c3bb63716628b356264958e60ed7ea3a59f8fb93",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       56.931335,
+       0.0,
+       0.0,
+       8.564173,
+       0.0,
+       56.931335,
+       0.0,
+       -2e-06,
+       0.0,
+       0.0,
+       56.931335,
+       -1.211763,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 708,
+      "type": "MESH",
+      "verts": 354
+     },
+     "Icon_M1911_RecoilPlug": {
+      "geometry": "0e3481cedf53a2b7924cbabf076f6bd404ec97d9a3a5bc6eb006d992cddb60ed",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       56.931335,
+       0.0,
+       0.0,
+       8.564173,
+       0.0,
+       56.931335,
+       0.0,
+       -2e-06,
+       0.0,
+       0.0,
+       56.931335,
+       -1.211763,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 384,
+      "type": "MESH",
+      "verts": 194
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "ec901b3e7e9324fdcc165e5dada0d074762db0a3617116c947d6833b476aa955",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_false.blend",
+   "supplier": "SourceAssets/M1911RearRain20260913/M1911_RearFinish_Editable.blend"
+  },
+  "ue_m1911_trigger_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_M1911_Trigger": {
+      "geometry": "3a92df878a54b6eb019cb9d8fcb7866bdfd225914fb525ff3eb0b09b94c3aaaf",
+      "hidden": false,
+      "materials": {
+       "M_M1911_RearUnified_Steel": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_RearUnified_BaseColor",
+          "4e2a50b2df0b5621494b69518ba944bd5e41a6b3f441ca6756b80b107c12fb5e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_RearUnified_ORM",
+          "2bbd1200682b3519ad281382bcfd9bac7ae727206bfd1e20f80d035f969353df",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Steel_NormalGL",
+          "76f9f1ee7ed39cb7559a6bcf3b89a330d0d652b43674c335d462dbbe30f4f974",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       75.766838,
+       0.0,
+       0.0,
+       1.082487,
+       0.0,
+       75.766838,
+       0.0,
+       -1e-06,
+       0.0,
+       0.0,
+       75.766838,
+       1.0709,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 496,
+      "type": "MESH",
+      "verts": 250
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "1a30ea37d5982f68e5fc9859c0feb08d24e3c79410d0422f0254a8c5456b5f1f",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_trigger_false.blend",
+   "supplier": "SourceAssets/M1911RearRain20260913/M1911_RearFinish_Editable.blend"
+  },
+  "ue_akm_magazine_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_AKM_FactoryMagazine_Preview": {
+      "geometry": "a4887f6f40567b9f136946e2dda42ed5fc03eab9011426672a159573f7cdc6c5",
+      "hidden": false,
+      "materials": {
+       "M_AKM_Soviet_Magazine": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_PBR": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       10.504908,
+       0.0,
+       0.0,
+       2.460324,
+       0.0,
+       10.504908,
+       0.0,
+       -0.505458,
+       0.0,
+       0.0,
+       10.504908,
+       1.989448,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 5496,
+      "type": "MESH",
+      "verts": 2801
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "c092919f2f23c26c94b675db935619116f1035507d86e3ec44ae1413b556ab5a",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_magazine_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/AKM/AKM_RearGripSections_Editable.blend"
+  },
+  "ue_akm_optic_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_AKM_Soviet_Native": {
+      "geometry": "c3d9a4117eecd2da088c30d6174f021d5e1606bf1d01422b6dee15b2d74580bd",
+      "hidden": false,
+      "materials": {
+       "M_AKM_FactoryRearGrip": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_FactoryStock": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_Magazine": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_PBR": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       30.065039,
+       0.0,
+       0.0,
+       10.444908,
+       0.0,
+       30.065039,
+       0.0,
+       -1.444928,
+       0.0,
+       0.0,
+       30.065039,
+       0.314106,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 3600,
+      "type": "MESH",
+      "verts": 1825
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "ca2ab44a5179b09cc30fc6549e7cee8792e26070eae7c6b63dc0d0f38b29ca99",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_optic_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/AKM/AKM_RearGripSections_Editable.blend"
+  },
+  "ue_akm_stock_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_AKM_Soviet_Native": {
+      "geometry": "dd5f92eb8256a76595281c64c13c7fe690227d9bc7308ec36bd357158c46b77c",
+      "hidden": false,
+      "materials": {
+       "M_AKM_FactoryRearGrip": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_FactoryStock": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_Magazine": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_PBR": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       9.455925,
+       0.0,
+       0.0,
+       -0.421655,
+       0.0,
+       9.455925,
+       0.0,
+       -0.454743,
+       0.0,
+       0.0,
+       9.455925,
+       1.014445,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 1536,
+      "type": "MESH",
+      "verts": 824
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "0ef1287ee17d3ae4f90e41da67648be8b40ea6ebda1ee451579763849fe3c433",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_stock_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/AKM/AKM_RearGripSections_Editable.blend"
+  },
+  "ue_akm_reargrip_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_AKM_Soviet_Native": {
+      "geometry": "404abb566672bf7976acd6cee5e07cdbfd442270762f92bb084bf3c4dd20a937",
+      "hidden": false,
+      "materials": {
+       "M_AKM_FactoryRearGrip": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_FactoryStock": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_Magazine": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_PBR": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       17.613939,
+       0.0,
+       0.0,
+       1.775751,
+       0.0,
+       17.613939,
+       0.0,
+       -0.846892,
+       0.0,
+       0.0,
+       17.613939,
+       2.564806,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 790,
+      "type": "MESH",
+      "verts": 397
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "7939e7af31818d64fd655aa9225ca0c6ee53889685919d30c911b9d85565da91",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_reargrip_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/AKM/AKM_RearGripSections_Editable.blend"
+  },
+  "ue_akm_barrel_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_AKM_Soviet_Native": {
+      "geometry": "825ab91f90c4dc04f117275203ca5f65641819fb9710a15ae195f2a0d1053f33",
+      "hidden": false,
+      "materials": {
+       "M_AKM_FactoryRearGrip": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_FactoryStock": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_Magazine": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ],
+       "M_AKM_Soviet_PBR": [
+        [
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.003",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "AK_Base_color.png",
+          "60f5bba2dab0f0b56fe8b28bb53854b8f7b960b42f261343b64d2de2a9afd1d6",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "AK_Metallic.png",
+          "043dddb73964cdd5d2375d8cf3f3369f498307599a77fbdb110efd3707e44893",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "AK_Roughness.png",
+          "2f59cbfbbac93e7acdc450a5caf0a3523e90c287e83ef0bca1f7358c07f0f3f4",
+          "Non-Color"
+         ],
+         "图像纹理.003": [
+          "AK_Normal_OpenGL.png",
+          "f6d49a67098e6f61cacc94ad4cab76c33a45baca9faee17ca29bc92b52427b1d",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       9.143904,
+       0.0,
+       0.0,
+       5.620212,
+       0.0,
+       9.143904,
+       0.0,
+       -0.4388,
+       0.0,
+       0.0,
+       9.143904,
+       0.476513,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 176,
+      "type": "MESH",
+      "verts": 96
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "870c222a33bdeecbc5afecc74557b2e709267eeceaff877694e56c42b217d5ec",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_false.blend",
+   "supplier": "SourceAssets/PhantomRearGripIntegration20260913/AKM/AKM_RearGripSections_Editable.blend"
+  },
+  "ue_m1911_optic_false": {
+   "state": {
+    "active": "Camera",
+    "alpha": true,
+    "engine": "CYCLES",
+    "exposure": 0.3499999940395355,
+    "objects": {
+     "Area": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 700.0,
+      "transform": [
+       0.894427,
+       0.298142,
+       -0.333333,
+       -1.5,
+       -0.447214,
+       0.596285,
+       -0.666667,
+       -3.0,
+       0.0,
+       0.745356,
+       0.666667,
+       3.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 4.0
+     },
+     "Area.001": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 950.0,
+      "transform": [
+       -0.6,
+       -0.565685,
+       0.565685,
+       2.0,
+       0.8,
+       -0.424264,
+       0.424264,
+       1.5,
+       0.0,
+       0.707107,
+       0.707107,
+       2.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Area.002": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 180.0,
+      "transform": [
+       0.316228,
+       -0.14816,
+       -0.937043,
+       -3.0,
+       -0.948683,
+       -0.049386,
+       -0.312348,
+       -1.0,
+       0.0,
+       0.98773,
+       -0.156174,
+       -0.5,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 2.0
+     },
+     "Area.003": {
+      "color": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "hidden": false,
+      "power": 110.0,
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.049938,
+       -0.998752,
+       -4.0,
+       0.0,
+       0.998752,
+       0.049938,
+       0.2,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "LIGHT",
+      "width": 3.0
+     },
+     "Camera": {
+      "hidden": false,
+      "ortho": 2.359999895095825,
+      "projection": "ORTHO",
+      "transform": [
+       1.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       -0.0,
+       -1.0,
+       -5.0,
+       0.0,
+       1.0,
+       -0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "type": "CAMERA"
+     },
+     "Icon_M1911_RearSight": {
+      "geometry": "36d42c3ca57fefc5751668f71abc9b4036905d5c03ce8a3b79b796fc59e5840c",
+      "hidden": false,
+      "materials": {
+       "M_M1911_Hero_Sights": [
+        [
+         [
+          "分离颜色",
+          "SEPARATE_COLOR"
+         ],
+         [
+          "原理化 BSDF",
+          "BSDF_PRINCIPLED"
+         ],
+         [
+          "图像纹理",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.001",
+          "TEX_IMAGE"
+         ],
+         [
+          "图像纹理.002",
+          "TEX_IMAGE"
+         ],
+         [
+          "材质输出",
+          "OUTPUT_MATERIAL"
+         ],
+         [
+          "法线贴图",
+          "NORMAL_MAP"
+         ]
+        ],
+        {
+         "图像纹理": [
+          "T_M1911_Hero_Sights_BaseColor",
+          "d5020d3e3510ae112316f4d2458fe5d9a3847f04fe7872e7c8f027b322ff571e",
+          "sRGB"
+         ],
+         "图像纹理.001": [
+          "T_M1911_Hero_Sights_ORM",
+          "04325c43d1744aa4f18947fd30a942558f45e8da19620164a75757bbe44cf934",
+          "Non-Color"
+         ],
+         "图像纹理.002": [
+          "T_M1911_Hero_Sights_NormalGL",
+          "79694e44878113295ce9a2f0e6842893b446674e84a02e0d06761b6c0aba173c",
+          "Non-Color"
+         ]
+        }
+       ]
+      },
+      "transform": [
+       299.906769,
+       0.0,
+       0.0,
+       -9.237507,
+       0.0,
+       299.906769,
+       0.0,
+       -4e-06,
+       0.0,
+       0.0,
+       299.906769,
+       -12.567016,
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "triangles": 508,
+      "type": "MESH",
+      "verts": 256
+     }
+    },
+    "samples": 48,
+    "size": [
+     1024,
+     1024
+    ],
+    "view": "AgX"
+   },
+   "sha256": "7dece40c96c074242db53b77a6947d7a66c23e135107f199e32ab24b1830f028",
+   "source": "SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_optic_false.blend",
+   "supplier": "SourceAssets/M1911RearRain20260913/M1911_RearFinish_Editable.blend"
+  }
+ },
+ "builder": "c03635a237255304416a8662c9c0f6c18eb844a101d32123e7f999cf5a53f7e8",
+ "checkout": "763b8f493b1871980b8d75f08dca5cd2c7bf75659ecb7f49e7f105c6d67aec42"
+}

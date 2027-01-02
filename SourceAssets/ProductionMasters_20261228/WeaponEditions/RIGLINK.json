@@ -1,0 +1,7 @@
+{
+  "id": "RIGLINK",
+  "source": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/RIGLINK/index.json",
+  "tree": "58dce959d1c485d175c40dde81b540db241790ce81c5f4a8663aaf0e2402bb41",
+  "order": "Skeleton order. Skinning always follows the mesh-specific bind pose.",
+  "consumers": 246
+}

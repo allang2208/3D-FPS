@@ -1,4 +1,12 @@
 """Import and save the Dealer demon laugh only; no playback, world load or tests."""
+from pathlib import Path as _BranchPath
+import sys as _branch_sys
+_branch_project = _BranchPath(__file__).resolve().parents[3]
+_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
+from ue_python_queue import require_ue_ticket as _require_ue_ticket
+_require_ue_ticket(__file__)
+import runpy as _branch_runpy
+_branch_runpy.run_path(str(_branch_project / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-DEALER-R01/publish_gate.py'))['authorize'](_branch_project, _BranchPath(__file__))
 from pathlib import Path
 import json
 import unreal as u

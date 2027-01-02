@@ -1,0 +1,239 @@
+{
+  "assemblies_sha": "8276fcddc3ded2a7f38e31eb4b3542e007d79d2d4c2c2959e4d0319f659cc563",
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py HM03 NEW_JOB",
+  "definition": "ue_thunder_god_hammer",
+  "first": "Thunder03",
+  "geometry": {
+    "cuts": {
+      "left": [
+        0,
+        -0.0654452141
+      ],
+      "neck": [
+        2,
+        0.842
+      ],
+      "right": [
+        0,
+        0.0645547859
+      ],
+      "shaft": [
+        2,
+        0.78
+      ],
+      "tail": [
+        2,
+        -0.085
+      ],
+      "wrap": [
+        2,
+        0.405
+      ]
+    },
+    "geometry": {
+      "grip": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          40.50000011920929
+        ],
+        "triangles": 58280
+      },
+      "hammer_heads": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.799730282276869e-06,
+          "/LayerElementNormal/Normals": 0.0003356457164045423,
+          "/LayerElementTangent/Tangents": 0.0003356455417815596
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          91.60000085830688
+        ],
+        "triangles": 98162
+      },
+      "head_mount": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.0221396223641932e-05,
+          "/LayerElementNormal/Normals": 0.00033562704629730433,
+          "/LayerElementTangent/Tangents": 0.0003356295346748084
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "triangles": 132666
+      },
+      "neck": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 0.00032925233244895935,
+          "/LayerElementNormal/Normals": 0.0003356225788593292,
+          "/LayerElementTangent/Tangents": 0.00033557682763785124
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          84.20000076293945
+        ],
+        "triangles": 29488
+      },
+      "pommel": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          -8.500000089406967
+        ],
+        "triangles": 59596
+      },
+      "shaft": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.0298972483724356e-06,
+          "/LayerElementNormal/Normals": 0.00014383306552190334,
+          "/LayerElementTangent/Tangents": 0.00014382942754309624
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          77.99999713897705
+        ],
+        "triangles": 24730
+      }
+    },
+    "interface": "thunder_god_hammer_modular_v1",
+    "segments": {
+      "grip": {
+        "tail": 155,
+        "wrap": 118
+      },
+      "hammer_heads": {
+        "left": 679,
+        "right": 626
+      },
+      "head_mount": {
+        "left": 679,
+        "neck": 499,
+        "right": 627
+      },
+      "neck": {
+        "neck": 499,
+        "shaft": 498
+      },
+      "pommel": {
+        "tail": 155
+      },
+      "shaft": {
+        "shaft": 498,
+        "wrap": 118
+      }
+    }
+  },
+  "id": "HM03",
+  "input_manifest": "0a6d693dfe48d8fa55e02f06ff0b70add1b985d67f2e2375ecf96c2589dc65fc",
+  "job": "LiveAHM03",
+  "live_fbx": [
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_factory.fbx",
+      "sha": "54a008eb8dd383ace504ffc4a699e46da78c78431a967cd3327f1c5d7345ade0"
+    },
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_factory.fbx",
+      "sha": "8c1649a2b99fb4a39b9208d208017ff2415fe2afb5ac34461322558e4bcee213"
+    },
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_factory.fbx",
+      "sha": "78b2c0d11bbde3233a356d2390523fd6a8a9e299c45f042073b8b5f3eaece5d7"
+    },
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_neck_factory.fbx",
+      "sha": "a2c6f90408f77d811156120da7359609bdebb07333a079a14d2c01a6660e3c19"
+    },
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_factory.fbx",
+      "sha": "53aaf532582188642a1c583c5c4310b93fc8acc9b20a36e768dc94fa13b55678"
+    },
+    {
+      "path": "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_shaft_factory.fbx",
+      "sha": "e1ac790380908b8b6de6291963effcc2b64eddcc592d294c4c62eabf7875a2fc"
+    }
+  ],
+  "live_source_hashes": {
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend.rebuild": "c704dc6c363e80f26eaee87ff66894ae785978e8d16b8e208ecc278c7f6e1750",
+    "SourceAssets/ProductionMasters_20261228/Textures/01/0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68.jpg": "0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68",
+    "SourceAssets/ProductionMasters_20261228/Textures/7f/7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15.jpg": "7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg": "9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg": "db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg": "e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98",
+    "SourceAssets/ProductionMasters_20261228/Textures/ed/ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27.jpg": "ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_factory.py": "8c69af06095de53ea8176757f006bd322ec2d998588bc14fc303f60399d02b14",
+    "SourceAssets/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend": "aec8640ea64f7c982eafd62f04d37810282ca1c0b0a5b5c9f09e8605eab6363a",
+    "caps.json": "265344680431e8288146c874dd5a59a64c572185b9b0321b2dbd2717fc90c483",
+    "caps.py": "1d361de46619023f2dda1163eb5feaefb0c5fa9d342c243b6cc75c8e69595827",
+    "tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba"
+  },
+  "reads": {
+    "denied": [],
+    "loaded": [
+      {
+        "images": [
+          "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/ed/ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/01/0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg",
+          "SourceAssets/ProductionMasters_20261228/Textures/7f/7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15.jpg",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA"
+        ],
+        "libraries": [
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+          "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend"
+        ],
+        "scene": "SourceAssets/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend"
+      }
+    ],
+    "paths": [
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_neck_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_shaft_factory.fbx",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_factory.py",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/exports.json",
+      "SourceAssets/ThunderGodHammer20261028/ModulesV1/interfaces.json",
+      "caps.json",
+      "caps.py",
+      "reads.json",
+      "scripts.json"
+    ]
+  },
+  "role": "Author rebuild, no game publication",
+  "runtime_tested": false
+}

@@ -15,12 +15,21 @@ unreferenced after this -- kept for the record, not deleted (editor running).
 """
 import json
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p/'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project/'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+from datetime import datetime, timezone
+_audit = _project/'Work/WRT-CRATES-R01'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u
 
 try:
     HERE = Path(__file__).parent
 except NameError:
-    HERE = Path('D:/FPS3D/FPSGAME/SourceAssets/WarehouseCrateTiers20260924')
+    HERE = _project/'SourceAssets/WarehouseCrateTiers20260924'
 ROOT = '/Game/Props/WarehouseCrateTiers20260924'
 NORM = '/Game/UnrealNormandy/Textures'
 L = u.MaterialEditingLibrary
@@ -97,5 +106,5 @@ receipt = {'voxel_source_material': '/Game/Building/Voxels/Rounded/M_Voxel_Wood'
                'Crate_WoodDark': build('Crate_WoodDark', (0.42, 0.34, 0.26), 0.12, 1.0)},
            'note': 'T_Crate_Wood_* now unreferenced, kept on disk; crates reuse the voxel wood scans (no new texture data)',
            'runtime_tested': False}
-(HERE / 'replace_wood_receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
+(_audit / 'replace_wood_receipt.json').write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding='utf-8')
 print('WOOD_SWAP_DONE', flush=True)

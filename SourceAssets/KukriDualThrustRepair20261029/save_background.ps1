@@ -1,20 +1,2 @@
-﻿$ErrorActionPreference='Stop'
-$previewRoot='D:\FPS3D\FPSGAME'
-$previewOut=Join-Path $previewRoot 'SourceAssets\KukriDualThrustRepair20261029'
-$previewGate=[Threading.Mutex]::new($false,'Local\CodexUeMcp-Port-8000')
-$previewHeld=$false
-$previewSdk=$env:UE_SKIP_UBT_SDK_SETUP
-try {
-    try { $previewHeld=$previewGate.WaitOne([TimeSpan]::FromSeconds(600)) } catch [Threading.AbandonedMutexException] { $previewHeld=$true }
-    if(-not $previewHeld){throw 'UE batch occupied; preview read not started.'}
-    if(Get-Process UnrealEditor,UnrealEditor-Cmd,FPSGAME -ErrorAction SilentlyContinue){throw 'An editor/game is active; read requires existing bridge.'}
-    $env:UE_SKIP_UBT_SDK_SETUP='1'
-    & 'E:\Program Files (x86)\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' (Join-Path $previewRoot 'FPSGAME.uproject') '-run=pythonscript' ('-script='+(Join-Path $previewOut 'save_and_read.py')) -unattended -nop4 -nosplash -nullrhi -nosound -NoShaderCompile -NoLiveCoding -AssetGatherAll=false -DisablePlugins=FPSDeformationResidency '-ini:Engine:[/Script/PythonScriptPlugin.PythonScriptPluginSettings]:bRemoteExecution=False' ('-abslog='+(Join-Path $previewOut 'save-engine.log')) -stdout -FullStdOutLogOutput *> (Join-Path $previewOut 'save-console.log')
-    $previewExit=$LASTEXITCODE
-    Get-Content -LiteralPath (Join-Path $previewOut 'save-console.log') -Tail 12
-    exit $previewExit
-} finally {
-    $env:UE_SKIP_UBT_SDK_SETUP=$previewSdk
-    if($previewHeld){$previewGate.ReleaseMutex()}
-    $previewGate.Dispose()
-}
+# Archived save_background.ps1 for BRN-KUKRI-R01. The original is retained in Originals.zip.
+throw 'Historical writer retired. Export independent sources via python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-KUKRI-R01/rebuild.py Work/KukriExport in a clean directory. No project changes made.'

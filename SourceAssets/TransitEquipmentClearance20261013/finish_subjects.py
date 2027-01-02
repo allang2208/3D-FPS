@@ -1,20 +1,12 @@
-"""Resume only the two subject saves after the production map has been saved."""
+"""Read-only compatibility route. The old scene writer is retired."""
 from pathlib import Path
-import json,runpy
-import unreal as u
-ROOT=Path(__file__).resolve().parent;PROJECT=ROOT.parents[1]
-if Path(u.Paths.project_dir()).resolve()!=PROJECT.resolve():raise RuntimeError('Wrong project')
-if u.EditorLoadingAndSavingUtils.get_dirty_map_packages():raise RuntimeError('Preserve unsaved maps')
-R=runpy.run_path(str(ROOT/'recipe.py'))
-save=runpy.run_path(str(PROJECT/'SourceAssets/ReceptionCoverage20261009/install.py'))['save']
-path=ROOT/'Receipts/install.json';report=json.loads(path.read_text('utf8'))
-if report['stage']!='production_saved':raise RuntimeError('Unexpected resume stage')
-for target in R['SUBJECTS']:
-    if any(m['path']==target and m.get('saved') for m in report['maps']):continue
-    world=u.EditorLoadingAndSavingUtils.load_map(target)
-    changes=R['apply_subject'](world);save(world,target)
-    report['maps'].append(dict(path=target,saved=True,changes=changes))
-    path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-report['stage']='maps_saved';report.pop('error',None)
-path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-print('TRANSIT_EQUIPMENT_SUBJECTS_SAVED',len(report['maps']))
+import subprocess
+import sys
+
+USAGE = 'Historical publisher BRN-TRANSIT-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-TRANSIT-R01/rebuild.py Work/BRN-TRANSIT-R01-Export'
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "--export" or "unreal" in sys.modules:
+        raise SystemExit(USAGE)
+    root = Path(__file__).resolve().parents[2]
+    subprocess.run([sys.executable, "-I", "-B", "-X", "utf8",
+                    str(root / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-TRANSIT-R01/rebuild.py'), sys.argv[2]], cwd=root, check=True)

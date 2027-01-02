@@ -1,7 +1,2 @@
-﻿$ErrorActionPreference = 'Stop'
-$designSource = Join-Path $PSScriptRoot '../FreightWarehouseWeathering20261110/run_background.ps1'
-$designHelperRoot = (Get-Item -LiteralPath $designSource).Directory.FullName
-# Use the existing project commandlet/bridge rules. Remain queued on the same
-# mutex across long active batches instead of abandoning our position every 5s.
-$designRunner = (Get-Content -LiteralPath $designSource -Raw).Replace('$taskMutex.WaitOne(5000)', '$taskMutex.WaitOne()').Replace('$PSScriptRoot', '$designHelperRoot')
-& ([scriptblock]::Create($designRunner)) -ScriptName '../FreightStationDesign20261112/read_inputs.py'
+# This command must not launch a map writer.
+throw 'Historical publisher BRN-FREIGHT-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-FREIGHT-R01/rebuild.py Work/BRN-FREIGHT-R01-Export'

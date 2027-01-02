@@ -1,0 +1,23 @@
+{
+  "id": "NP-NUN-R01",
+  "sources": {
+    "Tools/ChapelNun/package_idle_contact_r2.py": "7e62a0adc275b2403a576281347f026c1c91d744c713920b8d09572eae0387ed",
+    "SourceAssets/ChapelNun20261115/IdleCrossedR7/authored.json": "9044c1ddc5bed1b1e80a54f537b9ed0ffb8405a63cbeffd90602696238642c28",
+    "SourceAssets/ChapelNun20261115/IdleBackReviewR2/InputsAfter/body.json": "de4f1179bde12a1566e2f7b3c27ca9fc154fb13237b869cb622b7f5db7951b0e",
+    "SourceAssets/ChapelNun20261115/IdleBackReviewR2/InputsAfter/robe.json": "37fea18bfb172159979026dfe17538017579ccd1f42f9caa494436ced9e35ade",
+    "SourceAssets/ChapelNun20261115/IdleCrossedR7/standing_reference.png": "e6359ece16b9699810629388fc05cf1e67c3b9bd5889289c770abbe26a5205bf"
+  },
+  "expected": {
+    "KeyTime": {
+      "blocks": 3087,
+      "components": 1114407,
+      "digest": "05a11c9a54c459c021fce65a1d96f387de2f297aaf3ae2175232a34270c5b930"
+    },
+    "KeyValueFloat": {
+      "blocks": 3087,
+      "components": 1114407,
+      "digest": "8d47b4e5099b2e0db926d6bd32cef903e41b743277d55921a3c6a3886a2b8536"
+    }
+  },
+  "builder": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-NUN-R01/assemble_idle.py"
+}

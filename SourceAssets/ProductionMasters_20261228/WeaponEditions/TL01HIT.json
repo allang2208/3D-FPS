@@ -1,0 +1,8 @@
+{
+  "id": "TL01HIT",
+  "host": "TL01",
+  "batch": "WeaponCloseout-20270101-0252",
+  "root": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/TL01HIT/source.json",
+  "sha256": "af60f6b1cbdb803cc7c19d9adab3c6c101ce72f994c4c111ce760d8ca8217a9c",
+  "use": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/side_source.py export NEW_NAME TL01HIT"
+}

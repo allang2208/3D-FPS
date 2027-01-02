@@ -3,7 +3,12 @@ import importlib.util
 import json
 import shutil
 from datetime import datetime
+import sys
 from pathlib import Path
+_project_root = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_project_root / 'Tools/Build'))
+from ue_python_queue import require_ue_ticket
+require_ue_ticket(__file__)
 import unreal as u
 
 ROOT=Path('D:/FPS3D/FPSGAME')

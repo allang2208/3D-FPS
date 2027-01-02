@@ -1,0 +1,30 @@
+{
+  "id": "BRN-BLEED-R01",
+  "kind": 12,
+  "title": "流血 · 伤口喷发",
+  "inputs": {
+    "SourceAssets/BleedingFixBurst20261027/author_materials.py": "4a171d7616d34e8c55b1d6de8df06270ec2760b1f3b12536862b4cd2eb6b97d2",
+    "SourceAssets/BleedingFixBurst20261027/BleedDrop.hlsl": "cddf53ef9c65e816889eba8f4f1405a7ef6fb678082d8cebf3c66ef555554245",
+    "SourceAssets/BleedingFixBurst20261027/BleedMist.hlsl": "9f9eb043c353a89d1bba6c7d23862b176e80ffc11dc127bc77f916943c7992cf",
+    "SourceAssets/BleedingFixBurst20261027/build-editor.ps1": "035d774eb0920d86961340e3966df4b6f8d323fce6f3f45f7526fa026a30827a",
+    "SourceAssets/BleedingFixBurst20261027/GroundResidue/build-editor.ps1": "3a62efb3fd581f5fca93c9827a2aaad865222df5687b7ba30a7963d1e307a431",
+    "SourceAssets/BleedingFixBurst20261027/import-background.ps1": "7fd999180e33c92d28cee06ce34b30b8a38b166b642307796d981d26a678b2bb"
+  },
+  "packages": {
+    "Combat/Bleeding20261027/M_BleedBurstDrop.uasset": "4056a8706446cf5d32156111928a30e0dea9b38c95bc1d26047023d0225e0d91",
+    "Combat/Bleeding20261027/M_BleedBurstMist.uasset": "14a6f83ef141a8dd43bca52c27794ed17e7cecc443176a87028b2da3e029599c"
+  },
+  "shared": {},
+  "consumers": [
+    "Project/Source/FPSGAME/Weapons/FPSImpactFXSubsystem.cpp"
+  ],
+  "writers": [
+    "SourceAssets/BleedingFixBurst20261027/author_materials.py",
+    "SourceAssets/BleedingFixBurst20261027/build-editor.ps1",
+    "SourceAssets/BleedingFixBurst20261027/import-background.ps1",
+    "SourceAssets/BleedingFixBurst20261027/GroundResidue/build-editor.ps1"
+  ],
+  "authoring": [
+    "SourceAssets/BleedingFixBurst20261027/author_materials.py"
+  ]
+}

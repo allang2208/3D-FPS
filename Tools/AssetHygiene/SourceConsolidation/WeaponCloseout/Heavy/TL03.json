@@ -1,0 +1,211 @@
+{
+  "bound_packages": {},
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py TL03 NEW_JOB",
+  "fit": {
+    "control": {
+      "bones": 19,
+      "donor": "kukri_r81_closed_fist",
+      "frame": {
+        "p": [
+          -6.255892687401021,
+          5.607027627113114,
+          -2.5681627345503957
+        ],
+        "q": [
+          -0.12807757273269854,
+          -0.008592967016227356,
+          0.9823372661834826,
+          0.13614621459269413
+        ]
+      },
+      "header": "ddbfc55976a7d65fc502bf8cb845a5d4801c0b7aa86bba0e0bb4d508db59955a"
+    },
+    "rod": {
+      "bone_count": 16,
+      "bones": [
+        "rod_root",
+        "rod_handle",
+        "rod_grip_r",
+        "rod_grip_l_cast",
+        "rod_reel_spool",
+        "rod_reel_crank",
+        "rod_shaft_01",
+        "rod_shaft_02",
+        "rod_shaft_03",
+        "rod_shaft_04",
+        "rod_shaft_05",
+        "rod_shaft_06",
+        "rod_shaft_07",
+        "rod_shaft_08",
+        "rod_shaft_09",
+        "rod_tip"
+      ],
+      "length_cm": 229.14,
+      "lods": [
+        {
+          "level": 0,
+          "triangles": 9384
+        },
+        {
+          "level": 1,
+          "triangles": 4692
+        },
+        {
+          "level": 2,
+          "triangles": 2346
+        }
+      ],
+      "reel_center_cm": [
+        6.4,
+        0.0,
+        -9.708
+      ],
+      "spool_verts": 722
+    }
+  },
+  "geometry": {
+    "SK_FC_BambooFishingRod": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 28152,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 4864
+    },
+    "SK_FC_BambooFishingRod_LOD1": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 14076,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 2518
+    },
+    "SK_FC_BambooFishingRod_LOD2": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 7038,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 1345
+    }
+  },
+  "id": "TL03",
+  "inputs": [
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Blender/FishingRod_Bamboo_Pure4KPBR.blend",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_AO.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_BC.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_H.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_M.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_DX.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_GL.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_ORM.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_R.png",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/Blend/SK_FC_BambooFishingRod_R1.blend",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod.fbx",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/fishing_system_r1_manifest.json",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R77_GripOverhaul_20261220/cork_mesh_ue_grip.json",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R80_ApprovedDonorGrip_20261220/approved_donors_r80.json",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R81_NaturalFistAndSprint_20261220/solved_r81.json",
+    "FData/Content/ColdSteelData/production_tools.json",
+    "Source/FPSGAME/Fishing/FishingCastAuthority.h",
+    "Source/FPSGAME/Fishing/FishingComponent.cpp",
+    "Source/FPSGAME/Fishing/FishingComponent.h",
+    "Source/FPSGAME/Fishing/FishingHUDWidget.cpp",
+    "Source/FPSGAME/Fishing/FishingHUDWidget.h",
+    "Source/FPSGAME/Fishing/FishingLocomotion.h",
+    "Source/FPSGAME/Fishing/FishingRodAnimInstance.cpp",
+    "Source/FPSGAME/Fishing/FishingRodAnimInstance.h",
+    "Source/FPSGAME/Fishing/FishingRodAuthoredGrip.h",
+    "Source/FPSGAME/Fishing/FishingTypes.h",
+    "Source/FPSGAME/Fishing/FishingVisuals.cpp",
+    "Source/FPSGAME/Fishing/FishingWorldMotion.cpp",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.h",
+    "SourceAssets/InventoryArt_ResinRod725_20261231/README.md",
+    "SourceAssets/InventoryArt_ResinRod725_20261231/render.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py",
+    "Tools/WorldGeneration/FishingSystem/bake_fishing_system_r1.py",
+    "Tools/WorldGeneration/FishingSystem/build_fishing_system_assets_r1.py",
+    "Tools/WorldGeneration/FishingSystem/extract_approved_weapon_grips_r80.py",
+    "Tools/WorldGeneration/FishingSystem/fit_fishing_rod_grip_r81.py"
+  ],
+  "job": "Rod04",
+  "retire": [],
+  "runtime_tested": false,
+  "sha256": {
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Blender/FishingRod_Bamboo_Pure4KPBR.blend": "f8274860023a1265a3035798deba11c4568041bebbdbd145616ca2a440e2d464",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_AO.png": "2161713c0abe33a1c7f569aa4a224cae2bda73119e275cafd7989508a6150ece",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_BC.png": "883040b69e802bcb315af0aad18b2c5f43a67f83d24ea7782233a96a648ed8a2",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_H.png": "060340d58f43ae8f0ad52817745d9a62cda5e4e2f3ad62be07c74cc6c0faf5a8",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_M.png": "eb90ccceeb5189eca4158a8b78bba8b2f2bc07474492ab380deecfd120ec79c2",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_DX.png": "2bac88f070244ac168925dd3b2e3564ea82a6733a45420c4fa922ecc9d852e55",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_GL.png": "6063676d0e5cd357e3b2f83ad96e2320da522251af64ea185d5e3582d21b9acf",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_ORM.png": "7398dadad117106ae3dd2342186cddf8c04e7adeab259d30dcde358ca2fc966c",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_R.png": "3fb77a74133650b629eac9769905bf3ef76fc861cb4b83a6b9c0d8c4c56aaa26",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/Blend/SK_FC_BambooFishingRod_R1.blend": "65999cd5727d69f73fffddfbfbc5f4afdf76d031a472810c8513df24a10daaa8",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod.fbx": "74d67cb58c8167e5e9be2fef9a563a388833ec6b54070d63bbc92cc964f13ca3",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD1.fbx": "7869fac7e6fb71ad27b25738cb0eecb7fd9bc18dff998bec884c53fb98cb6c92",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD2.fbx": "0384c47a4934ec37fa4d7f7d88a45b7002c00762300046cec6f44ca25eae44bc",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/fishing_system_r1_manifest.json": "deb30927474b7a5d852a413b8ee9b590265f8930b36b9ae87015aa7253fefea7",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R77_GripOverhaul_20261220/cork_mesh_ue_grip.json": "f8ecd8b7b0c26a1b4d58660f984bb11697b7d0be1b88083d08392ef4696bed9d",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R80_ApprovedDonorGrip_20261220/approved_donors_r80.json": "bed5ce95b1ea41eb5d9f3b7e8d37702313f8f4a8adbf3d492af631263b334efb",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R81_NaturalFistAndSprint_20261220/solved_r81.json": "1bdc4a8c8f8656521a69e1baaa6e5a692eb1d25aa9862ba4e397a880923a8b43",
+    "FData/Content/ColdSteelData/production_tools.json": "0810e74e12ef7b73610da6ddee5277a6a5f60d86eb898ea0635134733282c3d8",
+    "Source/FPSGAME/Fishing/FishingCastAuthority.h": "3b32ba0bf36a5fb1f2ee96aba69119ae43a871a4ee1d10d45b7fea72c590abe7",
+    "Source/FPSGAME/Fishing/FishingComponent.cpp": "f4888adef2e2043faf864c2890171b84983dd4f8605d54ba61e55be03b5cbc3b",
+    "Source/FPSGAME/Fishing/FishingComponent.h": "930114a953659735588b814fefcb4a4979fe4ab0b6410f4c35cb143ee7982b65",
+    "Source/FPSGAME/Fishing/FishingHUDWidget.cpp": "e04f31c27917d6f2aab8ec156ffbe244cc5b4e2fda2198d0fe73deb9094a82d2",
+    "Source/FPSGAME/Fishing/FishingHUDWidget.h": "b449086b8022b7981cf9a4f950a9bdb4a5c904b7ecd7fca7d1298267eeb5954d",
+    "Source/FPSGAME/Fishing/FishingLocomotion.h": "28966d2e9606c56000a47a65ec29abe5e125bfb2e38f7fc8e436dd447326c0b9",
+    "Source/FPSGAME/Fishing/FishingRodAnimInstance.cpp": "c59e99ea9a1e4afb589252269e06987d7aa4bab433e46591b5c691b35d983c1f",
+    "Source/FPSGAME/Fishing/FishingRodAnimInstance.h": "03740e7c0d35a09e1c8e26d07280ba54cd99d6c3c9d7d33f466fae9d501779f5",
+    "Source/FPSGAME/Fishing/FishingRodAuthoredGrip.h": "ddbfc55976a7d65fc502bf8cb845a5d4801c0b7aa86bba0e0bb4d508db59955a",
+    "Source/FPSGAME/Fishing/FishingTypes.h": "52a99114e300362d18ea95555d5b61136f1cf5373a8706f9fa52760e4c66db95",
+    "Source/FPSGAME/Fishing/FishingVisuals.cpp": "75e2993b73f953849bac2a85ce4bb0dd671995498895e5cf667bdd1f75efd718",
+    "Source/FPSGAME/Fishing/FishingWorldMotion.cpp": "cf8d83f65fbd253ff7dae78a0bbefbe16d0d1ded44a5b220c9d20aec0c5f9b4d",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp": "a07dbc17bd1793ef5fc732a24d8bae372d0ceaa216774fdc5fe5056ad7f17b5e",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp": "13492e9e5d9c233aca299e1213afc0ed75a38208472a6cedaee13498effb4b01",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h": "1647efbd84691354fc452996e92694390d46889e6cc6ca0d7dd58d23955812d1",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp": "f8ac4944c246f58a5b38f1bfe31271b807fdaa0a7bbf437ac23a8b08da82280b",
+    "Source/FPSGAME/Weapons/PojunGrip.h": "406e02587a6465aafadbbe8475a9373afe7325606addf72ec037d24212b1c216",
+    "SourceAssets/InventoryArt_ResinRod725_20261231/README.md": "62b5e5ae3d10cb8e42dadb5935eca4b792ab9926d9fa0b31a829d7fcab5a4464",
+    "SourceAssets/InventoryArt_ResinRod725_20261231/render.py": "3975524b650fa4acd3d91f3821862fd59694b6eb12aea0d0132f1dcc175a0b09",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py": "46c692de8ec5f5843e58153fbc9ee9e76654853d5f4a9ff62b10cc933c4d8d24",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py": "d05ee49e460d9434580ee17dc0bd674b66fc8017d14015f9b372d5d377dbab34",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py": "3c57b9ee4d18cfad3d3f33e7f5c9df290f10d7f0e826f3e7ce63f1dc6d02420d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py": "4cd8c8a158b32971f7b685f038aece11e235bb567df990cd0ba1d7c39c09fbed",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py": "3b618350f6f4bfbf64552c7d87cd121ebb7b0b56ed6604013b4cf4b01a848da8",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py": "a199f2d5f5c638c1205b1e7b15dc66a0c5b5d2f6530e0207e8303b4b23539b1c",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py": "778cfa78739a6e2ac3f036ba82bba1d5c63dd1af74e3ced2c5230cc00a8c5524",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py": "7cd5fc04fd057121de3e862204e7e18af998922719b39c726f114703e729c191",
+    "Tools/WorldGeneration/FishingSystem/bake_fishing_system_r1.py": "c1b5c1b3c99fed313f46012f58c0360570efcb5f2c8ff86bfdaa6ad6939b9ed4",
+    "Tools/WorldGeneration/FishingSystem/build_fishing_system_assets_r1.py": "3a1161e204aa90c1c2db4c1720534e7183417764f40acc55b88b3dddfced8626",
+    "Tools/WorldGeneration/FishingSystem/extract_approved_weapon_grips_r80.py": "ba9b6ddcc82676cc2182e1af5c810d4b0273a5d34ef93f1a96a0c1249cc9677d",
+    "Tools/WorldGeneration/FishingSystem/fit_fishing_rod_grip_r81.py": "32be8954d168ec572bb561fe9df6a8f65213d1b8fabebc5f6936ec1f96efb96e"
+  }
+}

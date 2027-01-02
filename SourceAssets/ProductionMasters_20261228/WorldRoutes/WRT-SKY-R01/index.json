@@ -1,0 +1,28 @@
+{
+  "id": "WRT-SKY-R01",
+  "branch": "SKY",
+  "routes": {
+    "maps": [
+      "Content/GameMaps/DayNight_Lighting.umap"
+    ],
+    "sky": "Content/UltraDynamicSky/Blueprints/Ultra_Dynamic_Sky.uasset",
+    "weather": "Content/UltraDynamicSky/Blueprints/Ultra_Dynamic_Weather.uasset",
+    "bridge": "Project/Source/FPSGAME/FPSWeatherManager.cpp"
+  },
+  "readers": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py"
+  ],
+  "sources": {
+    "Content/GameMaps/DayNight_Lighting.umap": "2aa7ff70206d9807aef11243aa8a2b466be89d6153fe941cdcdfaa2a0fbfec4c",
+    "Content/UltraDynamicSky/Blueprints/Ultra_Dynamic_Sky.uasset": "944ddcea447e9387b51b9068e379304fb1a4766e4b7ae7702cbeb8ed60c546dc",
+    "Content/UltraDynamicSky/Blueprints/Ultra_Dynamic_Weather.uasset": "1ac2b995b45c2c6bf4fca812e6f4095cde3041200da285ac34877d9e18baedee",
+    "Project/Source/FPSGAME/FPSWeatherManager.cpp": "9375161228d712529b589371c3665a37c1212d58f080239082c22cb3a4a3f910",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e"
+  },
+  "pins": [
+    "E174AC4A4AF0DBD7D3B78ABF9165A6B0",
+    "45B05C2340CAAD2793625386905EC246"
+  ]
+}

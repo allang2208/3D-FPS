@@ -1,0 +1,561 @@
+{
+  "id": "RC-BED2-R01",
+  "source": [
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/export_validation.json",
+      "local": "Source/export_validation.json",
+      "sha256": "7254f800d5778efd904cd4ef603bef819e4da26e0dba3ff383bc4746edb2375e"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/manifest.json",
+      "local": "Source/manifest.json",
+      "sha256": "3c40f116610635b8d7cf17fac39ae022e6b15380339c8e6be9651696bf6e63c2"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/PlantingBed_2m_V2_Editable.blend",
+      "local": "Source/PlantingBed_2m_V2_Editable.blend",
+      "sha256": "ecdeebdc68533d2fea0f5f1e5394b25e793911cff1930e9b4fd5b8692e9a9d6d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/README_中文.txt",
+      "local": "Source/README_中文.txt",
+      "sha256": "f0e5e4e50c11e3e0657712389be3209c48f330c7248f4980640b8124e1a939e8"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/SM_PlantingBed_2m_V2_LOD1.fbx",
+      "local": "Source/SM_PlantingBed_2m_V2_LOD1.fbx",
+      "sha256": "cfe9ed38c69049ca6a683e9126c76ee2dc883c0855f996c13b235fa81d73d945"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/SM_PlantingBed_2m_V2_LOD2.fbx",
+      "local": "Source/SM_PlantingBed_2m_V2_LOD2.fbx",
+      "sha256": "8cfb81347882201d5eaf9bdd14d3359a3a31af1b3b9459e25e27e50a2ab1bb13"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/SM_PlantingBed_2m_V2_WithCollision.fbx",
+      "local": "Source/SM_PlantingBed_2m_V2_WithCollision.fbx",
+      "sha256": "25598dfd05bd58283eca09ea1e23ffc99718c4d5ed9fceb69bf5faf699331eef"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/texture_sources.json",
+      "local": "Source/texture_sources.json",
+      "sha256": "93cd21620eb6c20f6a8ed5ddcfddc2cb7f6600d36276f6cc99d2b250bbf9b925"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/EndGrain_BaseColor.jpg",
+      "local": "Source/textures/EndGrain_BaseColor.jpg",
+      "sha256": "c4da592abcccf4c3af47185c677b7408b24493eaca37c7584409c6505291fb1a"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/EndGrain_NormalDX.png",
+      "local": "Source/textures/EndGrain_NormalDX.png",
+      "sha256": "694e977da85f7d4c01072332f9008756de1e59ecd3f4659bcdab43defd2953fe"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/EndGrain_NormalGL.png",
+      "local": "Source/textures/EndGrain_NormalGL.png",
+      "sha256": "b0ac24246e50ab103a3329e6268fd49cce18a7909e396da166af42aabe538411"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/EndGrain_Roughness.jpg",
+      "local": "Source/textures/EndGrain_Roughness.jpg",
+      "sha256": "d309dc1771ec6e4cad829da3412a5d202a72ef496e3186376ee85601a0db5f2a"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_BaseColor.jpg",
+      "local": "Source/textures/Soil_BaseColor.jpg",
+      "sha256": "a32a4a7b0e967854213677c74ec801de2062e65b1f22fdbf2c9f48f61e384456"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_Height.exr",
+      "local": "Source/textures/Soil_Height.exr",
+      "sha256": "f1de09b47b8528f079e7dfced063c7e52f077e9f109c01b8ac9125f3c175bad5"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_Height.png",
+      "local": "Source/textures/Soil_Height.png",
+      "sha256": "d3073b4979374d5d6cdb011ebbe5c0bbf296892dbe9302fc60be3eedc960396d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_NormalDX.png",
+      "local": "Source/textures/Soil_NormalDX.png",
+      "sha256": "c5c15f0c26082cbb944f765427c8583a746e291fc3c4bd1df743a3ae85aa0e3f"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_NormalGL.png",
+      "local": "Source/textures/Soil_NormalGL.png",
+      "sha256": "2f17ec582e7ab03500e66d67c5d677e49428a5110d5f725a8fe510ea1389356d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Soil_Roughness.jpg",
+      "local": "Source/textures/Soil_Roughness.jpg",
+      "sha256": "3a1c03fadd995a42e91bc9bbe774fe6e4453d9ca26a3046f799e4046d05be6fd"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Wood_BaseColor.jpg",
+      "local": "Source/textures/Wood_BaseColor.jpg",
+      "sha256": "f09e6152dd3a5a4fa6b7d6717f83ab3ab30d93ab0ae5fc9de82e066bd2ba26f0"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Wood_Height.png",
+      "local": "Source/textures/Wood_Height.png",
+      "sha256": "1089a8cfb0e363035d2b55c33df799497170ca14b8355be86cf6181fa4c19375"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Wood_NormalDX.png",
+      "local": "Source/textures/Wood_NormalDX.png",
+      "sha256": "baee44be0d28c61f6dc07e5be8729ce6c7eb69f306ef7aaa07708031eec749f5"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Wood_NormalGL.png",
+      "local": "Source/textures/Wood_NormalGL.png",
+      "sha256": "0a62178186bd5145f0735860fda897b8765e11ce7ad891c3e612392e32c7831c"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Source/PlantingBed_2m_V2/textures/Wood_Roughness.jpg",
+      "local": "Source/textures/Wood_Roughness.jpg",
+      "sha256": "0a03b6b9fe51fc66c36a3f133075a4675af034042aef6077383f64f354046855"
+    }
+  ],
+  "tool": [
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Scripts/repair_source.py",
+      "local": "repair_source.py",
+      "sha256": "10543b878fb2613588c69dabb6d4f75978229a7cecbad2cd32588747604f3909"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Scripts/validate_exports.py",
+      "local": "validate_exports.py",
+      "sha256": "72b381c576958480344641f586e93c21ec882b938455b836f12584dbbd7f1e98"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Scripts/mesh_diagnostics.py",
+      "local": "mesh_diagnostics.py",
+      "sha256": "bbf36eda5d7bebbb6e0c23edf2fee90c77e2167ace1c4a15f2715389917a2215"
+    },
+    {
+      "path": "SourceAssets/ProductionMasters_20261228/RecoveryLinks/RC-BED2-R01/read_blend.py",
+      "local": "read_blend.py",
+      "sha256": "be6e43b2796407e17c0e9d801746bba46fda175bd0f064e66a84df5016b33b7a"
+    }
+  ],
+  "approved": [
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/original_export_validation.json",
+      "sha256": "7254f800d5778efd904cd4ef603bef819e4da26e0dba3ff383bc4746edb2375e"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/original_manifest.json",
+      "sha256": "3c40f116610635b8d7cf17fac39ae022e6b15380339c8e6be9651696bf6e63c2"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/original_README_中文.txt",
+      "sha256": "f0e5e4e50c11e3e0657712389be3209c48f330c7248f4980640b8124e1a939e8"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/original_texture_sources.json",
+      "sha256": "93cd21620eb6c20f6a8ed5ddcfddc2cb7f6600d36276f6cc99d2b250bbf9b925"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/PlantingBed_2m_V2_UVFixed_Editable.blend",
+      "sha256": "f0f6f26bddf2784033afcd4e89787321a454c53f5e5c2f55d099334ac6b3765a"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/SM_PlantingBed_2m_V2_LOD1.fbx",
+      "sha256": "98b6fa66b2bfe9b2c99358763b7f31ae1b2712172a98f660856aba450e3b3e5d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/SM_PlantingBed_2m_V2_LOD2.fbx",
+      "sha256": "31c3621d6d23f0b8f5d472364582051753bb7c69b5141ff4de2850a40675b991"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/SM_PlantingBed_2m_V2_WithCollision.fbx",
+      "sha256": "018e3c3e43f05c54742cead199b5e93183951d24fad9531c7c34d6c84e23067f"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/EndGrain_BaseColor.jpg",
+      "sha256": "c4da592abcccf4c3af47185c677b7408b24493eaca37c7584409c6505291fb1a"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/EndGrain_NormalDX.png",
+      "sha256": "694e977da85f7d4c01072332f9008756de1e59ecd3f4659bcdab43defd2953fe"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/EndGrain_NormalGL.png",
+      "sha256": "b0ac24246e50ab103a3329e6268fd49cce18a7909e396da166af42aabe538411"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/EndGrain_Roughness.jpg",
+      "sha256": "d309dc1771ec6e4cad829da3412a5d202a72ef496e3186376ee85601a0db5f2a"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_BaseColor.jpg",
+      "sha256": "a32a4a7b0e967854213677c74ec801de2062e65b1f22fdbf2c9f48f61e384456"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_Height.exr",
+      "sha256": "f1de09b47b8528f079e7dfced063c7e52f077e9f109c01b8ac9125f3c175bad5"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_Height.png",
+      "sha256": "d3073b4979374d5d6cdb011ebbe5c0bbf296892dbe9302fc60be3eedc960396d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_NormalDX.png",
+      "sha256": "c5c15f0c26082cbb944f765427c8583a746e291fc3c4bd1df743a3ae85aa0e3f"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_NormalGL.png",
+      "sha256": "2f17ec582e7ab03500e66d67c5d677e49428a5110d5f725a8fe510ea1389356d"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Soil_Roughness.jpg",
+      "sha256": "3a1c03fadd995a42e91bc9bbe774fe6e4453d9ca26a3046f799e4046d05be6fd"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Wood_BaseColor.jpg",
+      "sha256": "f09e6152dd3a5a4fa6b7d6717f83ab3ab30d93ab0ae5fc9de82e066bd2ba26f0"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Wood_Height.png",
+      "sha256": "1089a8cfb0e363035d2b55c33df799497170ca14b8355be86cf6181fa4c19375"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Wood_NormalDX.png",
+      "sha256": "baee44be0d28c61f6dc07e5be8729ce6c7eb69f306ef7aaa07708031eec749f5"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Wood_NormalGL.png",
+      "sha256": "0a62178186bd5145f0735860fda897b8765e11ce7ad891c3e612392e32c7831c"
+    },
+    {
+      "path": "SourceAssets/PlantingBed20261017/Revisions/UVRepair20261017/Source/textures/Wood_Roughness.jpg",
+      "sha256": "0a03b6b9fe51fc66c36a3f133075a4675af034042aef6077383f64f354046855"
+    }
+  ],
+  "entry": "rebuild.py",
+  "recipe": "Blender 5.1.2 / original source + UV repair scripts",
+  "binding": "/Game/Building/PlantingBed20261017/SM_PlantingBed_2m_V2",
+  "bindingReceipt": "Tools\\AssetHygiene\\SourceConsolidation\\RecoveryLinks\\RC-BED2-R01\\migration.json",
+  "lods": [
+    {
+      "triangles": 222174,
+      "vertices": 111169,
+      "polygons": 110497,
+      "materials": [
+        "M_AgedTimber",
+        "M_TimberEndGrain",
+        "M_BlackenedIron",
+        "M_FastenerPatina",
+        "M_TilledEarth",
+        "M_FieldStone"
+      ],
+      "positions_sha256": "91112f0f5e243fa9b85a95da467a261a6d970b7da604f2bf426d8ca87b5f1faf",
+      "loop_vertex_indices_sha256": "576733b3706a0f6b62203ac64ab2df036f3d4830a6b779db3889f7c969723e63",
+      "corner_normals_sha256": "760d6f253f7ef55884a2d9845e5707ae8a43b6fbbea01a0faac7ea9484c630ff",
+      "triangle_material_indices_sha256": "2519c7710b0f4d647a51f767462078f9d71c55b6beda86143d4e8a969bb5ec81",
+      "uv": [
+        {
+          "name": "UV0",
+          "sha256": "cffeab8f95028adda1c962452bf748bfac8323b6f7b418d34ae779484cb40010",
+          "zero_uv_triangles": 0
+        },
+        {
+          "name": "UVMap",
+          "sha256": "0d21698c5c7e857ebcfaa2d154c9eb44966b417333d32976ec79b8f721804d17",
+          "zero_uv_triangles": 0
+        }
+      ],
+      "collision": [
+        {
+          "name": "UCX_SM_PlantingBed_2m_00",
+          "location": [
+            0.0,
+            0.0,
+            0.07999999821186066
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "vertices_sha256": "f1c2f27361590abced58dcc82fad228d125921d21169a968479ec6f2c19ee909"
+        },
+        {
+          "name": "UCX_SM_PlantingBed_2m_01",
+          "location": [
+            0.0,
+            -0.9449999928474426,
+            0.12800000607967377
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "vertices_sha256": "e44179cf6964c89ad6a81d7573c5b95c49f85109228d415103250d8d5e9842d6"
+        },
+        {
+          "name": "UCX_SM_PlantingBed_2m_02",
+          "location": [
+            0.0,
+            0.9449999928474426,
+            0.12800000607967377
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "vertices_sha256": "e44179cf6964c89ad6a81d7573c5b95c49f85109228d415103250d8d5e9842d6"
+        },
+        {
+          "name": "UCX_SM_PlantingBed_2m_03",
+          "location": [
+            -0.9449999928474426,
+            0.0,
+            0.12800000607967377
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "vertices_sha256": "a6bb9ea1d53666c9aefd8f4903c7c091cf146194862b77153a3e77d83dd42656"
+        },
+        {
+          "name": "UCX_SM_PlantingBed_2m_04",
+          "location": [
+            0.9449999928474426,
+            0.0,
+            0.12800000607967377
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "vertices_sha256": "a6bb9ea1d53666c9aefd8f4903c7c091cf146194862b77153a3e77d83dd42656"
+        }
+      ]
+    },
+    {
+      "triangles": 77760,
+      "vertices": 38962,
+      "polygons": 77760,
+      "materials": [
+        "M_AgedTimber",
+        "M_TimberEndGrain",
+        "M_BlackenedIron",
+        "M_FastenerPatina",
+        "M_TilledEarth",
+        "M_FieldStone"
+      ],
+      "positions_sha256": "bdd34abf91b2388297bd1bb8ffa97a8c89b270077d8ce57368fc0107735f5c44",
+      "loop_vertex_indices_sha256": "cabaaffe6e2c9d9139875195116d511d8368b1325c9a158729db93f523c72924",
+      "corner_normals_sha256": "dec4d116ae1cee97862e16d9a858c589298529d32f171d678c6acf9b76c641fc",
+      "triangle_material_indices_sha256": "b1006429e58babc543a29703f686e0f7fb5d94508dc6213247afa545b6cbf878",
+      "uv": [
+        {
+          "name": "UV0",
+          "sha256": "041e7332a2ae335d473e81d10252dd5ed7e8166f4a7c37c1ad0a10520108e998",
+          "zero_uv_triangles": 0
+        },
+        {
+          "name": "UVMap",
+          "sha256": "4d2ed74e83be7933794587e95c3f6b463a29e0f151e3adf3b0034c283fa41ba8",
+          "zero_uv_triangles": 0
+        }
+      ],
+      "collision": []
+    },
+    {
+      "triangles": 26660,
+      "vertices": 13412,
+      "polygons": 26660,
+      "materials": [
+        "M_AgedTimber",
+        "M_TimberEndGrain",
+        "M_BlackenedIron",
+        "M_FastenerPatina",
+        "M_TilledEarth",
+        "M_FieldStone"
+      ],
+      "positions_sha256": "fa04e4f505b8a55ce583294413e1e19aeccf15bfacd4b41435069afb7c4b8206",
+      "loop_vertex_indices_sha256": "8e3f1a4485628573ecd8c5ca49f5d588acf9135ebe456537df61c75e0dc2e0fa",
+      "corner_normals_sha256": "f333e65e5e0bcc750e730cd5b9a54262e8f2d300305fc8893623762e54936e9a",
+      "triangle_material_indices_sha256": "a402691f871326bab3ab03b29c16b7800cf61d1ca18aaf21403da64c66898ae8",
+      "uv": [
+        {
+          "name": "UV0",
+          "sha256": "c82f98a69a59a483ef6b8c0b309f82c684be818dc232874daac76b0439020049",
+          "zero_uv_triangles": 0
+        },
+        {
+          "name": "UVMap",
+          "sha256": "47300e61fb6036418c21c5337d564176d333a23a5255230098ca89b61f0edb4f",
+          "zero_uv_triangles": 0
+        }
+      ],
+      "collision": []
+    }
+  ],
+  "editable": {
+    "triangles": 222174,
+    "vertices": 111169,
+    "polygons": 110497,
+    "materials": [
+      "M_AgedTimber",
+      "M_TimberEndGrain",
+      "M_BlackenedIron",
+      "M_FastenerPatina",
+      "M_TilledEarth",
+      "M_FieldStone"
+    ],
+    "positions_sha256": "91112f0f5e243fa9b85a95da467a261a6d970b7da604f2bf426d8ca87b5f1faf",
+    "loop_vertex_indices_sha256": "576733b3706a0f6b62203ac64ab2df036f3d4830a6b779db3889f7c969723e63",
+    "corner_normals_sha256": "760d6f253f7ef55884a2d9845e5707ae8a43b6fbbea01a0faac7ea9484c630ff",
+    "triangle_material_indices_sha256": "2519c7710b0f4d647a51f767462078f9d71c55b6beda86143d4e8a969bb5ec81",
+    "uv": [
+      {
+        "name": "UV0",
+        "sha256": "4e9b81c57ec48d5e6b857e7c4503ae04f843855d31fce39cd778e42effc1370f",
+        "zero_uv_triangles": 0
+      },
+      {
+        "name": "UVMap",
+        "sha256": "116761c61805ff3ed68bd904660f32b22e33dcadc85baaa694a73c05d24c7314",
+        "zero_uv_triangles": 0
+      }
+    ],
+    "collision": []
+  },
+  "slots": {
+    "PlantSlot_01_01": [
+      -0.63,
+      -0.63,
+      0.22328
+    ],
+    "PlantSlot_01_02": [
+      -0.63,
+      -0.21,
+      0.22236
+    ],
+    "PlantSlot_01_03": [
+      -0.63,
+      0.21,
+      0.23276
+    ],
+    "PlantSlot_01_04": [
+      -0.63,
+      0.63,
+      0.22068
+    ],
+    "PlantSlot_02_01": [
+      -0.21,
+      -0.63,
+      0.23902
+    ],
+    "PlantSlot_02_02": [
+      -0.21,
+      -0.21,
+      0.21859
+    ],
+    "PlantSlot_02_03": [
+      -0.21,
+      0.21,
+      0.23839
+    ],
+    "PlantSlot_02_04": [
+      -0.21,
+      0.63,
+      0.237
+    ],
+    "PlantSlot_03_01": [
+      0.21,
+      -0.63,
+      0.2317
+    ],
+    "PlantSlot_03_02": [
+      0.21,
+      -0.21,
+      0.21989
+    ],
+    "PlantSlot_03_03": [
+      0.21,
+      0.21,
+      0.22164
+    ],
+    "PlantSlot_03_04": [
+      0.21,
+      0.63,
+      0.23001
+    ],
+    "PlantSlot_04_01": [
+      0.63,
+      -0.63,
+      0.23906
+    ],
+    "PlantSlot_04_02": [
+      0.63,
+      -0.21,
+      0.23362
+    ],
+    "PlantSlot_04_03": [
+      0.63,
+      0.21,
+      0.21934
+    ],
+    "PlantSlot_04_04": [
+      0.63,
+      0.63,
+      0.22823
+    ]
+  },
+  "expectedFiles": [
+    "PlantingBed_2m_V2_UVFixed_Editable.blend",
+    "SM_PlantingBed_2m_V2_LOD1.fbx",
+    "SM_PlantingBed_2m_V2_LOD2.fbx",
+    "SM_PlantingBed_2m_V2_WithCollision.fbx",
+    "original_README_中文.txt",
+    "original_export_validation.json",
+    "original_manifest.json",
+    "original_texture_sources.json",
+    "textures/EndGrain_BaseColor.jpg",
+    "textures/EndGrain_NormalDX.png",
+    "textures/EndGrain_NormalGL.png",
+    "textures/EndGrain_Roughness.jpg",
+    "textures/Soil_BaseColor.jpg",
+    "textures/Soil_Height.exr",
+    "textures/Soil_Height.png",
+    "textures/Soil_NormalDX.png",
+    "textures/Soil_NormalGL.png",
+    "textures/Soil_Roughness.jpg",
+    "textures/Wood_BaseColor.jpg",
+    "textures/Wood_Height.png",
+    "textures/Wood_NormalDX.png",
+    "textures/Wood_NormalGL.png",
+    "textures/Wood_Roughness.jpg"
+  ],
+  "exact": {
+    "original_export_validation.json": "7254f800d5778efd904cd4ef603bef819e4da26e0dba3ff383bc4746edb2375e",
+    "original_manifest.json": "3c40f116610635b8d7cf17fac39ae022e6b15380339c8e6be9651696bf6e63c2",
+    "original_README_中文.txt": "f0e5e4e50c11e3e0657712389be3209c48f330c7248f4980640b8124e1a939e8",
+    "original_texture_sources.json": "93cd21620eb6c20f6a8ed5ddcfddc2cb7f6600d36276f6cc99d2b250bbf9b925",
+    "textures/EndGrain_BaseColor.jpg": "c4da592abcccf4c3af47185c677b7408b24493eaca37c7584409c6505291fb1a",
+    "textures/EndGrain_NormalDX.png": "694e977da85f7d4c01072332f9008756de1e59ecd3f4659bcdab43defd2953fe",
+    "textures/EndGrain_NormalGL.png": "b0ac24246e50ab103a3329e6268fd49cce18a7909e396da166af42aabe538411",
+    "textures/EndGrain_Roughness.jpg": "d309dc1771ec6e4cad829da3412a5d202a72ef496e3186376ee85601a0db5f2a",
+    "textures/Soil_BaseColor.jpg": "a32a4a7b0e967854213677c74ec801de2062e65b1f22fdbf2c9f48f61e384456",
+    "textures/Soil_Height.exr": "f1de09b47b8528f079e7dfced063c7e52f077e9f109c01b8ac9125f3c175bad5",
+    "textures/Soil_Height.png": "d3073b4979374d5d6cdb011ebbe5c0bbf296892dbe9302fc60be3eedc960396d",
+    "textures/Soil_NormalDX.png": "c5c15f0c26082cbb944f765427c8583a746e291fc3c4bd1df743a3ae85aa0e3f",
+    "textures/Soil_NormalGL.png": "2f17ec582e7ab03500e66d67c5d677e49428a5110d5f725a8fe510ea1389356d",
+    "textures/Soil_Roughness.jpg": "3a1c03fadd995a42e91bc9bbe774fe6e4453d9ca26a3046f799e4046d05be6fd",
+    "textures/Wood_BaseColor.jpg": "f09e6152dd3a5a4fa6b7d6717f83ab3ab30d93ab0ae5fc9de82e066bd2ba26f0",
+    "textures/Wood_Height.png": "1089a8cfb0e363035d2b55c33df799497170ca14b8355be86cf6181fa4c19375",
+    "textures/Wood_NormalDX.png": "baee44be0d28c61f6dc07e5be8729ce6c7eb69f306ef7aaa07708031eec749f5",
+    "textures/Wood_NormalGL.png": "0a62178186bd5145f0735860fda897b8765e11ce7ad891c3e612392e32c7831c",
+    "textures/Wood_Roughness.jpg": "0a03b6b9fe51fc66c36a3f133075a4675af034042aef6077383f64f354046855"
+  }
+}

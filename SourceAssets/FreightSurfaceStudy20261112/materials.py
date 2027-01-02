@@ -27,6 +27,7 @@ def mode_color(path):
         return (u.MaterialSamplerType.SAMPLERTYPE_GRAYSCALE if texture.get_editor_property('srgb') else u.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE)
     return u.MaterialSamplerType.SAMPLERTYPE_COLOR if texture.get_editor_property('srgb') else u.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR
 def make():
+    raise RuntimeError("Historical material writer retired. See BRN-FREIGHT-R01 for package bindings.")
     scan='/Game/Dungeons/FacilityQuixel20261108/DamagedConcrete/Textures/T_DamagedConcrete_'
     # Registered scan colour, alpha, tangent normals and ORM accompany the derived geometry.
     m=H.own('Materials/M_PackingConcreteRelief')

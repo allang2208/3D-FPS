@@ -1,0 +1,758 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-STYLE-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "怪物通用风格母版",
+  "scope": "登记 MonsterStyleV1 的既有作者材料，核对实际包名和共用关系，隔离生成可编辑工作副本并复取。",
+  "reason": "手脑与毒蛆的定稿 FBX 从原编辑工程重导，变异体三号只保留材质分支。相同的历史 MD5 是内容证据，不把异名图当作已认定的原作者来源。",
+  "objects": {
+    "03fe7a5d492b0277d1dfba590f17261bd545cdf16745fc77f537689b9c24a304": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx",
+      "kind": "fbx",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx"
+      ]
+    },
+    "0425614f0d8eb327a2539784427001d8608a364452ecb32ccb2e00d3854551de": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal.png"
+      ]
+    },
+    "0b59347e51a35d285ef5f655f8364b7779051654b46d50f52180e9f6826235af": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/authoring_manifest.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/authoring_manifest.json"
+      ]
+    },
+    "1845f443a7cf22a914f6d19efa4bd534388d5c59c32a6229a55b41ddb9630852": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks.png"
+      ]
+    },
+    "1a72a0649acde4a3d24e4de1e08c33ba25a1f625ad21030f6aca68aa8fae6152": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_Normal.png"
+      ]
+    },
+    "1c4245d480902471082069028dd615aada1112bf5d96091958b9f465998a8eb0": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor.png"
+      ]
+    },
+    "2114fb9d2bc2589263e4b863f764ccdc45aec0bdce2eb3a50c11fb24eee68ee3": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks.png"
+      ]
+    },
+    "218d2bea06a853910c893e5979fe908e0a58f763dd42659b92b12d898a52e0ec": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_BaseColor.png"
+      ]
+    },
+    "22988290a2fe96e2318c6646341b7b3fbb96c5bb08bced002c8483fb7bdf532e": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal.png"
+      ]
+    },
+    "267575799c9f4adcd14b6c21a9f0a4fffaf7af247ebd9a8ce6dc2be8d7261037": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/authoring_manifest.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/authoring_manifest.json"
+      ]
+    },
+    "30408c622aea82605a5d2fad6e7369a52fc1b730166dc82060450b3221ee8f3c": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/ue_import.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/ue_import.json"
+      ]
+    },
+    "3962e54a37cfbadd31905d8c4a7a8640a95c0aae05bb6b757c6052f913c7098e": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks.png"
+      ]
+    },
+    "416848f8ff4a8b87cc24bb93b612f5a89edfc8d78edcdfc2c219a88eb7a2fa42": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM.png"
+      ]
+    },
+    "422ff7b2a1064c78ce69eb5fe22f978cca7cf6b818059c4c256ac120c4a30fef": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks.png"
+      ]
+    },
+    "4f363e1d7d032f21220da4a9b0ebb86d11a925c6b729f10377adc25e68b57e41": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_Normal.png"
+      ]
+    },
+    "560b5410bd62d81a8d6ae85fe8bdf1574014d0f9814bc73d170e73baf6440fb4": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx",
+      "kind": "fbx",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx"
+      ]
+    },
+    "5630edf42913f842e57308503a7e0977e721d09027a12c453b8878c22108cd37": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png"
+      ]
+    },
+    "573cc2ee660380be212b8a3e14cf46cb21d1992b579d857c23dcae459462213f": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_ORM.png"
+      ]
+    },
+    "5f418719cebb178fc63dc24dee2519ec822e16a4c9c7f9e2b37b02481352ab75": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM.png"
+      ]
+    },
+    "6aa20ffa922394e9dbde1d8b0e9079dd4cccc0a5c948fa0e9b13c3b9be5769ef": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_ORM.png"
+      ]
+    },
+    "746f773f0244f9d01eceb94d42e4d7ba56051d58779834dc75f5879d449edf63": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_ORM.png"
+      ]
+    },
+    "76327a843950897f976fd51039ce6e2fb88a02519c8251287bafc204b54da1e7": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/settings.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/settings.json"
+      ]
+    },
+    "78a057034644d8996a42464fe0780c74843c7e0ec7522e483f04c6de953b434f": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks.png"
+      ]
+    },
+    "7bf7e72c0d15e960737202664f64bc952438bdbca4180a0df9e2a153aa936e64": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_BaseColor.png"
+      ]
+    },
+    "8017ee228a8c852cb31cbd4abe612c430fed3a115362a8c6bc5b03fda6c49486": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_BaseColor.png"
+      ]
+    },
+    "8995337b9f8133ad42b4f765dbfdf8641ca17281072ae676de5242db3fa96d84": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor.png"
+      ]
+    },
+    "9502b63027af8e5297861203c2c035d695915928647592eabb3ff15e415d1400": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/maggot_StyleV1_Authoring.blend",
+      "kind": "blend",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/maggot_StyleV1_Authoring.blend"
+      ]
+    },
+    "99b29d02a668a9293184a7dc2d77d6a8620c1e1d7399bc8ad45a7679d003c13f": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_TissueMasks.png"
+      ]
+    },
+    "a7b7feb8046e9a4b0b36e004d0c5654b5c51431ce91937d60182ea01512a92d9": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_Normal.png"
+      ]
+    },
+    "adc42dc81b7b00de313c804cfedb988a150189b581aafb38c62919d73e89c322": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor.png"
+      ]
+    },
+    "af223ea931ff0cca90bd379d6bba49e9905e159802b7fbee3dc8ec95bed7f518": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor.png"
+      ]
+    },
+    "afb12c8b2b5ce91ff20db093fe67fb6c1f83c525ab99599854e6965eaa9a0a38": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal.png"
+      ]
+    },
+    "b1604b332aba414c01b903fbfe8b79d1604f6a958a98f2b6b4a7aa17c4105061": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/authoring_manifest.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/authoring_manifest.json"
+      ]
+    },
+    "b1a091308a631f7a204bab482b73025b818d4ad5663751cab3d5091ca28e61e5": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM.png"
+      ]
+    },
+    "b1a94d483cc534379e315bc1ec94205fa96425c40d5b78bd974ee580fcb83222": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_Normal.png"
+      ]
+    },
+    "c2c372129366a045052a4f611e069674d43dcc73fb6866b6ca17b53fd35ea627": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/handbrain_StyleV1_Authoring.blend",
+      "kind": "blend",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/handbrain_StyleV1_Authoring.blend"
+      ]
+    },
+    "c792b851b927037f23c9d18cd45adbffa268bb1240b0b9805f7d9f98953bcc25": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/previous_references.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/previous_references.json"
+      ]
+    },
+    "d121817723c8a4ffeacf6f0c7dbe1c5af44b7d50b6695ff3704a2492b35069ec": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks.png"
+      ]
+    },
+    "d6c1c4a07ad5b364688604924cd37e7423cdd952b61bd02b2ada824f554d51d1": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM.png"
+      ]
+    },
+    "dc28925f9a2cd703c026324e25e04d590a1c254c3f064d811d0fa43479ff2cb7": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/mutant/mutant_StyleV1_Authoring.blend",
+      "kind": "blend",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/mutant_StyleV1_Authoring.blend"
+      ]
+    },
+    "dffd724d8e32e6b824a90df327a4ec6213a632647281fa163a15bd17266f70da": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal.png"
+      ]
+    },
+    "e11e34be7dd7ff774424a0666bfb6dd7fed441054bd01d6aa5f741ed068afd45": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_BaseColor.png"
+      ]
+    },
+    "f1bf3382ed1d6a6c24c69c202ca628678ad1bb2eda4f5b2413b1a598a7eea660": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/activation.json",
+      "kind": "json",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/activation.json"
+      ]
+    },
+    "fdc2e213455cca42ed11a3c91e8d6a97949ec2946bc88abc4d2b422166e4894d": {
+      "owner": "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_ORM.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/MonsterStyle/activate_surfaces.py": "dd05ad49a601ee221bca51d572fc7657a31c34d639ce1d29b12e4fe0a95604df",
+    "Project/Tools/MonsterStyle/author_surface.py": "d0e48f1dbcffc353979c51bd4c811833cb64828b82ca192ca67c91ba388467dc",
+    "Project/Tools/MonsterStyle/install_surfaces.py": "14d559131fa976d543708d91e2bd30ba124b8d8a98e812fe78bd7d6e9211ff0a",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-B09-R01/branch.py": "1504297ad39340742a2321680eb3fa2c277b4f17ea77b24ce1efc0993cbc64e1",
+    "Project/SourceAssets/HandBrain20260910/surface_v07/HandBrain_Refined_Baked.blend": "afedd575265843e2d4a629004dcdbfe1d6ff97125692a09f7e149dddf1cbf94a",
+    "Project/SourceAssets/Mutant3Meshy20260915/Mutant3_Meshy_Source.blend": "2c945d3d313c0bf435029f6d79eb10d726e51b1d9920646f3b73b48b08c5c56f",
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/PoisonMaggot_Animated.blend": "b246817513741593303a21b95ed05f2c35c60f29c649be0e90ef4e1185a49421",
+    "Project/SourceAssets/FatZombieStyleV1/style_parameters.json": "1cdbe4cf0569b71fcc3341aeeff87091d1f7f1509eb5b9b2b434bd2911fbc641",
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/projected_features.json": "627d75f5c8a57f70966c8bac6abc48c875b304d1dea4f526b01b1f06a0190e82"
+  },
+  "imports": {},
+  "source_matches": [
+    {
+      "package": "/Game/Monsters/BlindSupplicantM07/TexturesV03/T_M07_BodyV03_Metallic",
+      "original_name": "M07_Body_V03_Metallic.png",
+      "md5": "a5273435372bd1c19d666fb4f94fa186",
+      "exact": [],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/BlindSupplicantM07/TexturesV04/T_M07_BodyV04_Metallic",
+      "original_name": "M07_Body_V03_Metallic.png",
+      "md5": "a5273435372bd1c19d666fb4f94fa186",
+      "exact": [],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/SK_HandBrain_StyleV1",
+      "original_name": "SK_handbrain_StyleV1.fbx",
+      "md5": "f83b040649561a06c222f39dc1965653",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor.png",
+      "md5": "4225df4525848c39918401f7df6fdafa",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal.png",
+      "md5": "a48a70f25f0e312b07ef9a7efd7b64d0",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM.png",
+      "md5": "974bcac7c7a9b13e52dec61bd7133dac",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks.png",
+      "md5": "f6bedb1bc16bb853aa0aa2c84ae607a3",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_AttackArm_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_0_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_0_BaseColor.png",
+      "md5": "a81a841db24f5fb5ab947a0bbaa07763",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_0_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_0_Normal.png",
+      "md5": "a17e530beed031242a179968ebbbd82d",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_0_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_0_ORM.png",
+      "md5": "10751323aae717f0ab0cfe8b3f635495",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks.png",
+      "md5": "4d11d7f6c0ae953ec4323c53b1489a8a",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_1_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_1_BaseColor.png",
+      "md5": "5b871cea49169fc01e8688732f088ae7",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_1_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_1_Normal.png",
+      "md5": "8a157ac168f39b987461d4f976b24609",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_1_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_1_ORM.png",
+      "md5": "d99904c50388130888804f135fde0779",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks.png",
+      "md5": "fbe0aeac0056a12f727d73d58c0aa599",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_1_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_2_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_2_BaseColor.png",
+      "md5": "6f6e5ff5bfc6b0f10254648667ca7117",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_2_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_2_Normal.png",
+      "md5": "691d003506f4cbbd450c547e894f18ba",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_2_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_2_ORM.png",
+      "md5": "ae6e038d971024175ee08b7ef5bf4caf",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks.png",
+      "md5": "71aff97bec609396f513b1d38cd8947a",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_Body_2_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor.png",
+      "md5": "89b95727c0a24af8f06d7aba2709f4c4",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal.png",
+      "md5": "ab7cef7c58bd607e63c763bad38d1262",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM.png",
+      "md5": "ed33b9147d192804b6a43817eb8c5c50",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks.png",
+      "md5": "7662d59002e44dcb2a56ef442eae522d",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_CrownHands_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor",
+      "original_name": "T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor.png",
+      "md5": "f3f107cb769f51e9719fc86d9b60e062",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal",
+      "original_name": "T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal.png",
+      "md5": "c2ffacc6cd63f58b2ead2c1176bea9c7",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM",
+      "original_name": "T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM.png",
+      "md5": "4bf731beae1385485b53a772d52eeaaf",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/HandBrain/StyleV1/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks",
+      "original_name": "T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png",
+      "md5": "a5273435372bd1c19d666fb4f94fa186",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/Textures/T_StyleV1_handbrain_HandBrain_OralTeeth_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/Mutant3Meshy/SurfacePolish/Textures/T_Mutant3Surface_BaseColor",
+      "original_name": "T_StyleV1_mutant_Mesh0_0_BaseColor.png",
+      "md5": "c58e1a99966c9330608bc5298f664cbd",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/Mutant3Meshy/SurfacePolish/Textures/T_Mutant3Surface_Normal",
+      "original_name": "T_StyleV1_mutant_Mesh0_0_Normal.png",
+      "md5": "5f9df0516042cd9452fd8be32d2827d8",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/Mutant3Meshy/SurfacePolish/Textures/T_Mutant3Surface_ORM",
+      "original_name": "T_StyleV1_mutant_Mesh0_0_ORM.png",
+      "md5": "82c1e5fb531983c582e816a8b25bd664",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/Mutant3Meshy/SurfacePolish/Textures/T_Mutant3Surface_TissueMasks",
+      "original_name": "T_StyleV1_mutant_Mesh0_0_TissueMasks.png",
+      "md5": "f7f8c974930f728fe854bdd754abb7a3",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/mutant/Textures/T_StyleV1_mutant_Mesh0_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/PoisonMaggot/StyleV1/SK_PoisonMaggot_StyleV1",
+      "original_name": "SK_maggot_StyleV1.fbx",
+      "md5": "337197c0ea8d2fc42e510b56e8b39050",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/PoisonMaggot/StyleV1/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor",
+      "original_name": "T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor.png",
+      "md5": "df1aa7d30c04033e50f416cd87b3778e",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_BaseColor.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/PoisonMaggot/StyleV1/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal",
+      "original_name": "T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal.png",
+      "md5": "4a540549eef3146996d09ca7904d5e5e",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_Normal.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/PoisonMaggot/StyleV1/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM",
+      "original_name": "T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM.png",
+      "md5": "33dd2fa4f38501def8c5eadc8e279159",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_ORM.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/PoisonMaggot/StyleV1/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks",
+      "original_name": "T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks.png",
+      "md5": "cd230f710b4acdb473575aed0596f83e",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks.png"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/Textures/T_StyleV1_maggot_PoisonMaggot_Retopo_0_TissueMasks.png"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/SoftCorpseV1/HandBrain/SK_HandBrain_SoftCorpse",
+      "original_name": "SK_handbrain_StyleV1.fbx",
+      "md5": "f83b040649561a06c222f39dc1965653",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/handbrain/SK_handbrain_StyleV1.fbx"
+      ]
+    },
+    {
+      "package": "/Game/Monsters/SoftCorpseV1/PoisonMaggot/SK_PoisonMaggot_SoftCorpse",
+      "original_name": "SK_maggot_StyleV1.fbx",
+      "md5": "337197c0ea8d2fc42e510b56e8b39050",
+      "exact": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx"
+      ],
+      "same_bytes": [
+        "Project/SourceAssets/MonsterStyleV1/maggot/SK_maggot_StyleV1.fbx"
+      ]
+    }
+  ],
+  "distinct_input_count": 44,
+  "consumer_paths": 44,
+  "matched_groups": 0,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-STYLE-R01"
+}

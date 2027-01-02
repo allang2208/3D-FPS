@@ -1,0 +1,100 @@
+{
+ "hosts": {
+  "SW01": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 27,
+   "hilt": 144,
+   "max_profile_cm": 5.960464477539062e-07,
+   "parts": 5,
+   "pommel": 42,
+   "primary": "6d1b56e86d197373ab7f4b1e88174f842cef638f117afea2696a58194fdecfc1",
+   "replay": "6d1b56e86d197373ab7f4b1e88174f842cef638f117afea2696a58194fdecfc1",
+   "slots": 39,
+   "source": "65feb55718f8bf8bf9e234d6b79f8de13faf6763544c55495d9d153645bc77ee"
+  },
+  "SW02": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 30,
+   "hilt": 144,
+   "max_profile_cm": 2.8014183044433594e-06,
+   "parts": 5,
+   "pommel": 42,
+   "primary": "4dbee96e891de9c4338adabcc4f959ff88b8470d19d56d2a759668c80ee99f70",
+   "replay": "4dbee96e891de9c4338adabcc4f959ff88b8470d19d56d2a759668c80ee99f70",
+   "slots": 32,
+   "source": "ae0d54222b2acce2458b893d9e3c6effdaab9e16cbb6c58d6bfc35a311e98d12"
+  },
+  "SW03": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 0,
+   "hilt": 216,
+   "max_profile_cm": 1.3113021850585938e-06,
+   "parts": 5,
+   "pommel": 42,
+   "primary": "416e64e5f12b48d71d764b345671d7d847185087f46755fe731c276b0350e759",
+   "replay": "416e64e5f12b48d71d764b345671d7d847185087f46755fe731c276b0350e759",
+   "slots": 37,
+   "source": "73e74ed4f9b814b95ebd51fc88c8bb6bf52277f3c58127455a7a0fd90649de5d"
+  },
+  "SW04": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 30,
+   "hilt": 216,
+   "max_profile_cm": 1.3113021850585938e-06,
+   "parts": 5,
+   "pommel": 42,
+   "primary": "a4b06b05a8378f0688dd6cc5e98e0b5391b15a27a87fbd4c9cbca63cc9e3e0fc",
+   "replay": "a4b06b05a8378f0688dd6cc5e98e0b5391b15a27a87fbd4c9cbca63cc9e3e0fc",
+   "slots": 41,
+   "source": "499342c0a2c31766cd3e6d7d0640965085cf0def9f5014e5ff845736fb1892e8"
+  },
+  "SW05": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 18,
+   "hilt": 144,
+   "max_profile_cm": 2.8014183044433594e-06,
+   "parts": 5,
+   "pommel": 28,
+   "primary": "d791710f8bbdd5c33a77025641abeea45b6e3c643032a1a6eeb75b4f4948d0fa",
+   "replay": "d791710f8bbdd5c33a77025641abeea45b6e3c643032a1a6eeb75b4f4948d0fa",
+   "slots": 37,
+   "source": "f5b7a156a2d91f47772af88fa6340286e1e464c8fd13d94fed5d81c27a5ec661"
+  },
+  "SW06": {
+   "assemblies": 2,
+   "denied": [],
+   "digit_count": 21,
+   "hilt": 120,
+   "max_profile_cm": 2.6226043701171875e-06,
+   "parts": 5,
+   "pommel": 30,
+   "primary": "12d7ce7258ce725d5980693e8fe21b55cc21f900a59e40353a314c66670bb32a",
+   "replay": "12d7ce7258ce725d5980693e8fe21b55cc21f900a59e40353a314c66670bb32a",
+   "slots": 36,
+   "source": "488eeba664c75c5cd5efc8d26d50e1f31e081ff42d54cfc606815902e1353dc8"
+  },
+  "SW07": {
+   "assemblies": 3,
+   "denied": [],
+   "digit_count": 30,
+   "hilt": 168,
+   "max_profile_cm": 9.775161743164062e-06,
+   "parts": 6,
+   "pommel": 35,
+   "primary": "a743427eabebd0e6e65126a03665122715ca08aacf7e5dd2461d58fd16247d55",
+   "replay": "a743427eabebd0e6e65126a03665122715ca08aacf7e5dd2461d58fd16247d55",
+   "slots": 37,
+   "source": "5252e3b9e624d8429f3a059f00fa9a542b8281168d026147234c7ff034364f1c"
+  }
+ },
+ "idle": "8700eb17ff13c3adecac7302a89a14a462fc1698ecef1e5acee9492e40f08ed7",
+ "inspection": "87080f7f1b6fbe9ee0166340e85f84cd0a939efb918ff4f73f5c0b9f0269d765",
+ "legacy_index_candidate": "a96886b62d9172aaf35c82b22546a55bdbccfb9df65273f4a5a6619489f628cf",
+ "scope": "Author products only. Not a UE or gameplay acceptance.",
+ "stamp": "WeaponCloseout-20270101-0252/SW"
+}

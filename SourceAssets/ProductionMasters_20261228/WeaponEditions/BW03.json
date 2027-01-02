@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "BW03",
+  "definition": "bow_frontier_compound",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/BW03.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW03/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "95a75c017197871bdbea24a72343517b16f0e4e4f7ea56ec77d3ae34372a43b1",
+  "result": "b29ce033279e1a1650e9f505bd5c3af852367994454dfa4f746761f6a05f47eb",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME BW03",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW03/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME BW03"
+}

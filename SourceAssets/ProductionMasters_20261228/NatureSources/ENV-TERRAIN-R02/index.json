@@ -1,0 +1,700 @@
+{
+  "id": "ENV-TERRAIN-R02",
+  "readerHash": "f4060f359ad2b94e8889be4157c7980cfa6cde597c25124055f2538160ad505d",
+  "versions": {
+    "R9": {
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.bin": {
+        "section": "HillsLandscape",
+        "bytes": 626440,
+        "sha256": "62c4203a284859072654d58ced6223a4f722a00681fe5464bc4eb19a3d875263"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.json": {
+        "section": "HillsLandscape",
+        "bytes": 2154,
+        "sha256": "80c3e7dbc00e2aeff2e0131ed87ec1d0f94f46fe4a48a776c7624753a422d1a3"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.txt": {
+        "section": "HillsLandscape",
+        "bytes": 1521,
+        "sha256": "14db0befe822ae4c84dcdfca7fbb3893a7afc9c0d8cbb64e07f5510d37873623"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/harvest-trees.f32": {
+        "section": "HillsLandscape",
+        "bytes": 23976,
+        "sha256": "218cb729591bf92321896625b57c4ee62426c3cb03821cbb83a5cefcc34e1169"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/planting.bin": {
+        "section": "HillsLandscape",
+        "bytes": 18030680,
+        "sha256": "f9796ff89d01177de364865de27bc7fc2746c2b394ace6a5240a413f7b3da46a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/reference-meshes.txt": {
+        "section": "HillsLandscape",
+        "bytes": 5545,
+        "sha256": "93d4c67f9925791d964cda136503a6890a94904cebb177343386d4bd4a589e2d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/study-granite.i32": {
+        "section": "HillsLandscape",
+        "bytes": 168,
+        "sha256": "62a4c844dd4ed25b7880394bd7866e5c2560931d0527111ade8fe700daecdc95"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/theme.id": {
+        "section": "HillsLandscape",
+        "bytes": 16,
+        "sha256": "c16fa1b37a006a9984308cf6d1e97af87633cd3e95567f167187255fc61999f7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/theme.json": {
+        "section": "HillsLandscape",
+        "bytes": 4376,
+        "sha256": "34f7ca7502b2420f78c19a253f469998cc7e44756749bd1ce54385ba0ddde85c"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/CliffExposure-R35/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "6cf7b38c93adf92a03ef53b07cd6c4c6ae50ce49ea4980a7599742acdedc0a1b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HillReliefPools-R28/Grass/ponds.csv": {
+        "section": "辅助输入",
+        "bytes": 391,
+        "sha256": "774c9eb670b0fcc5fa01a6a9bb849320bdd98bf5c9441017a6b8a9ee2dbdc6f2"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/VillageFlora-R20/rock-pool.json": {
+        "section": "辅助输入",
+        "bytes": 7702,
+        "sha256": "8867fd7a7b64832f61e385e64cb1008df7fb0340f7b185373c6cbb38dde2aad8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r48.json": {
+        "section": "RoadLandscape",
+        "bytes": 840,
+        "sha256": "14b1c4b029b901dfcf3c8421b8d36403b6159b2d6e55202779ef3d05b38469d7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r49.json": {
+        "section": "RoadLandscape",
+        "bytes": 617,
+        "sha256": "b9855a137f2da4ca2f7a55aaac521e6f3e053a00f9a19169bcd5745eeb90312a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r58.json": {
+        "section": "RoadLandscape",
+        "bytes": 4133,
+        "sha256": "e0d4e6201658b8a18ddbaf1da89d442466795b705251e3dc4f154673b2ec91d8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/fence-spans.json": {
+        "section": "RoadLandscape",
+        "bytes": 10344,
+        "sha256": "e1bcc7f2526a2ef7568d44bd6faceb2ec275deda887e3b97a0591c8b7602f874"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/planting.bin": {
+        "section": "RoadLandscape",
+        "bytes": 1203420,
+        "sha256": "1770d53d35b96e5a51272f792f15371b3f29e3fa040859d9ed57e356177e2141"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/reference-meshes.txt": {
+        "section": "RoadLandscape",
+        "bytes": 18714,
+        "sha256": "0cc896ea43e81cbaca31d08b0d110e8ad3a5d48895e7595fab05d2c9e7a00ca9"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/road-slot-rules.json": {
+        "section": "RoadLandscape",
+        "bytes": 42228,
+        "sha256": "554d5a2a72364d9196180c6a78ada8f67f05f4233725af6462e63b8543a7c153"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/theme.id": {
+        "section": "RoadLandscape",
+        "bytes": 13,
+        "sha256": "9f61e4d63b290b8bf3d4239a82539839abcd41d1eaa84254eed436dd577c5397"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/theme.json": {
+        "section": "RoadLandscape",
+        "bytes": 5768,
+        "sha256": "0f20cbdc1f9d11d10c6958c6e5b019742a01398d2ee06c3ddc024af70c8fb1e7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/gate-road.csv": {
+        "section": "辅助输入",
+        "bytes": 11974,
+        "sha256": "d3e5ba117c8d02ad0071929fffb1aa310f385fbfff237ddfca84055fb1bf64ae"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/quarry-road.csv": {
+        "section": "辅助输入",
+        "bytes": 20030,
+        "sha256": "da4b680c1072b59719174f24e8f7b9e1cc6f2b0fec11314eef7c322f77be70ea"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/lumber-road.csv": {
+        "section": "辅助输入",
+        "bytes": 12208,
+        "sha256": "83cb4106f8d6a0c01c5a4668bab0166cc5d05440a7a5a4ca20f4ee163e983edb"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/bridge-road.csv": {
+        "section": "辅助输入",
+        "bytes": 10616,
+        "sha256": "97ca14529804a592ada02e6608cab63acd37eefb0f10906487759a562b0334bb"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/witchhut-road.csv": {
+        "section": "辅助输入",
+        "bytes": 7112,
+        "sha256": "9807be5eec9027993dc82e9d14eded64162df6c7768866bb9b1d036c2485d8ff"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/observatory-road.csv": {
+        "section": "辅助输入",
+        "bytes": 25556,
+        "sha256": "faf3b01c65264fdb47c223bea4ac45b26c09892450db73c48899b0f60172a5e9"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/ironmine-road.csv": {
+        "section": "辅助输入",
+        "bytes": 14561,
+        "sha256": "a12df48ebe55b5051cb758ca18d0bba4ee9612f1969fccaf1e2496d4e7c8d75a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/hunterlodge-road.csv": {
+        "section": "辅助输入",
+        "bytes": 4275,
+        "sha256": "af987335e27b7e097399541d0abaa4517306038dddcf84a056819de017a5c363"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/plains-trail.csv": {
+        "section": "辅助输入",
+        "bytes": 12237,
+        "sha256": "3ec3c5e6dfc5ba93cb72154520310bc5f442f79e1974cb56f4d2531234f7e177"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadVerge-R58/Terrain/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "9f6d1fa2a0105b525ddaffd820372029b097a880460200c308688e21943972d7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/Terrain/road-topo.npz": {
+        "section": "辅助输入",
+        "bytes": 8143618,
+        "sha256": "795eb73701e3b3f6286bb2ea60fc8a31e46a61d342f22b3706273ddf558c0cdf"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/Terrain/lumber-yard.json": {
+        "section": "辅助输入",
+        "bytes": 857,
+        "sha256": "c264e82e60aa0a4ba1604fcbc3d643331a9e18455e7d117f67fd076b08029a0b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/lumber-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 28349,
+        "sha256": "ac6436d66b0824c0ac98b4a9297ff352db121b4a1fbe2ff55f7f29ca9924cea4"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadUpgrade-R48/road-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 25662,
+        "sha256": "1aeebaa685c75cc450773268bedd6b24e1e8a341ad0b5f5f489d72715dcbdf5f"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadVerge-R58/road-verge-r58-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 31294,
+        "sha256": "7f15b037e2c435200500aec1a60c56d5b66c1484d9e41b44aeb3d73e7ea999a8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/planting.bin": {
+        "section": "RiverLakeLandscape",
+        "bytes": 201880,
+        "sha256": "0f9171ff0ef4a603873f1544ff88e70c6e2717c88a126ad5cb3770ce72bdbf0d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/reference-meshes.txt": {
+        "section": "RiverLakeLandscape",
+        "bytes": 4473,
+        "sha256": "127816fb3db4bd28df011307b9bc914d1f27ba37657b23e684d32f5537eac258"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/theme.id": {
+        "section": "RiverLakeLandscape",
+        "bytes": 20,
+        "sha256": "46e21800b44028ef784d36c84330a6845f83c96d0f9e07bae51dc8ddb03d4ef1"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/theme.json": {
+        "section": "RiverLakeLandscape",
+        "bytes": 5336,
+        "sha256": "ffda759599868a2ad4c8ce671a73a8f3210ec65530472bc7212355727b07f05a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/Terrain/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "9aa2a79201c6e5bbc029bb85c413b442dc7f72f06c56d26971b38765b8fd6a90"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/Terrain/river-lake.bin": {
+        "section": "辅助输入",
+        "bytes": 3158024,
+        "sha256": "fdd6afa82fad3e408ebeb54c78714142fe584e086ec9cf6736bf9e6a4006a4b5"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/river-lake-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 16905,
+        "sha256": "bd7390a5e3f292f0d8f0c5f647190fc62b6b354b7cf1068c904f68e913ac5f04"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/grass-slots.json": {
+        "section": "PlainsLandscape",
+        "bytes": 15841,
+        "sha256": "0f8215aa3bb8460512d3dc4bac4190cafe4b6b5d93f1a33a19299dc246961334"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/plains_grass.u8": {
+        "section": "PlainsLandscape",
+        "bytes": 8779008,
+        "sha256": "c328476d5f0fc4a4d7daddc20c451f438c37d02afa0b4136882185781c704e6a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/planting.bin": {
+        "section": "PlainsLandscape",
+        "bytes": 927080,
+        "sha256": "16705c2f2672ea6b0300448f1607aa79f0e8be5e6b9bdacf581c525d51ff4098"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/reference-meshes.txt": {
+        "section": "PlainsLandscape",
+        "bytes": 5416,
+        "sha256": "5cc5ea32a77a4af0fcef3d9ccb419cad50e9ca620b001bbb1f5396648c519955"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme-standard-recipe.json": {
+        "section": "PlainsLandscape",
+        "bytes": 6512,
+        "sha256": "cceb71b90d983ebf2404dfd62bfb248840db40046f829dd0b62a287be3ccee37"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme.id": {
+        "section": "PlainsLandscape",
+        "bytes": 17,
+        "sha256": "8caa0ea64253007ad1a8c11e2654f5a8959ac2c80ed6e51b38e9b3828b8db3fc"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme.json": {
+        "section": "PlainsLandscape",
+        "bytes": 15323,
+        "sha256": "e291931d25caa4f635152cffe4f76b491ee9a3e47dccdbdacba43eb1bd017a5e"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains.bin": {
+        "section": "辅助输入",
+        "bytes": 1052720,
+        "sha256": "27f8e933d67138642557e9dfeb04a92ac74c72282a8b8ddc513e69d0e23bcd44"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains-ponds.bin": {
+        "section": "辅助输入",
+        "bytes": 1316305,
+        "sha256": "e83c6ff0a3bfcb9bda2529d56366e8094e15acf2835cdefd2190809bb1ff5583"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/T_PlainsField.png": {
+        "section": "辅助输入",
+        "bytes": 273673,
+        "sha256": "f966724e822b8e8149b66997c78d779f746ef604a1c0f6c055a5360ffe7c6794"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/T_PlainsPondField.png": {
+        "section": "辅助输入",
+        "bytes": 111340,
+        "sha256": "d46a74ceb3d014db63a5e27d6174372105a8bcda4729ca96aa43685b27eabb7d"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R1/r6-megaplant-deps.json": {
+        "section": "辅助输入",
+        "bytes": 7208,
+        "sha256": "19ad4415a4601153ee1f8265d45b7d63d8ce024d73cbef663cc90e609e2814be"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/plains-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 29797,
+        "sha256": "885e5a1cae6ba6309f6b74e5ec73a700b42c15593823f013c9595ac415e3719b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains_grass.u8": {
+        "section": "辅助输入",
+        "bytes": 8779008,
+        "sha256": "e7869b92907b8815d839d0fadd09a4a02b47d28c0d6a6ec70523afc3ca3b58a4"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_themes.json": {
+        "section": "制作入口",
+        "bytes": 25023,
+        "sha256": "c7bb4aa445c712c8bef931bc3dabf59c8c997f3fb682fcd743fe887612fd7a9f"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_themes.py": {
+        "section": "制作入口",
+        "bytes": 9855,
+        "sha256": "6e905fed017f44388e09b70849e3e64ad01989f3048b2c6307ad8ae0d71418d6"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_theme_points.py": {
+        "section": "制作入口",
+        "bytes": 3903,
+        "sha256": "a1a82989d836359dbd9b99f3e0a9a087e99fe1b8fb131538ebbee97836449053"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/generate_slope_grass.py": {
+        "section": "制作入口",
+        "bytes": 11182,
+        "sha256": "196365d8418edd8e483fa8978dba94568aa1da92a4d4abab082bf9775fa69d1a"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/forest_wood_retirement.py": {
+        "section": "制作入口",
+        "bytes": 882,
+        "sha256": "7c5b6f2ae07c59da9f0f385a843da25c28f3a4b004a3b0aa4152be2f92449813"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/SteamWorkshop-R1/Terrain/region.i16": {
+        "section": "共享地形与分支回执",
+        "bytes": 2101250,
+        "sha256": "b724ada8b2ddaf04e503d048e0baa97b54b279e6a3477dd95676d869b10d9c1d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/east-bridge-prep.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 750,
+        "sha256": "2798f5082c7d479b5ae7e26590b0b7674c4bc8d8d0ae5ddae85ed335bb20e8a7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/Terrain/region.i16": {
+        "section": "共享地形与分支回执",
+        "bytes": 2101250,
+        "sha256": "320b0c71c74d0d6ef1179262b98614de6e82a10bf764c359b4e33bf67fcd38fa"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/Terrain/river-lake.bin": {
+        "section": "共享地形与分支回执",
+        "bytes": 3158024,
+        "sha256": "fdd6afa82fad3e408ebeb54c78714142fe584e086ec9cf6736bf9e6a4006a4b5"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R10/R10-before.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 229467,
+        "sha256": "5688b627e8e4c24a20c3d72d0ab962a80804e1ca5440f8422bde78f95dc9a2f4"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R1/plains-r1-audit.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 1378,
+        "sha256": "b39507ef174436774519c341c8a2ed3366175a344c8b8c530abce504e2249b36"
+      }
+    },
+    "R10": {
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.bin": {
+        "section": "HillsLandscape",
+        "bytes": 626440,
+        "sha256": "62c4203a284859072654d58ced6223a4f722a00681fe5464bc4eb19a3d875263"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.json": {
+        "section": "HillsLandscape",
+        "bytes": 2154,
+        "sha256": "80c3e7dbc00e2aeff2e0131ed87ec1d0f94f46fe4a48a776c7624753a422d1a3"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/ForestStrip-R2.txt": {
+        "section": "HillsLandscape",
+        "bytes": 1521,
+        "sha256": "14db0befe822ae4c84dcdfca7fbb3893a7afc9c0d8cbb64e07f5510d37873623"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/harvest-trees.f32": {
+        "section": "HillsLandscape",
+        "bytes": 23976,
+        "sha256": "218cb729591bf92321896625b57c4ee62426c3cb03821cbb83a5cefcc34e1169"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/planting.bin": {
+        "section": "HillsLandscape",
+        "bytes": 18030680,
+        "sha256": "f9796ff89d01177de364865de27bc7fc2746c2b394ace6a5240a413f7b3da46a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/reference-meshes.txt": {
+        "section": "HillsLandscape",
+        "bytes": 5545,
+        "sha256": "93d4c67f9925791d964cda136503a6890a94904cebb177343386d4bd4a589e2d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/study-granite.i32": {
+        "section": "HillsLandscape",
+        "bytes": 168,
+        "sha256": "62a4c844dd4ed25b7880394bd7866e5c2560931d0527111ade8fe700daecdc95"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/theme.id": {
+        "section": "HillsLandscape",
+        "bytes": 16,
+        "sha256": "c16fa1b37a006a9984308cf6d1e97af87633cd3e95567f167187255fc61999f7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/HillsLandscape/theme.json": {
+        "section": "HillsLandscape",
+        "bytes": 4376,
+        "sha256": "34f7ca7502b2420f78c19a253f469998cc7e44756749bd1ce54385ba0ddde85c"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/CliffExposure-R35/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "6cf7b38c93adf92a03ef53b07cd6c4c6ae50ce49ea4980a7599742acdedc0a1b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HillReliefPools-R28/Grass/ponds.csv": {
+        "section": "辅助输入",
+        "bytes": 391,
+        "sha256": "774c9eb670b0fcc5fa01a6a9bb849320bdd98bf5c9441017a6b8a9ee2dbdc6f2"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/VillageFlora-R20/rock-pool.json": {
+        "section": "辅助输入",
+        "bytes": 7702,
+        "sha256": "8867fd7a7b64832f61e385e64cb1008df7fb0340f7b185373c6cbb38dde2aad8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r48.json": {
+        "section": "RoadLandscape",
+        "bytes": 840,
+        "sha256": "14b1c4b029b901dfcf3c8421b8d36403b6159b2d6e55202779ef3d05b38469d7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r49.json": {
+        "section": "RoadLandscape",
+        "bytes": 617,
+        "sha256": "b9855a137f2da4ca2f7a55aaac521e6f3e053a00f9a19169bcd5745eeb90312a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/dressing-r58.json": {
+        "section": "RoadLandscape",
+        "bytes": 4133,
+        "sha256": "e0d4e6201658b8a18ddbaf1da89d442466795b705251e3dc4f154673b2ec91d8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/fence-spans.json": {
+        "section": "RoadLandscape",
+        "bytes": 10344,
+        "sha256": "e1bcc7f2526a2ef7568d44bd6faceb2ec275deda887e3b97a0591c8b7602f874"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/planting.bin": {
+        "section": "RoadLandscape",
+        "bytes": 1203420,
+        "sha256": "1770d53d35b96e5a51272f792f15371b3f29e3fa040859d9ed57e356177e2141"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/reference-meshes.txt": {
+        "section": "RoadLandscape",
+        "bytes": 18714,
+        "sha256": "0cc896ea43e81cbaca31d08b0d110e8ad3a5d48895e7595fab05d2c9e7a00ca9"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/road-slot-rules.json": {
+        "section": "RoadLandscape",
+        "bytes": 42228,
+        "sha256": "554d5a2a72364d9196180c6a78ada8f67f05f4233725af6462e63b8543a7c153"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/theme.id": {
+        "section": "RoadLandscape",
+        "bytes": 13,
+        "sha256": "9f61e4d63b290b8bf3d4239a82539839abcd41d1eaa84254eed436dd577c5397"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RoadLandscape/theme.json": {
+        "section": "RoadLandscape",
+        "bytes": 5768,
+        "sha256": "0f20cbdc1f9d11d10c6958c6e5b019742a01398d2ee06c3ddc024af70c8fb1e7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/gate-road.csv": {
+        "section": "辅助输入",
+        "bytes": 11974,
+        "sha256": "d3e5ba117c8d02ad0071929fffb1aa310f385fbfff237ddfca84055fb1bf64ae"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/quarry-road.csv": {
+        "section": "辅助输入",
+        "bytes": 20030,
+        "sha256": "da4b680c1072b59719174f24e8f7b9e1cc6f2b0fec11314eef7c322f77be70ea"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/lumber-road.csv": {
+        "section": "辅助输入",
+        "bytes": 12208,
+        "sha256": "83cb4106f8d6a0c01c5a4668bab0166cc5d05440a7a5a4ca20f4ee163e983edb"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/bridge-road.csv": {
+        "section": "辅助输入",
+        "bytes": 10616,
+        "sha256": "97ca14529804a592ada02e6608cab63acd37eefb0f10906487759a562b0334bb"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/witchhut-road.csv": {
+        "section": "辅助输入",
+        "bytes": 7112,
+        "sha256": "9807be5eec9027993dc82e9d14eded64162df6c7768866bb9b1d036c2485d8ff"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/observatory-road.csv": {
+        "section": "辅助输入",
+        "bytes": 25556,
+        "sha256": "faf3b01c65264fdb47c223bea4ac45b26c09892450db73c48899b0f60172a5e9"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/ironmine-road.csv": {
+        "section": "辅助输入",
+        "bytes": 14561,
+        "sha256": "a12df48ebe55b5051cb758ca18d0bba4ee9612f1969fccaf1e2496d4e7c8d75a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/hunterlodge-road.csv": {
+        "section": "辅助输入",
+        "bytes": 4275,
+        "sha256": "af987335e27b7e097399541d0abaa4517306038dddcf84a056819de017a5c363"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/HunterLodge-R1/TerrainBuild/Terrain/plains-trail.csv": {
+        "section": "辅助输入",
+        "bytes": 12237,
+        "sha256": "3ec3c5e6dfc5ba93cb72154520310bc5f442f79e1974cb56f4d2531234f7e177"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadVerge-R58/Terrain/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "9f6d1fa2a0105b525ddaffd820372029b097a880460200c308688e21943972d7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/Terrain/road-topo.npz": {
+        "section": "辅助输入",
+        "bytes": 8143618,
+        "sha256": "795eb73701e3b3f6286bb2ea60fc8a31e46a61d342f22b3706273ddf558c0cdf"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/Terrain/lumber-yard.json": {
+        "section": "辅助输入",
+        "bytes": 857,
+        "sha256": "c264e82e60aa0a4ba1604fcbc3d643331a9e18455e7d117f67fd076b08029a0b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LumberMill-R49/lumber-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 28349,
+        "sha256": "ac6436d66b0824c0ac98b4a9297ff352db121b4a1fbe2ff55f7f29ca9924cea4"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadUpgrade-R48/road-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 25662,
+        "sha256": "1aeebaa685c75cc450773268bedd6b24e1e8a341ad0b5f5f489d72715dcbdf5f"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RoadVerge-R58/road-verge-r58-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 31294,
+        "sha256": "7f15b037e2c435200500aec1a60c56d5b66c1484d9e41b44aeb3d73e7ea999a8"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/planting.bin": {
+        "section": "RiverLakeLandscape",
+        "bytes": 201880,
+        "sha256": "0f9171ff0ef4a603873f1544ff88e70c6e2717c88a126ad5cb3770ce72bdbf0d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/reference-meshes.txt": {
+        "section": "RiverLakeLandscape",
+        "bytes": 4473,
+        "sha256": "127816fb3db4bd28df011307b9bc914d1f27ba37657b23e684d32f5537eac258"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/theme.id": {
+        "section": "RiverLakeLandscape",
+        "bytes": 20,
+        "sha256": "46e21800b44028ef784d36c84330a6845f83c96d0f9e07bae51dc8ddb03d4ef1"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/RiverLakeLandscape/theme.json": {
+        "section": "RiverLakeLandscape",
+        "bytes": 5336,
+        "sha256": "ffda759599868a2ad4c8ce671a73a8f3210ec65530472bc7212355727b07f05a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/Terrain/region.i16": {
+        "section": "辅助输入",
+        "bytes": 2101250,
+        "sha256": "9aa2a79201c6e5bbc029bb85c413b442dc7f72f06c56d26971b38765b8fd6a90"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/Terrain/river-lake.bin": {
+        "section": "辅助输入",
+        "bytes": 3158024,
+        "sha256": "fdd6afa82fad3e408ebeb54c78714142fe584e086ec9cf6736bf9e6a4006a4b5"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/river-lake-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 16905,
+        "sha256": "bd7390a5e3f292f0d8f0c5f647190fc62b6b354b7cf1068c904f68e913ac5f04"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/grass-slots.json": {
+        "section": "PlainsLandscape",
+        "bytes": 16578,
+        "sha256": "d7a7f6714f80c2af9a1facccfdaca3c9fdbf86658006b8187d5cebc50351f05c"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/plains_grass.u8": {
+        "section": "PlainsLandscape",
+        "bytes": 8779008,
+        "sha256": "c328476d5f0fc4a4d7daddc20c451f438c37d02afa0b4136882185781c704e6a"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/planting.bin": {
+        "section": "PlainsLandscape",
+        "bytes": 927080,
+        "sha256": "16705c2f2672ea6b0300448f1607aa79f0e8be5e6b9bdacf581c525d51ff4098"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/reference-meshes.txt": {
+        "section": "PlainsLandscape",
+        "bytes": 5416,
+        "sha256": "5cc5ea32a77a4af0fcef3d9ccb419cad50e9ca620b001bbb1f5396648c519955"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme-standard-recipe.json": {
+        "section": "PlainsLandscape",
+        "bytes": 7108,
+        "sha256": "c8c6aa2ae5404e2fd200062a5bda1c22b30d6839bccab8bd4480c6eefe1b92c1"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme.id": {
+        "section": "PlainsLandscape",
+        "bytes": 17,
+        "sha256": "8caa0ea64253007ad1a8c11e2654f5a8959ac2c80ed6e51b38e9b3828b8db3fc"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme.json": {
+        "section": "PlainsLandscape",
+        "bytes": 15425,
+        "sha256": "6ad9f3da348791ed637881f1a0c59106a15ca246c545054dcc49ed1f521084f1"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains.bin": {
+        "section": "辅助输入",
+        "bytes": 1052720,
+        "sha256": "27f8e933d67138642557e9dfeb04a92ac74c72282a8b8ddc513e69d0e23bcd44"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains-ponds.bin": {
+        "section": "辅助输入",
+        "bytes": 1316305,
+        "sha256": "e83c6ff0a3bfcb9bda2529d56366e8094e15acf2835cdefd2190809bb1ff5583"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/T_PlainsField.png": {
+        "section": "辅助输入",
+        "bytes": 273673,
+        "sha256": "f966724e822b8e8149b66997c78d779f746ef604a1c0f6c055a5360ffe7c6794"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/T_PlainsPondField.png": {
+        "section": "辅助输入",
+        "bytes": 111340,
+        "sha256": "d46a74ceb3d014db63a5e27d6174372105a8bcda4729ca96aa43685b27eabb7d"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R1/r6-megaplant-deps.json": {
+        "section": "辅助输入",
+        "bytes": 7208,
+        "sha256": "19ad4415a4601153ee1f8265d45b7d63d8ce024d73cbef663cc90e609e2814be"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/plains-asset-catalog.json": {
+        "section": "辅助输入",
+        "bytes": 29797,
+        "sha256": "885e5a1cae6ba6309f6b74e5ec73a700b42c15593823f013c9595ac415e3719b"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/Plains-R1/Terrain/plains_grass.u8": {
+        "section": "辅助输入",
+        "bytes": 8779008,
+        "sha256": "e7869b92907b8815d839d0fadd09a4a02b47d28c0d6a6ec70523afc3ca3b58a4"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_themes.json": {
+        "section": "制作入口",
+        "bytes": 25129,
+        "sha256": "b01e19649e28f18e634730f5b05fdfdd2a0df60ba8b7df73caa64a73f6a51a79"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_themes.py": {
+        "section": "制作入口",
+        "bytes": 9855,
+        "sha256": "6e905fed017f44388e09b70849e3e64ad01989f3048b2c6307ad8ae0d71418d6"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/landscape_theme_points.py": {
+        "section": "制作入口",
+        "bytes": 3903,
+        "sha256": "a1a82989d836359dbd9b99f3e0a9a087e99fe1b8fb131538ebbee97836449053"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/generate_slope_grass.py": {
+        "section": "制作入口",
+        "bytes": 11182,
+        "sha256": "196365d8418edd8e483fa8978dba94568aa1da92a4d4abab082bf9775fa69d1a"
+      },
+      "Project/Tools/WorldGeneration/ForestVillage/forest_wood_retirement.py": {
+        "section": "制作入口",
+        "bytes": 882,
+        "sha256": "7c5b6f2ae07c59da9f0f385a843da25c28f3a4b004a3b0aa4152be2f92449813"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/SteamWorkshop-R1/Terrain/region.i16": {
+        "section": "共享地形与分支回执",
+        "bytes": 2101250,
+        "sha256": "b724ada8b2ddaf04e503d048e0baa97b54b279e6a3477dd95676d869b10d9c1d"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/east-bridge-prep.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 750,
+        "sha256": "2798f5082c7d479b5ae7e26590b0b7674c4bc8d8d0ae5ddae85ed335bb20e8a7"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/Terrain/region.i16": {
+        "section": "共享地形与分支回执",
+        "bytes": 2101250,
+        "sha256": "320b0c71c74d0d6ef1179262b98614de6e82a10bf764c359b4e33bf67fcd38fa"
+      },
+      "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/EastBridge-R1/Terrain/river-lake.bin": {
+        "section": "共享地形与分支回执",
+        "bytes": 3158024,
+        "sha256": "fdd6afa82fad3e408ebeb54c78714142fe584e086ec9cf6736bf9e6a4006a4b5"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R10/R10-before.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 229467,
+        "sha256": "5688b627e8e4c24a20c3d72d0ab962a80804e1ca5440f8422bde78f95dc9a2f4"
+      },
+      "FData/ArtProduction/HillsForestPath/Plains-R1/plains-r1-audit.json": {
+        "section": "共享地形与分支回执",
+        "bytes": 1378,
+        "sha256": "b39507ef174436774519c341c8a2ed3366175a344c8b8c530abce504e2249b36"
+      }
+    }
+  },
+  "vary": [
+    "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/grass-slots.json",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme-standard-recipe.json",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/LandscapeThemes-R31/PlainsLandscape/theme.json",
+    "Project/Tools/WorldGeneration/ForestVillage/landscape_themes.json"
+  ],
+  "revisionsHash": "47244a54d26b1e9def0dadc76b6b30535ddfbb11d1a030549ad332b036f3132d",
+  "parent": "Project/SourceAssets/ProductionMasters_20261228/NatureSources/ENV-TERRAIN-R01/index.json",
+  "default": "R10",
+  "ticket": "0639344171062288526-5796589df71b40819292f5ac389b9d9e"
+}

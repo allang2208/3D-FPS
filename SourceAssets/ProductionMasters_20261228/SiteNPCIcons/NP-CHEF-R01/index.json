@@ -1,0 +1,22 @@
+{
+  "id": "NP-CHEF-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 酒馆厨师 · D:/FPS3D/FPSGAME/SourceAssets/VillageChefNPC20261207",
+  "sources": [
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-CHEF-R01/role.json"
+  ],
+  "rebuild": [
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-CHEF-R01/role.json\" \"Work/NPRebuild/NP-CHEF-R01/Model\""
+  ],
+  "activeInputs": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-CHEF-R01/migration.json",
+  "instructions": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-CHEF-R01/README.md",
+  "packages": [
+    "/Game/Characters/VillageBlacksmithNPC20261118/Animations/A_Smith_StandingBreath",
+    "/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered",
+    "/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Body",
+    "/Game/Characters/VillageChefNPC20261207/Animations/A_Chef_ApproveNod",
+    "/Game/Characters/VillageChefNPC20261207/Animations/A_Chef_ArmsCrossedLook",
+    "/Game/Characters/VillageChefNPC20261207/Animations/A_Chef_KitchenStroll",
+    "/Game/Characters/VillageChefNPC20261207/SK_VillageChef_R1"
+  ],
+  "retention": "D 盘是概念与视图，F 盘分别为接入记录及作者资产。GLB、装配工程、GeometryScript 几何和 FBX 各有用途，贴图相同的领口、袖口、腰带继续独立编辑。无被替换的制作版本。"
+}

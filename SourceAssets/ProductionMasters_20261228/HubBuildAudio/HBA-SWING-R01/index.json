@@ -1,0 +1,23 @@
+{
+  "id": "HBA-SWING-R01",
+  "clips": [
+    {
+      "source": "quickhit2.mp3",
+      "wav": "S_QuickCombatSwing.wav",
+      "asset": "/Game/Audio/QuickCombat20260918/S_QuickCombatSwing",
+      "rate": 44100,
+      "frames": 16935,
+      "pcm": "7560be1b242d6289e774720ad0610b86ca1958ca12d1e9a12dc395e748b58cfb",
+      "header": "52494646fc08010057415645666d7420100000000100020044ac000010b10200040010004c49535434000000494e464f4943524411000000323032362d30392d31382031383a34340000495346540d0000004c61766636312e372e3130300000646174619c080100",
+      "trailer": "",
+      "original": "2169cce20606b6054067b10c3fabba5f40f0c8649043a10cc7527c31e24a17ac",
+      "wave": "321f5b946c840630d9eea8faeecc40904f59fa46bd0c391af8ec78daf44e996f",
+      "package": "22d1e0bf0da96195ca5d26346b79cea57fb88e48452d529992f36031ea19ea13"
+    }
+  ],
+  "source": "FPS_SOUND_SOURCE or ../资产/音效",
+  "decoder": "FPS_FFMPEG or imageio-ffmpeg or PATH",
+  "pathAtImport": "D:\\FPS3D\\FPSGAME\\SourceAssets\\QuickCombatHitAudio20260918\\S_QuickCombatSwing.wav",
+  "oldReceipt": "c8a2e4b226c935f0a41f7e93c08e7a198b415f5103c979947b867dedd7d124db",
+  "loading": "FORCE_INLINE"
+}

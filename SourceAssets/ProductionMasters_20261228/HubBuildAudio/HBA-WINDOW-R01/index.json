@@ -1,0 +1,73 @@
+{
+  "id": "HBA-WINDOW-R01",
+  "reader": {
+    "SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "Props/Window20260918/SM_WindowFrame_100.uasset",
+    "Props/Window20260918/SM_WindowLeaf_100.uasset"
+  ],
+  "packages": {
+    "Props/Window20260918/SM_WindowFrame_100.uasset": "45bf7a4d21a7341a876142dc5df034328d281e5a29a86e7e044aa9abf85d47b5",
+    "Props/Window20260918/SM_WindowLeaf_100.uasset": "3b9b1b629d024264f828e1d34cdc4284bd301b3ce0704e61c1205c9f6c0abcae",
+    "Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset": "bb6111d68dcb9823e15deab1decabaa3f1798f9a2187e26f4d7ecfee48485717"
+  },
+  "ids": [
+    "window_wood",
+    "window_stone",
+    "window_marble"
+  ],
+  "palette": "Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset",
+  "bindings": [
+    {
+      "id": "window_wood",
+      "preview": "/Game/Props/Window20260918/SM_WindowFrame_100.SM_WindowFrame_100",
+      "actor": "/Script/FPSGAME.ColdSteelWindow",
+      "surface": "/Game/Building/Voxels/Rounded/M_Voxel_Wood.M_Voxel_Wood",
+      "cells": [
+        1,
+        5,
+        5
+      ],
+      "group": "wood"
+    },
+    {
+      "id": "window_stone",
+      "preview": "/Game/Props/Window20260918/SM_WindowFrame_100.SM_WindowFrame_100",
+      "actor": "/Script/FPSGAME.ColdSteelWindow",
+      "surface": "/Game/Building/Voxels/Rounded/M_Voxel_Stone.M_Voxel_Stone",
+      "cells": [
+        1,
+        5,
+        5
+      ],
+      "group": "stone"
+    },
+    {
+      "id": "window_marble",
+      "preview": "/Game/Props/Window20260918/SM_WindowFrame_100.SM_WindowFrame_100",
+      "actor": "/Script/FPSGAME.ColdSteelWindow",
+      "surface": "/Game/Props/RomanColumn20260915/M_RomanStone_V2.M_RomanStone_V2",
+      "cells": [
+        1,
+        5,
+        5
+      ],
+      "group": "marble"
+    }
+  ],
+  "scripts": [
+    "Project/SourceAssets/Window20260918/build_window_meshes_20260918.py",
+    "Project/SourceAssets/Window20260918/register_window_prefabs_20260918.py"
+  ],
+  "consumers": {
+    "ColdSteelWindow.cpp": [
+      "SM_WindowFrame_100",
+      "SM_WindowLeaf_100"
+    ]
+  }
+}

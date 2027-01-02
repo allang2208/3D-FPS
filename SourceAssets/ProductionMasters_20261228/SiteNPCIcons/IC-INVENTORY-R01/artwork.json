@@ -1,0 +1,3761 @@
+{
+ "id": "IC-INVENTORY-R01",
+ "art": {
+  "AttachmentIcons20260913/FramedFirearms/bipod_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png",
+   "digest": "f28bfb5664c57b691c7d4940144b925d5b294524f25921a562c634f66a624a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/bipod_false",
+   "packageSha": "19a6c64de7caa8ca651db7dba6fe3df963f60275953a434e92a0c50c59dc5a6d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/tactical_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png",
+   "digest": "f28bfb5664c57b691c7d4940144b925d5b294524f25921a562c634f66a624a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/tactical_false",
+   "packageSha": "26aa9016ec0e4279bb008f8835dcda23e689fb26cba265d5e8fddde9ae84c3c7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_bipod_lmg201_no_bipod.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png",
+   "digest": "f28bfb5664c57b691c7d4940144b925d5b294524f25921a562c634f66a624a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_bipod_lmg201_no_bipod",
+   "packageSha": "f78adfba7754294f7bcbf2ae79629ff62c964dc6dd3936834e073d282e1b6443",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/underbarrel_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png",
+   "digest": "f28bfb5664c57b691c7d4940144b925d5b294524f25921a562c634f66a624a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/underbarrel_false",
+   "packageSha": "f6920a03e5842e5919318d884697717d8ffc5c0ed200aa1f54328047be9ff118",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_ext_mag.png",
+   "digest": "44ad8501221633ee6a529e5d6352fcbcebf5d1aa6546590a9b5c2a2099478c86",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_magazine",
+   "packageSha": "e4e653f692e9ae3c0a1b491d2e0aa0b49442cb093fdd7e4e95cd626f0b99da6f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_magazine.png",
+   "digest": "924dbeba391ba1ae1570d3a4ec303389c2f856bdd5af2ead1b1695a17cca9403",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/magazine_false",
+   "packageSha": "db1a3b0753fa53a3498536f33a1ac79ea59bec498933b2523409fffc22884936",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_muzzle.png",
+   "digest": "5ad84a0223c74a0c9d99fd6aed4650dba63293de8dd7ec792a21b8145163514c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_muzzle",
+   "packageSha": "6d408862313058ddfd57dea7521fd4b821259a9172e37837851499fc613fd026",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_muzzle.png",
+   "digest": "5ad84a0223c74a0c9d99fd6aed4650dba63293de8dd7ec792a21b8145163514c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/muzzle_false",
+   "packageSha": "0ca0cf3b73e2bd9a14557ac12018d56826f351750c838a881e31d9e2a30be446",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_optic.png",
+   "digest": "e91fa180cda6b7e8488d44272a91f2e2a30ef34c4c21aa9276b347470eaa03fe",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_optic",
+   "packageSha": "4320e276165347bfd5daf1d01411fb79fce370114ce516ed0b9e973d4f8a5a70",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_optic.png",
+   "digest": "e91fa180cda6b7e8488d44272a91f2e2a30ef34c4c21aa9276b347470eaa03fe",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/optic_false",
+   "packageSha": "361087e2c3d92524f0110290dd4cddddc09ce7ed717d28ef84393dc8776ca934",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reargrip.png",
+   "digest": "05e066e8afbe504db414b8503bbe54d7ece8903a33b2271ef5c82ea06ab54403",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_reargrip",
+   "packageSha": "ba937c82dbc9a89ff7b4ece603245204229b9b4cc4b9122dcc7e3c7bc37cf3c6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reargrip.png",
+   "digest": "05e066e8afbe504db414b8503bbe54d7ece8903a33b2271ef5c82ea06ab54403",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reargrip_false",
+   "packageSha": "620921d4b35bb6d458f4125275caf8725aa5322bac63c8b5df4336b14e8fbe58",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_reload_device.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reload_device.png",
+   "digest": "58be65d1e73a4e0ae6841d920fc997efac81099c59aac8ddf1959e5179a78a3c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_reload_device",
+   "packageSha": "65c7e9718517dc0260ef675c68c6daeeda787fa8d95a5aece488f93bdb135d1b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reload_device.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reload_device_dw715_speedloader.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reload_device.png",
+   "digest": "58be65d1e73a4e0ae6841d920fc997efac81099c59aac8ddf1959e5179a78a3c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reload_device_dw715_speedloader",
+   "packageSha": "aefe0a685d5d8d06ed307bf81cd77fdf858ad066a5dac698ca04cb574594248f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_reload_device.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_stock.png",
+   "digest": "d6ddaba6164881018a2e870ba0374c3b3dfcd03094e494daa0936125afc42a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_stock",
+   "packageSha": "dfb8084b8609a9c4b59ae38b8e2bc5b70b85440b1f72f1f1620a14ce1047c4dd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_stock.png",
+   "digest": "d6ddaba6164881018a2e870ba0374c3b3dfcd03094e494daa0936125afc42a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/stock_false",
+   "packageSha": "61977959e8c3b541f437ba7aff5ddc5c1640e2f86d19f72a0d5cb742f4fb66f6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_tactical.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_tactical.png",
+   "digest": "9a67997ca9425a496066586f11d753ebcae601fe0041466d22331dc05a7f2129",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_tactical",
+   "packageSha": "2cd3932da2ad12b20d4f860be380736f1bcf75253598303011aa4d452903bcc4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_tactical.png",
+   "digest": "9a67997ca9425a496066586f11d753ebcae601fe0041466d22331dc05a7f2129",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/tactical_laser",
+   "packageSha": "54e7ce60f85daae03221ff4589e0f1cd854823c409985fe962469ef6e98f8b7d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/category_underbarrel.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_underbarrel.png",
+   "digest": "58c361bdfbd98f698e7f034e1a4ae8b4d1b305e1611e912a10bc8310f5233177",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/category_underbarrel",
+   "packageSha": "2235ce7d79201bdeb1f5a50ac1901a726d20ed99811fdc8bb9633f19b04db08a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/underbarrel_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_underbarrel.png",
+   "digest": "58c361bdfbd98f698e7f034e1a4ae8b4d1b305e1611e912a10bc8310f5233177",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/underbarrel_vertical_foregrip",
+   "packageSha": "83ea478d64170aa73a7a4757ff65eb5be7680c41a7517b5cb91041fbf4af49f7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_ext_mag.png",
+   "digest": "44ad8501221633ee6a529e5d6352fcbcebf5d1aa6546590a9b5c2a2099478c86",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/magazine_ext_mag",
+   "packageSha": "b944defa5b16ce493e1cca987479b37b19451288f795f03af9b177e940667582",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m4a1_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_ext_mag.png",
+   "digest": "44ad8501221633ee6a529e5d6352fcbcebf5d1aa6546590a9b5c2a2099478c86",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m4a1_magazine_ext_mag",
+   "packageSha": "aaf0416011f3392d028152e7813bbc58c3a880e3c9bdb1f4324188a7fabf4e67",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/magazine_large_drum.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_large_drum.png",
+   "digest": "3cc097ea4dca587d14389136de3a7bd0eb0fcf65c205ad56a0213484a763cc28",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/magazine_large_drum",
+   "packageSha": "79582b8a8847f48fe248a7af9bac11fd95a803f62d9863de0316716e6a192ca5",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m4a1_magazine_large_drum.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_large_drum.png",
+   "digest": "3cc097ea4dca587d14389136de3a7bd0eb0fcf65c205ad56a0213484a763cc28",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m4a1_magazine_large_drum",
+   "packageSha": "bc346f9ceaa0390f4af9f90d23f8951e98fdcc73d1e7998124056b3837a9b6ea",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/muzzle_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_brake.png",
+   "digest": "e5499361a51f8453992dd5b28e172c47e2082acc0d44cd1e86f0b2235eee3fb6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/muzzle_brake",
+   "packageSha": "cc07fe1a8629bd79320db6162ecf997ccc42bea18487b0156f375d7f93db1664",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_tactical_suppressor.png",
+   "digest": "13ba6d274c3a225f70e3a4ee1f168fdcc2d2384a903c59533a9755bcd801af58",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/muzzle_tactical_suppressor",
+   "packageSha": "a0017387b7d198c54945b835fe39e04177cb0dee2dc6fbc7f47331487d214498",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/muzzle_titanium_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_titanium_brake.png",
+   "digest": "4ed86a005c09b8e10a6a2886dd372c91da5ee08c6bae991d856ccca19743cfab",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/muzzle_titanium_brake",
+   "packageSha": "0281c6854da6defd4c20f21e441a4946db47170298f798d6dba96b9a378388a9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_titanium_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/muzzle_true.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_true.png",
+   "digest": "74e42048962681fc5708cf5af98d53233b54bb513ed37787061d4a0af32e86e1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/muzzle_true",
+   "packageSha": "de2a347eb3cc1581058931538ed84001687826f3a399fff77b0ba797d686ef87",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/muzzle_true.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_holographic.png",
+   "digest": "5b30018c02984e910be1cf88c278b973a205a659963338574c1cd1c8570bf2da",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/optic_holographic",
+   "packageSha": "5f04864fea52d56d632d88a08c0d944e85b33d466dcf937b0739ef003487e75b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/optic_lpvo_1_6x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_lpvo_1_6x.png",
+   "digest": "6fc2a73d7f86fae9685a91e9421f5863ea81e58563706d39ea203b3cc6ecce4e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/optic_lpvo_1_6x",
+   "packageSha": "5558e7293516ee24bc831761f382cbf7919c828e5d07ba00dc16c5f6552ded30",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_lpvo_1_6x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_panoramic_red_dot.png",
+   "digest": "083d22798a7ee6c4b6041064d3e80d96ee2fe41ca17c5c26022a40241c39b58c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/optic_panoramic_red_dot",
+   "packageSha": "223ac9f631d893a6e5026355a52991c42aeb7cad78430a8e6e499ffd6c2c4ec3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/optic_prism_scope_2x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_prism_scope_2x.png",
+   "digest": "b7f79236c8c79405a11c3367d83ad8c9b3a0b69b2c3b89107c3554bddb85722b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/optic_prism_scope_2x",
+   "packageSha": "7047b83fdc7209ca525272ec1b7eca407841f0c809685b590efbf674f6db6f0d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/optic_prism_scope_2x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reargrip_balanced_reargrip.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/BalancedRearGripV2_20261226/Model_R1/IconsOut/FramedFirearms/reargrip_balanced_reargrip.png",
+   "digest": "d3a350cde3942b358bb2c4a89e2cc35053c27e29dd5c4dbe56bb17334a5d73a5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reargrip_balanced_reargrip",
+   "packageSha": "ffe34f62a2f80e43b38fd11a564f5946c6d22d7fa673e784ff07c3595661d841",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/reargrip_balanced_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reargrip_phantom_reargrip.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/PhantomRearGripV2_20261224/Model_R1/IconsOut/FramedFirearms/reargrip_phantom_reargrip.png",
+   "digest": "caa555e959572e63c570da87672a266ef4eb1b1eebc175a669b8426239cc3359",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reargrip_phantom_reargrip",
+   "packageSha": "08797ae14055c6d09df43d4798d9ae27ac4f7c91544f22d0a50ee94e09c83a0d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/reargrip_phantom_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reargrip_stable_antislip_reargrip.png": {
+   "source": "FData/ArtProduction/StableRearGripReplace_20261214/IconsOut/FramedFirearms/reargrip_stable_antislip_reargrip.png",
+   "digest": "1ef0d8367512617314c4c41130c878f64654f2e8788654e48a38a8c52ae6da6f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reargrip_stable_antislip_reargrip",
+   "packageSha": "f8db75b1d1dc7e20d64e7369b21402f01604f2d38f8e494a6373e3865f9f8b05",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/reargrip_stable_antislip_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/reload_device_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/reload_device_false.png",
+   "digest": "751cbce585a644402cf123375cd5c60beb77daec33855fefa18863413425614a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/reload_device_false",
+   "packageSha": "ca5efc4f8c795eb818ad1cff00894591f1f9ca847b6ba1b0e09a29d393ca2d2f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/reload_device_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/stock_core_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/stock_core_stock.png",
+   "digest": "0af630166250ee8c9bd23bcdbfc710790019e3b533b3e6eb6b3a4f260e2b98fb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/stock_core_stock",
+   "packageSha": "90425c4d5a45940a054d5abb43501f94bec3a471ddd5b0d65840daf7baddb517",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/stock_core_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/stock_qr_performance.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/stock_qr_performance.png",
+   "digest": "dff2aab25eced9a2d4c5d926a0106490d1838514a94687fd086eae39ccc82f81",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/stock_qr_performance",
+   "packageSha": "9a3311db4919f9112b4a1a39425e61e2dcabbf16476cab085a4bbbde799dfa81",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/stock_qr_performance.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/stock_tactical_telescopic.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/TelescopicStockUpgrade_20261221/Game_R3/Icons/FramedFirearms/stock_tactical_telescopic.png",
+   "digest": "bc68163ca20d2429b9ccfd674a9383294f00afc55953d22186d9fa6b12bef8f0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/stock_tactical_telescopic",
+   "packageSha": "349479b930adf2d8ef69c73b77bece801d98e6cf4ed25f8467943765958beceb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/stock_tactical_telescopic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/tactical_flashlight.png",
+   "digest": "72251d6c6e8193960288e15b4ef2cb50770204da83b19530a8bad212e2b1617f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/tactical_flashlight",
+   "packageSha": "eb21f4ad5d4c1f8fd755c1d4598ad6d6b2ece0cd6dbc667aada92f0e249d710e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/trigger_dw715_lightweight_fast.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png",
+   "digest": "29c1f3f0ee3f74e216a4e41cb2d1825e2c7c851b5cb53a8cffa7ffbd9f0fdf30",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/trigger_dw715_lightweight_fast",
+   "packageSha": "a4b467a24c1d4215f5b74fce773392ac7e8b230e5b6eae9b8cb9f6b19c0e01dc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_trigger.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png",
+   "digest": "29c1f3f0ee3f74e216a4e41cb2d1825e2c7c851b5cb53a8cffa7ffbd9f0fdf30",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_trigger",
+   "packageSha": "577285897c2e9ed3018df1226ef5da6715fc24923e29b1d6e598a5e93334c883",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_trigger_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png",
+   "digest": "29c1f3f0ee3f74e216a4e41cb2d1825e2c7c851b5cb53a8cffa7ffbd9f0fdf30",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_trigger_false",
+   "packageSha": "f821f2f86472cebed6ff0b3951f0d1a1263fa2b0bc508ac4225c382ca957b944",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_dw715_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/trigger_m1911_lightweight_fast.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png",
+   "digest": "399872a436a1835e1d9468a35eec7e352c54f61e7db0c29d684df56a4f298b28",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/trigger_m1911_lightweight_fast",
+   "packageSha": "66b6e8bf23870e4dc0b71784f69d62697a3272e987240c67b931fcbf8c195c7b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_category_trigger.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png",
+   "digest": "399872a436a1835e1d9468a35eec7e352c54f61e7db0c29d684df56a4f298b28",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_category_trigger",
+   "packageSha": "f42adab414feab6309b5b23db40504d8376e23c4ec3b73305a134b93c1ed453a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_trigger_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png",
+   "digest": "399872a436a1835e1d9468a35eec7e352c54f61e7db0c29d684df56a4f298b28",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_trigger_false",
+   "packageSha": "d0ab09543edde00aeaa3bb722b88e43bb536c82a20fe30120a11f5482b98c1b2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/trigger_m1911_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_a762_optic_pso1_4x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_a762_optic_pso1_4x.png",
+   "digest": "894d5d02a08a6e0eddd6d1f4bca143200804758467cf3f84e44cef44560cb85e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_a762_optic_pso1_4x",
+   "packageSha": "4ffb81499a19d702670cc0cc224c091f6b6c0297db217202e888fccbaa748c95",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_a762_optic_pso1_4x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_magazine.png",
+   "digest": "186e64acf1e1c1ee2178b71d232dba2aea770a7afafecfa66f5a89f47aca7f77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_category_magazine",
+   "packageSha": "dc04afe67b52c467130d879282db20f418ac5cb8932d8efb53f3a172710b0825",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_magazine.png",
+   "digest": "186e64acf1e1c1ee2178b71d232dba2aea770a7afafecfa66f5a89f47aca7f77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_false",
+   "packageSha": "d4938403c9e7761bdb31320b59d6bd728573a928a4291eb80bbaab770a8ef895",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_muzzle.png",
+   "digest": "64b55fd55b45bcd9cd2451baa41fdee30aa2de182011b1830d790486446d718a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_category_muzzle",
+   "packageSha": "9d8e87b4207adc67082c86512432de956acca6a4317bc61ba367709dd6b22405",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_muzzle.png",
+   "digest": "64b55fd55b45bcd9cd2451baa41fdee30aa2de182011b1830d790486446d718a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_muzzle_false",
+   "packageSha": "a4a77d7526c851d3fef76118119afe9cd71e21dad1fda38b5294eb07c8aa8da7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_optic.png",
+   "digest": "958dcf3aec1dc6f91d2fa812a36025fee7baffe380e8ec2419f3135f1911e858",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_category_optic",
+   "packageSha": "0e7342e06cfaa510f7a1a757fa87e1a181906379374d5fa4e6c7a50c13394b48",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_optic.png",
+   "digest": "958dcf3aec1dc6f91d2fa812a36025fee7baffe380e8ec2419f3135f1911e858",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_optic_false",
+   "packageSha": "68d578ffe41d995a7c238ee3b357073eb90bbbea3458d47de89b81a5edb99c5d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_reargrip.png",
+   "digest": "b4bd9345952d9d06f782377828bbf22894c66ebf46a563fdb0a11b4a2f251e2e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_category_reargrip",
+   "packageSha": "62436c512e544adde0f29579acc247f2e044ae92079e8572aefd0bf36f23005b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_reargrip.png",
+   "digest": "b4bd9345952d9d06f782377828bbf22894c66ebf46a563fdb0a11b4a2f251e2e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_reargrip_false",
+   "packageSha": "a81c25e5fe223ffce4081ed8d8927ef0f55f33e2247f5fcc13e5e3d3fcb98523",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_stock.png",
+   "digest": "7d7f97159213cbe219d6b405182978591be3bf549a6a49b3e79add3bf00f2d45",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_category_stock",
+   "packageSha": "bae7e2b1475262aca007b08656f2e8850aa9c36082b0b7be5afd70b289451d31",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_stock.png",
+   "digest": "7d7f97159213cbe219d6b405182978591be3bf549a6a49b3e79add3bf00f2d45",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_stock_false",
+   "packageSha": "8b14dff8c86b5a5e1ba572056d19c8f47494f44a9ce3ec6cd5814fdcad6eeee0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_magazine_ext_mag.png",
+   "digest": "791ace842bd04190de10b9ee51a5fd62db7c53995d3acd6945e4f0cf9de66f7b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_ext_mag",
+   "packageSha": "90a0d48489e91c4112ee37ec411bc7ebd88cb372edebe6b919e562493354d6b0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_large_drum.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_magazine_large_drum.png",
+   "digest": "21848e86abb29747ad860849139e3cf88d59c4eb920f61cc9f3a67883b0e0c98",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_magazine_large_drum",
+   "packageSha": "6edd53755186521eb11c7fcda498517e2dfb2127f541d1f8cf2d1f41b51b9ed9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_optic_pso1_4x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_optic_pso1_4x.png",
+   "digest": "f2413b467066ab1902a513dc19cd85d56624a0aeb35123d656734843c60f2047",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_optic_pso1_4x",
+   "packageSha": "53da709c059f72600a60cfc4052c160dd94b87236b7b141f45837092c7c28414",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_optic_pso1_4x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_akm_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_underbarrel_tactical_vertical_foregrip.png",
+   "digest": "7aebd4b6212f392c13064a5086ae96571208ffe46ace809ab7d8bb4601132dc8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_akm_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "325e41ad791eec4788ca49798d0f46568dd8d542a51314572e4c8c8ee5c63509",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_akm_underbarrel_tactical_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_ash12_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_magazine_ext_mag.png",
+   "digest": "142961f2c2d986f3087de19c55614544566ef276c7e7c1bedd04ae26f14ee077",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_ash12_magazine_ext_mag",
+   "packageSha": "49d4e6241f94228dad21f369541106bf6ac22b9e6e4a0e36b967c16e954962b8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_ash12_muzzle_ash12_tactical_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_muzzle_ash12_tactical_brake.png",
+   "digest": "9edfc732298ec80b250820e1b2bd1377fc47efb882648edbdfc568f3d409c46e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_ash12_muzzle_ash12_tactical_brake",
+   "packageSha": "2ee7fa595e251d506e2a236a6345757f74fd51cc7d6317e3891137a9647c4e72",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_muzzle_ash12_tactical_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_ash12_muzzle_ash12_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_muzzle_ash12_tactical_suppressor.png",
+   "digest": "6b81aa57f9ef4764ab3cc06b9d2616a1650658201f66301564a4efcafd2d94aa",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_ash12_muzzle_ash12_tactical_suppressor",
+   "packageSha": "fd4dad4594d1fa7882ae6218e50b42e930c862ac9ea263029f848b0614f0bf02",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_muzzle_ash12_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_ash12_stock_ash12_cheek_rest.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_stock_ash12_cheek_rest.png",
+   "digest": "e0a793535cccb0a8db054cb4d0998e93c6766a930ec7f3ab7d756274ebc3c76b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_ash12_stock_ash12_cheek_rest",
+   "packageSha": "a853603b4b4c4c860be075e4720c016d3b402fe38ec97ad1600585cb9142ac28",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_stock_ash12_cheek_rest.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_ash12_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_underbarrel_tactical_vertical_foregrip.png",
+   "digest": "ab6e7950859ad671a779b675f285931f15093eaf8ed9e586b547d5a3235b7389",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_ash12_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "f167075f75b90e26522c80183ec6a537a796c5b0dd19762d6c43eb8de3d2eca2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_ash12_underbarrel_tactical_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_muzzle.png",
+   "digest": "b47fd841c979be04f4bbcde8f2e89862347d0412ac25c9f7b134bf825803f06f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_muzzle",
+   "packageSha": "8c13a06cecb86448dea6ad329cb647cdbb8afaca6d05568f03751366ae9e43f5",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_optic.png",
+   "digest": "cbc9f1c389a58c635a8f8118ef0e40a2832a013c4e3bff678f50b16a5181d9e2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_optic",
+   "packageSha": "63a38decda20d6c8a4a9c90c5d44c4497abf186b6337e8198f09490a5f433c5a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_optic.png",
+   "digest": "cbc9f1c389a58c635a8f8118ef0e40a2832a013c4e3bff678f50b16a5181d9e2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_false",
+   "packageSha": "f3a0de7d6b4bb12e0febf432f8f20fd69bb3ee409fb41869621dae54eb1a16d2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_reargrip.png",
+   "digest": "b48cff22e35444a029f00236b2650e50f83168cfe282a7d80de6db505ac4b111",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_category_reargrip",
+   "packageSha": "474b41f5f25688abd342c38687ecc2b36cb53fc8de9f3538e9a780b35577e385",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_rubber_grip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_reargrip.png",
+   "digest": "b48cff22e35444a029f00236b2650e50f83168cfe282a7d80de6db505ac4b111",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_rubber_grip",
+   "packageSha": "fac26efecd3190b15c3fc79f5ee2a988391f591805b967a48905446dcf2870c4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_dw715_handgun_scope_2x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_dw715_handgun_scope_2x.png",
+   "digest": "fb618ded0e2e7397ebf67e7901c53fe1ef87093274b852cb2e4b77b197a36c76",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_dw715_handgun_scope_2x",
+   "packageSha": "eec4c2d771342fe9936d2759ee7748153aac827e2fb9d3538023f5874c65a01e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_dw715_handgun_scope_2x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_holographic.png",
+   "digest": "bc03a0592e0df4acfde46c3ecf003af81e87de8d25b6b5a02efdeaf19a76a4b1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_holographic",
+   "packageSha": "521fc171bc0d6dda253d4e892ac3645d180305c11ed5feaea0698219410bdcd8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_panoramic_red_dot.png",
+   "digest": "628f4a2732fe8bfe96bba802c85062aaa025e4568ab31b1cfc8e3e70032b3a22",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_optic_panoramic_red_dot",
+   "packageSha": "94daa828ca7bad306a4e29bd7b8c5e29585901d9d74612b99b3bb4e227375aae",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_compact_grip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_dw715_compact_grip.png",
+   "digest": "58d3b6dba8a3747bef7130da30b21e42c379695ad2752e5a8e93f7b0e4047999",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_compact_grip",
+   "packageSha": "c2a5fe651a9559b7941bbc0d1554b49a5dd474a6e27699aae5df540ce9dff5dc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_dw715_compact_grip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_target_wood_grip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_dw715_target_wood_grip.png",
+   "digest": "0589911281a84459dc370e359c96382c3102e806c494ca6302d1a02aa7c7b291",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_dw715_target_wood_grip",
+   "packageSha": "15936fc078cac0f50ecd37a58619df8a78c481647ed2b96b422240a65fdcd345",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_dw715_target_wood_grip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_false.png",
+   "digest": "164f40dc51467d27d681b246922e21ac562e9a5b8203928c75e9e9f35c1f9109",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_reargrip_false",
+   "packageSha": "8f8ef4686c48830796cfd63926f39503d9c89a40406a878681ad48ed36e61e3e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_tactical_flashlight.png",
+   "digest": "a4ab7fa5aaf34da5447764a61488a94f76ac4dd89db5712f634267c5af88dead",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_tactical_flashlight",
+   "packageSha": "e2bd0dc3a090cf984e42fe39b8229a3075c324c7b95c368ca31ad7215f93cfe9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_tactical_laser.png",
+   "digest": "c76be61a57ff9997a0b660e0bb154ed6dd28ece9d03cac2937c1ab708734a80e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_tactical_laser",
+   "packageSha": "415793ee64bf556ac143ce06f17667503f08b4bdf94bdc5177fb6b6331d4a14b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_dan_wesson715_tactical_laser.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_magazine.png",
+   "digest": "155940f51d644de5d9c041b43fe473d10fb4f1c3b90ade07e05505baca72d816",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_magazine",
+   "packageSha": "5324c4729186d64759749fc1f92bcb42fb15707b1acf148e3a5a86f98cc4f7ca",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_magazine.png",
+   "digest": "155940f51d644de5d9c041b43fe473d10fb4f1c3b90ade07e05505baca72d816",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_magazine_false",
+   "packageSha": "16c7d0c69759a555084bf63cb5c34c6f6f1aa97264a690c20685cc57d18c0122",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_muzzle.png",
+   "digest": "bf2c8597b609947b8c4d933d634497c6531faf75ad9dfa79564269a70c239901",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_muzzle",
+   "packageSha": "7e5ab7f12ce7deadf6ba2f54d13b3555274916649af8abdded6da8ec27f9be68",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_muzzle.png",
+   "digest": "bf2c8597b609947b8c4d933d634497c6531faf75ad9dfa79564269a70c239901",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_false",
+   "packageSha": "3032dc514a42fca0a86ae370e9bedbcaa3ff54e9873fa06a0691cb0b21885f71",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_optic.png",
+   "digest": "aa9e5b3e450c4f8e94044c3b81758e7c489e3c90408ef715ecce46e138591da2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_optic",
+   "packageSha": "9e1772a471322ef7165683428b562cf110e13380c8be9d9d562feff42cba18a2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_optic.png",
+   "digest": "aa9e5b3e450c4f8e94044c3b81758e7c489e3c90408ef715ecce46e138591da2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_optic_false",
+   "packageSha": "02a9c7fcfd58b21ac07fcc8871c6f08c6cb2bbb39ae11e94128d8b31e90f70c1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_reargrip.png",
+   "digest": "31fd5cdfbbfffe5545bdbcb16c40cf56bfe7bfe9180e7e56bd9803f943777bfc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_reargrip",
+   "packageSha": "ab84d83a4d0aa7750dcee6d4019f24d98a7a2b5f1ee320c2548c7f71299a8318",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_tactical.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_tactical.png",
+   "digest": "fcd363848f203914f3d0a213e6d2ac76a39b3783b5eecdfd29b959560c0db440",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_tactical",
+   "packageSha": "41814ab324a36da7a809a983eea71bc680ec0d9ae1c8084f07e9e831ae664ba8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_tactical.png",
+   "digest": "fcd363848f203914f3d0a213e6d2ac76a39b3783b5eecdfd29b959560c0db440",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_false",
+   "packageSha": "dc2c7e1177798d90a50e45bf9c3754ea61bd1938db9482809e892d5ac2a91357",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_category_trigger.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png",
+   "digest": "1e1f985507f5863e7132cd64cb016acf33c3de59d9ba411e096bba9ad3dbb27a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_category_trigger",
+   "packageSha": "94934e3595e84674fe06bb99e8045e0a3a9c45772a76eebdc26fb012ac3ed8e7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_trigger_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png",
+   "digest": "1e1f985507f5863e7132cd64cb016acf33c3de59d9ba411e096bba9ad3dbb27a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_trigger_false",
+   "packageSha": "b9416b0f91de31b86c4fb9d928e46257b348fe50f1cab0bce87e2b789cb735ac",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_trigger_g18_controlled_trigger.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png",
+   "digest": "1e1f985507f5863e7132cd64cb016acf33c3de59d9ba411e096bba9ad3dbb27a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_trigger_g18_controlled_trigger",
+   "packageSha": "40517b7a08db2afc837f13f4760103b774cdafe459155dfbdc9b89bdb3d05797",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_category_trigger.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_magazine_ext_mag.png",
+   "digest": "0669075b718574ff54a9f4d840fe000f986ee99327d74a125f9380e9955e7a53",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_magazine_ext_mag",
+   "packageSha": "c92adf16a69428cc5326c10cd046d104494e58610206380835364a9945ed198e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_brake.png",
+   "digest": "aba4dae4c00180f905133839598c66348b3dced928c0545892bd343a1d941969",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_brake",
+   "packageSha": "2d30f7b179b22e4c3803a7a5abe2738d04578be45f91af9b494df29b99a469f3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_tactical_suppressor.png",
+   "digest": "64a19b796a4f1e8696a4d9e8aef45c61530526a593504edff53a3e38e7246e8d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_tactical_suppressor",
+   "packageSha": "3e1d851f4fe2532fb7637c536577a7d4f949a5ac28a38d9a2a77869b6ef378d4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_true.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_true.png",
+   "digest": "a6d74a4c847ef21d2d2bedf225efb8f82e5c8c15f6abdabbb13aca2beec33e13",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_muzzle_true",
+   "packageSha": "fbfedb37273297f41650f2dc7eab850d4035c6a542c7406403b83f61499eaf9c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_muzzle_true.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_optic_holographic.png",
+   "digest": "298027c92a6d9b95bd0c5a4281f62c8067faacfa12901f4b3369363eb3d0115c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_optic_holographic",
+   "packageSha": "cde53bfccdee5875545190eb7bdc7a567e7ae0839aaf21cca6da7677247d374a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_optic_panoramic_red_dot.png",
+   "digest": "2058e038bb3a1a6c365f7c49ddb3c585b396d1bf986c1a85bbcad172c7dfb826",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_optic_panoramic_red_dot",
+   "packageSha": "430364c5cef5dc959621c0af0e856261ed3c23600c77a1b60af38dce7808fa3b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_tactical_flashlight.png",
+   "digest": "3f5463a32d96fa67bc818cc68bffb2f4a9c1341e3378f1941c568c8e49d912fe",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_flashlight",
+   "packageSha": "0ee21d48954aaffa29675ca43907cae88ef54aabaf95b5deb353eac0ff4320e7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_tactical_laser.png",
+   "digest": "38f299ff94433db77789fe081694e3909ffb67b3a754bb585f6f6510b58c583f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_tactical_laser",
+   "packageSha": "bdb4f2da586f6c5e296375f62b26b7a64c4a2cdce79c897f5ed9eddcad45414f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_g18_tactical_laser.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_muzzle.png",
+   "digest": "80a37ffec23ed6a610f2e9cf52ce5f410df3affa9320c47574aa8f06d25cebf6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_category_muzzle",
+   "packageSha": "8f5d023b8c476c4c2347bf0ce05ccd3429f875da6d36880c4bcc10d6a0f8bf87",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_muzzle.png",
+   "digest": "80a37ffec23ed6a610f2e9cf52ce5f410df3affa9320c47574aa8f06d25cebf6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_muzzle_false",
+   "packageSha": "87163cbbce12b3fa68a9a93ca7f9c0dfa504fa584e252691db95cf9683062657",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_optic.png",
+   "digest": "68244927d6254e420a6f75734a516f9575ef3e69134abe07c7822fcca0706537",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_category_optic",
+   "packageSha": "de5b540041f457fbe98366aaa5370254fb4cb87603bc7cf64405a3eb17883ea0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_optic.png",
+   "digest": "68244927d6254e420a6f75734a516f9575ef3e69134abe07c7822fcca0706537",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_optic_false",
+   "packageSha": "5b94d08b29d29f60d8973a8e96f0b6a59dd69c552bbba0cf700da0e8b02be231",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_category_tactical.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_tactical.png",
+   "digest": "701b12c5b86e2f577397be25d18210611f7d52e58f573eb927aa67264767b1b0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_category_tactical",
+   "packageSha": "e1ff65d0bf07a461c3c52262845e9382e020007cccb88fa35d1935987c603b19",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_tactical.png",
+   "digest": "701b12c5b86e2f577397be25d18210611f7d52e58f573eb927aa67264767b1b0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_laser",
+   "packageSha": "c2a4b8cc28d437777fcda7e28e91a0f46e10108acd6052663ffd47aa781c817e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_category_underbarrel.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_underbarrel.png",
+   "digest": "40242c20f61a470cc1d15efdf49a023822b444043f7bdc8e27d89edf6ea1d2cf",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_category_underbarrel",
+   "packageSha": "ba96cf2002356f6ab7e2db839b9427d00b4a970018cb50d210c69b23ea02f130",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_underbarrel_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_underbarrel.png",
+   "digest": "40242c20f61a470cc1d15efdf49a023822b444043f7bdc8e27d89edf6ea1d2cf",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_underbarrel_vertical_foregrip",
+   "packageSha": "1be728af0be23b3fda4f3dd7c15d180244a2e32beba2cfc23f6ae67a4523d619",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_muzzle_true.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_muzzle_true.png",
+   "digest": "d85b0e9df8c123802b5878da55b0ad67b412baadd3765c8c05a869bb257b9ef7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_muzzle_true",
+   "packageSha": "e8f13eacb5a2ec6a6ea3cdb7a9a1b93ed12b1fe7c2c81391bde4cbc2993b3e4e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_muzzle_true.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_optic_holographic.png",
+   "digest": "5abbdb663e01fc10d2bbf63dcb5a27e68863247d23d7e8e66e6a73851b57c4a2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_optic_holographic",
+   "packageSha": "9ae46fcc4c8a14c2d8ea1c4c2674530bec51884b42a5e89d6960278fcafd373a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_tactical_false.png",
+   "digest": "6042994478fcda93829ae83b8117e857b77ce273ffc6534b2e24ce1bd00d01bc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_false",
+   "packageSha": "3409ff70714239e647a41ff7b56835c4b6660fbb10cd6ad241f0b3bf5dfda33d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_tactical_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_tactical_flashlight.png",
+   "digest": "03d76540a6478ebd56840ab3b7f4aca320116c653aead4b67ec1d35d65576c4c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_tactical_flashlight",
+   "packageSha": "c90739e06c98d61c0eb1d7211ce5ef501c22428fcb118e5dd4d574377628b1a6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_hk416_underbarrel_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_underbarrel_false.png",
+   "digest": "4f456b82972b2dd05877b6afe58274369851e99af82289cb90bba3af9b96f13d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_hk416_underbarrel_false",
+   "packageSha": "861308ba7c840ef5fdb481bd2563b1c77161c65a31706455db5792f44f470c9f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_hk416_underbarrel_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_bipod_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/bipod_false.png",
+   "digest": "f28bfb5664c57b691c7d4940144b925d5b294524f25921a562c634f66a624a64",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_bipod_false",
+   "packageSha": "fbbf9f528a1c300a73d618158d6e207ff6e2b6908ebb10c961cfa12c3da0f8c6",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_bipod.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_bipod_false.png",
+   "digest": "db98393852c84b20500fc1fc8e5633ad9ea29ecabd8f2a348b8e9e8c8d012c88",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_bipod",
+   "packageSha": "59476817b1645517946c93242fce745d07eea4e4ae849d2727c0bc95ed6ec0cc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_bipod_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_magazine.png",
+   "digest": "19ffd4a05f8db5d77f305f7ab9dcc1ba77f274ebc696a8d60195ec1bd4200336",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_magazine",
+   "packageSha": "563d7d6ec86a43682b00a03116ec15689290fb1c4cd1f50b57c3f41b738c2661",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_magazine.png",
+   "digest": "19ffd4a05f8db5d77f305f7ab9dcc1ba77f274ebc696a8d60195ec1bd4200336",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_false",
+   "packageSha": "d4cee3a4298ff723feda2a3e2e81f10f145babf072ba0f43589f14410587d9e1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_muzzle.png",
+   "digest": "654062a3c20ef2cb4d4b8d4be72ec574ee2aa67f66297699a27b7d37de300030",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_muzzle",
+   "packageSha": "bb5ea70fe240fb4d9d209e2c129a32473c908bb5d184cbc31f7c2468c175f267",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_muzzle.png",
+   "digest": "654062a3c20ef2cb4d4b8d4be72ec574ee2aa67f66297699a27b7d37de300030",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_muzzle_false",
+   "packageSha": "baaf183dbe16970307624cb374e33d1fac5a539c6b07a7a96d81d50a50f6020d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_optic.png",
+   "digest": "39e85665fc86873f69fe416a43c349cdb15b0308cc3d3f463b0bc705e15ed973",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_optic",
+   "packageSha": "f2dfff4a33add6898ad47d9b0012bc71638be4f8e78bdddca228556e5a6697d1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_optic.png",
+   "digest": "39e85665fc86873f69fe416a43c349cdb15b0308cc3d3f463b0bc705e15ed973",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_optic_false",
+   "packageSha": "3082e212ac86d807afb559ac371a20f5cfd8588b75b47f41cc7ca377352f2b22",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_reargrip.png",
+   "digest": "48809bc8db88219481717a195d3e8e7cc296b3fed9018f6b978f2c4e1a115fae",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_reargrip",
+   "packageSha": "5af6fb58c25eae1b07cffeafcd0050c638b7815fad463e553978a8d64ef3c996",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_reargrip.png",
+   "digest": "48809bc8db88219481717a195d3e8e7cc296b3fed9018f6b978f2c4e1a115fae",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_reargrip_false",
+   "packageSha": "4e5e19c9d0e981b5d2751212f43d74dcd62f9bdb258afd78eef9b4afdf3dbe57",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_stock.png",
+   "digest": "7d140dfdae36b260111a54706bf9cf0deb0ec0e476c47b22bc4076fcfd2313e4",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_category_stock",
+   "packageSha": "e9f376e263d9a628d903e2269ee98b94efdaffe7bfc01f1981202ef0a0b45ae8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_stock.png",
+   "digest": "7d140dfdae36b260111a54706bf9cf0deb0ec0e476c47b22bc4076fcfd2313e4",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_stock_false",
+   "packageSha": "94a22ff7c0ac398bc0bc30365c26358aa2c96e8a6f68045a610bb5079c14d6ff",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_large_drum.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_magazine_large_drum.png",
+   "digest": "30fde26a27556c4851d8d5bf2ee5a4bac0170b2ac1d2202a8a15d1464461bf45",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_large_drum",
+   "packageSha": "a04aebe75747e2b540405d8b5553183a689acdf020b9a8e11a1d5e5676ab62ff",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_lmg201_cloth_box.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_magazine_lmg201_cloth_box.png",
+   "digest": "d15c990b11da2b223b4149914ae12f4ffcfa8efb1166aa1ae3f9660978bff0b5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_magazine_lmg201_cloth_box",
+   "packageSha": "59fd3b1643a0646a261f196adbb3d9fd4c36ae1a9d3c708fe86eb553842f0dce",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_lmg201_magazine_lmg201_cloth_box.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_magazine.png",
+   "digest": "b8d79fea8ffed8253e5dbed44da29a2cd9c1cec0f3d10639af2437edea3868ad",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_magazine",
+   "packageSha": "a7ba1f51bcff2f2c3e087fc7c8093b1ffe19dab3225bc7505fa251896c8be6da",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_magazine.png",
+   "digest": "b8d79fea8ffed8253e5dbed44da29a2cd9c1cec0f3d10639af2437edea3868ad",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_magazine_false",
+   "packageSha": "b3fe61ef6b57e47eb374070fd6513b89179f1f3a92bafdae273fc4efba71d4e1",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_muzzle.png",
+   "digest": "db05b96d3af45aab53c711034dd4b1d6be2b7cddcd721b3e51b9e709d048b0a7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_muzzle",
+   "packageSha": "16fa9f81b1d9712bbac51138655a881c85dbf4a10a0c0cc8a99dd36b9e3bebd7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_muzzle.png",
+   "digest": "db05b96d3af45aab53c711034dd4b1d6be2b7cddcd721b3e51b9e709d048b0a7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_muzzle_false",
+   "packageSha": "2a85e00f0c97f76ad8f1d9a85d36c038a211a8630722775f3e2fb04794e183ed",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_optic.png",
+   "digest": "7a7835c8c08191e30823d79b4769d25e451a185160623f1ac4fb9d418406a1ee",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_optic",
+   "packageSha": "3c5948e9b9a6ffc1ed5492a6590bba79f2f7d842e1c9ba2ed8cbbd12fcaac803",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_optic.png",
+   "digest": "7a7835c8c08191e30823d79b4769d25e451a185160623f1ac4fb9d418406a1ee",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_optic_false",
+   "packageSha": "2d999d4e84c8edabc467dc2081f82e88db49f33b76fe5d5212c7dc0213bdaf9f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_reargrip.png",
+   "digest": "9effd532c26438168e2f92a231b68ad58da683998cd550aef97faf172eacbe72",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_reargrip",
+   "packageSha": "23eb7948c9ff1e27ae3842008e9b0a109c5561d4939d26160bd98c1ec2a581ec",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_reargrip.png",
+   "digest": "9effd532c26438168e2f92a231b68ad58da683998cd550aef97faf172eacbe72",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_reargrip_false",
+   "packageSha": "b4c28142ad9797a021508ccb0091bc8ad6ed875058f41886fae66126f98c9932",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_stock.png",
+   "digest": "3ca3a5a606f6e2491c9264065c83da3e5d7722215bbf2ed75888542d3029fa8f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_stock",
+   "packageSha": "20cc8f63f8726d6204983a0d78f5522c11ade369c727f78685b99bcc79ec4fca",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_stock.png",
+   "digest": "3ca3a5a606f6e2491c9264065c83da3e5d7722215bbf2ed75888542d3029fa8f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_stock_false",
+   "packageSha": "c123c65820a597a51c11576e0dc8a2eaed3b10e6ea78773a877c0550fba3980f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_underbarrel.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_underbarrel.png",
+   "digest": "8bb3da34a7dbbeef6aa9839ede6f046d2dbf0f380d9d1cdc2f2bac2886124432",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_category_underbarrel",
+   "packageSha": "3812e76512e82b17c0b6afbf03869384702e7f4c95a0598ab65c1b523f05dc1b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_underbarrel_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_underbarrel.png",
+   "digest": "8bb3da34a7dbbeef6aa9839ede6f046d2dbf0f380d9d1cdc2f2bac2886124432",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_underbarrel_false",
+   "packageSha": "6dab018030c07657e87c5a870eb145980598db2f27a67e896061ce9b6cd64479",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_magazine_ext_mag.png",
+   "digest": "68c0c61324d69a34882a7c9a09131cf620abb06f481c5b19252bc74ff0c29ec5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_magazine_ext_mag",
+   "packageSha": "75e0f474aaeb051ee71949ffb25a9f38fb53e70c755e7d327b87099c41a5a47f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m16a2_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_magazine.png",
+   "digest": "7909914bb03d42ffdc6846a072ceb35b399b665574fe97b235406fad6158e1ba",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_category_magazine",
+   "packageSha": "d851220164b0cc12da5fb7532ea760a4f8020f95cfcb4c595f6ac7f65cc52dcc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_magazine.png",
+   "digest": "7909914bb03d42ffdc6846a072ceb35b399b665574fe97b235406fad6158e1ba",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_magazine_false",
+   "packageSha": "f532280ecaedd766e027f6e6f3b2ec5413ab3d13c12fa908a0e109131da98d8e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_muzzle.png",
+   "digest": "e0ba2dbd6e50b3908dc2a77e9d5f37f01a8d8b764bc80a0d9ae2f17a8f044f99",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_category_muzzle",
+   "packageSha": "4a79147bc0c3b526dd6ade534a91e0ee5ae9cc1940a3824ffb7133e6dc3a8e10",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_muzzle.png",
+   "digest": "e0ba2dbd6e50b3908dc2a77e9d5f37f01a8d8b764bc80a0d9ae2f17a8f044f99",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_false",
+   "packageSha": "58168bcafff2d8e5415f9f270048e86f787247d578c5cdd85fdde7696d718281",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_optic.png",
+   "digest": "6a414225f4c82554ecd518cb1458fbd9fd6057a13d643e6fc14224c8c0ce802b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_category_optic",
+   "packageSha": "603b1f8288f09b5b494f7d1d3327530678961b57fc95be9aec98640b40bf1e04",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_optic.png",
+   "digest": "6a414225f4c82554ecd518cb1458fbd9fd6057a13d643e6fc14224c8c0ce802b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_false",
+   "packageSha": "6d71e2268d447092513cc71496587355c79eeb87c11eda287ff2b859d2426c3e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_reargrip.png",
+   "digest": "0963dc9e69cd0a27cf9157c3d90248ec9228c007e245d88cad5adbc0f29c14d2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_category_reargrip",
+   "packageSha": "0daab3b5207c7106e62420eaefbd6515d58c9c245e742446433cdae7dcb48c96",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_brake.png",
+   "digest": "72e9a2f421ed37e1ab7b9979230ac4f1cb484b6b3487dff135475c0a97a768f3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_brake",
+   "packageSha": "42d67565f647a802c5bb980e90d53130a8c61f8d59e6a3409b246b41686ab3f0",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_tactical_suppressor.png",
+   "digest": "f3c26f77006059bed2edb7cd04443f006c7d31ff989e43b0dac64a83c71b753d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_tactical_suppressor",
+   "packageSha": "cf5d6e2fb2fe023aa8410bebc1d3285ed0781d9d6b8fef408e0270cf65cfd054",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_true.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_true.png",
+   "digest": "62ec943a5e39aac0a99bebb303db5a2099b512c14b0c9cf564a5313de15613c1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_muzzle_true",
+   "packageSha": "543107f5c7e6618f54388926a03bf4edd4f847ce2da8de9c6f57d7b3b4a43bec",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_muzzle_true.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_optic_holographic.png",
+   "digest": "4b3cc6617e56d1241da692b4d036cf98fdd2b06218c0503d558c77a7898d9d05",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_holographic",
+   "packageSha": "da61c97b95d29a5e4178815e5051a7ec975a5091621c0cad40d9a29c67686fca",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_optic_panoramic_red_dot.png",
+   "digest": "9a013576bd665a401caaf690ffe9c8281edb06433964f4f358154bd22e1e2a17",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_optic_panoramic_red_dot",
+   "packageSha": "8d0aefb5608a4c37d5bfb0aca279c8f7eab453b19d24da6bfe197b2adde73ff3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_tactical_flashlight.png",
+   "digest": "58c903a76d54c5c7e496c25e400c14a719047539af9b2edfecd622d53c09a8d7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_tactical_flashlight",
+   "packageSha": "da851e9b7d8319c0082eca694307cac0411b05cd85329d387486701c0e59bbea",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_tactical_laser.png",
+   "digest": "78657f224f403565fb1ce7d5a8a5d313dfa8f08994f896f9206df6b33da72a77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_tactical_laser",
+   "packageSha": "e79043bd559af2652c787eb6c40f17946a513bf38871aa204d852a8b9c840d33",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m1911_tactical_laser.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m4a1_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m4a1_underbarrel_tactical_vertical_foregrip.png",
+   "digest": "85cedb566d68152240f67887715a851544ee655f412d6b5fbbae39cf09f5244b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m4a1_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "36a0a92c072d17fc1df9d4f03bc76e90be60fd4e3e9a1c632cda28791b0f58e5",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_m4a1_underbarrel_tactical_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_bipod_pkm_bipod.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_bipod_pkm_bipod.png",
+   "digest": "d7ef628796d7a1866b516fb581155e2b5a2e6c1fbb0790c7da8d43c684bee272",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_bipod_pkm_bipod",
+   "packageSha": "02bbed7cae97995a864413476801715a85c069e2ea21c90b632182319602701e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_bipod_pkm_bipod.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_category_bipod.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_bipod_pkm_bipod.png",
+   "digest": "d7ef628796d7a1866b516fb581155e2b5a2e6c1fbb0790c7da8d43c684bee272",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_category_bipod",
+   "packageSha": "c0956f2ccbe196ee0779610199e0f5e29cb443fb0d6ec0596ba0c2b4c0928707",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_bipod_pkm_bipod.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_optic_pso1_4x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_optic_pso1_4x.png",
+   "digest": "d39520bcaa158c88ca6582cf81608b1a83d49137761b7248efcf558d035bafd8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_optic_pso1_4x",
+   "packageSha": "687079ae94b1cada09b0d8bd13cfc585b873c99b3f1f99cb3dc6a2f9b16210fd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_pkm_lowpoly_optic_pso1_4x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_magazine.png",
+   "digest": "7c0a8c4ee8fae3f9326f76fd8ca3c77cfd21844b49e664f47e24ed19902d0a5d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_magazine",
+   "packageSha": "86bf98ebbca1271c9d237432865a917965f86b910a09b13c747bfcb161a7d37c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_magazine.png",
+   "digest": "7c0a8c4ee8fae3f9326f76fd8ca3c77cfd21844b49e664f47e24ed19902d0a5d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_false",
+   "packageSha": "db7f30d3303a79abb34160d0aae9f222f76495be85ef78d74739e2a6539768e3",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_muzzle.png",
+   "digest": "07a7c29f3ef7e9637cbaf997ee18f446a920199e2aa5fe47dcdd651c9259257c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_muzzle",
+   "packageSha": "0ecd164f7ab7c51a53bcef203ef645e9279a3bc7aaae1b7299dd89c26a5a5ac4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_muzzle.png",
+   "digest": "07a7c29f3ef7e9637cbaf997ee18f446a920199e2aa5fe47dcdd651c9259257c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_muzzle_false",
+   "packageSha": "cd7e419a3c5ed5c00634ff5cf72993f1559315fac64d13e2372783cc3fce70d8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_optic.png",
+   "digest": "c24705a6f129e24680eeb399fa9c4fd80811c6926f8205a8f182bc0db1ef9575",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_optic",
+   "packageSha": "69a709167aa7e76469f3f1ab7243497b96f0a808999b925845f1bde59024c5ea",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_optic.png",
+   "digest": "c24705a6f129e24680eeb399fa9c4fd80811c6926f8205a8f182bc0db1ef9575",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_optic_false",
+   "packageSha": "41709f271df9c8799490c4b723ab9f6b18a64ea94cf1781cd5de85ed0f8a59ef",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_reargrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_reargrip.png",
+   "digest": "8e3bb21c8b575d247ec9e3ffe97f2d948433e8a776c077690a724ed5c53733c0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_reargrip",
+   "packageSha": "331ac602831f5ccf74dff695faba3485d324d7a61eb1bdc6c174dd4bbd985dd2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_reargrip_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_reargrip.png",
+   "digest": "8e3bb21c8b575d247ec9e3ffe97f2d948433e8a776c077690a724ed5c53733c0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_reargrip_false",
+   "packageSha": "c2d79bbdeb72f0efe51a13806baeb68ae527ca77ee59a85bb29cceba8e465edc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_stock.png",
+   "digest": "fa38cb432224a1ce4a0c6d0c5153c97adcc916c558495f3cfbe74d53d4d3d857",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_category_stock",
+   "packageSha": "d5ed28eaf2b5f271a646171db6ae17ab153b0f0cbac9cc2b17b240d1c7329e8b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_stock.png",
+   "digest": "fa38cb432224a1ce4a0c6d0c5153c97adcc916c558495f3cfbe74d53d4d3d857",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_stock_false",
+   "packageSha": "9ce9679aed0c0fab4dc5cd02b537fd313a70ee798771890144606e11238ed5d8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_magazine_ext_mag.png",
+   "digest": "205b1c9f182830f493c7f9a2121ac1e5ea6765cb5ddfc837d8b99c9d33732d40",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_ext_mag",
+   "packageSha": "fc02a691fc55f185b1f998191b95c0518c066025c2a585901548aa6ef29406eb",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_large_drum.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_magazine_large_drum.png",
+   "digest": "8a9dc578e25187f765e5825a4cf105785c5d726b1acc5713d6fdda6c9ac84e46",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_magazine_large_drum",
+   "packageSha": "5ca310d703f1eea33945f81bc1b7ba7ec8812ae98bd87b003d76248168bdfc88",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_qbz191_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_underbarrel_tactical_vertical_foregrip.png",
+   "digest": "18119d691db2b1011d99b89ddfcda8a2dd4cc069b0f58915100929bec0ab503f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_qbz191_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "09a74b78625bdfbbdd4f1ca64751de6e8d82100b553fe5333e66f047a5b80ef4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_qbz191_underbarrel_tactical_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_magazine.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_magazine.png",
+   "digest": "adca5a41fb2c5e77b0c7cd3c792d8a2a1a022c47548a467cf3c11dbd8fc50977",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_magazine",
+   "packageSha": "dab9d76f82441b22caf302a3b8beda021c47d7c6e8abcca5c5d5285e10dc4433",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_magazine_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_magazine.png",
+   "digest": "adca5a41fb2c5e77b0c7cd3c792d8a2a1a022c47548a467cf3c11dbd8fc50977",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_magazine_false",
+   "packageSha": "0b303bc289ab66bcef6a29482b3dbdb323700ac36149f5ad44b6025516656504",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_magazine.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_muzzle.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_muzzle.png",
+   "digest": "3b24ca184dde26eb663a5dcca114d6099ee4b922ea5cff7a03a44dfc1c780757",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_muzzle",
+   "packageSha": "7222ca60eafb030d36717a486c759dc2f8315241fb4fd79044fc38e5d7a30242",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_true.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_muzzle.png",
+   "digest": "3b24ca184dde26eb663a5dcca114d6099ee4b922ea5cff7a03a44dfc1c780757",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_true",
+   "packageSha": "6ed7c6ffe8c6565ab6b838798005a69d7c9145a9eae53f97717ef7b9b3aa57f4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_optic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_optic.png",
+   "digest": "4d9322fec66f214ff349a6fe6402c2959ec5faa455a3866b47f7e2f233b14377",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_optic",
+   "packageSha": "058f014060f4dfa1affa24f15787a721983d7e5424a85b238072c6b05b7edd3a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_optic_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_optic.png",
+   "digest": "4d9322fec66f214ff349a6fe6402c2959ec5faa455a3866b47f7e2f233b14377",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_optic_false",
+   "packageSha": "11b7947ed4d71fc9594f97ba8f4ddfb14d6611d0e3909c6197610b045958f9fc",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_optic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_stock.png",
+   "digest": "90c8c40d037bb52ab437ff3b1e52eac59c6ba82d5839552c7a3a540a23b247e9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_stock",
+   "packageSha": "7be059f3f36e0b583e847cac7030e21bb314d1172d8d788969b9da9a103b21c8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_stock_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_stock.png",
+   "digest": "90c8c40d037bb52ab437ff3b1e52eac59c6ba82d5839552c7a3a540a23b247e9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_stock_false",
+   "packageSha": "32303018dc3d3ce0836f98acad1199f669b9a84c1ed25e522a5f124bc2aca0e8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_tactical.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_tactical.png",
+   "digest": "5fe9e5f382580c54892ed8edcfae05d1398093f0c8ce504e26f7290adb69f1d0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_tactical",
+   "packageSha": "094ffe0b75cf6d4f88e292aeea723ce1ce39c18d6b8b9a380565074acba2023e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_tactical_laser.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_tactical.png",
+   "digest": "5fe9e5f382580c54892ed8edcfae05d1398093f0c8ce504e26f7290adb69f1d0",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_tactical_laser",
+   "packageSha": "bef82d37632fd9a7639cbd1016229dda5b24c356f1e9694dfe86ddc24c5a3c90",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_tactical.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_category_underbarrel.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_underbarrel.png",
+   "digest": "3e347f8d2285a60d362f19a08fdc54523123df5198a9abae175553042cc067ec",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_category_underbarrel",
+   "packageSha": "4b04c599418e22623409c00ba11eeb00c5379c390d6e049c6bee5bcb861b903f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_underbarrel.png",
+   "digest": "3e347f8d2285a60d362f19a08fdc54523123df5198a9abae175553042cc067ec",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_vertical_foregrip",
+   "packageSha": "a66c6901099092415e53f0e1d07584e38d47ac8915a5e5742babbf78fa905d73",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_magazine_ext_mag.png",
+   "digest": "8dbe5f7b418183e655f977d2891d754968628af062fdbec2e5949c60c2a7f526",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_magazine_ext_mag",
+   "packageSha": "1cc2a4a819812dcc2615eea53f5cc15c44f06d695ca006c22e7aa738a52ca950",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_brake.png",
+   "digest": "5db3ce10da5182403c873bb3eb8210bc74caa416d9fc1d4df2d9f6997438da2e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_brake",
+   "packageSha": "1a117cd24a8d002c5979e84ce29408580a9073208ff4085f1591260e6ca98e31",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_false.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_false.png",
+   "digest": "04ffe965d0b13ad5893bce9342817c332f31ea2847257d2a83814b7db33aedd1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_false",
+   "packageSha": "b0ba079b6ea9ad2b12be6413b4fc1699fe8c9461962f2241cda4788ef596ed9f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_tactical_suppressor.png",
+   "digest": "0af7a7e6460aa84430f885600a2ca88e6e4c99843cc8a9132c2a10e7f256896d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_tactical_suppressor",
+   "packageSha": "e4b7110d165c38776e100f0df561e81c7d099476bbca8f35d4bea3c0e1c78919",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_titanium_brake.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_titanium_brake.png",
+   "digest": "39b12091c1cf8e843338df7a4dbad2a1e9ab5807d1daab5db02b348d92412135",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_muzzle_titanium_brake",
+   "packageSha": "50f352a663092a2436111235cb780e086847350755fd931cc56ad5b6f082f501",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_muzzle_titanium_brake.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_optic_holographic.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_holographic.png",
+   "digest": "4d060bf0a6168be279e5f5f0f5e67cef1be44b52a2f1b763b6ffdcd4b5d22df5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_optic_holographic",
+   "packageSha": "d63c5ad18c12badd3c33663d41f4cd704584d7dcab843466df0d2566d0a22e2e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_optic_lpvo_1_6x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_lpvo_1_6x.png",
+   "digest": "5e3ea35d8953691b31af2c7637a1b79dd603086f9a72272d79a266639c5abc6f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_optic_lpvo_1_6x",
+   "packageSha": "cc1ae9c03ed73b2829a9f7788c744c454eb9b7042478645c5e9bb345197a37f7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_lpvo_1_6x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_panoramic_red_dot.png",
+   "digest": "e64a9e7c82e84a6dc4b612c542eddd8e88783ada0bf788d7f653c1c8fc56bbec",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_optic_panoramic_red_dot",
+   "packageSha": "0a4446088c630f3ca09b54109f3a626ed82d10102f4841742f2ce7ba7b1806b9",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_optic_prism_scope_2x.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_prism_scope_2x.png",
+   "digest": "0bf7cdf525034b4761e9d51013242964b03409151e90e2c46d24ed98a9c4f7fc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_optic_prism_scope_2x",
+   "packageSha": "7ae6892239cf46d8859cf94a8f0c88adbd8de9f55451b94cf48a8657a14640d2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_optic_prism_scope_2x.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_stock_core_stock.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_core_stock.png",
+   "digest": "a2ce5e0b16f63b1b0ed9b1d9e907fa08b5e55999f8d618215693dac800807a91",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_stock_core_stock",
+   "packageSha": "2a042363c7b69461507e4a97ca0dd7b77051da52c72c0cd1aa5b53f710790c49",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_core_stock.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_stock_qr_performance.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_qr_performance.png",
+   "digest": "06dea389ae743185f284beb5d28987bbc64e2843ebe06d6333746a1b6a1ff01b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_stock_qr_performance",
+   "packageSha": "3781ec59f1675e3435d448049dec5bdcfe51c00f2435f6ff3d7935685c7b2a6f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_qr_performance.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_stock_skeleton.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_skeleton.png",
+   "digest": "92c4aebb740deb48b7429555c52ce92e05029948da7095d8f5a80759df15fa24",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_stock_skeleton",
+   "packageSha": "5ccb630114893b45364762745e066b203907d6866632839bcb1624947aee16ee",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_skeleton.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_stock_tactical_telescopic.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/TelescopicStockUpgrade_20261221/Game_R3/Icons/FramedFirearms/ue_svd_stock_tactical_telescopic.png",
+   "digest": "38aa698d0a3a02fef75c4319125344691c961b813ac6f9f508cc510f1125fc9c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_stock_tactical_telescopic",
+   "packageSha": "399f2a33ee0daa7203b2ba91c6f2a1aec385db7e39c6368c5a7df4c82738f5da",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_stock_tactical_telescopic.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_tactical_flashlight.png",
+   "digest": "6829bec2d2b3996e6a1ce8bc915223b44fbaa8385e885e5e224a4999b97a8791",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_tactical_flashlight",
+   "packageSha": "0acfd2379144ada473a87e006c9e064197f80e9c65c01dae7765ee37bdbc7171",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_angled_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_angled_foregrip.png",
+   "digest": "ec9284a73c986045c55011bfb2ac518978a5f6aee8670c91ced213fb1094a651",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_angled_foregrip",
+   "packageSha": "8919010c6a5b9d72f66d8ebffe50bde0d74c7fc44a918e23471b7904548855fd",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_angled_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_canted_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_canted_foregrip.png",
+   "digest": "cf0e2ea4aa9e2fb653286617996f19cc68097cc284c3518cd7306f9107814186",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_canted_foregrip",
+   "packageSha": "bbfe3a2c2129d5074e0a2e918c0d18c8390c23295bb611282f8028cb0919e14b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_canted_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_prism_handstop.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_prism_handstop.png",
+   "digest": "4bf817379aa4a86bf7b51b2828c4bec34bb0438197b4c383d69c166c40486b26",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_prism_handstop",
+   "packageSha": "d27dbdbee8990110b1b85ae4896135dc49b8eb56651a8f898d2a77dc5a5e9a7b",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_prism_handstop.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_tactical_vertical_foregrip.png",
+   "digest": "3d62eb567e3b0e3fe6ccf5fbdad5f7fb135bd0e955acf94b20a71dd6061805b5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_svd_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "e79d8ead43acf7ecd11ab5bab9cf59e5d94db72b49ce2af0f6e40c8d95a73e20",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/ue_svd_underbarrel_tactical_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/underbarrel_angled_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_angled_foregrip.png",
+   "digest": "09d7152006bbad4e1142d648504f38a29deb49b0f868fc7cc6146c0472242321",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/underbarrel_angled_foregrip",
+   "packageSha": "8d1019937d65e18fdb53cb485527fc8eb328139e552d795708be544556643f6f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_angled_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/underbarrel_canted_foregrip.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_canted_foregrip.png",
+   "digest": "eeb09966fccacce0e346233fce67d026d30b3b5b60d2fb8b8e8e6547fcecf77d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/underbarrel_canted_foregrip",
+   "packageSha": "b56bf761d6d21a9b018c931aea6f88a25b891b77d434a04f675ca4525f8b5629",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_canted_foregrip.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/underbarrel_prism_handstop.png": {
+   "source": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_prism_handstop.png",
+   "digest": "f4783f531d1f412bda1929bf716cce965cba0d0a798e52352b8082cbc8dd05b5",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/underbarrel_prism_handstop",
+   "packageSha": "0a7f57b6358e4a6d9bf770534d5e00621caed6c83c6ff1da0dc3ec0d71933868",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/FirearmFramedIcons20260930/Generated/underbarrel_prism_handstop.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_reargrip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_m1911_reargrip_false.png",
+   "digest": "75d171de24499ddc2769b093c564f81ade902959fdbce75adf41b8cbca108d2c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_reargrip_false",
+   "packageSha": "f413757f4f7b5f192b1710fbcc7cc366f29ba27b9d37d46aad813707e9c1ecf4",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_m1911_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m1911_reargrip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_m1911_reargrip_false.png",
+   "digest": "75d171de24499ddc2769b093c564f81ade902959fdbce75adf41b8cbca108d2c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m1911_reargrip_false",
+   "packageSha": "0c22d42963ce8ea1f8adf20dcc7581f3bd03c72d0d945fb3080a7d23b14fb812",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_m1911_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/ue_g18_reargrip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_g18_reargrip_false.png",
+   "digest": "c5d3f62ae2b7f60232df061a3534456d871d6eda79436ad36a67ee38b3de63e9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_g18_reargrip_false",
+   "packageSha": "2c51b7511e0e55d28ed877e755828e65e317d8ff1040c94f654fb2b81a78a7f7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_g18_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_g18_reargrip_false.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_g18_reargrip_false.png",
+   "digest": "c5d3f62ae2b7f60232df061a3534456d871d6eda79436ad36a67ee38b3de63e9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_g18_reargrip_false",
+   "packageSha": "08562f2e48f4179625882c55488b6f32cb5b4cfb7476e87a5a9e5eae5b1c4bb8",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_g18_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_iron_spine_power_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_iron_spine_power_grip.png",
+   "digest": "3e99ea81e6e6c2dd4e8fee6a44f127d5b720feb811abed0faed2dd40811e7e95",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_iron_spine_power_grip",
+   "packageSha": "8c5642637149275e8ca099f962a719a6e51eeb2ce084b0ac924692f050385d02",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_iron_spine_power_grip.png"
+  },
+  "AttachmentIcons20260913/ue_rune_sword_grip_lockweave_guard_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_lockweave_guard_grip.png",
+   "digest": "39ee236532803cc282ed8d37a5b426927ce89611d4263acb70a17ce671bfd490",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_rune_sword_grip_lockweave_guard_grip",
+   "packageSha": "55a235180237fcfade950473411d2603d87a38d7cb58096299353b167bab5d2e",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_rune_sword_grip_lockweave_guard_grip.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_iron_spine_power_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_iron_spine_power_grip.png",
+   "digest": "839effb357dcf28710fae842f4ae1c09afb9f0020a0f1179498cbdf2bf5396d1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_iron_spine_power_grip",
+   "packageSha": "80abed55a1b4da530fa0211329ff25550f4bca3f05044f77ed08ec66189ff24a",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_iron_spine_power_grip.png"
+  },
+  "AttachmentIcons20260913/ue_frost_crystal_sword_grip_lockweave_guard_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_lockweave_guard_grip.png",
+   "digest": "d451729e3c12edab17ab2984f14c78ac7c6fded1dcaf8481a484f26fdcc446a6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_frost_crystal_sword_grip_lockweave_guard_grip",
+   "packageSha": "046784ca0304cb9b8838a4c498c3e2f87fe69768f9c81ddc68cbc14ab1ee0109",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_frost_crystal_sword_grip_lockweave_guard_grip.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_iron_spine_power_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_iron_spine_power_grip.png",
+   "digest": "ac1a3fc712b8ed5215dcc73fc97a8f03d9d83e240ce3ec1205133ef38a622ca7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_iron_spine_power_grip",
+   "packageSha": "67de9c76f672232a345e1fc43f848789093648d613ed677441bdc9f18cf3ba8f",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_iron_spine_power_grip.png"
+  },
+  "AttachmentIcons20260913/ue_highland_claymore_grip_lockweave_guard_grip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_lockweave_guard_grip.png",
+   "digest": "0aceb123425336e72af5b073b89f2a4b37b0d86a4ea301458f25ec906a6b4acc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_highland_claymore_grip_lockweave_guard_grip",
+   "packageSha": "bf02785f2832ce02947e76b0fb486f8c737091035003f58ced9f8dc7b2b1400c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/ue_highland_claymore_grip_lockweave_guard_grip.png"
+  },
+  "AttachmentIcons20260913/category_enhance.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/category_enhance.png",
+   "digest": "12c32a12dfca7787397783d6095acb34cfe50d6aca3fac8c510ce68a03b73db3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_enhance",
+   "packageSha": "0e8f14b8ff3c3d7a6237212993e0d2c4406d678a4de232a446f39d9d9d1c585d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/category_enhance.png"
+  },
+  "AttachmentIcons20260913/ue_m16a2_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m16a2_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "dade5b3dafac0e93639da457caa2508b1fde51d238c719228fea08c1ff0c7dc7",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_m16a2_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_m16a2_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "4e8856709e0811198e69d28e6438ee9f64337c19adda2c2220b2480da6933b9c",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/ue_a762_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_a762_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "8a4c5d0871b00e02aa81c34bfda889c276077678cad4f19e5a0cd19de3bbd267",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_a762_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_a762_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "cf1d526ee5de286a291d3464bda5d4d366e4f98d1267b016015feaaeb1f17c66",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/ue_pkm_lowpoly_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_pkm_lowpoly_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "cb4608a6e87df134c359784aeeea6abb529277307d3e089119b87b54405b5def",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_pkm_lowpoly_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "86a2ba8c1df00913edac05eead89b20ebfc3011dbae22fbea735a8f1a97e73c2",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/ue_lmg201_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_lmg201_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "fdb7a21d4f9be4f58977802149a241285fbd094ede67ed982d5e208b96b56765",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "AttachmentIcons20260913/FramedFirearms/ue_lmg201_underbarrel_tactical_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png",
+   "digest": "4377157022293793c360ea8715b52ad25e76f1425fb550c9bbdc5ca5c9b4529f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/FramedFirearms/ue_lmg201_underbarrel_tactical_vertical_foregrip",
+   "packageSha": "b04cacdd262594661238245361b4359ced57edd56b4d70dca98201c73a79591d",
+   "size": [
+    1254,
+    1254
+   ],
+   "prior": "Project/SourceAssets/RemainingFramedIcons20260930/Generated/tactical_vertical_shared.png"
+  },
+  "ProductionTools/axe.png": {
+   "source": "Project/SourceAssets/InventoryWeaponIcons20261108/Artwork/axe.png",
+   "digest": "7cae53f617afbeebdc95a756ae46ab85b538e6fbdc2dc1c96012349f6551c950",
+   "package": "/Game/ColdSteelData/ProductionTools/axe",
+   "packageSha": "a38f61835479041d33c0ee1614a5599d6a768a301a58d7b7798551574acd2592",
+   "size": [
+    512,
+    1536
+   ],
+   "prior": "Project/SourceAssets/InventoryWeaponIcons20261108/Artwork/axe.png"
+  },
+  "Icons/ue_portable_backpack.png": {
+   "source": "Project/SourceAssets/ProductionMasters_20261228/WearableEditions/ue_portable_backpack/Inventory.png",
+   "digest": "7b6672aa6c7fddd99dfde9e2304e5c0363be02c3ff3887d93335e9b001f2582d",
+   "package": "/Game/ColdSteelData/Icons/ue_portable_backpack",
+   "packageSha": "38608775836446c4ff55dc036279a2a7a27b3189518b65127b0aac5dbb9ead02",
+   "size": [
+    320,
+    320
+   ],
+   "prior": "Project/SourceAssets/WeaponInventoryIcons20260913/before/ue_portable_backpack.png"
+  },
+  "Icons/ue_runebound_warhammer.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/HM02/Native/Icons/ue_runebound_warhammer.png",
+   "digest": "bba6f10f2e8a25535e3befbd76f0f73c66939e6ed64b09ce967fc99add6d1ce9",
+   "package": "/Game/ColdSteelData/Icons/ue_runebound_warhammer",
+   "packageSha": "e9a4931b4d1e825d8da5acf0fba31bda9f8e8663aaec24691aa89e68d885c77a",
+   "size": [
+    384,
+    768
+   ],
+   "prior": "Project/SourceAssets/WeaponInventoryIcons20260913/before/ue_runebound_warhammer.png"
+  },
+  "Icons/ue_tactical_hatchet.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH02/Native/Icons/ue_tactical_hatchet.png",
+   "digest": "5b714ee5ce803537839b175068261f4be6c9419bbb059525770097b9aa6b8d2b",
+   "package": "/Game/ColdSteelData/Icons/ue_tactical_hatchet",
+   "packageSha": "be29888325887cec27f642f2e8cc036cbc097eb27c620780304e2b7f761e09da",
+   "size": [
+    256,
+    768
+   ],
+   "prior": "Project/SourceAssets/WeaponInventoryIcons20260913/before/ue_tactical_hatchet.png"
+  }
+ },
+ "author": "8eb852e79a6b63294916a13a07d398227499096ec15e16b6296d4f98526a4bf5",
+ "checkout": {
+  "path": "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-INVENTORY-R01/take.py",
+  "sha256": "b2641a798086fb4be228868d86ab2f0b987ab520461fadfcc216d5c0cc553ffc"
+ },
+ "consumers": [
+  {
+   "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+   "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+  },
+  {
+   "path": "Project/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+   "sha256": "149db26508a34d414a8ed85666e1d28aa573d4457ff8cb2906ea845f883dcbbd"
+  }
+ ],
+ "elsewhere": [
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/stock_skeleton.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "FData/ArtProduction/SkeletonFamily_20261218/R1/release.json",
+    "sha256": "030bfb6a907c28e3ab6bf2eb507d50daf98407c4827f791c90b39e8eb3023cf7"
+   },
+   "tool": {
+    "path": "Project/Tools/SkeletonFamily_20261218/R1/icons.py",
+    "sha256": "90af3a950743155bf9143a233ad8684abb80a5390204ba994fda38ef5c2f38aa"
+   },
+   "current": "9102362e724ce7de54b20437ca133d7ed1bec24c5979ea00e1f349d468d9b054"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_muzzle_dw715_muzzle_brake.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/DanWesson715.json",
+    "sha256": "3844662b4d9f02e1bd84be64a8099984196fa5eeb30de0af12f3625da2582d37"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "54de47e335524564efd4b1b2f8cc9a6c364493f21da2be7b5cca355bc82440de"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_muzzle_dw715_compact_compensator.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/DanWesson715.json",
+    "sha256": "3844662b4d9f02e1bd84be64a8099984196fa5eeb30de0af12f3625da2582d37"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "cdb8b98c8ddc5e5e3daeec17a0db9430b24e3b2753499031c977418015a9c158"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_dan_wesson715_muzzle_dw715_target_muzzle_weight.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/DanWesson715.json",
+    "sha256": "3844662b4d9f02e1bd84be64a8099984196fa5eeb30de0af12f3625da2582d37"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "fa026c14fcb228de61dfa5001b7af418da5dcd5ce0961d301d0ddf32c32b00a9"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_m1911_magazine_ext_mag.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "df04689b51e5f433398d9037f35c30718684a9c86c5a5533a4e94a0ea01d84dc"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_m1911_reargrip_pistol_grip_granular.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "7ab6dc8e7db22becee57123fd2ce85114b9a183ba1435b928c12311eb6afc67a"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_m1911_reargrip_pistol_grip_granular.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "a175f2e29502ce0490361fafc8140624f140db92a632ea4639bc1229a6ec23c2"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_m1911_reargrip_pistol_grip_diamond.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "70119e7af23002bc663a25953160dba8e588740a5a794c569c258151d876bec3"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_m1911_reargrip_pistol_grip_diamond.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "3782a69c2783065d15df731c0acc7f990ab58b816321779be5798624dc041618"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_m1911_reargrip_pistol_grip_quickdot.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "7af77622c070b73a8bd63cb29e708ef13d8832b3855d5d1e33ac7bd1c161b1f1"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_m1911_reargrip_pistol_grip_quickdot.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/M1911.json",
+    "sha256": "43e9edcf5f124ea00cf674e0486f007d70adb47ef22365d480d367b762f69656"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "5b71f42a3328e92528bb6a375a5ddb1c36eb363d8c9c37f15abbf1e2f2c000f8"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_g18_reargrip_pistol_grip_granular.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "2f7990b3682f623ef0a84c1464ac8b7b0bd78118e2c82908739b40f79bb2e2c4"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_g18_reargrip_pistol_grip_granular.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "d41c5340c0018dddb2fe37d5749bdfceeadce48818987ed084ac819a20c9ca6c"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_g18_reargrip_pistol_grip_diamond.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "e1373bcba1d091c23692957ae82a4b6fbd27a29524f27803d06345441ea06b40"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_g18_reargrip_pistol_grip_diamond.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "b25c1234ab29e535bfbd820f11adc4541e9120da1b2de0fd59f2a43058fe321e"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_g18_reargrip_pistol_grip_quickdot.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "fd730de903a5226f756024ef4eda8d83ac8abb16e23c57e7983bf14350257695"
+  },
+  {
+   "key": "AttachmentIcons20260913/FramedFirearms/ue_g18_reargrip_pistol_grip_quickdot.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/PistolEditions/G18.json",
+    "sha256": "c91eb25ad391116a15d2bfa51c7c3d174bb88bb781293f2fcb3b2ad5f113d7ad"
+   },
+   "tool": {
+    "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+    "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+   },
+   "current": "f99471e52c8cfb42cc7ed56052ced11c188da550035da93e5cb1cdd411f7748c"
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_category_blade_1.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_1_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_1_extended_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_1_heavy_spine.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_1_feather_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_category_blade_2.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_2_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_2_resonance_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_2_erosion_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_2_conduction_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_blade_2_golden_glow_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_category_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_guard_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_guard_bastion_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_guard_riposte_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_guard_light_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_category_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_grip_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_grip_shock_wrap.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_grip_swift_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_grip_long_twohand.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_category_pommel.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_runic.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_pommel_mana_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_rune_sword_pommel_ballast_magic_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_1.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_extended_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_heavy_spine.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_1_feather_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_category_blade_2.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_resonance_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_spirit_burst_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_blade_2_conduction_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_category_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_guard_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_guard_bastion_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_guard_riposte_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_guard_light_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_category_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_grip_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_grip_shock_wrap.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_grip_swift_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_grip_long_twohand.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_category_pommel.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_runic.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_pommel_mana_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_frost_crystal_sword_pommel_ballast_magic_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_category_blade_1.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_extended_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_heavy_spine.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_feather_edge.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_broadblade.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_1_highland_ridge_piercer.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_category_blade_2.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_2_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_2_resonance_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_2_erosion_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_2_conduction_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_blade_2_wild_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_category_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_guard_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_guard_bastion_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_guard_riposte_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_guard_light_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_guard_highland_cloven_guard.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_category_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_grip_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_grip_shock_wrap.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_grip_swift_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_grip_long_twohand.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_category_pommel.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_runic.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_pommel_mana_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_hardened.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_highland_thorn_crown.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_rune.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_highland_claymore_pommel_ballast_magic_orb.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_category_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_grip_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_grip_cushion_wrap.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_grip_quick_hands.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_grip_firm_hands.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_category_shaft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_shaft_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_shaft_long_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_shaft_ash_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_shaft_ironbound_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_category_fitting.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_fitting_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_fitting_wedge_kit.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_fitting_whetstone_kit.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_fitting_lucky_charm.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_category_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_head_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_head_felling_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_head_hardened_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_axe_head_splitting_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_category_grip.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_grip_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_grip_cushion_wrap.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_grip_quick_hands.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_grip_firm_hands.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_category_shaft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_shaft_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_shaft_long_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_shaft_ash_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_shaft_ironbound_haft.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_category_fitting.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_fitting_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_fitting_wedge_kit.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_fitting_whetstone_kit.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_fitting_lucky_charm.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_category_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_head_false.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_head_ore_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_head_crushing_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/tool_pickaxe_head_flanged_head.png",
+   "reason": "同一源图由近战专项处理。",
+   "owner": {
+    "id": "IC-MELEE-R01"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_head_crystal.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_head_crystal_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_grip_lining.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_grip_lining_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_crown_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_shaft_rune_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_tail_charm_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_mana_line_false.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_crown.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_shaft_rune.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_tail_charm.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "AttachmentIcons20260913/ue_apprentice_staff_category_mana_line.png",
+   "reason": "法杖图标已归第十三轮 Staff，当前共用框体不接管。",
+   "owner": {
+    "path": "Project/Tools/AssetHygiene/SourceConsolidation/Round13.md",
+    "sha256": "33c687fbaa4b4084074e60848c5def98afdc18976719e9f0a7b2beb2b5654f4a"
+   }
+  },
+  {
+   "key": "Icons/ue_m249.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/LongGunEditions/M249.json",
+    "sha256": "e8adda6824ac6c26551019679dfaeb6b440265dac27ec4511ca8f5635ccedbd4"
+   },
+   "tool": {
+    "path": "Project/Tools/UI/build_weapon_catalog_icons.ps1",
+    "sha256": "64ed097455e5d813237980c6a702c36e747b696fc10dc1e75bed7f831240cf0a"
+   },
+   "current": "57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d"
+  },
+  {
+   "key": "Icons/ue_a762.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "Project/SourceAssets/ProductionMasters_20261228/RifleEditions/A762.json",
+    "sha256": "c7d30e2d16ef80efb2ab198d61fe38f7f263bfd925563fc265f25070fcd31af1"
+   },
+   "tool": {
+    "path": "Project/Tools/UI/build_weapon_catalog_icons.ps1",
+    "sha256": "64ed097455e5d813237980c6a702c36e747b696fc10dc1e75bed7f831240cf0a"
+   },
+   "current": "8fcdfd1e4cbf8d99f92b0898ee2743f9c9e9a9756b47b1142be983397e146646"
+  }
+ ]
+}

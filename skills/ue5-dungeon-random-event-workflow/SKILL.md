@@ -22,3 +22,9 @@ description: FPSGAME 地牢随机事件全流程开发标准工作流（作用�
 - 写实硬表面浮雕地面/砖壁：[ue5-hard-surface-relief-v32](../ue5-hard-surface-relief-v32/SKILL.md)
 - 场景光源与距离休眠标准：[ue5-lighting-workflow](../ue5-lighting-workflow/SKILL.md)
 - 遵循工程默认规则：后台执行、仅按需编译 `FPSGAMEEditor Win64 Development`（不编独立 EXE/不打包）、不主动启动交互式 UE 或 PIE、汇报简洁直陈重点并标明 `runtime_tested=false`。
+
+## 延时破坏与联机通行
+
+服务器先结算选择，复制结果、动作方式和服务器开始时间。需延时放行的事件由服务器到时再提交独立的通行状态，同步更新阻挡、导航和奖励交互。失败分支保持封闭。复用和结束时清理计时器，防止旧回调打开下一轮机关。
+
+客户端按复制结果恢复最终状态。震动、碎屑、冲击及音效按事件阶段去重，晚加入已结束的事件跳过旧特效。监听服避免重复表现，专服跳过表现。通行与奖励均不能依赖一次性广播或本地动画计时。

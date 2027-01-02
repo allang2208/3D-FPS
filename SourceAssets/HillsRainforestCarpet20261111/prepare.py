@@ -1,5 +1,7 @@
 """Pack the Fab grass PBR maps and three compact models from its GLTF."""
 import json
+from zipfile import ZipFile
+from io import BytesIO
 import struct
 from pathlib import Path
 
@@ -9,10 +11,11 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'Prepared'
 OUT.mkdir(exist_ok=True)
-source = ROOT / 'GreenSward'
+source = ROOT / 'GreenSward/lawn_grass_tkynejer_2k.zip'
 
 def ground(kind):
-    return Image.open(next(source.glob('*_2K_' + kind + '.jpg')))
+    with ZipFile(source) as scan:
+        return Image.open(BytesIO(scan.read('Lawn_Grass_tkynejer_2K_'+kind+'.jpg')))
 
 ground('Normal').save(OUT/'T_LivingGrass_Normal.png')
 # Balance the scan's olive/straw tones against the living tuft atlas. Retain

@@ -1,0 +1,14 @@
+{
+  "branch": "HEDGE",
+  "inputs": {
+    "Tools/WorldGeneration/HedgeMaze/WarmupSideCorridors/trim_camp_terrain_side_corridors_blender.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/HedgeMaze/WarmupSideCorridors/trim_camp_terrain_side_corridors_blender.py",
+      "sha256": "2ccf5f8e031626374604b7ff619c63c7d8a85083301e4a4ab5cb5a7fbdb5b900"
+    },
+    "MeshesV18/SM_HM_CampTerrain_Trimmed.fbx": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/MeshesV18/SM_HM_CampTerrain_Trimmed.fbx",
+      "sha256": "9a23a123e6cf42c83752620f3d2c236cb0de1274baf7701935854e599c175a9e"
+    }
+  },
+  "entry": "Tools/WorldGeneration/HedgeMaze/WarmupSideCorridors/trim_camp_terrain_side_corridors_blender.py"
+}

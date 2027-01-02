@@ -1,0 +1,21 @@
+{
+  "id": "MG-FIRETORNADO-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "火龙卷魔法制作源",
+  "scope": "fireTornado · 火焰系 · 7 个专精节点。复用现役表、脚本、图标、表现和音效，逐技能生成制作入口及公共挂接关系。保留龙卷路径、轨迹、粒子、火焰供体和施法声音。",
+  "base": "ArcanaRetirement-20270101-1345 / FIRETORNADO",
+  "group": "Magic",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/README.md": "89221a66167fe778e0721db44995d204006f38ea7e47ac48abd720eabdf1e00b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py": "1f5a7f3a995a36d2368a0aff9270e789068d063798313d080c4037cd80c481d1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/craft.py": "ae9648ec7879c43d7aa18244f8a917b3d77b9d5f64d5cf95624f1d114f25dc05",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/sources.json": "c15941365d969057e37335a37f27fd6547ea15ee429b58acac1c8fd97d41766b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "3f90c5a4410baba3e558bea17ff985b02d3adcd68ab328075368c010539e8368",
+  "inputs": "59018c960187a5e9717f25bd029c128e2493e6cb1b5c1de32996955a7e7511c6",
+  "records": 130,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MG-FIRETORNADO-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set."
+}

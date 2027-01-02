@@ -1,5 +1,15 @@
 """Install the accepted starfield core at its existing UE identity; never save maps."""
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
+from datetime import datetime as _Date, timezone as _Zone
+_audit = _project / 'Work/HBA-CORE-R01' / _Date.now(_Zone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u,json,hashlib,runpy,datetime
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT.parents[2]
@@ -56,4 +66,4 @@ assert receipt['collision_after']==receipt['collision_before'],receipt
 assert not mesh.get_editor_property('nanite_settings').enabled
 b=mesh.get_bounds();assert (b.origin-u.Vector(*contract['origin_cm'])).length()<.01 and (b.box_extent-u.Vector(*contract['half_extent_cm'])).length()<.01
 receipt.update(materials=[{'slot':str(x.material_slot_name),'path':x.material_interface.get_path_name()} for x in mesh.get_editor_property('static_materials')],bounds={'origin_cm':[b.origin.x,b.origin.y,b.origin.z],'half_extent_cm':[b.box_extent.x,b.box_extent.y,b.box_extent.z],'culling_sphere_radius_cm':b.sphere_radius,'previous_culling_sphere_radius_cm':contract['culling_sphere_radius_cm']},nanite=False,complete=True)
-(ROOT/'Receipts/formal_install.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8');print(json.dumps(receipt))
+(_audit/'formal_install.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8');print(json.dumps(receipt))

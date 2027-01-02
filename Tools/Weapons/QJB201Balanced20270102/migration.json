@@ -1,0 +1,57 @@
+{
+  "id": "LG-MG03-LOD-R01",
+  "previous": "LG-MG03",
+  "baseSnapshot": "Project/SourceAssets/ProductionMasters_20261228/LongGunEditions/QJB201.json",
+  "baseSHA256": "84c5ed379f5f99a4a51ef7ca103095325c50147f22a07088102120e768dba0b2",
+  "prior": {
+    "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip",
+    "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_balanced_reargrip_c2b2ba61edcb.fbx",
+    "lods": 1,
+    "materials": [
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730",
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+    ],
+    "package_sha": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+    "sha": "ac1432f5e3c5f525933c584858238824d0189b93b13adf02f9291803b32469ff",
+    "slots": [
+      "LMG20122_Interface",
+      "LMG20122_balanced_reargrip_1"
+    ],
+    "triangles": 427285,
+    "type": "mesh"
+  },
+  "revision": {
+    "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip",
+    "file": "FData/ArtProduction/SourceAssets/Weapons/QJB201Balanced20270102/Production/SM_LMG201_balanced_reargrip.fbx",
+    "lods": 4,
+    "materials": [
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730",
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+    ],
+    "package_sha": "0ef274118e732a66f4ccce069f88877eeebdcfe73b6d76cc79f93fd45de55ac6",
+    "sha": "9410dadf31de9395ec6d8d4831e289db23de6392dd1d9cd1f7f35b4d39e1e74a",
+    "slots": [
+      "LMG20122_Interface",
+      "LMG20122_balanced_reargrip_1"
+    ],
+    "triangles": 133979,
+    "type": "mesh",
+    "lodTriangles": [
+      133979,
+      53591,
+      20096,
+      7369
+    ],
+    "screens": [
+      1.0,
+      0.17000000178813934,
+      0.07500000298023224,
+      0.03099999949336052
+    ],
+    "meshzip": "FData/ArtProduction/SourceAssets/Weapons/QJB201Balanced20270102/Production/grip.meshzip"
+  },
+  "sourceKey": "SM_LMG201_balanced_reargrip_c2b2ba61edcb",
+  "route": "Accessories22 only. UGR-2 unchanged.",
+  "sharedProtection": "dca2603bf020cb2991d7ff82c0a2c7bfc9fae954a3bee55f15b1340cbeec8d15",
+  "originalImportSource": "d53d98c5b4eb1def9789a2d711663269ac37a45f8bdd8d1703adff0863fc4083"
+}

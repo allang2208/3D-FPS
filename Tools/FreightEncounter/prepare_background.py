@@ -1,17 +1,12 @@
-"""End PIE for the authorized asset/native handoff, preserving unsaved assets."""
-import json
+"""Read-only compatibility route. The old scene writer is retired."""
 from pathlib import Path
-import unreal as u
-if Path(u.Paths.project_dir()).resolve()!=Path('D:/FPS3D/FPSGAME').resolve():
-    raise RuntimeError('Wrong project; editor state preserved')
-level=u.get_editor_subsystem(u.LevelEditorSubsystem)
-root=Path('D:/FPS3D/FPSGAME/SourceAssets/FreightEncounter20261014/Receipts')
-if level.is_in_play_in_editor():
-    level.editor_request_end_play()
-    report=dict(stage='end_play_requested')
-else:
-    maps=[p.get_name() for p in u.EditorLoadingAndSavingUtils.get_dirty_map_packages()]
-    content=[p.get_name() for p in u.EditorLoadingAndSavingUtils.get_dirty_content_packages()]
-    report=dict(stage='editor_ready',unsaved_maps=maps,unsaved_content=content)
-(root/'editor-handoff.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-print('FREIGHT_HANDOFF '+json.dumps(report,ensure_ascii=False))
+import subprocess
+import sys
+
+USAGE = 'Historical publisher BRN-ENCOUNTER-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py Work/BRN-ENCOUNTER-R01-Export'
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "--export" or "unreal" in sys.modules:
+        raise SystemExit(USAGE)
+    root = Path(__file__).resolve().parents[2]
+    subprocess.run([sys.executable, "-I", "-B", "-X", "utf8",
+                    str(root / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py'), sys.argv[2]], cwd=root, check=True)

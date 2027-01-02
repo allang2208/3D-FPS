@@ -1,26 +1,6 @@
-param([Parameter(Mandatory=$true)][string]$Script)
-$ErrorActionPreference='Stop'
-$taskRoot='D:/FPS3D/FPSGAME'
-$taskStamp=Get-Date -Format 'yyyyMMdd-HHmmss'
-$taskName=[IO.Path]::GetFileNameWithoutExtension($Script)
-$taskScript=Join-Path $PSScriptRoot $Script
-$taskEditors=@(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe'" | Where-Object {[string]::IsNullOrWhiteSpace($_.CommandLine) -or $_.CommandLine -like '*FPSGAME.uproject*'})
-if($taskEditors.Count -gt 0){
-    & "$taskRoot/Tools/AssetPipeline/mcp_call_codex.ps1" -PythonScript $taskScript -OutputFile "$PSScriptRoot/$taskName-response-$taskStamp.json" -MaxOutputChars 2800 -QueueWaitSeconds 300 -RequestTimeoutSeconds 240
-    if($LASTEXITCODE -ne 0){throw 'Current editor operation did not complete; preserve it.'}
-} else {
-    $taskGate=[Threading.Mutex]::new($false,'Local\CodexUeMcp-Port-8000');$taskHeld=$false
-    try {
-        while(-not $taskHeld){try{$taskHeld=$taskGate.WaitOne(15000)}catch [Threading.AbandonedMutexException]{$taskHeld=$true}}
-        $taskRunning=@(Get-CimInstance Win32_Process -Filter "Name='UnrealEditor.exe' OR Name='UnrealEditor-Cmd.exe'" | Where-Object {[string]::IsNullOrWhiteSpace($_.CommandLine) -or $_.CommandLine -like '*FPSGAME.uproject*'})
-        if($taskRunning.Count -gt 0){throw 'An FPSGAME process appeared; preserve it and use the shared bridge.'}
-        $taskLog="$PSScriptRoot/$taskName-$taskStamp.log"
-        & 'E:/Program Files (x86)/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' "$taskRoot/FPSGAME.uproject" -run=pythonscript "-script=$taskScript" -unattended -nop4 -nosplash -nosound -Multiprocess -AllowCommandletRendering -RenderOffscreen '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]:bAutoStartServer=False' "-abslog=$taskLog" *> "$PSScriptRoot/$taskName-$taskStamp.console.log"
-        $taskExit=$LASTEXITCODE
-        $taskOutput=Get-Content -LiteralPath $taskLog -Raw -Encoding UTF8
-        $taskComplete=$taskOutput -match 'Python script executed successfully' -and $taskOutput -match 'Success - 0 error\(s\)'
-        @{exit_code=$taskExit;script_complete=$taskComplete;log=$taskLog} | ConvertTo-Json | Set-Content -LiteralPath "$PSScriptRoot/$taskName-process.json" -Encoding utf8
-        if($taskExit -ne 0 -and -not ($taskExit -eq 1 -and $taskComplete)){throw "Meteoric iron asset task failed; read $taskLog"}
-        Write-Output "METEORIC_IRON_ASSET_TASK_COMPLETE $taskName $taskLog"
-    } finally {if($taskHeld){$taskGate.ReleaseMutex()};$taskGate.Dispose()}
-}
+# Retired publisher. Explicit offline recovery only.
+param([Parameter(Mandatory=$true)][string]$NewOutput)
+$ErrorActionPreference="Stop"
+$Project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../..")).Path
+python -B -X utf8 (Join-Path $Project "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/rebuild.py") $NewOutput
+if ($LASTEXITCODE -ne 0) { throw "Offline recovery stopped." }

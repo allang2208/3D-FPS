@@ -1,5 +1,7 @@
 """Pack the downloaded Quixel scan for runtime use; originals remain unchanged."""
 import json
+from zipfile import ZipFile
+from io import BytesIO
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -8,12 +10,13 @@ BATCH=Path(__file__).resolve().parent
 OUT=BATCH/'Textures'
 OUT.mkdir(exist_ok=True)
 scans=[
-    ('Source','Mossy_Forest_Floor_vfylbge_2K_','T_RainforestMoss_','vfylbge',100),
-    ('JungleSource','Jungle_Ground_tjckaf3g_2K_','T_JungleGround_','tjckaf3g',200)]
+    ('mossy_forest_floor_vfylbge_2k.zip','Mossy_Forest_Floor_vfylbge_2K_','T_RainforestMoss_','vfylbge',100),
+    ('jungle_ground_tjckaf3g_2k.zip','Jungle_Ground_tjckaf3g_2K_','T_JungleGround_','tjckaf3g',200)]
 report=[]
-for directory,prefix,dest,scan_id,scale in scans:
+for archive,prefix,dest,scan_id,scale in scans:
     def read(kind):
-        return Image.open(BATCH/directory/(prefix+kind+'.jpg'))
+        with ZipFile(BATCH/archive) as scan:
+            return Image.open(BytesIO(scan.read(prefix+kind+'.jpg')))
     for kind in ('BaseColor','Normal'):
         read(kind).convert('RGB').save(OUT/(dest+kind+'.png'))
     ao=read('AO').convert('L')

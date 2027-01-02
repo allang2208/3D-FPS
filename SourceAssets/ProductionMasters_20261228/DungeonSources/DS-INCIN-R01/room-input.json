@@ -1,0 +1,2591 @@
+{
+  "modules": [
+    {
+      "id": "ShoredBreach",
+      "cells": [
+        {
+          "min": [
+            -18.0,
+            -1257.2904855310917,
+            -80
+          ],
+          "max": [
+            1102.3791748397052,
+            792.5565534569323,
+            409.99999999999994
+          ]
+        },
+        {
+          "min": [
+            1066.3791748397052,
+            -1257.2904855310917,
+            -80
+          ],
+          "max": [
+            1876.9357282966375,
+            -136.91131069138646,
+            409.99999999999994
+          ]
+        },
+        {
+          "min": [
+            1840.9357282966375,
+            -887.6452427655458,
+            -80
+          ],
+          "max": [
+            2276.9357282966375,
+            -351.64524276554585,
+            409.99999999999994
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            309.8226623535156,
+            340.8048553466797,
+            347.70001220703125
+          ],
+          "intensity": 789.36,
+          "color": [
+            1.0,
+            0.627,
+            0.3145
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            929.4678039550781,
+            -619.6453247070312,
+            347.70001220703125
+          ],
+          "intensity": 776.16,
+          "color": [
+            0.73,
+            0.827,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            2098.9356689453125,
+            -619.6454162597656,
+            301.6999816894531
+          ],
+          "intensity": 1075.0,
+          "color": [
+            1.0,
+            0.627,
+            0.3145
+          ],
+          "role": "fill"
+        }
+      ],
+      "runtime_actors": [
+        {
+          "id": "Atmosphere.ShoredBreach.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Processing"
+        },
+        {
+          "id": "Atmosphere.ShoredBreach.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.ShoredBreach.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.ShoredBreach.Wear2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Realism.ShoredBreach.JointLeak0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakOxide"
+        },
+        {
+          "id": "Realism.ShoredBreach.ConcreteSpall0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Realism.ShoredBreach.JointLeak1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakFaint"
+        },
+        {
+          "id": "Completion.ShoredBreach.Mount0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        },
+        {
+          "id": "Completion.ShoredBreach.FloorContact0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Floors",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Ceilings",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Shell",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/WallDamage20260923/Meshes/SM_RS_ShoredBreach_Damage0_Tiles",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Frames",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Services",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Service_Paint.MI_Aged_MI_Service_Paint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Fixtures",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Glass_M_CoolGlass_8165f9e.M_Glass_M_CoolGlass_8165f9e",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Glass_M_WarmGlass_ac2aeb6.M_Glass_M_WarmGlass_ac2aeb6"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/Routes20260922/Meshes/SM_RS_ShoredBreach_Debris",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            132.0,
+            -507.2904968261719,
+            3.814697265625e-06
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            59.0,
+            -507.2904968261719,
+            3.0000038146972656
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentBody",
+          "position": [
+            372.0,
+            572.7095336914062,
+            384.99999618530273
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentLeaf",
+          "position": [
+            294.0,
+            572.7095336914062,
+            208.99999618530273
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            928.103,
+            714.291,
+            3.185
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            920.975,
+            737.612,
+            2.859
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentService",
+          "position": [
+            1980.0,
+            -856.1454467773438,
+            135.0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentFilterTray",
+          "position": [
+            2035.0,
+            -799.6454467773438,
+            0.05
+          ]
+        }
+      ],
+      "side_sockets": [
+        {
+          "parts": [
+            {
+              "mesh": "/Game/Dungeons/RouteRepairs20260922/Meshes/SM_RS_ShoredBreach_CombatTreasureWest_Shell",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            },
+            {
+              "mesh": "/Game/Dungeons/WallDamage20260923/Meshes/SM_RS_ShoredBreach_CombatTreasureWest_Damage0_Tiles",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            },
+            {
+              "mesh": "/Game/Dungeons/RouteRepairs20260922/Meshes/SM_RS_ShoredBreach_CombatTreasureWest_Frames",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            }
+          ]
+        },
+        {
+          "parts": [
+            {
+              "mesh": "/Game/Dungeons/RouteRepairs20260922/Meshes/SM_RS_ShoredBreach_CombatTreasureSouth_Shell",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            },
+            {
+              "mesh": "/Game/Dungeons/WallDamage20260923/Meshes/SM_RS_ShoredBreach_CombatTreasureSouth_Damage0_Tiles",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            },
+            {
+              "mesh": "/Game/Dungeons/RouteRepairs20260922/Meshes/SM_RS_ShoredBreach_CombatTreasureSouth_Frames",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "materials": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "AbandonedIncineratorHall",
+      "cells": [
+        {
+          "min": [
+            -1430.0,
+            -780.0,
+            -390.0
+          ],
+          "max": [
+            1430.0,
+            780.0,
+            960.0
+          ]
+        },
+        {
+          "min": [
+            -1180.0,
+            869.9999999999999,
+            -390.0
+          ],
+          "max": [
+            1180.0,
+            1080.0,
+            960.0
+          ]
+        },
+        {
+          "min": [
+            -1430.0,
+            720.0,
+            -390.0
+          ],
+          "max": [
+            1430.0,
+            900.0,
+            960.0
+          ]
+        },
+        {
+          "min": [
+            -1430.0,
+            -900.0,
+            -390.0
+          ],
+          "max": [
+            1430.0,
+            -720.0,
+            960.0
+          ]
+        },
+        {
+          "min": [
+            -1430.0,
+            -1080.0,
+            -390.0
+          ],
+          "max": [
+            1180.0,
+            -869.9999999999999,
+            960.0
+          ]
+        },
+        {
+          "min": [
+            -1630.0,
+            -252.99999999999997,
+            -25.0
+          ],
+          "max": [
+            -1370.0,
+            252.99999999999997,
+            380.0
+          ]
+        },
+        {
+          "min": [
+            1370.0,
+            -252.99999999999997,
+            -25.0
+          ],
+          "max": [
+            1630.0,
+            252.99999999999997,
+            380.0
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            -1000.0,
+            -100.0,
+            631.0
+          ],
+          "intensity": 504.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -300.0,
+            -100.0,
+            631.0
+          ],
+          "intensity": 576.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            400.0,
+            -100.0,
+            631.0
+          ],
+          "intensity": 576.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            1100.0,
+            -100.0,
+            631.0
+          ],
+          "intensity": 432.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -600.0,
+            500.0,
+            611.0
+          ],
+          "intensity": 325.0,
+          "color": [
+            1.0,
+            0.6665,
+            0.3563
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            0.0,
+            500.0,
+            611.0
+          ],
+          "intensity": 325.0,
+          "color": [
+            1.0,
+            0.6665,
+            0.3563
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            600.0,
+            500.0,
+            611.0
+          ],
+          "intensity": 325.0,
+          "color": [
+            1.0,
+            0.6665,
+            0.3563
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -400.0,
+            -819.9999999999999,
+            631.0
+          ],
+          "intensity": 348.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            400.0,
+            -819.9999999999999,
+            631.0
+          ],
+          "intensity": 348.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -1500.0,
+            0.0,
+            296.0
+          ],
+          "intensity": 120.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            1500.0,
+            0.0,
+            296.0
+          ],
+          "intensity": 120.0,
+          "color": [
+            0.7049,
+            0.8127,
+            0.9285
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -1050.0,
+            480.0,
+            291.0
+          ],
+          "intensity": 117.0,
+          "color": [
+            1.0,
+            0.6665,
+            0.3563
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -1200.0,
+            390.0,
+            141.0
+          ],
+          "intensity": 40.8,
+          "color": [
+            0.7148,
+            0.821,
+            0.8864
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            -1080.0,
+            690.0,
+            36.0
+          ],
+          "intensity": 33.6,
+          "color": [
+            0.7148,
+            0.821,
+            0.8864
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            -900.0,
+            -50.0,
+            -67.0
+          ],
+          "intensity": 55.2,
+          "color": [
+            0.7123,
+            0.821,
+            0.8527
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            200.0,
+            -40.0,
+            -67.0
+          ],
+          "intensity": 67.2,
+          "color": [
+            0.7049,
+            0.821,
+            0.842
+          ],
+          "role": "path",
+          "light_function": "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Louver_MI_Fault_OpenCentre_f729e8e.MI_Louver_MI_Fault_OpenCentre_f729e8e"
+        },
+        {
+          "position": [
+            830.0000000000001,
+            210.0,
+            -67.0
+          ],
+          "intensity": 84.0,
+          "color": [
+            0.7099,
+            0.8127,
+            0.8893
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            -140.0,
+            -780.0,
+            -67.0
+          ],
+          "intensity": 40.8,
+          "color": [
+            0.7302,
+            0.8238,
+            0.8316
+          ],
+          "role": "path",
+          "light_function": "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Louver_MI_Fault_Wash_11ab0ae.MI_Louver_MI_Fault_Wash_11ab0ae"
+        },
+        {
+          "position": [
+            540.0,
+            -780.0,
+            -67.0
+          ],
+          "intensity": 24.7,
+          "color": [
+            1.0,
+            0.6097,
+            0.2906
+          ],
+          "role": "path"
+        }
+      ],
+      "runtime_actors": [
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_Loading01"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_Loading02"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_Loading03"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_MainAisle"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_WasteBay"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_PitFront"
+        },
+        {
+          "type": "decal",
+          "material": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/MI_IncineratorPaint_PitSide"
+        },
+        {
+          "type": "blood",
+          "material": "/Game/Dungeons/IsolationWard20260929/BloodScan/M_WardBlood_Quixel"
+        },
+        {
+          "type": "blood",
+          "material": "/Game/Dungeons/IsolationWard20260929/BloodScan/M_WardBlood_Quixel"
+        },
+        {
+          "type": "blood",
+          "material": "/Game/Dungeons/IsolationWard20260929/BloodScan/M_WardBlood_Quixel"
+        },
+        {
+          "type": "post_process",
+          "saturation": 0.83
+        },
+        {
+          "type": "post_process",
+          "saturation": 0.92
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Processing"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Line0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Line"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Line1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Line"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.Wear2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.AbandonedIncineratorHall.HotService",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Hazard"
+        },
+        {
+          "id": "Realism.AbandonedIncineratorHall.JointLeak0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakOxide"
+        },
+        {
+          "id": "Realism.AbandonedIncineratorHall.ConcreteSpall0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Realism.AbandonedIncineratorHall.JointLeak1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakFaint"
+        },
+        {
+          "id": "Realism.AbandonedIncineratorHall.ConcreteSpall1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Realism.AbandonedIncineratorHall.JointLeak2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakOxide"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/AshStationV3/Meshes/SM_Incinerator_Floors_AshV3",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_Stairs_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BridgeDeck.MI_Aged_MI_BridgeDeck",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_Railings_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Walls",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Tiles",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/AtmosphereV2/WallRelief/Materials/MI_WallMortar_Bed",
+            "/Game/Dungeons/AtmosphereV2/NaturalPass/Materials/M_NaturalCeramicAtlas",
+            "/Game/Dungeons/AtmosphereV2/NaturalPass/Materials/M_NaturalCeramicCore",
+            "/Game/Dungeons/AtmosphereV2/WallRelief/Materials/MI_WallMortar_Finish",
+            "/Game/Dungeons/AtmosphereV2/TileFracture/Materials/M_CeramicFractureCore"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Frames",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Roof",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_RoofTrusses",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Columns",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_FurnaceMasonry",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/WallUpgrade20260924/Materials/MI_ExposedMortar",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_LoadingTroughs",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BridgeDeck.MI_Aged_MI_BridgeDeck",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_LoadingSupports",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_ExhaustHoods",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_Services",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_FloorGuides",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_FreightTrack.MI_Aged_MI_FreightTrack"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_ObservationDeck",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BridgeDeck.MI_Aged_MI_BridgeDeck"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_ObservationSupports",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_StairNosing",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -1000.0,
+            -100.0,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -300.0,
+            -100.0,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            400.0,
+            -100.0,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            1100.0,
+            -100.0,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            -600.0,
+            500.0,
+            620.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_WarmTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            0.0,
+            500.0,
+            620.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_WarmTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            600.0,
+            500.0,
+            620.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_WarmTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -400.0,
+            -819.9999999999999,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            400.0,
+            -819.9999999999999,
+            640.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -1500.0,
+            0.0,
+            305.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            1500.0,
+            0.0,
+            305.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_CoolTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            -1050.0,
+            480.0,
+            300.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/IndustrialV1/Materials/M_WarmTube"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/SceneFixV2/Meshes/SM_Incinerator_FurnaceDoorKit_V2",
+          "position": [
+            -600.0,
+            725.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/SceneFixV2/Meshes/SM_Incinerator_FurnaceDoorKit_V2",
+          "position": [
+            0.0,
+            725.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/SceneFixV2/Meshes/SM_Incinerator_FurnaceDoorKit_V2",
+          "position": [
+            600.0,
+            725.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Meshes/SM_Incinerator_ChargingTrolley_V1",
+          "position": [
+            -600.0,
+            360.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Meshes/SM_Incinerator_MedicalWasteHopper_V1",
+          "position": [
+            600.0,
+            360.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityScenes20260927/Meshes/SM_Facility_PowerCabinet",
+          "position": [
+            0.0,
+            -955.0000000000001,
+            240.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityPropPolish20260928/Materials/M_FacilityProp_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_AshReceiver_MorgueB1",
+          "position": [
+            1060.0,
+            810.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/AshStationV3/Meshes/SM_Incinerator_AshDrawer_V3",
+          "position": [
+            1060.0,
+            810.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/SignageV1/Meshes/SM_Incinerator_HallSigns_V1",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/SignageV1/Materials/M_IncineratorSigns"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Floor_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/WallUpgrade20260924/Materials/MI_ExposedMortar",
+            "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Materials/M_ClinicalFloor"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Walls_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_ClinicalPlaster_2ed57c0.MI_M_ClinicalPlaster_2ed57c0"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Wainscot_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Materials/M_ClinicalTile"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1DoorFrames_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Nosing_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Structure_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_B1Services_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_ColdBankClosed_MorgueB1",
+          "position": [
+            1115.0,
+            420.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_ColdBankClosed_MorgueB1",
+          "position": [
+            1115.0,
+            305.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_ColdBankOpen_MorgueB1",
+          "position": [
+            1115.0,
+            190.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_ColdBankClosed_MorgueB1",
+          "position": [
+            1115.0,
+            75.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_MortuaryTrolley_MorgueB1",
+          "position": [
+            780.0,
+            190.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_MortuaryTrolley_MorgueB1",
+          "position": [
+            -800.0,
+            -250.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_PreparationTable_MorgueB1",
+          "position": [
+            -150.0,
+            -775.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_WashSink_MorgueB1",
+          "position": [
+            95.0,
+            -998.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_RecordsDesk_MorgueB1",
+          "position": [
+            -1000.0,
+            -160.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueB1V1/Meshes/SM_Incinerator_TransferDoor_MorgueB1",
+          "position": [
+            -1379.0,
+            -400.0,
+            -360.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/EquipmentV1/Materials/M_IncineratorEquipment_Atlas"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Meshes/SM_Incinerator_MorgueSigns_OpenB1V2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IncineratorHall20260929/MorgueOpenPlanV2/Materials/M_MorgueSigns"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -1200.0,
+            390.0,
+            150.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_StairUpper_07ea0ef.MI_Diffuser_MI_Diffuser_StairUpper_07ea0ef"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -1080.0,
+            690.0,
+            45.0
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_StairLanding_940dac9.MI_Diffuser_MI_Diffuser_StairLanding_940dac9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -900.0,
+            -50.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_Receiving_c80c78f.MI_Diffuser_MI_Diffuser_Receiving_c80c78f"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -250.0,
+            680.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_OpenSouth_ba2ceac.MI_Diffuser_MI_Diffuser_OpenSouth_ba2ceac"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            200.0,
+            -40.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_OpenCentre_e04f455.MI_Diffuser_MI_Diffuser_OpenCentre_e04f455"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            830.0000000000001,
+            210.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_ColdFront_6d805fa.MI_Diffuser_MI_Diffuser_ColdFront_6d805fa"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -900.0,
+            -700.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_NorthWest_5328ae3.MI_Diffuser_MI_Diffuser_NorthWest_5328ae3"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -140.0,
+            -780.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_Wash_bab3f46.MI_Diffuser_MI_Diffuser_Wash_bab3f46"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            540.0,
+            -780.0,
+            -57.99999999999999
+          ],
+          "materials": [
+            "/Game/Dungeons/IndustrialV1/Materials/M_DarkSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Diffuser_MI_Diffuser_Service_53dd0cf.MI_Diffuser_MI_Diffuser_Service_53dd0cf"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/IncineratorContainers20261003/Meshes/SM_Treatment_RecordsCabinet_Carcass",
+          "position": [
+            -1352.0,
+            -185.0,
+            -359.7
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentBody",
+          "position": [
+            800.0,
+            510.0,
+            802.4999389648438
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentLeaf",
+          "position": [
+            722.0,
+            510.0,
+            626.4999389648438
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            1280.0,
+            -570.0,
+            3.814697265625e-06
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            1280.0,
+            -643.0,
+            3.0000038146972656
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            943.968,
+            -882.892,
+            -356.963
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            909.877,
+            -922.251,
+            -356.763
+          ],
+          "materials": []
+        }
+      ],
+      "side_sockets": []
+    },
+    {
+      "id": "AbandonedFlueGasStation",
+      "cells": [
+        {
+          "min": [
+            -1414,
+            -1214,
+            -32
+          ],
+          "max": [
+            1414,
+            1214,
+            834
+          ]
+        },
+        {
+          "min": [
+            -1615,
+            586,
+            -32
+          ],
+          "max": [
+            -1400,
+            1014,
+            368
+          ]
+        },
+        {
+          "min": [
+            1400,
+            586,
+            -32
+          ],
+          "max": [
+            1615,
+            1014,
+            368
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            -1500.0,
+            800.0,
+            296.0
+          ],
+          "intensity": 67.6,
+          "color": [
+            1.0,
+            0.669,
+            0.3565
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            1500.0,
+            800.0,
+            296.0
+          ],
+          "intensity": 72.8,
+          "color": [
+            1.0,
+            0.669,
+            0.3565
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            0.0,
+            700.0,
+            541.0
+          ],
+          "intensity": 348.0,
+          "color": [
+            0.6845,
+            0.7885,
+            0.855
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            0.0,
+            -150.0,
+            591.0
+          ],
+          "intensity": 468.0,
+          "color": [
+            0.681,
+            0.785,
+            0.848
+          ],
+          "role": "key"
+        },
+        {
+          "position": [
+            -800.0,
+            150.0,
+            681.0
+          ],
+          "intensity": 163.2,
+          "color": [
+            0.7265,
+            0.806,
+            0.834
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            830.0000000000001,
+            440.00000000000006,
+            531.0
+          ],
+          "intensity": 189.8,
+          "color": [
+            0.9265,
+            0.662,
+            0.3985
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            -1240.0,
+            -530.0,
+            531.0
+          ],
+          "intensity": 110.4,
+          "color": [
+            0.6845,
+            0.785,
+            0.8445
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            1240.0,
+            -530.0,
+            531.0
+          ],
+          "intensity": 96.0,
+          "color": [
+            0.6845,
+            0.785,
+            0.8445
+          ],
+          "role": "path"
+        },
+        {
+          "position": [
+            0.0,
+            -1010.0,
+            601.0
+          ],
+          "intensity": 213.2,
+          "color": [
+            0.9125,
+            0.6375,
+            0.3565
+          ],
+          "role": "path"
+        }
+      ],
+      "runtime_actors": [
+        {
+          "id": "Atmosphere.AbandonedFlueGasStation.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Processing"
+        },
+        {
+          "id": "Atmosphere.AbandonedFlueGasStation.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.AbandonedFlueGasStation.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Realism.AbandonedFlueGasStation.DrySpall",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageChalk"
+        },
+        {
+          "id": "Completion.AbandonedFlueGasStation.Mount0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        },
+        {
+          "id": "Completion.AbandonedFlueGasStation.Mount1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        },
+        {
+          "id": "Completion.AbandonedFlueGasStation.FloorContact1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Floors",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Paving",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Walls",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Processing_Dry.MI_Architecture_Processing_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Frames",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Roof",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Columns",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_RoofRibs",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_EquipmentPlinths",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Scrubber1",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_WetPipework_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_Valves_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_Instruments_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_Signs_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Scrubber2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_GasDucts_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_DuctFlanges",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_DuctSupports",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_BaghouseFrame",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Baghouse",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_BaghouseDoors",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Hoppers",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_DustBins",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Service_Paint.MI_Aged_MI_Service_Paint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_FanSkid",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_FanHousing",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_FanMotor",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_Exhaust_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_PlatformDeck",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BridgeDeck.MI_Aged_MI_BridgeDeck"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_PlatformFrame",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_Railings_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_KickPlates",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_StairTreads",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BridgeDeck.MI_Aged_MI_BridgeDeck"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_Nosing",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_StairStringers",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_StairRails_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_ControlPanel_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_DrainChannels",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_DrainGrates",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_FloorMarkings_V2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_CableTrays",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/Meshes/SM_FlueGas_LampHangers",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityScenes20260927/Meshes/SM_Facility_PowerCabinet",
+          "position": [
+            500.0,
+            1135.0,
+            0.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            -1500.0,
+            800.0,
+            305.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            1500.0,
+            800.0,
+            305.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            0.0,
+            700.0,
+            550.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            0.0,
+            -150.0,
+            600.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -800.0,
+            150.0,
+            690.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            830.0000000000001,
+            440.00000000000006,
+            540.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            -1240.0,
+            -530.0,
+            540.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Cool",
+          "position": [
+            1240.0,
+            -530.0,
+            540.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/IndustrialV1/Meshes/SM_CeilingLamp_Warm",
+          "position": [
+            0.0,
+            -1010.0,
+            610.0
+          ],
+          "materials": []
+        },
+        {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_PipeCouplings_V2",
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "/Game/Dungeons/FlueGasStation20261001/RefineV2/Meshes/SM_FlueGas_ControlHardware_V2",
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_GreenPaint.MI_Aged_MI_Room_GreenPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_RedPaint.MI_Aged_MI_Room_RedPaint"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            1295.0,
+            -104.0,
+            0.20000457763671875
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            1295.0,
+            -177.0,
+            3.2000045776367188
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentBody",
+          "position": [
+            1175.0,
+            496.0,
+            799.9999923706055
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentLeaf",
+          "position": [
+            1097.0,
+            496.0,
+            623.9999923706055
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            336.389,
+            1167.904,
+            2.52
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentService",
+          "position": [
+            900.0,
+            1184.5001220703125,
+            133.0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentService",
+          "position": [
+            -180.0,
+            1184.5001220703125,
+            135.20000000298023
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentFilterTray",
+          "position": [
+            -125.0,
+            1128.0001220703125,
+            0.2500000029802322
+          ]
+        }
+      ],
+      "side_sockets": []
+    }
+  ],
+  "facility_flow": {
+    "layout_bank": {}
+  }
+}

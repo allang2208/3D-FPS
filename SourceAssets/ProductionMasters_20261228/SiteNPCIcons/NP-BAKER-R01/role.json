@@ -1,0 +1,78 @@
+{
+  "id": "NP-BAKER-R01",
+  "inputs": {
+    "export_parts.py": {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/export_parts.py",
+      "sha256": "d7ee74feac14d58f32881725b64bde05a3f42d0f2c155c138c67e2beaafc1611"
+    },
+    "geometry_ready.json": {
+      "source": "SourceAssets/VillageBaker/AssemblyR1/geometry_ready.json",
+      "sha256": "ef2acaab86656109939bf657b014bd4ec402f68e3883d3f42b7c69e4491d61c2"
+    },
+    "VillageBaker_R1.blend": {
+      "source": "SourceAssets/VillageBaker/AssemblyR1/VillageBaker_R1.blend",
+      "sha256": "370bf6aba01c06da8aa2dc06e49a22721ea6b90a51f8c5fca4c935a43d35d49e"
+    },
+    "Tools/VillageBaker/assemble_export.py": {
+      "source": "Tools/VillageBaker/assemble_export.py",
+      "sha256": "078be17deee194f7cd4e281643b35ad929f93bcbce29402401090feaf711bd20"
+    },
+    "Tools/VillageBaker/baker_cap.py": {
+      "source": "Tools/VillageBaker/baker_cap.py",
+      "sha256": "e4e0710c1ebbea2ba35b3112658c6056878fb0e43dc1193e717e312472c248f6"
+    },
+    "T_Baker_Apron_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Apron_ORM.png",
+      "sha256": "456e322621ec9fa3aa006fad8531832c44d8177e8544afd0dae43c64b529df58"
+    },
+    "T_Baker_Boot_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Boot_ORM.png",
+      "sha256": "f653f02b693b2f3fa03e296de0cb351383ab0dd4d97965aef1e31ff7f8723850"
+    },
+    "T_Baker_Button_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Button_ORM.png",
+      "sha256": "ad2a61e62433471f92b1b4924c373c8138861d2520ad70f3579b6c1119e8aedf"
+    },
+    "T_Baker_Cuff_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Cuff_ORM.png",
+      "sha256": "56966259196c1d5ec78a0ba279e43ee6d7f1080dc51301371ae81ae6dcdfa140"
+    },
+    "T_Baker_NativeNeck_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_NativeNeck_ORM.png",
+      "sha256": "0dc34e05c894236a56db5a18e03a106866ec863db0de66cb0574e91e2958ddfb"
+    },
+    "T_Baker_Pants_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Pants_ORM.png",
+      "sha256": "2005dd267c7dc73e4d012b513b55bc383256a3489a39dc520e0731f5bba7bac9"
+    },
+    "T_Baker_Sash_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Sash_ORM.png",
+      "sha256": "801ee821ea0d3a69425cf431fac66b49cd17fb01fc5932e6f9be4eb0b25c1cd8"
+    },
+    "T_Baker_Shirt_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Shirt_ORM.png",
+      "sha256": "56966259196c1d5ec78a0ba279e43ee6d7f1080dc51301371ae81ae6dcdfa140"
+    },
+    "T_Baker_Skin_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Skin_ORM.png",
+      "sha256": "957e2be25739419f9a05834417e446eda5a34ba69d8449c9e243ec163151c93b"
+    },
+    "T_Baker_Sole_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Sole_ORM.png",
+      "sha256": "5b0c543345d742c561eaf4b27c6d2b3f2e0ff6dc5dc5beca3ba1a6cac41ed6ca"
+    },
+    "T_Baker_Thread_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Thread_ORM.png",
+      "sha256": "cec4d9f982b022a26de74c57e906c34b6598aa691b5d1a2001c26017161de07c"
+    },
+    "T_Baker_Towel_ORM.png": {
+      "source": "SourceAssets/VillageBaker/WardrobeR1/Textures/T_Baker_Towel_ORM.png",
+      "sha256": "16aea882522a24a63ec1918adec556cfa413c1f4d360fb888f4756dbed3d4819"
+    },
+    "T_VillageBaker_Cap_ORM.png": {
+      "source": "SourceAssets/VillageBaker/CapR1/T_VillageBaker_Cap_ORM.png",
+      "sha256": "fec9f9ed04db6c0fbb9ea314319c4d6a8155daefb9071cfcd38f82a801315127"
+    }
+  },
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py"
+}

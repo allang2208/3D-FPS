@@ -1,0 +1,828 @@
+{
+  "id": "FW-ORE-R01",
+  "models": [
+    {
+      "name": "SM_LS_Rock_00A_Iron",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Iron.uasset",
+      "packageHash": "5142919c0defcfe2cf7dd62234dba0fbfbded15b3716a14030528c2a063f0a99",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Iron.fbx",
+      "sha256": "82090e754b2e2d1aaf36659b13942e115d327147990d3211bf90ea4770caa0e7",
+      "group": "IronVeinHarvest_20261220",
+      "role": "Iron",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Iron",
+        "shape": "00A",
+        "variant": "A_RidgeLode",
+        "mineral": "Iron",
+        "slots": 1,
+        "source_job": "mv_20261220_043809_93f54d2a3426",
+        "yaw": 0,
+        "tris": 89500,
+        "ucx_tris": 386,
+        "hulls": 3,
+        "size_cm": [
+          354.72,
+          164.7229,
+          263.0619
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 218.0619,
+        "collar_fraction": 0.08,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\IronVeinHarvest_20261220\\FBX\\SM_LS_Rock_00A_Iron.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Iron.fbx",
+          "fbc8a95bf7f2096401764a5934a9ea19"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "64193b777ae07a78458e50ea9e5fe21d6237c3a857171553306283a3abb9268a"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Iron",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Iron.uasset",
+      "packageHash": "eedca0b1dc2f45272694533d32d87b09ce6d9a4ba3f74516ad6900026b333c31",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Iron.fbx",
+      "sha256": "a2ce379e1213be8b260333af69bf3021f3f9b65f815e631b2b14d7c7ece5a210",
+      "group": "IronVeinHarvest_20261220",
+      "role": "Iron",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Iron",
+        "shape": "01A",
+        "variant": "B_BandedSlab",
+        "mineral": "Iron",
+        "slots": 1,
+        "source_job": "mv_20261220_043831_cfd062cc8052",
+        "yaw": 0,
+        "tris": 89396,
+        "ucx_tris": 430,
+        "hulls": 4,
+        "size_cm": [
+          310.14,
+          155.7214,
+          219.2896
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 174.2896,
+        "collar_fraction": 0.075,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\IronVeinHarvest_20261220\\FBX\\SM_LS_Rock_01A_Iron.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Iron.fbx",
+          "8c983ddb783a376a9d031a54335ddc79"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "036d030d65ebf36b3cb7c1a8b7d812f2976316f14ebd36cd60866718b4d3ee9c"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Iron",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Iron.uasset",
+      "packageHash": "ea262e26d6176a1c6c0da4b9a94c7c600d0c6f1518a63995302acf539e7bcb33",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Iron.fbx",
+      "sha256": "a0d5399aca256d2e8394286a5612440a7860f2b0301f25365721c321b845b5b3",
+      "group": "IronVeinHarvest_20261220",
+      "role": "Iron",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Iron",
+        "shape": "02A",
+        "variant": "C_SpireVein",
+        "mineral": "Iron",
+        "slots": 1,
+        "source_job": "mv_20261220_043908_361495e8a4a8",
+        "yaw": 90,
+        "tris": 89320,
+        "ucx_tris": 494,
+        "hulls": 4,
+        "size_cm": [
+          93.7522,
+          122.1026,
+          215.5735
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.5735,
+        "collar_fraction": 0.07,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\IronVeinHarvest_20261220\\FBX\\SM_LS_Rock_02A_Iron.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Iron.fbx",
+          "ffaad87c62279e0f2e0f5cae633341ef"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "7c5c9ce546a5a5c664f7b99c9f0a6fc409461e0370f4e0ccd3a19d1925ca0c82"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Iron",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Iron.uasset",
+      "packageHash": "8520f296956f243e6053890af7457bd4f6ac88c0b6181133d880ab0763168975",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Iron.fbx",
+      "sha256": "6270642ba0ef72172b5c200f27df421e7307dac2b7a552271e41773d6b1af803",
+      "group": "IronVeinHarvest_20261220",
+      "role": "Iron",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Iron",
+        "shape": "03A",
+        "variant": "D_ShearBlock",
+        "mineral": "Iron",
+        "slots": 1,
+        "source_job": "mv_20261220_043926_302943d13f08",
+        "yaw": -90,
+        "tris": 88632,
+        "ucx_tris": 350,
+        "hulls": 3,
+        "size_cm": [
+          265.2208,
+          348.6098,
+          282.9468
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 237.9468,
+        "collar_fraction": 0.085,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\IronVeinHarvest_20261220\\FBX\\SM_LS_Rock_03A_Iron.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Iron.fbx",
+          "48017e2705861a2c7fe3df3496f494ef"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "d57ff83fa53fe8c67e74d0d93ff3f9508f7e1a20b4ea4bb024046ed7d648ab3d"
+    },
+    {
+      "name": "SM_LS_Rock_00A_Copper",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Copper.uasset",
+      "packageHash": "b3fb3fc3d48391abcca9040757bd6c64f69b876893b8d722e77c5ec5661099c2",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Copper.fbx",
+      "sha256": "48c3cfa9e5e00b6fc50c4a307958888ca9b42e3dcba22b4470d1211eef2fb102",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Copper",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Copper",
+        "shape": "00A",
+        "variant": "A_RidgeLode",
+        "mineral": "Copper",
+        "slots": 1,
+        "source_job": "mv_20261220_043809_93f54d2a3426",
+        "yaw": 0,
+        "tris": 89500,
+        "ucx_tris": 386,
+        "hulls": 3,
+        "size_cm": [
+          354.72,
+          164.7229,
+          263.0619
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 218.0619,
+        "collar_fraction": 0.08,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_00A_Copper.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Copper.fbx",
+          "d7a38bf140431f019d47da191e6a6758"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "7a07b0af8382ee08dca94923d7eb07ac60a364072b2085dd4e13972b6e55d2ac"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Copper",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Copper.uasset",
+      "packageHash": "4958a0aded0340ff34abcbe0ea613fdfec2305d660e046655ead8f836d9aa200",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Copper.fbx",
+      "sha256": "9f64b3199b4b953ecb933729a0cd8df06ddb04386c1692b0f654db92c9016a95",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Copper",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Copper",
+        "shape": "01A",
+        "variant": "B_BandedSlab",
+        "mineral": "Copper",
+        "slots": 1,
+        "source_job": "mv_20261220_043831_cfd062cc8052",
+        "yaw": 0,
+        "tris": 89396,
+        "ucx_tris": 430,
+        "hulls": 4,
+        "size_cm": [
+          310.14,
+          155.7214,
+          219.2896
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 174.2896,
+        "collar_fraction": 0.075,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_01A_Copper.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Copper.fbx",
+          "c0d73820e7233cb9bc656cefc8a0e27e"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "5ec26f336e51b4b38a299b3aacc79b3835816aede53a033da796935a4a5d6f7e"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Copper",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Copper.uasset",
+      "packageHash": "a8d42c9775353361fbf930323e742044a9143ac4562a3b5ef6b0aef37624f597",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Copper.fbx",
+      "sha256": "40b8194c1e84f762f864e7de56d4324775099b7aca8281fd19074c42f91b7dca",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Copper",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Copper",
+        "shape": "02A",
+        "variant": "C_SpireVein",
+        "mineral": "Copper",
+        "slots": 1,
+        "source_job": "mv_20261220_043908_361495e8a4a8",
+        "yaw": 90,
+        "tris": 89320,
+        "ucx_tris": 494,
+        "hulls": 4,
+        "size_cm": [
+          93.7522,
+          122.1026,
+          215.5735
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.5735,
+        "collar_fraction": 0.07,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_02A_Copper.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Copper.fbx",
+          "ceb6781005ff83d51b3c842e96b56bf0"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "041bbedf8807d2dd997b4d26a1871713213fe39e045f7a19dab4215cf9309e5e"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Copper",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Copper.uasset",
+      "packageHash": "109c0a7ef94158e2877f48dd0a9fa46d9188514c893bf6d37a8e61cb0dba08fa",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Copper.fbx",
+      "sha256": "87a9514c1cca7e3f99e45562cbb84f3223a3bc1583c0195bf652ebf364655fe9",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Copper",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Copper",
+        "shape": "03A",
+        "variant": "D_ShearBlock",
+        "mineral": "Copper",
+        "slots": 1,
+        "source_job": "mv_20261220_043926_302943d13f08",
+        "yaw": -90,
+        "tris": 88632,
+        "ucx_tris": 350,
+        "hulls": 3,
+        "size_cm": [
+          265.2208,
+          348.6098,
+          282.9468
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 237.9468,
+        "collar_fraction": 0.085,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_03A_Copper.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Copper.fbx",
+          "c2c329f4beef74f3f575dc0797e56e99"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "67eb31e4621354ff48a12ddfba13ed92ef3555cdc1ad36bd74783878ee0ce728"
+    },
+    {
+      "name": "SM_LS_Rock_00A_Silver",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Silver.uasset",
+      "packageHash": "434b2c0d7f3e883bc95eb2f0c9f8505b3ece3d892f7e415d9ce760836e4f9497",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Silver.fbx",
+      "sha256": "7e3e01322ce66cba312b0a7d0f2d7ddafdd176b404fa1ef4f8a172dfc3fa80cf",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Silver",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Silver",
+        "shape": "00A",
+        "variant": "A_RidgeLode",
+        "mineral": "Silver",
+        "slots": 1,
+        "source_job": "mv_20261220_043809_93f54d2a3426",
+        "yaw": 0,
+        "tris": 89500,
+        "ucx_tris": 386,
+        "hulls": 3,
+        "size_cm": [
+          354.72,
+          164.7229,
+          263.0619
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 218.0619,
+        "collar_fraction": 0.08,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_00A_Silver.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Silver.fbx",
+          "3f4ba3adf5a4a2258a92159109077ba3"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "63523f1506826ba8cb36f61b4510ff6106f1de2cdc4b23630faebbdabd4452c5"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Silver",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Silver.uasset",
+      "packageHash": "b42a02d0980c160aadcac0a1f9655117e470803ae529f7c1bfc7478cb6f86dd0",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Silver.fbx",
+      "sha256": "ddd9b1cb6a1cefb9e5b820e917886967b0e4ba38d8096969d4f034afbef94fee",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Silver",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Silver",
+        "shape": "01A",
+        "variant": "B_BandedSlab",
+        "mineral": "Silver",
+        "slots": 1,
+        "source_job": "mv_20261220_043831_cfd062cc8052",
+        "yaw": 0,
+        "tris": 89396,
+        "ucx_tris": 430,
+        "hulls": 4,
+        "size_cm": [
+          310.14,
+          155.7214,
+          219.2896
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 174.2896,
+        "collar_fraction": 0.075,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_01A_Silver.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Silver.fbx",
+          "c8d0eee8287c91a76ea8b3996ff62d4a"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "5ff5b92dfdc13df41e175c04bc0fb459a7215afb9cea04f2fa4f16a9e9453d01"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Silver",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Silver.uasset",
+      "packageHash": "5827a832c30307bcaabe05b4875d27cd2273ddd5fe1b4d0f73e55d5f5388cf0b",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Silver.fbx",
+      "sha256": "fa0a6b25149bb7833eae35df782343f15eda0e0ca443ce132e8ba80d459c9210",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Silver",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Silver",
+        "shape": "02A",
+        "variant": "C_SpireVein",
+        "mineral": "Silver",
+        "slots": 1,
+        "source_job": "mv_20261220_043908_361495e8a4a8",
+        "yaw": 90,
+        "tris": 89320,
+        "ucx_tris": 494,
+        "hulls": 4,
+        "size_cm": [
+          93.7522,
+          122.1026,
+          215.5735
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.5735,
+        "collar_fraction": 0.07,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_02A_Silver.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Silver.fbx",
+          "5ceb06d077cb6dc6ffa0b01e10d3d842"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "869f2aa91196a0eac5896dc036fba16b6b2ff36642bab8536a177c8fc41be0fb"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Silver",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Silver.uasset",
+      "packageHash": "c0faad9fbd7ec3f9ce203938bb3ac895bffdd225241d38764ceec4b3531737b8",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Silver.fbx",
+      "sha256": "450941b71b20538fe496bc4c08a63673b7fa31a3738cecca7fbc0552837df5da",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Silver",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Silver",
+        "shape": "03A",
+        "variant": "D_ShearBlock",
+        "mineral": "Silver",
+        "slots": 1,
+        "source_job": "mv_20261220_043926_302943d13f08",
+        "yaw": -90,
+        "tris": 88632,
+        "ucx_tris": 350,
+        "hulls": 3,
+        "size_cm": [
+          265.2208,
+          348.6098,
+          282.9468
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 237.9468,
+        "collar_fraction": 0.085,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_03A_Silver.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Silver.fbx",
+          "46371cb7471dc7a935f0a7792c5d882c"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "f89e48268d3b832816471ee8c0eedb85b85c10211a385ffb167071edf79e4a67"
+    },
+    {
+      "name": "SM_LS_Rock_00A_Gold",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Gold.uasset",
+      "packageHash": "3d152e4f543e9342f12a398c85a22b5ce32692feebca2e701bf1b61f9dc4d6d8",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Gold.fbx",
+      "sha256": "71b480cf8ba0c3c447b3a392b9c43edfc8864b84ba0efa28cca35064fd41af17",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Gold",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Gold",
+        "shape": "00A",
+        "variant": "A_RidgeLode",
+        "mineral": "Gold",
+        "slots": 1,
+        "source_job": "mv_20261220_043809_93f54d2a3426",
+        "yaw": 0,
+        "tris": 89500,
+        "ucx_tris": 386,
+        "hulls": 3,
+        "size_cm": [
+          354.72,
+          164.7229,
+          263.0619
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 218.0619,
+        "collar_fraction": 0.08,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_00A_Gold.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Gold.fbx",
+          "5f47150a82761779da28ec186a480551"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "446baa4d590f253aa074574288a5bb1d6a6f634c7e6a07c655129b67525191b6"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Gold",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Gold.uasset",
+      "packageHash": "93da7975364fc73ac4b80974777498db22b154e28964aafb1026a61991b3415e",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Gold.fbx",
+      "sha256": "43c39bcc3b471da640b6c9aa2dca4d3b2bce3d948692d7265e60d11cf9357566",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Gold",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Gold",
+        "shape": "01A",
+        "variant": "B_BandedSlab",
+        "mineral": "Gold",
+        "slots": 1,
+        "source_job": "mv_20261220_043831_cfd062cc8052",
+        "yaw": 0,
+        "tris": 89396,
+        "ucx_tris": 430,
+        "hulls": 4,
+        "size_cm": [
+          310.14,
+          155.7214,
+          219.2896
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 174.2896,
+        "collar_fraction": 0.075,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_01A_Gold.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Gold.fbx",
+          "c562cbde323937dd02b6e48122d8d1c1"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "10ad9bbe25cc3a78130660d13ebe8225eb9f29a51759330f713ab7a374a31baf"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Gold",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Gold.uasset",
+      "packageHash": "9795d90f96391abe863077c2c73aceae69fb8c06adadd2ab76f819fe006132a7",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Gold.fbx",
+      "sha256": "cdb96b11a955d96121a9e35f1360b987eefb8ce2ad3cbf337e963e0ffa5ff74c",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Gold",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Gold",
+        "shape": "02A",
+        "variant": "C_SpireVein",
+        "mineral": "Gold",
+        "slots": 1,
+        "source_job": "mv_20261220_043908_361495e8a4a8",
+        "yaw": 90,
+        "tris": 89320,
+        "ucx_tris": 494,
+        "hulls": 4,
+        "size_cm": [
+          93.7522,
+          122.1026,
+          215.5735
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.5735,
+        "collar_fraction": 0.07,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_02A_Gold.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Gold.fbx",
+          "0cfec005d4808cf63644b2dea6128926"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "547d923cbc1cdce83c225751ff1829cf9fcad6a408e2f0911a6644e07fef8f9c"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Gold",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Gold.uasset",
+      "packageHash": "f91a318a811da2a8e7eedf9e5a98cc945ec7d6f63806a7fe78f4478fe9f06941",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Gold.fbx",
+      "sha256": "a75310712814f9b056b1b74272d28284f1bd7011513f91f39cadaf5dda682f64",
+      "group": "PreciousVeinHarvest_20261220",
+      "role": "Gold",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Gold",
+        "shape": "03A",
+        "variant": "D_ShearBlock",
+        "mineral": "Gold",
+        "slots": 1,
+        "source_job": "mv_20261220_043926_302943d13f08",
+        "yaw": -90,
+        "tris": 88632,
+        "ucx_tris": 350,
+        "hulls": 3,
+        "size_cm": [
+          265.2208,
+          348.6098,
+          282.9468
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 237.9468,
+        "collar_fraction": 0.085,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PreciousVeinHarvest_20261220\\FBX\\SM_LS_Rock_03A_Gold.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Gold.fbx",
+          "fb053360376aa453019061aa586645db"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "4dceda302af82db2ed35a9f470a7068d422b1871b184bed054e3ec99eb559662"
+    },
+    {
+      "name": "SM_LS_Rock_00A_Platinum",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Platinum.uasset",
+      "packageHash": "aba09f21cb4dbcfc96cc58ae621e01538789eb968933e0f6a543bf5b379f10d3",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Platinum.fbx",
+      "sha256": "b56e653c587fdd6d8804d7330d502100bbc5e90709d144a21b4a4289b33ff931",
+      "group": "PlatinumVeinHarvest_20261220",
+      "role": "Platinum",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Platinum",
+        "shape": "00A",
+        "variant": "A_RidgeLode",
+        "mineral": "Platinum",
+        "slots": 1,
+        "source_job": "mv_20261220_043809_93f54d2a3426",
+        "yaw": 0,
+        "tris": 89500,
+        "ucx_tris": 386,
+        "hulls": 3,
+        "size_cm": [
+          354.72,
+          164.7229,
+          263.0619
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 218.0619,
+        "collar_fraction": 0.08,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PlatinumVeinHarvest_20261220\\FBX\\SM_LS_Rock_00A_Platinum.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Platinum.fbx",
+          "ef08278f6c0a0b6f02facdd318f807c2"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "ab595d35ab1d3a2b8362eba00ecd33a098d59bda6c091681057a85e535ae59e7"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Platinum",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Platinum.uasset",
+      "packageHash": "6f4800b1cb80630163384af21e12932fabba4ca3d27816a56ade9398e57d9a0d",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Platinum.fbx",
+      "sha256": "32cb87a47c66aa78ff711125ad2bca220f6ce365d57a8f2b6026b9c23c0a8be8",
+      "group": "PlatinumVeinHarvest_20261220",
+      "role": "Platinum",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Platinum",
+        "shape": "01A",
+        "variant": "B_BandedSlab",
+        "mineral": "Platinum",
+        "slots": 1,
+        "source_job": "mv_20261220_043831_cfd062cc8052",
+        "yaw": 0,
+        "tris": 89396,
+        "ucx_tris": 430,
+        "hulls": 4,
+        "size_cm": [
+          310.14,
+          155.7214,
+          219.2896
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 174.2896,
+        "collar_fraction": 0.075,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PlatinumVeinHarvest_20261220\\FBX\\SM_LS_Rock_01A_Platinum.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Platinum.fbx",
+          "287540e24eabba776783363724907a80"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "b7b5d9c09e7fa2f59c18bf37c236818656b20c8121c69b413ac2f879115452db"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Platinum",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Platinum.uasset",
+      "packageHash": "1d9f55a39f95fc2167626808c6487c4a053e859a2f2b53b42a3f1fb4e99af102",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Platinum.fbx",
+      "sha256": "460c92b73aabfd4d5ee8532e12990f6db4a0d4b4c8c3d5636b2d02ba55d9fd76",
+      "group": "PlatinumVeinHarvest_20261220",
+      "role": "Platinum",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Platinum",
+        "shape": "02A",
+        "variant": "C_SpireVein",
+        "mineral": "Platinum",
+        "slots": 1,
+        "source_job": "mv_20261220_043908_361495e8a4a8",
+        "yaw": 90,
+        "tris": 89320,
+        "ucx_tris": 494,
+        "hulls": 4,
+        "size_cm": [
+          93.7522,
+          122.1026,
+          215.5735
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.5735,
+        "collar_fraction": 0.07,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PlatinumVeinHarvest_20261220\\FBX\\SM_LS_Rock_02A_Platinum.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Platinum.fbx",
+          "8e1d1c78a8a03e167e08b805b6b88616"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "869e6bd7e70f60c5aaa11e2e28fd08aca2f8fb2bb7c4a1d54ec9154e904c21fb"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Platinum",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Platinum.uasset",
+      "packageHash": "712195cbcacfc739733307a73f83127b83d917711069fd807b381fa501d8ee43",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Platinum.fbx",
+      "sha256": "c35e29fbff023d3a82004bd0f74566c80fb035257c059e75414918d25693c6b5",
+      "group": "PlatinumVeinHarvest_20261220",
+      "role": "Platinum",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Platinum",
+        "shape": "03A",
+        "variant": "D_ShearBlock",
+        "mineral": "Platinum",
+        "slots": 1,
+        "source_job": "mv_20261220_043926_302943d13f08",
+        "yaw": -90,
+        "tris": 88632,
+        "ucx_tris": 350,
+        "hulls": 3,
+        "size_cm": [
+          265.2208,
+          348.6098,
+          282.9468
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 237.9468,
+        "collar_fraction": 0.085,
+        "uniform_scale": 1.25,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\PlatinumVeinHarvest_20261220\\FBX\\SM_LS_Rock_03A_Platinum.fbx"
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Platinum.fbx",
+          "7a12179ecd328d8567294797d41d8461"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "ef39a9666e756ca2c00c239bfb501af0518e3d235c98b81f88817c11993b0027"
+    }
+  ],
+  "textures": [],
+  "codec": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py",
+  "tool": "Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py"
+}

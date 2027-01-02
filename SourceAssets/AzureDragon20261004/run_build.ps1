@@ -1,3 +1,5 @@
-param([string[]]$Targets=@('FPSGAME','FPSGAMEEditor'),[string]$EngineRoot='E:/Program Files (x86)/UE_5.8')
-& (Join-Path $PSScriptRoot 'ClawV10/run_build.ps1') -Targets $Targets -EngineRoot $EngineRoot
+param([string]$EngineRoot='E:/Program Files (x86)/UE_5.8',[ValidateSet('FPSGAMEEditor')][string[]]$Targets=@('FPSGAMEEditor'))
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+& (Join-Path $root 'Tools/Build/Build-Editor.ps1') -EngineRoot $EngineRoot
 exit $LASTEXITCODE

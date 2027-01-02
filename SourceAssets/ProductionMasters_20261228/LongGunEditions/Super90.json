@@ -1,0 +1,2771 @@
+{
+  "group": "SG01",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_super90",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/SG01.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/SG01.md",
+  "focus": "底轨、固定前握把、双长度弹管和快速装填器",
+  "author_sha": "03e5dcbb88f28548a15e830e4dc43a2539bd8aa5f2b009ef14db2da7de331c81",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/Round19/products19.py": "0e41810b70db2179b7b8afcd385b88baef4234380713be3668214a7cd1db8c55",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "Super90",
+    "rigs": {
+      "SK_Super90_MW19_Manny_4c935384a39f": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "interaction",
+          "center_of_mass",
+          "WPN_root",
+          "WPN_bolt",
+          "WPN_Load",
+          "WPN_Trigger",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "WPN_SOCKET_Magazine",
+          "WPN_Shell"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_MW19_Manny_4c935384a39f.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge.M_S90_12gauge",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_TTI_Benelli_M4.MI_Super90_TTI_Benelli_M4",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_matchsaverz.MI_Super90_matchsaverz",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_FactorySights.MI_Super90_FactorySights",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_MovingSteel.MI_Super90_S90_MovingSteel",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_AccentMetal.MI_Super90_S90_AccentMetal",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_Polymer.MI_Super90_S90_Polymer",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_BarrelSteel.MI_Super90_S90_BarrelSteel",
+          "/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge.M_S90_12gauge",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_Polymer.MI_Super90_S90_Polymer",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_TTI_Benelli_M4.MI_Super90_TTI_Benelli_M4",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_Rubber.MI_Super90_S90_Rubber",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_Polymer.MI_Super90_S90_Polymer",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_BarrelSteel.MI_Super90_S90_BarrelSteel"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R",
+          "JC_Pose_L_110_m41_m27_86_0_0_0_8",
+          "JC_Pose_L_108_m33_5_110_0_0_0_8",
+          "JC_Pose_L_92_m10_13_110_0_0_0_8",
+          "JC_Pose_L_38_m26_m33_94_0_24_41_49",
+          "JC_Pose_L_38_m21_m33_48_0_24_41_49",
+          "JC_Pose_L_45_m24_m37_42_0_24_41_49",
+          "JC_Pose_L_58_m28_m32_33_0_18_37_49",
+          "JC_Pose_L_106_m29_m6_108_0_0_0_6",
+          "JC_Pose_R_93_21_23_m56_59_60_62_76",
+          "JC_Pose_R_95_12_m6_m48_0_19_45_76",
+          "JC_Pose_R_96_11_m1_m90_37_54_62_76",
+          "JC_Pose_R_77_23_m20_m109_0_20_51_66",
+          "JC_Pose_R_69_33_12_m98_0_19_32_35",
+          "JC_Pose_R_67_32_12_m110_0_20_51_66",
+          "JC_Pose_R_106_m5_m3_43_0_0_1_30",
+          "JC_Pose_R_76_14_m5_m94_0_0_0_17",
+          "JC_Pose_R_76_m14_7_m90_0_47_55_73",
+          "JC_Pose_R_95_34_m33_m35_0_47_55_73",
+          "JC_Pose_R_93_m3_m1_m93_0_47_55_73",
+          "JC_Pose_R_84_m8_2_m92_0_47_55_73",
+          "JC_Pose_R_75_m13_12_m77_0_47_55_73",
+          "JC_Pose_R_100_1_m4_m88_0_47_55_73",
+          "JC_Pose_R_109_9_m7_m86_0_47_55_73",
+          "JC_Pose_R_83_8_m8_m61_0_47_55_73",
+          "JC_Pose_R_84_11_m15_m27_0_47_55_73",
+          "JC_Pose_R_116_16_11_m30_0_47_55_73",
+          "JC_Pose_R_112_5_m4_m69_0_47_55_73"
+        ],
+        "package_sha": "bc7258ccdcac6d4774b6e4dd9b52f40b59be862b69fe61a0dd8281f49f5d20ac",
+        "sha": "681c59db7233b9bcf0a92bf9a624c688ba09a88c3dc8cb2631a39dbcfc94c7f1",
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "slots": [
+          "12gauge",
+          "BareUpperArms",
+          "BareLowerArms",
+          "BareHandsOriginalGrip",
+          "TTI_Benelli_M4",
+          "matchsaverz",
+          "FactorySights",
+          "S90_MovingSteel",
+          "S90_AccentMetal",
+          "S90_Polymer",
+          "S90_BarrelSteel",
+          "12gauge_mounted",
+          "S90_FactoryRearGrip",
+          "S90_FactoryStock_TTI_Benelli_M4",
+          "S90_FactoryStock_S90_Rubber",
+          "S90_FactoryStock_S90_Polymer",
+          "S90_FactoryTubeCap_S90_BarrelSteel"
+        ],
+        "type": "rig",
+        "vertices": [
+          42940,
+          21593,
+          10252,
+          4690
+        ]
+      },
+      "SK_Super90_Speedloader_Hero_ec8c32bf9093": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Speedloader/SK_Super90_Speedloader_Hero",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "interaction",
+          "center_of_mass",
+          "WPN_root",
+          "WPN_bolt",
+          "WPN_Load",
+          "WPN_Trigger",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "WPN_SOCKET_Magazine",
+          "WPN_Shell"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_Speedloader_Hero_ec8c32bf9093.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero"
+        ],
+        "morphs": [],
+        "package_sha": "e1af604b5f015b9a8f3e37cc1adcc7a7f3e7ddfcb959146c73b043259b792a72",
+        "sha": "968026a1ea173a6a5bb72c65bebc90488542bbb70091027b6a66e70d22b7d7b5",
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "slots": [
+          "M870Loader_Body",
+          "M870Loader_Steel",
+          "M870Loader_Grip",
+          "M870Loader_Accent"
+        ],
+        "type": "rig",
+        "vertices": [
+          10309,
+          5695,
+          2945
+        ]
+      },
+      "SM_BC12V_Birdcage_424bf8232fbf": {
+        "asset": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_BC12V_Birdcage_424bf8232fbf.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/ShotgunMuzzles_20261226/Materials/MI_BC12V_Birdcage.MI_BC12V_Birdcage"
+        ],
+        "package_sha": "484283e9340fba71ed379ed3f000e3b3b1029fe816661b270546949667ef7e86",
+        "sha": "3480509a734976699a6be5bb1fcdb830581b367b747a1c66bb5fb0dbf0afb464",
+        "slots": [
+          "MI_BC12V_Birdcage"
+        ],
+        "triangles": 5768,
+        "type": "mesh"
+      },
+      "SM_CK12F_Choke_e02808a92ac6": {
+        "asset": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_CK12F_Choke_e02808a92ac6.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/ShotgunMuzzles_20261226/Materials/MI_CK12F_Choke.MI_CK12F_Choke"
+        ],
+        "package_sha": "d964de7b64168d7a9f1ab6b442b7feb4ecfb35e400b791059e2d71eab502d173",
+        "sha": "396a2b719efd683561e0f51a60e11e4b19113bd6039edd588573614873f6f172",
+        "slots": [
+          "MI_CK12F_Choke"
+        ],
+        "triangles": 5154,
+        "type": "mesh"
+      },
+      "SM_DB12W_Duckbill_6f6d82e9d983": {
+        "asset": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_DB12W_Duckbill_6f6d82e9d983.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/ShotgunMuzzles_20261226/Materials/MI_DB12W_Duckbill.MI_DB12W_Duckbill"
+        ],
+        "package_sha": "e7f916b8655378c334e148b2542622dee318a6dee4a29e70c1bd693fe2da6db7",
+        "sha": "f16eb4b9bbd4ef82b45ed4860f71e00e4929b6dc8026226c838b80524637000b",
+        "slots": [
+          "MI_DB12W_Duckbill"
+        ],
+        "triangles": 5844,
+        "type": "mesh"
+      },
+      "SM_SV12XLP_Suppressor_666df8b7906c": {
+        "asset": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12XLP_Suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12XLP_Suppressor_666df8b7906c.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/ShotgunMuzzles_20261226/Materials/MI_SV12XLP_Suppressor.MI_SV12XLP_Suppressor"
+        ],
+        "package_sha": "fb7cc5196a8907514bd875276ce4073cf4e3bc5b7efa146663fcb5799cca0bde",
+        "sha": "3e346c0b03a2bb7c555cc091596ee5fca6f0e2a4dd9dfc82de0dcc306eeaaae5",
+        "slots": [
+          "MI_SV12XLP_Suppressor"
+        ],
+        "triangles": 6348,
+        "type": "mesh"
+      },
+      "SM_SV12X_Suppressor_8208334234a5": {
+        "asset": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12X_Suppressor_8208334234a5.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/ShotgunMuzzles_20261226/Materials/MI_SV12X_Suppressor.MI_SV12X_Suppressor"
+        ],
+        "package_sha": "850c0984dd54103d96e5acefbf22f44d37e52070c21ee299a4f922ca14ad69ae",
+        "sha": "c8719ce8a1f8ddeb1d640fd74273d8df2574fb7f1e341204ceda7e59166fcfd7",
+        "slots": [
+          "MI_SV12X_Suppressor"
+        ],
+        "triangles": 9648,
+        "type": "mesh"
+      },
+      "SM_ShotgunBirdcage01_a057393e3aad": {
+        "asset": "/Game/Weapons/CommonShotgun/Birdcage20261015/Meshes/SM_ShotgunBirdcage01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunBirdcage01_a057393e3aad.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/Birdcage20261015/Materials/MI_Birdcage_Shell.MI_Birdcage_Shell",
+          "/Game/Weapons/CommonShotgun/Birdcage20261015/Materials/MI_Birdcage_RearSeat.MI_Birdcage_RearSeat",
+          "/Game/Weapons/CommonShotgun/Birdcage20261015/Materials/MI_Birdcage_Recess.MI_Birdcage_Recess",
+          "/Game/Weapons/CommonShotgun/Birdcage20261015/Materials/MI_Birdcage_Edge.MI_Birdcage_Edge"
+        ],
+        "package_sha": "d05c7f796813f376753ec2f0ec21f3eef7cec5ba27d7a147a9be49de1f8faae0",
+        "sha": "c344b7b3113fa2073cbb86d2116ec8681e306003741e16b3eef1d961f6d9745f",
+        "slots": [
+          "Birdcage_Shell",
+          "Birdcage_RearSeat",
+          "Birdcage_Recess",
+          "Birdcage_Edge"
+        ],
+        "triangles": 11684,
+        "type": "mesh"
+      },
+      "SM_ShotgunChoke_Box01_163cd10a8649": {
+        "asset": "/Game/Weapons/CommonShotgun/Choke20261015/Meshes/SM_ShotgunChoke_Box01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunChoke_Box01_163cd10a8649.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_GraphiteShell.MI_Choke_GraphiteShell",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_EndPlate.MI_Choke_EndPlate",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_SeamAndRecess.MI_Choke_SeamAndRecess",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_RearSeat.MI_Choke_RearSeat",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_RimMetal.MI_Choke_RimMetal"
+        ],
+        "package_sha": "47688a0e2c0fd6a96deec2fd5f53d1cb764fc0930a4e4efe8f854eecf7a86dc3",
+        "sha": "f129511c91dc5b316bcdd7aeb964efaf3b06e12ba976827a477b86bb65865777",
+        "slots": [
+          "Choke_GraphiteShell",
+          "Choke_EndPlate",
+          "Choke_SeamAndRecess",
+          "Choke_RearSeat",
+          "Choke_RimMetal"
+        ],
+        "triangles": 7184,
+        "type": "mesh"
+      },
+      "SM_ShotgunDuckbillV2_e99b4e070d70": {
+        "asset": "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Meshes/SM_ShotgunDuckbillV2",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunDuckbillV2_e99b4e070d70.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Materials/MI_DuckbillV2_Graphite.MI_DuckbillV2_Graphite",
+          "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Materials/MI_DuckbillV2_Seat.MI_DuckbillV2_Seat",
+          "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Materials/MI_DuckbillV2_Recess.MI_DuckbillV2_Recess",
+          "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Materials/MI_DuckbillV2_Edge.MI_DuckbillV2_Edge",
+          "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Materials/MI_DuckbillV2_Fastener.MI_DuckbillV2_Fastener"
+        ],
+        "package_sha": "ccd185270ad1d6e8afd088c2cee464822ca7365f9c945e43bb2ca25bbcf491e8",
+        "sha": "fd33caaee5d66853390b5007f2554d7d8836f161b8d577efca8cea6e129ba691",
+        "slots": [
+          "DuckbillV2_Graphite",
+          "DuckbillV2_Seat",
+          "DuckbillV2_Recess",
+          "DuckbillV2_Edge",
+          "DuckbillV2_Fastener"
+        ],
+        "triangles": 9368,
+        "type": "mesh"
+      },
+      "SM_ShotgunSuppressor01_bda261a3e1b8": {
+        "asset": "/Game/Weapons/CommonShotgun/Suppressor20261015/Meshes/SM_ShotgunSuppressor01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunSuppressor01_bda261a3e1b8.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_GraphiteShell.MI_Suppressor_GraphiteShell",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_EndPlate.MI_Suppressor_EndPlate",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_SeamAndRecess.MI_Suppressor_SeamAndRecess",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_RearSeat.MI_Suppressor_RearSeat",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_RimMetal.MI_Suppressor_RimMetal"
+        ],
+        "package_sha": "072c7be124e74f3ca6e3c390493f3b1e2906bee22d7a6384e8004c38c99a7623",
+        "sha": "6bf3cd37939a1f7140a4d726810e5f1597841e1a26b8c4f8fd72357c30f81917",
+        "slots": [
+          "Suppressor_GraphiteShell",
+          "Suppressor_EndPlate",
+          "Suppressor_SeamAndRecess",
+          "Suppressor_RearSeat",
+          "Suppressor_RimMetal"
+        ],
+        "triangles": 9889,
+        "type": "mesh"
+      },
+      "SM_Super90_Casing_adb481018708": {
+        "asset": "/Game/Weapons/Super90/Cransh20261006/Parts/SM_Super90_Casing",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Casing_adb481018708.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge.M_S90_12gauge"
+        ],
+        "package_sha": "32983caef43f7f5800c01b39d4c347a673e38ef3ddfee7d96b2d73fbd1362fed",
+        "sha": "a883f1ee3722b062ab3336f5cc7c0f3d8743faeac23304bdac9c677d7d1eb64b",
+        "slots": [
+          "12gauge"
+        ],
+        "triangles": 830,
+        "type": "mesh"
+      },
+      "SM_Super90_ChokeTubeFit_6ffd8642570c": {
+        "asset": "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ChokeTubeFit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ChokeTubeFit_6ffd8642570c.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_GraphiteShell.MI_Choke_GraphiteShell",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_EndPlate.MI_Choke_EndPlate",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_SeamAndRecess.MI_Choke_SeamAndRecess",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_RearSeat.MI_Choke_RearSeat",
+          "/Game/Weapons/CommonShotgun/Choke20261015/Materials/MI_Choke_RimMetal.MI_Choke_RimMetal"
+        ],
+        "package_sha": "e7482f6bc8e44d9a2f2dff735540b38f529c6fc65b06711cc7b634b6b8709390",
+        "sha": "f66321efc74d6e28884e838d481b26b16070c8a46a7d075de6bf8d8340583178",
+        "slots": [
+          "Choke_GraphiteShell",
+          "Choke_EndPlate",
+          "Choke_SeamAndRecess",
+          "Choke_RearSeat",
+          "Choke_RimMetal"
+        ],
+        "triangles": 9532,
+        "type": "mesh"
+      },
+      "SM_Super90_ExtendedTube_93a99cde2866": {
+        "asset": "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ExtendedTube",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ExtendedTube_93a99cde2866.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_S90_BarrelSteel.MI_Super90_S90_BarrelSteel",
+          "/Game/Weapons/Super90/ExtendedTube20261015/Materials/MI_S90_ExtTube_Steel.MI_S90_ExtTube_Steel"
+        ],
+        "package_sha": "6a6b72e5202a24ef04f5eb2dd0999a2eb730b652f03e599526946c90f55e1392",
+        "sha": "9c9c7828d8a5cdb4dc63357df4efe1b2fd394bf9cf911f973bcd9fa2012f07df",
+        "slots": [
+          "S90_ExtTube_NativeCap",
+          "S90_ExtTube_Steel"
+        ],
+        "triangles": 4104,
+        "type": "mesh"
+      },
+      "SM_Super90_LoaderGuide_4c40b91c93d5": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/SM_Super90_LoaderGuide",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_4c40b91c93d5.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Speedloader20261007/Materials/MI_S90Loader_Steel.MI_S90Loader_Steel",
+          "/Game/Weapons/Super90/Speedloader20261007/Materials/MI_S90Loader_Anodized.MI_S90Loader_Anodized"
+        ],
+        "package_sha": "5084fe4c54a8cefc35334719fcb33bc15491dd96c471401afb22c4b6d60d09dc",
+        "sha": "85052d4e936f9d147efc6818bab3ac4e42a5c3d207508a17ba25ba0d9fcb3370",
+        "slots": [
+          "S90Loader_Steel",
+          "S90Loader_Anodized"
+        ],
+        "triangles": 5236,
+        "type": "mesh"
+      },
+      "SM_Super90_LoaderGuide_Hero_58d90968a331": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Speedloader/SM_Super90_LoaderGuide_Hero",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_Hero_58d90968a331.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero"
+        ],
+        "package_sha": "030a9e8a3c002b3794a5b273293a99828b989d6e3fd89c02f710cdbcde72b557",
+        "sha": "b342d50e1dfeb051017a42293427a7c6f0d3f490cbe459eaed5501233974011f",
+        "slots": [
+          "M870Loader_Body",
+          "M870Loader_Steel",
+          "M870Loader_Accent"
+        ],
+        "triangles": 660,
+        "type": "mesh"
+      },
+      "SM_Super90_Rail_eoth_holographic_878e36646d1a": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_eoth_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_eoth_holographic_878e36646d1a.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "e5c26e784fa1fbe707c68d85f6654b3299eec82efbfbf5c743172af2d087635d",
+        "sha": "e3fd7f8d81f21352d488bd1db14cbd9465e160fcfe381dd21ec7665330bfc628",
+        "slots": [
+          "Super90_RailSteel"
+        ],
+        "triangles": 1516,
+        "type": "mesh"
+      },
+      "SM_Super90_Rail_holographic_3d5b88be256c": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_holographic_3d5b88be256c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "45d06046962566012cf27a1422cedffa9eaeb878b9b60c689ab645a75974e255",
+        "sha": "0d8d08c09666a88a129b6232448fba8d1508b74672a37690d94d7d09db6b33b2",
+        "slots": [
+          "Super90_RailSteel"
+        ],
+        "triangles": 1516,
+        "type": "mesh"
+      },
+      "SM_Super90_Rail_lpvo_1_6x_e6e6355aa9bf": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_lpvo_1_6x_e6e6355aa9bf.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "577b3e62e7e9be68557b61ba71237021c050095f79d54ad5e07b1e733d2b3de5",
+        "sha": "0ff5b67c6724b12db3987f7cde722166c0ecc7aa6deed67e1d0bf4e5beffac5f",
+        "slots": [
+          "Super90_RailSteel"
+        ],
+        "triangles": 1540,
+        "type": "mesh"
+      },
+      "SM_Super90_Rail_panoramic_red_dot_0a4e947da782": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_panoramic_red_dot_0a4e947da782.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "b15f4016b5c0007d2144dfbefe27a25bea72e091999cfa6bf41469c978574b3a",
+        "sha": "4ea8f42d2fff78e46627b5a3ec2fb096e4327ebea0b92ee136d01e4c68267383",
+        "slots": [
+          "Super90_RailSteel"
+        ],
+        "triangles": 1540,
+        "type": "mesh"
+      },
+      "SM_Super90_Rail_prism_scope_2x_effba93a1ff5": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_prism_scope_2x_effba93a1ff5.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "632a12b0bc1537dc7f78a69546d5cbee5511696d2c7e68ed29c37e70ded1a9a8",
+        "sha": "3be99d43e2ed38d61aa35b0eb7c08a71857d652e31d976fe6638f726caaaf86e",
+        "slots": [
+          "Super90_RailSteel"
+        ],
+        "triangles": 1540,
+        "type": "mesh"
+      },
+      "SM_Super90_SuppressorTubeFit_d7c85e5bf8bf": {
+        "asset": "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_SuppressorTubeFit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_SuppressorTubeFit_d7c85e5bf8bf.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_GraphiteShell.MI_Suppressor_GraphiteShell",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_EndPlate.MI_Suppressor_EndPlate",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_SeamAndRecess.MI_Suppressor_SeamAndRecess",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_RearSeat.MI_Suppressor_RearSeat",
+          "/Game/Weapons/CommonShotgun/Suppressor20261015/Materials/MI_Suppressor_RimMetal.MI_Suppressor_RimMetal"
+        ],
+        "package_sha": "9ef007ada02c0b1c99e601af46c18cfbb0647b24a50fab2ddd632b91a067bf72",
+        "sha": "367eec89bfb99c1476c35012faf9ff9294730e60f089e2a723079f7ceb401878",
+        "slots": [
+          "Suppressor_GraphiteShell",
+          "Suppressor_EndPlate",
+          "Suppressor_SeamAndRecess",
+          "Suppressor_RearSeat",
+          "Suppressor_RimMetal"
+        ],
+        "triangles": 9892,
+        "type": "mesh"
+      },
+      "SM_Super90_angled_9460c4db09e9": {
+        "asset": "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_angled",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_angled_9460c4db09e9.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "02b3bbfdd4acc30066bf83efd552a6a65a45990018a97b8c7a8fe1b5b88a4762",
+        "sha": "d20c1678c6ed6107e19fab06473cbf2b98330e012435e110bfc536453c8147a2",
+        "slots": [
+          "Resonance_Metal_M4_001",
+          "Super90_Foregrip_Saddle"
+        ],
+        "triangles": 121499,
+        "type": "mesh"
+      },
+      "SM_Super90_balanced_reargrip_9788c8c57f32": {
+        "asset": "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_balanced_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_balanced_reargrip_9788c8c57f32.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/RearGrips20261012/Materials/MI_S90_balanced_reargrip.MI_S90_balanced_reargrip",
+          "/Game/Weapons/Super90/RearGrips20261012/Materials/MI_S90_RearGrip_NativeInterface.MI_S90_RearGrip_NativeInterface",
+          "/Game/Weapons/Super90/RearGrips20261012/Materials/MI_S90_RearGrip_Transition.MI_S90_RearGrip_Transition"
+        ],
+        "package_sha": "b349c9bc754b7dfa045f0b535a4ef0c09598543ca0b9c7d8b60ea011a89cb846",
+        "sha": "01d8638c013a99c6744dc32e8a6a98a79163395a5f61f5d57bc45300589511d0",
+        "slots": [
+          "S90_CommonBody",
+          "S90_NativeInterface",
+          "S90_TransitionPolymer"
+        ],
+        "triangles": 33141,
+        "type": "mesh"
+      },
+      "SM_Super90_blessed_laser_48688ac2e4bd": {
+        "asset": "/Game/Weapons/Super90/Tactical20261008/SM_Super90_blessed_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_blessed_laser_48688ac2e4bd.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Graphite.M_Blessed_Graphite",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Gold.M_Blessed_Gold",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Black.M_Blessed_Black",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Optic.M_Blessed_Optic",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Aperture.M_Blessed_Aperture",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat"
+        ],
+        "package_sha": "ab45a963a9a7d07adb07ba6e56ae378bda0a2a629dc5fc5a5d78a9540535f0af",
+        "sha": "3fdb365a6590535d87f03c869680de3185e6e3933d7ec5a84c41f7e55df0af4a",
+        "slots": [
+          "Blessed_Graphite",
+          "Blessed_Gold",
+          "Blessed_Black",
+          "Blessed_Optic",
+          "Blessed_Aperture",
+          "Super90_Tactical_Seat"
+        ],
+        "triangles": 17572,
+        "type": "mesh"
+      },
+      "SM_Super90_canted_cf3c10ada689": {
+        "asset": "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_canted",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_canted_cf3c10ada689.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_83b0365f2a.M_Super90_Grip_83b0365f2a",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "10b6cbf65c6814e8c0f8966ea2909da0678b41f179da6bcde893ea0b726211cd",
+        "sha": "e838da4f36ffaa7cfe8992a7f9543bdb2d638dd6dfcd0274ba6ca6eea1bc5539",
+        "slots": [
+          "Body_001",
+          "Super90_Foregrip_Saddle"
+        ],
+        "triangles": 32952,
+        "type": "mesh"
+      },
+      "SM_Super90_core_stock_310454cdffe5": {
+        "asset": "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_core_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_core_stock_310454cdffe5.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_core_stock_0.MI_Super90_core_stock_0",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_core_stock_1.MI_Super90_core_stock_1",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockNativePolymer.MI_Super90_StockNativePolymer",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockAdapterMetal.MI_Super90_StockAdapterMetal"
+        ],
+        "package_sha": "d3a0bce6bbfacbc720eb2801e2638d990614df0ae10677dc4ed0ffcd11b9e508",
+        "sha": "6454f898e0cee1f75eaf353b8188dd839c84d1ab9ac4582d898b001ce03f374c",
+        "slots": [
+          "S90_Stock_core_stock_0",
+          "S90_Stock_core_stock_1",
+          "S90_StockNativePolymer",
+          "S90_StockAdapterMetal"
+        ],
+        "triangles": 82714,
+        "type": "mesh"
+      },
+      "SM_Super90_eoth_holographic_d6cd6d0ffb39": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_eoth_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_eoth_holographic_d6cd6d0ffb39.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_56112748e0.M_Super90_Optic_56112748e0",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearGlass.M_EOTH_ClearGlass",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearReticle.M_EOTH_ClearReticle"
+        ],
+        "package_sha": "b84cbdffcdfa4201d230be4f7a5eb2f64e306c5060665b3585fd6739e19d69e6",
+        "sha": "4ba50d522fabdb53913fb70f6bd2a9e05b1be2054ad81a4282a214035c019fba",
+        "slots": [
+          "M_HK416_Eo_tech",
+          "M_HK416_Glass",
+          "M_HK416_Eo_tech_Reticle"
+        ],
+        "triangles": 169117,
+        "type": "mesh"
+      },
+      "SM_Super90_flashlight_3a599ce3ab3f": {
+        "asset": "/Game/Weapons/Super90/Tactical20261008/SM_Super90_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_flashlight_3a599ce3ab3f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_flashlight_Body.M_ASH12_flashlight_Body",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat"
+        ],
+        "package_sha": "91d50626312f7abbc93388db1be3ca154036476e526a357546ed67f627eb400e",
+        "sha": "10651eafd0b16ea1aafa3b32c5db6354d3b60deb15db6973356193c16ccea883",
+        "slots": [
+          "M_ASH12_flashlight_Body",
+          "M_ASH12_GripMetal_Coat",
+          "Super90_Tactical_Seat"
+        ],
+        "triangles": 35647,
+        "type": "mesh"
+      },
+      "SM_Super90_holographic_5fe31f6d5b79": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_holographic_5fe31f6d5b79.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_1f746087ba.M_Super90_Optic_1f746087ba",
+          "/Game/Weapons/M4Holographic/M_HoloReticle.M_HoloReticle"
+        ],
+        "package_sha": "6b40fe7ef672d8396a6a3e8a2a685df362eb1655058db6770cd5ee0a9de16cf8",
+        "sha": "9db94537a73924423622daa6e0d21b04fbda4555829610e657946873fc9b48b5",
+        "slots": [
+          "Holosight",
+          "Red_Dot"
+        ],
+        "triangles": 8680,
+        "type": "mesh"
+      },
+      "SM_Super90_laser_2905b83c139f": {
+        "asset": "/Game/Weapons/Super90/Tactical20261008/SM_Super90_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_laser_2905b83c139f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_laser_Body.M_ASH12_laser_Body",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat"
+        ],
+        "package_sha": "46efcce3577588eede9438978b7f2a62e3fe719158808d35946ae2cd667a224b",
+        "sha": "50d07678f0c8a5beb135fabaf9ec4685cfa68737c4ebbd953c9d70505bcfdd2b",
+        "slots": [
+          "M_ASH12_laser_Body",
+          "M_ASH12_GripMetal_Coat",
+          "Super90_Tactical_Seat"
+        ],
+        "triangles": 35972,
+        "type": "mesh"
+      },
+      "SM_Super90_lpvo_1_6x_84b1a4c23a05": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_1_6x_84b1a4c23a05.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Reticle.M_LPVO_Reticle",
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Glass.M_LPVO_Glass",
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_453910ca45.M_Super90_Optic_453910ca45"
+        ],
+        "package_sha": "dcd307227808474eee12da8d35aa2be8dfc8836cbf7f21a62b05f4b75c1e773b",
+        "sha": "fb836570498ffc1c041ca98697ff4645d2112006547a46336c03aecda790f36f",
+        "slots": [
+          "LPVO_Reticle",
+          "LPVO_Glass",
+          "LPVO_Body"
+        ],
+        "triangles": 20608,
+        "type": "mesh"
+      },
+      "SM_Super90_lpvo_ring_bb818b34bb15": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_lpvo_ring",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_ring_bb818b34bb15.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_4adab1662a.M_Super90_Optic_4adab1662a"
+        ],
+        "package_sha": "0edefd035f461e780d1d59da5b55c2af9bdab3090aa6312d1d68d0d99161a25f",
+        "sha": "135dd2711eb4055ed0ff3e1a57ac759a7ee453c9071f152fc83e6253e3eb24b0",
+        "slots": [
+          "LPVO_Body"
+        ],
+        "triangles": 2204,
+        "type": "mesh"
+      },
+      "SM_Super90_panoramic_red_dot_f31ae1a26552": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_panoramic_red_dot_f31ae1a26552.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Glass.M_Panoramic_Glass",
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Reticle.M_Panoramic_Reticle",
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_9b3721d8a1.M_Super90_Optic_9b3721d8a1"
+        ],
+        "package_sha": "446b57d3a2d618d8157a0e4a0a8dc4c664803564c597d69b432b1b8d5a8d41f7",
+        "sha": "ab77512eea2c5cf01145a05641475a18c69cd23e9615eeed1b2e43ffaabc8786",
+        "slots": [
+          "Panoramic_Glass",
+          "Panoramic_Reticle",
+          "Panoramic_Body"
+        ],
+        "triangles": 15894,
+        "type": "mesh"
+      },
+      "SM_Super90_phantom_reargrip_fc7d6fec1fb1": {
+        "asset": "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_phantom_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_phantom_reargrip_fc7d6fec1fb1.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_PBR.M_PhantomSL_PBR",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware"
+        ],
+        "package_sha": "03741a0ea77a03192b5eb953bf240e23e75ce4a203d2626ee64fa4bb44c2d9fb",
+        "sha": "d6f1316c92921be9f24c1c8b174ceb1d519f7314f7c4118bf5a4ca1c150864d3",
+        "slots": [
+          "M_PhantomSL_PBR",
+          "M_PhantomSL_Hardware",
+          "S90_NativeInterface"
+        ],
+        "triangles": 9690,
+        "type": "mesh"
+      },
+      "SM_Super90_prism_e88c05dc7a5f": {
+        "asset": "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_prism",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_e88c05dc7a5f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_f5822af9e5.M_Super90_Grip_f5822af9e5",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "1ac5d9d2aee810d4666749158328d74b010e60307c60976c6f79d5dc5fb8511b",
+        "sha": "77b2b1aa402e7e4679b92160812edb2242faf736cc9c70935f125fad7b09b48c",
+        "slots": [
+          "M_Prism_Polymer",
+          "M_M4_prism_1",
+          "Super90_Foregrip_Saddle"
+        ],
+        "triangles": 22906,
+        "type": "mesh"
+      },
+      "SM_Super90_prism_scope_2x_71c245e9bb4c": {
+        "asset": "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_scope_2x_71c245e9bb4c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Reticle.M_Scope2X_Reticle",
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Glass.M_Scope2X_Glass",
+          "/Game/Weapons/Super90/Optics20261007/Materials/M_Super90_Optic_43cdc29962.M_Super90_Optic_43cdc29962"
+        ],
+        "package_sha": "5b5d33e4d8e9b9ad1ab7d33f277e64a5172376a70bc9ccbd3dad13ee81d38c8f",
+        "sha": "7e764cb4bcdbc3afe0552c3a26e11b0f890e2635357aa74069686689c8d2ad1a",
+        "slots": [
+          "Scope2X_Reticle",
+          "Scope2X_Glass",
+          "Scope2X_Body"
+        ],
+        "triangles": 18040,
+        "type": "mesh"
+      },
+      "SM_Super90_qr_performance_f156ba260854": {
+        "asset": "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_qr_performance",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_qr_performance_f156ba260854.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_qr_performance_0.MI_Super90_qr_performance_0",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_qr_performance_1.MI_Super90_qr_performance_1",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_qr_performance_2.MI_Super90_qr_performance_2",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockNativePolymer.MI_Super90_StockNativePolymer",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockAdapterMetal.MI_Super90_StockAdapterMetal"
+        ],
+        "package_sha": "48b7857080e9051e4ba0de40dd7d404299c37cde0588f82b6b03b483a8c04871",
+        "sha": "e5e2cb4ab5a30a12bafb961f673731f29b49f4e7b5157e48e1970d7fab0dd646",
+        "slots": [
+          "S90_Stock_qr_performance_0",
+          "S90_Stock_qr_performance_1",
+          "S90_Stock_qr_performance_2",
+          "S90_StockNativePolymer",
+          "S90_StockAdapterMetal"
+        ],
+        "triangles": 61441,
+        "type": "mesh"
+      },
+      "SM_Super90_skeleton_57b583549060": {
+        "asset": "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_skeleton",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_skeleton_57b583549060.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_skeleton_0.MI_Super90_skeleton_0",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_skeleton_1.MI_Super90_skeleton_1",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_skeleton_2.MI_Super90_skeleton_2",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockNativePolymer.MI_Super90_StockNativePolymer",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockAdapterMetal.MI_Super90_StockAdapterMetal"
+        ],
+        "package_sha": "f5a19d2f992206824cd13f2662048e7ad83ebc5203208a24d0e07814b3b30a6e",
+        "sha": "b569bf02ec6b1872d49fc9882aa83f0777d347a1381909d14b477d9482e79a33",
+        "slots": [
+          "S90_Stock_skeleton_0",
+          "S90_Stock_skeleton_1",
+          "S90_Stock_skeleton_2",
+          "S90_StockNativePolymer",
+          "S90_StockAdapterMetal"
+        ],
+        "triangles": 35409,
+        "type": "mesh"
+      },
+      "SM_Super90_stable_antislip_reargrip_82f479b9fa23": {
+        "asset": "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_stable_antislip_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_stable_antislip_reargrip_82f479b9fa23.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/MI_StableRearGrip_PBR.MI_StableRearGrip_PBR",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware"
+        ],
+        "package_sha": "f30205e7c5528272394675a0c49d58a030fc021135cbd62e69920c4f7673259f",
+        "sha": "63867e61711dc76ca80fe8ead01c4586f86b49b867f29ebbe7ad1b3f1debd3e5",
+        "slots": [
+          "M_StableRearGrip_PBR",
+          "M_StableRearGrip_Hardware",
+          "S90_NativeInterface"
+        ],
+        "triangles": 11275,
+        "type": "mesh"
+      },
+      "SM_Super90_tactical_telescopic_87f62f623173": {
+        "asset": "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_tactical_telescopic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_telescopic_87f62f623173.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockNativePolymer.MI_Super90_StockNativePolymer",
+          "/Game/Weapons/Super90/CommonStocks20261013/Materials/MI_Super90_StockAdapterMetal.MI_Super90_StockAdapterMetal",
+          "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock"
+        ],
+        "package_sha": "d1a85765abb87c4e3eac3496c4728527c8b1216c1ffac7f76d897e216739160e",
+        "sha": "54ce18bfa758add724244f9c5ad1e6c8272a9760d2345a319328d91cb7c46962",
+        "slots": [
+          "S90_StockNativePolymer",
+          "S90_StockAdapterMetal",
+          "M_VKT68S_TacticalTelescopic"
+        ],
+        "triangles": 77303,
+        "type": "mesh"
+      },
+      "SM_Super90_tactical_vertical_eb71d866937d": {
+        "asset": "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_tactical_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_vertical_eb71d866937d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_2d482e6d36.M_Super90_Grip_2d482e6d36",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "8abe58f004ca667700f35fe1e52a10b2e3c7ae3b4a34f1144673215890020d11",
+        "sha": "439f50e36b63404b3e9e4c4376cd646ff227de9c05ed094ef12207cd6f3b2f4e",
+        "slots": [
+          "M_TacticalVerticalForegrip_Candidate",
+          "Super90_Foregrip_Saddle"
+        ],
+        "triangles": 33171,
+        "type": "mesh"
+      },
+      "SM_Super90_vertical_e93923913b2d": {
+        "asset": "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_vertical_e93923913b2d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_83b0365f2a.M_Super90_Grip_83b0365f2a",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel"
+        ],
+        "package_sha": "e2c02398015ee686c1331faaba07d0cce684f61a9409cb724937f3b2ecebba16",
+        "sha": "e8aa79c959110616e072e48e755627e4691071bf1860c847967e171a5d4a193f",
+        "slots": [
+          "Body_001",
+          "Super90_Foregrip_Saddle"
+        ],
+        "triangles": 33020,
+        "type": "mesh"
+      },
+      "SM_blessed_laser_bc9c2a0b4dfd": {
+        "asset": "/Game/Weapons/Super90/TacticalBottom20261012/SM_blessed_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_blessed_laser_bc9c2a0b4dfd.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Graphite.M_Blessed_Graphite",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Gold.M_Blessed_Gold",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Black.M_Blessed_Black",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Optic.M_Blessed_Optic",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Aperture.M_Blessed_Aperture",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Graphite.M_Blessed_Graphite"
+        ],
+        "package_sha": "72c08bd0c0fb949d2c6a42700493757409b8aff87a0b7f27541f957f0b08fe4c",
+        "sha": "1b7fa632fa205b4bcc781160057ccc7ae9f0c2db74846fc39092ab9749c16b9c",
+        "slots": [
+          "Blessed_Graphite",
+          "Blessed_Gold",
+          "Blessed_Black",
+          "Blessed_Optic",
+          "Blessed_Aperture",
+          "Tactical_Fitted_Bearing"
+        ],
+        "triangles": 15876,
+        "type": "mesh"
+      },
+      "SM_flashlight_36b4e87d0710": {
+        "asset": "/Game/Weapons/Super90/TacticalBottom20261012/SM_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_flashlight_36b4e87d0710.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_flashlight_Body.M_ASH12_flashlight_Body",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat"
+        ],
+        "package_sha": "0380bf299d4a344fce478bbd15ccb55e6a138a9165eb255e504bd84b8880c305",
+        "sha": "f90f00bbe816cb42d084dd33cc28bee1c8ae1a4d32f6869febfc7ad30b64eb06",
+        "slots": [
+          "M_ASH12_flashlight_Body",
+          "Tactical_Fitted_Bearing"
+        ],
+        "triangles": 36103,
+        "type": "mesh"
+      },
+      "SM_laser_34f4eb620cd4": {
+        "asset": "/Game/Weapons/Super90/TacticalBottom20261012/SM_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_laser_34f4eb620cd4.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_laser_Body.M_ASH12_laser_Body",
+          "/Game/Weapons/ASH12/UniversalAttachments20260919/Materials/M_ASH12_GripMetal_Coat.M_ASH12_GripMetal_Coat"
+        ],
+        "package_sha": "1963be82d805e159b8282cbb3568073d09136e726d5c9b20ecbe244cccbdb301",
+        "sha": "734c06ae9d5edabcc1b1337ac7d2e266cb8327f011da9cb0358b84228f03f943",
+        "slots": [
+          "M_ASH12_laser_Body",
+          "Tactical_Fitted_Bearing"
+        ],
+        "triangles": 36284,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_Super90_MW19_Manny_4c935384a39f": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "interaction",
+        "center_of_mass",
+        "WPN_root",
+        "WPN_bolt",
+        "WPN_Load",
+        "WPN_Trigger",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "WPN_SOCKET_Magazine",
+        "WPN_Shell"
+      ],
+      "SK_Super90_Speedloader_Hero_ec8c32bf9093": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "interaction",
+        "center_of_mass",
+        "WPN_root",
+        "WPN_bolt",
+        "WPN_Load",
+        "WPN_Trigger",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "WPN_SOCKET_Magazine",
+        "WPN_Shell"
+      ]
+    },
+    "animations": {
+      "A_Super90_MW22_ads_in_1f3508bc5785": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_ads_in",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_in_1f3508bc5785.npz",
+        "keys": 21,
+        "package_sha": "65f77dfee61d9e896d4c76424ccd3db92c4e55d857883f4a869cbad26600b3c3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "bc30d21be443f4829d1b14b50ddc61e00602285cacc2fd955c87175177a48262"
+      },
+      "A_Super90_MW22_ads_out_c98c025db594": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_ads_out",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.6666666865348816,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_out_c98c025db594.npz",
+        "keys": 41,
+        "package_sha": "02ce2c4fa02892ce92005e67f6a42e9fb268c42418540f49a0407b6d6c6232e4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "5e47a2590e11a4438495899a7d37275716cd1f6e420de794d122e63c73334aff"
+      },
+      "A_Super90_MW22_aim_idle_48c3e3ba7934": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_aim_idle",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_aim_idle_48c3e3ba7934.npz",
+        "keys": 181,
+        "package_sha": "a37c135e9ebc829df10bfd2009ea852c8c07d27e7b2484fff4a142e15fe5782a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "9a125de1828f4a3034a4bccbf473c13d95abb939654c504fdc15d83188a6fd91"
+      },
+      "A_Super90_MW22_bolt_cycle_9f8aa5545d55": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_bolt_cycle",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.6000000238418579,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_bolt_cycle_9f8aa5545d55.npz",
+        "keys": 37,
+        "package_sha": "4502fa4430806cde7178fb1c82d2c49451495e57af15c6d8ee66075ed83d4414",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "870d0b88c88be6d49b13ae58245b147f632d64e36242759ed203a1ad5b17220f"
+      },
+      "A_Super90_MW22_draw_1b01030044e6": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_draw",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 1.3333333730697632,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_1b01030044e6.npz",
+        "keys": 81,
+        "package_sha": "5ae0dcdf542f58a829b720e8abc43094ad5a3466380c148bec3dee4f95bf8611",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "517bb2415f17cf2b0eae9fd03d8c9784569d455b7c8d54da5a754e4473ce4a90"
+      },
+      "A_Super90_MW22_draw_first_98c33c0b17e9": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_draw_first",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 1.899999976158142,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_first_98c33c0b17e9.npz",
+        "keys": 115,
+        "package_sha": "a216dd93303b661fca519309a0c2d563493a0d65e0b9e47931bf5cb9a79870e4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "888b808b21d8af13b5880cedd0bf99fdb4915d1618345119201790485e909d02"
+      },
+      "A_Super90_MW22_fire_ads_363c64b171b9": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire_ads",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.8999999761581421,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_ads_363c64b171b9.npz",
+        "keys": 55,
+        "package_sha": "ae491c9740004a2b3d3bda6cb33fb5212adcb72f7467a594f0fe2f0f58c892aa",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "a6d97aa3fbd4b4f40024f51cf221712f785ec09df38f9728cb0958fbb483ba7e"
+      },
+      "A_Super90_MW22_fire_d2250480688c": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.8999999761581421,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_d2250480688c.npz",
+        "keys": 55,
+        "package_sha": "b97581d688dcdd7af656b5e54008fd2db6156ea58b9a55226c9a6c42cd1fbe79",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "9bde648d0cfea7bbba32c832e205b71f8ddf1ff2e09cd781233ffa9ec093341d"
+      },
+      "A_Super90_MW22_fire_last_21d1c3b165fa": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire_last",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.5,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_last_21d1c3b165fa.npz",
+        "keys": 31,
+        "package_sha": "49bfab5a3533ef0275fd389a322d4f9eb52e67a31a505ab51003bc9d0c5a6fd9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "b8c853fae2626b23b955f3f20f9d85911dd920ea61466480f123b2a6cd20d283"
+      },
+      "A_Super90_MW22_grip_angled_8c51284e2283": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_angled",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_angled_8c51284e2283.npz",
+        "keys": 2,
+        "package_sha": "65715ae80b688dfd2e6c1d4937cdb7f06aacc0b251c69b1d2e93c1786eccf4a2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2d0e76705a5f683ee91f012974175f6fee585b303765339d7a2904e9ca980c6c"
+      },
+      "A_Super90_MW22_grip_canted_8aa878adc444": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_canted",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_canted_8aa878adc444.npz",
+        "keys": 2,
+        "package_sha": "f45f8a2031256b8b0dcd6e01f5c6f5e017fba102b0807225d68bf57c50b2b134",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "376fc9c6be42f3c58dd0b79d8359a26b5b05ba1ef5fed2428cbd51ac0aa41070"
+      },
+      "A_Super90_MW22_grip_prism_50c2bb6a2801": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_prism",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_prism_50c2bb6a2801.npz",
+        "keys": 2,
+        "package_sha": "c2e46046d1062b69aae6ad560c8475520fbad18f3a42c7ea78f7c6197fdb4598",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2de28714271678c4e2bbc6ba98e952ba0cab4051391f4b08428d46132437f495"
+      },
+      "A_Super90_MW22_grip_vertical_277ec9616bd3": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_vertical",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_vertical_277ec9616bd3.npz",
+        "keys": 2,
+        "package_sha": "82d4ee06e484347860be59e18f348b63a6afdc9bb7651c4071423cb684b336b1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c18ce3fa5a6517835d56ca0c1b6c2ee0ecb04aa0def60f299bd89d1a2fdf5c09"
+      },
+      "A_Super90_MW22_holster_023bada804ad": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_holster",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.699999988079071,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_holster_023bada804ad.npz",
+        "keys": 43,
+        "package_sha": "fb990350e1e1852279aa29ecc2708e63c9dfb7b6112eaea7e724f37b829c986c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e5165ae995c6c7374f47b1e8f6cf55f959ad4ffe4e49885ef8cd59d62c5b61ff"
+      },
+      "A_Super90_MW22_idle_363fccc72929": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_idle",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_idle_363fccc72929.npz",
+        "keys": 1541,
+        "package_sha": "acd517f04c45eff9cb833fe884a97a10f11d6c1309ce93e91ffa90d85ed3be90",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "7e9b66c6486584070f2f9a75994760e0147b78f04df7546ea2920481e1ec89fd"
+      },
+      "A_Super90_MW22_inspect_1065c32622f7": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_inspect",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 7.833333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_1065c32622f7.npz",
+        "keys": 471,
+        "package_sha": "531cd844bdc3eca718d5dd3f0e75a9899fde1cd2ebbfb1018522fd8ad73dde75",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "7392ef90ce131af900a44d7d976daf78a9931c7194204d11906ec009e915d0a2"
+      },
+      "A_Super90_MW22_inspect_empty_d9505c98b3fa": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_inspect_empty",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 3.9666666984558105,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_empty_d9505c98b3fa.npz",
+        "keys": 239,
+        "package_sha": "605afaaa85e879b14da57985d20c8ccb432b753837d03659cda92e96e30e6cea",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "74be0e8601d638a54e0c9116aee36ee3b6b029af2b189353eb12bfc668d08744"
+      },
+      "A_Super90_MW22_jog_loop_835ac51daef5": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_jog_loop",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_loop_835ac51daef5.npz",
+        "keys": 145,
+        "package_sha": "1c4dff996ad13fc1d34a29e0032b01cb7534f61b612c379edd47f344f359a4bb",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "074cb2805362f073e210547ef8ded05c439ef4a14041eab8b67a79c0f3154d67"
+      },
+      "A_Super90_MW22_jog_out_b0eedf6aa886": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_jog_out",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_out_b0eedf6aa886.npz",
+        "keys": 47,
+        "package_sha": "a3bdbdd0f5dab419544cf46896b97aaaa885216ae0dab80996da955ad5116424",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "64ba52d29e49c05cc1cc7965a332ff8eda43fd11f3c43fc5d96db6183dd13253"
+      },
+      "A_Super90_MW22_loader_empty_7b345364a920": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_loader_empty",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 2.0999999046325684,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_empty_7b345364a920.npz",
+        "keys": 127,
+        "package_sha": "19c73f160b980d5a56ce318aa0fc139dcbb04bf981cacc450edf015500e38d46",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c0f7d577b7090839ac9c79bca8d2c7ea601dfdfbf7e5bab0f824c0238a799f6a"
+      },
+      "A_Super90_MW22_loader_normal_757cdc762be0": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_loader_normal",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 1.7999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_normal_757cdc762be0.npz",
+        "keys": 109,
+        "package_sha": "8cd59ccdba2cf3f6de527497f2f1ad8698fe8e271228aadeb7f6e4df0743c182",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "5ca90fbfc57e69df3a208edaa2669d7fea763722f7239edf8486a7ef412d94cc"
+      },
+      "A_Super90_MW22_melee_hit_01_64ddd4f42a27": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_melee_hit_01",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_hit_01_64ddd4f42a27.npz",
+        "keys": 79,
+        "package_sha": "8a7cc3bea2f5869649211a305411bfd6316d24544bd20c5adae7547f799d6cb9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ed87ec7a77ce8821f708410b8b4e29e9955c42b44d6380a8ec1e7e3228acba5f"
+      },
+      "A_Super90_MW22_melee_miss_01_42ce6b65048a": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_melee_miss_01",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_miss_01_42ce6b65048a.npz",
+        "keys": 79,
+        "package_sha": "dc16ca48cfe4c55871084b80cf9e951f46c8038afc065653041a7a980390e0d8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "bb6c77c3106af6b75245a4de1d9dee861a0c47d7894d0644309ba18183d9c26b"
+      },
+      "A_Super90_MW22_reload_5745de11b660": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_reload",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_5745de11b660.npz",
+        "keys": 343,
+        "package_sha": "ec4240d36b4ebca2c78584630d56ce1fc860fae582eaedee7340578a32e036d9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "14a238a20428eae46029472eb2c29cb20ea86fba6dbd204febfed891ce230b25"
+      },
+      "A_Super90_MW22_reload_empty_ac33d285b83c": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_reload_empty",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 6.333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_empty_ac33d285b83c.npz",
+        "keys": 381,
+        "package_sha": "4c6bfd6acdcdf7726ca162fee42c94462fb0430cdfed3f68320cf89a0ef667e3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "880572e2e1974f9414e58f30171d665e7464903421dba76505ab45ea479da952"
+      },
+      "A_Super90_MW22_sprint_in_08ba781bfb1c": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_in",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_in_08ba781bfb1c.npz",
+        "keys": 47,
+        "package_sha": "3327c9718f2d99a1c728a1a011b9e54712908cd3827139c64e783aee80bc25e8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ddd3339ad6c7b204b26692cffc83ad8f2d616dfa3df6fca3dcced6e395a4a638"
+      },
+      "A_Super90_MW22_sprint_loop_b9359962d5a2": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_loop",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 2.1666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_loop_b9359962d5a2.npz",
+        "keys": 131,
+        "package_sha": "0cb1290dd299417d68e613ef12b86bd9c7178731f0d96386b7518f5e2fc3fe8c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "edcc6f9c627929f9a9057a7aeae37af3a2def67dda1998197115f8a8a3103ec8"
+      },
+      "A_Super90_MW22_sprint_out_f128a48088aa": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_out",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_out_f128a48088aa.npz",
+        "keys": 47,
+        "package_sha": "56f45beaeebedf1edbfb815a3b28501a80c115e54ec8d413968a0b6eddd487c2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "86613c70ea5793a62eeae4526dae0a74f990d8fe9f03b973dad9218da88815fe"
+      },
+      "A_Super90_MW22_super_sprint_in_15659d54084d": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_in",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_in_15659d54084d.npz",
+        "keys": 47,
+        "package_sha": "2cda7765f3e4508682bf8c99cb4db4bad81d9387df6927de80675e86e1f59f45",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "a2fec5949be9d37bfebf4753afee9ed8a1595278a8afcd8a9dc54dd3b0c6f8a1"
+      },
+      "A_Super90_MW22_super_sprint_loop_a6f4ea451371": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_loop",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_loop_a6f4ea451371.npz",
+        "keys": 121,
+        "package_sha": "62ea1fe90e2acce0bea5271e0a75fb5b02501dcee93a66300eff74327a6bd92b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "f29b902229390df1b7cce7c50c7e2af1a2813b7d8ac42652bbaf3c96b576e62d"
+      },
+      "A_Super90_MW22_super_sprint_out_ea319b2220c6": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_out",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 0.800000011920929,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_out_ea319b2220c6.npz",
+        "keys": 49,
+        "package_sha": "3b58b6d9af2d6921effe2afeee2f701150e2b621f83dd186b7068e42ce68aa9d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "361e19a630904d9db4ce0a3b618aca7e6e968c22d1bc2c9d61a9cd6cf33bbe1d"
+      },
+      "A_Super90_MW22_walk_loop_c006382812f1": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_walk_loop",
+        "body": "SK_Super90_MW19_Manny_4c935384a39f",
+        "bones": 103,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_walk_loop_c006382812f1.npz",
+        "keys": 225,
+        "package_sha": "f92a936ec5fac88e7f1a5739a40fa044001fd40ee728a9541184b13c54819d77",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny_Skeleton.SK_Super90_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "7cc55a4e8d6f40aa0cbd9cb6cde998c8bc2c5f15a03eadd4488d2a7cf0c9eaf7"
+      }
+    },
+    "waves": {
+      "S_Super90_Bolt_eefb7ab45a6b": {
+        "asset": "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Bolt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Bolt_eefb7ab45a6b.wav",
+        "package_sha": "a8aafcef7b88a285b0d268e12e694bd6eafa73cd136f44eb9eaad61640f2439f",
+        "sha": "79ca921921f4782706a75b3bdcbbface8279220273090a9017ddf506ee7e1255"
+      },
+      "S_Super90_Fire_01_f694c759ba6c": {
+        "asset": "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_01_f694c759ba6c.wav",
+        "package_sha": "9a4df62123e9ca066017474970c014ca46e26184de955ed02a8ab97c8e92a895",
+        "sha": "b7c4393ad877f30c4b2665c55e7d2f73cac96deed3971415d6e03affd1acc834"
+      },
+      "S_Super90_Fire_02_41168c13509b": {
+        "asset": "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_02_41168c13509b.wav",
+        "package_sha": "9e41c05b68e27f49d3159b81ba4bc83cd23670814c32acf6f18928236f4f6827",
+        "sha": "4d7186005ae9cefacb584441b00f1d83d6a50cac37ab10eb4cff223a30c27a5a"
+      },
+      "S_Super90_Fire_03_e427756fa2ef": {
+        "asset": "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_03_e427756fa2ef.wav",
+        "package_sha": "3ed65b3e37af096f352fadea156e35b0bdaddcf13d45dae791fc055ba3dba8f2",
+        "sha": "d9f922c9508d4a7a2f4519e140feccbe89291d5e85f85636668e05850f5a04be"
+      },
+      "S_Super90_Fire_a9b541f9bf3e": {
+        "asset": "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Fire",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_a9b541f9bf3e.wav",
+        "package_sha": "ba76c368da7a82b4971342060f6a51b6044b9471a628b28902648ed1c360263e",
+        "sha": "a3e5677bdd179879e94073679839fe168f9d061423226eaf70c33f1a9ddf4587"
+      },
+      "S_Super90_Loader_BoltPull_1905b1af0f06": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_BoltPull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltPull_1905b1af0f06.wav",
+        "package_sha": "1e6f34cf74cc07d86db2826533e9358f7573ac2898b72f24e993e88e50a74eee",
+        "sha": "8fc946f5e2923b72b1ca423d4c498d121796e566c6b5a31e0d29e14fcf341198"
+      },
+      "S_Super90_Loader_BoltRelease_25cc1e867bc9": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_BoltRelease",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltRelease_25cc1e867bc9.wav",
+        "package_sha": "75e881d3fc99d0bf5890cb2c435824abb175fe74a3b8b3d79ac94f40568cc001",
+        "sha": "3b1028d05c0afab4ae7a1f482503f2caa9291bd99206f2a4778fcf6e42b142a9"
+      },
+      "S_Super90_Loader_Detach_78e78bbd0914": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Detach",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Detach_78e78bbd0914.wav",
+        "package_sha": "8bfe0a355e9e3382c3619f3a6a137c5ccca17b998ba7448134525cefda785d71",
+        "sha": "000a0e4d8d548f1707f038460ebb999499d43d187cf869bee7a3e808076d9f47"
+      },
+      "S_Super90_Loader_Dock_823ba13812fc": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Dock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Dock_823ba13812fc.wav",
+        "package_sha": "121afcf721745d57c91aa36c27dbb7b81bbd3685f3abc45b19f5b2d571d857dc",
+        "sha": "f9551787dc87ae88bc1f22d6cda5a92131b8c3681b3bb78143e54a94aee83439"
+      },
+      "S_Super90_Loader_Draw_a46c6d577b18": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Draw",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Draw_a46c6d577b18.wav",
+        "package_sha": "8707b639ff3918af735788f612733172053f135aa7a4ccf38ad313efdfa372ab",
+        "sha": "7192775f1c7c83c71fd1ffb548c8eb4aaee15bda34af12c0cc05f3ef9a57d74e"
+      },
+      "S_Super90_Loader_Drive_c7d1d8a24bb9": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Drive",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Drive_c7d1d8a24bb9.wav",
+        "package_sha": "a7fdeb8a564073f5865df280239269a8065e4b20930be58753380d8fbbd9d9e7",
+        "sha": "e26c823bfb4579bb593910105d40520998777feea67509f72fc6c818aacb7872"
+      },
+      "S_Super90_Loader_Seat_fa1a41a56cc1": {
+        "asset": "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Seat",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Seat_fa1a41a56cc1.wav",
+        "package_sha": "020c3804a1d55c4f3ff804d4017cb095509d0488ecb9331e607f33e934fba58e",
+        "sha": "4c98b5c785ffb758a38c4c0893a1214d3a2010001aca9a78514fe9e5ddd994e6"
+      },
+      "S_Super90_MW22_MW_Melee_Flesh_Heavy_8a0f809b8b5a": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_MW_Melee_Flesh_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Flesh_Heavy_8a0f809b8b5a.wav",
+        "package_sha": "563b0c70010d6206f9c8055bb3a6eef69ac67a9737a1e9fcdc0d710462631378",
+        "sha": "4f4cf91ea8faef94b386440467d23f30873e4dcda9b5aa6a55a0e5be914e975f"
+      },
+      "S_Super90_MW22_MW_Melee_Miss_Heavy_2421b736646f": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_MW_Melee_Miss_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Miss_Heavy_2421b736646f.wav",
+        "package_sha": "475bee317ce4ee8650d9148fe88b5be088a957ea8104873c3f77e3df9ec1e82a",
+        "sha": "0a01801c1eaceb4021777a303f5088add161678b6ffc5bdaf2ea8e41b725c886"
+      },
+      "S_Super90_MW22_ads_down_c5759352e74e": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_down_c5759352e74e.wav",
+        "package_sha": "ed44c6a12e4cb6fbd6748e08e09f2a2cd9cd06191e82301f9452ffbde7ff6711",
+        "sha": "819260b0f68aacaa285bcf13e33efb603bae0c3a490092d8e084de1cd37f9f77"
+      },
+      "S_Super90_MW22_ads_up_7fc5ccff6fee": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_up_7fc5ccff6fee.wav",
+        "package_sha": "f51dc8dadf9da0a23433aa441193605f2c6b50cdfc693983ed03103f3802fa14",
+        "sha": "b2b78af8c93c74ff0af475686898e622b48e2ebdca329041a0b4e8c84b7fc46c"
+      },
+      "S_Super90_MW22_bolt_release_ed18b5e369b2": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_bolt_release",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_bolt_release_ed18b5e369b2.wav",
+        "package_sha": "f5f52fa50639085299dad67077b07274ffaf199bef463b2fadc780bf39b2b016",
+        "sha": "1bced1e83b56b189adc0a6798f253f13f9c09ee1bae1604689aeb12b42ad005c"
+      },
+      "S_Super90_MW22_disconnector_f20685c74c31": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_disconnector",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_disconnector_f20685c74c31.wav",
+        "package_sha": "34cdad6b961bc84a2d0c073f6d13ec6ed0f2beb928c5d0054a24746e2d931a4c",
+        "sha": "2b302c04d49b744cf0d1ced2ad4c70a6008c04d5dc49659fcb3938a721e974df"
+      },
+      "S_Super90_MW22_drop_9046de83c5e8": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_drop_9046de83c5e8.wav",
+        "package_sha": "b46c6dfffce9e05e2f4819679f4969ebcfc04e786dbc3749128991a48ff862e0",
+        "sha": "95d7d367fc4856f404d6957a56a783e19d88ed2991ecf6d84bbc07eb0d71b988"
+      },
+      "S_Super90_MW22_empty_loadshell_6bd943974c44": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_loadshell",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_loadshell_6bd943974c44.wav",
+        "package_sha": "1f63cce9cc51c1bdae31fb4e10446dff15f703dea736bd9f28d6adbb851dcb5e",
+        "sha": "8dc783459839bade4f25d7a0891ada28aa3f09a84c4bc42748a76309660e8944"
+      },
+      "S_Super90_MW22_empty_rotate_73cffb96e153": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_rotate_73cffb96e153.wav",
+        "package_sha": "e286322f08d215f98cd517d0d56d8be43b4f43e985b71bc0e1bff9808e170209",
+        "sha": "c9f422819faec362451482c37e67300109b561808e0c07af8eceebbfdd71cf38"
+      },
+      "S_Super90_MW22_empty_start_load_08351cfbf6b4": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_start_load",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_load_08351cfbf6b4.wav",
+        "package_sha": "98a577fcb0c538444e75bf8802157bfa8cdf77cab2666ca2f20e9cfefb4e186d",
+        "sha": "288166efe6859accd69fbe2a9281f09acf4c9a368c7baf58db5088a45173c300"
+      },
+      "S_Super90_MW22_empty_start_rotate_945ad1d77bde": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_start_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_rotate_945ad1d77bde.wav",
+        "package_sha": "7c879c4c33523d6ec2ef041496cd5bebfbc5b62f2308ba192baa6abca872cd83",
+        "sha": "e640defd1a69551e442633cf8e27d983490f14e7898b93d8534e2a2aaabfc991"
+      },
+      "S_Super90_MW22_inspect_01_c40b7319f39c": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_01_c40b7319f39c.wav",
+        "package_sha": "bf12c089e641885a98218a6e289c2864c85421eeb6fa81fe5e348cd05c4ca8f2",
+        "sha": "542032a122e9a6f9b7b66af7bf9e9c188c14de4f80c22cfc0e0a6c95002be680"
+      },
+      "S_Super90_MW22_inspect_02_37e3dbd26c8b": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_02_37e3dbd26c8b.wav",
+        "package_sha": "895e0964bfd40f39548a2107e56b3a67dfde25495e586ff4d8bc3ead5d4075f6",
+        "sha": "2df87fb2a370f8e8933a8647fbdf3811a24d443d4ba6aabaa09ac12ed392881b"
+      },
+      "S_Super90_MW22_inspect_03_de709f459835": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_03_de709f459835.wav",
+        "package_sha": "9b985acb4048e54bf198568b9c2c83cb8f8e4ff5f71e44a6542d5dcf8fe9a3fa",
+        "sha": "6cf8b6f85c6c3ccf5fde0b636c3fc6cd56c57799b252de6e6c00aec3a202b47c"
+      },
+      "S_Super90_MW22_inspect_04_7cf224c35681": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_04_7cf224c35681.wav",
+        "package_sha": "faf336ce3b493fbdcab31947d0fcc73b8cf0e61aa17dc886f0768e0d5d5fc197",
+        "sha": "9c0a8af386ed66bb5a861ba8ae5da32dfe514a1d238141945a54acdf8c5d77e8"
+      },
+      "S_Super90_MW22_inspect_05_fda34542a128": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_05",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_05_fda34542a128.wav",
+        "package_sha": "45eafff0637b5b57700876ab9035540daad2698212b2f30ca2c1f2e6a9123528",
+        "sha": "949ca9e7961e549b3810575f5c075ad41b83357887afcb73a16db3befa6a7833"
+      },
+      "S_Super90_MW22_inspect_06_78a6bee1d462": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_06",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_06_78a6bee1d462.wav",
+        "package_sha": "ff8f4948390eb19cad6fc44a13572cb9f977bd491e3c080c644e4b891c181468",
+        "sha": "bac29728bc9cbd0923ed5fa039ef775490bf0248ab2ce018a7e500456fd7c736"
+      },
+      "S_Super90_MW22_inspect_07_bce2ec7cffe5": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_07",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_07_bce2ec7cffe5.wav",
+        "package_sha": "b73122f25851225f49475b24061bbc210184ea9e64afcaa429e81a7fdfc4e9e6",
+        "sha": "3944816e70a71faaa0857dc45224bb18721901b7b6460f95ac82e4f198c0f6fa"
+      },
+      "S_Super90_MW22_inspect_08_cfe794a5e5c5": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_08",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_08_cfe794a5e5c5.wav",
+        "package_sha": "2e3558aefba12b07101db269b0378884d8995fd3198ae88912f53c401934a0cc",
+        "sha": "b46b2f0c367786509d862277c404e8c54475f22ec272aac1a6c3cd24c0b67353"
+      },
+      "S_Super90_MW22_inspect_empty_01_27703e52b093": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_01_27703e52b093.wav",
+        "package_sha": "0d2fcd1f3474bc426dd6f580a72d8004e9f59f871414488f95c5e72aa1077155",
+        "sha": "2838eb2e6ee5e888cfc5c2c3016b2c16d95e8027d2580b8e64fcd690a00861b8"
+      },
+      "S_Super90_MW22_inspect_empty_02_682c440e64bf": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_02_682c440e64bf.wav",
+        "package_sha": "5f950ebbe2a3e05b17b8517f9d9ccfd419e373709c36c5d2b93aac32bd7bd7fb",
+        "sha": "af87b08709f8ac8de3aec02389d0774a33a442da4cd120b64c913e3d81e4e5de"
+      },
+      "S_Super90_MW22_inspect_empty_03_b00095699750": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_03_b00095699750.wav",
+        "package_sha": "2e8a3dc2a3a44d949887cc3499fbffb8b0e0c5505f4832c3bbf06f7421a35c10",
+        "sha": "a7cef6862a08ee72d6e1073a28b823ff22668ea8fae15bc55a6453f5d5e3c206"
+      },
+      "S_Super90_MW22_last_fire_mech_5c08959e73a5": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_last_fire_mech",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_last_fire_mech_5c08959e73a5.wav",
+        "package_sha": "49ace8ded64bfce4862d4403c0184b9337499bd06567a1423131111d2ba59827",
+        "sha": "cc3f60d7e880343140aa721ef055808b66e92c342f6a1301d4ba106887325ef3"
+      },
+      "S_Super90_MW22_raise_bb38d166e2cb": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_bb38d166e2cb.wav",
+        "package_sha": "007102059e839d457b28c8ebfbb36f11d65826f1a7f1ddb2c722642c35e2293f",
+        "sha": "439dc1097dd800bdecd265c6d8ab0fd4e8a3ad7110c8f754245874f8d4128557"
+      },
+      "S_Super90_MW22_raise_first_charge_c3933917de45": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_charge_c3933917de45.wav",
+        "package_sha": "843be0b1af5b3e62b4c5c4bc54c1488acff84fd73b14f993c4841e7cd42f8363",
+        "sha": "d282a4e805afc89d139ea96a35ea722c25582635c3226db83a8da1aa8e48ad85"
+      },
+      "S_Super90_MW22_raise_first_end_ee5efa2bd91e": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_end_ee5efa2bd91e.wav",
+        "package_sha": "cbbf5dd4e0cead272e45f38eac6fd35099995abcba278a7ffd58ee89179e6f83",
+        "sha": "6cf9c9f9b4f967ece720ae3137d0aaf7cbf8c8c2b846c31826a99513ab910468"
+      },
+      "S_Super90_MW22_raise_first_grab_4bd272843516": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_grab_4bd272843516.wav",
+        "package_sha": "b38cbb8507612506578866f07d1aec168682048f669bbaca6becc46a29ca7c53",
+        "sha": "e1c75e0b66b5f91920fe0dc95c183e4dfde179fe03bcf31be9f74167cfc7ac37"
+      },
+      "S_Super90_MW22_raise_first_raise_a1f04b35d17a": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_raise_a1f04b35d17a.wav",
+        "package_sha": "822cd1bb3c47e7890fefb01c5a9cf293de5d87b5eaa6c03820409961f4147ec1",
+        "sha": "626c3c9d9ad7f0febc5c539b61b6e7b24e724e3df9b4b5c1285ba5ec021df916"
+      },
+      "S_Super90_MW22_reload_end_782ff97810fb": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_end_782ff97810fb.wav",
+        "package_sha": "c8de8b54a2f6030ccd51e4776d06ced0678dfa04b096632369bf74000ed0849d",
+        "sha": "8482e64719fc0dd8e63e272bab16afd9bda4ff72ec05259534445654e4a923c5"
+      },
+      "S_Super90_MW22_reload_loop_01_64a6532d2e51": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_01_64a6532d2e51.wav",
+        "package_sha": "c8318770f21ff3cb1a8dd2944ae812d7067427f0ce8955e291b7c57c10253c3c",
+        "sha": "5db3b19babd6e1a1cb0cf5032c14166fcd0a0ab886316d1042ae9c9558716aac"
+      },
+      "S_Super90_MW22_reload_loop_02_472c1ce3074c": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_02_472c1ce3074c.wav",
+        "package_sha": "b178db0f3d9778df45e084d7ca4a1141403b6e1a7e8c5902b54838b2f4f19c25",
+        "sha": "7cf941a8f99810b1c68d27e12303c11c944b594004249f17ac540f757ec374c1"
+      },
+      "S_Super90_MW22_reload_loop_03_f7fe4ad17d6a": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_03_f7fe4ad17d6a.wav",
+        "package_sha": "0b346a63dc0008d56d7d1f4f21b28679dc0fec3637d147023203492a123996fa",
+        "sha": "636f4f7aeae48bc3620307fd22d7b36bf897df43a361785055aada5bddfa0ea5"
+      },
+      "S_Super90_MW22_reload_loop_04_a28dc4a9b5f2": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_04_a28dc4a9b5f2.wav",
+        "package_sha": "695fb7e23fa0a9f62c199ea1524ec7e8bb4942d9716144a6a56e2981f64c31a5",
+        "sha": "efe61691081a6513a6622fea3d6875936fb5aaf31b62e3f25c2ef36ec9e0c05c"
+      },
+      "S_Super90_MW22_reload_loop_05_4a401d285f4b": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_05",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_05_4a401d285f4b.wav",
+        "package_sha": "685ad784d39a21f4d24edf327e67c08a6167f6c4bb9313dd3ea1be4315213b60",
+        "sha": "178da38b29971ed447da444052074e478199087ceaadc6d43667586372f46295"
+      },
+      "S_Super90_MW22_reload_start_load_5cce2feeb174": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_start_load",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_load_5cce2feeb174.wav",
+        "package_sha": "122c6060386c3366538f6b8f92ce72d82e408600b6d385c8e8db05e0732e237a",
+        "sha": "c8861b24fcf034937a1a18b0d343c644742734dfb044d1e49864c076cf2fcc4e"
+      },
+      "S_Super90_MW22_reload_start_rotate_06109647f4d0": {
+        "asset": "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_start_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_rotate_06109647f4d0.wav",
+        "package_sha": "7abb466ccd8176de1b9862f4d670fe8508d99296ec7cbec80d0b77b3578ddc59",
+        "sha": "370f4a96f2c94049c4ec58d85b11f110d9733613c158c512d2ffbd12506dd32a"
+      },
+      "S_Super90_Reload_d13d0519a470": {
+        "asset": "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Reload",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Reload_d13d0519a470.wav",
+        "package_sha": "d3ef262c3d0535587b56f814dac69cd37d73a301ce9a2f1d8d6a7b6b8aa89bf8",
+        "sha": "387de9aaf1e4b0f8cdd09b529c721b75b6fbbb0bfea6ce87566226437c07c701"
+      }
+    },
+    "icons": {
+      "ue_super90": "FData/Content/ColdSteelData/Icons/ue_super90.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 819,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "700813e3083c7bedb1d0a403c542a0b77089361a47b5ef57966468914af97b4e"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_super90",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ],
+        [
+          "underbarrel",
+          "lmg_stability_foregrip",
+          "仅三挺机枪"
+        ]
+      ],
+      "gun": "Super90",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂鬼环瞄具",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "Super90OpticVisual.cpp",
+          "slot": "optic",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_choke",
+          "label": "收束器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_birdcage_flash_hider",
+          "label": "鸟笼消焰器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_suppressor",
+          "label": "散弹枪消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_duckbill",
+          "label": "鸭舌收束器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂护木",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "Super90ForegripAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "Super90StockAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂管式弹仓",
+          "requires": [],
+          "rule": "Super90TubeMagazineAssets.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "super90_extended_tube",
+          "label": "加长管式弹仓",
+          "requires": [],
+          "rule": "Super90TubeMagazineAssets.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "逐发装填",
+          "requires": [],
+          "rule": "Super90SpeedloaderVisual.cpp",
+          "slot": "reload_device",
+          "source": "weapon"
+        },
+        {
+          "id": "super90_tube_loader",
+          "label": "管式快速装填器",
+          "requires": [],
+          "rule": "Super90SpeedloaderVisual.cpp",
+          "slot": "reload_device",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SUPER90_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SUPER90_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SUPER90_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SUPER90_1",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "Super90TacticalMount / (0,-32,-84) cm relative to bind root",
+          "hosts": [
+            "Super90_MW22_20261222/SK_Super90_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SUPER90_1",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "Super90TacticalMount / (0,-32,-84) cm relative to bind root",
+          "hosts": [
+            "Super90_MW22_20261222/SK_Super90_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "Super90TacticalMount / (0,-32,-84) cm relative to bind root",
+          "hosts": [
+            "Super90_MW22_20261222/SK_Super90_MW19_Manny"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SUPER90_1",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "Super90TacticalMount / (0,-32,-84) cm relative to bind root",
+          "hosts": [
+            "Super90_MW22_20261222/SK_Super90_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SUPER90_1": {
+        "consumers": [
+          "SG01"
+        ],
+        "sha256": "83082859e9d7124f6ae4df2185bbefaedaa01e736f3aa97bf6b85139c51b4d1e"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SUPER90_1": {
+        "consumers": [
+          "SG01"
+        ],
+        "sha256": "c7f73955e898228d6929cd8ba80a4a42dc3ce64986a5f222e295234b9da53a80"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SUPER90_1": {
+        "consumers": [
+          "SG01"
+        ],
+        "sha256": "0ace3b7d554dabf8f2a0d3c744cee3ada2fb0d82ff20513ba94a32e82face8bf"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90": {
+        "consumers": [
+          "SG01"
+        ],
+        "sha256": "1498b39b8157eb6ef292e42ed6450d5e469183ad466bddac9bcdd95502907a75"
+      },
+      "DroppedLoaderOwner": "SG03"
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_MW19_Manny_4c935384a39f.fbx": "681c59db7233b9bcf0a92bf9a624c688ba09a88c3dc8cb2631a39dbcfc94c7f1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_Speedloader_Hero_ec8c32bf9093.fbx": "968026a1ea173a6a5bb72c65bebc90488542bbb70091027b6a66e70d22b7d7b5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_BC12V_Birdcage_424bf8232fbf.fbx": "3480509a734976699a6be5bb1fcdb830581b367b747a1c66bb5fb0dbf0afb464",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_CK12F_Choke_e02808a92ac6.fbx": "396a2b719efd683561e0f51a60e11e4b19113bd6039edd588573614873f6f172",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_DB12W_Duckbill_6f6d82e9d983.fbx": "f16eb4b9bbd4ef82b45ed4860f71e00e4929b6dc8026226c838b80524637000b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12XLP_Suppressor_666df8b7906c.fbx": "3e346c0b03a2bb7c555cc091596ee5fca6f0e2a4dd9dfc82de0dcc306eeaaae5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12X_Suppressor_8208334234a5.fbx": "c8719ce8a1f8ddeb1d640fd74273d8df2574fb7f1e341204ceda7e59166fcfd7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunBirdcage01_a057393e3aad.fbx": "c344b7b3113fa2073cbb86d2116ec8681e306003741e16b3eef1d961f6d9745f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunChoke_Box01_163cd10a8649.fbx": "f129511c91dc5b316bcdd7aeb964efaf3b06e12ba976827a477b86bb65865777",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunDuckbillV2_e99b4e070d70.fbx": "fd33caaee5d66853390b5007f2554d7d8836f161b8d577efca8cea6e129ba691",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunSuppressor01_bda261a3e1b8.fbx": "6bf3cd37939a1f7140a4d726810e5f1597841e1a26b8c4f8fd72357c30f81917",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Casing_adb481018708.fbx": "a883f1ee3722b062ab3336f5cc7c0f3d8743faeac23304bdac9c677d7d1eb64b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ChokeTubeFit_6ffd8642570c.fbx": "f66321efc74d6e28884e838d481b26b16070c8a46a7d075de6bf8d8340583178",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ExtendedTube_93a99cde2866.fbx": "9c9c7828d8a5cdb4dc63357df4efe1b2fd394bf9cf911f973bcd9fa2012f07df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_4c40b91c93d5.fbx": "85052d4e936f9d147efc6818bab3ac4e42a5c3d207508a17ba25ba0d9fcb3370",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_Hero_58d90968a331.fbx": "b342d50e1dfeb051017a42293427a7c6f0d3f490cbe459eaed5501233974011f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_eoth_holographic_878e36646d1a.fbx": "e3fd7f8d81f21352d488bd1db14cbd9465e160fcfe381dd21ec7665330bfc628",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_holographic_3d5b88be256c.fbx": "0d8d08c09666a88a129b6232448fba8d1508b74672a37690d94d7d09db6b33b2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_lpvo_1_6x_e6e6355aa9bf.fbx": "0ff5b67c6724b12db3987f7cde722166c0ecc7aa6deed67e1d0bf4e5beffac5f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_panoramic_red_dot_0a4e947da782.fbx": "4ea8f42d2fff78e46627b5a3ec2fb096e4327ebea0b92ee136d01e4c68267383",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_prism_scope_2x_effba93a1ff5.fbx": "3be99d43e2ed38d61aa35b0eb7c08a71857d652e31d976fe6638f726caaaf86e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_SuppressorTubeFit_d7c85e5bf8bf.fbx": "367eec89bfb99c1476c35012faf9ff9294730e60f089e2a723079f7ceb401878",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_angled_9460c4db09e9.fbx": "d20c1678c6ed6107e19fab06473cbf2b98330e012435e110bfc536453c8147a2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_balanced_reargrip_9788c8c57f32.fbx": "01d8638c013a99c6744dc32e8a6a98a79163395a5f61f5d57bc45300589511d0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_blessed_laser_48688ac2e4bd.fbx": "3fdb365a6590535d87f03c869680de3185e6e3933d7ec5a84c41f7e55df0af4a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_canted_cf3c10ada689.fbx": "e838da4f36ffaa7cfe8992a7f9543bdb2d638dd6dfcd0274ba6ca6eea1bc5539",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_core_stock_310454cdffe5.fbx": "6454f898e0cee1f75eaf353b8188dd839c84d1ab9ac4582d898b001ce03f374c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_eoth_holographic_d6cd6d0ffb39.fbx": "4ba50d522fabdb53913fb70f6bd2a9e05b1be2054ad81a4282a214035c019fba",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_flashlight_3a599ce3ab3f.fbx": "10651eafd0b16ea1aafa3b32c5db6354d3b60deb15db6973356193c16ccea883",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_holographic_5fe31f6d5b79.fbx": "9db94537a73924423622daa6e0d21b04fbda4555829610e657946873fc9b48b5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_laser_2905b83c139f.fbx": "50d07678f0c8a5beb135fabaf9ec4685cfa68737c4ebbd953c9d70505bcfdd2b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_1_6x_84b1a4c23a05.fbx": "fb836570498ffc1c041ca98697ff4645d2112006547a46336c03aecda790f36f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_ring_bb818b34bb15.fbx": "135dd2711eb4055ed0ff3e1a57ac759a7ee453c9071f152fc83e6253e3eb24b0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_panoramic_red_dot_f31ae1a26552.fbx": "ab77512eea2c5cf01145a05641475a18c69cd23e9615eeed1b2e43ffaabc8786",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_phantom_reargrip_fc7d6fec1fb1.fbx": "d6f1316c92921be9f24c1c8b174ceb1d519f7314f7c4118bf5a4ca1c150864d3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_e88c05dc7a5f.fbx": "77b2b1aa402e7e4679b92160812edb2242faf736cc9c70935f125fad7b09b48c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_scope_2x_71c245e9bb4c.fbx": "7e764cb4bcdbc3afe0552c3a26e11b0f890e2635357aa74069686689c8d2ad1a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_qr_performance_f156ba260854.fbx": "e5e2cb4ab5a30a12bafb961f673731f29b49f4e7b5157e48e1970d7fab0dd646",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_skeleton_57b583549060.fbx": "b569bf02ec6b1872d49fc9882aa83f0777d347a1381909d14b477d9482e79a33",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_stable_antislip_reargrip_82f479b9fa23.fbx": "63867e61711dc76ca80fe8ead01c4586f86b49b867f29ebbe7ad1b3f1debd3e5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_telescopic_87f62f623173.fbx": "54ce18bfa758add724244f9c5ad1e6c8272a9760d2345a319328d91cb7c46962",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_vertical_eb71d866937d.fbx": "439f50e36b63404b3e9e4c4376cd646ff227de9c05ed094ef12207cd6f3b2f4e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_vertical_e93923913b2d.fbx": "e8aa79c959110616e072e48e755627e4691071bf1860c847967e171a5d4a193f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_blessed_laser_bc9c2a0b4dfd.fbx": "1b7fa632fa205b4bcc781160057ccc7ae9f0c2db74846fc39092ab9749c16b9c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_flashlight_36b4e87d0710.fbx": "f90f00bbe816cb42d084dd33cc28bee1c8ae1a4d32f6869febfc7ad30b64eb06",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_laser_34f4eb620cd4.fbx": "734c06ae9d5edabcc1b1337ac7d2e266cb8327f011da9cb0358b84228f03f943",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Bolt_eefb7ab45a6b.wav": "79ca921921f4782706a75b3bdcbbface8279220273090a9017ddf506ee7e1255",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_01_f694c759ba6c.wav": "b7c4393ad877f30c4b2665c55e7d2f73cac96deed3971415d6e03affd1acc834",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_02_41168c13509b.wav": "4d7186005ae9cefacb584441b00f1d83d6a50cac37ab10eb4cff223a30c27a5a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_03_e427756fa2ef.wav": "d9f922c9508d4a7a2f4519e140feccbe89291d5e85f85636668e05850f5a04be",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_a9b541f9bf3e.wav": "a3e5677bdd179879e94073679839fe168f9d061423226eaf70c33f1a9ddf4587",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltPull_1905b1af0f06.wav": "8fc946f5e2923b72b1ca423d4c498d121796e566c6b5a31e0d29e14fcf341198",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltRelease_25cc1e867bc9.wav": "3b1028d05c0afab4ae7a1f482503f2caa9291bd99206f2a4778fcf6e42b142a9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Detach_78e78bbd0914.wav": "000a0e4d8d548f1707f038460ebb999499d43d187cf869bee7a3e808076d9f47",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Dock_823ba13812fc.wav": "f9551787dc87ae88bc1f22d6cda5a92131b8c3681b3bb78143e54a94aee83439",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Draw_a46c6d577b18.wav": "7192775f1c7c83c71fd1ffb548c8eb4aaee15bda34af12c0cc05f3ef9a57d74e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Drive_c7d1d8a24bb9.wav": "e26c823bfb4579bb593910105d40520998777feea67509f72fc6c818aacb7872",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Seat_fa1a41a56cc1.wav": "4c98b5c785ffb758a38c4c0893a1214d3a2010001aca9a78514fe9e5ddd994e6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Flesh_Heavy_8a0f809b8b5a.wav": "4f4cf91ea8faef94b386440467d23f30873e4dcda9b5aa6a55a0e5be914e975f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Miss_Heavy_2421b736646f.wav": "0a01801c1eaceb4021777a303f5088add161678b6ffc5bdaf2ea8e41b725c886",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_down_c5759352e74e.wav": "819260b0f68aacaa285bcf13e33efb603bae0c3a490092d8e084de1cd37f9f77",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_up_7fc5ccff6fee.wav": "b2b78af8c93c74ff0af475686898e622b48e2ebdca329041a0b4e8c84b7fc46c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_bolt_release_ed18b5e369b2.wav": "1bced1e83b56b189adc0a6798f253f13f9c09ee1bae1604689aeb12b42ad005c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_disconnector_f20685c74c31.wav": "2b302c04d49b744cf0d1ced2ad4c70a6008c04d5dc49659fcb3938a721e974df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_drop_9046de83c5e8.wav": "95d7d367fc4856f404d6957a56a783e19d88ed2991ecf6d84bbc07eb0d71b988",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_loadshell_6bd943974c44.wav": "8dc783459839bade4f25d7a0891ada28aa3f09a84c4bc42748a76309660e8944",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_rotate_73cffb96e153.wav": "c9f422819faec362451482c37e67300109b561808e0c07af8eceebbfdd71cf38",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_load_08351cfbf6b4.wav": "288166efe6859accd69fbe2a9281f09acf4c9a368c7baf58db5088a45173c300",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_rotate_945ad1d77bde.wav": "e640defd1a69551e442633cf8e27d983490f14e7898b93d8534e2a2aaabfc991",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_01_c40b7319f39c.wav": "542032a122e9a6f9b7b66af7bf9e9c188c14de4f80c22cfc0e0a6c95002be680",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_02_37e3dbd26c8b.wav": "2df87fb2a370f8e8933a8647fbdf3811a24d443d4ba6aabaa09ac12ed392881b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_03_de709f459835.wav": "6cf8b6f85c6c3ccf5fde0b636c3fc6cd56c57799b252de6e6c00aec3a202b47c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_04_7cf224c35681.wav": "9c0a8af386ed66bb5a861ba8ae5da32dfe514a1d238141945a54acdf8c5d77e8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_05_fda34542a128.wav": "949ca9e7961e549b3810575f5c075ad41b83357887afcb73a16db3befa6a7833",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_06_78a6bee1d462.wav": "bac29728bc9cbd0923ed5fa039ef775490bf0248ab2ce018a7e500456fd7c736",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_07_bce2ec7cffe5.wav": "3944816e70a71faaa0857dc45224bb18721901b7b6460f95ac82e4f198c0f6fa",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_08_cfe794a5e5c5.wav": "b46b2f0c367786509d862277c404e8c54475f22ec272aac1a6c3cd24c0b67353",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_01_27703e52b093.wav": "2838eb2e6ee5e888cfc5c2c3016b2c16d95e8027d2580b8e64fcd690a00861b8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_02_682c440e64bf.wav": "af87b08709f8ac8de3aec02389d0774a33a442da4cd120b64c913e3d81e4e5de",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_03_b00095699750.wav": "a7cef6862a08ee72d6e1073a28b823ff22668ea8fae15bc55a6453f5d5e3c206",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_last_fire_mech_5c08959e73a5.wav": "cc3f60d7e880343140aa721ef055808b66e92c342f6a1301d4ba106887325ef3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_bb38d166e2cb.wav": "439dc1097dd800bdecd265c6d8ab0fd4e8a3ad7110c8f754245874f8d4128557",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_charge_c3933917de45.wav": "d282a4e805afc89d139ea96a35ea722c25582635c3226db83a8da1aa8e48ad85",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_end_ee5efa2bd91e.wav": "6cf9c9f9b4f967ece720ae3137d0aaf7cbf8c8c2b846c31826a99513ab910468",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_grab_4bd272843516.wav": "e1c75e0b66b5f91920fe0dc95c183e4dfde179fe03bcf31be9f74167cfc7ac37",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_raise_a1f04b35d17a.wav": "626c3c9d9ad7f0febc5c539b61b6e7b24e724e3df9b4b5c1285ba5ec021df916",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_end_782ff97810fb.wav": "8482e64719fc0dd8e63e272bab16afd9bda4ff72ec05259534445654e4a923c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_01_64a6532d2e51.wav": "5db3b19babd6e1a1cb0cf5032c14166fcd0a0ab886316d1042ae9c9558716aac",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_02_472c1ce3074c.wav": "7cf941a8f99810b1c68d27e12303c11c944b594004249f17ac540f757ec374c1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_03_f7fe4ad17d6a.wav": "636f4f7aeae48bc3620307fd22d7b36bf897df43a361785055aada5bddfa0ea5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_04_a28dc4a9b5f2.wav": "efe61691081a6513a6622fea3d6875936fb5aaf31b62e3f25c2ef36ec9e0c05c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_05_4a401d285f4b.wav": "178da38b29971ed447da444052074e478199087ceaadc6d43667586372f46295",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_load_5cce2feeb174.wav": "c8861b24fcf034937a1a18b0d343c644742734dfb044d1e49864c076cf2fcc4e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_rotate_06109647f4d0.wav": "370f4a96f2c94049c4ec58d85b11f110d9733613c158c512d2ffbd12506dd32a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Reload_d13d0519a470.wav": "387de9aaf1e4b0f8cdd09b529c721b75b6fbbb0bfea6ce87566226437c07c701",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_in_1f3508bc5785.npz": "fe21150927bd4c059bddc2d59e5ea19c31fa2b68420c7df0d5bb0512825ab8ab",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_out_c98c025db594.npz": "bea9c1b8249876411da7f10fd772c576e789943693f0dd996cd5d04a156c2f45",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_aim_idle_48c3e3ba7934.npz": "6d1c8c6c25cbbdc1acb29f8228541ef4bba29dbb98aad427a53be3262a24aa93",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_bolt_cycle_9f8aa5545d55.npz": "eb9625bc2556b6d1f549e6f96fda1f9954f449caa67158debfaf2242eacd6da1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_1b01030044e6.npz": "02d39a92c9ee34fdc42e77e5e04fdf54f450a9901a4813de9c2ead36b6558443",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_first_98c33c0b17e9.npz": "8d25dbbe11269686dc047bb2d712939db047e60927ce43f5533d459d864a26ec",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_ads_363c64b171b9.npz": "604f0eac219ffed2f448f7354d994fbd7a5ca33d12cce2bc2479625917af2b36",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_d2250480688c.npz": "5eba25acef50521c59ce705830c4cbe374d23e0c6d39fd00bd8fd3cf8aef3bcf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_last_21d1c3b165fa.npz": "351ebee9b0e3d30c3e3b99091f6586253d827835f19b8fe6f2a5adbd995017dc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_angled_8c51284e2283.npz": "7a346af4f73441e1ef015c1039a550bacd12236173388fa90bec1ef3db67cc0e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_canted_8aa878adc444.npz": "57d6c8cebac0fc253acf7b19c10f1e60acd92a8e49bf1e777ddd6f0a70deddda",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_prism_50c2bb6a2801.npz": "6168099f5b8b6a5e68cb0996ae36600b4cd5a2ccb89bdb9eb61d541c5d1b265a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_vertical_277ec9616bd3.npz": "c0c70f411b3e7224c9e73ed5eb10d30d76f9ae2b2465e38237bc01e881a2b8a2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_holster_023bada804ad.npz": "7fda6531f4ce69e6bd932d3d943ce8a74459c55b0605327371081cd077bb6b19",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_idle_363fccc72929.npz": "616b980194ad569763e512301259dcb54c0001e91574e8dc2c4614a24799fa03",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_1065c32622f7.npz": "87ebd12232fd5502e1827d46da9971b64155bcc196958bf37d789557956966b1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_empty_d9505c98b3fa.npz": "8604b972653eca1834ab8e7f7466a62939b0aa3d2253dc804fe5c134c273e68d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_loop_835ac51daef5.npz": "6cfc4bd1834726f572e47e8314f317e54a2147aebce06fd44f0fc4d00b25db82",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_out_b0eedf6aa886.npz": "ac6fa288996d249b43de28d3972d434bc7bc3aa360bfe2dc40bb39ca67b28012",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_empty_7b345364a920.npz": "ffc924ab9093043bd809ac0bdef240baa65eec0240d0f58f65a6cd8ac26df6a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_normal_757cdc762be0.npz": "a5a4077f3d437c858033911512de54af8ffe048fc72d6f6e9b142e01e1b8dac9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_hit_01_64ddd4f42a27.npz": "445e637362c48da2fa6b02fbcb4d294f4cfa5015e7d1091b105bf96005f76117",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_miss_01_42ce6b65048a.npz": "2eaa495539e7e8886e825a6b585b05479838dea89b8323d0872f44f82485c92f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_5745de11b660.npz": "7f126f7c11c3cd97c92b5d3e4d1bc517b3d22361366a748b6e2d7263fd88d1cc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_empty_ac33d285b83c.npz": "f712697b897d48bce9328976449b6e97dfa0e2ea2cbd35c655183ec489a07cc4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_in_08ba781bfb1c.npz": "7b181dc6e86f25990b8a592a811a52500ab0f8024394d66da8232d57733a52f5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_loop_b9359962d5a2.npz": "88072bc594d67b6a560b9d38dd24e59f419cd6ffd23307ce4744912486af44da",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_out_f128a48088aa.npz": "f32200d12dccd4aebcebcd0f9cbe2cf67c29747c24bb77547ba69ef9dd816d5c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_in_15659d54084d.npz": "e0b8ce82d9abb91eb2fa8506903c03b684a90232708843419a96a1dc78d72e8d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_loop_a6f4ea451371.npz": "2118ab7024935b966faa359681a0a5603fad256415ef5bb1ad125e32b3110342",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_out_ea319b2220c6.npz": "ea6ce121e566b77dca49bffcf9a1ea5f8e38de6e548d72ca5c1966b03a80f1c0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_walk_loop_c006382812f1.npz": "41f97f61fad703d21364a27a7d714b83e5fbcea5edaeec86e6a1ebbc03cc0f6c",
+      "FData/Content/ColdSteelData/Icons/ue_super90.png": "b73dd732cbbbf354feb7b30c29588759054ced2ba76f0cf1d40c06e81719a969"
+    },
+    "reimport": {
+      "/Game/Weapons/Super90_MW22_20261222/SK_Super90_MW19_Manny": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_MW19_Manny_4c935384a39f.fbx",
+      "/Game/Weapons/Super90_MW22_20261222/Speedloader/SK_Super90_Speedloader_Hero": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Hosts/SK_Super90_Speedloader_Hero_ec8c32bf9093.fbx",
+      "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_BC12V_Birdcage_424bf8232fbf.fbx",
+      "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_CK12F_Choke_e02808a92ac6.fbx",
+      "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_DB12W_Duckbill_6f6d82e9d983.fbx",
+      "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12XLP_Suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12XLP_Suppressor_666df8b7906c.fbx",
+      "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_SV12X_Suppressor_8208334234a5.fbx",
+      "/Game/Weapons/CommonShotgun/Birdcage20261015/Meshes/SM_ShotgunBirdcage01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunBirdcage01_a057393e3aad.fbx",
+      "/Game/Weapons/CommonShotgun/Choke20261015/Meshes/SM_ShotgunChoke_Box01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunChoke_Box01_163cd10a8649.fbx",
+      "/Game/Weapons/CommonShotgun/DuckbillV2_20261016/Meshes/SM_ShotgunDuckbillV2": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunDuckbillV2_e99b4e070d70.fbx",
+      "/Game/Weapons/CommonShotgun/Suppressor20261015/Meshes/SM_ShotgunSuppressor01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_ShotgunSuppressor01_bda261a3e1b8.fbx",
+      "/Game/Weapons/Super90/Cransh20261006/Parts/SM_Super90_Casing": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Casing_adb481018708.fbx",
+      "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ChokeTubeFit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ChokeTubeFit_6ffd8642570c.fbx",
+      "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_ExtendedTube": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_ExtendedTube_93a99cde2866.fbx",
+      "/Game/Weapons/Super90/Speedloader20261007/SM_Super90_LoaderGuide": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_4c40b91c93d5.fbx",
+      "/Game/Weapons/Super90_MW22_20261222/Speedloader/SM_Super90_LoaderGuide_Hero": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_LoaderGuide_Hero_58d90968a331.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_eoth_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_eoth_holographic_878e36646d1a.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_holographic_3d5b88be256c.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_lpvo_1_6x_e6e6355aa9bf.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_panoramic_red_dot_0a4e947da782.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_Rail_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_Rail_prism_scope_2x_effba93a1ff5.fbx",
+      "/Game/Weapons/Super90/ExtendedTube20261015/Meshes/SM_Super90_SuppressorTubeFit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_SuppressorTubeFit_d7c85e5bf8bf.fbx",
+      "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_angled_9460c4db09e9.fbx",
+      "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_balanced_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_balanced_reargrip_9788c8c57f32.fbx",
+      "/Game/Weapons/Super90/Tactical20261008/SM_Super90_blessed_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_blessed_laser_48688ac2e4bd.fbx",
+      "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_canted_cf3c10ada689.fbx",
+      "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_core_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_core_stock_310454cdffe5.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_eoth_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_eoth_holographic_d6cd6d0ffb39.fbx",
+      "/Game/Weapons/Super90/Tactical20261008/SM_Super90_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_flashlight_3a599ce3ab3f.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_holographic_5fe31f6d5b79.fbx",
+      "/Game/Weapons/Super90/Tactical20261008/SM_Super90_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_laser_2905b83c139f.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_1_6x_84b1a4c23a05.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_lpvo_ring": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_lpvo_ring_bb818b34bb15.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_panoramic_red_dot_f31ae1a26552.fbx",
+      "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_phantom_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_phantom_reargrip_fc7d6fec1fb1.fbx",
+      "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_e88c05dc7a5f.fbx",
+      "/Game/Weapons/Super90/Optics20261007/Meshes/SM_Super90_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_prism_scope_2x_71c245e9bb4c.fbx",
+      "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_qr_performance": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_qr_performance_f156ba260854.fbx",
+      "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_skeleton": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_skeleton_57b583549060.fbx",
+      "/Game/Weapons/Super90/RearGrips20261012/Meshes/SM_Super90_stable_antislip_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_stable_antislip_reargrip_82f479b9fa23.fbx",
+      "/Game/Weapons/Super90/CommonStocks20261013/Meshes/SM_Super90_tactical_telescopic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_telescopic_87f62f623173.fbx",
+      "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_tactical_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_tactical_vertical_eb71d866937d.fbx",
+      "/Game/Weapons/Super90/Foregrips20261007/Meshes/SM_Super90_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_Super90_vertical_e93923913b2d.fbx",
+      "/Game/Weapons/Super90/TacticalBottom20261012/SM_blessed_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_blessed_laser_bc9c2a0b4dfd.fbx",
+      "/Game/Weapons/Super90/TacticalBottom20261012/SM_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_flashlight_36b4e87d0710.fbx",
+      "/Game/Weapons/Super90/TacticalBottom20261012/SM_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Parts/SM_laser_34f4eb620cd4.fbx",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_in_1f3508bc5785.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_ads_out_c98c025db594.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_aim_idle_48c3e3ba7934.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_bolt_cycle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_bolt_cycle_9f8aa5545d55.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_1b01030044e6.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_draw_first_98c33c0b17e9.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_ads_363c64b171b9.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_d2250480688c.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_fire_last": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_fire_last_21d1c3b165fa.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_angled_8c51284e2283.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_canted_8aa878adc444.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_prism_50c2bb6a2801.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Grips/A_Super90_MW22_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_grip_vertical_277ec9616bd3.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_holster_023bada804ad.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_idle_363fccc72929.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_1065c32622f7.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_inspect_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_inspect_empty_d9505c98b3fa.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_loop_835ac51daef5.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_jog_out_b0eedf6aa886.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_loader_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_empty_7b345364a920.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_loader_normal": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_loader_normal_757cdc762be0.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_hit_01_64ddd4f42a27.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_melee_miss_01_42ce6b65048a.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_5745de11b660.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_reload_empty_ac33d285b83c.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_in_08ba781bfb1c.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_loop_b9359962d5a2.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_sprint_out_f128a48088aa.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_in_15659d54084d.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_loop_a6f4ea451371.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_super_sprint_out_ea319b2220c6.npz",
+      "/Game/Weapons/Super90_MW22_20261222/Animations/A_Super90_MW22_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Channels/A_Super90_MW22_walk_loop_c006382812f1.npz",
+      "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Bolt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Bolt_eefb7ab45a6b.wav",
+      "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_01_f694c759ba6c.wav",
+      "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_02_41168c13509b.wav",
+      "/Game/Weapons/Super90/Cransh20261006/Audio/S_Super90_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_03_e427756fa2ef.wav",
+      "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Fire_a9b541f9bf3e.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_BoltPull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltPull_1905b1af0f06.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_BoltRelease": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_BoltRelease_25cc1e867bc9.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Detach": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Detach_78e78bbd0914.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Dock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Dock_823ba13812fc.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Draw_a46c6d577b18.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Drive": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Drive_c7d1d8a24bb9.wav",
+      "/Game/Weapons/Super90/Speedloader20261007/ReferenceAudio20261009/S_Super90_Loader_Seat": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Loader_Seat_fa1a41a56cc1.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_MW_Melee_Flesh_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Flesh_Heavy_8a0f809b8b5a.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_MW_Melee_Miss_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_MW_Melee_Miss_Heavy_2421b736646f.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_down_c5759352e74e.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_ads_up_7fc5ccff6fee.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_bolt_release": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_bolt_release_ed18b5e369b2.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_disconnector": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_disconnector_f20685c74c31.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_drop_9046de83c5e8.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_loadshell": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_loadshell_6bd943974c44.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_rotate_73cffb96e153.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_start_load": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_load_08351cfbf6b4.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_empty_start_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_empty_start_rotate_945ad1d77bde.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_01_c40b7319f39c.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_02_37e3dbd26c8b.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_03_de709f459835.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_04_7cf224c35681.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_05": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_05_fda34542a128.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_06": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_06_78a6bee1d462.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_07": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_07_bce2ec7cffe5.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_08": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_08_cfe794a5e5c5.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_01_27703e52b093.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_02_682c440e64bf.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_inspect_empty_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_inspect_empty_03_b00095699750.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_last_fire_mech": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_last_fire_mech_5c08959e73a5.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_bb38d166e2cb.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_charge_c3933917de45.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_end_ee5efa2bd91e.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_grab_4bd272843516.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_raise_first_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_raise_first_raise_a1f04b35d17a.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_end_782ff97810fb.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_01_64a6532d2e51.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_02_472c1ce3074c.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_03_f7fe4ad17d6a.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_04_a28dc4a9b5f2.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_loop_05": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_loop_05_4a401d285f4b.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_start_load": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_load_5cce2feeb174.wav",
+      "/Game/Weapons/Super90_MW22_20261222/Audio/S_Super90_MW22_reload_start_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_MW22_reload_start_rotate_06109647f4d0.wav",
+      "/Game/Weapons/Super90/GameDevAudio20261007/S_Super90_Reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/Super90/Audio/S_Super90_Reload_d13d0519a470.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip."
+}

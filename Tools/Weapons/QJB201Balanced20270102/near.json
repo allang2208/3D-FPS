@@ -1,0 +1,60 @@
+{
+  "analysis": {
+    "forward": {
+      "n": 743439,
+      "mm": [
+        0.04646,
+        0.0681,
+        0.08805,
+        0.09996
+      ],
+      "missing": [],
+      "opposite": 0
+    },
+    "back": {
+      "n": 279451,
+      "mm": [
+        0.02773,
+        0.05234,
+        0.07478,
+        0.0987
+      ],
+      "missing": [],
+      "opposite": 0
+    }
+  },
+  "method": "Same shell, both directions, vertices and triangle centroids. mm p95 / p99 / p99.9 / sampled max. Opposite is dot below -0.5 beyond 0.002 mm.",
+  "policy": [
+    [
+      "lod0",
+      0.16,
+      0.014,
+      0.018,
+      0.055,
+      "lock0.bin",
+      "mount"
+    ]
+  ],
+  "features": {
+    "newBoundaries": 0,
+    "lostBoundaries": 0,
+    "newSuspectFaces": 0,
+    "shells": 98,
+    "locked": 85963
+  },
+  "steps": [
+    {
+      "level": "lod0",
+      "ratio": 0.16,
+      "cap": 0.014,
+      "triangles": 133979,
+      "error": 0.013998201116919518,
+      "vertices": 145472
+    }
+  ],
+  "master": "f73633fcc0418e96b74805504b5446d6952833845491bb00189af747e08d3dc2",
+  "anchors": "8010c698325429ee04e8cc3da563579ec49adade89cb5c0a01a31f724da735e5",
+  "model": "724d1596b271056854198f98b01f9afb5239362c23edccfb326e18719bc32443",
+  "source": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+  "minCrossAreaCm2": 0.0001000087
+}

@@ -1,0 +1,12 @@
+diff --git a/Source/FPSGAME/Characters/FPSArmJointCorrectiveComponent.cpp b/Source/FPSGAME/Characters/FPSArmJointCorrectiveComponent.cpp
+--- a/Source/FPSGAME/Characters/FPSArmJointCorrectiveComponent.cpp
++++ b/Source/FPSGAME/Characters/FPSArmJointCorrectiveComponent.cpp
+@@ -52,7 +52,7 @@
+     return X<=B?FMath::Clamp((X-A)/(B-A),0.f,1.f):FMath::Clamp((C-X)/(C-B),0.f,1.f);
+ }
+ 
+-bool SurfaceHasVisibleSection(const USkeletalMeshComponent* C)
++bool SurfaceHasVisibleSection(USkeletalMeshComponent* C)
+ {
+     if(!C||!C->IsRegistered()||!C->IsVisible()||C->bHiddenInGame)return false;
+     const USkeletalMesh* Asset=C->GetSkeletalMeshAsset();

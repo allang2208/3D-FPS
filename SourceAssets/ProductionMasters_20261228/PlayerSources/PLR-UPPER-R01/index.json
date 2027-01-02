@@ -1,0 +1,11 @@
+{
+  "id": "PLR-UPPER-R01",
+  "inputs": {
+    "SourceAssets/UpperBodyMovementStability20261018/before-20261018-134058/poses.json": "6222044288d08533f5c1c659ca29118b47a550b4cee2183fd2245598975e7758",
+    "SourceAssets/UpperBodyMovementStability20261018/after-20261018-134203/poses.json": "ef4af7bbfc12712600ad80ce6f980c5b570029ec2a9c95e4f3b035389ee6d983"
+  },
+  "stages": {
+    "before": "SourceAssets/UpperBodyMovementStability20261018/before-20261018-134058/poses.json",
+    "after": "SourceAssets/UpperBodyMovementStability20261018/after-20261018-134203/poses.json"
+  }
+}

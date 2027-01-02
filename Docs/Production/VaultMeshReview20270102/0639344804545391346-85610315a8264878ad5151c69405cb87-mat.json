@@ -1,0 +1,168 @@
+{
+  "batch": "0639344804545391346-85610315a8264878ad5151c69405cb87",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "fileSha": "86390060475f216696a4464624f1c9bf618ccf8eec61dc5c2f1c68f0c31458b4",
+  "materials": [
+    {
+      "path": "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_LampCool",
+      "source": "/Game/Dungeons/FacilityFreightToneR8/Materials/M_R8F_LampDiffuser.M_R8F_LampDiffuser",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": true
+    },
+    {
+      "path": "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber",
+      "source": "/Game/Dungeons/FacilityFreightToneR8/Materials/M_R8F_LampDiffuser.M_R8F_LampDiffuser",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": true
+    },
+    {
+      "path": "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+      "source": "/Game/Dungeons/FacilityFreightToneR8/Materials/M_R8F_RealisticMatteProp.M_R8F_RealisticMatteProp",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+      "source": "/Game/Dungeons/FacilityIncineratorToneR8/Materials/M_R8I_GalvanizedSteel.M_R8I_GalvanizedSteel",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber",
+      "source": "/Game/Dungeons/FacilityIncineratorToneR8/Materials/M_R8I_GalvanizedSteel.M_R8I_GalvanizedSteel",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+      "source": "/Game/Dungeons/FacilityMedicalToneR8/Materials/M_R8M_RealisticMetal.M_R8M_RealisticMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+      "source": "/Game/Dungeons/FacilityMedicalToneR8/Materials/M_R8M_RealisticMetal.M_R8M_RealisticMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_SubstationMetal.M_R8P_SubstationMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_SubstationMetal.M_R8P_SubstationMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_SubstationMetal.M_R8P_SubstationMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_SubstationMetal.M_R8P_SubstationMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_MatteProp.M_R8P_MatteProp",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+      "source": "/Game/Dungeons/FacilityPowerToneR8/Materials/M_R8P_SubstationMetal.M_R8P_SubstationMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel",
+      "source": "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/M_R8S_LivingMetal.M_R8S_LivingMetal",
+      "usage": true,
+      "auto": true,
+      "instanced": true,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    },
+    {
+      "path": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold",
+      "source": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.M_Crate_Gold",
+      "usage": false,
+      "auto": true,
+      "instanced": false,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": true
+    },
+    {
+      "path": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Silver",
+      "source": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Silver.M_Crate_Silver",
+      "usage": false,
+      "auto": true,
+      "instanced": false,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": true
+    },
+    {
+      "path": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gem",
+      "source": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gem.M_Crate_Gem",
+      "usage": false,
+      "auto": true,
+      "instanced": false,
+      "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+      "twoSided": false
+    }
+  ],
+  "referencers": {
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2": [
+      "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette"
+    ],
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2": [
+      "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette"
+    ]
+  }
+}

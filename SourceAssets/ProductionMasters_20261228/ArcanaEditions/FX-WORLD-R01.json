@@ -1,0 +1,28 @@
+{
+  "id": "FX-WORLD-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "户外与建筑公共特效适用关系",
+  "scope": "按世界生成、建筑、生产工具、水体、物品和生存消费方记录燃烧、闪电、冰雾、水面及战斗反馈共用路径。",
+  "base": "FPSGAME / ArcanaRetirement-20270101-1345 / WORLD",
+  "group": "Effects",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/README.md": "ae1b2d1941e13ee9a6811076e3bd478a8568bb0f1c51ad2d5cd281bc3cc246c4",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/author.py": "a323dacb860346c6759176a031e86276436debfd417cb6a62ae24f97c667dab8",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py": "eb3cb1ec951f3b2a3fb68f7e4fb812af4f9249c5de0aac4fdf6a081d89fbadab",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/compose.py": "be1574fe1a111f6b900b7cdb22e3b633e987e02bf67af71c4f7e47c6d1b38c5f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/routing.py": "703d271b627aac2b2e3939a7b845b738b87e40626159b6f345491d8794660c06",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/sources.json": "5c270d4cd71779d7d9d443b347c449909ceec8385bd8d6b578ca4f5850f62bc6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/ue_meta.py": "ea5f719087b5886809d31bb727fba7382a636600b23644794a611c868db233d5",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "5d6dea4b06caf9af07cc14f6b6707272a5211cbbb0d7cef4da68108bfed8bc90",
+  "inputs": "eb7fac5a0c7df156088da56258e463e47450585162aabe4e98d2b6b40be9e624",
+  "records": 33,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER FX-WORLD-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set.",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "c46d246462d97cb2673a33ef8156c59871d76749c045aadb1a7c6fcc998aa6e7",
+  "revision": 2,
+  "prior_candidate": "75c569b6f24dc0c7339b7e29ec9ec40106e6a4ee8d4e151ee0d85841d42a1c43"
+}

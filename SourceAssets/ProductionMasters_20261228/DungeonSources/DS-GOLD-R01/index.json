@@ -1,0 +1,20 @@
+{
+  "branch": "DS-GOLD-R01",
+  "inputs": {
+    "SourceAssets/GamedevTreasureChestDetail20261003/Scripts/author_chest.py": "ae24687b8f17498e26edcf064ae98b8452d40e1299b22d86b49ce9dcde70535a",
+    "SourceAssets/GamedevTreasureChestDetail20261003/Scripts/geometry_helpers.py": "d3c36856195eed995c4c8951805cabd2cbc666cf73dd7cffd89c07b7d8f2c0a8",
+    "SourceAssets/GildedFinalTreasure20261022/Authored/RoyalFinalTreasure_Components.blend": "0f3498c1deae64384c38119debcbbf9434ee2b20842b013270205c2aa9e38363",
+    "SourceAssets/GildedFinalTreasure20261022/Authored/RoyalFinalTreasure_Opening.blend": "3b2625c51d6dad6d3bcdbcb4382f6064ac077c7ce005980ffaba6417986e24ab",
+    "SourceAssets/GildedFinalTreasure20261022/Scripts/author_chest.py": "29e0a0155de389085db0ad229a349d3dc5a7cb5f43a6c392507e9f32773ae8e1",
+    "SourceAssets/GildedFinalTreasure20261022/Scripts/make_surface_maps.py": "c8a67440a2d42e59cf9333fe4d135ae5d73392f026358f48f467e3f9f4ec3bed",
+    "SourceAssets/GildedFinalTreasureDetail20261022/Scripts/author_chest.py": "e0197e9eea0c33e7597f4f61c649adb051c541dd3dfa66f18730e77a6c84cfbd",
+    "SourceAssets/GildedFinalTreasureDetail20261022/Scripts/make_surface_maps.py": "6a1625155639a65707820e361ed27f36706ae385769becfca3e18ab44841f738",
+    "SourceAssets/GildedFinalTreasure20261022/recipe.py": "c7b8076cf3083aaf7300eb776d106a7c9518360d14a301599560a7c216ea5b85",
+    "SourceAssets/GildedFinalTreasureDetail20261022/recipe.py": "88716b05e5c6e5bfb07ee5a8e5a283830a12f48e093d665f73ba39fe12736a6f",
+    "SourceAssets/GildedFinalTreasureDetail20261022/Receipts/install.json": "dcec7979af3e000fcdd3b67ad8e8689deb6e52b5071d76dbe88ca7e2e2a1a8da",
+    "SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json": "32e39dc3dfbd40069f6c31daede4e0af63e6d1badfca80aad13eb49bb410c042",
+    "SourceAssets/DungeonFacilityFlow20261007/restore_entry_recipe.py": "ad059e7f667b20ef3e98c5ea081d4221ad256a72c4e9239aa2c286f52374f046",
+    "SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json": "a6228b6035443ef3c03ac7d56040570fe6dc712e47179b3dcb5a35c43201f986",
+    "SourceAssets/DungeonRoutes20260922/Config/catalog.json": "498481ac4eb6899516214da597662041fccfc31cf753c54b9923b6cc0998fb9e"
+  }
+}

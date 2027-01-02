@@ -1,9 +1,16 @@
 """Read saved equipment packages in a commandlet; never convert scene components."""
 import json
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__, writes=False)
+
 import unreal as u
 
-P=Path('D:/FPS3D/FPSGAME');R=P/'SourceAssets/EquipmentReview20261006'
+P=_project;R=P/'Work/PLR-BODY-R01/Review'
 C=json.loads((P/'Content/ColdSteelData/modular_outfits.json').read_text(encoding='utf-8-sig'))
 body=json.loads((P/'Content/ColdSteelData/player_body.json').read_text(encoding='utf-8-sig'))
 profile=C['profiles'][body['body_mesh']]

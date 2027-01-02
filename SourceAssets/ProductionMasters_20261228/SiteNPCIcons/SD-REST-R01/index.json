@@ -1,0 +1,23 @@
+{
+  "id": "SD-REST-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 家具休息系统 · D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022",
+  "scope": "还原家具与休息动作、锚点和必要外部素材，保留共用输入。逐分支登记现役输入、消费者与恢复方式，隔离复建并从正式入口复取。仅双盘核对后的退役件可清退。",
+  "locations": [
+    "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022"
+  ],
+  "recipes": [
+    "chair.json",
+    "recipe.json",
+    "seating.json",
+    "surface.json"
+  ],
+  "entries": [
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/reproduce.py REST official Work/SD-REST-R01-Author",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/surface.py REST official Work/SD-REST-R01-Geometry",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-REST-R01/armrest.py official Work/SD-REST-R01-armrest",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-REST-R01/seating.py official Work/SD-REST-R01-seating"
+  ],
+  "producer": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-REST-R01/README.md",
+  "reuse": "床族最终修正仍使用 BedFamilyReuse20261024 动作。保留 V9 拇指校正依赖的 authored.pre-thumb-clearance.json、椅子共用母版与 BeforeSaved 比对资料。离椅旧快照六条动作与 ChairReuse 母版逐帧一致，当前配方只读母版。正式角色配置四条离椅路径均指向修正后的原生动画。原快照不再承担制作或重导作用。",
+  "evidence": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-REST-R01/stage-official.json"
+}

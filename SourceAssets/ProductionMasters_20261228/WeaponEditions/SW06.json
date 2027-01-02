@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW06",
+  "definition": "ue_xuanchi_zhenyue",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW06.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW06/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "70df23ac7a4c399db07d2433de0fdc862ed5d42a94a545c80d7380a0c23704cf",
+  "result": "65106dc818bc406169317cc76bb35b54b57ca3caa582a6d1e0714b2c55848547",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW06",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW06/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW06"
+}

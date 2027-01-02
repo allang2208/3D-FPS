@@ -13,15 +13,19 @@
 做法与罗马柱一致：`append_box`／`append_cylinder` 拼若干**闭合盒体**，不做布尔（无头 self_union 会坏法线／塌曲率）。
 碰撞用 AlignedBoxes（每个盒体一个盒），不能用 ConvexHulls——凸包会把 88×88 的洞口整个堵死。
 
-运行（编辑器必须关闭）：
-  UnrealEditor-Cmd.exe D:/FPS3D/FPSGAME/FPSGAME.uproject -run=pythonscript \
-      -Script=D:/FPS3D/FPSGAME/SourceAssets/Window20260918/build_window_meshes_20260918.py \
-      -unattended -nop4 -nosplash -NullRHI -nosound -abslog=<日志>
+通过 Tools/Build/Invoke-UEPython.ps1 -ScriptPath SourceAssets/Window20260918/build_window_meshes_20260918.py 启动，禁止从编辑器内排队。
 """
 
 import json
 import os
 import time
+
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
 
 import unreal
 
@@ -29,10 +33,8 @@ SV = unreal.ModelingService
 DIR = "/Game/Props/Window20260918"
 FRAME_PATH = DIR + "/SM_WindowFrame_100"
 LEAF_PATH = DIR + "/SM_WindowLeaf_100"
-# 被取代的旧版：建完新件就删掉，免留孤儿（40×40 一版更早已删）。
-SUPERSEDED = [DIR + "/SM_WindowFrame_80", DIR + "/SM_WindowLeaf_80"]
 MATERIAL = "/Game/Building/Voxels/Rounded/M_Voxel_Wood"
-OUT_DIR = r"D:\FPS3D\FPSGAME\SourceAssets\Window20260918\preview_20260918"
+OUT_DIR = str(_Path(__file__).resolve().parent / "preview_20260918")
 COLOR_JSON = os.path.join(OUT_DIR, "material_colors.json")
 
 # --- 尺寸（cm）。改这里就能出别的变体，但占格、调色板条目与 C++ 里的 FrameMemberCm 要一起改。
@@ -242,13 +244,7 @@ frame_cells = cells(frame_size, "窗框")
 # 窗扇不是独立构件（不单独进调色板），这里只报告尺寸，不做占格判定。
 log("窗扇尺寸 %.1f × %.1f × %.1f cm（由窗框条目一起摆放，不进调色板）" % leaf_size)
 
-# ------------------------------------------------------------ 删掉被取代的 80×80 一版
-for stale in SUPERSEDED:
-    if not unreal.EditorAssetLibrary.does_asset_exist(stale):
-        log("旧版不存在（无需清理）: %s" % stale)
-        continue
-    log("删除被取代的旧网格 %s -> %s" % (stale, unreal.EditorAssetLibrary.delete_asset(stale)))
-
+# 旧件退役另走收束流程，制作入口不删除资产。
 material_colors()
 dump_obj(FRAME_PATH, os.path.join(OUT_DIR, "window_frame_100.obj"), "frame")
 dump_obj(LEAF_PATH, os.path.join(OUT_DIR, "window_leaf_100.obj"), "leaf")

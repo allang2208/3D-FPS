@@ -1,0 +1,31 @@
+{
+  "id": "NP-NUN-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 教堂修女 · D:/FPS3D/FPSGAME/SourceAssets/ChapelNun20261115",
+  "sources": [
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/assemble.json",
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/parts.json",
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/role.json"
+  ],
+  "rebuild": [
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/geometry.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/parts.json\" \"Work/NPRebuild/NP-NUN-R01/Geometry\"",
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/role.json\" \"Work/NPRebuild/NP-NUN-R01/Model\"",
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-NUN-R01/assemble_idle.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-NUN-R01/assemble.json\" \"Work/NPRebuild/NP-NUN-R01/Idle\""
+  ],
+  "activeInputs": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-NUN-R01/migration.json",
+  "instructions": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-NUN-R01/README.md",
+  "packages": [
+    "/Game/Characters/ChapelNun20261115/Animations/A_Nun_Idle_Crossed_R7",
+    "/Game/Characters/ChapelNun20261115/HairReferenceR5/Grooms/Nun_LowBun_Core_R5",
+    "/Game/Characters/ChapelNun20261115/HairReferenceR5/Grooms/Nun_LowBun_Core_R5_Binding",
+    "/Game/Characters/ChapelNun20261115/HairReferenceR5/Grooms/Nun_LowBun_Loose_R5",
+    "/Game/Characters/ChapelNun20261115/HairReferenceR5/Grooms/Nun_LowBun_Loose_R5_Binding",
+    "/Game/Characters/ChapelNun20261115/HairReferenceR5/Materials/MI_Nun_Hair",
+    "/Game/Characters/ChapelNun20261115/Meshes/SK_Nun_BlackRobe",
+    "/Game/Characters/ChapelNun20261115/Meshes/SK_Nun_Body",
+    "/Game/Characters/ChapelNun20261115/Meshes/SK_Nun_PlainCollar_R7",
+    "/Game/Characters/ChapelNun20261115/NapeHairR10/SK_Nun_NapeHair_R10",
+    "/Game/Characters/ChapelNun20261115/RefinementR4/Meshes/SK_Nun_Boots",
+    "/Game/Characters/ChapelNun20261115/RefinementR4/Meshes/SK_Nun_OriginalMeshyFace_Final"
+  ],
+  "retention": "R5Tuck 为 R6 同姿势草稿，361 帧 authored.json 与 R6 完全相同，装配脚本仅目标目录与动作编号不同。角色采用 R7，旧实验无专用 UE 包。正式各修订独立保留，原位置留历史日志与参照图。R7 入口改用已登记 R2 修领后身袍，正式曲线与帧值对齐。"
+}

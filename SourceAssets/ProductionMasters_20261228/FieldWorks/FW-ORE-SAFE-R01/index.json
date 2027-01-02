@@ -1,0 +1,134 @@
+{
+  "slots": [
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Copper",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Copper_00A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Copper.fbx",
+      "authorHash": "48c3cfa9e5e00b6fc50c4a307958888ca9b42e3dcba22b4470d1211eef2fb102",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Copper.uasset",
+      "hash": "b3fb3fc3d48391abcca9040757bd6c64f69b876893b8d722e77c5ec5661099c2"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Gold",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Gold_00A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Gold.fbx",
+      "authorHash": "71b480cf8ba0c3c447b3a392b9c43edfc8864b84ba0efa28cca35064fd41af17",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Gold.uasset",
+      "hash": "3d152e4f543e9342f12a398c85a22b5ce32692feebca2e701bf1b61f9dc4d6d8"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Iron",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Iron_00A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Iron.fbx",
+      "authorHash": "82090e754b2e2d1aaf36659b13942e115d327147990d3211bf90ea4770caa0e7",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Iron.uasset",
+      "hash": "5142919c0defcfe2cf7dd62234dba0fbfbded15b3716a14030528c2a063f0a99"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Silver",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Silver_00A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_00A_Silver.fbx",
+      "authorHash": "7e3e01322ce66cba312b0a7d0f2d7ddafdd176b404fa1ef4f8a172dfc3fa80cf",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Silver.uasset",
+      "hash": "434b2c0d7f3e883bc95eb2f0c9f8505b3ece3d892f7e415d9ce760836e4f9497"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Copper",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Copper_01A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Copper.fbx",
+      "authorHash": "9f64b3199b4b953ecb933729a0cd8df06ddb04386c1692b0f654db92c9016a95",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Copper.uasset",
+      "hash": "4958a0aded0340ff34abcbe0ea613fdfec2305d660e046655ead8f836d9aa200"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Gold",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Gold_01A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Gold.fbx",
+      "authorHash": "43c39bcc3b471da640b6c9aa2dca4d3b2bce3d948692d7265e60d11cf9357566",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Gold.uasset",
+      "hash": "93da7975364fc73ac4b80974777498db22b154e28964aafb1026a61991b3415e"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Iron",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Iron_01A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Iron.fbx",
+      "authorHash": "a2ce379e1213be8b260333af69bf3021f3f9b65f815e631b2b14d7c7ece5a210",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Iron.uasset",
+      "hash": "eedca0b1dc2f45272694533d32d87b09ce6d9a4ba3f74516ad6900026b333c31"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Silver",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Silver_01A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_01A_Silver.fbx",
+      "authorHash": "ddd9b1cb6a1cefb9e5b820e917886967b0e4ba38d8096969d4f034afbef94fee",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Silver.uasset",
+      "hash": "b42a02d0980c160aadcac0a1f9655117e470803ae529f7c1bfc7478cb6f86dd0"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Copper",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Copper_02A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Copper.fbx",
+      "authorHash": "40b8194c1e84f762f864e7de56d4324775099b7aca8281fd19074c42f91b7dca",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Copper.uasset",
+      "hash": "a8d42c9775353361fbf930323e742044a9143ac4562a3b5ef6b0aef37624f597"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Gold",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Gold_02A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Gold.fbx",
+      "authorHash": "cdb96b11a955d96121a9e35f1360b987eefb8ce2ad3cbf337e963e0ffa5ff74c",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Gold.uasset",
+      "hash": "9795d90f96391abe863077c2c73aceae69fb8c06adadd2ab76f819fe006132a7"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Iron",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Iron_02A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Iron.fbx",
+      "authorHash": "a0d5399aca256d2e8394286a5612440a7860f2b0301f25365721c321b845b5b3",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Iron.uasset",
+      "hash": "ea262e26d6176a1c6c0da4b9a94c7c600d0c6f1518a63995302acf539e7bcb33"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Silver",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Silver_02A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_02A_Silver.fbx",
+      "authorHash": "fa0a6b25149bb7833eae35df782343f15eda0e0ca443ce132e8ba80d459c9210",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Silver.uasset",
+      "hash": "5827a832c30307bcaabe05b4875d27cd2273ddd5fe1b4d0f73e55d5f5388cf0b"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Copper",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Copper_03A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Copper.fbx",
+      "authorHash": "87a9514c1cca7e3f99e45562cbb84f3223a3bc1583c0195bf652ebf364655fe9",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Copper.uasset",
+      "hash": "109c0a7ef94158e2877f48dd0a9fa46d9188514c893bf6d37a8e61cb0dba08fa"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Gold",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Gold_03A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Gold.fbx",
+      "authorHash": "a75310712814f9b056b1b74272d28284f1bd7011513f91f39cadaf5dda682f64",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Gold.uasset",
+      "hash": "f91a318a811da2a8e7eedf9e5a98cc945ec7d6f63806a7fe78f4478fe9f06941"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Iron",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Iron_03A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Iron.fbx",
+      "authorHash": "6270642ba0ef72172b5c200f27df421e7307dac2b7a552271e41773d6b1af803",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Iron.uasset",
+      "hash": "8520f296956f243e6053890af7457bd4f6ac88c0b6181133d880ab0763168975"
+    },
+    {
+      "previousPackage": "/Game/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Silver",
+      "previousInstance": "/Game/WorldGeneration/TemperateHills/OreRocks/MI_HillsOre_Silver_03A",
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/FBX/SM_LS_Rock_03A_Silver.fbx",
+      "authorHash": "450941b71b20538fe496bc4c08a63673b7fa31a3738cecca7fbc0552837df5da",
+      "current": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Silver.uasset",
+      "hash": "c0faad9fbd7ec3f9ce203938bb3ac895bffdd225241d38764ceec4b3531737b8"
+    }
+  ],
+  "source": "FW-ORE-R01",
+  "production": "D:/FPS3D/FPSGAME/SourceAssets/ProductionMasters_20261228/FieldWorks/FW-ORE-R01/index.json"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "WRT-ART-R01",
+  "inputs": {
+    "Project/SourceAssets/SkillIconRoundedSquare20261004/UppercutSilhouetteV5/sword_uppercut_silhouette_v5.png": "63150354d9037329a331163d9f02f9662deae96af5dc2e298c3e73aa9033262b",
+    "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/heavy_strike_silhouette_v1.png": "985d8070ef687ec8042af2e940492aadb67a5953e0adf5f9e9850593ba489df4",
+    "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/dash_attack_silhouette_v1.png": "450e832150b63d235036631969f312e4de808b9f18fb783d0504c27ed6d27c9c",
+    "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/whirlwind_silhouette_v1.png": "434c06f22c56259d7f94b23477664003eaa442416b6ee45fef19e468775a151b"
+  },
+  "meshes": [],
+  "modules": [],
+  "icons": [
+    {
+      "skill": "swordUppercut",
+      "author": "Project/SourceAssets/SkillIconRoundedSquare20261004/UppercutSilhouetteV5/sword_uppercut_silhouette_v5.png",
+      "asset": "/Game/ColdSteelData/Skills/sword_uppercut_cold_steel.sword_uppercut_cold_steel",
+      "name": "sword_uppercut_cold_steel.png",
+      "outputSHA256": "9a074183bfa1556d995c0534fda30fc06160c92bf9da0f017a41ac6b7d35420d",
+      "savedSHA256": "c6bb755af3727b32dd58fe24241d5dfcd36a3d6c0c686e10d7f3f9ad7f9c7831"
+    },
+    {
+      "skill": "heavyStrike",
+      "author": "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/heavy_strike_silhouette_v1.png",
+      "asset": "/Game/ColdSteelData/Skills/heavy_strike_cold_steel.heavy_strike_cold_steel",
+      "name": "heavy_strike_cold_steel.png",
+      "outputSHA256": "902eac7c428d17acd85640357ce71f96e8c370e6c302cf2e46e267deddc8f03a",
+      "savedSHA256": "ad20cbe3af8d9ddcc7e6784fa502af9b64313615f0ab204c33614267f22eb647"
+    },
+    {
+      "skill": "dashAttack",
+      "author": "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/dash_attack_silhouette_v1.png",
+      "asset": "/Game/ColdSteelData/Skills/dash_attack.dash_attack",
+      "name": "dash_attack.png",
+      "outputSHA256": "703eea2aeb64bd042a1625247ef9b1c130e3e25c7e4000cd79d22de5c330f3c2",
+      "savedSHA256": "63f9f935438463d63829f262fbe37e1fdf641a69e2447ca5832faf05e6b07d34"
+    },
+    {
+      "skill": "whirlwind",
+      "author": "Project/SourceAssets/SkillIconRoundedSquare20261004/MartialSilhouetteFamilyV1/whirlwind_silhouette_v1.png",
+      "asset": "/Game/ColdSteelData/Skills/whirlwind_cold_steel.whirlwind_cold_steel",
+      "name": "whirlwind_cold_steel.png",
+      "outputSHA256": "1e00bbe565b69e7692a08d1c0b4358b14855d64095c0d6e2fc83338c95a2eaf7",
+      "savedSHA256": "56669f7c2b66d89dc300f469ed019d4cde0bf2fa1a7543bd437c066d0bd8c34e"
+    }
+  ],
+  "registered": {
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/sword_uppercut_cold_steel.png": "9a074183bfa1556d995c0534fda30fc06160c92bf9da0f017a41ac6b7d35420d",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/sword_uppercut_cold_steel.uasset": "c6bb755af3727b32dd58fe24241d5dfcd36a3d6c0c686e10d7f3f9ad7f9c7831",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/heavy_strike_cold_steel.png": "902eac7c428d17acd85640357ce71f96e8c370e6c302cf2e46e267deddc8f03a",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/heavy_strike_cold_steel.uasset": "ad20cbe3af8d9ddcc7e6784fa502af9b64313615f0ab204c33614267f22eb647",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/dash_attack.png": "703eea2aeb64bd042a1625247ef9b1c130e3e25c7e4000cd79d22de5c330f3c2",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/dash_attack.uasset": "63f9f935438463d63829f262fbe37e1fdf641a69e2447ca5832faf05e6b07d34",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/whirlwind_cold_steel.png": "1e00bbe565b69e7692a08d1c0b4358b14855d64095c0d6e2fc83338c95a2eaf7",
+    "F:/FPSGAMEData/Content/ColdSteelData/Skills/whirlwind_cold_steel.uasset": "56669f7c2b66d89dc300f469ed019d4cde0bf2fa1a7543bd437c066d0bd8c34e"
+  },
+  "pillowVersion": "13.0.0"
+}

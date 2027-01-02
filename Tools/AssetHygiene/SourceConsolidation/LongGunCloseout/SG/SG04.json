@@ -1,0 +1,868 @@
+{
+  "gun": "SG04",
+  "id": "ue_saiga12k",
+  "family": "Saiga12K",
+  "mount_options": {
+    "optic": [
+      "false",
+      "holographic",
+      "eoth_holographic",
+      "panoramic_red_dot",
+      "prism_scope_2x",
+      "lpvo_1_6x",
+      "kv_scope_4x",
+      "thermal_scope"
+    ],
+    "muzzle": [
+      "false",
+      "shotgun_choke",
+      "shotgun_birdcage_flash_hider",
+      "shotgun_suppressor",
+      "shotgun_duckbill"
+    ],
+    "underbarrel": [
+      "false",
+      "vertical_foregrip",
+      "canted_foregrip",
+      "tactical_vertical_foregrip",
+      "prism_handstop",
+      "angled_foregrip"
+    ],
+    "stock": [
+      "false",
+      "skeleton",
+      "core_stock",
+      "qr_performance",
+      "tactical_telescopic",
+      "legendary_adjustable_tactical_stock",
+      "saiga12k_bump_stock"
+    ],
+    "reargrip": [
+      "false",
+      "phantom_reargrip",
+      "stable_antislip_reargrip",
+      "balanced_reargrip"
+    ],
+    "magazine": [
+      "false",
+      "saiga12k_ext12",
+      "saiga12k_drum20"
+    ],
+    "tactical": [
+      "false",
+      "laser",
+      "flashlight",
+      "secondary_shield",
+      "blessed_laser"
+    ],
+    "tactical_secondary": [
+      "false",
+      "laser",
+      "flashlight",
+      "secondary_shield",
+      "blessed_laser"
+    ]
+  },
+  "excluded": [
+    "smart_marker_launcher"
+  ],
+  "option_count_without_factory": 35,
+  "grip_bone": "WPN_root",
+  "grips": {
+    "vertical_foregrip": {
+      "geometry": "/Game/Weapons/VerticalGrips_20261220/Meshes/SM_VGR90S_Saiga12K",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Saiga12K/SM_VGR90S_Saiga12K_LOD0.fbx",
+      "pose": "vertical"
+    },
+    "tactical_vertical_foregrip": {
+      "geometry": "/Game/Weapons/VerticalGrips_20261220/Meshes/SM_SVF4K_Saiga12K",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Saiga12K/SM_SVF4K_Saiga12K_LOD0.fbx",
+      "pose": "tactical_vertical"
+    },
+    "canted_foregrip": {
+      "geometry": "/Game/Weapons/CantedGrip_20261220/Meshes/SM_KAG45M_Saiga12K",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_KAG45M_Saiga12K_LOD0.fbx",
+      "pose": "canted"
+    },
+    "angled_foregrip": {
+      "geometry": "/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_Saiga12K",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_HRX8M_Saiga12K_LOD0.fbx",
+      "pose": "angled"
+    },
+    "prism_handstop": {
+      "geometry": "/Game/Weapons/PrismHandstop_20261220/Meshes/SM_PRX7H_Saiga12K",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_PRX7H_Saiga12K_LOD0.fbx",
+      "pose": "prism"
+    }
+  },
+  "devices": {
+    "1": {
+      "laser": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_1",
+      "blessed_laser": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_1",
+      "flashlight": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_1",
+      "secondary_shield": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_1"
+    },
+    "2": {
+      "laser": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_2",
+      "blessed_laser": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_2",
+      "flashlight": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_2",
+      "secondary_shield": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_2"
+    }
+  },
+  "retire": [],
+  "magazine_muzzles": {
+    "false": {
+      "false": null,
+      "shotgun_choke": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "sockets": {
+          "Muzzle": [
+            11.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            12.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_birdcage_flash_hider": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "sockets": {
+          "Muzzle": [
+            7.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            8.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_suppressor": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor",
+        "sockets": {
+          "Muzzle": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            25.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_duckbill": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "sockets": {
+          "Muzzle": [
+            10.86,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            11.86,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "saiga12k_ext12": {
+      "false": null,
+      "shotgun_choke": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "sockets": {
+          "Muzzle": [
+            11.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            12.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_birdcage_flash_hider": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "sockets": {
+          "Muzzle": [
+            7.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            8.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_suppressor": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor",
+        "sockets": {
+          "Muzzle": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            25.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_duckbill": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "sockets": {
+          "Muzzle": [
+            10.86,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            11.86,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "saiga12k_drum20": {
+      "false": null,
+      "shotgun_choke": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "sockets": {
+          "Muzzle": [
+            11.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            12.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_birdcage_flash_hider": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "sockets": {
+          "Muzzle": [
+            7.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            8.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_suppressor": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor",
+        "sockets": {
+          "Muzzle": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            25.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_duckbill": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "sockets": {
+          "Muzzle": [
+            10.86,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            11.86,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "muzzle_frame": {
+    "frame": "WPN_root_m",
+    "position": [
+      0.0008,
+      0.593942075,
+      0.03953
+    ],
+    "axis": "+Y",
+    "relative_scale": 0.01
+  },
+  "muzzle_proof": {
+    "CK12F": {
+      "mesh": "SM_CK12F_Choke.bin",
+      "approved": "20ca3f7ece3f959ac7ea8a00223f4de052831b7a07fd8aa23ca4f6d05e2d173a",
+      "rebuilt": "20ca3f7ece3f959ac7ea8a00223f4de052831b7a07fd8aa23ca4f6d05e2d173a",
+      "identical": true,
+      "high": 19766,
+      "low": 5154,
+      "sockets": {
+        "Muzzle": [
+          11.6,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          12.6,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BC12V": {
+      "mesh": "SM_BC12V_Birdcage.bin",
+      "approved": "9f8e8617495c924b49d43abf72b9d1cc4e8a474a7790db5870e962b396bba14f",
+      "rebuilt": "9f8e8617495c924b49d43abf72b9d1cc4e8a474a7790db5870e962b396bba14f",
+      "identical": true,
+      "high": 17688,
+      "low": 5768,
+      "sockets": {
+        "Muzzle": [
+          7.6,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          8.6,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "SV12X": {
+      "mesh": "SM_SV12X_Suppressor.bin",
+      "approved": "1a40fb6090b3490f9cff413ea84c3874995c80bdb7b56ce66f16af5351359686",
+      "rebuilt": "1a40fb6090b3490f9cff413ea84c3874995c80bdb7b56ce66f16af5351359686",
+      "identical": true,
+      "high": 29156,
+      "low": 9648,
+      "sockets": {
+        "Muzzle": [
+          24.0,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          25.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "SV12XLP": {
+      "mesh": "SM_SV12XLP_Suppressor.bin",
+      "approved": "358901939fa3021e97bb0874aaa4e2c669344c32c4404c485344c8d23f3b2104",
+      "rebuilt": "358901939fa3021e97bb0874aaa4e2c669344c32c4404c485344c8d23f3b2104",
+      "identical": true,
+      "high": 18478,
+      "low": 6348,
+      "sockets": {
+        "Muzzle": [
+          24.0,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          25.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "DB12W": {
+      "mesh": "SM_DB12W_Duckbill.bin",
+      "approved": "7039c5d0ab31c3e2aaf4e3cc97ab1da0f0605b15dda9e04fc64cde17a7e5a269",
+      "rebuilt": "7039c5d0ab31c3e2aaf4e3cc97ab1da0f0605b15dda9e04fc64cde17a7e5a269",
+      "identical": true,
+      "high": 19602,
+      "low": 5844,
+      "sockets": {
+        "Muzzle": [
+          10.86,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          11.86,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "muzzle_replay": "rebuild.py NewMuzzle --part muzzle",
+  "optic_rail": {
+    "WPN_root_m": [
+      0.0008,
+      0.06,
+      0.092
+    ],
+    "kv_seat": "M870",
+    "offset_z_cm": 0.15,
+    "holographic_x_cm": 1.386495,
+    "thermal_z_cm": 0.35,
+    "eoth_z_cm": 0
+  },
+  "qr_host": {
+    "retained": 1228,
+    "shared": 57377,
+    "slots": [
+      0,
+      1,
+      2
+    ],
+    "axis": [
+      [
+        -0.9999999949850957,
+        -3.085972930478591e-08,
+        8.342614252205977e-09
+      ],
+      [
+        2.0529541313099847e-07,
+        -0.9969174348414476,
+        -0.07845913366486587
+      ],
+      [
+        4.017286425609182e-09,
+        -0.07845917252586643,
+        0.9969173709347581
+      ],
+      [
+        0.0007982475074373092,
+        -0.34584532227897147,
+        0.7689934542397223
+      ]
+    ],
+    "front": 0.007000000252608107,
+    "fit": 567231,
+    "source": 575044,
+    "channels": [
+      "v",
+      "f",
+      "mat",
+      "n",
+      "uv0",
+      "uv1",
+      "uv2"
+    ],
+    "output": "SM_Saiga12K_qr_performance",
+    "slots_original": [
+      "MI_Part_b8044426f8b8",
+      "MI_Part_e688658cd872",
+      "MI_Part_c8b744138c73",
+      "MI_Part_43645040f7c4",
+      "MI_Part_5d5196432a15"
+    ],
+    "tri": 58714
+  },
+  "inputs": [
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_BC.png",
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_N_OpenGL.png",
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_ORM.png",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/BL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/BL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/FL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/FL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/RL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/RL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/angled.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/canted.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/prism.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/tactical_vertical.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/vertical.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL1.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL1.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL2.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/BL2.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL1.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL1.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL2.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/FL2.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL1.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL1.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL1.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL2.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL2.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/RL2.shift",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/angled.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/angled.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/angled.xyz",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/canted.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/canted.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/canted.xyz",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/mount_limits.json",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/parts.json",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/prism.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/prism.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/prism.xyz",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/tactical_vertical.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/tactical_vertical.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/tactical_vertical.xyz",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/vertical.bin",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/vertical.drop",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Source/vertical.xyz",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/jobs.json",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/published.json",
+    "FData/ArtProduction/S12KTacticalReview_20261220/Inputs/guard.npz",
+    "FData/ArtProduction/S12KTacticalReview_20261220/Inputs/shell.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/Mapping.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/QR.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/host.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Saiga/SM_Saiga12K_qr_performance.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Saiga/SM_Saiga12K_qr_performance.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Saiga/host.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/saved.json",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_KAG45M_Saiga12K_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_KAG45M_Saiga12K_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_KAG45M_Saiga12K_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_PRX7H_Saiga12K_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_PRX7H_Saiga12K_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_PRX7H_Saiga12K_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_HRX8M_Saiga12K_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_HRX8M_Saiga12K_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Saiga12K/SM_HRX8M_Saiga12K_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_angled.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_base.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_canted.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_drum.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_prism.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_tactical_vertical.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/contact_vertical.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/detail_final_saved.json",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_angled.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_base.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_canted.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_drum.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_prism.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_tactical_vertical.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/exit_vertical.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/S12K_GripR2_20261219/Motion/published.json",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_BC12V_Birdcage.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_CK12F_Choke.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_DB12W_Duckbill.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_SV12XLP_Suppressor.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_SV12X_Suppressor.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/hilo_build_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/pbr_bake_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/ue5_import_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Saiga12K/SM_SVF4K_Saiga12K_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Saiga12K/SM_SVF4K_Saiga12K_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Saiga12K/SM_SVF4K_Saiga12K_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Saiga12K/SM_VGR90S_Saiga12K_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Saiga12K/SM_VGR90S_Saiga12K_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Saiga12K/SM_VGR90S_Saiga12K_LOD2.fbx",
+    "FData/Content/ColdSteelData/gunsmith.json",
+    "FData/Content/Weapons/CantedGrip_20261220/Meshes/SM_KAG45M_Saiga12K.uasset",
+    "FData/Content/Weapons/PrismHandstop_20261220/Meshes/SM_PRX7H_Saiga12K.uasset",
+    "FData/Content/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_Saiga12K.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_2.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_2.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_2.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_2.uasset",
+    "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_SVF4K_Saiga12K.uasset",
+    "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_VGR90S_Saiga12K.uasset",
+    "Source/FPSGAME/Weapons/CantedGripAssets.h",
+    "Source/FPSGAME/Weapons/GripPoseLayer.cpp",
+    "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+    "Source/FPSGAME/Weapons/KVScopeAssets.h",
+    "Source/FPSGAME/Weapons/M4HandstopVisual.cpp",
+    "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp",
+    "Source/FPSGAME/Weapons/PrismHandstopAssets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/ResonanceData.inl",
+    "Source/FPSGAME/Weapons/ResonanceGripAssets.h",
+    "Source/FPSGAME/Weapons/ResonanceGripR2.inl",
+    "Source/FPSGAME/Weapons/Saiga12KAttachments.cpp",
+    "Source/FPSGAME/Weapons/Saiga12KAttachments.h",
+    "Source/FPSGAME/Weapons/Saiga12KMagazineAssets.cpp",
+    "Source/FPSGAME/Weapons/Saiga12KOpticVisual.cpp",
+    "Source/FPSGAME/Weapons/Saiga12KWeaponAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/ShotgunBirdcageAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunChokeAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunDuckbillAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunSuppressorAssets.h",
+    "Source/FPSGAME/Weapons/SmartMarkerLauncher.h",
+    "Source/FPSGAME/Weapons/Super90ForegripAssets.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/TacticalDeviceVariants.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeVisual.cpp",
+    "Source/FPSGAME/Weapons/VerticalGripAssets.h",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/fittings.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/rebuild.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/adapt.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/align.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/comp.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/export_kit.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_common.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_mikk.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_uv_packer.py",
+    "Tools/Weapons/RedLaser_20261219/nest.py",
+    "Tools/Weapons/S12KDirectFit_20261220/author_ue.py",
+    "Tools/Weapons/S12KDirectFit_20261220/core.py",
+    "Tools/Weapons/S12KDirectFit_20261220/model.py",
+    "Tools/Weapons/S12KDirectFit_20261220/publish.ps1",
+    "Tools/Weapons/S12KDirectFit_20261220/publish.py",
+    "Tools/Weapons/S12KDirectFit_20261220/r3.py",
+    "Tools/Weapons/S12KDirectFit_20261220/save.py",
+    "Tools/Weapons/S12KDirectFit_20261220/shape.py",
+    "Tools/Weapons/S12KDirectFit_20261220/tangents.py",
+    "Tools/Weapons/S12KDirectFit_20261220/ue_base.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step1_build_shotgun_muzzles_hilo.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step2_bake_shotgun_muzzles_4k_pbr.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step4_import_shotgun_muzzles_ue5.py"
+  ],
+  "replay": "fittings.py NewFit --gun SG04",
+  "source_sha256": {
+    "Tools/Weapons/S12KDirectFit_20261220/core.py": "a4d514c1bab7980402b591d9b96d8f71a32d376d974ef883f6aa783ceee6e38f",
+    "Tools/Weapons/S12KDirectFit_20261220/shape.py": "9ea336635d739f504159aee93342d1fd2062030b9ffc68a7dbc259160d8293fa",
+    "Tools/Weapons/S12KDirectFit_20261220/model.py": "153a27bbbcf15d927a5183efa110ee7b5ca2ab23081ac953e861221fd900fdfa",
+    "Tools/Weapons/S12KDirectFit_20261220/r3.py": "335ff4e8f1d636d58dac92d738b6836c230bbdeefec3e2a6367045dbe9b1310f",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/jobs.json": "7e47b74bb76210268d7c429ff6c803cff5cb5c60667b9723e067d790ea07eeff",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/RL1.bin": "c91e843b78f7f77f2e323eebe34fb33b1f69184196fd833a9793405da7367f57",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/RL2.bin": "124359aafd02aba94eb676ecc9157b86af8a1f327bf829004687d90ccf8c6e81",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/BL1.bin": "9116050afd4529dba147d893a3b95efd092ab007f4433954d5137343cf5809ff",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/BL2.bin": "79f09040d55fe97d8addf2d84755e1461feaea1311cf573107dd1fc0a095a88b",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/FL1.bin": "8042917624a9c73ce58ce880845293a18b2c2c031e1fd6dc1a72fea4fda1e15f",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/FL2.bin": "fdb46feb24089166b90662dbc17f754ed8edc09d1547118aaf89c740dc95c139",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/vertical.bin": "aafd4cb096ba5851da89044bcdfa09424a800407e82f4526a9fefdac12ed5a0e",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/tactical_vertical.bin": "15354967543b30c40a864911b084d0898958d31fbe63e3015fdb406374cb6a30",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/prism.bin": "de0dca048ef55a8cece4787d598ab32c89005d86f231c9dbcdbb32dd16f38213",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/angled.bin": "00fcb24a3b42d8e12daa5194351f6d7aa4581e64a2e3cf749e13bcbaadd8d3e7",
+    "FData/ArtProduction/S12KDirectFit_20261220/Game_R3/Input/canted.bin": "6899fa3a0d7024e1050efe1c7b70d229c7d16a1acf280d5d3a090fb71789704a",
+    "FData/ArtProduction/S12KTacticalReview_20261220/Inputs/shell.npz": "42547c74af6fe9ce7d39145ffd62e161910f76ffe71440fa3782c2ddf090f79d",
+    "FData/ArtProduction/S12KTacticalReview_20261220/Inputs/guard.npz": "9019e429b7b6776ef42258371712238c1b2839298eb835de011ac5142b424f4f",
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_BC.png": "eb6b4a856e4d0f3dcc29156cf1f15d16ba2e8430e3b6f03f8fa464e11931212e",
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_ORM.png": "bdf5081f09155cf2220db4fdc3dca71f626b6a05013b76903e2fe3bbf703d124",
+    "FData/ArtProduction/QBZ191TacticalSeat_20261219/Contact_R1/Source/Textures/T_Q191_Seat_N_OpenGL.png": "49f2a48e4965b9c1d0c212e355eae44e7a061de579c794266b8d6e4151872ba3"
+  },
+  "comparison": {
+    "resource_hashes": {
+      "mount_limits.json": {
+        "approved": "3b5f745ebf937a888c25de17c5b4259ce202ae388393bfa9ab5ac1260edc4bc9",
+        "rebuilt": "3b5f745ebf937a888c25de17c5b4259ce202ae388393bfa9ab5ac1260edc4bc9",
+        "identical": true
+      },
+      "parts.json": {
+        "approved": "9dbc8578fc1ca649147d468391711464f8161ae64e4a5fe262c249d15d1deaea",
+        "rebuilt": "9dbc8578fc1ca649147d468391711464f8161ae64e4a5fe262c249d15d1deaea",
+        "identical": true
+      },
+      "RL1.bin": {
+        "approved": "e0350a921ccbdf6ee3e6f497277b56562a924a520a6d33487cf7540dfe014af4",
+        "rebuilt": "f2aaf748eba6da407f209fe35a4a2321126ef25fdebd25d2af6024318b8c96b2",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "RL1.drop": {
+        "approved": "b57f1de3191e8ec930637d0bc7f48199937e3ffe94ee579d5d1697b8fc49ccb9",
+        "rebuilt": "b57f1de3191e8ec930637d0bc7f48199937e3ffe94ee579d5d1697b8fc49ccb9",
+        "identical": true
+      },
+      "RL1.shift": {
+        "approved": "f36449a9e9f968412a2c9b49b5c58610be15754d4a4a0a776a070b9752073fc8",
+        "rebuilt": "f36449a9e9f968412a2c9b49b5c58610be15754d4a4a0a776a070b9752073fc8",
+        "identical": true
+      },
+      "RL2.bin": {
+        "approved": "efd9066563c563d7a65c78dd8824e8da54ee38219eed4dcdf31d33e654d5ed6a",
+        "rebuilt": "25c9ec24ebf5923a4eb5d84b6f9374a7f695465628c56abf76238b649cf3f9ad",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "RL2.drop": {
+        "approved": "7f2ebd0aea7c51f2851370efed8c1fa7cb54be71e28bd182783d9b06c66ec0a2",
+        "rebuilt": "7f2ebd0aea7c51f2851370efed8c1fa7cb54be71e28bd182783d9b06c66ec0a2",
+        "identical": true
+      },
+      "RL2.shift": {
+        "approved": "c78c31860c1866e508215d0426a89c968f2cffafaf221e140d016dd42e878b41",
+        "rebuilt": "c78c31860c1866e508215d0426a89c968f2cffafaf221e140d016dd42e878b41",
+        "identical": true
+      },
+      "BL1.bin": {
+        "approved": "0d3632be4226e7fb2669fd702202463b9487187a64ec194282d8c9e96a15ff62",
+        "rebuilt": "62542b9cfbd5612d32e06f7b8f9dc96187da97b864eb70348e9b9dd9ee33ee6c",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "BL1.drop": {
+        "approved": "46a379db82510852bb9bf91d11c6b91ffb859ec5b53478ad84f25a8af13bcadc",
+        "rebuilt": "46a379db82510852bb9bf91d11c6b91ffb859ec5b53478ad84f25a8af13bcadc",
+        "identical": true
+      },
+      "BL1.shift": {
+        "approved": "9d902c5ac6c1cc183728802b6eca1a21a2122474010be6fb0a0e48e024a144d2",
+        "rebuilt": "9d902c5ac6c1cc183728802b6eca1a21a2122474010be6fb0a0e48e024a144d2",
+        "identical": true
+      },
+      "BL2.bin": {
+        "approved": "d4a0b514e359ac59cf098699653f6cd59e31a52b19057a8de58f300348617617",
+        "rebuilt": "394b99eb31e7646f72aeb47d2d762286ad9a2153178a8989280f184d61f47185",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "BL2.drop": {
+        "approved": "46a379db82510852bb9bf91d11c6b91ffb859ec5b53478ad84f25a8af13bcadc",
+        "rebuilt": "46a379db82510852bb9bf91d11c6b91ffb859ec5b53478ad84f25a8af13bcadc",
+        "identical": true
+      },
+      "BL2.shift": {
+        "approved": "ac136a5742b15320d4441a2ee876f5770f47552a16b62d961322a8ffde42786d",
+        "rebuilt": "ac136a5742b15320d4441a2ee876f5770f47552a16b62d961322a8ffde42786d",
+        "identical": true
+      },
+      "FL1.bin": {
+        "approved": "fda2f59c24de4397ce502e75de1cd6fea5959a65f28a5ae8952d4d41259a9d42",
+        "rebuilt": "9aaaabe7c1790e32aec9b7138fcb24169c4aadde4fd5dc321bee522a440910df",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "FL1.drop": {
+        "approved": "99f4e41608069e321f97c43aadb3b1e79d067d0696b675221db49d43d3ac1282",
+        "rebuilt": "99f4e41608069e321f97c43aadb3b1e79d067d0696b675221db49d43d3ac1282",
+        "identical": true
+      },
+      "FL1.shift": {
+        "approved": "bbb29c0463fccf89b6844cca427594f13543d82e7827fef3219ebaf6af3cc685",
+        "rebuilt": "bbb29c0463fccf89b6844cca427594f13543d82e7827fef3219ebaf6af3cc685",
+        "identical": true
+      },
+      "FL2.bin": {
+        "approved": "65abf364337fc96382ef198513a9f1586d92f1fec98a4dcf2d587f1a695f27a4",
+        "rebuilt": "1033f84b1e95ed7ebb7b9b8e8fa612210974a405e3d905b67713de2962e2260c",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "FL2.drop": {
+        "approved": "06b2b783af313751a7523c592fc4f38a7675e8d7831980a42c9fc5b05651be54",
+        "rebuilt": "06b2b783af313751a7523c592fc4f38a7675e8d7831980a42c9fc5b05651be54",
+        "identical": true
+      },
+      "FL2.shift": {
+        "approved": "f5dbe9c7daf13af7ea61ebb80fe0e149e2303cdcc1067285654d938262b13b9e",
+        "rebuilt": "f5dbe9c7daf13af7ea61ebb80fe0e149e2303cdcc1067285654d938262b13b9e",
+        "identical": true
+      },
+      "vertical.bin": {
+        "approved": "afea948919492ebd1eeadbfdc6177b19ee156e15dc18b91d02379cf0411f3dc9",
+        "rebuilt": "8df11d95ddb525712ad98d47ee2a618c3af7e10984ab67e75a65e9b11326c232",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "vertical.drop": {
+        "approved": "a0d4a5484df65d3357c048f25e95aac8422f75a626475f5024ae8e99482259b6",
+        "rebuilt": "a0d4a5484df65d3357c048f25e95aac8422f75a626475f5024ae8e99482259b6",
+        "identical": true
+      },
+      "vertical.xyz": {
+        "approved": "f726b1f0c5bd388ae79c6e27515c45221b0f02eca3bfdc19af4cf1cd49419276",
+        "rebuilt": "f726b1f0c5bd388ae79c6e27515c45221b0f02eca3bfdc19af4cf1cd49419276",
+        "identical": true
+      },
+      "tactical_vertical.bin": {
+        "approved": "bfd5283b9683538d696f559971c98460146b3ccf3bc76dee738ca6e94da21d69",
+        "rebuilt": "0741c992cc2325a3eab3e4ac4880a4711bb420a72261e2226243165a17c2204e",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "tactical_vertical.drop": {
+        "approved": "0313655489d1fdb9bff0a9c60d4cbc5517ecda8e7f9b70e7cf03a31b304c460a",
+        "rebuilt": "0313655489d1fdb9bff0a9c60d4cbc5517ecda8e7f9b70e7cf03a31b304c460a",
+        "identical": true
+      },
+      "tactical_vertical.xyz": {
+        "approved": "edbaf82d6d6f4da35a83b6bc09c1a784cc569e4dd600f0aae97fecfdd49f3a8f",
+        "rebuilt": "edbaf82d6d6f4da35a83b6bc09c1a784cc569e4dd600f0aae97fecfdd49f3a8f",
+        "identical": true
+      },
+      "prism.bin": {
+        "approved": "c33e9455dd3e76781099e51d663b804bc4707218c34a0ca5923ee23864bf6985",
+        "rebuilt": "2aeadf2271e6bcdaba1a26a1dd11e379da4fdd07858a3645682730cb3a216ed8",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "prism.drop": {
+        "approved": "a848a8a204bae34338cf1453a00d72a452f67f16dbfdbaec925e63875710b651",
+        "rebuilt": "a848a8a204bae34338cf1453a00d72a452f67f16dbfdbaec925e63875710b651",
+        "identical": true
+      },
+      "prism.xyz": {
+        "approved": "29f359fa3b02cb519081528bd4234a7effd4f15a76fc1904d881e7018c6a0cf2",
+        "rebuilt": "29f359fa3b02cb519081528bd4234a7effd4f15a76fc1904d881e7018c6a0cf2",
+        "identical": true
+      },
+      "angled.bin": {
+        "approved": "3ab7389005c2670438c0e70b6e7966c4a4b855b5bbd78fcc39c9121f12c8d693",
+        "rebuilt": "0b559cddfd66d96bf9056f4efe08e639d413be97e787d0b6a7d3fa7ccfb95419",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "angled.drop": {
+        "approved": "b41a7117657af9b04266092eadf202db72c30200ee833bc1ff182d2c5738a220",
+        "rebuilt": "b41a7117657af9b04266092eadf202db72c30200ee833bc1ff182d2c5738a220",
+        "identical": true
+      },
+      "angled.xyz": {
+        "approved": "3e43f3e69c905d7311b625223db248a91c0fc5d22d8dbc45b496590a2b4fc731",
+        "rebuilt": "3e43f3e69c905d7311b625223db248a91c0fc5d22d8dbc45b496590a2b4fc731",
+        "identical": true
+      },
+      "canted.bin": {
+        "approved": "da892adb16d223db5f8d055925c38ad37264e8577fb5caf0d617577e352851fb",
+        "rebuilt": "da66c27aec51189adb930e08b5a70ffa188d42ce8863599a8aff5f0e1e83db1d",
+        "identical": false,
+        "equal_oriented_geometry": true
+      },
+      "canted.drop": {
+        "approved": "e1c03667c725e0720729c80c0a3789da23e3feb0ea47a59a386b347407471f3a",
+        "rebuilt": "e1c03667c725e0720729c80c0a3789da23e3feb0ea47a59a386b347407471f3a",
+        "identical": true
+      },
+      "canted.xyz": {
+        "approved": "5fbc4b6a7f2b79c503d2b3bb3ea660728967ddb600ead227465ef5a7be0e78a6",
+        "rebuilt": "5fbc4b6a7f2b79c503d2b3bb3ea660728967ddb600ead227465ef5a7be0e78a6",
+        "identical": true
+      }
+    },
+    "byte_matches": 24,
+    "oriented_mesh_matches": 11
+  },
+  "runtime_tested": false
+}

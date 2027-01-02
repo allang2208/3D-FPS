@@ -26,9 +26,9 @@ Restore order (also chained by the root `run_install.ps1` → `install_current_u
   - `AzureDragonClawDustV10.hlsl` → `M_AzureDragonClawDustV10` (expiry motes on C++ camera-facing quads);
   - `M_AzureDragonClawDepthV10` (two-sided opaque, custom depth follower only), the skeletal mesh, skeleton and gesture.
   - Overlays are alpha-blended (`build_overlay`, HLSL returns float4 emissive + opacity).
-- `run_install.ps1` — bridge when an editor is open, background commandlet otherwise; preserves dirty/unowned
+- `run_install.ps1` — requires explicit -Publish and the V4.2 commandlet queue. Preserves dirty/unowned
   assets and a running PIE. `-Script install_textures_ue.py` for the textures.
-- `run_build.ps1` — background native builds (Game / Editor) with DLL-in-use protection.
+- `run_build.ps1` — V4.2 queued FPSGAMEEditor only.
 - `ExportFab/rig.json` — bone/triangle/key manifest read by the installer.
 
 Retired 2026-10-07 to `trash/azure-dragon-retired-20261007` (manifest `Docs/Publication/AzureDragon20261007`):

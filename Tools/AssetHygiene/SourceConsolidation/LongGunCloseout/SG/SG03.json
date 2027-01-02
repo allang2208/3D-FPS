@@ -1,0 +1,709 @@
+{
+  "gun": "SG03",
+  "id": "ue_m870",
+  "family": "M870",
+  "mount_options": {
+    "optic": [
+      "false",
+      "holographic",
+      "eoth_holographic",
+      "panoramic_red_dot",
+      "prism_scope_2x",
+      "lpvo_1_6x",
+      "kv_scope_4x",
+      "thermal_scope"
+    ],
+    "muzzle": [
+      "false",
+      "shotgun_choke",
+      "shotgun_birdcage_flash_hider",
+      "shotgun_suppressor",
+      "shotgun_duckbill"
+    ],
+    "underbarrel": [
+      "false",
+      "vertical_foregrip",
+      "canted_foregrip",
+      "tactical_vertical_foregrip",
+      "prism_handstop",
+      "angled_foregrip"
+    ],
+    "stock": [
+      "false",
+      "skeleton",
+      "core_stock",
+      "qr_performance",
+      "tactical_telescopic",
+      "legendary_adjustable_tactical_stock"
+    ],
+    "magazine": [
+      "false",
+      "m870_tube_extension"
+    ],
+    "reload_device": [
+      "false",
+      "super90_tube_loader"
+    ],
+    "tactical": [
+      "false",
+      "laser",
+      "flashlight",
+      "secondary_shield",
+      "blessed_laser"
+    ],
+    "trigger": [
+      "false",
+      "m870_lightweight_trigger_kit"
+    ]
+  },
+  "excluded": [
+    "smart_marker_launcher"
+  ],
+  "option_count_without_factory": 28,
+  "grip_bone": "WPN_bolt",
+  "grips": {
+    "vertical_foregrip": {
+      "geometry": "/Game/Weapons/VerticalGrips_20261220/Meshes/SM_VGR90S_M870",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_VGR90S_M870/SM_VGR90S_M870_LOD0.fbx",
+      "pose": "vertical"
+    },
+    "tactical_vertical_foregrip": {
+      "geometry": "/Game/Weapons/VerticalGrips_20261220/Meshes/SM_SVF4K_M870",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_SVF4K_M870/SM_SVF4K_M870_LOD0.fbx",
+      "pose": "vertical"
+    },
+    "canted_foregrip": {
+      "geometry": "/Game/Weapons/CantedGrip_20261220/Meshes/SM_KAG45M_M870",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_KAG45M_M870/SM_KAG45M_M870_LOD0.fbx",
+      "pose": "canted"
+    },
+    "angled_foregrip": {
+      "geometry": "/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_M870",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_HRX8M_M870/SM_HRX8M_M870_LOD0.fbx",
+      "pose": "angled"
+    },
+    "prism_handstop": {
+      "geometry": "/Game/Weapons/PrismHandstop_20261220/Meshes/SM_PRX7H_M870",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_PRX7H_M870/SM_PRX7H_M870_LOD0.fbx",
+      "pose": "prism"
+    }
+  },
+  "devices": {
+    "1": {
+      "laser": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1",
+      "blessed_laser": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1",
+      "flashlight": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1",
+      "secondary_shield": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1"
+    }
+  },
+  "retire": [
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_HRX8M_M870.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_KAG45M_M870.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_VGR90S_M870.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_SVF4K_M870.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_PRX7H_M870.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_FL01_M870_1.uasset"
+  ],
+  "magazine_muzzles": {
+    "false": {
+      "false": null,
+      "shotgun_choke": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "sockets": {
+          "Muzzle": [
+            11.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            12.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_birdcage_flash_hider": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "sockets": {
+          "Muzzle": [
+            7.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            8.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_suppressor": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor",
+        "sockets": {
+          "Muzzle": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            25.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_duckbill": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "sockets": {
+          "Muzzle": [
+            10.86,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            11.86,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "m870_tube_extension": {
+      "false": null,
+      "shotgun_choke": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke",
+        "sockets": {
+          "Muzzle": [
+            11.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            12.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_birdcage_flash_hider": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage",
+        "sockets": {
+          "Muzzle": [
+            7.6,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            8.6,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_suppressor": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12XLP_Suppressor",
+        "sockets": {
+          "Muzzle": [
+            24.0,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            25.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "shotgun_duckbill": {
+        "package": "/Game/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill",
+        "sockets": {
+          "Muzzle": [
+            10.86,
+            0.0,
+            0.0
+          ],
+          "AimGuide": [
+            11.86,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  },
+  "muzzle_frame": {
+    "frame": "component_cm",
+    "position": [
+      0,
+      -50.9051,
+      -73.0469
+    ],
+    "axis": "-Y"
+  },
+  "muzzle_proof": {
+    "CK12F": {
+      "mesh": "SM_CK12F_Choke.bin",
+      "approved": "20ca3f7ece3f959ac7ea8a00223f4de052831b7a07fd8aa23ca4f6d05e2d173a",
+      "rebuilt": "20ca3f7ece3f959ac7ea8a00223f4de052831b7a07fd8aa23ca4f6d05e2d173a",
+      "identical": true,
+      "high": 19766,
+      "low": 5154,
+      "sockets": {
+        "Muzzle": [
+          11.6,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          12.6,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "BC12V": {
+      "mesh": "SM_BC12V_Birdcage.bin",
+      "approved": "9f8e8617495c924b49d43abf72b9d1cc4e8a474a7790db5870e962b396bba14f",
+      "rebuilt": "9f8e8617495c924b49d43abf72b9d1cc4e8a474a7790db5870e962b396bba14f",
+      "identical": true,
+      "high": 17688,
+      "low": 5768,
+      "sockets": {
+        "Muzzle": [
+          7.6,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          8.6,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "SV12X": {
+      "mesh": "SM_SV12X_Suppressor.bin",
+      "approved": "1a40fb6090b3490f9cff413ea84c3874995c80bdb7b56ce66f16af5351359686",
+      "rebuilt": "1a40fb6090b3490f9cff413ea84c3874995c80bdb7b56ce66f16af5351359686",
+      "identical": true,
+      "high": 29156,
+      "low": 9648,
+      "sockets": {
+        "Muzzle": [
+          24.0,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          25.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "SV12XLP": {
+      "mesh": "SM_SV12XLP_Suppressor.bin",
+      "approved": "358901939fa3021e97bb0874aaa4e2c669344c32c4404c485344c8d23f3b2104",
+      "rebuilt": "358901939fa3021e97bb0874aaa4e2c669344c32c4404c485344c8d23f3b2104",
+      "identical": true,
+      "high": 18478,
+      "low": 6348,
+      "sockets": {
+        "Muzzle": [
+          24.0,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          25.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "DB12W": {
+      "mesh": "SM_DB12W_Duckbill.bin",
+      "approved": "7039c5d0ab31c3e2aaf4e3cc97ab1da0f0605b15dda9e04fc64cde17a7e5a269",
+      "rebuilt": "7039c5d0ab31c3e2aaf4e3cc97ab1da0f0605b15dda9e04fc64cde17a7e5a269",
+      "identical": true,
+      "high": 19602,
+      "low": 5844,
+      "sockets": {
+        "Muzzle": [
+          10.86,
+          0.0,
+          0.0
+        ],
+        "AimGuide": [
+          11.86,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "muzzle_replay": "rebuild.py NewMuzzle --part muzzle",
+  "optic_rail": {
+    "component_cm": [
+      0,
+      1.88748126,
+      -70.752369
+    ],
+    "kv_seat": "M870",
+    "offset_z_cm": 0.15,
+    "holographic_x_cm": 1.386495,
+    "eoth_lpvo_thermal_z_cm": 0
+  },
+  "qr_host": {
+    "retained": 3184,
+    "shared": 57377,
+    "slots": [
+      0,
+      1,
+      2
+    ],
+    "axis": [
+      [
+        0.9999999735282865,
+        6.09881118195193e-08,
+        -1.087275609145614e-08
+      ],
+      [
+        -2.8452921159516406e-07,
+        0.9996573772148152,
+        0.026176910002494336
+      ],
+      [
+        -5.107973532613659e-10,
+        -0.026176875868121008,
+        0.9996573708735268
+      ],
+      [
+        1.7735730336934847e-06,
+        0.043871399742885675,
+        -0.013403557619589723
+      ]
+    ],
+    "front": 0.008499953219291034,
+    "fit": 563902,
+    "source": 567262,
+    "channels": [
+      "v",
+      "f",
+      "mat",
+      "n",
+      "uv0",
+      "uv1",
+      "uv2"
+    ],
+    "output": "SM_M870_qr_performance",
+    "slots_original": [
+      "MI_M4_R01_furniture_af9919e918",
+      "MI_M4_R01_furniture_cfcd352b03",
+      "M_Stock_Rubber",
+      "M_M870_AdapterSteel",
+      "M_M870_AdapterSteel_4"
+    ],
+    "tri": 60561
+  },
+  "old_packages": {
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_HRX8M_M870.uasset": {
+      "old": "036ca7830507e25cfaee122ace2798ff4480f731e1a131c2982cb31d8e7ff20e",
+      "new": "9d1f7e1092cff506d60eb552f6be20f64882a3f71b48f7444e1260d48d87a911",
+      "replacement": "FData/Content/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_M870.uasset"
+    },
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_KAG45M_M870.uasset": {
+      "old": "9398ae05df3489197b63abf7ba1bed842c87c4774b44f43efb52bd514699af1d",
+      "new": "ccb3e9262c42a164ddc8b3cc95ccc63cdf221caadff4444aaa8fd0a572b7edaf",
+      "replacement": "FData/Content/Weapons/CantedGrip_20261220/Meshes/SM_KAG45M_M870.uasset"
+    },
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_VGR90S_M870.uasset": {
+      "old": "5bc760a48a7a35434a50aa517bab71aca5921bb943f95b732714291f8d0788e8",
+      "new": "5264bd860ac1ddc8cf52c810cc257f80d87dc907d320753827c511c7702983ce",
+      "replacement": "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_VGR90S_M870.uasset"
+    },
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_SVF4K_M870.uasset": {
+      "old": "984fb7818549e7e22ca4fb6e2582bc0ad564e1c02ed990006759ce506ae7e51d",
+      "new": "e6cc279a658cd423f8a150209ff97c2c2cfce730789eb8d879f8cf70e2a5def1",
+      "replacement": "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_SVF4K_M870.uasset"
+    },
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_PRX7H_M870.uasset": {
+      "old": "f6f6eab05736db97aa289375eacffaa752caa6c218586d23982880f69fa2fa7c",
+      "new": "cee04fee91aba45c33691edcff83952379a7a3b13f0b1a422f49335e1b9f12dc",
+      "replacement": "FData/Content/Weapons/PrismHandstop_20261220/Meshes/SM_PRX7H_M870.uasset"
+    },
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Backup_PreFix6_20261222/SM_FL01_M870_1.uasset": {
+      "old": "8a76945f145de140bf93512c9b5b8e4ca9eef95b9d8222ac068a39c6ed2b6871",
+      "new": "3cb7582650949ec961e12751b6bb4bec5597b7033f0eed4a9fa732df11e8ff1a",
+      "replacement": "FData/Content/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1.uasset"
+    }
+  },
+  "deferred_tail": [
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Backup_SpeedloaderTailFix_20261226/A_M870_MW19_loader_normal.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Backup_SpeedloaderTailFix_20261226/A_M870_MW19_loader_empty.uasset",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Backup_SpeedloaderTailFix_20261226/A_M870_MW19_grip_vertical.uasset"
+  ],
+  "inputs": [
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/Mapping.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/QR.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/Core/host.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/M870/SM_M870_qr_performance.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/M870/SM_M870_qr_performance.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/M870/host.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/saved.json",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/KAG45M_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FL01_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Backup_SpeedloaderTailFix_20261226/backup_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Backup_SpeedloaderTailFix_20261226/ue_tail_fix_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/FL01_M870_1/SM_FL01_M870_1_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/FL01_M870_1/SM_FL01_M870_1_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/FL01_M870_1/SM_FL01_M870_1_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_HRX8M_M870/SM_HRX8M_M870_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_HRX8M_M870/SM_HRX8M_M870_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_HRX8M_M870/SM_HRX8M_M870_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_KAG45M_M870/SM_KAG45M_M870_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_KAG45M_M870/SM_KAG45M_M870_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_KAG45M_M870/SM_KAG45M_M870_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_PRX7H_M870/SM_PRX7H_M870_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_PRX7H_M870/SM_PRX7H_M870_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_PRX7H_M870/SM_PRX7H_M870_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_SVF4K_M870/SM_SVF4K_M870_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_SVF4K_M870/SM_SVF4K_M870_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_SVF4K_M870/SM_SVF4K_M870_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_VGR90S_M870/SM_VGR90S_M870_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_VGR90S_M870/SM_VGR90S_M870_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/SM_VGR90S_M870/SM_VGR90S_M870_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/attachments_fix_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Game_R1/Attachments_Fix/ue_attachments_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/MannyRig/SK_M870_MW19_Manny.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/MannyRig/SK_M870_MW19_Manny.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/M870_Speedloader_Hero_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SK_M870_Speedloader_Hero_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SK_M870_Speedloader_Hero_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SK_M870_Speedloader_Hero_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_LoaderGuide_Hero_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_LoaderGuide_Hero_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_LoaderGuide_Hero_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_Speedloader_Dropped_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_Speedloader_Dropped_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/SM_M870_Speedloader_Dropped_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/speedloader_hero_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M870_MW19_GMod_20261221/Speedloader_Hero_20261222/ue_plan_b_import_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/PRX7H_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/HRX8M_Compact_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_BC12V_Birdcage.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_CK12F_Choke.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_DB12W_Duckbill.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_SV12XLP_Suppressor.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/Meshes/SM_SV12X_Suppressor.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/hilo_build_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/pbr_bake_manifest.json",
+    "FData/ArtProduction/SourceAssets/Weapons/ShotgunMuzzles_20261226/Model_R2/ue5_import_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/VerticalGrips_Master.blend",
+    "FData/Content/ColdSteelData/gunsmith.json",
+    "FData/Content/Weapons/CantedGrip_20261220/Meshes/SM_KAG45M_M870.uasset",
+    "FData/Content/Weapons/M870_MW19_20261222/Speedloader/SM_M870_Speedloader_Dropped.uasset",
+    "FData/Content/Weapons/PrismHandstop_20261220/Meshes/SM_PRX7H_M870.uasset",
+    "FData/Content/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_M870.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_BC12V_Birdcage.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_CK12F_Choke.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_DB12W_Duckbill.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12XLP_Suppressor.uasset",
+    "FData/Content/Weapons/ShotgunMuzzles_20261226/Meshes/SM_SV12X_Suppressor.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1.uasset",
+    "FData/Content/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1.uasset",
+    "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_SVF4K_M870.uasset",
+    "FData/Content/Weapons/VerticalGrips_20261220/Meshes/SM_VGR90S_M870.uasset",
+    "Source/FPSGAME/Weapons/CantedGripAssets.h",
+    "Source/FPSGAME/Weapons/GripPoseLayer.cpp",
+    "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+    "Source/FPSGAME/Weapons/KVScopeAssets.h",
+    "Source/FPSGAME/Weapons/M4HandstopVisual.cpp",
+    "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp",
+    "Source/FPSGAME/Weapons/M870FurnitureAssets.cpp",
+    "Source/FPSGAME/Weapons/M870MW19Assets.h",
+    "Source/FPSGAME/Weapons/M870OpticVisual.cpp",
+    "Source/FPSGAME/Weapons/M870TacticalAssets.cpp",
+    "Source/FPSGAME/Weapons/M870TubeMagazineAssets.cpp",
+    "Source/FPSGAME/Weapons/M870TubeMagazineAssets.h",
+    "Source/FPSGAME/Weapons/PrismHandstopAssets.h",
+    "Source/FPSGAME/Weapons/ResonanceData.inl",
+    "Source/FPSGAME/Weapons/ResonanceGripAssets.h",
+    "Source/FPSGAME/Weapons/ResonanceGripR2.inl",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/ShotgunBirdcageAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunChokeAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunDuckbillAssets.h",
+    "Source/FPSGAME/Weapons/ShotgunSuppressorAssets.h",
+    "Source/FPSGAME/Weapons/SmartMarkerLauncher.h",
+    "Source/FPSGAME/Weapons/Super90ForegripAssets.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/TacticalDeviceVariants.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeVisual.cpp",
+    "Source/FPSGAME/Weapons/VerticalGripAssets.h",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/fittings.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/rebuild.py",
+    "Tools/M870_MW19_Game_20261222/build_m870_attachments_fix.py",
+    "Tools/M870_MW19_Game_20261222/fix_vertical_grip_thumb.py",
+    "Tools/M870_MW19_Game_20261222/import_attachments_fix.py",
+    "Tools/M870_MW19_Game_20261222/import_speedloader_tail_fix_ue.py",
+    "Tools/M870_MW19_Game_20261222/upgrade_m870_speedloader_cod.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/adapt.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/align.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/comp.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/export_kit.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_common.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_mikk.py",
+    "Tools/Weapons/LMG201Upgrade_V3_20261221/lmg201_v3_uv_packer.py",
+    "Tools/Weapons/RedLaser_20261219/nest.py",
+    "Tools/Weapons/ResonanceGrip_20261220/Model_R2/rg_tangents.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step1_build_shotgun_muzzles_hilo.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step2_bake_shotgun_muzzles_4k_pbr.py",
+    "Tools/Weapons/ShotgunMuzzles_20261226/step4_import_shotgun_muzzles_ue5.py"
+  ],
+  "replay": "fittings.py NewFit --gun SG03",
+  "source_sha256": {
+    "Tools/M870_MW19_Game_20261222/build_m870_attachments_fix.py": "9f581ab06b6ec1ad053f51e69e189ee9374e6beb4c9cfa8343b06c3f78aa29b8",
+    "Tools/Weapons/ResonanceGrip_20261220/Model_R2/rg_tangents.py": "e361a6c896c2b59bcf7b81327e8fbdc3e8c31461c67500a01b2749103819e86e",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FL01_manifest.json": "ba1156cdd745e97e820825b6b8176255b2281f20303961ca63b0b634b7505347",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD0.fbx": "253ca56d0ce9827a60a0765c4763a2cce19e85ae08a8d00cab57aca74c713ba3",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD1.fbx": "694df2e244940e608ab186907a15f72a1d5d061d1181a4485ffe864f796a3585",
+    "FData/ArtProduction/SourceAssets/Weapons/Flashlight_20261220/Model_R2/FBX/M870_1/SM_FL01_M870_1_LOD2.fbx": "9f506c584b1075efc4c36a248b909479a787b3c8649042f4674581fbe577a85a",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/HRX8M_Compact_Master.blend": "849b099a6f4c5acd68299c6e2f607bdee60c266a5bd1bc0740a392099654114f",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/KAG45M_Master.blend": "67bc5011ac8bd3b1b9181753fbbb084cb5e68f8b8fd90009c37808c1930ee27f",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/VerticalGrips_Master.blend": "200449fff5065345632fe3921594581a532fb03677ee471d57bfcffee0727ac1",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/PRX7H_Master.blend": "0971cb814b00b902f50855e09528c56f5d371f9aef48edb41a82480f29293192"
+  },
+  "comparison": {
+    "metadata": true,
+    "fbx_buffers": {
+      "FL01_M870_1/SM_FL01_M870_1_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 2.384185791015625e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.7881393432617188e-07
+        },
+        "reference_sha256": "7802ee24553c177cd8a948d42aeba74d12f941ce95895eca01646bedc909a1d6",
+        "rebuilt_sha256": "04e6f03650ec728cf28022e95cd958a2e506bd842f52316371dd28bf9977e929"
+      },
+      "FL01_M870_1/SM_FL01_M870_1_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.1920928955078125e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.7881393432617188e-07
+        },
+        "reference_sha256": "53b05eeaefa267344d2cd3f8639e08064a5d1949aa5d05a6fd6cfc9ab3c6c8fe",
+        "rebuilt_sha256": "cf6547851230bb9e4d0c0b2cdc9aebe5ddbe34144362341b5c80377be45f1b20"
+      },
+      "FL01_M870_1/SM_FL01_M870_1_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.1920928955078125e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "97d04754323c0a02939c04b955846e352ab7c38f9b8fe17bbf82c0f940f98d78",
+        "rebuilt_sha256": "63e551c595acf25ee6e10b4fe616233b7b46e3284817e2952b06dd7e28b83ad5"
+      },
+      "SM_HRX8M_M870/SM_HRX8M_M870_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "2bf5e6f30b46be5ce9f19edf20b6bf73185ab67c716fbf54a6ecb9d1305a47f2",
+        "rebuilt_sha256": "d69d00701fb37bea00ad11b0819959c56b5a9594ac1ed4af56a08efefcfb6cbc"
+      },
+      "SM_HRX8M_M870/SM_HRX8M_M870_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "55820d9bb15b412515422e9ba80662902c68ffdbdd96293e0b6a1c9432fe6bc4",
+        "rebuilt_sha256": "f19fa8b06a15d65138c168eb1fa231e68d9e42c5a75f50580156cf324241bec2"
+      },
+      "SM_HRX8M_M870/SM_HRX8M_M870_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "a516a06116af33e75bad41be5e0a5288418833038c4e562c549dbe9a0cfa044c",
+        "rebuilt_sha256": "0c4620feb8870c482d696644fcef86a387e972378104f9e0eda4885c853039c9"
+      },
+      "SM_KAG45M_M870/SM_KAG45M_M870_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "f89ee34efdc7386533ead44cdb46bc738ede8f083d93edf9d429d41fa06de481",
+        "rebuilt_sha256": "95a2738502cae9b51a00c2c39be2be5641f4130bffdb08d3ab9598c603733ecc"
+      },
+      "SM_KAG45M_M870/SM_KAG45M_M870_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "46ca7cc9646ab4fe384f0dd0e1fdb18784610caf64d0cded77be154d9fa44a3e",
+        "rebuilt_sha256": "99a41a9492fb0c4c01b94166e984aa3662fa036348de7f8dd9f117646af2f2c0"
+      },
+      "SM_KAG45M_M870/SM_KAG45M_M870_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "5afb1a37b89405659ad59f153cea8707f456816f62c7d99c5e11030f026d3d4c",
+        "rebuilt_sha256": "92742c538a3a4028ba6da8ef1a3d1b931b5fbee944b8a6a98011f9c486552e8b"
+      },
+      "SM_PRX7H_M870/SM_PRX7H_M870_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "d5c0da89f31054a3c4d97eeb43509215ca8d932ae04602e0732ba8fbce46dee8",
+        "rebuilt_sha256": "677a7713e6a2d3d7f3702ac3c1413641bc414f2e5d7af5804af54b5623c28f4b"
+      },
+      "SM_PRX7H_M870/SM_PRX7H_M870_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "c1173c1e0e59ccf5dc44c0fc78315fa8d0b665d4d0ee3b067c3a81a2af53cc4a",
+        "rebuilt_sha256": "54a1470d5df8f0a034a524227512905f2baf432a2708edba5ad1bac06d78453d"
+      },
+      "SM_PRX7H_M870/SM_PRX7H_M870_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "b951bf4d6c15f0f902029e206eebb7bba3046291f3ae7a220d9a7165a9e8f44e",
+        "rebuilt_sha256": "616cd4673d2928ef986efcba0373533f04275595fbe70fc8db3008ff2336a0c7"
+      },
+      "SM_SVF4K_M870/SM_SVF4K_M870_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "647d1f351ffbc11aabe82bac6ba705b6aa1f0b86fc0b1f428fbe24bf4c8b2bd7",
+        "rebuilt_sha256": "608f1077974d492bbb9166be544d8d734e340cbbc46566b5ebc26f5aefb8d67c"
+      },
+      "SM_SVF4K_M870/SM_SVF4K_M870_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "022f957a4b58163db9bc0768d0dc7dcb7305ac25deaf6880c36be181e0118186",
+        "rebuilt_sha256": "76ab53b1958d05e958a48ff88f4b33a9b1992963b178d8eff1c14f6322124be1"
+      },
+      "SM_SVF4K_M870/SM_SVF4K_M870_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "4e716e7bc48943cec29af98cde4638a8b50a3b616a36eef19aa098f8eb04b412",
+        "rebuilt_sha256": "52b8b0daa739a9a3697e764293023889d7d5436b054ee99481df160d95a6c21c"
+      },
+      "SM_VGR90S_M870/SM_VGR90S_M870_LOD0.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "556a822cd1f43806e220f0617c60c6fdb861c09db84c1633cfb7e1634fbb5215",
+        "rebuilt_sha256": "9e068966c2637216953381e522a1244dea03549ff00c1f69d7fb23f822ce7f87"
+      },
+      "SM_VGR90S_M870/SM_VGR90S_M870_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "d44f8e222bf02735cc8c1d4cdbaa7eec2162d1b4c059860fe3b98c2649267a86",
+        "rebuilt_sha256": "aa447a1af790ca544c20b2c41f3ecf639ed24fb9f016f460ae17da0937b43d7e"
+      },
+      "SM_VGR90S_M870/SM_VGR90S_M870_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "42a2fb20bbcb4774ba1f00f03ed26e74f5786b8ce20deccbf46d34baabdf4e0d",
+        "rebuilt_sha256": "40933a7ce86374f6f6c04d82846adfaf7e6fe95cd088ca314d4351354a218b98"
+      }
+    },
+    "max_tangent_or_binormal_delta": 2.384185791015625e-07,
+    "num_arrays": 198
+  },
+  "runtime_tested": false
+}

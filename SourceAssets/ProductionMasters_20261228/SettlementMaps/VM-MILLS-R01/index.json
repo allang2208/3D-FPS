@@ -1,0 +1,670 @@
+{
+  "id": "VM-MILLS-R01",
+  "packages": {
+    "ForestPathStudy/VillageRegion/IronMine/L_ForestIronMine.umap": {
+      "sha": "af15eab62cc47a8843f695d58ca657755a0a3e35130e24f71c174dad5a61251b",
+      "contract": "d89c0fd9ccdaa2a1509395125f5e7df9078fa0adc6fcda476ec61c264f7f22ae"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_AditTunnelRecess.uasset": {
+      "sha": "dc6c6ee263d6e432c0c50258c7f016c333ac530587572112b7719e52ebc40a3d",
+      "contract": "7fc1d2c28b6bbf82af456528f2695ab164cc6ae43b959ceaf0eabc7a25fe9928"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_BedrockSeam_LedgeA.uasset": {
+      "sha": "dca54929b91dcda34cd1767bdea0457225d3d0dc006ef01104217df262dd8f4a",
+      "contract": "9b1f019453b8c0d73923440c50b301b21f16511c53e3a6cd25106123ad97b322"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_BedrockSeam_LedgeB.uasset": {
+      "sha": "e67196ddebefdf24474f5e45b899f7da5bfdd47911b3d74612ab9756df96db21",
+      "contract": "e1f5a6d659bd2f54a3a19c0271e2a8d9a5be103bce5e3228bdfe9fc97d84b14d"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_CarriedOreCrate.uasset": {
+      "sha": "20de38767136b49794c9ad0354ca9a7cf69da06a5c239a4c1c97cabf11e153d4",
+      "contract": "f9c345b9220fb8ddc450cdd1f83737ede3d69ae9d84aa717d797ef9a5c3be302"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Cliff_BenchedFace.uasset": {
+      "sha": "bb21fd06f0c89d2eb454befde2a147c533cd022e195812493f129b202b53742a",
+      "contract": "d31f0bfb6e75c68f91af938146f50810f740ae47c890bf573c8066a4dbbf8d54"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Cliff_TerraceWing.uasset": {
+      "sha": "cbe45fc1fdfa1e36a455ee3eee985363033dda0a01a3af244568a7b0bb39965f",
+      "contract": "b5239ffeee9dbdfe2d242e63f079feae4f295fbcb7e793c384a4155d2dd030be"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_CollapsedMinerTent_Ruined.uasset": {
+      "sha": "46131495876b97b6d8a63c4a8a1284df644af2d231363a400c427ddc21b690fa",
+      "contract": "f542cbbeee3b43d9ae2e127e121d124f1e4219be54ec51a40b8afc3aacff02e1"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_GateArch_Restored.uasset": {
+      "sha": "d809fe3d0a79bd3390f3bd2bc84becbb392a11c9b452685acd6da44517cd3dcb",
+      "contract": "64356582e155c914052a4445940438d973f0250d374a615a5b7d8806e1fa3e89"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_GateArch_Ruined.uasset": {
+      "sha": "60bacd6c8e366be2d439f3c887e4d9b2cb6e9c6bbd3666d46688797c63a70951",
+      "contract": "b4c0c2e2e3df64b27ef95ff4828d5a8d0382a04f6ca6ca64225b1151cc8391d1"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Headframe_Restored.uasset": {
+      "sha": "f16d3dae1c84a2edf2df6b340f8f3a4b91c8ec603f2fd83654a37fc2b0ffe2f2",
+      "contract": "7c49f781d3e5b9c5fea58fae4cca4f621959d1e58329e26372149d917d998aec"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Headframe_Ruined.uasset": {
+      "sha": "b0f247d60c02c255153280b9b36e92235d9a49feadcacbb2d3480acf7abc74da",
+      "contract": "82b5fccaff63bb9104ab763392bb3a585f0167d5abdbb6a4fd751b867f84e1dd"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_MineAdit_Restored.uasset": {
+      "sha": "5b83dd8c257d3d938a4bd077b25a77c9c7cf30bf1f6749267ac5510226856cf5",
+      "contract": "ad5f73c3b59fd5a14d55ccca8dc74f1be8d8a0e398bfc07e6e14b579e7d1e105"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_MineAdit_Ruined.uasset": {
+      "sha": "dcd9532bd8b293df77bf5e31bc1ae17269ea31c08f97a75fef9b6c2ddafbb8a8",
+      "contract": "7c7d61fc16d2f91b72c2882968414e237b9401fe17548668cef9e24764bc78c7"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_MineCart_IronLoad.uasset": {
+      "sha": "9e48b6841d888dba3e569cf59b418f3e88f0265922ef4065b46101e4d31e1551",
+      "contract": "17a9daf323f4269010e8df8d10751b0a5bdb824423bea2e03016e6616df3659d"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_MineSignpost.uasset": {
+      "sha": "c951842d2ad0fc8034000cbd71dd56e444c698f3ab42f5f7c20b3789249c13f8",
+      "contract": "01bab0d5a07c586ded49e8ecc5fec99adad9c1dd273b2b1dd15e198157b07cd8"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_OreCrusherShed_Restored.uasset": {
+      "sha": "76da72f39ebae736ee6604756b7c6379b4645e059beb79b0f166067967548ba7",
+      "contract": "1ccff00cc957b75e41baf8327ee031382c6c8773de1c682cb5beab0b85cac506"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_OreCrusherShed_Ruined.uasset": {
+      "sha": "688abc00b974f592f704f13a014d362b72edf9705e1ca635f93ba229095ce543",
+      "contract": "9f4403ddb9c3081dd23328f158e7cf18314081d289acd87eff335579e481cf78"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_OreHeap_Conical.uasset": {
+      "sha": "f17f35ce02e5386933b1a84acd95f3d070f62b8037bc05967e4a0a2e5b98182b",
+      "contract": "52fa1475199062d6b9436256b66508cc47ea61931fa82c1c590f6970f70df525"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_OreStockpile_Mound.uasset": {
+      "sha": "5710377e81c0eb88132080cc18518a7c5a11df07a70e2f51aa63c2988e33f7c1",
+      "contract": "5f1490490afe4f0ef794a753b12520b26e92e3bcfda29de4d3dace7c255c58b2"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_OreWagon_IronLoad.uasset": {
+      "sha": "00df95f1e43f455ef09b1f267b4f93e7a232886e070575433d691b14e0ae2a75",
+      "contract": "4745fd803728410b9ccfcefd8ae45e72be3a4cbfc2029195012bddda58221ff0"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_PigIron_IngotStack.uasset": {
+      "sha": "2f94f2e1283e7a2463a51f229c9174e1e22a5995d145f73da636002889700a15",
+      "contract": "9e4649d992ee1c59d28cab64de155681f8d7af864b949bfab3310374f846134c"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_PitBench_Stairs.uasset": {
+      "sha": "06cd6a3bb465ba994519afc7d89a46afa9d67f3116c619ecd2e585ff00cd413b",
+      "contract": "911f463e3a882b6abbbe0e0e50b8407381d02e4b70c5e5cc32bd6faf2612e68e"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_PitDrain_Trough.uasset": {
+      "sha": "7e977f106113e3c6c9fce6d903ff0bfef13e1a851de2a252e94714ae352e7a0f",
+      "contract": "e87c1c7a0dea44aa1a4d27b1ce6e13ec1f9850db6ab4cd2ea39d7c23ed2ec97a"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_PitRamp_Kerb_4m.uasset": {
+      "sha": "7aaf62ba6c24b0361542687f93f281660728ccc8fce55e0ba9cc2bb85ee79ae6",
+      "contract": "b813896c6eee51e343b9dfef3d71d6c56bc36a871ed9c1d6268deb36cf29d125"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_PitShoring_Wall_4m.uasset": {
+      "sha": "1a02c65df8ae741e1926a9eb2127dbd290d4d02ca29a071bfa92b9ea0b142215",
+      "contract": "86037834bf0674cf738a8072aebefd153ebdf47b72d48cfeba50285bf033358e"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Rail_Broken_Ruined.uasset": {
+      "sha": "b2c960254801e691091382221489b97af8f457bec09017ab0f9672cbb6214c82",
+      "contract": "f2eeaf01982acf7c2c47d3367397ed6de53ed51a95adc762b138e2d506f05847"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Rail_BumperStop.uasset": {
+      "sha": "22dba522d0b5799f1efb10a868c7bf629445695a98c8effb8f489baac4839e29",
+      "contract": "98c4a47923f4f2572dfda5580a2babd1e70aa49f9119172dd9f74912dbcc4418"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Rail_Curve30_R6m.uasset": {
+      "sha": "9799074f45bd6a4b1436866ec01198cd45546ddf35ed15bbabbbbd3cd40022bd",
+      "contract": "05224e95e3bdaed4da2c94ab6670f9e8e300c071c53b5b50f945bcbf3d415a29"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_Rail_Straight_4m.uasset": {
+      "sha": "d77f9423f3d6e27cfb31dc34d1a562f26e28117a290795d67f6f5748661bef4e",
+      "contract": "09b060e8430b4ac146d600a529712cf213e13f2619c52dc78474ad84f6447235"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_SlagHeap_Conical.uasset": {
+      "sha": "98e89b777737d6848f863d9966aa344a50dffc13b37ce559dfb6488480489c4b",
+      "contract": "acd37cef20e4699c48d1f7614657f925615b757cdc216f76f956ed9b69bae438"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_SlagHeap_Mound.uasset": {
+      "sha": "11fa600d7dd19970754c2a5ac197e980b71f7204fae7600d4ed071ca29e9d2d7",
+      "contract": "f770844818478729a7962750357d955b56dce1cc0ae5fa5046b0859792e6cf5e"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_WorkGround_Terrain.uasset": {
+      "sha": "f1c737f95be194a5742de125529212efa27a7fe8aa1b13305e83d8d2a6a54e89",
+      "contract": "3d6a27e479508b072fd6a54c2b1d4450c616d71b5b602ada260b7cf391dd1e11"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/Meshes/SM_IM_WreckedOreWagon_Ruined.uasset": {
+      "sha": "297d2d83ababaf71f86232838e5dc4b1cf28f1eb49ccb7b799ad25dfaabbb21a",
+      "contract": "b421518a82e41b9d8d930c014747f4df73da3bc98d5de31a9701a813251978a7"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_enhancement_stone_Mine.uasset": {
+      "sha": "8f86d647813e623e669e77d1843b8a16996e8b5ccc058d4be84a6b72a64a5c45",
+      "contract": "97d5da2ebfa07e33ffa81ff2f066dfbb09d759c123d2e6736107fccf37a087b6"
+    },
+    "ForestPathStudy/VillageRegion/IronMine/MinerDetailR1/SM_RusticPickaxe_Mine.uasset": {
+      "sha": "9af27ddef7eedab1693488bcbefcdbdc143e7398636390d61d53b8352a2d00a2",
+      "contract": "799cb926cdd9a44ecd18267ddd1ef62c31d8c6512f96b77edbfba1093302fe15"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_BarkChipScatterA.uasset": {
+      "sha": "f356e75b6bef873b5a0e0f40ddb2a8b0264a31e6f200510b096485b903fa2fc6",
+      "contract": "2c6cd1e1df3a1236c5ae32cd098f883873746d6083acf5f2ad10853facb353c9"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_BarkChipScatterB.uasset": {
+      "sha": "11b05d2bf5f4c586adbfa4a6863213e64414d5bd115906e4c093d2ead96e4940",
+      "contract": "8ea95c1d61171e5a6165b2eced9343fa34d2252456bcba237dc721e5a6aaa593"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_BunkBed.uasset": {
+      "sha": "c8f9840f57f086f13adb2cc3760968a24c97aa39b67d7d7919a9b655a97c2788",
+      "contract": "edf24109733cf8326c741333a9269423413ede4d775f535dff4276e88ad61f3d"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_Bunkhouse.uasset": {
+      "sha": "5c28568bfb36cd31ce043a297cfd4d8cb2373ad9eafe745c1c4656f2b900caee",
+      "contract": "a336f3c26eb031c689806d65cbceb388a2ea9fb3ea9db1ee5d9c330560294c37"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_CampFencePanel.uasset": {
+      "sha": "7b76ffc8c0fe36f234d82cd28281e0f047f5a5c32c16a25c919c731e57e53a35",
+      "contract": "2d34378f7ad266960c466982bfcd940c4e67c8d4f3a07b0d111c7fc250f19865"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_CampFencePost.uasset": {
+      "sha": "5b002fc3b65a6bd7ba25c38ef1fd054a80e73b0ab3f9e6b6b6784472158b060b",
+      "contract": "ea4dd4a179e499dd47dc88e0bad20531584090a17ad04fd42852f3e7505fa55f"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_CampGateArch.uasset": {
+      "sha": "8b7b9faa002341322c96798d059f5e4bdb6827c3c492fec0c7a5f1c00ac6b5d1",
+      "contract": "e1b0d2013dd657b8f431be6b4ce7fe1caacfeea77f155a5c24cb32047b21784c"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_ChoppingStumpA.uasset": {
+      "sha": "00126ecb66bc82ddcf3611a2bfc56ac03438a7f8571e754cd5b787a391a549f5",
+      "contract": "5a7c4e425c4f822a520bb399640c4df781666bddce74fc75b6539ef1685e8882"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_ChoppingStumpB.uasset": {
+      "sha": "70b5c86abf857717593edcf1b5cb836fe74473be62832d235cdaded4c509ab6e",
+      "contract": "191425ebd49657a6f6523d6151d0df8b68dfe3e3be066b583942a1e7d7bae76a"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_FramePitSaw.uasset": {
+      "sha": "95b2b4add672b07c1b30155129677d253920841a378cd8c02d04344533677d4e",
+      "contract": "8de5f0a5be774ca1d8b526b3815c957e79d00f045297899f1c6f34fd4d39fae3"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_SawbuckStation.uasset": {
+      "sha": "92facb01875ce9b53e60338d623e300188dc2fe0238d2eeeb4286b1690f82f7b",
+      "contract": "20883a96236dd76c989c019213249454776844c132efbc36621ad40a4d3ae301"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_TimberRack.uasset": {
+      "sha": "b7d96d0f15e93970d3783f6d2946bd2140273e46bd8b6bbf404aec6def4a0f4b",
+      "contract": "80eab916b566f8693ed9b2c3024ff2db6cc3c8fe16fb06e97d0ac97ccba8c292"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_ToolRoom.uasset": {
+      "sha": "6ec7dcf499c2d5f9e332dac70a5523ef634374aa8fb4f0bd02541db8d4d5438a",
+      "contract": "2f5cf46aa54c2c27f6168ba36276506229d9e5983e039b527e60908dc2b7177c"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_TwoManCrosscutSaw.uasset": {
+      "sha": "209de6371cfcc5970070617b94bc440c74fe9313b4b4b7f6a432a7426530727b",
+      "contract": "81bafcd23cfcfb1369e1f5799dbae9e0116421cd1ba3b3f5ec29eb7132e5242f"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_Warehouse.uasset": {
+      "sha": "d0c57fa3bee2b9573952be51fa80f75a0d9396abf391f673ba093961b7c2a32a",
+      "contract": "057259de631ebca70006c17552112e1b897c3cfe3272891979b491fafaebce55"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Arch/SM_LM_WorkbenchSawSet.uasset": {
+      "sha": "15dd0b8d0b43d8354f31fd154e349815413402f3c511b6806e723061471857eb",
+      "contract": "8d69628cb074513184c85ff5d388247cd6561b1fbdc8066f3ab17466967bfeb0"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/L_ForestLumberMill.umap": {
+      "sha": "6fa1b51b7fd7be8bb2dc728c3e07d9e2ce9999360b4d4e49ad3748e9b5b891e6",
+      "contract": "ce94d5abc587deaa6283ec5829b840a468032f2aa5008ee2035b319f717fe857"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/lumber_logpile_s1_SM/SM_xg4lbews_tier_2/StaticMeshes/SM_SM_xg4lbews_tier_2.uasset": {
+      "sha": "7d14db621beefc3e8ab84d4ee723cb8c0907d7e45c96f63616db185a3a601098",
+      "contract": "b58d3be8d693cb2f4401e50a6dda99dfcdb0e1f0b78ada17eec813443209d2bb"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/lumber_logpile_s2_SM/SM_xg4kedss_tier_2/StaticMeshes/SM_SM_xg4kedss_tier_2.uasset": {
+      "sha": "16e830d4d35ab81dc2d053fb11450937a0af236719c18d588d6ab2e33e26391b",
+      "contract": "4d6b83b7f486ff03c6cb192bbe954a00c858d0dbf2004e4bee639e293ce842b0"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/lumber_plank_stack_SM/SM_xjifehb_tier_2/StaticMeshes/SM_SM_xjifehb_tier_2.uasset": {
+      "sha": "604883bdadc557c704e3023fca858f6222979e8cfe7dc6c581a75a219ae8bfad",
+      "contract": "fd9f35f8baa0d354afc53bdf3220a45814f1494ee478f1a88bcee20ffb590f1e"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/lumber_planks_vkbhceaqx/vkbhceaqx_tier_2/StaticMeshes/SM_vkbhceaqx_tier_2.uasset": {
+      "sha": "ebbfd0ebf499014d6e75b4bb50418713188fe594502e1f66d5c3b800de76f1c2",
+      "contract": "388107df9e8d9c9192b27ab866d5a97c2eab2c577bea84d935e838c95d111914"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_bench_wjfjahl/wjfjahl_tier_2/StaticMeshes/SM_wjfjahl_tier_2.uasset": {
+      "sha": "35e8653c35e8c76705af85476e4fb332bfde5e356e631d069c5a85e95d897867",
+      "contract": "1a4d9707136a83fd496fdbf460e6de0ed78f86534174697d49ba94105130a1e6"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_bucket_ubupeirfa/ubupeirfa_tier_2/StaticMeshes/SM_ubupeirfa_tier_2.uasset": {
+      "sha": "96885bccd8d90559c752913595d3ca1097826f6e87d4aab3ca5d13ed76d1d2dc",
+      "contract": "893d0b0e5cb0cd728fbedba289ba4d65cab1b3c15bf6320c5cb913163a9f53ee"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_chair_ukipagtbw/ukipagtbw_tier_2/StaticMeshes/SM_ukipagtbw_tier_2.uasset": {
+      "sha": "ad4ad23313861e1066d776588f85ed8c2677956eb29fd45430c75ec111748284",
+      "contract": "c727c4f8ed36bb1f3c98849a8118c77a3bdabacded6b5068492593846e66580a"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_ladder_ukimedmaw/ukimedmaw_tier_2/StaticMeshes/SM_ukimedmaw_tier_2.uasset": {
+      "sha": "e654adbc1511ec352e84bab4f7711d5a6a56d5388261d25bd34662a3f1635b1e",
+      "contract": "85a8c4fc9d92996af22512d2b718ea7a94463ea71a31f0d189576fa740f0946e"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_pulley_vcejeaq/vcejeaq_tier_2/StaticMeshes/SM_vcejeaq_tier_2.uasset": {
+      "sha": "e844a6a57125d1c9235e7896b5fc992bc930826d81bee92b5da29a871b9aa2c9",
+      "contract": "902a427c31504a4541d267945d33ff26ed0a0317bb180a8be36d0d8434c9ad09"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_rope_vhnmee2s/vhnmee2s_tier_2/StaticMeshes/SM_vhnmee2s_tier_2.uasset": {
+      "sha": "f3b129c53f00702d3774e59b2b72deef7c4f83505498ec917c53d2e6639e63b7",
+      "contract": "9dd8614cf44ceea0e7f8175d7be77a1bd3f0aa5cf7d36ec2b6191e0b30b3c3a2"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_sack_SM/SM_xiwoaii_tier_2/StaticMeshes/SM_SM_xiwoaii_tier_2.uasset": {
+      "sha": "024f4910191f38e938344641791c3a71c434345f76a83a9b16b21a6fedea79a4",
+      "contract": "33412557bdab5f5468ce1471186a9d59de578119c24f782eba42091ac66b3ec9"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/prop_shelf_vlwmahl/vlwmahl_tier_2/StaticMeshes/SM_vlwmahl_tier_2.uasset": {
+      "sha": "d8c47cfd6828b688680a3fc8796d42476e0d7a282e2a7c57c60dacccef3c6a4c",
+      "contract": "a6dc85941acb14579485947aa59ff894f23eb9a236ba59a22d5e8477ae7ae5a1"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_axe_ueqgcaifa/ueqgcaifa_tier_2/StaticMeshes/SM_ueqgcaifa_tier_2.uasset": {
+      "sha": "be2ec696369174bb8a4385382ebc0ffc0fd7a0fd593899612ea4edc0a7e621e3",
+      "contract": "423b57bdf849979f73e0c90a64ada4ea6bd86cf6664d91bf6ec7922fb3f0b22e"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_bowsaw_wlkldig/wlkldig_tier_2/StaticMeshes/SM_wlkldig_tier_2.uasset": {
+      "sha": "7ad64a9d22f8283c852cd7d2e2609bb171e20657af4b67ba0b9e61ab75fb0e5d",
+      "contract": "760184f98acae2209f73c3301c44698fe4c6927a95bc8914bda9353fa91b967e"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_framesaw_SM/SM_xedrbbr_tier_2/StaticMeshes/SM_SM_xedrbbr_tier_2.uasset": {
+      "sha": "74869bbbf469e212b8ed68303f82d7ff27ea8f3f6f1d95ecd7a6bbd8c9be3577",
+      "contract": "09a079b4c043cf50a6f7765e5902a9370f38a19687063b6af5112f3b906fcd8b"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_hammer_SM/SM_ubilcc2iw_tier_2/StaticMeshes/SM_SM_ubilcc2iw_tier_2.uasset": {
+      "sha": "b7459335073323f5de4acbac8fa6195f9ac0ec8a37348f58d9c3ed3c9087419e",
+      "contract": "f2789e22d822ebee835f5ee51fe6bd2473484a1225c714fe21b09b0de253229c"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_handsaw_SM/SM_wlkkfcn_tier_2/StaticMeshes/SM_SM_wlkkfcn_tier_2.uasset": {
+      "sha": "e442b4869e05e8658d78fc412980b7dc5c309608afb834c2dc5f8f950f4b8e65",
+      "contract": "a2221f588f6c8c25e1de73cdde2d15a793e55df86538b685097063d5b6c68b85"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Props/tool_wedge_SM/SM_tkqmdaniw_tier_2/StaticMeshes/SM_SM_tkqmdaniw_tier_2.uasset": {
+      "sha": "3a7c4a80a91a2f803a6d721ed2672cd20b523479ca7b4585cb410f99e8baeda2",
+      "contract": "e1a04791100464003e758c523a64718bb1c549ce66186833b553049297742ba7"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_Bunkhouse_Ruined.uasset": {
+      "sha": "706c5e2c3a3069245cb6cee8f2ac49e608a8e002cf2ac934be3da1f2078801cd",
+      "contract": "ecb05635f35fee9ecb224fc98a1bd35d0bd63971ed24176629abbc68a847f130"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_CampFencePanel_Ruined.uasset": {
+      "sha": "d99fa9e2bb324f97ed5d184ef4dc90c0bbffdc2cc0c08592ebe844a60202ae38",
+      "contract": "4095353045e5dc772c1d8fd872b41a7d053d578d761db0c2480515dd45ad5813"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_CampGateArch_Ruined.uasset": {
+      "sha": "e9caa2395b4487167126628e6b6148d6c66a35a8a721d9aa9d3e249e407c34b9",
+      "contract": "ce19a44fecefacefcdf493ec39455a9e6a7d4a08458fbdc2b382f6ad58d4ab65"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_RubblePileA.uasset": {
+      "sha": "1f00e324097ca1918e0d7e2d7e79de8401efa4fee5d2abfd357c8720b98110d6",
+      "contract": "4d9df70e4187aec1850e52016e7c7ed825689d76404c73fa2c59866a33308e06"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_RubblePileB.uasset": {
+      "sha": "c640abdbf1db2ae95206e4357c113ce11f5fb749d9cc3cd6fe86181d2fc7ee25",
+      "contract": "6de176e563588fabf19a50e1606c94621c77f97b925546560e4da62f0f0ac543"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_TimberRack_Ruined.uasset": {
+      "sha": "f7e1e456983408e78da46ea3c73ab3aae46b99dca16d469eec2e42f396c4bf36",
+      "contract": "25818b0a50b11e5a36ce213c34d271a729f55e191b5d87662d60f2e5a581d88d"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_ToolRoom_Ruined.uasset": {
+      "sha": "0064918252fbe66f25b30729bef8df70028ed26471eb7a596f0185a7714fb60e",
+      "contract": "ebb6c47b2669d74df88ebec67cecdafd73ddf78f6db102aa583b4af9fb8e8ebc"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Ruined/SM_LM_Warehouse_Ruined.uasset": {
+      "sha": "9e8025c3a4a690b681970c5ef21641f5e0b0ab4d68d95bf433999193e6146405",
+      "contract": "a432ef92c21a11cd19b9843eb1f0c05285785d73b7c08969ecfb39acb9776a77"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_HorseHarness.uasset": {
+      "sha": "cb6e0048625d5d7d9ef2b1117e3efb97e6c2a307e05e4d38ded303a6c19eb692",
+      "contract": "5f524ac2d4a5ac2687f9d92d969a09944ba8b40cf375ae499b2b6ba75a994dda"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_SplitLog_HalfL.uasset": {
+      "sha": "1ae0a391d3e4d060410da8e86649f888d7892a0a27d2ce88fdaab64244752a2a",
+      "contract": "af31398c3227b517576bc6f5f0a2015c08710cf71e9823d272f5dd08f2f898de"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_SplitLog_HalfR.uasset": {
+      "sha": "0b528f77368eaf63b71e99cec358d5125401dc195a23eb362a6e8c905d13a7d6",
+      "contract": "5832af2ab99e55503f37eebfe9def735c1614c89fb4f6e33c24d5c1c6f0d33c4"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Chassis.uasset": {
+      "sha": "fd5191a9c6ec0c4dd182834d2ea45092d567bb9e6e1c4f042bd7415fd9f6c590",
+      "contract": "eadd61ee46151c2385989d8612a386c8a65d886fd0833573fdb94816ae197304"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_FrontAxle.uasset": {
+      "sha": "e0728cc1c604f7f1b52bf50170414e03fba789ea3f430abd7025c3e5c97f4c64",
+      "contract": "a37e5fb8a9bbedd31496706c13e433ea9d2981e795cf7855bb411fff1cb44628"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_TimberLoad.uasset": {
+      "sha": "c9d71e56bc473ae7f154d709084479cb4d0ddcf718f1fe7c4123439a8863a41f",
+      "contract": "860d7f68ac7b010815873787343dc6b40bf6221b263deb344d2f7d111b17b49f"
+    },
+    "ForestPathStudy/VillageRegion/LumberMill/Transport/SM_LM_TimberWagon_Wheel.uasset": {
+      "sha": "c0db8ee491bdc3f6aa568085b0b2d437f648eff495fe4b32cd9aa988e1e1c3ca",
+      "contract": "d1ebe8202a6227b45ed03974ad78524d5270d6daf36f65a000e741c03bf6ab80"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackA.uasset": {
+      "sha": "4189f753dcc2b1a05fe963864d64342411b401bfe02581c8192642d0c7bc8ae2",
+      "contract": "875ea2e15b2a82f113531e12b3f8a2367547a05ac1dd5731ebb1498f19583de0"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackB.uasset": {
+      "sha": "1ceab9c977ea9f50d70c2188f1f87c216cb703c0e007bae1ddd1fbb4f5166c6a",
+      "contract": "8a4519b40ecdbd56758ab88d74cc012dc10c372865cbb699686ee06ca6c445a0"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePanel.uasset": {
+      "sha": "09a7fef3c9e273e3508af0817a195a5f0a556208b679b54125758f077ba039d3",
+      "contract": "09b9462a86e96d09c0a27826b7c4bef41ee67906640b0da2686c2a52575adf0c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePost.uasset": {
+      "sha": "c9dce74bec7a4cca6ab08a6c2aae15e5fcaa5004102e53a571a1132da82c9fcc",
+      "contract": "d989bd359076173a9fb6136a71bf06afb257caeb9944c7f00a8633af1d425b39"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampGateArch.uasset": {
+      "sha": "4c7fe14ff97d8bce7e78b2be8ef0f59523309056033083cf8a1ffd048cac4118",
+      "contract": "06bd4e63823b7ed1b60ae0288c91d90a67aad30a1ee2a9c198efcc098853d72c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CarvedWorkpieces.uasset": {
+      "sha": "049813a2f2852e969920212dd1ee79928a16b1e0c77aebdf586df88787f82e5e",
+      "contract": "1bcb64c502f0f9eb3a7e84094a24d397e706b85e811202c0d3b2089d3b8ad384"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ChiselStation.uasset": {
+      "sha": "faecdd7e68122f60fc993d474fb4a9c445c1727f274c431266d021e177ad1d82",
+      "contract": "7efb82d3456e7219d5fa3e8c1ad6c066f081bee13dddc3e70a5ccb0d8aa8db09"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CliffScaffold.uasset": {
+      "sha": "983d6c1095851adc7efa8491b7a1ca28b0c6f5a12f329b2b68b442e218ffabe1",
+      "contract": "f75fbcc13b10cef0c6fde6559d45e78107e715533eeb47d07ec64e33b7ad8906"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_GravelScreen.uasset": {
+      "sha": "4a7c20e765b9ce91317b8c805a7ea4572084771759eb0fa095d6055018befe75",
+      "contract": "b828d9993d7e73671be9ed3f32acaa4da4eb0a988278eb0a7d0c24e44bcab4cc"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HeavyDerrick.uasset": {
+      "sha": "be136abce1c1667fd440d559145e3d8f976d0b131607a8a9279070dd0774899d",
+      "contract": "d3a903bfed4f0e99fe88e0478d408ebe91291069a3a173b0ba30e1a9544b08b6"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HorseTrough.uasset": {
+      "sha": "d3065246ca49f2242b3927517d98233a6c2e4d4faa99e27c8bc2d39aae6d01fe",
+      "contract": "58568bc001a8343e9b05b0163ce40825a459b2975f888ecceda5cdcff84400d9"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_LoadingPlatform.uasset": {
+      "sha": "4094552925eb07f61205968e9b21e4a0f2cba8171203445d7325887cd7895f9c",
+      "contract": "b7d390b8b150ebeb90e12eeeec536c28753ec3a028fcc69b1ded9204494d4a96"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MasonWorkshop.uasset": {
+      "sha": "822a2ca4961748bcac1c2ce004925768172653655bb0d7dfcf4f71c87e43c7cc",
+      "contract": "e7c8ccf7270c4207717c5a9d7ad95a5e180b3b3036c0910d10b1cf75c60380c8"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MiningRockSeam.uasset": {
+      "sha": "ab35bb10f4499975a1539ee715427e0de438f7f41f19f8765a032eb923305f88",
+      "contract": "15c199e9354bd5368fb74562047247d77e10dc05ec40e94f15f58d4d4e2e7ce1"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_L.uasset": {
+      "sha": "05f141ce755ecdbc56d4aacd5228c046a0d235893f10446d8c5e69016462299b",
+      "contract": "db87427b212ed60a7324483b920c372a61296758d39fce4b295acaf5d702dc56"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_R.uasset": {
+      "sha": "a17e358a152b42a4acb15e0c588defc91bde29b9e76a8d728434bfed2ad1fa7e",
+      "contract": "9a7bd818aab189cca03f2515d5a896ddb495ac934793bbee46326a4b98f193c1"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterA.uasset": {
+      "sha": "8d2b75fe41c5a637fa29603dccecfe7134bc82fd7d6eb7ae914203d2284e7f5a",
+      "contract": "3b3c90f4a286c44f163992f739b262d95f2d0245e604ad461022c6c62a0b6fd6"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterB.uasset": {
+      "sha": "623bdf59fb55092a172f1133a0282095f8d6eeb42b1af512bb1aafef5d817ac0",
+      "contract": "c599bc9a5706be24bbf1905348aa5d03d0c43947b4859ae689034925a28f62a9"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TallyBooth.uasset": {
+      "sha": "7b8d54d4b208f0feb3e6a1124e7384f130647d7d3ded6bf7a54236dbe9b5b2e1",
+      "contract": "58e49ce4e7313ffda857515bd81f22cc10201258e6fe8b0bdbdab1644d2ea778"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TimberSkidway.uasset": {
+      "sha": "2b2503b80c0d5fb6a7a34ccabf15560b83ece9de8dbc8fbf99bf3e024907a6ba",
+      "contract": "b120f5dd2c247006fd274fd14933e8061d5f2e2614de6c3fd3e7e4165c4d4dd3"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WallToolRack.uasset": {
+      "sha": "89d1702b43999cb2ba5a57107979df26e78962ee26d52b1ad5a53055e5722705",
+      "contract": "2d3b9e6c81e6d338cfcf7049e662e921cb150c7d2fe9e751b1127832774d2498"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkerShelter.uasset": {
+      "sha": "259582b31acb7c16ce6b77a2e7b5b24c57c2223e3c21c9058efce608538065c0",
+      "contract": "f35e589445b6a89143d1a99b7858c12ba6601ebb75c343175934f11410e89497"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_L.uasset": {
+      "sha": "0e8f3be71517a95e03e7cf874660613ea001034b10c0175d9b5e86f35190bcca",
+      "contract": "463c1e3bb9c26e64eeb9562ac1becb875bbaaddfa4b33a52f3ff22f2ab27f265"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_R.uasset": {
+      "sha": "4a8423e1e9de471f2ccee1419f960fffddaa954e1857fdb3a6959b17c851aa9b",
+      "contract": "c1fe86f6c401d898be22026177b82e66babc5f926dbed7cf0113098b2ebecdd2"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/L_ForestQuarry.umap": {
+      "sha": "dc032d3e07481e1ea407299eadca052da27e3a8cdc0226f09364febbe7a6cc5b",
+      "contract": "831af7cada930aa57d40d0074c8708b32b19df31e456db10ffa8cbb1eceadda4"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/vcejeaq_tier_2/StaticMeshes/SM_vcejeaq_tier_2.uasset": {
+      "sha": "6bfcd36e441f9ba6d532c12010097f2f1d77cb767e90b8e7beae203e6ea3bab0",
+      "contract": "8ac214e1d69dca215c030d34b10344a1d923e6b3e9c2b8b97e56b0762100cb39"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/SM_xf3kahf_tier_2/StaticMeshes/SM_SM_xf3kahf_tier_2.uasset": {
+      "sha": "e5e85055caf3f3fb098fb3ad612f8cc8eba465b313da90b3d4e63353b6f4c39a",
+      "contract": "1a3100c4b8ff7ebb16f016c15c1385bb20801118d53502a6d4d3f81c0c28ce6b"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/SM_ubilcc2iw_tier_2/StaticMeshes/SM_SM_ubilcc2iw_tier_2.uasset": {
+      "sha": "7366537c037a00da40c800b1ed8aa111f559ddcf251ae51014340582360fb06b",
+      "contract": "ef10b8f2dd723c209be89d1d9f2e3b82258f06f25cb741b15503cba5e406ae40"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/SM_xjwjcgrbw_tier_2/StaticMeshes/SM_SM_xjwjcgrbw_tier_2.uasset": {
+      "sha": "93036150063380c7ef20856c8ada8c8f7998894e4fb71f09f759ab7d2d7315ec",
+      "contract": "772210c85ba18ca8618717a955b04fdb657e151d971bc217de365f36f91b1f93"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/ubqwdheda_tier_2/StaticMeshes/SM_ubqwdheda_tier_2.uasset": {
+      "sha": "8f7c635faee025cb52edae5e8567fb4fb43465eb51335aa0861f3d71b5863d73",
+      "contract": "22eff85bc00fa4223fbdd7ac0b123935f00f93570178cdf01702d7dc676cce56"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/ubxbejwda_tier_2/StaticMeshes/SM_ubxbejwda_tier_2.uasset": {
+      "sha": "5e4637d26c766303d13ef74b3bdbb8f5660f5bebf5518832acb64cb8f2fa89f6",
+      "contract": "8cf4bbb2f7eff2dfe2df26fedcf1dcb143e7eaf800d5c7f90b7216eb7240e63c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/ub3rcjzda_tier_2/StaticMeshes/SM_ub3rcjzda_tier_2.uasset": {
+      "sha": "c1b89448b350fb041fe17f144af972d7ceb3442ac8e247e13d76cf0f96d2dbbc",
+      "contract": "4b2e8dd1864d6527914d49b06cd723c29f4b5dd073d3ed06ae7f272a4acfb2a3"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/ubvtce1da_tier_2/StaticMeshes/SM_ubvtce1da_tier_2.uasset": {
+      "sha": "7cfa33cfa348e8b258c79fe3a18633ba3c77625fd5c6dd4904e948ec9d906ff5",
+      "contract": "0145f2eef90a49af0b71c1e179d6bc85e27a106e72451ea6e7cf06e4e0daeebc"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/SM_tlsnaaviw_tier_2/StaticMeshes/SM_SM_tlsnaaviw_tier_2.uasset": {
+      "sha": "81ddf83c9c97fcc8a20aa1c7ce03008716b44239d36bc2d427f73ed8f515eb98",
+      "contract": "2f5469dd500e28cd61203b6967de5b28d3edfbfa402feb09b1977dc77a313c70"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/SM_xh2kcdc_tier_2/StaticMeshes/SM_SM_xh2kcdc_tier_2.uasset": {
+      "sha": "da01e3ac1cfcf55b5ff94d42c41553a52dd714184ec3e09711cd93c44d42d54f",
+      "contract": "15f1f21658de0e5c4c1b4571a89de255c286b07a90f467bd172c8692a479b90c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/vhnmee2s_tier_2/StaticMeshes/SM_vhnmee2s_tier_2.uasset": {
+      "sha": "9e18edf778011d21bdd0c9fb23801d4a82fe4d8604d933b485b91c851f8d438a",
+      "contract": "9e15dba46276e6acbf3c901bdd7a1c00f55846a305e37d8153dd1260ca8d8e60"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/SM_xjvkccl_tier_2/StaticMeshes/SM_SM_xjvkccl_tier_2.uasset": {
+      "sha": "a459e641aa2c6f42c9abf58baa0bd1b8cf4df9f108154c150d2601656a90ea24",
+      "contract": "98bd2842a5e14e58694d52fc3ffd1d7186abbaa403380d66920ad13799c2182a"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/SM_xjxhfcs_tier_2/StaticMeshes/SM_SM_xjxhfcs_tier_2.uasset": {
+      "sha": "4d8e0e2c978d9f154176a2439d18e4fa3ef11b70f631cd6610ca69c2b578ef5d",
+      "contract": "f5f2b7d3395d2a01a2e5725a042b67626f4f2d13a9e613dca104ce0050e5bd95"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/ubupeirfa_tier_2/StaticMeshes/SM_ubupeirfa_tier_2.uasset": {
+      "sha": "fb752ae2aa0e0fb35c8974819c9603a6542ad3a257dc9c28b934b2a8752b3fab",
+      "contract": "1b35539593e60bce695da411569d98f19dfad9ebe9cf4b2fe8f4ca23a1ce4757"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampFencePanel_Ruined.uasset": {
+      "sha": "7f000cf804914b5b8919ee8098f7076a612b344f833ea4fb703a642dea547760",
+      "contract": "2e0d5a4cff0b69180703b1314bb8e52451c59aadb0cb966e5f5c576cce5ceb26"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampGateArch_Ruined.uasset": {
+      "sha": "53756e19458f47d4d774bddda980aea0f2b98d058d9659764946bcbdf5dd031b",
+      "contract": "5da33250d24774bc81155a29b80bde6b9e65bab5f3de7bf90ae707471645710c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CliffScaffold_Ruined.uasset": {
+      "sha": "1a6519dca2ddb8d8d23f974a5ac510dcb167801a12a004b8a60971e157bdd47b",
+      "contract": "a62bfcbfc0a4ba4897f66e75d608a561ebabc47c8e3d908f0d606b378fc3e1ed"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_HeavyDerrick_Ruined.uasset": {
+      "sha": "ab8db92f46a34630a51b3089bf419ab430c9d5b1f353d7fdd9a86a9e9b7f207b",
+      "contract": "70a73ab851d83a667126730510bb1eb64d0605e34e645f9dd4ee3637989d145b"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_MasonWorkshop_Ruined.uasset": {
+      "sha": "7027418c3c6624ad4c8a41dc1068ab799c0064edf9311cbd834b64177fb1be4f",
+      "contract": "132faf500ea4a827d0fcff2957d54a81de0ec27fd3a2bb8920df48bd622a3230"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileA.uasset": {
+      "sha": "bf1de1d736770d6f3be691c862b0e845a19f0a4191775af67491e14d3737a5e4",
+      "contract": "258465ea5ccefaa48caab45860ed63ff25359089033bf3ebd1903aaea6b2a91c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileB.uasset": {
+      "sha": "eb3f609a968ebbd9493bf836ec02d50f579c21c8bea7312b31035a4745af004d",
+      "contract": "0edc52b549357db4ba9e38d69294b36ba53b03c1af67e9d675659484626f402b"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_WorkerShelter_Ruined.uasset": {
+      "sha": "fc8f4f11ce1f97a7962d19b4408ece48d320d3f4102512e31355203f13a7a922",
+      "contract": "9c47721e6a320c68b5a254ac88dbded485c20b8d94144b592aaf032e2af06c9a"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.uasset": {
+      "sha": "d668a2c7e6a955473312e9c2dfebc51bde97ce7f16b400367c69c130aa5b71a7",
+      "contract": "7d94285873e8c9a65df76848f76e62957159c0943b3d40258bfc339bddbc7156"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.uasset": {
+      "sha": "a4200b2fc57d4d6725cf9bebbe8b3bf71a9224fecc204d97c91983cbee4c650f",
+      "contract": "fb2acf3418cc207b63c54f7b2593b3368a906ae79f0996585ec653f15c397d7c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.uasset": {
+      "sha": "22c94581de51ab7d3f689ba619f6442ede6e7d46c6baf300bf081a5181b00c76",
+      "contract": "7848694537e176a4bc98f730dba3fcf07fc6986183e7b02d399778f1fd8ec3c6"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.uasset": {
+      "sha": "87e0362ee3743037c708c774ca87244772c83e3a5650265d92fd6b71d9e1319a",
+      "contract": "a467d1be929880cc8d32804dbd6d39bbf331028e80be96f7d31c45cdf2aee59c"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.uasset": {
+      "sha": "f5a228cc0cd5c633c2b8f90b4d436902ba956ed0a1cf09ca6e232d38de30893c",
+      "contract": "c2b304629a400d5c50ad8603033193fb069b15ef6a117f2b3ecef2d65b5afe61"
+    },
+    "ForestPathStudy/VillageRegion/Quarry/WorkersR2/SM_QRY_MasonBench.uasset": {
+      "sha": "5e659732458f19ee0274443c1aa8f1afe595c7dd0854e306aabb52bce14725b7",
+      "contract": "57778612c54d9e876d06a09abb19a9fe1a223dfba724d021f07e7b2cbe9af6c0"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_AcidPoolSurface.uasset": {
+      "sha": "6c3f1e397207008a0830f06d29e21f64d4ed2738c0b41c51ef047d0d865a3058",
+      "contract": "7a7471165b352f237f6df8ddbd8b55dfe052af96c725816d243f2445726e3d20"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_BrokenLampPost_Ruined.uasset": {
+      "sha": "511d38e3ee672f94c58fbdf8bda1501d4735ddab7c3703d4ecba2e36718b0615",
+      "contract": "544669912c071285ebd5eff85a64e461b2954a8d01ae56cfda6b0d028e89495c"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CalcaroneKiln_Ruined.uasset": {
+      "sha": "84d4c15210cae6a3ccd79d211524ff6c36f7594fb55e507dac3547ee788f8244",
+      "contract": "f0223e6b311154b118e2212ae7a3a17f37750cbe6c61bb030fefc8a529214190"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CalcaroneKiln_V2.uasset": {
+      "sha": "4e38385a3b974273f527463f6ccd4bf1aba97f44739a843a373e3d125ac3c2aa",
+      "contract": "5e2bddfccfc6e9a66d01f57d9275feea76fbb671415d7998542ea330d968dd38"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CondenserPipeRig_Restored.uasset": {
+      "sha": "40bb4d35825cf8b7fd921a28d757af7d467992f2cc78b57b323717bee06dd89e",
+      "contract": "74ca95cbdfda1ec5a2d1192c0612ee85340c534624f20c2b423b677c051c1708"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CondenserPipeRig_Ruined.uasset": {
+      "sha": "d8f156ea841d69dda4b0171796518b93affa624d946cb085fbf582546a7c5df9",
+      "contract": "e857d4493592a6fb1e2f5929f1a35b9295550a9a43e2b3d9b41818e6e7799457"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CrushingShed_Restored.uasset": {
+      "sha": "8d9a7014d0231758536b060721ae9ee824da8706db92871e93635970374ccd97",
+      "contract": "aa427c31636ec09d1035d7cefcef378d4f17037ad879b5241d61d3b58fb921bb"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CrushingShed_Ruined.uasset": {
+      "sha": "5dc709f178e62ca4968552e61ae685bb8214654dfdd9c25cbd1eaaed6d608ffd",
+      "contract": "017be2a118167b2de6f839889062212b786235a375fb5c2680e579a058d179e0"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_ForemanAssaySet_V4.uasset": {
+      "sha": "03fc2b4ce448e056348d39ca6303b5e77029c88cf00c4bc2d9976cc80b7b295c",
+      "contract": "92b6e3d9c6f33bb5f17929f73c7751a8769fb0416f641ebf30903366952db490"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_ForemanDesk_V3.uasset": {
+      "sha": "c7c5082a5fad120646fa393a3513a935a1154ba7900ed0578f7ceb8d0989d06d",
+      "contract": "664a7665abd19e4497cb2d3aaa8d8663049b75ed3e7ab2f08ea9e2b56fbf9d10"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_KilnChargeBridge.uasset": {
+      "sha": "65fb3f11ed0ad0bbcf7d00baba95b9567ed2ee3d3a640575c9033e78322b4cd1",
+      "contract": "fc18ba9c4ad8ec41bc238b99c5d5a6574ea58681f5aab7e0a25749dba37afbae"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_KilnChargeBridge_Ruined.uasset": {
+      "sha": "73a8d5110d28e86c055619429f1dc01a4fe6000a5f51de37043ac1cdc533c002",
+      "contract": "da99cf897895b128309c736f348c803ed24533307a261341521203e332eeb2d3"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_LoadingPlatform_Ruined.uasset": {
+      "sha": "7567df71ad8ed6a0a395a5d8012d66519746754fea5419b0f5ba9298ce82c072",
+      "contract": "9ad9d081176e600d02da540a260038806a2c02576a55e00c3739c90d49fed4d4"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_MinerBunkBed_V3.uasset": {
+      "sha": "137d3a8740eede397a997e82891f66335989fd23e17c02a06af7750711462091",
+      "contract": "7cea34c3261a11302c563baf5c8973a3dd00bf8a93995476470b258c718557f2"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_MinerDiningSpread_V3.uasset": {
+      "sha": "6d27cdb5a4b0ec60d43fef3e6b138d402f0ce1418249704fcf6b1510ffed9366",
+      "contract": "0980d91fbca0dd2978635aaa4728877f4992cc0bb5d9575fd4f22e2113ec0d52"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_OakMessTable_V3.uasset": {
+      "sha": "5ebb8ea86f7e9818cd8798bffa7286ac957c5e7f537babfcfbbd4633d7f852c5",
+      "contract": "d9076caea8b5cb2b1ff85c5fbe112ae96589db6994cb4699aeb84e1e28daa174"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_RetainingWall_4m.uasset": {
+      "sha": "f9e7d25b8b19c45d2167b784c9460a3ad4d7bb560c3e68c002e718dde181aa34",
+      "contract": "2b887933cb1480ec5925b9bd73695f5822513029b5210061bff8105fef077656"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurBarrelCluster_V2.uasset": {
+      "sha": "7b9111bdb91f74d3bfd0bdaad51ab4667668b4aa9e13a7b8129b94fbfb36176b",
+      "contract": "daa48f1b4b2af2f90dac8906d6c4d7354af3c804233aebe2fd3d40aed02fdacd"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurCrystalCluster_V2.uasset": {
+      "sha": "afe8e1f0895ad76ab9730ea8f8e5bd5d35a37640ec88ae4480c25cf6be12f1d6",
+      "contract": "2cbe5aa7deada6c1a4fd09c5610b7578f2a7dc37d5247a08ccaa4c76a64926d9"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurDebrisHeap_Ruined.uasset": {
+      "sha": "479073428568da8570ff8d6996a67ac3c8b7fcfd0321abdd7955db6daae4e022",
+      "contract": "9794b6c709bb3e77f3974cf2534e3470c8ae5c12e3ef1f653ca0a56db778f905"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurIngotMoldStack_V2.uasset": {
+      "sha": "9662536ec690ca0df639f1da4f2f7a40ece48254433330f9267c83848a4bb50e",
+      "contract": "42ec9eb4a256809f4ae0c513d55e807ee52c2ee028c0e00c853e8e5db66c0f08"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurOreHeap_V2.uasset": {
+      "sha": "d68d6e7557ca2fd22b7fba9c775779244942dc1b31246f3397c2fe9fa5e71e0e",
+      "contract": "d7d45156a55086249beff75063d42e677bcad21477dfee4373c77c48f58dfaa1"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_SulfurOreVein_V2.uasset": {
+      "sha": "e178694ef35520c54a2f2ab5a2fe8597c91a1bd810e39c64e0ff71e998cb7d92",
+      "contract": "f81669fd3b7d66eecb6236ac49dc92dc7884bebaaeaa1efec39c7a11a2d6b40e"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_TerraceStairs.uasset": {
+      "sha": "bfcb1fe6d9c2557d50689edfa0a0e4cc9ea21778d7a92e2199fe643927570a0d",
+      "contract": "3abb372ded91486d17397e41a2d77a6bec81d69b88ac5a3734a2285b1c991195"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_TerraceStairs_West.uasset": {
+      "sha": "74a81a56c27ac5846522d672701eafe58c2e5f0c55966f20f10e544b8c700181",
+      "contract": "88a36c945eddaea35736998e41319f8d5eaeb2bcf7fcae207a4c35eb4a7b4a0c"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_WorkerShelter_V3.uasset": {
+      "sha": "9f7e3de9f191bd7c99afeaf3b1c89c0c7d3780d7214fde60c1fbd9887839ae40",
+      "contract": "75c8d293e119627c8b90eae72c22be1e7f483a035853ea93c4a0788daba56a06"
+    },
+    "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_WorkGround_Terrain.uasset": {
+      "sha": "7c600f09e71198e3dda9122edf2eb0bb4b03d262abbabbee1cccc7e65e6ae0b3",
+      "contract": "6525088d7a3738df0c6946252f32ca2823b6eb8e3283b99bd007716e2f077941"
+    }
+  },
+  "excludedLinks": []
+}

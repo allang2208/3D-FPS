@@ -1,16 +1,14 @@
-"""Create the five skeletal crate variants by duplicating the source chest SK and swapping slot materials.
-
-    & 'E:\\Program Files (x86)\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe' <uproject> -run=pythonscript -script="<abs path>" -unattended -nop4 -nosplash
-
-True animation reuse, verified live: the source SkeletalMesh /Game/ColdSteelUI/Warehouse20260909/RitualV8/
-warehouse_chest_rigid/SkeletalMeshes/warehouse_chest_rigid shares warehouse_chest_rigid_Skeleton (5 bones =
-the GLB node hierarchy, skins=0) with the existing Open (0.9s) / Close (0.7s) AnimSequences, and its 11
-imported slot names match the derive TIERS mapping keys exactly. A duplicate + per-slot material_interface
-swap therefore inherits geometry, rig, LODs and the physics asset untouched -- AColdSteelWarehouseChest
-(USkeletalMeshComponent, ChestAsset+OpenClip/CloseClip) plays the existing clips on these meshes unchanged.
-Only NEW assets are written; the source is read-only, so this is safe even while an editor process is up.
-"""
+"""Queue-only recovery from RitualV8. Retain all existing skeletal bindings."""
 import json
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p/'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project/'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+from datetime import datetime, timezone
+_audit = _project/'Work/WRT-CRATES-R01'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u
 
 SRC = '/Game/ColdSteelUI/Warehouse20260909/RitualV8/warehouse_chest_rigid/SkeletalMeshes/warehouse_chest_rigid'
@@ -58,7 +56,14 @@ for tier, mapping in TIERS.items():
     path = DST + '/' + name
     if E.does_asset_exist(path):
         mesh = u.load_asset(path)
-        print('REUSE', path, flush=True)
+        if not mesh or mesh.get_editor_property('skeleton').get_path_name()!=src_skel.get_path_name():
+            raise RuntimeError('Different existing skeletal source: '+path)
+        bound = {str(a.get_editor_property('material_slot_name')):a.get_editor_property('material_interface')
+                 for a in mesh.get_editor_property('materials')}
+        if set(bound)!=set(mapping) or any(bound[n]!=mats[mapping[n]] for n in mapping):
+            raise RuntimeError('Different existing slot bindings. Preserve: '+path)
+        receipt['variants'][name] = {'slots':mapping,'skeleton_shared':True,'reused':True}
+        continue
     else:
         if not E.does_directory_exist(DST):
             E.make_directory(DST)
@@ -94,6 +99,6 @@ for tier, mapping in TIERS.items():
                                  'skeleton_shared': mesh.get_editor_property('skeleton').get_path_name() == src_skel.get_path_name()}
     print('VARIANT', name, json.dumps(seen), flush=True)
 
-open('D:/FPS3D/FPSGAME/SourceAssets/WarehouseCrateTiers20260924/skeletal_receipt.json', 'w', encoding='utf-8').write(
+open(_audit/'skeletal_receipt.json', 'w', encoding='utf-8').write(
     json.dumps(receipt, ensure_ascii=False, indent=2))
 print('SK_VARIANTS_DONE', len(receipt['variants']), flush=True)

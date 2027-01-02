@@ -43,7 +43,7 @@ def custom(m,name,code,size=3,**kw):
     return obj
 def setprop(source,prop):
     if not L.connect_material_property(source,'',getattr(mp,'MP_'+prop)):raise RuntimeError(prop)
-def script(name):return (here/(name+'.ush')).read_text(encoding='utf8')+'\n'
+from garden_recipe import script, roles, paving_source, sway_source
 def find(m,key):return next(n for n in nodes(m) if n.get_name()==key)
 def arg(m,info,key):
     n,pin=info['fields'][key]
@@ -74,25 +74,10 @@ def pavement(m,info,kind):
     target=info['fields']['BASE_COLOR'][0]
     old=find(must(info['master'].split('.')[0]),target)
     original=textprop(old,'code')
-    if kind=='court':
-        term='return tint;'
-        values=('1.-smoothstep(.20,.74,h)','1.-smoothstep(0.,110.,abs(basin-500.))','1.','tint')
-    elif kind=='mud':
-        term='return col;'
-        values=('puddleFilm','puddleRaw','smoothstep(.74,.94,N.z)','col')
-    else:
-        term='return saturate(col);'
-        values=('a19Low*.72+.28*cavity24','a20Edge','smoothstep(.75,.96,nrm.z)','col')
-    section=script('paving')
-    for key,arg0 in zip(['GW_LOW','GW_EDGE','GW_TOP','GW_COLOR'],values):
-        section=section.replace(key,arg0 if key=='GW_COLOR' else '('+arg0+')')
-    if term not in original:raise RuntimeError('Stone graph mismatch')
+    patch=paving_source(kind,original)
     n=find(m,target)
     n.modify()
-    if kind=='pave':
-        original=original.replace('RainA19','gwWet')
-        original='float gwWet=GWControl.y*gw.sky(GWPos,GWOrigin,GWRows0,GWRows1,GWRows2);\n'+original
-    n.set_editor_property('code',script('field')+original.replace(term,section+term))
+    n.set_editor_property('code',patch)
     extras={'GW'+k:coll(m,k) for k in ['Control','Origin','Rows0','Rows1','Rows2','FootA','FootB','Steps','Runoff','RunoffB','DripTime']}
     add(n,GWPos=pos(m),GWEye=eye(m),GWTime=time(m),**extras)
 def stone(m,info,key):
@@ -121,16 +106,7 @@ def foliage(m,info,kind):
     else:
         zero=expr(m,'Zero',u.MaterialExpressionConstant3Vector,constant=u.LinearColor(0,0,0,0))
         prior=arg(m,info,'WORLD_POSITION_OFFSET') if 'WORLD_POSITION_OFFSET' in info['fields'] else zero
-        weight,span={
-          'fine':('(1.-step(1.25,Tag.x))*(.14+.86*saturate(Tag.y))*smoothstep(0.,140.,P.z)',1.22),
-          'crown':('(1.-step(1.25,Tag.x))*(.25+.75*saturate(Tag.y))',3.2),
-          'trail':('(.11+.89*saturate(Tag.y))*(1.-smoothstep(904.,961.,P.z))',3.35),
-          'climb':('smoothstep(8.,121.,P.z)*saturate(Tag.y)',1.08),
-          'arch':('smoothstep(36.,196.,P.z)',1.18),
-          'drift':('step(6.5,Tag.x)',1.15),
-          'free':('saturate(1.-Control.y*.94)',2.24)
-        }[kind]
-        s=script('sway').replace('GW_SPAN',str(span)).replace('GW_WEIGHT',weight)
+        s=sway_source(kind)
         off=custom(m,'Sway',s,3,Prior=prior,Tag=uv(m,1),**common)
     setprop(off,'WORLD_POSITION_OFFSET')
     if kind not in ('pile','free','drift') and 'ROUGHNESS' in info['fields']:
@@ -145,15 +121,7 @@ float r=Old;
  r-=bead*.124*Control.x*(1.-smoothstep(1800.,3600.,d));}
 return max(.44,r);''',1,Old=arg(m,info,'ROUGHNESS'),Control=coll(m,'Control'),UV=uv(m,0),P=pos(m),Eye=eye(m))
         setprop(gloss,'ROUGHNESS')
-roles={'M_HM_V6_FlagstoneRelief':'pave','M_HM_A41_StoneCourt':'court','M_HM_CampMudGround':'mud',
-       'M_HM_A28_DryLeaf':'pile','M_HM_A53_Spray':'fine','M_HM_A53_Crown':'crown','M_HM_A52_Runner':'trail',
-       'M_HM_A52_Climber':'climb','M_HM_A22_Ivy':'climb','M_HM_V10_GothicHangingIvy':'arch',
-       'M_HM_A42_Broadleaf':'arch','M_HM_A22_Windfall':'free','M_CW2_Drift':'drift','M_HM_A41_Leaves':'drift'}
-for k in ['V8_GothicStoneV32','V8_RuneTabletV32','V9_TympanumReliefV32','V8_PillarLancetV32','A22_Ashlar',
-          'A22_Lancet','A47_Sundial','V15_GothicFountainStone','A32_Pavilion','A35_CutLimestone','A33_CourtStone',
-          'HP_SentinelPortal','HP_CryptWallV32','A41_Tideline']:
-    roles['M_HM_'+k]='stone'
-roles['M_CW2_Stone']='stone'
+# The offline recipe and UE author share the same role map.
 if '-gwresume' in u.SystemLibrary.get_command_line().lower():
     products.update(json.loads((batch/'packages.json').read_text()))
     links.update(json.loads((batch/'links.json').read_text()))

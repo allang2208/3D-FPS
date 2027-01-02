@@ -1,0 +1,67 @@
+{
+  "batch": "SceneRetirement-20270101-1310",
+  "task": "SC-TRANSIT-R01",
+  "object": "地牢中转厅重复布局记录",
+  "scope": "只处理早期 Fix 和 Fix2 两轮的六份完全重复的布局数据。保留 Release 与 SignFix，独立还原布局并生成模块清单。",
+  "branch": "TRANSIT",
+  "recipe": "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/TRANSIT/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/TRANSIT/branch.py": "81d44e7a692209d9285827130a665e5d150bac1ffebaef5bcc6b65702f79fec8",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/storage.py": "24161a46107d07bc4df4b3ee08298a9c9bf4ad651ce5a22fed2337c515914a9a",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/settle.py": "d31a30f4d288a6ae12d53b6981ab8dc174565b86ad2950d0b71da395359b72af",
+    "Project/Tools/AssetHygiene/SourceConsolidation/Round8/r8.py": "ec57cf8bcff332d8e193e7e5bb4d8a2535dff66118358d2c681e1a85f22f2c34"
+  },
+  "inputs": {
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/published.json": "8a3d12fa5f3dfec4eff84eda31ba74378ae4a9358fabfd68f0e52f8b6aaccbfc",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/production-readback.json": "eb7b8164ee6233a66c6dd9e6fd2d20a291753b4975ab8253092842b31ae37adf",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/source-after.json": "eebcc21f5fdd9e820a8b57702c4db4d6b77131b58a004b64f94db171ec692bfa",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/map-after.json": "a1fa864d719cc114c5805fba397a18c483f11407484419d0ffbb80b30ff060bb",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/bank-after.json": "e967300b5439954571452e772898c8970360c4ad0220a6d4a4a382a9db1ee329",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6SignFix4-20261202/published.json": "fff468ac386950f8122031270a70670e2117cfa641297a650429514f930ebb05",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6SignFix4-20261202/production-readback.json": "377c250752f0387a88dd3d7a3ef259a5b175486e2a17549e6fefcfd3a07cb910",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6SignFix4-20261202/source-after.json": "1df49c6bb498a3c3cb9cb6fa6566bf746caaa0bd572cca74f740da886775ded8",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6SignFix4-20261202/map-after.json": "c0e210484b3a5d48491762afa0061c8f3e8da4f28285e5093450b8d8dcc084a0",
+    "FData/ArtProduction/DungeonFacility/TransitToneR6SignFix4-20261202/bank-after.json": "8d63649cbbae221e858cfd7ca3b2efe91511093321010cb843922764aabc9e09"
+  },
+  "result": "919fbf13bf577835b3362880d48f45ee23aa0273ef78282b1528c154c44b7da4",
+  "retirement": {
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix-20261202/source-after.json": {
+      "from_sha": "eebcc21f5fdd9e820a8b57702c4db4d6b77131b58a004b64f94db171ec692bfa",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/source-after.json",
+      "to_sha": "eebcc21f5fdd9e820a8b57702c4db4d6b77131b58a004b64f94db171ec692bfa",
+      "status": "same"
+    },
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix-20261202/map-after.json": {
+      "from_sha": "a1fa864d719cc114c5805fba397a18c483f11407484419d0ffbb80b30ff060bb",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/map-after.json",
+      "to_sha": "a1fa864d719cc114c5805fba397a18c483f11407484419d0ffbb80b30ff060bb",
+      "status": "same"
+    },
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix-20261202/bank-after.json": {
+      "from_sha": "e967300b5439954571452e772898c8970360c4ad0220a6d4a4a382a9db1ee329",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/bank-after.json",
+      "to_sha": "e967300b5439954571452e772898c8970360c4ad0220a6d4a4a382a9db1ee329",
+      "status": "same"
+    },
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix2-20261202/source-after.json": {
+      "from_sha": "eebcc21f5fdd9e820a8b57702c4db4d6b77131b58a004b64f94db171ec692bfa",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/source-after.json",
+      "to_sha": "eebcc21f5fdd9e820a8b57702c4db4d6b77131b58a004b64f94db171ec692bfa",
+      "status": "same"
+    },
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix2-20261202/map-after.json": {
+      "from_sha": "a1fa864d719cc114c5805fba397a18c483f11407484419d0ffbb80b30ff060bb",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/map-after.json",
+      "to_sha": "a1fa864d719cc114c5805fba397a18c483f11407484419d0ffbb80b30ff060bb",
+      "status": "same"
+    },
+    "FData/ArtProduction/DungeonFacility/TransitToneR6Fix2-20261202/bank-after.json": {
+      "from_sha": "e967300b5439954571452e772898c8970360c4ad0220a6d4a4a382a9db1ee329",
+      "use": "F:/FPSGAMEData/ArtProduction/DungeonFacility/TransitToneR6Release-20261202/bank-after.json",
+      "to_sha": "e967300b5439954571452e772898c8970360c4ad0220a6d4a4a382a9db1ee329",
+      "status": "same"
+    }
+  },
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SceneRetirement/checkout.py TRANSIT NEW_LABEL",
+  "runtime": false
+}

@@ -37,35 +37,8 @@ def patch_document(data):
     return patch_module(data)
 
 def update_sources(project, output):
-    import runpy
-    relatives = runpy.run_path(str(Path(__file__).with_name('catalog_patch.py')))['SOURCES']
-    changed = []
-    for relative in relatives:
-        path = project/'SourceAssets'/relative
-        if not path.exists():
-            continue
-        raw = path.read_text(encoding='utf-8-sig')
-        old = json.loads(raw);new = patch_document(old)
-        if old == new:
-            continue
-        backup = output/'Before/SourceAssets'/relative
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        if not backup.exists():
-            backup.write_text(raw, encoding='utf8')
-        path.write_text(json.dumps(new, ensure_ascii=False, indent=2), encoding='utf8')
-        changed.append(str(path.relative_to(project)))
-    # The fixture authoring pass must not reintroduce the retired outlets.
-    path = project/'SourceAssets/DungeonFacilityFlow20261007/SpawnEntries20261009/placements.json'
-    data = json.loads(path.read_text(encoding='utf-8-sig'))
-    data[STATION] = [e for e in data[STATION] if e['id'] not in REMOVED]
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
-    changed.append(str(path.relative_to(project)))
-    return changed
+    raise RuntimeError('Historical publisher BRN-ENCOUNTER-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py Work/BRN-ENCOUNTER-R01-Export')
 
-if __name__ == '__main__':
-    project = Path(__file__).resolve().parents[2]
-    output = project/'SourceAssets/FreightDoorReinforcements20261014'
-    (output/'Receipts').mkdir(parents=True, exist_ok=True)
-    changed = update_sources(project, output)
-    (output/'Receipts/sources.json').write_text(json.dumps(changed, indent=2), encoding='utf8')
-    print('FREIGHT_DOOR_SOURCES_SAVED', len(changed))
+
+if __name__ == "__main__":
+    raise SystemExit('Historical publisher BRN-ENCOUNTER-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py Work/BRN-ENCOUNTER-R01-Export')

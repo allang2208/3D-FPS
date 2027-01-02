@@ -1,0 +1,2748 @@
+{
+ "id": "IC-BLUEPRINT-R01",
+ "dependencies": {
+  "Media/8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba.ttf": {
+   "path": "FData/Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf",
+   "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba"
+  },
+  "Media/d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8.ttf": {
+   "path": "FData/Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf",
+   "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8"
+  },
+  "Media/1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667.png": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-Engraved/Art/Vellum.png",
+   "sha256": "1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667"
+  },
+  "Media/d50130d8a01c0e81d8c6aa9183210c5155ac7b5b1df964f30054d62523601fb4.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_simple_sling_bag.png",
+   "sha256": "d50130d8a01c0e81d8c6aa9183210c5155ac7b5b1df964f30054d62523601fb4"
+  },
+  "Media/1464051b8393a0bb29d77b8f7f285a1bb9cdb52c3c0ac199a23e0c77cd157c36.png": {
+   "path": "FData/Content/ColdSteelData/Icons/WildlifeLoot20261207/leather_t1.png",
+   "sha256": "1464051b8393a0bb29d77b8f7f285a1bb9cdb52c3c0ac199a23e0c77cd157c36"
+  },
+  "Media/8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/tailor_fabric_linen.png",
+   "sha256": "8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b"
+  },
+  "Media/338e57c9cd98fcd82cb9be33b9038ecddfc883e09cdbdc70d8c60513876adcc5.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_mountain_backpack.png",
+   "sha256": "338e57c9cd98fcd82cb9be33b9038ecddfc883e09cdbdc70d8c60513876adcc5"
+  },
+  "Media/7b6672aa6c7fddd99dfde9e2304e5c0363be02c3ff3887d93335e9b001f2582d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_portable_backpack.png",
+   "sha256": "7b6672aa6c7fddd99dfde9e2304e5c0363be02c3ff3887d93335e9b001f2582d"
+  },
+  "Media/98f3b9b5cb7e15c61f57e3a25b9cc40297666a3019f1806525e86b09e2c69e13.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_expedition_backpack.png",
+   "sha256": "98f3b9b5cb7e15c61f57e3a25b9cc40297666a3019f1806525e86b09e2c69e13"
+  },
+  "Media/78392a8696093227b51533962aed29a4b763b2293285f2e9afdd48ef286dd61d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_resin_adhesive.png",
+   "sha256": "78392a8696093227b51533962aed29a4b763b2293285f2e9afdd48ef286dd61d"
+  },
+  "Media/22d94f32edefb978c05802f248aa788d6021a14b2458e11fd15102e9885e561a.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_pathfinder_backpack.png",
+   "sha256": "22d94f32edefb978c05802f248aa788d6021a14b2458e11fd15102e9885e561a"
+  },
+  "Media/3fa5b7f11acb5f12288ed7c1e7ec9da5ccf68b3f875db196314e6218a257173b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_farreach_backpack.png",
+   "sha256": "3fa5b7f11acb5f12288ed7c1e7ec9da5ccf68b3f875db196314e6218a257173b"
+  },
+  "Media/947eb81bcea2535e8aff4ab0403a1e93fa0e1836ade9f4743dc6960a7b0b51b6.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_special_duty_backpack.png",
+   "sha256": "947eb81bcea2535e8aff4ab0403a1e93fa0e1836ade9f4743dc6960a7b0b51b6"
+  },
+  "Media/c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ironIngot.png",
+   "sha256": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e"
+  },
+  "HTML/Backpacks.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Backpacks.html",
+   "sha256": "9056d0158d954877208864f44a87fe48c24181b453e1cf725cc441fdc69bf97c"
+  },
+  "Media/fc24c7b27870a10444fcd21d0770307f3dba29c6c84a36f0d47bf3331d3a8c9b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/bow_dark.png",
+   "sha256": "fc24c7b27870a10444fcd21d0770307f3dba29c6c84a36f0d47bf3331d3a8c9b"
+  },
+  "Media/fc801ef8d13fecc462f5ce63e08d7a350c2ad52d8f10a229adea78b40ce226de.png": {
+   "path": "FData/Content/ColdSteelData/Icons/wood_log.png",
+   "sha256": "fc801ef8d13fecc462f5ce63e08d7a350c2ad52d8f10a229adea78b40ce226de"
+  },
+  "Media/12bfa805822b0eae7df43ed56ea002c241d13bb23b40ca137b8af37fbf2ca061.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_laminated_strip.png",
+   "sha256": "12bfa805822b0eae7df43ed56ea002c241d13bb23b40ca137b8af37fbf2ca061"
+  },
+  "Media/b1070ab2cd12cb1cc4372a19d57310b5b4054d453027302ff37f6f6d253657f3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/WoodCores20261026/wood_core_plain.png",
+   "sha256": "b1070ab2cd12cb1cc4372a19d57310b5b4054d453027302ff37f6f6d253657f3"
+  },
+  "Media/b2d970e372097285500cf8d178dd8c7cf81784297306d9ddcc1042dae8bf4023.png": {
+   "path": "FData/Content/ColdSteelData/Icons/bow_woodsteel.png",
+   "sha256": "b2d970e372097285500cf8d178dd8c7cf81784297306d9ddcc1042dae8bf4023"
+  },
+  "Media/92d90f2affedaad6bbd4955c677545ac556a24791b33295ff607b343eca26995.png": {
+   "path": "FData/Content/ColdSteelData/Icons/bow_frontier_compound.png",
+   "sha256": "92d90f2affedaad6bbd4955c677545ac556a24791b33295ff607b343eca26995"
+  },
+  "HTML/Bows.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Bows/Bows.html",
+   "sha256": "d17f13d7f5cc65654567c8908ef138ab5ce698dc162c293ffe6950731d6436a9"
+  },
+  "Media/a30b1344c720a9afea840ecaa553f283333acf50171b55e836c4f4fe1a92f9bc.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_steel_armet.png",
+   "sha256": "a30b1344c720a9afea840ecaa553f283333acf50171b55e836c4f4fe1a92f9bc"
+  },
+  "Media/9f40e7f9b0fdd766201336b7dd022fe4bc0bdba26db3ded40c7516bcd431116b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_chainmail_shirt.png",
+   "sha256": "9f40e7f9b0fdd766201336b7dd022fe4bc0bdba26db3ded40c7516bcd431116b"
+  },
+  "Media/c5ff844c5d4286bf34316061e244208e50816a777991c01761a34715b87a5725.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_chainmail_pants.png",
+   "sha256": "c5ff844c5d4286bf34316061e244208e50816a777991c01761a34715b87a5725"
+  },
+  "Media/4e83754c098758f1f26987d227008854bfd81ef2e824e2bca78858b999bc87db.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_steel_gauntlets.png",
+   "sha256": "4e83754c098758f1f26987d227008854bfd81ef2e824e2bca78858b999bc87db"
+  },
+  "Media/39cb96730fdf7d12b936eb8bd3a1b8a413aa61413756b9f0f4b931ee770bc717.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_armored_boots.png",
+   "sha256": "39cb96730fdf7d12b936eb8bd3a1b8a413aa61413756b9f0f4b931ee770bc717"
+  },
+  "Media/d9c2e5a69198f287644dd26d6aa86ec7e6886185d32aa1636c39185b6bb0cbce.png": {
+   "path": "FData/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_helmet.png",
+   "sha256": "d9c2e5a69198f287644dd26d6aa86ec7e6886185d32aa1636c39185b6bb0cbce"
+  },
+  "Media/baa225691e3cf7f02a9ca971ab102258437ded2d89edb3e10c4e6431f349ca70.png": {
+   "path": "FData/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_cuirass.png",
+   "sha256": "baa225691e3cf7f02a9ca971ab102258437ded2d89edb3e10c4e6431f349ca70"
+  },
+  "Media/4dda0953267bf994d10352394537ab551c3e0afc248fe26880ad60adb53ad2fc.png": {
+   "path": "FData/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_legs.png",
+   "sha256": "4dda0953267bf994d10352394537ab551c3e0afc248fe26880ad60adb53ad2fc"
+  },
+  "Media/537d24d717d779b509a2dd92ad8700aac4f615746abbbc4a61bd2acc91dda4f9.png": {
+   "path": "FData/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_gauntlets.png",
+   "sha256": "537d24d717d779b509a2dd92ad8700aac4f615746abbbc4a61bd2acc91dda4f9"
+  },
+  "Media/4a8f0bc70262fe7a5e37a08683f62a250e65754f93ca64a13ab10baf8bddb7d3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_boots.png",
+   "sha256": "4a8f0bc70262fe7a5e37a08683f62a250e65754f93ca64a13ab10baf8bddb7d3"
+  },
+  "Media/7de5be3fda6a21311d5ab772185bbd169f4d3da6999092bce4cf1aedb3981923.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_helmet.png",
+   "sha256": "7de5be3fda6a21311d5ab772185bbd169f4d3da6999092bce4cf1aedb3981923"
+  },
+  "Media/02af7f67cb1e0f215f3e503e3a7b6fb875879ebf6f4375153ac0e2e8fc605ffc.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_cuirass.png",
+   "sha256": "02af7f67cb1e0f215f3e503e3a7b6fb875879ebf6f4375153ac0e2e8fc605ffc"
+  },
+  "Media/fab6d094aeed13bbda31a5a7405647bd53760f507c97032b3d64abdc4da6ab78.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_legs.png",
+   "sha256": "fab6d094aeed13bbda31a5a7405647bd53760f507c97032b3d64abdc4da6ab78"
+  },
+  "Media/e099884a4fe069822df0788e7c5fbea809dc62ea9a246a4446a7a4edb437f923.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_gauntlets.png",
+   "sha256": "e099884a4fe069822df0788e7c5fbea809dc62ea9a246a4446a7a4edb437f923"
+  },
+  "Media/0e29b893a808251b1c9aba4a25d832ab6fe4ef5ada4f4a0d445a5c975bb78887.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_boots.png",
+   "sha256": "0e29b893a808251b1c9aba4a25d832ab6fe4ef5ada4f4a0d445a5c975bb78887"
+  },
+  "Media/8ff9cb91498b53ce3e8d426a9881595ccb7047e4530afa09a9aace082c613c7e.png": {
+   "path": "FData/Content/ColdSteelData/Icons/AlchemyMaterials20261015/alchemy_silverleaf_essence.png",
+   "sha256": "8ff9cb91498b53ce3e8d426a9881595ccb7047e4530afa09a9aace082c613c7e"
+  },
+  "Media/53be8e242a09cde28e0aca640ae6427c1d697e45ee3f94edadf35de72f6acec3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_helmet.png",
+   "sha256": "53be8e242a09cde28e0aca640ae6427c1d697e45ee3f94edadf35de72f6acec3"
+  },
+  "Media/38e26dc5adb30a749f30514d09566ab2e3edfcadc65c8e9fd1f0c2333da7f707.png": {
+   "path": "FData/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_cuirass.png",
+   "sha256": "38e26dc5adb30a749f30514d09566ab2e3edfcadc65c8e9fd1f0c2333da7f707"
+  },
+  "Media/68c515ee41fa263481b3043931ec094f28fc374e4733411f3eae3dfabf60f5ca.png": {
+   "path": "FData/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_legs.png",
+   "sha256": "68c515ee41fa263481b3043931ec094f28fc374e4733411f3eae3dfabf60f5ca"
+  },
+  "Media/a6f1893cbb218603e49c0434ef14c385a9ffee3af8bec4a6188d04379894c5e7.png": {
+   "path": "FData/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_gauntlets.png",
+   "sha256": "a6f1893cbb218603e49c0434ef14c385a9ffee3af8bec4a6188d04379894c5e7"
+  },
+  "Media/35c79a257cf5c319dee0c1f3adbe523fb72dddd13fcc740d6fed9df3a310005a.png": {
+   "path": "FData/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_boots.png",
+   "sha256": "35c79a257cf5c319dee0c1f3adbe523fb72dddd13fcc740d6fed9df3a310005a"
+  },
+  "Media/2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e.png": {
+   "path": "FData/Content/ColdSteelData/Icons/magicCrystalIngot.png",
+   "sha256": "2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e"
+  },
+  "Media/15ac7f74e5b576837316e5f1d4fc9f352cef9bd35208205d2889c71b894aa18a.png": {
+   "path": "FData/Content/ColdSteelData/Icons/CombatBelts20261025/ue_melee_combat_belt.png",
+   "sha256": "15ac7f74e5b576837316e5f1d4fc9f352cef9bd35208205d2889c71b894aa18a"
+  },
+  "HTML/Heavy.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Heavy.html",
+   "sha256": "89fff2e1183772fad9b43a39597e5298a982d17af0c454a9e2035db63d434188"
+  },
+  "Media/57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_m249.png",
+   "sha256": "57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d"
+  },
+  "Media/0ed6bf51730512bb637f72d5b483f4c5a41f1cbbfb8abc66f8cf432eeeedc274.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_assembly_component_box.png",
+   "sha256": "0ed6bf51730512bb637f72d5b483f4c5a41f1cbbfb8abc66f8cf432eeeedc274"
+  },
+  "Media/bde8560f9315593d2f1094582b0949c3da03e971922323fa04fbe5e97d4000be.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_precision_mechanism.png",
+   "sha256": "bde8560f9315593d2f1094582b0949c3da03e971922323fa04fbe5e97d4000be"
+  },
+  "Media/d241ab96936877f69822ba74fdc51cae043298ff04199c52fcd5f787b72efc69.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_pkm_lowpoly.png",
+   "sha256": "d241ab96936877f69822ba74fdc51cae043298ff04199c52fcd5f787b72efc69"
+  },
+  "Media/c3b948f5b4a0e2a5d85fca8954d8d9181afe32aa7bdef26e4c3c76bc2ac62dfb.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_lmg201.png",
+   "sha256": "c3b948f5b4a0e2a5d85fca8954d8d9181afe32aa7bdef26e4c3c76bc2ac62dfb"
+  },
+  "HTML/MachineGuns.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-MachineGuns/MachineGuns.html",
+   "sha256": "c59a3438664040809369b62ac255dc21c500f4fe7db07bafe04e72eb405b8dbf"
+  },
+  "Media/070aaa7bd2cfda2a67dfddb8812a5316570a2e1f1874f497c4018f054f9857c3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BlueMageHat20261019/ue_blue_mage_hat.png",
+   "sha256": "070aaa7bd2cfda2a67dfddb8812a5316570a2e1f1874f497c4018f054f9857c3"
+  },
+  "Media/597a8d2996d34418d9fd8600b5e3dd3d626dcfba405cfaff9b73604f1196894d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BlueMageRobe20261018/ue_blue_mage_robe.png",
+   "sha256": "597a8d2996d34418d9fd8600b5e3dd3d626dcfba405cfaff9b73604f1196894d"
+  },
+  "Media/47c57b460165eb4a7ff05ad8d16f4f43e321f8af1a7567952b7e6a32ef97308f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BlueMagePants20261019/ue_blue_mage_pants.png",
+   "sha256": "47c57b460165eb4a7ff05ad8d16f4f43e321f8af1a7567952b7e6a32ef97308f"
+  },
+  "Media/07061f22b36475792dcf7bc5b88fc079ebb7939ea0df2ed4969bbbd90a710d8f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BlueMageGloves20261019/ue_blue_mage_gloves.png",
+   "sha256": "07061f22b36475792dcf7bc5b88fc079ebb7939ea0df2ed4969bbbd90a710d8f"
+  },
+  "Media/2c3aed6f82a2ad73948ee12364092262fbda6ddb099d8a24c019bc99cce15662.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BlueMageBoots20261019/ue_blue_mage_boots.png",
+   "sha256": "2c3aed6f82a2ad73948ee12364092262fbda6ddb099d8a24c019bc99cce15662"
+  },
+  "Media/fc856cbce9af96f99d1e77ece418b6823c75b3800399e8e94cab83b17f766ab0.png": {
+   "path": "FData/Content/ColdSteelData/Icons/magic_dust_realistic_v1.png",
+   "sha256": "fc856cbce9af96f99d1e77ece418b6823c75b3800399e8e94cab83b17f766ab0"
+  },
+  "Media/495c5deaa387cdaadb3735c9547f6f11b6fb94bef7c935957a6a2f09df346fc8.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_hat.png",
+   "sha256": "495c5deaa387cdaadb3735c9547f6f11b6fb94bef7c935957a6a2f09df346fc8"
+  },
+  "Media/50daef30e57833e0ba1e2b35758fbab9102531298f088a5fb931cad1091192e0.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_robe.png",
+   "sha256": "50daef30e57833e0ba1e2b35758fbab9102531298f088a5fb931cad1091192e0"
+  },
+  "Media/ca541a74e19a5e35337eaea2a3e7ee134c17df0319cb8a11f104c5fbeff3e465.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_pants.png",
+   "sha256": "ca541a74e19a5e35337eaea2a3e7ee134c17df0319cb8a11f104c5fbeff3e465"
+  },
+  "Media/48e68010241316d9759c46d74f221c907fa0b83a769b68849786adf57c8bd086.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_gloves.png",
+   "sha256": "48e68010241316d9759c46d74f221c907fa0b83a769b68849786adf57c8bd086"
+  },
+  "Media/86cc5cac7c2220c0cffcb978b8da8a9c6f31321ecc315861b4787cd14a437ba9.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_boots.png",
+   "sha256": "86cc5cac7c2220c0cffcb978b8da8a9c6f31321ecc315861b4787cd14a437ba9"
+  },
+  "Media/99f09cf351f5c337194e1f0ee3485aa982ed87f3937d5f2645324847a252de69.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_hat.png",
+   "sha256": "99f09cf351f5c337194e1f0ee3485aa982ed87f3937d5f2645324847a252de69"
+  },
+  "Media/853986cbdf0ee4e56d78537a287fbff35d9c7b2ea38a08abae7b466306d68412.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArchmageRobe20261208/ue_archmage_robe.png",
+   "sha256": "853986cbdf0ee4e56d78537a287fbff35d9c7b2ea38a08abae7b466306d68412"
+  },
+  "Media/44a231879c8ac36e1ab9ad946625aa4e3e1683b2297ea4a0bded1623aa735add.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_pants.png",
+   "sha256": "44a231879c8ac36e1ab9ad946625aa4e3e1683b2297ea4a0bded1623aa735add"
+  },
+  "Media/1a04329cc0bc1f03abb913941a1bcef64bb504ee198ed759915abf86282892cb.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_gloves.png",
+   "sha256": "1a04329cc0bc1f03abb913941a1bcef64bb504ee198ed759915abf86282892cb"
+  },
+  "Media/bc5ad66dc41deb861f1c08c375d3ae3dab159bc77909c6843fe05bf43a7e95bc.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_boots.png",
+   "sha256": "bc5ad66dc41deb861f1c08c375d3ae3dab159bc77909c6843fe05bf43a7e95bc"
+  },
+  "Media/ac9e367da944ec8abb21a4e8864fd72f5402f8f6c07f42dcd62a2f73bf805b54.png": {
+   "path": "FData/Content/ColdSteelData/Icons/CombatBelts20261025/ue_arcane_conduit_belt.png",
+   "sha256": "ac9e367da944ec8abb21a4e8864fd72f5402f8f6c07f42dcd62a2f73bf805b54"
+  },
+  "Media/7a03e503e67f6c0c67d75c8a32cb62e71782a6607a5b10ba07736ed0dee2b1c1.png": {
+   "path": "FData/Content/ColdSteelData/Icons/AlchemyMaterials20261015/alchemy_bluemarrow_crystals.png",
+   "sha256": "7a03e503e67f6c0c67d75c8a32cb62e71782a6607a5b10ba07736ed0dee2b1c1"
+  },
+  "HTML/Magic.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Magic.html",
+   "sha256": "9f566bc41c88accb221f5996771776fd0cff9a9a3278220405719dc26051c258"
+  },
+  "Media/83971e257bdbbf156ec62a576ed1805189046379df6f81371a4490aa47f20543.png": {
+   "path": "FData/Content/ColdSteelData/Icons/FieldRangerFeatherHat20261021/ue_ranger_feather_hat.png",
+   "sha256": "83971e257bdbbf156ec62a576ed1805189046379df6f81371a4490aa47f20543"
+  },
+  "Media/0f3df06622d8fde40c20f4035e0502bfadf49a4832b05a1a2cd7eca94ce8d3a4.png": {
+   "path": "FData/Content/ColdSteelData/Icons/FieldRangerTop20261020/TailoredFinish20261021/ue_field_sweater.png",
+   "sha256": "0f3df06622d8fde40c20f4035e0502bfadf49a4832b05a1a2cd7eca94ce8d3a4"
+  },
+  "Media/e89cbb40d801014ac782568565ba9f563e6a2da4a5ed35929786a484421017e9.png": {
+   "path": "FData/Content/ColdSteelData/Icons/RangerLeatherPantsRealisticCutV3/ue_leather_pants.png",
+   "sha256": "e89cbb40d801014ac782568565ba9f563e6a2da4a5ed35929786a484421017e9"
+  },
+  "Media/9f883b0855a465fcba3bcf9c7651ed9928994e71829caada6b586d24e193cdec.png": {
+   "path": "FData/Content/ColdSteelData/Icons/GloveCompanionDetail20260928/ue_field_gloves.png",
+   "sha256": "9f883b0855a465fcba3bcf9c7651ed9928994e71829caada6b586d24e193cdec"
+  },
+  "Media/ba8f7e779608bc6775f1d3cf6fd879ac87a666d9701963e892aee162570f6a09.png": {
+   "path": "FData/Content/ColdSteelData/Icons/LeatherBootsTailoredV2/ue_leather_boots.png",
+   "sha256": "ba8f7e779608bc6775f1d3cf6fd879ac87a666d9701963e892aee162570f6a09"
+  },
+  "Media/c6ecf6c504ad3589fee0270ad02f60d0a4ae6f5a1bd73d12980f129353a2bd09.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_mask.png",
+   "sha256": "c6ecf6c504ad3589fee0270ad02f60d0a4ae6f5a1bd73d12980f129353a2bd09"
+  },
+  "Media/9d15332b6220778e25d18df38dc0a5d851f0bd73a5ca34d2f1f97194397db359.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_tunic.png",
+   "sha256": "9d15332b6220778e25d18df38dc0a5d851f0bd73a5ca34d2f1f97194397db359"
+  },
+  "Media/da0cfe11b296206f21cb6a20fcc0c84a87a84d16101ba0ec8ceb1924e095119e.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_pants.png",
+   "sha256": "da0cfe11b296206f21cb6a20fcc0c84a87a84d16101ba0ec8ceb1924e095119e"
+  },
+  "Media/65faafe0c7a62599f6bd1f0e785a495677d6548008a5ef122eba13db0fc05d51.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_gloves.png",
+   "sha256": "65faafe0c7a62599f6bd1f0e785a495677d6548008a5ef122eba13db0fc05d51"
+  },
+  "Media/8e6d9d7e529aaca1727c748ce1b74c98f7f076155064617cf8716b167b565467.png": {
+   "path": "FData/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_boots.png",
+   "sha256": "8e6d9d7e529aaca1727c748ce1b74c98f7f076155064617cf8716b167b565467"
+  },
+  "HTML/Marksman.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Marksman.html",
+   "sha256": "884b0e9a5d2551591c9868be17d4342dd0563cdcae2eb967ef798b2495db10fa"
+  },
+  "Media/733d9473e640d9f13c4231e95d98128c14d833d1fe6a5402aad90148731f996f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_kukri.png",
+   "sha256": "733d9473e640d9f13c4231e95d98128c14d833d1fe6a5402aad90148731f996f"
+  },
+  "Media/70825c424d055302e2f3296d2ce023a44838e68259c8e062a7d22702f35d0ac7.png": {
+   "path": "FData/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_forging_alloy_blank.png",
+   "sha256": "70825c424d055302e2f3296d2ce023a44838e68259c8e062a7d22702f35d0ac7"
+  },
+  "Media/5b714ee5ce803537839b175068261f4be6c9419bbb059525770097b9aa6b8d2b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_tactical_hatchet.png",
+   "sha256": "5b714ee5ce803537839b175068261f4be6c9419bbb059525770097b9aa6b8d2b"
+  },
+  "Media/20551e616190311e3d8aab677b2d293a3695b33784e6746ff8e113d2100989a0.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_crystal_dagger.png",
+   "sha256": "20551e616190311e3d8aab677b2d293a3695b33784e6746ff8e113d2100989a0"
+  },
+  "HTML/OneHanded.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/OneHanded.html",
+   "sha256": "b68c1771065162c81777ed9ce2adf621ba7a612fbb57896ae03203f6ac36b087"
+  },
+  "HTML/OneHandedIcons.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/OneHandedIcons.html",
+   "sha256": "d0c1e35029fe102b1be3e330fef67128f3891cc2c3f87a806fb6f34293f3bbd1"
+  },
+  "Media/29244b609a7a2c2b64db7355f6c22763d5ad33e057861a23945a42bf584d9ffd.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_nightjar_n9.png",
+   "sha256": "29244b609a7a2c2b64db7355f6c22763d5ad33e057861a23945a42bf584d9ffd"
+  },
+  "Media/a2f17c01bf90fcd6e40d2c83894a294ef7043e29c80685aa3c4fddc82897f0d7.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_g18.png",
+   "sha256": "a2f17c01bf90fcd6e40d2c83894a294ef7043e29c80685aa3c4fddc82897f0d7"
+  },
+  "Media/8973f4e006c19629cbe08366095544f36d7fd1e9c26f69b7aa5bc435167f179f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_pit_viper2011.png",
+   "sha256": "8973f4e006c19629cbe08366095544f36d7fd1e9c26f69b7aa5bc435167f179f"
+  },
+  "Media/77f62dede7bd0d6de6415392d1495fe6dfbce75d195e2205c7c4acb156c462e6.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_dan_wesson715.png",
+   "sha256": "77f62dede7bd0d6de6415392d1495fe6dfbce75d195e2205c7c4acb156c462e6"
+  },
+  "Media/d2c8baab6024c59923eb47ddb34b03d10e612218dd8ed64553913265ae76788f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_rsh12.png",
+   "sha256": "d2c8baab6024c59923eb47ddb34b03d10e612218dd8ed64553913265ae76788f"
+  },
+  "Media/431b54ba64ecd66cf3caa0ff1e7180685a50e00678d7419398a7d9051a723e17.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_desert_eagle.png",
+   "sha256": "431b54ba64ecd66cf3caa0ff1e7180685a50e00678d7419398a7d9051a723e17"
+  },
+  "HTML/Pistols.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Pistols.html",
+   "sha256": "32e56803a70b71a6483f609ed7fbc899799b2a8e0ad0bef79db5dcd50e8a73a0"
+  },
+  "Media/49f5675fe2140063e66a22e9e8a070a3df301329a5dfc1d12380313862436408.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_m4a1.png",
+   "sha256": "49f5675fe2140063e66a22e9e8a070a3df301329a5dfc1d12380313862436408"
+  },
+  "Media/591226414cd85d972e27621563789443013ae1d8e04f1fcc383e13b5c75e26ed.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_akm.png",
+   "sha256": "591226414cd85d972e27621563789443013ae1d8e04f1fcc383e13b5c75e26ed"
+  },
+  "Media/a711b12c3beee482a45d54a974440108a7ec1dc03ffcaeab842e6938281b3665.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_qbz191.png",
+   "sha256": "a711b12c3beee482a45d54a974440108a7ec1dc03ffcaeab842e6938281b3665"
+  },
+  "Media/5dfc40bd7b7235f8c182422bbae3c7d36104a64c2391edcbce25529982161c41.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_m16a2.png",
+   "sha256": "5dfc40bd7b7235f8c182422bbae3c7d36104a64c2391edcbce25529982161c41"
+  },
+  "Media/202c8aac45e08f40172e5618b6de94d7ac6ab64c6e862fd7d4a0e7a251934471.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_hk416.png",
+   "sha256": "202c8aac45e08f40172e5618b6de94d7ac6ab64c6e862fd7d4a0e7a251934471"
+  },
+  "Media/8fcdfd1e4cbf8d99f92b0898ee2743f9c9e9a9756b47b1142be983397e146646.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_a762.png",
+   "sha256": "8fcdfd1e4cbf8d99f92b0898ee2743f9c9e9a9756b47b1142be983397e146646"
+  },
+  "Media/0cce6e18f51fd19776898c7f36c73ca9456a1a1b71b1cb363ea7407b1009162f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_ash12.png",
+   "sha256": "0cce6e18f51fd19776898c7f36c73ca9456a1a1b71b1cb363ea7407b1009162f"
+  },
+  "HTML/Rifles.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Rifles.html",
+   "sha256": "03d00bf3b78003444582f154161d2d84063dbdbdb553d78a680eb1074a13ade4"
+  },
+  "Media/6a0155efab69229d4a104b2aea8e0b6a26ca90d97e31c2450b4b7465c19e302d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_wooden_buckler.png",
+   "sha256": "6a0155efab69229d4a104b2aea8e0b6a26ca90d97e31c2450b4b7465c19e302d"
+  },
+  "HTML/Shields.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shields/Shields.html",
+   "sha256": "6d225251f4da34bad857abb7905b08d1640361bb2eace54e5c25b6dc703dcacd"
+  },
+  "Media/b73dd732cbbbf354feb7b30c29588759054ced2ba76f0cf1d40c06e81719a969.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_super90.png",
+   "sha256": "b73dd732cbbbf354feb7b30c29588759054ced2ba76f0cf1d40c06e81719a969"
+  },
+  "Media/05f56d84eb02a7a8c679dd37baec3e184b90d4074172f78b74c543191888e684.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_m870.png",
+   "sha256": "05f56d84eb02a7a8c679dd37baec3e184b90d4074172f78b74c543191888e684"
+  },
+  "Media/54453341a7f27f431c320dd93db7131e5b066bc7dfc76117a5339fa08ff0c6c0.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_saiga12k.png",
+   "sha256": "54453341a7f27f431c320dd93db7131e5b066bc7dfc76117a5339fa08ff0c6c0"
+  },
+  "HTML/Shotguns.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shotguns/Shotguns.html",
+   "sha256": "d2875c6fe5d826bc7ed497161c79765e6a6c6b37f00a1d9cf558cda369df5120"
+  },
+  "Media/355824fc8bad3927efec906d771fc757676451f02ade2a971b3b2f232e652da4.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_svd.png",
+   "sha256": "355824fc8bad3927efec906d771fc757676451f02ade2a971b3b2f232e652da4"
+  },
+  "Media/d2a8c77e83d07f913419298e68e7ee26dfdbf8b7a4a4032d67356ef844feb17b.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_svch.png",
+   "sha256": "d2a8c77e83d07f913419298e68e7ee26dfdbf8b7a4a4032d67356ef844feb17b"
+  },
+  "Media/5a9e6ce2c7d5ecac80a6bb6b1195aef2877d0148616f296d367c3790bad51f32.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_m24.png",
+   "sha256": "5a9e6ce2c7d5ecac80a6bb6b1195aef2877d0148616f296d367c3790bad51f32"
+  },
+  "HTML/Snipers.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Snipers/Snipers.html",
+   "sha256": "1c0452adfd7da3569c66dfde4f1f224f0aa6d3e50a698013326d31b71688ead0"
+  },
+  "Media/c118b3df6d07d76cc235b4b275337733b73592b04eac9d05f991db7d945a3fcf.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_helmet.png",
+   "sha256": "c118b3df6d07d76cc235b4b275337733b73592b04eac9d05f991db7d945a3fcf"
+  },
+  "Media/44f9640342db5891351ffa4f0e8cbae7bd5a4e3fc392647f3ae88af20c42ea1d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_sleeves.png",
+   "sha256": "44f9640342db5891351ffa4f0e8cbae7bd5a4e3fc392647f3ae88af20c42ea1d"
+  },
+  "Media/545b620c7a6c3774c8f04bef8b9ef980f9856a4a1e536f606d8a0351aee0b157.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_pants.png",
+   "sha256": "545b620c7a6c3774c8f04bef8b9ef980f9856a4a1e536f606d8a0351aee0b157"
+  },
+  "Media/13414e1b62cd77b9e23c88431e8a0d6cd10548d4fbee4db07b8d76ed3c6c1280.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_hardknuckle_gloves.png",
+   "sha256": "13414e1b62cd77b9e23c88431e8a0d6cd10548d4fbee4db07b8d76ed3c6c1280"
+  },
+  "Media/dc268ace2438dfdf008a2bc30a7b671ae1bac42bede0f91e538f1e4456ea06b7.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_boots.png",
+   "sha256": "dc268ace2438dfdf008a2bc30a7b671ae1bac42bede0f91e538f1e4456ea06b7"
+  },
+  "Media/84eda88e0a580b319c9a7a916c2ad471f4a038ab3c631b1cf3247a454caed6cc.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_helmet.png",
+   "sha256": "84eda88e0a580b319c9a7a916c2ad471f4a038ab3c631b1cf3247a454caed6cc"
+  },
+  "Media/0d0e4705877ded9022dd8d7941a604eefec4336dff467ee9cf4354de91167ceb.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_kevlar_vest.png",
+   "sha256": "0d0e4705877ded9022dd8d7941a604eefec4336dff467ee9cf4354de91167ceb"
+  },
+  "Media/0ff4d904522d9e86914277cf2fb9c3a85571f36670a14b8296060024adb1b52d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_pants.png",
+   "sha256": "0ff4d904522d9e86914277cf2fb9c3a85571f36670a14b8296060024adb1b52d"
+  },
+  "Media/970ee34915074e35ed8fa9a99959d35312f2609b9c8c65d9da853e7252c2f7b5.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_gloves.png",
+   "sha256": "970ee34915074e35ed8fa9a99959d35312f2609b9c8c65d9da853e7252c2f7b5"
+  },
+  "Media/1f425b23bf863400dc35ca802f5073b74df96377b1b9176228785cd6f825f710.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_boots.png",
+   "sha256": "1f425b23bf863400dc35ca802f5073b74df96377b1b9176228785cd6f825f710"
+  },
+  "Media/5b74dd8def5d92786851c368569fc1aaa57fab4cafdd397107bc8145f24d38d5.png": {
+   "path": "FData/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_helmet.png",
+   "sha256": "5b74dd8def5d92786851c368569fc1aaa57fab4cafdd397107bc8145f24d38d5"
+  },
+  "Media/73e614648f8f096e5f60d68f38c8240af9e65e429ce6dac90139ff585ffecf18.png": {
+   "path": "FData/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_vest.png",
+   "sha256": "73e614648f8f096e5f60d68f38c8240af9e65e429ce6dac90139ff585ffecf18"
+  },
+  "Media/ef12bb473cf78854ae985ddf4f56f86ec023f3d385a4ee8ec89083730c892837.png": {
+   "path": "FData/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_pants.png",
+   "sha256": "ef12bb473cf78854ae985ddf4f56f86ec023f3d385a4ee8ec89083730c892837"
+  },
+  "Media/4fc9865cda86cda8d73a102c6e33bd7fb70e9aa0420fee50ad6a7fbb4d9ef78f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_gloves.png",
+   "sha256": "4fc9865cda86cda8d73a102c6e33bd7fb70e9aa0420fee50ad6a7fbb4d9ef78f"
+  },
+  "Media/41d076dd63b68be04a436cddc3d4ecdb01e61d3cd3c1132b505f5cf9b3da050d.png": {
+   "path": "FData/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_boots.png",
+   "sha256": "41d076dd63b68be04a436cddc3d4ecdb01e61d3cd3c1132b505f5cf9b3da050d"
+  },
+  "Media/01d756db6a5a3f9eaaa240306872bb063da910bc0daa1691983b782bbdc627d5.png": {
+   "path": "FData/Content/ColdSteelData/Icons/TacticalMagazineBelt20261024/ue_tactical_magazine_belt.png",
+   "sha256": "01d756db6a5a3f9eaaa240306872bb063da910bc0daa1691983b782bbdc627d5"
+  },
+  "HTML/Tactical.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Tactical.html",
+   "sha256": "ec269e0fc6145411876a588ed97ed16c0abd62f39a60c066f3edc0fc1311f0c6"
+  },
+  "Media/9d5bc57903ea4a22ba1d35754d7734366ab247ac13a602521091dd43406776d2.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_forged_steel_greatsword.png",
+   "sha256": "9d5bc57903ea4a22ba1d35754d7734366ab247ac13a602521091dd43406776d2"
+  },
+  "Media/2201bcbb549d7024a13247b93787fc599a952e18ec660d3bc8bf62a88e518fb4.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_frost_crystal_sword.png",
+   "sha256": "2201bcbb549d7024a13247b93787fc599a952e18ec660d3bc8bf62a88e518fb4"
+  },
+  "Media/7c3479ade40e420c6ee9228ac040253b15bd95fead2f8b833a8725c1951f6fdd.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_highland_claymore.png",
+   "sha256": "7c3479ade40e420c6ee9228ac040253b15bd95fead2f8b833a8725c1951f6fdd"
+  },
+  "Media/9e75e21f1304d8991ffc024eef0f8de3b96ee7d05a6c3a9e9885efec647cf2ff.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_rune_sword.png",
+   "sha256": "9e75e21f1304d8991ffc024eef0f8de3b96ee7d05a6c3a9e9885efec647cf2ff"
+  },
+  "Media/df5aa23c5fa539b120b9be696778e523085f601714a68b3e402db3f2b6e0cddd.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_xuanchi_zhenyue.png",
+   "sha256": "df5aa23c5fa539b120b9be696778e523085f601714a68b3e402db3f2b6e0cddd"
+  },
+  "Media/667057a97770cefe26f96843a5684d48e245eb89bee43442b3d44cccb24e26c8.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_tang_dao.png",
+   "sha256": "667057a97770cefe26f96843a5684d48e245eb89bee43442b3d44cccb24e26c8"
+  },
+  "Media/f555db9cd23478ba46fc874748a8571822cc477fe5812494a07e45f926d52dca.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_zhanmadao.png",
+   "sha256": "f555db9cd23478ba46fc874748a8571822cc477fe5812494a07e45f926d52dca"
+  },
+  "Media/2aee44a4a90ee776985e912fa50c6b81ffecc378e65328341549e12158180cb3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_steel_warhammer.png",
+   "sha256": "2aee44a4a90ee776985e912fa50c6b81ffecc378e65328341549e12158180cb3"
+  },
+  "Media/bba6f10f2e8a25535e3befbd76f0f73c66939e6ed64b09ce967fc99add6d1ce9.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_runebound_warhammer.png",
+   "sha256": "bba6f10f2e8a25535e3befbd76f0f73c66939e6ed64b09ce967fc99add6d1ce9"
+  },
+  "Media/8a319d1128b2f6f95b591b326bf43536573e4ced262fb13b0ea55ffe974f67ef.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_thunder_god_hammer.png",
+   "sha256": "8a319d1128b2f6f95b591b326bf43536573e4ced262fb13b0ea55ffe974f67ef"
+  },
+  "HTML/TwoHanded.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/TwoHanded.html",
+   "sha256": "0b870aef294af9984b05a7e2e7086b993e743766f1af16b1cb8b453de18b204b"
+  },
+  "HTML/TwoHandedIcons.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/TwoHandedIcons.html",
+   "sha256": "06d260ed9ec66d8e9ab0ec938afccfe91cd3296f2f92b7a03495debe00123b38"
+  },
+  "Media/487e5d83cfbe4ebae30671b38984716fcf19ef6882c0abc8cd50b5d55af63e6f.png": {
+   "path": "FData/Content/ColdSteelData/Icons/WorkwearSet20261024/ue_field_hat.png",
+   "sha256": "487e5d83cfbe4ebae30671b38984716fcf19ef6882c0abc8cd50b5d55af63e6f"
+  },
+  "Media/ccc1004db817fe22e00bdc3216a7fc63de0c7ba714b308eeea0a5fbc1626e7d1.png": {
+   "path": "FData/Content/ColdSteelData/Icons/WorkwearSet20261024/ue_work_jacket.png",
+   "sha256": "ccc1004db817fe22e00bdc3216a7fc63de0c7ba714b308eeea0a5fbc1626e7d1"
+  },
+  "Media/0b8f4673a6aacfc629ed4e560088b643bbed22576cfb07c4b131dc704faa5ec3.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_cargo_pants.png",
+   "sha256": "0b8f4673a6aacfc629ed4e560088b643bbed22576cfb07c4b131dc704faa5ec3"
+  },
+  "Media/fd932fb84a35e74ba6e76db492f5ad14389aee5cf07fab968c1f4c75c1bc3684.png": {
+   "path": "FData/Content/ColdSteelData/Icons/GloveCompanionDetail20260928/ue_original_gloves.png",
+   "sha256": "fd932fb84a35e74ba6e76db492f5ad14389aee5cf07fab968c1f4c75c1bc3684"
+  },
+  "Media/d5cd33aec89545791e6bfb63a1217d1607aabe864b043bcf120e5ddc69f4c4e2.png": {
+   "path": "FData/Content/ColdSteelData/Icons/ue_boots.png",
+   "sha256": "d5cd33aec89545791e6bfb63a1217d1607aabe864b043bcf120e5ddc69f4c4e2"
+  },
+  "HTML/Work.html": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Work.html",
+   "sha256": "7f055cf3412e7334f2fcc87486828f0466b7829e122b91a16973577ce4a85972"
+  },
+  "print_pages.py": {
+   "path": "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-BLUEPRINT-R01/print_pages.py",
+   "sha256": "3e0f6ab6a6db61a8d75e4c24628c087adf4a4104f3d8ee8c385b17d22151d529"
+  },
+  "icon.py": {
+   "path": "Project/Tools/Items/EquipmentBlueprint/icon.py",
+   "sha256": "01a76d81c5060744a3cc36987987e437a1dc907e786cb10e544925249ff974d2"
+  },
+  "Book/EquipmentBlueprint.blend": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/EquipmentBlueprint.blend",
+   "sha256": "c608581af7cc7c597baa43a2b821ec627708e9377a91ee29746ff5f6580da0f9"
+  },
+  "Book/Textures/T_EquipmentDraft_BC.png": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_BC.png",
+   "sha256": "0494ccf0f07d9f56923304ac2cbffc61f1f9878f4dde24702ca3a0574835d64a"
+  },
+  "Book/Textures/T_EquipmentDraft_N.png": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_N.png",
+   "sha256": "4957f915343bc47e94c17abeac12921db148c984a26804d91f75d9b3c0ba7430"
+  },
+  "Book/Textures/T_EquipmentDraft_ORM.png": {
+   "path": "FData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Textures/T_EquipmentDraft_ORM.png",
+   "sha256": "3ccebcf83ccc4647d647634675dc8b187e7af6418a7c76af0d289c84087e0c0d"
+  }
+ },
+ "print": {
+  "groups": {
+   "Backpacks": {
+    "file": "HTML/Backpacks.html",
+    "sha256": "9056d0158d954877208864f44a87fe48c24181b453e1cf725cc441fdc69bf97c",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_simple_sling_bag",
+      "expected": "3167115de408aad06e9d7d770558bc750e0a0198e960fa5fe842f0223243e9f2",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_simple_sling_bag"
+     },
+     {
+      "name": "T_Workshop_ue_mountain_backpack",
+      "expected": "df64e5e4f1768a92143fdbcd04ef655972edd276f44a0bc1debdb45e0b40079f",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_mountain_backpack"
+     },
+     {
+      "name": "T_Workshop_ue_portable_backpack",
+      "expected": "fba9018f2d8950e90f3dd1efd7ec1dd3e27b6df211bb3adbc35a5421b3fb8ce6",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_portable_backpack"
+     },
+     {
+      "name": "T_Workshop_ue_expedition_backpack",
+      "expected": "3577566686d8ab3318db85fa9ae525f672ff75558f65b4a16a194bff0d9fa39a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_expedition_backpack"
+     },
+     {
+      "name": "T_Workshop_ue_pathfinder_backpack",
+      "expected": "d71bb6e734a0d86687c120e60df277d106b116016a72738ec882e8824b244f97",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_pathfinder_backpack"
+     },
+     {
+      "name": "T_Workshop_ue_farreach_backpack",
+      "expected": "ef9f0e9151731e182aea5eb759cf975a4e0a83f33b5c854a3758bf1123527702",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_farreach_backpack"
+     },
+     {
+      "name": "T_Workshop_ue_special_duty_backpack",
+      "expected": "ecc32fe1ec26ea970745724d2f617e67657af91005b14a43a8fc029d6d9a1026",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_special_duty_backpack"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Bows": {
+    "file": "HTML/Bows.html",
+    "sha256": "d17f13d7f5cc65654567c8908ef138ab5ce698dc162c293ffe6950731d6436a9",
+    "plates": [
+     {
+      "name": "T_Workshop_bow_dark",
+      "expected": "44ed2a9ae9651221b589ac36774b7fedcbde6b3fc6167466198a877ed244a33a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_dark"
+     },
+     {
+      "name": "T_Workshop_bow_woodsteel",
+      "expected": "ac29f2172e73eb45ec55604cdc0a40825e38029c8cebad8c54858bd2a3c154cb",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_woodsteel"
+     },
+     {
+      "name": "T_Workshop_bow_frontier_compound",
+      "expected": "72e24fde7a53589e4a19d36031ab4e04baaf551b8e02dc167c7190fa1e128740",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_frontier_compound"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Heavy": {
+    "file": "HTML/Heavy.html",
+    "sha256": "89fff2e1183772fad9b43a39597e5298a982d17af0c454a9e2035db63d434188",
+    "plates": [
+     {
+      "name": "T_Workshop_set_steel_chainmail",
+      "expected": "41cd4e4bb93c3a6d711b1837d755386c23d0354a85552d626483249cde0c80ab",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_steel_chainmail"
+     },
+     {
+      "name": "T_Workshop_ue_steel_armet",
+      "expected": "5e814a894b4cc8b9045a30e0e4d5c0929ca9712a45ef33c828f878017fff4544",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_steel_armet"
+     },
+     {
+      "name": "T_Workshop_ue_chainmail_shirt",
+      "expected": "c60fedbfeee9fc93f2ffc663f23eaded4261505ce35888f89590da4cbf3c7806",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_chainmail_shirt"
+     },
+     {
+      "name": "T_Workshop_ue_chainmail_pants",
+      "expected": "20dd07250e431c5c4ac49ff86dfc4187e3c78fe8a517a045d56364e3962fbc50",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_chainmail_pants"
+     },
+     {
+      "name": "T_Workshop_ue_steel_gauntlets",
+      "expected": "da4707de48cdde4ae8472ebcc52e1923fc728287f256b93303274d98a17bae86",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_steel_gauntlets"
+     },
+     {
+      "name": "T_Workshop_ue_armored_boots",
+      "expected": "d727abc5a725d254475c7a14d7f03f5ca23b75167e830f7a6a1f0e0fdff86eae",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_armored_boots"
+     },
+     {
+      "name": "T_Workshop_set_knight_plate",
+      "expected": "66308ac91ac0f1c7ff773b3dcaf2686b745a45c23795166769d34411b50bc62b",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_knight_plate"
+     },
+     {
+      "name": "T_Workshop_ue_knight_plate_helmet",
+      "expected": "7dcc651fb91f753311a4b032cf3c8af7a67c9986ebc61a2bcecf5a1bfb94e9c6",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_knight_plate_cuirass",
+      "expected": "d0be016c79ec8012210bab4c96b22106bb4aec1409aecba0c87812ac3dac76dd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_cuirass"
+     },
+     {
+      "name": "T_Workshop_ue_knight_plate_legs",
+      "expected": "5c63fd495a8c5ce91a50aadbcbc9efff1d1077cf6cc3ddf538c183174722a81d",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_legs"
+     },
+     {
+      "name": "T_Workshop_ue_knight_plate_gauntlets",
+      "expected": "93527199839bd2aa2d7751a3b6e116085a8594bffe3271c05bd2d7ec54d3d96b",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_gauntlets"
+     },
+     {
+      "name": "T_Workshop_ue_knight_plate_boots",
+      "expected": "c57ec6fc7d0e597775334930a9e94ef954fb398ccbd18698cc15a929b45a8170",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_boots"
+     },
+     {
+      "name": "T_Workshop_set_arcane_templar",
+      "expected": "e9f871d37430ce588e9ce8a83900bd29b3d1373c272e9c702a270fdbe6ec03ae",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_arcane_templar"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_templar_helmet",
+      "expected": "4b3fa933d7618a0489feee87c0253dd7eb620957c20c7a4619a84e6a20762fc0",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_templar_cuirass",
+      "expected": "ff030ffa8ba61993726a19d48148e971b3cf9a13ddd2dfcbc4ed8d6c2355e347",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_cuirass"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_templar_legs",
+      "expected": "b04cf5d2ebf166fbbcf1e6c72d1fae58251d5f1ae5ab9a73f1aac9cbb30967b8",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_legs"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_templar_gauntlets",
+      "expected": "3f01bd2c5173ea5b36936738aae2e4aa265ed09e6718a34b1e6711db791aab82",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_gauntlets"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_templar_boots",
+      "expected": "40b5db91f438a46ba701d259ea9ea8b31d9b658912a65f2b23df9d4b6f77ebcd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_boots"
+     },
+     {
+      "name": "T_Workshop_set_priestess_guard",
+      "expected": "21095c6f8121ee16a3e61c6424389944d6fdd6800654ceeaf77ab0964cc9a422",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_priestess_guard"
+     },
+     {
+      "name": "T_Workshop_ue_priestess_guard_helmet",
+      "expected": "3896d41c838a2d7fcdfdf1c51edcabbbd155b2bd2cf8f89028853cef2e55f63e",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_priestess_guard_cuirass",
+      "expected": "c3ca1887b3af8f8fe6ddecb0cdd80d1b2ea18c05b24d8e2c2b9e6c5b5fcb5a34",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_cuirass"
+     },
+     {
+      "name": "T_Workshop_ue_priestess_guard_legs",
+      "expected": "c3f3f31a962d6b71238a428518b19d144af26145471ececae7137fc96ff59988",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_legs"
+     },
+     {
+      "name": "T_Workshop_ue_priestess_guard_gauntlets",
+      "expected": "d0768e190f4afa3640b1e00f3bb62a4cce16b5c5bac9f58d4cda1fc50d025e7b",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_gauntlets"
+     },
+     {
+      "name": "T_Workshop_ue_priestess_guard_boots",
+      "expected": "a68440cacf4c5769bf56789dbddbd4e01f9b14bfb4130f3a4490cdf339a45eb1",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_boots"
+     },
+     {
+      "name": "T_Workshop_ue_melee_combat_belt",
+      "expected": "e5b982c24fe13401017d1c64e41c39f43716a2db53ee2dc3aec51ffefbf3d38f",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_melee_combat_belt"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "MachineGuns": {
+    "file": "HTML/MachineGuns.html",
+    "sha256": "c59a3438664040809369b62ac255dc21c500f4fe7db07bafe04e72eb405b8dbf",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_m249",
+      "expected": "fb775a632ff086c354cd3e33f81a5ea97a7c7ec9bd36b635940c5877a4047fd8",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_m249"
+     },
+     {
+      "name": "T_Workshop_ue_pkm_lowpoly",
+      "expected": "8f9ec2724cb98eb8ce53e25fdaf23cf89dbece7a464cdba29c1e74f2f11b36b4",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_pkm_lowpoly"
+     },
+     {
+      "name": "T_Workshop_ue_lmg201",
+      "expected": "2a8c7ecc67a426f9350cf6e3058ec3062365e8149c74eae146df4d34ee92c884",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_lmg201"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Magic": {
+    "file": "HTML/Magic.html",
+    "sha256": "9f566bc41c88accb221f5996771776fd0cff9a9a3278220405719dc26051c258",
+    "plates": [
+     {
+      "name": "T_Workshop_set_blue_mage",
+      "expected": "3d09b38c895d1f77c0a09b10ff31cba347317480305bafd7de9bb97429b8df31",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_blue_mage"
+     },
+     {
+      "name": "T_Workshop_ue_blue_mage_hat",
+      "expected": "d9765c3f33aaa399407a0b2c3f4718e6d57d93506f3026074ca7589ad5bc99e2",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_hat"
+     },
+     {
+      "name": "T_Workshop_ue_blue_mage_robe",
+      "expected": "e4ada9938e54a718d2c66fa2be3c4546f006de81598bb6fd0bf248f9c191c109",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_robe"
+     },
+     {
+      "name": "T_Workshop_ue_blue_mage_pants",
+      "expected": "82815d990e4ba554677615944344fe99fe193597e8d7bd4a3f74f6bab0d704f9",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_pants"
+     },
+     {
+      "name": "T_Workshop_ue_blue_mage_gloves",
+      "expected": "f3a9b72f5fbab41584cdb550db84b05be968acea0483bd862e3eda0cfad6e0b5",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_blue_mage_boots",
+      "expected": "c23d2928cf01735011b75a870db061641c4985c648edd654cc3b3b59de0a8e2d",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_boots"
+     },
+     {
+      "name": "T_Workshop_set_observatory_scholar",
+      "expected": "dcfdee0a0d1d190b859834440c174a4f1530cd637f16d94667696936f617d4fd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_observatory_scholar"
+     },
+     {
+      "name": "T_Workshop_ue_observatory_scholar_hat",
+      "expected": "9667a05b6fbdabcb721069470622681a90b79bd53a5ecff780d4edd64b9cc431",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_hat"
+     },
+     {
+      "name": "T_Workshop_ue_observatory_scholar_robe",
+      "expected": "3ff8bc408b70a5ced29e057e7827f4097a6a9abbe03dba54979317d939c06008",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_robe"
+     },
+     {
+      "name": "T_Workshop_ue_observatory_scholar_pants",
+      "expected": "3d1fe418c68729af972098bfe9ee9c63a193b6c75fe57fb9378d161f81066a0a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_pants"
+     },
+     {
+      "name": "T_Workshop_ue_observatory_scholar_gloves",
+      "expected": "91c8d36c672d0ae37fa50172437bd3c2957745c8c1bd7facba343867c3a4c124",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_observatory_scholar_boots",
+      "expected": "cde3708dd51928f69a624be37567f1566387500a4a2e918fc0726264722998f3",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_boots"
+     },
+     {
+      "name": "T_Workshop_set_archmage",
+      "expected": "ff3fe57499fd5d74498b3b3ba63b1550de7dc2c3d124e094d50b7456628e8a54",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_archmage"
+     },
+     {
+      "name": "T_Workshop_ue_archmage_hat",
+      "expected": "cea737a48ea426c39de5423c2e97a0392c8d34416159cf6c2b0f8f39846797c3",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_hat"
+     },
+     {
+      "name": "T_Workshop_ue_archmage_robe",
+      "expected": "09d9371c4736c19733a9872eef6f304e31f7f18d2e49403335f0dbcb774649d9",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_robe"
+     },
+     {
+      "name": "T_Workshop_ue_archmage_pants",
+      "expected": "066436ad2f26612b49efe5bf63ce17a826c4bb6d30577a80189488e183f6adaf",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_pants"
+     },
+     {
+      "name": "T_Workshop_ue_archmage_gloves",
+      "expected": "fbceecbba23a682333e72bc154d7bbf7672ea5cab8627c31879ba073f301d1a7",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_archmage_boots",
+      "expected": "f4ed6ed88e90f3c27a56b15f73c3f6fc5052198e9af127347b228cc64c5c6fb4",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_boots"
+     },
+     {
+      "name": "T_Workshop_ue_arcane_conduit_belt",
+      "expected": "fe3ab497a6b9b32b2515be8a15cbdc2ca691796926b7e66c71cc0e4cc2190f06",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_arcane_conduit_belt"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Marksman": {
+    "file": "HTML/Marksman.html",
+    "sha256": "884b0e9a5d2551591c9868be17d4342dd0563cdcae2eb967ef798b2495db10fa",
+    "plates": [
+     {
+      "name": "T_Workshop_set_ranger_field",
+      "expected": "f5c9c3acd1cf675352107e4c598fc7270e88d5b92149d8ba98456b7bbf5ea0d1",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_set_ranger_field"
+     },
+     {
+      "name": "T_Workshop_ue_ranger_feather_hat",
+      "expected": "1054bf31b90b476419385de43b95d210d6df6d038b81d90a9706f32612e5cd8b",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_ranger_feather_hat"
+     },
+     {
+      "name": "T_Workshop_ue_field_sweater",
+      "expected": "d86c25dab25b95e0ede05ec4852322e113e78b8aef89e5cf52f13288c5bf219a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_field_sweater"
+     },
+     {
+      "name": "T_Workshop_ue_leather_pants",
+      "expected": "01162f97fc9386f48a1f8f6a6b996e6c537205442d738339cdc73b6f1d664bd2",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_leather_pants"
+     },
+     {
+      "name": "T_Workshop_ue_field_gloves",
+      "expected": "0dd5e33105f6eca57ecfad250d2dfe9816993be7172e7c01db5f2397f521f734",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_field_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_leather_boots",
+      "expected": "589c6e3dc01595f891e898c7987ce29631fe2aa310bba82eff90c43721c6355f",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_leather_boots"
+     },
+     {
+      "name": "T_Workshop_set_bandit_marksman",
+      "expected": "b3d1e2226ca5251a13832281437086ed1de29150c1a4cf0d3b6b5138057a5b58",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_set_bandit_marksman"
+     },
+     {
+      "name": "T_Workshop_ue_bandit_mask",
+      "expected": "2a32d5ab8561bac322ce78ad12b42dd00ae06b4f6e8e95bc5a87f70444bfb141",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_mask"
+     },
+     {
+      "name": "T_Workshop_ue_bandit_tunic",
+      "expected": "2fb306884331ce6454a480fc308aac16bf98613b33d32cc5ce76f5bb17f2ec8b",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_tunic"
+     },
+     {
+      "name": "T_Workshop_ue_bandit_pants",
+      "expected": "8d70852ddc620c4912d3c32fcbccee4c15b70534e2f5c9ea2add10f7631360db",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_pants"
+     },
+     {
+      "name": "T_Workshop_ue_bandit_gloves",
+      "expected": "9cfc58cc22d082bfe99da1459f293713f9e2549458dc4e1a595a91aea948df9c",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_bandit_boots",
+      "expected": "60ef34e9db64a7560b033a386c070e2be482472e6b2c6dc29dce5035c38bd39d",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_boots"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "OneHanded": {
+    "file": "HTML/OneHanded.html",
+    "sha256": "b68c1771065162c81777ed9ce2adf621ba7a612fbb57896ae03203f6ac36b087",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_kukri",
+      "expected": "661227467189f3a0585234c454144724b911ad4b20103f668116704c0570e828",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_kukri"
+     },
+     {
+      "name": "T_Workshop_ue_tactical_hatchet",
+      "expected": "9d893a46e9c1fdd470df65c827c0c307ff9cd94d1ac323b279198ec2997b4292",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_tactical_hatchet"
+     },
+     {
+      "name": "T_Workshop_ue_crystal_dagger",
+      "expected": "2b4f1a53e92853ea743f912feaca4a1e50d3783871268a51b718579630e3be6f",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_crystal_dagger"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "OneHandedIcons": {
+    "file": "HTML/OneHandedIcons.html",
+    "sha256": "d0c1e35029fe102b1be3e330fef67128f3891cc2c3f87a806fb6f34293f3bbd1",
+    "plates": [
+     {
+      "name": "T_Workshop_OneHandedIcons",
+      "expected": "e95c83a9142f7e30144da17c58df38b9e161056b23943df03dfbff61c382a1ad",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_OneHandedIcons"
+     }
+    ],
+    "size": [
+     768,
+     320
+    ]
+   },
+   "Pistols": {
+    "file": "HTML/Pistols.html",
+    "sha256": "32e56803a70b71a6483f609ed7fbc899799b2a8e0ad0bef79db5dcd50e8a73a0",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_m1911",
+      "expected": "25cb04dca18454812c1e1d0bd1d3b39b505f50ac59ddec5f81e828bdbe7c42d0",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_m1911"
+     },
+     {
+      "name": "T_Workshop_ue_g18",
+      "expected": "bfda85148820bfd73df056e1da3046735dfe0778d78de2f245dcad1abb710b35",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_g18"
+     },
+     {
+      "name": "T_Workshop_ue_pit_viper2011",
+      "expected": "794220b1f2e8f0183d0776661880a58443bdfd9340763f946bb0023b08dd0117",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_pit_viper2011"
+     },
+     {
+      "name": "T_Workshop_ue_dan_wesson715",
+      "expected": "cc08b43bc75566da0b107752a8fbb6740d9c346f96736c8e424ac640c4e6a22e",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_dan_wesson715"
+     },
+     {
+      "name": "T_Workshop_ue_rsh12",
+      "expected": "e3fffc044e5fb535a17f94b029712156e6b205123cf95cfa93502e54749d83ae",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_rsh12"
+     },
+     {
+      "name": "T_Workshop_ue_desert_eagle",
+      "expected": "257cd96051ccb362b6f06cbe00cfbf26cbb517ee4669db1f6140baa4bc8699f2",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_desert_eagle"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Rifles": {
+    "file": "HTML/Rifles.html",
+    "sha256": "03d00bf3b78003444582f154161d2d84063dbdbdb553d78a680eb1074a13ade4",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_m4a1",
+      "expected": "ebd870821fa6e87a33540ecca5c8a07b11c26edb9295c0ad3f515fbaf4b01dbd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_m4a1"
+     },
+     {
+      "name": "T_Workshop_ue_akm",
+      "expected": "ab652a9495d0e937e993217f4efaae9a0398690d3758891942a363d6cf9e4a98",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_akm"
+     },
+     {
+      "name": "T_Workshop_ue_qbz191",
+      "expected": "a45f9add7346119fc0db823571fe58e258bef33c642d85f382c7dcf76452f858",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_qbz191"
+     },
+     {
+      "name": "T_Workshop_ue_m16a2",
+      "expected": "67eb67c3945393984411dba552aaf4f2dce92659eacce6a7110975c3c7772a4c",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_m16a2"
+     },
+     {
+      "name": "T_Workshop_ue_hk416",
+      "expected": "035ae109edf46e5c7b2f8e0879dc52c0d0746de4c39ca1ccc23e176758d56ccf",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_hk416"
+     },
+     {
+      "name": "T_Workshop_ue_a762",
+      "expected": "876a4c26bdf8dc221ef50a091e829b1a882491d9920d5e9d949ca95f1f2cc885",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_a762"
+     },
+     {
+      "name": "T_Workshop_ue_ash12",
+      "expected": "b7aafe9ba19b5c405b725defd4c53182c9cb701edf9d025820b60ba54a11896c",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_ash12"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Shields": {
+    "file": "HTML/Shields.html",
+    "sha256": "6d225251f4da34bad857abb7905b08d1640361bb2eace54e5c25b6dc703dcacd",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_wooden_buckler",
+      "expected": "411030ecbaf11e181fac697d900dc7ab84b0a50b31417ada44b5d71e6071a3bd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Shields/T_Workshop_ue_wooden_buckler"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Shotguns": {
+    "file": "HTML/Shotguns.html",
+    "sha256": "d2875c6fe5d826bc7ed497161c79765e6a6c6b37f00a1d9cf558cda369df5120",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_super90",
+      "expected": "a7b2b7b08c7aa27c49da702725c1b72364debdd6d89d4bea469a21a187a6bd95",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_super90"
+     },
+     {
+      "name": "T_Workshop_ue_m870",
+      "expected": "a7512c26e889a39a3a102f51e7abd4967b14de9be6f738271af92de93d9650c5",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_m870"
+     },
+     {
+      "name": "T_Workshop_ue_saiga12k",
+      "expected": "bcd994e24055e471950e5efc50b0a1209fec1f8c7000da005779494bad8979ee",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_saiga12k"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Snipers": {
+    "file": "HTML/Snipers.html",
+    "sha256": "1c0452adfd7da3569c66dfde4f1f224f0aa6d3e50a698013326d31b71688ead0",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_svd",
+      "expected": "f44efd3248f80abd96aa60e8288971676472a0408d6d3629c0f4382bd84b2507",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_svd"
+     },
+     {
+      "name": "T_Workshop_ue_svch",
+      "expected": "bb16225d7a1e1822778b31f812cccf250ed1fe81494f503fa52faca31972e658",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_svch"
+     },
+     {
+      "name": "T_Workshop_ue_m24",
+      "expected": "ca088889478323105167dbc8442cd6474bf37b7cef0edc6a3bb45b0ce46b19f0",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_m24"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "Tactical": {
+    "file": "HTML/Tactical.html",
+    "sha256": "ec269e0fc6145411876a588ed97ed16c0abd62f39a60c066f3edc0fc1311f0c6",
+    "plates": [
+     {
+      "name": "T_Workshop_set_st6_tactical",
+      "expected": "f32bdc92dc24755141c8a99b3b8222ac7cf69881931da9c90ae3fa0a15446116",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_st6_tactical"
+     },
+     {
+      "name": "T_Workshop_ue_st6_tactical_helmet",
+      "expected": "af1eea4915e41d450f00b8229b5aac4dbe1b80497ee2dc1b83f557255f9215d8",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_st6_sleeves",
+      "expected": "d3b5c959fba243576f39c943dfe64f45e03aaced5399b7ec3a13b9f9996e58f0",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_sleeves"
+     },
+     {
+      "name": "T_Workshop_ue_st6_tactical_pants",
+      "expected": "40bc31818b327931a47342a8afee055655751d9d21298b2e80982ccc72a9676a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_pants"
+     },
+     {
+      "name": "T_Workshop_ue_hardknuckle_gloves",
+      "expected": "4f9c391dc51d3011d9d102f88b532bc378d9547a950d6c50e188db2a1559b6ec",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_hardknuckle_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_st6_tactical_boots",
+      "expected": "2b36e5944efd76b21d2945d747c84057f6873e4e3651a8984adfe1716cde75ce",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_boots"
+     },
+     {
+      "name": "T_Workshop_set_modern_tactical",
+      "expected": "4d1e9f0d1d941d4820ae217557e10bbc79e6b7a1f492d344f9e50b56aae032c2",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_modern_tactical"
+     },
+     {
+      "name": "T_Workshop_ue_modern_tactical_helmet",
+      "expected": "08a8093e613e6474128c6e5bc198476a7279455edc19f4bde8ee3716d4cab4a6",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_modern_kevlar_vest",
+      "expected": "5364fc89d6fc1fbf0683661d467ae2ea673d8e9a5278c63d3daaadd5a7279816",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_kevlar_vest"
+     },
+     {
+      "name": "T_Workshop_ue_modern_tactical_pants",
+      "expected": "04918f31d576daf20a6e1fdabcc1bb697527943656f368c9b234fad5395835c1",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_pants"
+     },
+     {
+      "name": "T_Workshop_ue_modern_tactical_gloves",
+      "expected": "ef5d18faf0d718a98439fb73b6842e6f83c3b5514fddd39a620823aafc2eb2d1",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_modern_tactical_boots",
+      "expected": "efcf1bded8ed0ed71037b16dea4df4848ca06e50d02fc50e2a100428ad49beea",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_boots"
+     },
+     {
+      "name": "T_Workshop_set_heavy_tactical",
+      "expected": "ea0ef887498016cd7526b0405590f1837cb2478dfa9388d555593633f8616756",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_heavy_tactical"
+     },
+     {
+      "name": "T_Workshop_ue_heavy_tactical_helmet",
+      "expected": "84dc1309f5a21c64ac17eb781abcb7e57e8cbcd0aab2736930034cf987708d15",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_helmet"
+     },
+     {
+      "name": "T_Workshop_ue_heavy_tactical_vest",
+      "expected": "9a289cc74bc589f52f9ac9210b3b9e3cbff0ffd2d0ff7d39cc63d03145dc18ca",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_vest"
+     },
+     {
+      "name": "T_Workshop_ue_heavy_tactical_pants",
+      "expected": "cd0160c258c38fbf2981998732ccdc102e67ecc24abba43ac10216674e38f501",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_pants"
+     },
+     {
+      "name": "T_Workshop_ue_heavy_tactical_gloves",
+      "expected": "12c948974544dc71d020f5508382781d05d6197f97088b07ef2331aef21f5f92",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_heavy_tactical_boots",
+      "expected": "7cf687c2ca6d9f5720fbcdd6971c1eb383b8ee6595b2b4a352005c923e524ab4",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_boots"
+     },
+     {
+      "name": "T_Workshop_ue_tactical_magazine_belt",
+      "expected": "05456aa2085876b856f42a89d69674e5e6451435a451ede92a1da3d5cd2da8c7",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_tactical_magazine_belt"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "TwoHanded": {
+    "file": "HTML/TwoHanded.html",
+    "sha256": "0b870aef294af9984b05a7e2e7086b993e743766f1af16b1cb8b453de18b204b",
+    "plates": [
+     {
+      "name": "T_Workshop_ue_forged_steel_greatsword",
+      "expected": "b0ce0e050a04c7886f87da26c83ad7acc9b1279c4692dc25f7069fd5b6fc4421",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_forged_steel_greatsword"
+     },
+     {
+      "name": "T_Workshop_ue_frost_crystal_sword",
+      "expected": "9dce3b613e42a96d28da863adf2f206a8ad3aacb06d9476a9b3dea10d9c1eecd",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_frost_crystal_sword"
+     },
+     {
+      "name": "T_Workshop_ue_highland_claymore",
+      "expected": "9a7188f5280bb8e5fa6d998a080852a963a3396d180fc84e135dd977a131d0e9",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_highland_claymore"
+     },
+     {
+      "name": "T_Workshop_ue_rune_sword",
+      "expected": "ada17045154cc0ca0d496cfd74409e3a4adcb6a390a55f1a57d549cba9d30c03",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_rune_sword"
+     },
+     {
+      "name": "T_Workshop_ue_xuanchi_zhenyue",
+      "expected": "836bc34785d7d29a41fadf86bd4282ef65f8279308f37630408428883734f06d",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_xuanchi_zhenyue"
+     },
+     {
+      "name": "T_Workshop_ue_tang_dao",
+      "expected": "7caa5d2af643ff499697419e84dffaca9eae157c19217aca3e24d6bae7a31702",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_tang_dao"
+     },
+     {
+      "name": "T_Workshop_ue_zhanmadao",
+      "expected": "396d12773a86c97c5818b08dca0cf6daedc8b3d93d48f7dda9f2826b13b74919",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_zhanmadao"
+     },
+     {
+      "name": "T_Workshop_ue_steel_warhammer",
+      "expected": "2a7cf18fd243e50a3c883e1e5749815ca81b4fb6b585e98afaaabeeea0a80905",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_steel_warhammer"
+     },
+     {
+      "name": "T_Workshop_ue_runebound_warhammer",
+      "expected": "e930de77dbbe025f52385d65778a355958cf626b34706f59f76e0e2df5d41898",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_runebound_warhammer"
+     },
+     {
+      "name": "T_Workshop_ue_thunder_god_hammer",
+      "expected": "a14490feae73348ae9f4dff3a98c686b017ef0bcd24de5238c95eb8afcaf2529",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_thunder_god_hammer"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   },
+   "TwoHandedIcons": {
+    "file": "HTML/TwoHandedIcons.html",
+    "sha256": "06d260ed9ec66d8e9ab0ec938afccfe91cd3296f2f92b7a03495debe00123b38",
+    "plates": [
+     {
+      "name": "T_Workshop_TwoHandedIcons",
+      "expected": "63bb5daed3942830a1f860499f0a859f0c4e9c24b7d1aebb461f41bef6aabfac",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_TwoHandedIcons"
+     }
+    ],
+    "size": [
+     1280,
+     640
+    ]
+   },
+   "Work": {
+    "file": "HTML/Work.html",
+    "sha256": "7f055cf3412e7334f2fcc87486828f0466b7829e122b91a16973577ce4a85972",
+    "plates": [
+     {
+      "name": "T_Workshop_set_workwear",
+      "expected": "8a57dd004c3e30effb72f4727aa0724e0335c0d1b1c4e089a56a37443e64319a",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_set_workwear"
+     },
+     {
+      "name": "T_Workshop_ue_field_hat",
+      "expected": "3f3dd17f7bc9e0c45fc58dd7e801fdc189693030498e29e5956ace1739789850",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_field_hat"
+     },
+     {
+      "name": "T_Workshop_ue_work_jacket",
+      "expected": "65d5c6fc5641c34734660235c8188b567ab3becfbab661e4561d8ea8fb3f3bc9",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_work_jacket"
+     },
+     {
+      "name": "T_Workshop_ue_cargo_pants",
+      "expected": "fbf371c356de1a115399d1a31be891dbcbacd7da746eb2c383d560bc60e2a659",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_cargo_pants"
+     },
+     {
+      "name": "T_Workshop_ue_original_gloves",
+      "expected": "1334c059af7d20c07ea2065905d4d3d899a4b887944e791bd77d5b3d933c28c4",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_original_gloves"
+     },
+     {
+      "name": "T_Workshop_ue_boots",
+      "expected": "45af4d19c50b8f3d761ce5bfb119f2188daf5a390cfe55827f260c7aad9f12b5",
+      "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_boots"
+     }
+    ],
+    "size": [
+     3072,
+     2304
+    ]
+   }
+  },
+  "references": {
+   "file:///D:/FPS3D/FPSGAME/Content/UI/CookingManual/Fonts/LXGWWenKai-Regular.ttf": {
+    "file": "Media/8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba.ttf",
+    "sha256": "8d6ba638ac9553413354cfaab97637c1cd778444e259441ea1e5f8fb2c697fba"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/UI/CookingManual/Fonts/LXGWWenKai-Medium.ttf": {
+    "file": "Media/d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8.ttf",
+    "sha256": "d7a98ff8898087f019e5617d026c3f83158926ec9e657184920dc4bc7d7d97c8"
+   },
+   "file:///F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-Engraved/Art/Vellum.png": {
+    "file": "Media/1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667.png",
+    "sha256": "1b0346d8e1a4058f621dacd5bd12220fa210e7da905c8b0fb9709f9494590667"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_simple_sling_bag.png": {
+    "file": "Media/d50130d8a01c0e81d8c6aa9183210c5155ac7b5b1df964f30054d62523601fb4.png",
+    "sha256": "d50130d8a01c0e81d8c6aa9183210c5155ac7b5b1df964f30054d62523601fb4"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/WildlifeLoot20261207/leather_t1.png": {
+    "file": "Media/1464051b8393a0bb29d77b8f7f285a1bb9cdb52c3c0ac199a23e0c77cd157c36.png",
+    "sha256": "1464051b8393a0bb29d77b8f7f285a1bb9cdb52c3c0ac199a23e0c77cd157c36"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/tailor_fabric_linen.png": {
+    "file": "Media/8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b.png",
+    "sha256": "8e812c72d9e4bff9ca78f6853ec471500397e0cbdbbdf48fd74bcb7af6fbed7b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_mountain_backpack.png": {
+    "file": "Media/338e57c9cd98fcd82cb9be33b9038ecddfc883e09cdbdc70d8c60513876adcc5.png",
+    "sha256": "338e57c9cd98fcd82cb9be33b9038ecddfc883e09cdbdc70d8c60513876adcc5"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_portable_backpack.png": {
+    "file": "Media/7b6672aa6c7fddd99dfde9e2304e5c0363be02c3ff3887d93335e9b001f2582d.png",
+    "sha256": "7b6672aa6c7fddd99dfde9e2304e5c0363be02c3ff3887d93335e9b001f2582d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_expedition_backpack.png": {
+    "file": "Media/98f3b9b5cb7e15c61f57e3a25b9cc40297666a3019f1806525e86b09e2c69e13.png",
+    "sha256": "98f3b9b5cb7e15c61f57e3a25b9cc40297666a3019f1806525e86b09e2c69e13"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_resin_adhesive.png": {
+    "file": "Media/78392a8696093227b51533962aed29a4b763b2293285f2e9afdd48ef286dd61d.png",
+    "sha256": "78392a8696093227b51533962aed29a4b763b2293285f2e9afdd48ef286dd61d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_pathfinder_backpack.png": {
+    "file": "Media/22d94f32edefb978c05802f248aa788d6021a14b2458e11fd15102e9885e561a.png",
+    "sha256": "22d94f32edefb978c05802f248aa788d6021a14b2458e11fd15102e9885e561a"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_farreach_backpack.png": {
+    "file": "Media/3fa5b7f11acb5f12288ed7c1e7ec9da5ccf68b3f875db196314e6218a257173b.png",
+    "sha256": "3fa5b7f11acb5f12288ed7c1e7ec9da5ccf68b3f875db196314e6218a257173b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_special_duty_backpack.png": {
+    "file": "Media/947eb81bcea2535e8aff4ab0403a1e93fa0e1836ade9f4743dc6960a7b0b51b6.png",
+    "sha256": "947eb81bcea2535e8aff4ab0403a1e93fa0e1836ade9f4743dc6960a7b0b51b6"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ironIngot.png": {
+    "file": "Media/c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e.png",
+    "sha256": "c42bae3cfe5150bd3e346631686f93a89191bcdd3c7ba7c09c8e719152aeb27e"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/bow_dark.png": {
+    "file": "Media/fc24c7b27870a10444fcd21d0770307f3dba29c6c84a36f0d47bf3331d3a8c9b.png",
+    "sha256": "fc24c7b27870a10444fcd21d0770307f3dba29c6c84a36f0d47bf3331d3a8c9b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/wood_log.png": {
+    "file": "Media/fc801ef8d13fecc462f5ce63e08d7a350c2ad52d8f10a229adea78b40ce226de.png",
+    "sha256": "fc801ef8d13fecc462f5ce63e08d7a350c2ad52d8f10a229adea78b40ce226de"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_laminated_strip.png": {
+    "file": "Media/12bfa805822b0eae7df43ed56ea002c241d13bb23b40ca137b8af37fbf2ca061.png",
+    "sha256": "12bfa805822b0eae7df43ed56ea002c241d13bb23b40ca137b8af37fbf2ca061"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/WoodCores20261026/wood_core_plain.png": {
+    "file": "Media/b1070ab2cd12cb1cc4372a19d57310b5b4054d453027302ff37f6f6d253657f3.png",
+    "sha256": "b1070ab2cd12cb1cc4372a19d57310b5b4054d453027302ff37f6f6d253657f3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/bow_woodsteel.png": {
+    "file": "Media/b2d970e372097285500cf8d178dd8c7cf81784297306d9ddcc1042dae8bf4023.png",
+    "sha256": "b2d970e372097285500cf8d178dd8c7cf81784297306d9ddcc1042dae8bf4023"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/bow_frontier_compound.png": {
+    "file": "Media/92d90f2affedaad6bbd4955c677545ac556a24791b33295ff607b343eca26995.png",
+    "sha256": "92d90f2affedaad6bbd4955c677545ac556a24791b33295ff607b343eca26995"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_steel_armet.png": {
+    "file": "Media/a30b1344c720a9afea840ecaa553f283333acf50171b55e836c4f4fe1a92f9bc.png",
+    "sha256": "a30b1344c720a9afea840ecaa553f283333acf50171b55e836c4f4fe1a92f9bc"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_chainmail_shirt.png": {
+    "file": "Media/9f40e7f9b0fdd766201336b7dd022fe4bc0bdba26db3ded40c7516bcd431116b.png",
+    "sha256": "9f40e7f9b0fdd766201336b7dd022fe4bc0bdba26db3ded40c7516bcd431116b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_chainmail_pants.png": {
+    "file": "Media/c5ff844c5d4286bf34316061e244208e50816a777991c01761a34715b87a5725.png",
+    "sha256": "c5ff844c5d4286bf34316061e244208e50816a777991c01761a34715b87a5725"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_steel_gauntlets.png": {
+    "file": "Media/4e83754c098758f1f26987d227008854bfd81ef2e824e2bca78858b999bc87db.png",
+    "sha256": "4e83754c098758f1f26987d227008854bfd81ef2e824e2bca78858b999bc87db"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SteelChainmailSet20261205/ue_armored_boots.png": {
+    "file": "Media/39cb96730fdf7d12b936eb8bd3a1b8a413aa61413756b9f0f4b931ee770bc717.png",
+    "sha256": "39cb96730fdf7d12b936eb8bd3a1b8a413aa61413756b9f0f4b931ee770bc717"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_helmet.png": {
+    "file": "Media/d9c2e5a69198f287644dd26d6aa86ec7e6886185d32aa1636c39185b6bb0cbce.png",
+    "sha256": "d9c2e5a69198f287644dd26d6aa86ec7e6886185d32aa1636c39185b6bb0cbce"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_cuirass.png": {
+    "file": "Media/baa225691e3cf7f02a9ca971ab102258437ded2d89edb3e10c4e6431f349ca70.png",
+    "sha256": "baa225691e3cf7f02a9ca971ab102258437ded2d89edb3e10c4e6431f349ca70"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_legs.png": {
+    "file": "Media/4dda0953267bf994d10352394537ab551c3e0afc248fe26880ad60adb53ad2fc.png",
+    "sha256": "4dda0953267bf994d10352394537ab551c3e0afc248fe26880ad60adb53ad2fc"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_gauntlets.png": {
+    "file": "Media/537d24d717d779b509a2dd92ad8700aac4f615746abbbc4a61bd2acc91dda4f9.png",
+    "sha256": "537d24d717d779b509a2dd92ad8700aac4f615746abbbc4a61bd2acc91dda4f9"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/KnightPlateSet20261201/ue_knight_plate_boots.png": {
+    "file": "Media/4a8f0bc70262fe7a5e37a08683f62a250e65754f93ca64a13ab10baf8bddb7d3.png",
+    "sha256": "4a8f0bc70262fe7a5e37a08683f62a250e65754f93ca64a13ab10baf8bddb7d3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_helmet.png": {
+    "file": "Media/7de5be3fda6a21311d5ab772185bbd169f4d3da6999092bce4cf1aedb3981923.png",
+    "sha256": "7de5be3fda6a21311d5ab772185bbd169f4d3da6999092bce4cf1aedb3981923"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_cuirass.png": {
+    "file": "Media/02af7f67cb1e0f215f3e503e3a7b6fb875879ebf6f4375153ac0e2e8fc605ffc.png",
+    "sha256": "02af7f67cb1e0f215f3e503e3a7b6fb875879ebf6f4375153ac0e2e8fc605ffc"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_legs.png": {
+    "file": "Media/fab6d094aeed13bbda31a5a7405647bd53760f507c97032b3d64abdc4da6ab78.png",
+    "sha256": "fab6d094aeed13bbda31a5a7405647bd53760f507c97032b3d64abdc4da6ab78"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_gauntlets.png": {
+    "file": "Media/e099884a4fe069822df0788e7c5fbea809dc62ea9a246a4446a7a4edb437f923.png",
+    "sha256": "e099884a4fe069822df0788e7c5fbea809dc62ea9a246a4446a7a4edb437f923"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArcaneTemplarSet20261202/ue_arcane_templar_boots.png": {
+    "file": "Media/0e29b893a808251b1c9aba4a25d832ab6fe4ef5ada4f4a0d445a5c975bb78887.png",
+    "sha256": "0e29b893a808251b1c9aba4a25d832ab6fe4ef5ada4f4a0d445a5c975bb78887"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/AlchemyMaterials20261015/alchemy_silverleaf_essence.png": {
+    "file": "Media/8ff9cb91498b53ce3e8d426a9881595ccb7047e4530afa09a9aace082c613c7e.png",
+    "sha256": "8ff9cb91498b53ce3e8d426a9881595ccb7047e4530afa09a9aace082c613c7e"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_helmet.png": {
+    "file": "Media/53be8e242a09cde28e0aca640ae6427c1d697e45ee3f94edadf35de72f6acec3.png",
+    "sha256": "53be8e242a09cde28e0aca640ae6427c1d697e45ee3f94edadf35de72f6acec3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_cuirass.png": {
+    "file": "Media/38e26dc5adb30a749f30514d09566ab2e3edfcadc65c8e9fd1f0c2333da7f707.png",
+    "sha256": "38e26dc5adb30a749f30514d09566ab2e3edfcadc65c8e9fd1f0c2333da7f707"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_legs.png": {
+    "file": "Media/68c515ee41fa263481b3043931ec094f28fc374e4733411f3eae3dfabf60f5ca.png",
+    "sha256": "68c515ee41fa263481b3043931ec094f28fc374e4733411f3eae3dfabf60f5ca"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_gauntlets.png": {
+    "file": "Media/a6f1893cbb218603e49c0434ef14c385a9ffee3af8bec4a6188d04379894c5e7.png",
+    "sha256": "a6f1893cbb218603e49c0434ef14c385a9ffee3af8bec4a6188d04379894c5e7"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/PriestessGuardSet20261222/ue_priestess_guard_boots.png": {
+    "file": "Media/35c79a257cf5c319dee0c1f3adbe523fb72dddd13fcc740d6fed9df3a310005a.png",
+    "sha256": "35c79a257cf5c319dee0c1f3adbe523fb72dddd13fcc740d6fed9df3a310005a"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/magicCrystalIngot.png": {
+    "file": "Media/2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e.png",
+    "sha256": "2a633c0a73f7a29c75f76885f27ce8089a43927160eaabd0d42cd7be8530e84e"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/CombatBelts20261025/ue_melee_combat_belt.png": {
+    "file": "Media/15ac7f74e5b576837316e5f1d4fc9f352cef9bd35208205d2889c71b894aa18a.png",
+    "sha256": "15ac7f74e5b576837316e5f1d4fc9f352cef9bd35208205d2889c71b894aa18a"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_m249.png": {
+    "file": "Media/57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d.png",
+    "sha256": "57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_assembly_component_box.png": {
+    "file": "Media/0ed6bf51730512bb637f72d5b483f4c5a41f1cbbfb8abc66f8cf432eeeedc274.png",
+    "sha256": "0ed6bf51730512bb637f72d5b483f4c5a41f1cbbfb8abc66f8cf432eeeedc274"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_precision_mechanism.png": {
+    "file": "Media/bde8560f9315593d2f1094582b0949c3da03e971922323fa04fbe5e97d4000be.png",
+    "sha256": "bde8560f9315593d2f1094582b0949c3da03e971922323fa04fbe5e97d4000be"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_pkm_lowpoly.png": {
+    "file": "Media/d241ab96936877f69822ba74fdc51cae043298ff04199c52fcd5f787b72efc69.png",
+    "sha256": "d241ab96936877f69822ba74fdc51cae043298ff04199c52fcd5f787b72efc69"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_lmg201.png": {
+    "file": "Media/c3b948f5b4a0e2a5d85fca8954d8d9181afe32aa7bdef26e4c3c76bc2ac62dfb.png",
+    "sha256": "c3b948f5b4a0e2a5d85fca8954d8d9181afe32aa7bdef26e4c3c76bc2ac62dfb"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BlueMageHat20261019/ue_blue_mage_hat.png": {
+    "file": "Media/070aaa7bd2cfda2a67dfddb8812a5316570a2e1f1874f497c4018f054f9857c3.png",
+    "sha256": "070aaa7bd2cfda2a67dfddb8812a5316570a2e1f1874f497c4018f054f9857c3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BlueMageRobe20261018/ue_blue_mage_robe.png": {
+    "file": "Media/597a8d2996d34418d9fd8600b5e3dd3d626dcfba405cfaff9b73604f1196894d.png",
+    "sha256": "597a8d2996d34418d9fd8600b5e3dd3d626dcfba405cfaff9b73604f1196894d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BlueMagePants20261019/ue_blue_mage_pants.png": {
+    "file": "Media/47c57b460165eb4a7ff05ad8d16f4f43e321f8af1a7567952b7e6a32ef97308f.png",
+    "sha256": "47c57b460165eb4a7ff05ad8d16f4f43e321f8af1a7567952b7e6a32ef97308f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BlueMageGloves20261019/ue_blue_mage_gloves.png": {
+    "file": "Media/07061f22b36475792dcf7bc5b88fc079ebb7939ea0df2ed4969bbbd90a710d8f.png",
+    "sha256": "07061f22b36475792dcf7bc5b88fc079ebb7939ea0df2ed4969bbbd90a710d8f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BlueMageBoots20261019/ue_blue_mage_boots.png": {
+    "file": "Media/2c3aed6f82a2ad73948ee12364092262fbda6ddb099d8a24c019bc99cce15662.png",
+    "sha256": "2c3aed6f82a2ad73948ee12364092262fbda6ddb099d8a24c019bc99cce15662"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/magic_dust_realistic_v1.png": {
+    "file": "Media/fc856cbce9af96f99d1e77ece418b6823c75b3800399e8e94cab83b17f766ab0.png",
+    "sha256": "fc856cbce9af96f99d1e77ece418b6823c75b3800399e8e94cab83b17f766ab0"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_hat.png": {
+    "file": "Media/495c5deaa387cdaadb3735c9547f6f11b6fb94bef7c935957a6a2f09df346fc8.png",
+    "sha256": "495c5deaa387cdaadb3735c9547f6f11b6fb94bef7c935957a6a2f09df346fc8"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_robe.png": {
+    "file": "Media/50daef30e57833e0ba1e2b35758fbab9102531298f088a5fb931cad1091192e0.png",
+    "sha256": "50daef30e57833e0ba1e2b35758fbab9102531298f088a5fb931cad1091192e0"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_pants.png": {
+    "file": "Media/ca541a74e19a5e35337eaea2a3e7ee134c17df0319cb8a11f104c5fbeff3e465.png",
+    "sha256": "ca541a74e19a5e35337eaea2a3e7ee134c17df0319cb8a11f104c5fbeff3e465"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_gloves.png": {
+    "file": "Media/48e68010241316d9759c46d74f221c907fa0b83a769b68849786adf57c8bd086.png",
+    "sha256": "48e68010241316d9759c46d74f221c907fa0b83a769b68849786adf57c8bd086"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ObservatoryScholarSet20261208/ue_observatory_scholar_boots.png": {
+    "file": "Media/86cc5cac7c2220c0cffcb978b8da8a9c6f31321ecc315861b4787cd14a437ba9.png",
+    "sha256": "86cc5cac7c2220c0cffcb978b8da8a9c6f31321ecc315861b4787cd14a437ba9"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_hat.png": {
+    "file": "Media/99f09cf351f5c337194e1f0ee3485aa982ed87f3937d5f2645324847a252de69.png",
+    "sha256": "99f09cf351f5c337194e1f0ee3485aa982ed87f3937d5f2645324847a252de69"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArchmageRobe20261208/ue_archmage_robe.png": {
+    "file": "Media/853986cbdf0ee4e56d78537a287fbff35d9c7b2ea38a08abae7b466306d68412.png",
+    "sha256": "853986cbdf0ee4e56d78537a287fbff35d9c7b2ea38a08abae7b466306d68412"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_pants.png": {
+    "file": "Media/44a231879c8ac36e1ab9ad946625aa4e3e1683b2297ea4a0bded1623aa735add.png",
+    "sha256": "44a231879c8ac36e1ab9ad946625aa4e3e1683b2297ea4a0bded1623aa735add"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_gloves.png": {
+    "file": "Media/1a04329cc0bc1f03abb913941a1bcef64bb504ee198ed759915abf86282892cb.png",
+    "sha256": "1a04329cc0bc1f03abb913941a1bcef64bb504ee198ed759915abf86282892cb"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ArchmageSet20261208/ue_archmage_boots.png": {
+    "file": "Media/bc5ad66dc41deb861f1c08c375d3ae3dab159bc77909c6843fe05bf43a7e95bc.png",
+    "sha256": "bc5ad66dc41deb861f1c08c375d3ae3dab159bc77909c6843fe05bf43a7e95bc"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/CombatBelts20261025/ue_arcane_conduit_belt.png": {
+    "file": "Media/ac9e367da944ec8abb21a4e8864fd72f5402f8f6c07f42dcd62a2f73bf805b54.png",
+    "sha256": "ac9e367da944ec8abb21a4e8864fd72f5402f8f6c07f42dcd62a2f73bf805b54"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/AlchemyMaterials20261015/alchemy_bluemarrow_crystals.png": {
+    "file": "Media/7a03e503e67f6c0c67d75c8a32cb62e71782a6607a5b10ba07736ed0dee2b1c1.png",
+    "sha256": "7a03e503e67f6c0c67d75c8a32cb62e71782a6607a5b10ba07736ed0dee2b1c1"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/FieldRangerFeatherHat20261021/ue_ranger_feather_hat.png": {
+    "file": "Media/83971e257bdbbf156ec62a576ed1805189046379df6f81371a4490aa47f20543.png",
+    "sha256": "83971e257bdbbf156ec62a576ed1805189046379df6f81371a4490aa47f20543"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/FieldRangerTop20261020/TailoredFinish20261021/ue_field_sweater.png": {
+    "file": "Media/0f3df06622d8fde40c20f4035e0502bfadf49a4832b05a1a2cd7eca94ce8d3a4.png",
+    "sha256": "0f3df06622d8fde40c20f4035e0502bfadf49a4832b05a1a2cd7eca94ce8d3a4"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/RangerLeatherPantsRealisticCutV3/ue_leather_pants.png": {
+    "file": "Media/e89cbb40d801014ac782568565ba9f563e6a2da4a5ed35929786a484421017e9.png",
+    "sha256": "e89cbb40d801014ac782568565ba9f563e6a2da4a5ed35929786a484421017e9"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/GloveCompanionDetail20260928/ue_field_gloves.png": {
+    "file": "Media/9f883b0855a465fcba3bcf9c7651ed9928994e71829caada6b586d24e193cdec.png",
+    "sha256": "9f883b0855a465fcba3bcf9c7651ed9928994e71829caada6b586d24e193cdec"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/LeatherBootsTailoredV2/ue_leather_boots.png": {
+    "file": "Media/ba8f7e779608bc6775f1d3cf6fd879ac87a666d9701963e892aee162570f6a09.png",
+    "sha256": "ba8f7e779608bc6775f1d3cf6fd879ac87a666d9701963e892aee162570f6a09"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_mask.png": {
+    "file": "Media/c6ecf6c504ad3589fee0270ad02f60d0a4ae6f5a1bd73d12980f129353a2bd09.png",
+    "sha256": "c6ecf6c504ad3589fee0270ad02f60d0a4ae6f5a1bd73d12980f129353a2bd09"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_tunic.png": {
+    "file": "Media/9d15332b6220778e25d18df38dc0a5d851f0bd73a5ca34d2f1f97194397db359.png",
+    "sha256": "9d15332b6220778e25d18df38dc0a5d851f0bd73a5ca34d2f1f97194397db359"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_pants.png": {
+    "file": "Media/da0cfe11b296206f21cb6a20fcc0c84a87a84d16101ba0ec8ceb1924e095119e.png",
+    "sha256": "da0cfe11b296206f21cb6a20fcc0c84a87a84d16101ba0ec8ceb1924e095119e"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_gloves.png": {
+    "file": "Media/65faafe0c7a62599f6bd1f0e785a495677d6548008a5ef122eba13db0fc05d51.png",
+    "sha256": "65faafe0c7a62599f6bd1f0e785a495677d6548008a5ef122eba13db0fc05d51"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/BanditMarksmanSet20261209/ue_bandit_boots.png": {
+    "file": "Media/8e6d9d7e529aaca1727c748ce1b74c98f7f076155064617cf8716b167b565467.png",
+    "sha256": "8e6d9d7e529aaca1727c748ce1b74c98f7f076155064617cf8716b167b565467"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_kukri.png": {
+    "file": "Media/733d9473e640d9f13c4231e95d98128c14d833d1fe6a5402aad90148731f996f.png",
+    "sha256": "733d9473e640d9f13c4231e95d98128c14d833d1fe6a5402aad90148731f996f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/SearchMaintenance20261012/search_forging_alloy_blank.png": {
+    "file": "Media/70825c424d055302e2f3296d2ce023a44838e68259c8e062a7d22702f35d0ac7.png",
+    "sha256": "70825c424d055302e2f3296d2ce023a44838e68259c8e062a7d22702f35d0ac7"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_tactical_hatchet.png": {
+    "file": "Media/5b714ee5ce803537839b175068261f4be6c9419bbb059525770097b9aa6b8d2b.png",
+    "sha256": "5b714ee5ce803537839b175068261f4be6c9419bbb059525770097b9aa6b8d2b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_crystal_dagger.png": {
+    "file": "Media/20551e616190311e3d8aab677b2d293a3695b33784e6746ff8e113d2100989a0.png",
+    "sha256": "20551e616190311e3d8aab677b2d293a3695b33784e6746ff8e113d2100989a0"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_nightjar_n9.png": {
+    "file": "Media/29244b609a7a2c2b64db7355f6c22763d5ad33e057861a23945a42bf584d9ffd.png",
+    "sha256": "29244b609a7a2c2b64db7355f6c22763d5ad33e057861a23945a42bf584d9ffd"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_g18.png": {
+    "file": "Media/a2f17c01bf90fcd6e40d2c83894a294ef7043e29c80685aa3c4fddc82897f0d7.png",
+    "sha256": "a2f17c01bf90fcd6e40d2c83894a294ef7043e29c80685aa3c4fddc82897f0d7"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_pit_viper2011.png": {
+    "file": "Media/8973f4e006c19629cbe08366095544f36d7fd1e9c26f69b7aa5bc435167f179f.png",
+    "sha256": "8973f4e006c19629cbe08366095544f36d7fd1e9c26f69b7aa5bc435167f179f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_dan_wesson715.png": {
+    "file": "Media/77f62dede7bd0d6de6415392d1495fe6dfbce75d195e2205c7c4acb156c462e6.png",
+    "sha256": "77f62dede7bd0d6de6415392d1495fe6dfbce75d195e2205c7c4acb156c462e6"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_rsh12.png": {
+    "file": "Media/d2c8baab6024c59923eb47ddb34b03d10e612218dd8ed64553913265ae76788f.png",
+    "sha256": "d2c8baab6024c59923eb47ddb34b03d10e612218dd8ed64553913265ae76788f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_desert_eagle.png": {
+    "file": "Media/431b54ba64ecd66cf3caa0ff1e7180685a50e00678d7419398a7d9051a723e17.png",
+    "sha256": "431b54ba64ecd66cf3caa0ff1e7180685a50e00678d7419398a7d9051a723e17"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_m4a1.png": {
+    "file": "Media/49f5675fe2140063e66a22e9e8a070a3df301329a5dfc1d12380313862436408.png",
+    "sha256": "49f5675fe2140063e66a22e9e8a070a3df301329a5dfc1d12380313862436408"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_akm.png": {
+    "file": "Media/591226414cd85d972e27621563789443013ae1d8e04f1fcc383e13b5c75e26ed.png",
+    "sha256": "591226414cd85d972e27621563789443013ae1d8e04f1fcc383e13b5c75e26ed"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_qbz191.png": {
+    "file": "Media/a711b12c3beee482a45d54a974440108a7ec1dc03ffcaeab842e6938281b3665.png",
+    "sha256": "a711b12c3beee482a45d54a974440108a7ec1dc03ffcaeab842e6938281b3665"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_m16a2.png": {
+    "file": "Media/5dfc40bd7b7235f8c182422bbae3c7d36104a64c2391edcbce25529982161c41.png",
+    "sha256": "5dfc40bd7b7235f8c182422bbae3c7d36104a64c2391edcbce25529982161c41"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_hk416.png": {
+    "file": "Media/202c8aac45e08f40172e5618b6de94d7ac6ab64c6e862fd7d4a0e7a251934471.png",
+    "sha256": "202c8aac45e08f40172e5618b6de94d7ac6ab64c6e862fd7d4a0e7a251934471"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_a762.png": {
+    "file": "Media/8fcdfd1e4cbf8d99f92b0898ee2743f9c9e9a9756b47b1142be983397e146646.png",
+    "sha256": "8fcdfd1e4cbf8d99f92b0898ee2743f9c9e9a9756b47b1142be983397e146646"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_ash12.png": {
+    "file": "Media/0cce6e18f51fd19776898c7f36c73ca9456a1a1b71b1cb363ea7407b1009162f.png",
+    "sha256": "0cce6e18f51fd19776898c7f36c73ca9456a1a1b71b1cb363ea7407b1009162f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_wooden_buckler.png": {
+    "file": "Media/6a0155efab69229d4a104b2aea8e0b6a26ca90d97e31c2450b4b7465c19e302d.png",
+    "sha256": "6a0155efab69229d4a104b2aea8e0b6a26ca90d97e31c2450b4b7465c19e302d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_super90.png": {
+    "file": "Media/b73dd732cbbbf354feb7b30c29588759054ced2ba76f0cf1d40c06e81719a969.png",
+    "sha256": "b73dd732cbbbf354feb7b30c29588759054ced2ba76f0cf1d40c06e81719a969"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_m870.png": {
+    "file": "Media/05f56d84eb02a7a8c679dd37baec3e184b90d4074172f78b74c543191888e684.png",
+    "sha256": "05f56d84eb02a7a8c679dd37baec3e184b90d4074172f78b74c543191888e684"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_saiga12k.png": {
+    "file": "Media/54453341a7f27f431c320dd93db7131e5b066bc7dfc76117a5339fa08ff0c6c0.png",
+    "sha256": "54453341a7f27f431c320dd93db7131e5b066bc7dfc76117a5339fa08ff0c6c0"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_svd.png": {
+    "file": "Media/355824fc8bad3927efec906d771fc757676451f02ade2a971b3b2f232e652da4.png",
+    "sha256": "355824fc8bad3927efec906d771fc757676451f02ade2a971b3b2f232e652da4"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_svch.png": {
+    "file": "Media/d2a8c77e83d07f913419298e68e7ee26dfdbf8b7a4a4032d67356ef844feb17b.png",
+    "sha256": "d2a8c77e83d07f913419298e68e7ee26dfdbf8b7a4a4032d67356ef844feb17b"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_m24.png": {
+    "file": "Media/5a9e6ce2c7d5ecac80a6bb6b1195aef2877d0148616f296d367c3790bad51f32.png",
+    "sha256": "5a9e6ce2c7d5ecac80a6bb6b1195aef2877d0148616f296d367c3790bad51f32"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_helmet.png": {
+    "file": "Media/c118b3df6d07d76cc235b4b275337733b73592b04eac9d05f991db7d945a3fcf.png",
+    "sha256": "c118b3df6d07d76cc235b4b275337733b73592b04eac9d05f991db7d945a3fcf"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_sleeves.png": {
+    "file": "Media/44f9640342db5891351ffa4f0e8cbae7bd5a4e3fc392647f3ae88af20c42ea1d.png",
+    "sha256": "44f9640342db5891351ffa4f0e8cbae7bd5a4e3fc392647f3ae88af20c42ea1d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_pants.png": {
+    "file": "Media/545b620c7a6c3774c8f04bef8b9ef980f9856a4a1e536f606d8a0351aee0b157.png",
+    "sha256": "545b620c7a6c3774c8f04bef8b9ef980f9856a4a1e536f606d8a0351aee0b157"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_hardknuckle_gloves.png": {
+    "file": "Media/13414e1b62cd77b9e23c88431e8a0d6cd10548d4fbee4db07b8d76ed3c6c1280.png",
+    "sha256": "13414e1b62cd77b9e23c88431e8a0d6cd10548d4fbee4db07b8d76ed3c6c1280"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ST6TacticalSet20261206/ue_st6_tactical_boots.png": {
+    "file": "Media/dc268ace2438dfdf008a2bc30a7b671ae1bac42bede0f91e538f1e4456ea06b7.png",
+    "sha256": "dc268ace2438dfdf008a2bc30a7b671ae1bac42bede0f91e538f1e4456ea06b7"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_helmet.png": {
+    "file": "Media/84eda88e0a580b319c9a7a916c2ad471f4a038ab3c631b1cf3247a454caed6cc.png",
+    "sha256": "84eda88e0a580b319c9a7a916c2ad471f4a038ab3c631b1cf3247a454caed6cc"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_kevlar_vest.png": {
+    "file": "Media/0d0e4705877ded9022dd8d7941a604eefec4336dff467ee9cf4354de91167ceb.png",
+    "sha256": "0d0e4705877ded9022dd8d7941a604eefec4336dff467ee9cf4354de91167ceb"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_pants.png": {
+    "file": "Media/0ff4d904522d9e86914277cf2fb9c3a85571f36670a14b8296060024adb1b52d.png",
+    "sha256": "0ff4d904522d9e86914277cf2fb9c3a85571f36670a14b8296060024adb1b52d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_gloves.png": {
+    "file": "Media/970ee34915074e35ed8fa9a99959d35312f2609b9c8c65d9da853e7252c2f7b5.png",
+    "sha256": "970ee34915074e35ed8fa9a99959d35312f2609b9c8c65d9da853e7252c2f7b5"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ModernTacticalSet20261113/ue_modern_tactical_boots.png": {
+    "file": "Media/1f425b23bf863400dc35ca802f5073b74df96377b1b9176228785cd6f825f710.png",
+    "sha256": "1f425b23bf863400dc35ca802f5073b74df96377b1b9176228785cd6f825f710"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_helmet.png": {
+    "file": "Media/5b74dd8def5d92786851c368569fc1aaa57fab4cafdd397107bc8145f24d38d5.png",
+    "sha256": "5b74dd8def5d92786851c368569fc1aaa57fab4cafdd397107bc8145f24d38d5"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_vest.png": {
+    "file": "Media/73e614648f8f096e5f60d68f38c8240af9e65e429ce6dac90139ff585ffecf18.png",
+    "sha256": "73e614648f8f096e5f60d68f38c8240af9e65e429ce6dac90139ff585ffecf18"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_pants.png": {
+    "file": "Media/ef12bb473cf78854ae985ddf4f56f86ec023f3d385a4ee8ec89083730c892837.png",
+    "sha256": "ef12bb473cf78854ae985ddf4f56f86ec023f3d385a4ee8ec89083730c892837"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_gloves.png": {
+    "file": "Media/4fc9865cda86cda8d73a102c6e33bd7fb70e9aa0420fee50ad6a7fbb4d9ef78f.png",
+    "sha256": "4fc9865cda86cda8d73a102c6e33bd7fb70e9aa0420fee50ad6a7fbb4d9ef78f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/HeavyTacticalSet20261207/ue_heavy_tactical_boots.png": {
+    "file": "Media/41d076dd63b68be04a436cddc3d4ecdb01e61d3cd3c1132b505f5cf9b3da050d.png",
+    "sha256": "41d076dd63b68be04a436cddc3d4ecdb01e61d3cd3c1132b505f5cf9b3da050d"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/TacticalMagazineBelt20261024/ue_tactical_magazine_belt.png": {
+    "file": "Media/01d756db6a5a3f9eaaa240306872bb063da910bc0daa1691983b782bbdc627d5.png",
+    "sha256": "01d756db6a5a3f9eaaa240306872bb063da910bc0daa1691983b782bbdc627d5"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_forged_steel_greatsword.png": {
+    "file": "Media/9d5bc57903ea4a22ba1d35754d7734366ab247ac13a602521091dd43406776d2.png",
+    "sha256": "9d5bc57903ea4a22ba1d35754d7734366ab247ac13a602521091dd43406776d2"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_frost_crystal_sword.png": {
+    "file": "Media/2201bcbb549d7024a13247b93787fc599a952e18ec660d3bc8bf62a88e518fb4.png",
+    "sha256": "2201bcbb549d7024a13247b93787fc599a952e18ec660d3bc8bf62a88e518fb4"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_highland_claymore.png": {
+    "file": "Media/7c3479ade40e420c6ee9228ac040253b15bd95fead2f8b833a8725c1951f6fdd.png",
+    "sha256": "7c3479ade40e420c6ee9228ac040253b15bd95fead2f8b833a8725c1951f6fdd"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_rune_sword.png": {
+    "file": "Media/9e75e21f1304d8991ffc024eef0f8de3b96ee7d05a6c3a9e9885efec647cf2ff.png",
+    "sha256": "9e75e21f1304d8991ffc024eef0f8de3b96ee7d05a6c3a9e9885efec647cf2ff"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_xuanchi_zhenyue.png": {
+    "file": "Media/df5aa23c5fa539b120b9be696778e523085f601714a68b3e402db3f2b6e0cddd.png",
+    "sha256": "df5aa23c5fa539b120b9be696778e523085f601714a68b3e402db3f2b6e0cddd"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_tang_dao.png": {
+    "file": "Media/667057a97770cefe26f96843a5684d48e245eb89bee43442b3d44cccb24e26c8.png",
+    "sha256": "667057a97770cefe26f96843a5684d48e245eb89bee43442b3d44cccb24e26c8"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_zhanmadao.png": {
+    "file": "Media/f555db9cd23478ba46fc874748a8571822cc477fe5812494a07e45f926d52dca.png",
+    "sha256": "f555db9cd23478ba46fc874748a8571822cc477fe5812494a07e45f926d52dca"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_steel_warhammer.png": {
+    "file": "Media/2aee44a4a90ee776985e912fa50c6b81ffecc378e65328341549e12158180cb3.png",
+    "sha256": "2aee44a4a90ee776985e912fa50c6b81ffecc378e65328341549e12158180cb3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_runebound_warhammer.png": {
+    "file": "Media/bba6f10f2e8a25535e3befbd76f0f73c66939e6ed64b09ce967fc99add6d1ce9.png",
+    "sha256": "bba6f10f2e8a25535e3befbd76f0f73c66939e6ed64b09ce967fc99add6d1ce9"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_thunder_god_hammer.png": {
+    "file": "Media/8a319d1128b2f6f95b591b326bf43536573e4ced262fb13b0ea55ffe974f67ef.png",
+    "sha256": "8a319d1128b2f6f95b591b326bf43536573e4ced262fb13b0ea55ffe974f67ef"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/WorkwearSet20261024/ue_field_hat.png": {
+    "file": "Media/487e5d83cfbe4ebae30671b38984716fcf19ef6882c0abc8cd50b5d55af63e6f.png",
+    "sha256": "487e5d83cfbe4ebae30671b38984716fcf19ef6882c0abc8cd50b5d55af63e6f"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/WorkwearSet20261024/ue_work_jacket.png": {
+    "file": "Media/ccc1004db817fe22e00bdc3216a7fc63de0c7ba714b308eeea0a5fbc1626e7d1.png",
+    "sha256": "ccc1004db817fe22e00bdc3216a7fc63de0c7ba714b308eeea0a5fbc1626e7d1"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_cargo_pants.png": {
+    "file": "Media/0b8f4673a6aacfc629ed4e560088b643bbed22576cfb07c4b131dc704faa5ec3.png",
+    "sha256": "0b8f4673a6aacfc629ed4e560088b643bbed22576cfb07c4b131dc704faa5ec3"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/GloveCompanionDetail20260928/ue_original_gloves.png": {
+    "file": "Media/fd932fb84a35e74ba6e76db492f5ad14389aee5cf07fab968c1f4c75c1bc3684.png",
+    "sha256": "fd932fb84a35e74ba6e76db492f5ad14389aee5cf07fab968c1f4c75c1bc3684"
+   },
+   "file:///D:/FPS3D/FPSGAME/Content/ColdSteelData/Icons/ue_boots.png": {
+    "file": "Media/d5cd33aec89545791e6bfb63a1217d1607aabe864b043bcf120e5ddc69f4c4e2.png",
+    "sha256": "d5cd33aec89545791e6bfb63a1217d1607aabe864b043bcf120e5ddc69f4c4e2"
+   }
+  }
+ },
+ "packages": {
+  "T_Workshop_ue_simple_sling_bag": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_simple_sling_bag",
+   "asset": "b5b5ae8106d75e3ed1949282ba04c7fde50227684aaf114372b5b5c2842cf0a3",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_simple_sling_bag.png",
+   "reference_sha": "3167115de408aad06e9d7d770558bc750e0a0198e960fa5fe842f0223243e9f2"
+  },
+  "T_Workshop_ue_mountain_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_mountain_backpack",
+   "asset": "20894816700725cdea691258005b93f243b0cd99025773fd8e1118fb9dbb900a",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_mountain_backpack.png",
+   "reference_sha": "df64e5e4f1768a92143fdbcd04ef655972edd276f44a0bc1debdb45e0b40079f"
+  },
+  "T_Workshop_ue_portable_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_portable_backpack",
+   "asset": "e8a1875b753399c312125758b7b39619c224238e3a5b21048dcb01309bbb8f2a",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_portable_backpack.png",
+   "reference_sha": "fba9018f2d8950e90f3dd1efd7ec1dd3e27b6df211bb3adbc35a5421b3fb8ce6"
+  },
+  "T_Workshop_ue_expedition_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_expedition_backpack",
+   "asset": "40ad8800627dcd4c3152f26b451aa1ae4f5d55b1a149a4b380bcc7855850aa95",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_expedition_backpack.png",
+   "reference_sha": "3577566686d8ab3318db85fa9ae525f672ff75558f65b4a16a194bff0d9fa39a"
+  },
+  "T_Workshop_ue_pathfinder_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_pathfinder_backpack",
+   "asset": "020eb9e29e2d3c2d3e391f6add93069f5bb28435e2579c5183e78d42915bcbc9",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_pathfinder_backpack.png",
+   "reference_sha": "d71bb6e734a0d86687c120e60df277d106b116016a72738ec882e8824b244f97"
+  },
+  "T_Workshop_ue_farreach_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_farreach_backpack",
+   "asset": "3d5350b67f8e0e8fcfc3f8994c8c0561480feaa88206107becd230bd43c96115",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_farreach_backpack.png",
+   "reference_sha": "ef9f0e9151731e182aea5eb759cf975a4e0a83f33b5c854a3758bf1123527702"
+  },
+  "T_Workshop_ue_special_duty_backpack": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Backpacks/T_Workshop_ue_special_duty_backpack",
+   "asset": "9bd7d1656786d95f87839ff559837f922c7b65f27adc239ce1de60c87f7b9dda",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Backpacks/Spreads/T_Workshop_ue_special_duty_backpack.png",
+   "reference_sha": "ecc32fe1ec26ea970745724d2f617e67657af91005b14a43a8fc029d6d9a1026"
+  },
+  "T_Workshop_bow_dark": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_dark",
+   "asset": "1aa84fb206ee2f1a7b92a5ce1dca955aec10c4458eb37e35aa3ca07e0277e0da",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Bows/Spreads/T_Workshop_bow_dark.png",
+   "reference_sha": "44ed2a9ae9651221b589ac36774b7fedcbde6b3fc6167466198a877ed244a33a"
+  },
+  "T_Workshop_bow_woodsteel": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_woodsteel",
+   "asset": "4c181d4b4e23a0a28baf5c4a323a8d4338ff2bb0130d7b7abb7819a22665a3e7",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Bows/Spreads/T_Workshop_bow_woodsteel.png",
+   "reference_sha": "ac29f2172e73eb45ec55604cdc0a40825e38029c8cebad8c54858bd2a3c154cb"
+  },
+  "T_Workshop_bow_frontier_compound": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Bows/T_Workshop_bow_frontier_compound",
+   "asset": "db848286b44fe74be1c7de5ed6c9b58dfcfd7639529b254402f525f02bcee51c",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Bows/Spreads/T_Workshop_bow_frontier_compound.png",
+   "reference_sha": "72e24fde7a53589e4a19d36031ab4e04baaf551b8e02dc167c7190fa1e128740"
+  },
+  "T_Workshop_set_steel_chainmail": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_steel_chainmail",
+   "asset": "66e8b2cd2bfedccb44f1565d3e8f6f2890ac7e3fbb11c914349e99ee92b80c6b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_set_steel_chainmail.png",
+   "reference_sha": "41cd4e4bb93c3a6d711b1837d755386c23d0354a85552d626483249cde0c80ab"
+  },
+  "T_Workshop_ue_steel_armet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_steel_armet",
+   "asset": "b5f88725f5921c92f283245b7959712f3d7aa9b9d1d5aaf9ae78c97d9d9d4b77",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_steel_armet.png",
+   "reference_sha": "5e814a894b4cc8b9045a30e0e4d5c0929ca9712a45ef33c828f878017fff4544"
+  },
+  "T_Workshop_ue_chainmail_shirt": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_chainmail_shirt",
+   "asset": "527498b4aab037c8df4044d1a660529387684d9c341f8e03cba064e3668b54ca",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_chainmail_shirt.png",
+   "reference_sha": "c60fedbfeee9fc93f2ffc663f23eaded4261505ce35888f89590da4cbf3c7806"
+  },
+  "T_Workshop_ue_chainmail_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_chainmail_pants",
+   "asset": "c191720ef79576c09a8ae735ce17e090c4fc97aab455ed44dbb29f67164bba10",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_chainmail_pants.png",
+   "reference_sha": "20dd07250e431c5c4ac49ff86dfc4187e3c78fe8a517a045d56364e3962fbc50"
+  },
+  "T_Workshop_ue_steel_gauntlets": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_steel_gauntlets",
+   "asset": "79edb5792fe016eeccd16f0cf1d29330c847a788ad6b23705b7e2ca4f34c252a",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_steel_gauntlets.png",
+   "reference_sha": "da4707de48cdde4ae8472ebcc52e1923fc728287f256b93303274d98a17bae86"
+  },
+  "T_Workshop_ue_armored_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_armored_boots",
+   "asset": "e9ddb025fbc8668385f161d97dcb51aef82d392c762b5bc3da9bed2f21e46fb8",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_armored_boots.png",
+   "reference_sha": "d727abc5a725d254475c7a14d7f03f5ca23b75167e830f7a6a1f0e0fdff86eae"
+  },
+  "T_Workshop_set_knight_plate": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_knight_plate",
+   "asset": "d0fcb625351dee6f16c1fe6d04962c112318f45afb5fa181870935419cb00901",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_set_knight_plate.png",
+   "reference_sha": "66308ac91ac0f1c7ff773b3dcaf2686b745a45c23795166769d34411b50bc62b"
+  },
+  "T_Workshop_ue_knight_plate_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_helmet",
+   "asset": "f615188f05babe11e6a777ac72581f5c06b798e90577df50a4f6ac1e495fd343",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_knight_plate_helmet.png",
+   "reference_sha": "7dcc651fb91f753311a4b032cf3c8af7a67c9986ebc61a2bcecf5a1bfb94e9c6"
+  },
+  "T_Workshop_ue_knight_plate_cuirass": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_cuirass",
+   "asset": "69df82cce00ec456d3817024bab18c6192f63fa3878922880ecb7ce3d561a321",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_knight_plate_cuirass.png",
+   "reference_sha": "d0be016c79ec8012210bab4c96b22106bb4aec1409aecba0c87812ac3dac76dd"
+  },
+  "T_Workshop_ue_knight_plate_legs": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_legs",
+   "asset": "2d8f187b177677b8b94f4fc587253fa1833e3b8cfce6aca4b4823f33bdfd09d5",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_knight_plate_legs.png",
+   "reference_sha": "5c63fd495a8c5ce91a50aadbcbc9efff1d1077cf6cc3ddf538c183174722a81d"
+  },
+  "T_Workshop_ue_knight_plate_gauntlets": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_gauntlets",
+   "asset": "7518a3b4ca57590f735ec8f7882234e5e831bd73e265bf286b39e170c0b86c2d",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_knight_plate_gauntlets.png",
+   "reference_sha": "93527199839bd2aa2d7751a3b6e116085a8594bffe3271c05bd2d7ec54d3d96b"
+  },
+  "T_Workshop_ue_knight_plate_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_knight_plate_boots",
+   "asset": "ebf551c9f49677ec032cb94c7fe0018b54c54fd38372aa8f48f2069bece71df2",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_knight_plate_boots.png",
+   "reference_sha": "c57ec6fc7d0e597775334930a9e94ef954fb398ccbd18698cc15a929b45a8170"
+  },
+  "T_Workshop_set_arcane_templar": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_arcane_templar",
+   "asset": "7105b850b839204253e65c55c5be7beb010cb578183560e8d7f50b46fe012da0",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_set_arcane_templar.png",
+   "reference_sha": "e9f871d37430ce588e9ce8a83900bd29b3d1373c272e9c702a270fdbe6ec03ae"
+  },
+  "T_Workshop_ue_arcane_templar_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_helmet",
+   "asset": "92b5037080d0d56c414fe104c34a41324e13cd449f29a6eb71c814c5d82b0a29",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_arcane_templar_helmet.png",
+   "reference_sha": "4b3fa933d7618a0489feee87c0253dd7eb620957c20c7a4619a84e6a20762fc0"
+  },
+  "T_Workshop_ue_arcane_templar_cuirass": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_cuirass",
+   "asset": "3a2ff1594ceff042130539e77114d42a4b182ede86cf731c1e22501b104446fa",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_arcane_templar_cuirass.png",
+   "reference_sha": "ff030ffa8ba61993726a19d48148e971b3cf9a13ddd2dfcbc4ed8d6c2355e347"
+  },
+  "T_Workshop_ue_arcane_templar_legs": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_legs",
+   "asset": "e8970b5ac24c1d619d1dde66567a6aab12d26475d2a1164dd4969037b6c173c7",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_arcane_templar_legs.png",
+   "reference_sha": "b04cf5d2ebf166fbbcf1e6c72d1fae58251d5f1ae5ab9a73f1aac9cbb30967b8"
+  },
+  "T_Workshop_ue_arcane_templar_gauntlets": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_gauntlets",
+   "asset": "61f885820e8a7ac5f045334f3ca44bef4d70559f1d191a23ebd025f8a5e9ef06",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_arcane_templar_gauntlets.png",
+   "reference_sha": "3f01bd2c5173ea5b36936738aae2e4aa265ed09e6718a34b1e6711db791aab82"
+  },
+  "T_Workshop_ue_arcane_templar_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_arcane_templar_boots",
+   "asset": "31c91f26bd80f1aa04d66b516c8dd2ff37d46095717abbf79fdd44b4bff21c0b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_arcane_templar_boots.png",
+   "reference_sha": "40b5db91f438a46ba701d259ea9ea8b31d9b658912a65f2b23df9d4b6f77ebcd"
+  },
+  "T_Workshop_set_priestess_guard": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_set_priestess_guard",
+   "asset": "2eaed926ed8e0667ebe08d51d6d78c3363456d203037328c9b1c435c8ed52a57",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_set_priestess_guard.png",
+   "reference_sha": "21095c6f8121ee16a3e61c6424389944d6fdd6800654ceeaf77ab0964cc9a422"
+  },
+  "T_Workshop_ue_priestess_guard_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_helmet",
+   "asset": "c2f0d3cc3de356ab93918c610bc36cb866bb4b72679f26e5c82380cb8cef1404",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_priestess_guard_helmet.png",
+   "reference_sha": "3896d41c838a2d7fcdfdf1c51edcabbbd155b2bd2cf8f89028853cef2e55f63e"
+  },
+  "T_Workshop_ue_priestess_guard_cuirass": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_cuirass",
+   "asset": "04af5bd6894823ff497b8a9d0187b0abd255a2ec35b244e94c4b82a920307a84",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_priestess_guard_cuirass.png",
+   "reference_sha": "c3ca1887b3af8f8fe6ddecb0cdd80d1b2ea18c05b24d8e2c2b9e6c5b5fcb5a34"
+  },
+  "T_Workshop_ue_priestess_guard_legs": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_legs",
+   "asset": "afec8203d53cb49e5a329b9055186da6f0fda15385c9a45b9394fb3d30ecaf76",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_priestess_guard_legs.png",
+   "reference_sha": "c3f3f31a962d6b71238a428518b19d144af26145471ececae7137fc96ff59988"
+  },
+  "T_Workshop_ue_priestess_guard_gauntlets": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_gauntlets",
+   "asset": "79c1e8d9450de46c90d78a283a0a94dfeab06571ad9b33b20834a5acba3d3962",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_priestess_guard_gauntlets.png",
+   "reference_sha": "d0768e190f4afa3640b1e00f3bb62a4cce16b5c5bac9f58d4cda1fc50d025e7b"
+  },
+  "T_Workshop_ue_priestess_guard_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_priestess_guard_boots",
+   "asset": "3eabd877216c7df8110f11f857ffe12ff880bb0e964b863e83876ccc63a7459b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_priestess_guard_boots.png",
+   "reference_sha": "a68440cacf4c5769bf56789dbddbd4e01f9b14bfb4130f3a4490cdf339a45eb1"
+  },
+  "T_Workshop_ue_melee_combat_belt": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Heavy/T_Workshop_ue_melee_combat_belt",
+   "asset": "0f519d5a266bb8152d57970f5c14485eaf590fb0185d57ba9805fc9488459f4b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Heavy/Spreads/T_Workshop_ue_melee_combat_belt.png",
+   "reference_sha": "e5b982c24fe13401017d1c64e41c39f43716a2db53ee2dc3aec51ffefbf3d38f"
+  },
+  "T_Workshop_ue_m249": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_m249",
+   "asset": "b5bcf16e8c6deb2e415eced68a0b5ae218c779312d4b5d0f83fb8d88de4ea5a5",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-MachineGuns/Spreads/T_Workshop_ue_m249.png",
+   "reference_sha": "fb775a632ff086c354cd3e33f81a5ea97a7c7ec9bd36b635940c5877a4047fd8"
+  },
+  "T_Workshop_ue_pkm_lowpoly": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_pkm_lowpoly",
+   "asset": "8aa4207e86c62dae1c7c03706af5bfef6a6f56329822c1758b3aeadef7866dc1",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-MachineGuns/Spreads/T_Workshop_ue_pkm_lowpoly.png",
+   "reference_sha": "8f9ec2724cb98eb8ce53e25fdaf23cf89dbece7a464cdba29c1e74f2f11b36b4"
+  },
+  "T_Workshop_ue_lmg201": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/MachineGuns/T_Workshop_ue_lmg201",
+   "asset": "20f6dad96cf729af180fb9d6e6e379cca035dc92d265e20452dca1e3d5779ba3",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-MachineGuns/Spreads/T_Workshop_ue_lmg201.png",
+   "reference_sha": "2a8c7ecc67a426f9350cf6e3058ec3062365e8149c74eae146df4d34ee92c884"
+  },
+  "T_Workshop_set_blue_mage": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_blue_mage",
+   "asset": "0965f56984d190aea6acff655d65063c2d032c0cabe06928a427aca8800694c0",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_set_blue_mage.png",
+   "reference_sha": "3d09b38c895d1f77c0a09b10ff31cba347317480305bafd7de9bb97429b8df31"
+  },
+  "T_Workshop_ue_blue_mage_hat": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_hat",
+   "asset": "d7c4b206d54aa42e1582ce7f84c0ecd68f2081ecc09e172af0050fc89a9714fc",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_blue_mage_hat.png",
+   "reference_sha": "d9765c3f33aaa399407a0b2c3f4718e6d57d93506f3026074ca7589ad5bc99e2"
+  },
+  "T_Workshop_ue_blue_mage_robe": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_robe",
+   "asset": "241fe50c7cff4ded3c77ee1511c33f6eb2960151a5cd87bad65de2180d913fa3",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_blue_mage_robe.png",
+   "reference_sha": "e4ada9938e54a718d2c66fa2be3c4546f006de81598bb6fd0bf248f9c191c109"
+  },
+  "T_Workshop_ue_blue_mage_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_pants",
+   "asset": "ba4714c365c4d526a02d0890dcd7c368200e8c6db1fc6237883df8c3fdb619b8",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_blue_mage_pants.png",
+   "reference_sha": "82815d990e4ba554677615944344fe99fe193597e8d7bd4a3f74f6bab0d704f9"
+  },
+  "T_Workshop_ue_blue_mage_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_gloves",
+   "asset": "e12e6104a464cb6ba056f35e4f34c360f66accb0facabe9665f08a87ac20d4fe",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_blue_mage_gloves.png",
+   "reference_sha": "f3a9b72f5fbab41584cdb550db84b05be968acea0483bd862e3eda0cfad6e0b5"
+  },
+  "T_Workshop_ue_blue_mage_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_blue_mage_boots",
+   "asset": "36928e79808d0c6f195243e243515225e6625d06a8314099e335f527365a0ace",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_blue_mage_boots.png",
+   "reference_sha": "c23d2928cf01735011b75a870db061641c4985c648edd654cc3b3b59de0a8e2d"
+  },
+  "T_Workshop_set_observatory_scholar": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_observatory_scholar",
+   "asset": "5e27c7c00a88f09fb860d2df8d371b0a9e14e7904c6cd68bba28174d388dcf29",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_set_observatory_scholar.png",
+   "reference_sha": "dcfdee0a0d1d190b859834440c174a4f1530cd637f16d94667696936f617d4fd"
+  },
+  "T_Workshop_ue_observatory_scholar_hat": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_hat",
+   "asset": "c4a9a211cf498fb5c2fad23eac760bc34c2fa8f03cb0bb3cc93cf95f66658ff0",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_observatory_scholar_hat.png",
+   "reference_sha": "9667a05b6fbdabcb721069470622681a90b79bd53a5ecff780d4edd64b9cc431"
+  },
+  "T_Workshop_ue_observatory_scholar_robe": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_robe",
+   "asset": "4fb6eaa403788736d98d373514f2330cd2d35b30fbe024516327ff5c16daa8aa",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_observatory_scholar_robe.png",
+   "reference_sha": "3ff8bc408b70a5ced29e057e7827f4097a6a9abbe03dba54979317d939c06008"
+  },
+  "T_Workshop_ue_observatory_scholar_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_pants",
+   "asset": "20ca6232a4299a01daea2cc7dc2a97de3f14b033b3cc2e8d7845ad7f152dcfb1",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_observatory_scholar_pants.png",
+   "reference_sha": "3d1fe418c68729af972098bfe9ee9c63a193b6c75fe57fb9378d161f81066a0a"
+  },
+  "T_Workshop_ue_observatory_scholar_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_gloves",
+   "asset": "a2bd9d82d2672fc668321ad9a7432a47af5b6c2e79c7d6be54fc7da81faa300c",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_observatory_scholar_gloves.png",
+   "reference_sha": "91c8d36c672d0ae37fa50172437bd3c2957745c8c1bd7facba343867c3a4c124"
+  },
+  "T_Workshop_ue_observatory_scholar_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_observatory_scholar_boots",
+   "asset": "932c3ec6963a9d4bab10e2c687b38f67b9424334bad5eef18958611d909c59f5",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_observatory_scholar_boots.png",
+   "reference_sha": "cde3708dd51928f69a624be37567f1566387500a4a2e918fc0726264722998f3"
+  },
+  "T_Workshop_set_archmage": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_set_archmage",
+   "asset": "b77fed88cfc533647ed1f6a1b8dc379a271998faf7fdb8231ec0cebeed6a6c7d",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_set_archmage.png",
+   "reference_sha": "ff3fe57499fd5d74498b3b3ba63b1550de7dc2c3d124e094d50b7456628e8a54"
+  },
+  "T_Workshop_ue_archmage_hat": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_hat",
+   "asset": "f73eabf8b0bf478deee2c88665e798511cb5cbb4dae8aecd594e14deafa34101",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_archmage_hat.png",
+   "reference_sha": "cea737a48ea426c39de5423c2e97a0392c8d34416159cf6c2b0f8f39846797c3"
+  },
+  "T_Workshop_ue_archmage_robe": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_robe",
+   "asset": "ce044b43f44630dd6f9d3a102813558366506a7f82ecd8566f125b35e53fea30",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_archmage_robe.png",
+   "reference_sha": "09d9371c4736c19733a9872eef6f304e31f7f18d2e49403335f0dbcb774649d9"
+  },
+  "T_Workshop_ue_archmage_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_pants",
+   "asset": "8222762f9fe6a5ef31797c0344f34941320569c14d306f5896deff8fe718fd06",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_archmage_pants.png",
+   "reference_sha": "066436ad2f26612b49efe5bf63ce17a826c4bb6d30577a80189488e183f6adaf"
+  },
+  "T_Workshop_ue_archmage_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_gloves",
+   "asset": "b06f1fd95c3850a30b9160d7b63dce8cc6794590a21c953c554337cf57bd6b45",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_archmage_gloves.png",
+   "reference_sha": "fbceecbba23a682333e72bc154d7bbf7672ea5cab8627c31879ba073f301d1a7"
+  },
+  "T_Workshop_ue_archmage_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_archmage_boots",
+   "asset": "2421e606310cdf0d89b41298749ed903d4489681f691fca63db6582d00fe969e",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_archmage_boots.png",
+   "reference_sha": "f4ed6ed88e90f3c27a56b15f73c3f6fc5052198e9af127347b228cc64c5c6fb4"
+  },
+  "T_Workshop_ue_arcane_conduit_belt": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Magic/T_Workshop_ue_arcane_conduit_belt",
+   "asset": "b5a28e27c5fa49d19d6036620ac3020d7c7c3ceb99895f1d2736b3c87f666211",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Magic/Spreads/T_Workshop_ue_arcane_conduit_belt.png",
+   "reference_sha": "fe3ab497a6b9b32b2515be8a15cbdc2ca691796926b7e66c71cc0e4cc2190f06"
+  },
+  "T_Workshop_set_ranger_field": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_set_ranger_field",
+   "asset": "2c88f3a7ba867bb19a97cc7e5eff122c319b5268f774777c8288300c5dd6fbe1",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_set_ranger_field.png",
+   "reference_sha": "f5c9c3acd1cf675352107e4c598fc7270e88d5b92149d8ba98456b7bbf5ea0d1"
+  },
+  "T_Workshop_ue_ranger_feather_hat": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_ranger_feather_hat",
+   "asset": "444b91e418e40fba757fb8bc3230b15a6c5bfbca2bb42b2746b62bc2ffcd05f4",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_ranger_feather_hat.png",
+   "reference_sha": "1054bf31b90b476419385de43b95d210d6df6d038b81d90a9706f32612e5cd8b"
+  },
+  "T_Workshop_ue_field_sweater": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_field_sweater",
+   "asset": "af3afe4ccf347bcb2fd8c30627f4b030b400c0c64f3126b4fd3415c321b5c0cb",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_field_sweater.png",
+   "reference_sha": "d86c25dab25b95e0ede05ec4852322e113e78b8aef89e5cf52f13288c5bf219a"
+  },
+  "T_Workshop_ue_leather_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_leather_pants",
+   "asset": "cdd52769ba2bee1c74cdacd7c8309071e46bfb4c3364d8fa4c718dcd8fa10c10",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_leather_pants.png",
+   "reference_sha": "01162f97fc9386f48a1f8f6a6b996e6c537205442d738339cdc73b6f1d664bd2"
+  },
+  "T_Workshop_ue_field_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_field_gloves",
+   "asset": "2c160b7cc4bd3f3e1288ba6d7e651c192e97294c61680896960366f1e7073a7c",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_field_gloves.png",
+   "reference_sha": "0dd5e33105f6eca57ecfad250d2dfe9816993be7172e7c01db5f2397f521f734"
+  },
+  "T_Workshop_ue_leather_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_leather_boots",
+   "asset": "043672a1a4ec06993fb60d1311ad40ccc85668fccc56e47620780b4901fdb9da",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_leather_boots.png",
+   "reference_sha": "589c6e3dc01595f891e898c7987ce29631fe2aa310bba82eff90c43721c6355f"
+  },
+  "T_Workshop_set_bandit_marksman": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_set_bandit_marksman",
+   "asset": "54f793047064e182f7015ecb2bfb4b4ca56dadf3bb0570c1ffa55539856605a9",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_set_bandit_marksman.png",
+   "reference_sha": "b3d1e2226ca5251a13832281437086ed1de29150c1a4cf0d3b6b5138057a5b58"
+  },
+  "T_Workshop_ue_bandit_mask": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_mask",
+   "asset": "543fd56528364e851f6a5f84b9a9c3b6b2f3e8e21d4ad0a0943d4af2a89bd352",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_bandit_mask.png",
+   "reference_sha": "2a32d5ab8561bac322ce78ad12b42dd00ae06b4f6e8e95bc5a87f70444bfb141"
+  },
+  "T_Workshop_ue_bandit_tunic": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_tunic",
+   "asset": "76becd2baae0ded0be00538c21665a175dcff9e3c708cb3e7bb953a011b9152d",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_bandit_tunic.png",
+   "reference_sha": "2fb306884331ce6454a480fc308aac16bf98613b33d32cc5ce76f5bb17f2ec8b"
+  },
+  "T_Workshop_ue_bandit_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_pants",
+   "asset": "8a1657fe18dd2e68cc447f98aff09ff869a16a2e101291e92864f5006d7c1938",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_bandit_pants.png",
+   "reference_sha": "8d70852ddc620c4912d3c32fcbccee4c15b70534e2f5c9ea2add10f7631360db"
+  },
+  "T_Workshop_ue_bandit_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_gloves",
+   "asset": "169c21ee385a679cdcad72f5174fd1d1d6f1489fc2104dc55a9579c5d7a10cd8",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_bandit_gloves.png",
+   "reference_sha": "9cfc58cc22d082bfe99da1459f293713f9e2549458dc4e1a595a91aea948df9c"
+  },
+  "T_Workshop_ue_bandit_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Marksman/T_Workshop_ue_bandit_boots",
+   "asset": "5be56344b6d7b7f601d546f3cf4546b429b517baeaa821816442144d273bceb8",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Marksman/Spreads/T_Workshop_ue_bandit_boots.png",
+   "reference_sha": "60ef34e9db64a7560b033a386c070e2be482472e6b2c6dc29dce5035c38bd39d"
+  },
+  "T_Workshop_ue_kukri": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_kukri",
+   "asset": "15237bddd907e6f0b5a9bf8420aef4064ee1726507af67da328143c797b9144f",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/Spreads/T_Workshop_ue_kukri.png",
+   "reference_sha": "661227467189f3a0585234c454144724b911ad4b20103f668116704c0570e828"
+  },
+  "T_Workshop_ue_tactical_hatchet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_tactical_hatchet",
+   "asset": "3ef2086fa298b566574bed63001efa40367b9eb088d5428ca3cb6f6e42e07ec6",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/Spreads/T_Workshop_ue_tactical_hatchet.png",
+   "reference_sha": "9d893a46e9c1fdd470df65c827c0c307ff9cd94d1ac323b279198ec2997b4292"
+  },
+  "T_Workshop_ue_crystal_dagger": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_ue_crystal_dagger",
+   "asset": "d881cb2e1a6b8d3d75cc2cbd2720314c89fc08c4465d4f39b0be80e74aa3ef7a",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/Spreads/T_Workshop_ue_crystal_dagger.png",
+   "reference_sha": "2b4f1a53e92853ea743f912feaca4a1e50d3783871268a51b718579630e3be6f"
+  },
+  "T_Workshop_OneHandedIcons": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/OneHanded/T_Workshop_OneHandedIcons",
+   "asset": "7ea074c272396a88ba5f9403f42561351a8f99ef69183f2a6d4c356243cece99",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-OneHanded/Spreads/T_Workshop_OneHandedIcons.png",
+   "reference_sha": "e95c83a9142f7e30144da17c58df38b9e161056b23943df03dfbff61c382a1ad"
+  },
+  "T_Workshop_ue_m1911": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_m1911",
+   "asset": "4ba14ddfd0ce41c475678df9ac1f97aab4a9235ce442deae927ac704e819d8d8",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_m1911.png",
+   "reference_sha": "25cb04dca18454812c1e1d0bd1d3b39b505f50ac59ddec5f81e828bdbe7c42d0"
+  },
+  "T_Workshop_ue_g18": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_g18",
+   "asset": "bbe90b304dc2865f8feabeb2782a43de747e926533c6c091c9363c2b6a151027",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_g18.png",
+   "reference_sha": "bfda85148820bfd73df056e1da3046735dfe0778d78de2f245dcad1abb710b35"
+  },
+  "T_Workshop_ue_pit_viper2011": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_pit_viper2011",
+   "asset": "ca73237eab545084dd038d09c9d6af0a84685914376a3a6d592fa3403dcd22a3",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_pit_viper2011.png",
+   "reference_sha": "794220b1f2e8f0183d0776661880a58443bdfd9340763f946bb0023b08dd0117"
+  },
+  "T_Workshop_ue_dan_wesson715": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_dan_wesson715",
+   "asset": "0f545c71e86f8bb9e1519d00d0b38f376cf2bfc6c1421738ac9c2726b18aa27b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_dan_wesson715.png",
+   "reference_sha": "cc08b43bc75566da0b107752a8fbb6740d9c346f96736c8e424ac640c4e6a22e"
+  },
+  "T_Workshop_ue_rsh12": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_rsh12",
+   "asset": "11701c403a09244962b8fa7ead9a2e4cc82c00519a32496a7a02132b8c92bd89",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_rsh12.png",
+   "reference_sha": "e3fffc044e5fb535a17f94b029712156e6b205123cf95cfa93502e54749d83ae"
+  },
+  "T_Workshop_ue_desert_eagle": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Pistols/T_Workshop_ue_desert_eagle",
+   "asset": "00a58994b028847fbd0e738caeee727aee29e11516593f6a024c19cc9d8c262e",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Pistols/Spreads/T_Workshop_ue_desert_eagle.png",
+   "reference_sha": "257cd96051ccb362b6f06cbe00cfbf26cbb517ee4669db1f6140baa4bc8699f2"
+  },
+  "T_Workshop_ue_m4a1": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_m4a1",
+   "asset": "5a8fe40becae836a7cb260d1dcbec27b87e08b36e3811484b568d6f44f084bd1",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_m4a1.png",
+   "reference_sha": "ebd870821fa6e87a33540ecca5c8a07b11c26edb9295c0ad3f515fbaf4b01dbd"
+  },
+  "T_Workshop_ue_akm": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_akm",
+   "asset": "5e5c0e53bda31ab8b932fd89b44db23c1ff7f9f730d6ebe2dcb5be2f15d174a1",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_akm.png",
+   "reference_sha": "ab652a9495d0e937e993217f4efaae9a0398690d3758891942a363d6cf9e4a98"
+  },
+  "T_Workshop_ue_qbz191": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_qbz191",
+   "asset": "97f37f73cbf1bd08e1475fe82ce515d4ff9f1c25e230cbd351a401011e6d7a76",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_qbz191.png",
+   "reference_sha": "a45f9add7346119fc0db823571fe58e258bef33c642d85f382c7dcf76452f858"
+  },
+  "T_Workshop_ue_m16a2": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_m16a2",
+   "asset": "161e61b0f6016311373e788a0f224f058f818994bfb5a9331d45422f04fc7802",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_m16a2.png",
+   "reference_sha": "67eb67c3945393984411dba552aaf4f2dce92659eacce6a7110975c3c7772a4c"
+  },
+  "T_Workshop_ue_hk416": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_hk416",
+   "asset": "56cfc00bcfd0c5505063bbed45b3025456b9a82104ae2e48599544e83a10c9fa",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_hk416.png",
+   "reference_sha": "035ae109edf46e5c7b2f8e0879dc52c0d0746de4c39ca1ccc23e176758d56ccf"
+  },
+  "T_Workshop_ue_a762": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_a762",
+   "asset": "ba77d5cd88131d5593e19bfad6821e4d034840357a190e3661be4f0547d2a7c6",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_a762.png",
+   "reference_sha": "876a4c26bdf8dc221ef50a091e829b1a882491d9920d5e9d949ca95f1f2cc885"
+  },
+  "T_Workshop_ue_ash12": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Rifles/T_Workshop_ue_ash12",
+   "asset": "6c810ab284cf94554620b0534753cbdfe8545d142e67dff410d2b1610786e65c",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Rifles/Spreads/T_Workshop_ue_ash12.png",
+   "reference_sha": "b7aafe9ba19b5c405b725defd4c53182c9cb701edf9d025820b60ba54a11896c"
+  },
+  "T_Workshop_ue_wooden_buckler": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Shields/T_Workshop_ue_wooden_buckler",
+   "asset": "fa98cb66d441ccda92354f117a7ebc968437c40ba9e756df99e4e10a444663cf",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shields/Spreads/T_Workshop_ue_wooden_buckler.png",
+   "reference_sha": "411030ecbaf11e181fac697d900dc7ab84b0a50b31417ada44b5d71e6071a3bd"
+  },
+  "T_Workshop_ue_super90": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_super90",
+   "asset": "e4b27ab4095fa8de03c53bfe1f6633ce67a9f38bd73c20d1ae86e948bb8fac07",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shotguns/Spreads/T_Workshop_ue_super90.png",
+   "reference_sha": "a7b2b7b08c7aa27c49da702725c1b72364debdd6d89d4bea469a21a187a6bd95"
+  },
+  "T_Workshop_ue_m870": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_m870",
+   "asset": "7ce3fb4b38c8912587435aff8ef4ede24f2bb1b75cbc64fd99aba795ce5a3a6c",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shotguns/Spreads/T_Workshop_ue_m870.png",
+   "reference_sha": "a7512c26e889a39a3a102f51e7abd4967b14de9be6f738271af92de93d9650c5"
+  },
+  "T_Workshop_ue_saiga12k": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Shotguns/T_Workshop_ue_saiga12k",
+   "asset": "8b59644c593b488339d7b6c733c64d16cf1c02c83fdfda7100af56c241aff19f",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Shotguns/Spreads/T_Workshop_ue_saiga12k.png",
+   "reference_sha": "bcd994e24055e471950e5efc50b0a1209fec1f8c7000da005779494bad8979ee"
+  },
+  "T_Workshop_ue_svd": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_svd",
+   "asset": "69f16b75712ac50a9e03027056f8c2c093cd59d1c355e7e0cce535c651b1b2c2",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Snipers/Spreads/T_Workshop_ue_svd.png",
+   "reference_sha": "f44efd3248f80abd96aa60e8288971676472a0408d6d3629c0f4382bd84b2507"
+  },
+  "T_Workshop_ue_svch": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_svch",
+   "asset": "57f9074fda8468f10f8caa02291c4c72fdddef82d51a3586b951549125aade16",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Snipers/Spreads/T_Workshop_ue_svch.png",
+   "reference_sha": "bb16225d7a1e1822778b31f812cccf250ed1fe81494f503fa52faca31972e658"
+  },
+  "T_Workshop_ue_m24": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Snipers/T_Workshop_ue_m24",
+   "asset": "559b85d3dd1b43831c10a4198847d8e1361eb81f0a2c921ef5f757a67b356f31",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Snipers/Spreads/T_Workshop_ue_m24.png",
+   "reference_sha": "ca088889478323105167dbc8442cd6474bf37b7cef0edc6a3bb45b0ce46b19f0"
+  },
+  "T_Workshop_set_st6_tactical": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_st6_tactical",
+   "asset": "87c3ed96ea5096b53c52c8f1d26ed58ed9c6a633bc49a0b90c8a6c7ec74feaab",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_set_st6_tactical.png",
+   "reference_sha": "f32bdc92dc24755141c8a99b3b8222ac7cf69881931da9c90ae3fa0a15446116"
+  },
+  "T_Workshop_ue_st6_tactical_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_helmet",
+   "asset": "6c2d75cf5e700e3733cc24fc554319e82d8377467b95e645cd6901cdcb0f6982",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_st6_tactical_helmet.png",
+   "reference_sha": "af1eea4915e41d450f00b8229b5aac4dbe1b80497ee2dc1b83f557255f9215d8"
+  },
+  "T_Workshop_ue_st6_sleeves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_sleeves",
+   "asset": "0260fd927383d043c233515850503a0bb6435b215c8657704fe34591955fe3f2",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_st6_sleeves.png",
+   "reference_sha": "d3b5c959fba243576f39c943dfe64f45e03aaced5399b7ec3a13b9f9996e58f0"
+  },
+  "T_Workshop_ue_st6_tactical_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_pants",
+   "asset": "ca6fcb89d21e22ac9e4102ddfc016c6d39b095454f1a0a83850e15c5d2a2fad0",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_st6_tactical_pants.png",
+   "reference_sha": "40bc31818b327931a47342a8afee055655751d9d21298b2e80982ccc72a9676a"
+  },
+  "T_Workshop_ue_hardknuckle_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_hardknuckle_gloves",
+   "asset": "94780d4b7659d9ff169cab664aea29b588972cd89d646fbbe1d950edd2aa5a79",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_hardknuckle_gloves.png",
+   "reference_sha": "4f9c391dc51d3011d9d102f88b532bc378d9547a950d6c50e188db2a1559b6ec"
+  },
+  "T_Workshop_ue_st6_tactical_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_st6_tactical_boots",
+   "asset": "e19a30d1d11f332cb67a3f6646d0824513df2a1ae50cd1dd94e8a58617f91d31",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_st6_tactical_boots.png",
+   "reference_sha": "2b36e5944efd76b21d2945d747c84057f6873e4e3651a8984adfe1716cde75ce"
+  },
+  "T_Workshop_set_modern_tactical": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_modern_tactical",
+   "asset": "16c9b3c7f250b29b8d390c3200b8dca725dac7c8030cc9a09257817eb7d3ebc7",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_set_modern_tactical.png",
+   "reference_sha": "4d1e9f0d1d941d4820ae217557e10bbc79e6b7a1f492d344f9e50b56aae032c2"
+  },
+  "T_Workshop_ue_modern_tactical_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_helmet",
+   "asset": "1283fe3723d713347c6bbde25544ed324a01a382aaafb1af8a403ec7629c8986",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_modern_tactical_helmet.png",
+   "reference_sha": "08a8093e613e6474128c6e5bc198476a7279455edc19f4bde8ee3716d4cab4a6"
+  },
+  "T_Workshop_ue_modern_kevlar_vest": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_kevlar_vest",
+   "asset": "246008cc47545cd1b5fde4893efb00db8e42f0bb068f33cc0b857384b31522b5",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_modern_kevlar_vest.png",
+   "reference_sha": "5364fc89d6fc1fbf0683661d467ae2ea673d8e9a5278c63d3daaadd5a7279816"
+  },
+  "T_Workshop_ue_modern_tactical_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_pants",
+   "asset": "9b8648d657fc109d6b8bc773d5bfe6e12aed2865d71a6badbca38bb1e9dc5a9e",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_modern_tactical_pants.png",
+   "reference_sha": "04918f31d576daf20a6e1fdabcc1bb697527943656f368c9b234fad5395835c1"
+  },
+  "T_Workshop_ue_modern_tactical_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_gloves",
+   "asset": "81f6cb5d7667800aeed32208e7dbcb8e0b13614cd2565b8ba7748711d22dcabf",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_modern_tactical_gloves.png",
+   "reference_sha": "ef5d18faf0d718a98439fb73b6842e6f83c3b5514fddd39a620823aafc2eb2d1"
+  },
+  "T_Workshop_ue_modern_tactical_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_modern_tactical_boots",
+   "asset": "00118c89e97b8ce0423c345118aa05ccb47a7b275984ca900e3554a3f3f75fd4",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_modern_tactical_boots.png",
+   "reference_sha": "efcf1bded8ed0ed71037b16dea4df4848ca06e50d02fc50e2a100428ad49beea"
+  },
+  "T_Workshop_set_heavy_tactical": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_set_heavy_tactical",
+   "asset": "ad59e5e3a9d184d67bc0b141b9fd2a55b8bb261b402e8278a8cb50c083e6301b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_set_heavy_tactical.png",
+   "reference_sha": "ea0ef887498016cd7526b0405590f1837cb2478dfa9388d555593633f8616756"
+  },
+  "T_Workshop_ue_heavy_tactical_helmet": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_helmet",
+   "asset": "d7c0b5a1be008807ea46e904908313e40b9e25cfd40b9e221bde7209ab0b2c8e",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_heavy_tactical_helmet.png",
+   "reference_sha": "84dc1309f5a21c64ac17eb781abcb7e57e8cbcd0aab2736930034cf987708d15"
+  },
+  "T_Workshop_ue_heavy_tactical_vest": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_vest",
+   "asset": "f47fd4bf96fc4247ce423a5e95e3add141662e90d7175c54d043460036e1578d",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_heavy_tactical_vest.png",
+   "reference_sha": "9a289cc74bc589f52f9ac9210b3b9e3cbff0ffd2d0ff7d39cc63d03145dc18ca"
+  },
+  "T_Workshop_ue_heavy_tactical_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_pants",
+   "asset": "0de1b7720b458b533dbe29e7f25700cc67a1461e82195dd3ba07ed0de4059512",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_heavy_tactical_pants.png",
+   "reference_sha": "cd0160c258c38fbf2981998732ccdc102e67ecc24abba43ac10216674e38f501"
+  },
+  "T_Workshop_ue_heavy_tactical_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_gloves",
+   "asset": "fdddbb87b07f51185b4355152f258228a38d9e98c1968c08df006dae434409df",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_heavy_tactical_gloves.png",
+   "reference_sha": "12c948974544dc71d020f5508382781d05d6197f97088b07ef2331aef21f5f92"
+  },
+  "T_Workshop_ue_heavy_tactical_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_heavy_tactical_boots",
+   "asset": "5ac8625eb0bc6870dadf88527aa94c76344affcf40c967952b00e118dc0ed395",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_heavy_tactical_boots.png",
+   "reference_sha": "7cf687c2ca6d9f5720fbcdd6971c1eb383b8ee6595b2b4a352005c923e524ab4"
+  },
+  "T_Workshop_ue_tactical_magazine_belt": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Tactical/T_Workshop_ue_tactical_magazine_belt",
+   "asset": "1f5495e370df0d59befa05af6854807a0ffbd7fd3dc25be97873767d9cb367d5",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Tactical/Spreads/T_Workshop_ue_tactical_magazine_belt.png",
+   "reference_sha": "05456aa2085876b856f42a89d69674e5e6451435a451ede92a1da3d5cd2da8c7"
+  },
+  "T_Workshop_ue_forged_steel_greatsword": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_forged_steel_greatsword",
+   "asset": "3f6f7599de1ca735ee622a27a9b67c12c7041b5bbf7ea07401f2beef67425ccd",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_forged_steel_greatsword.png",
+   "reference_sha": "b0ce0e050a04c7886f87da26c83ad7acc9b1279c4692dc25f7069fd5b6fc4421"
+  },
+  "T_Workshop_ue_frost_crystal_sword": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_frost_crystal_sword",
+   "asset": "46009c120119838f25ef81270e2f3706abef38ca4ed6510c083e1581e3ce2236",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_frost_crystal_sword.png",
+   "reference_sha": "9dce3b613e42a96d28da863adf2f206a8ad3aacb06d9476a9b3dea10d9c1eecd"
+  },
+  "T_Workshop_ue_highland_claymore": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_highland_claymore",
+   "asset": "0b82978712ec744dda0a48478bd8f3030b4ce6e68b05c64466aa7312cd94de01",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_highland_claymore.png",
+   "reference_sha": "9a7188f5280bb8e5fa6d998a080852a963a3396d180fc84e135dd977a131d0e9"
+  },
+  "T_Workshop_ue_rune_sword": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_rune_sword",
+   "asset": "63b551102747b67a64180ea891670480635e7af4cdfe54e4185c99c2c65b65d2",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_rune_sword.png",
+   "reference_sha": "ada17045154cc0ca0d496cfd74409e3a4adcb6a390a55f1a57d549cba9d30c03"
+  },
+  "T_Workshop_ue_xuanchi_zhenyue": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_xuanchi_zhenyue",
+   "asset": "7a3dc406146ca6f29d138e958e4266cf136ad9f2bc52c1eee310c5c1490c973f",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_xuanchi_zhenyue.png",
+   "reference_sha": "836bc34785d7d29a41fadf86bd4282ef65f8279308f37630408428883734f06d"
+  },
+  "T_Workshop_ue_tang_dao": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_tang_dao",
+   "asset": "4be3abda21731b8ef741647383bb4da4cc18e6a4e74c0b9a5cb6fc6300d47558",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_tang_dao.png",
+   "reference_sha": "7caa5d2af643ff499697419e84dffaca9eae157c19217aca3e24d6bae7a31702"
+  },
+  "T_Workshop_ue_zhanmadao": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_zhanmadao",
+   "asset": "f4e7879dc7c7cbb1fc1a196725f6147de7c7818be3aa950c485b20d5341b11bf",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_zhanmadao.png",
+   "reference_sha": "396d12773a86c97c5818b08dca0cf6daedc8b3d93d48f7dda9f2826b13b74919"
+  },
+  "T_Workshop_ue_steel_warhammer": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_steel_warhammer",
+   "asset": "2a972c3df598eaa74dfea3ded1dc299bc83a9aaa1a6fa619102cd25e1a1b205b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_steel_warhammer.png",
+   "reference_sha": "2a7cf18fd243e50a3c883e1e5749815ca81b4fb6b585e98afaaabeeea0a80905"
+  },
+  "T_Workshop_ue_runebound_warhammer": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_runebound_warhammer",
+   "asset": "27a823b8a5a2789921c2f348b1896d282226a835f942f775495ca813c27a9222",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_runebound_warhammer.png",
+   "reference_sha": "e930de77dbbe025f52385d65778a355958cf626b34706f59f76e0e2df5d41898"
+  },
+  "T_Workshop_ue_thunder_god_hammer": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_ue_thunder_god_hammer",
+   "asset": "5068e842856a9cfd31b7af9a5479cf880ebe85b168dc2eb448153d92fbc10ac2",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_ue_thunder_god_hammer.png",
+   "reference_sha": "a14490feae73348ae9f4dff3a98c686b017ef0bcd24de5238c95eb8afcaf2529"
+  },
+  "T_Workshop_TwoHandedIcons": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/TwoHanded/T_Workshop_TwoHandedIcons",
+   "asset": "2b622c03b08cd5a8e3aa2651430d1666fb4ce1c472e5a4eb1ce5f98f188875b6",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-TwoHanded/Spreads/T_Workshop_TwoHandedIcons.png",
+   "reference_sha": "63bb5daed3942830a1f860499f0a859f0c4e9c24b7d1aebb461f41bef6aabfac"
+  },
+  "T_Workshop_set_workwear": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_set_workwear",
+   "asset": "96ae163f097af0f6b64ea2aa8a7a41bc3f05a51cea7a4f92c94162d3b92862dd",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_set_workwear.png",
+   "reference_sha": "8a57dd004c3e30effb72f4727aa0724e0335c0d1b1c4e089a56a37443e64319a"
+  },
+  "T_Workshop_ue_field_hat": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_field_hat",
+   "asset": "822d0f5d85d8eba69311b1cab0b8072178a46f28a26ca34b33a181b0e6c4e20b",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_ue_field_hat.png",
+   "reference_sha": "3f3dd17f7bc9e0c45fc58dd7e801fdc189693030498e29e5956ace1739789850"
+  },
+  "T_Workshop_ue_work_jacket": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_work_jacket",
+   "asset": "394209e2b4c061b6e6063e9d28e7c6f32376b5bf43d6ff9b466746fd6c5c0776",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_ue_work_jacket.png",
+   "reference_sha": "65d5c6fc5641c34734660235c8188b567ab3becfbab661e4561d8ea8fb3f3bc9"
+  },
+  "T_Workshop_ue_cargo_pants": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_cargo_pants",
+   "asset": "161c3454012d0adbacc103601b3578fe6756b90cc87a43695f2707c274a72529",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_ue_cargo_pants.png",
+   "reference_sha": "fbf371c356de1a115399d1a31be891dbcbacd7da746eb2c383d560bc60e2a659"
+  },
+  "T_Workshop_ue_original_gloves": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_original_gloves",
+   "asset": "89093855a8d02dbab807f0d1f100966a1375a104016af560f295f789c826c6c9",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_ue_original_gloves.png",
+   "reference_sha": "1334c059af7d20c07ea2065905d4d3d899a4b887944e791bd77d5b3d933c28c4"
+  },
+  "T_Workshop_ue_boots": {
+   "package": "/Game/Items/EquipmentBlueprint/Pages/Work/T_Workshop_ue_boots",
+   "asset": "9b5543e12e8c879b4b2623f23da6d95d2fedc786e39586f6497c81704a47928f",
+   "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261230-Work/Spreads/T_Workshop_ue_boots.png",
+   "reference_sha": "45af4d19c50b8f3d761ce5bfb119f2188daf5a390cfe55827f260c7aad9f12b5"
+  }
+ },
+ "icon": {
+  "id": "equipment_blueprint_book",
+  "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/Items/EquipmentBlueprint/20261212-V1/Icons/equipment_blueprint_book.png",
+  "official": "/Game/ColdSteelData/Icons/equipment_blueprint_book",
+  "model": "/Game/Items/EquipmentBlueprint/SM_EquipmentBlueprint"
+ }
+}

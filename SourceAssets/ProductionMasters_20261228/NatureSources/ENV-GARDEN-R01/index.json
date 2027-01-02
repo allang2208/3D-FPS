@@ -1,0 +1,32 @@
+{
+  "id": "ENV-GARDEN-R01",
+  "version": "R01",
+  "entry": "SourceAssets/ProductionMasters_20261228/NatureSources/ENV-GARDEN-R01/rebuild.py",
+  "entrySHA256": "2e290be6fc49477c57c1f1b256a4a730c2be4635e5c013668bef3dc1b27258be",
+  "inputs": {
+    "assets.json": "2610c6437898feebb0fe6e3875ffacdff04af4e016f749735e91a01d1fe2d4d7",
+    "groups.json": "19bb7263f3508a377e861ed4d837fc7109c153bafabb3849cd1ab72bb232528a",
+    "M_HM_V6_FlagstoneRelief.json": "cceaa97f120209d3e23f0a42020de0d3a28184272ea84836aa941a8e9a32ff34",
+    "M_HM_A41_StoneCourt.json": "2ef192845ff39ea79f81d981c45196a05081f81690e3513658b4dd06856d0d70",
+    "M_HM_CampMudGround.json": "a73b651d9b639117ee68726390caf4bb82f96d2931790bb59f5b3fb3f3ddf1b5"
+  },
+  "proof": "Tools/AssetHygiene/SourceConsolidation/NatureSources/ENV-GARDEN-R01/detail.json",
+  "sharedCode": {
+    "Tools/Fluids/GardenWeather/garden_recipe.py": "df2224e872c7f20f3b1f4e48c0b9a466b1bdbedc5063c2beb83665014557a9fe",
+    "Tools/Fluids/GardenWeather/field.ush": "f5469c3022f51d86c299dcc0e8a472b75609ab1473bdb1cce54d886b1cd9fac4",
+    "Tools/Fluids/GardenWeather/litter.ush": "182f9bd381254178647e8ab9ba9e78a0cb52f60f2a686d5a3211a9031dd58d09",
+    "Tools/Fluids/GardenWeather/paving.ush": "bd74278e3c2a64624f1187011eed67496787e744149c3e75510e9892ca8e7228",
+    "Tools/Fluids/GardenWeather/stone.ush": "281ee6ceed29c01e298d6fa7e434f7259abb8cd03eed1ff58f7ac31a7da10ae9",
+    "Tools/Fluids/GardenWeather/sway.ush": "4d03caf896a088b91482fbd1d9da34ede89ed2b562991159595dc424e8409a38"
+  },
+  "runtimeChanged": false,
+  "source": "GardenWeather/20261217",
+  "author": "Tools/Fluids/GardenWeather/grove.py",
+  "assetBranch": "/Game/Fluids/GardenWeather",
+  "runtime": "Source/FPSGAME/Water/GardenWeather.cpp",
+  "precedence": [
+    "water-bullet-splash-v2-20261225",
+    "VM-DEEP-R01",
+    "RainRunoff-R1"
+  ]
+}

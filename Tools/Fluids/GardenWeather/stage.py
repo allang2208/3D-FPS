@@ -1,9 +1,8 @@
 from paths import *
 
-src.mkdir(exist_ok=True,parents=True)
-batch.mkdir(exist_ok=True,parents=True)
 if stage.exists():raise RuntimeError("Use a fresh private host")
 stage.mkdir(parents=True)
+batch.mkdir()
 for rel in ("Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp","Source/FPSGAME/WorldGeneration/RiverPilotFXSubsystem.cpp","Source/FPSGAME/WorldGeneration/RiverPilotFXSubsystem.h","Source/FPSGAME/WorldGeneration/RiverNativeOptics.cpp","Source/FPSGAME/WeatherSurfaceComponent.cpp","Source/FPSGAME/WeatherSurfaceComponent.h","Source/FPSGAME/FPSWeatherManager.cpp","Source/FPSGAME/FPSUDSWeatherAudio.cpp","Source/FPSGAME/FPSUDSWeatherExposure.cpp","Source/FPSGAME/Water/ClearwaterRain.cpp","Source/FPSGAME/Water/ClearwaterContactPatch.cpp","Config/DefaultGame.ini"):
     p=batch/"Before"/rel
     p.parent.mkdir(parents=True,exist_ok=True)

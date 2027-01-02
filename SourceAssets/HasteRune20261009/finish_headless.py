@@ -1,12 +1,10 @@
-"""Save the new rune assets and catalog from a Python commandlet."""
-from pathlib import Path
-import json
-
-P = Path(__file__).resolve().parent
-for name in ['import_assets.py', 'install_catalog.py']:
-    script = P / name
-    exec(compile(script.read_text(encoding='utf-8-sig'), str(script), 'exec'),
-         {'__file__': str(script), '__name__': '__main__'})
-(P / 'pending_editor.json').write_text(
-    json.dumps({'asset_save_pending': False}, indent=2), encoding='utf-8')
-print('HASTE_RUNE_SAVED_AND_INSTALLED')
+"""Retired publisher. Offline export to a new directory only."""
+def export_inputs():
+    from pathlib import Path
+    import sys, runpy
+    if "unreal" in sys.modules or len(sys.argv)!=2 or sys.argv[1].startswith("-"):
+        raise RuntimeError("Use system Python with a new output directory. No in-place publishing.")
+    project=Path(__file__).resolve().parents[2]
+    runpy.run_path(str(project / "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/rebuild.py"),run_name="__main__")
+if __name__=="__main__":
+    export_inputs()

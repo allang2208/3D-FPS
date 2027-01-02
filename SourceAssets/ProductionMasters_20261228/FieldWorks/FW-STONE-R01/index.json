@@ -1,0 +1,199 @@
+{
+  "id": "FW-STONE-R01",
+  "models": [
+    {
+      "name": "SM_Rock_S_02",
+      "package": "F:/FPSGAMEData/Content/RuralAustralia/StaticMeshes/Rocks/Rock_S_02/SM_Rock_S_02.uasset",
+      "packageHash": "053584187db18a63ab227110c7fad87500ea80ab1962f5881d5eebec97cad125",
+      "lod": 0,
+      "sourceMD5": "025ebe9ef1abcbfc6d3498fcda8f4a36",
+      "method": "Saved geometry, source GLB not found",
+      "output": "ac276da6e43a0788cf1f0f557346352f5a954a006b9d9dc32036ae40a19af954"
+    },
+    {
+      "name": "SM_LS_Rock_00A_Stone",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Stone.uasset",
+      "packageHash": "8de63575e1f3a976f6a77299244364742d3510361f27a9b74f3054c8e825974a",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_00A_Stone.fbx",
+      "sha256": "28f8a83702d1a28753a2eb3b858089b12c2deee5c1ba03d6c941d19752b6b67f",
+      "group": "HillsRiverHarvest_20261220",
+      "role": "Stone",
+      "receipt": {
+        "name": "SM_LS_Rock_00A_Stone",
+        "shape": "00A",
+        "mineral": "Stone",
+        "slots": 1,
+        "source_job": "mv_20261219_114035_526ff3008313",
+        "yaw": 0,
+        "tris": 89324,
+        "ucx_tris": 288,
+        "size_cm": [
+          354.719375,
+          162.571875,
+          246.404
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 201.404,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\HillsRiverHarvest_20261220\\FBX\\SM_LS_Rock_00A_Stone.fbx",
+        "hulls": 3,
+        "base_blend": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\GraniteHarvest_20261219\\Granite_Harvest.blend",
+        "uniform_scale": 1.25
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_00A_Stone.fbx",
+          "05e0490157a70e0d8ea0cb9a6d3cdf1f"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "014bdafe91331dd9e772235573076776ce20e3d4af3570ab1a4171f4537d93f8"
+    },
+    {
+      "name": "SM_LS_Rock_01A_Stone",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Stone.uasset",
+      "packageHash": "d93e5d751458c4459796922157038aa55e18f12de8506951e5c361b8a7446ab5",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_01A_Stone.fbx",
+      "sha256": "fa5d61623d6753fbca3757af13f9fd58cf7598dfa4a40c0a1f76e8c7ac3c44fe",
+      "group": "HillsRiverHarvest_20261220",
+      "role": "Stone",
+      "receipt": {
+        "name": "SM_LS_Rock_01A_Stone",
+        "shape": "01A",
+        "variant": "A_Slab",
+        "mineral": "Stone",
+        "slots": 1,
+        "source_job": "mv_20261219_122909_26c062be36ae",
+        "yaw": 0,
+        "tris": 89568,
+        "ucx_tris": 478,
+        "hulls": 4,
+        "size_cm": [
+          310.137375,
+          100.97575,
+          136.690375
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 91.690375,
+        "collar_fraction": 0.072,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\HillsRiverHarvest_20261220\\FBX\\SM_LS_Rock_01A_Stone.fbx",
+        "base_blend": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\GraniteSetABC_20261219\\GraniteABC_Harvest.blend",
+        "uniform_scale": 1.25
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_01A_Stone.fbx",
+          "1b566b5532cd3c7a7407115e1942ee92"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "40947599cac7de6ea7252db3cef0918401059330858a3d7b12045b9481081caa"
+    },
+    {
+      "name": "SM_LS_Rock_02A_Stone",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Stone.uasset",
+      "packageHash": "1df952fa612078cd3a3348e0e1c83f61e6ae35027f813f683a8f75804aa4e799",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_02A_Stone.fbx",
+      "sha256": "7c46f138feeb2895e24ae61b4745b194442ca8d356047b07b37744f29b19c4ba",
+      "group": "HillsRiverHarvest_20261220",
+      "role": "Stone",
+      "receipt": {
+        "name": "SM_LS_Rock_02A_Stone",
+        "shape": "02A",
+        "variant": "B_Fin",
+        "mineral": "Stone",
+        "slots": 1,
+        "source_job": "mv_20261219_122925_36b4c7edc409",
+        "yaw": 90,
+        "tris": 88892,
+        "ucx_tris": 488,
+        "hulls": 4,
+        "size_cm": [
+          87.75337499999999,
+          133.702875,
+          215.57475
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 170.57475,
+        "collar_fraction": 0.068,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\HillsRiverHarvest_20261220\\FBX\\SM_LS_Rock_02A_Stone.fbx",
+        "base_blend": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\GraniteSetABC_20261219\\GraniteABC_Harvest.blend",
+        "uniform_scale": 1.25
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_02A_Stone.fbx",
+          "0e2a4f655ff433a448cdd74fc74283ff"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "6276fb5616d588276c1f598aa277195df51467f1fcf92f4eaae03ba494ca122f"
+    },
+    {
+      "name": "SM_LS_Rock_03A_Stone",
+      "package": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Stone.uasset",
+      "packageHash": "e05bcd2d7442a69dc93d9b4f471783e13c372f87a4606ca61aa0440e0fb1bc9b",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_03A_Stone.fbx",
+      "sha256": "a0b69192bd9ba047598a1ac612974b09e73636fcbe884408f9fc5e0f8921e6d3",
+      "group": "HillsRiverHarvest_20261220",
+      "role": "Stone",
+      "receipt": {
+        "name": "SM_LS_Rock_03A_Stone",
+        "shape": "03A",
+        "variant": "C_Erratic",
+        "mineral": "Stone",
+        "slots": 1,
+        "source_job": "mv_20261219_122941_d638bc10a9c7",
+        "yaw": -90,
+        "tris": 89388,
+        "ucx_tris": 476,
+        "hulls": 3,
+        "size_cm": [
+          179.4255,
+          368.059,
+          258.39099999999996
+        ],
+        "min_z_cm": -45.0,
+        "max_z_cm": 213.391,
+        "collar_fraction": 0.117,
+        "fbx": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\HillsRiverHarvest_20261220\\FBX\\SM_LS_Rock_03A_Stone.fbx",
+        "base_blend": "F:\\FPSGAMEData\\ArtProduction\\SourceAssets\\Production\\OreVeinUpgrade20261204\\GraniteSetABC_20261219\\GraniteABC_Harvest.blend",
+        "uniform_scale": 1.25
+      },
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/HillsRiverHarvest_20261220/FBX/SM_LS_Rock_03A_Stone.fbx",
+          "de0978ad8870c9294350f75dfa0da892"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "05f1644db815f14ccc917c23b77584825ad3a1c3bc01237a493ee44913da60f5"
+    }
+  ],
+  "textures": [
+    {
+      "package": "F:/FPSGAMEData/Content/RuralAustralia/StaticMeshes/Rocks/Rock_S_02/GranitePBR/T_Rock_Granite_BC.uasset",
+      "packageHash": "b6d8ebde38615ca1df20abe115dceaa3d2333daff84ec4158d45f3c9818ed5ba",
+      "sourceMD5": "d497a49316fd37e4828a4f55ba25dd7a"
+    },
+    {
+      "package": "F:/FPSGAMEData/Content/RuralAustralia/StaticMeshes/Rocks/Rock_S_02/GranitePBR/T_Rock_Granite_N.uasset",
+      "packageHash": "7ad6f7da3f45debf94b4e7dea3b335f1ae55eb860956f14e607720672d1248ca",
+      "sourceMD5": "1aaef6bc7e14c49ea515f0a41054f47a"
+    },
+    {
+      "package": "F:/FPSGAMEData/Content/RuralAustralia/StaticMeshes/Rocks/Rock_S_02/GranitePBR/T_Rock_Granite_ORM.uasset",
+      "packageHash": "778a7cffbf415a0c3a6023bc9da9e3ad7cbaaaa9cbf425a91362681fa7bbb2d1",
+      "sourceMD5": "7e36ad15d962ca85b939b80da8cfb711"
+    }
+  ],
+  "codec": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py",
+  "tool": "Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py"
+}

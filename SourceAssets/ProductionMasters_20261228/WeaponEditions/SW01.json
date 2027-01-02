@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW01",
+  "definition": "ue_rune_sword",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "0e66ba412facb08261a9884c079b1ac4867dd84a1e4e19a16acd5d1b582ec90f",
+  "result": "bcbf44db6818ce93fdf87bde7eb543fbedce2603008114423bcc357fea6f6409",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW01"
+}

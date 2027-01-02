@@ -1,0 +1,62 @@
+{
+  "id": "HBA-SWALLOW-R01",
+  "clips": [
+    {
+      "source": "吞咽水.mp3",
+      "wav": "Wav/S_WaterSwallow_01.wav",
+      "asset": "/Game/Audio/Consumables20261003/S_WaterSwallow_01",
+      "rate": 48000,
+      "frames": 23040,
+      "pcm": "6df44e790989b6b6eba282032b2265d6cc1bfc1bc5eac815325c055bead26194",
+      "header": "524946466068010057415645666d7420100000000100020080bb000000ee0200040010004c49535434000000494e464f4943524411000000323032362d31302d30332031363a35370000495346540d0000004c61766636312e372e31303000006461746100680100",
+      "trailer": "",
+      "original": "b06d85fe66a258a6c45cb1b6b998dd89cb3cd9912f0399f1b4501831fe1b5970",
+      "wave": "42d93bb18acfae4e9c40c29331f8655bbe17bf0866697be9cee5aa5b0e573f26",
+      "package": "d7da8c2f78e7d19942bb4e1d58fcc55d286e774690ddb2c7abc2c369994aeb49"
+    },
+    {
+      "source": "吞咽水2.mp3",
+      "wav": "Wav/S_WaterSwallow_02.wav",
+      "asset": "/Game/Audio/Consumables20261003/S_WaterSwallow_02",
+      "rate": 48000,
+      "frames": 9216,
+      "pcm": "2abd6e3429508af5f4149d63116a97c588d98fe987c7bf66d0899f11e7b63ebb",
+      "header": "524946466090000057415645666d7420100000000100020080bb000000ee0200040010004c49535434000000494e464f4943524411000000323032362d31302d30332031363a35370000495346540d0000004c61766636312e372e31303000006461746100900000",
+      "trailer": "",
+      "original": "a95139a8d8120385d167ab3135eb713d8d3aaa30735bb706e80b2d3791bac8a3",
+      "wave": "360606103d983903244c6b01e1f46b9ab22002ea270d502b542d3e591a6e90bf",
+      "package": "09db35e531ee62cd2ce19940c5eec8106563623f934f1d7a8b7594876bcaa0ac"
+    },
+    {
+      "source": "吞咽水3.mp3",
+      "wav": "Wav/S_WaterSwallow_03.wav",
+      "asset": "/Game/Audio/Consumables20261003/S_WaterSwallow_03",
+      "rate": 48000,
+      "frames": 16128,
+      "pcm": "ae049cd6ff63c7d82df47cc501770c405479eb2e6ea46ea70044a9ebd9f8d491",
+      "header": "5249464660fc000057415645666d7420100000000100020080bb000000ee0200040010004c49535434000000494e464f4943524411000000323032362d31302d30332031363a35390000495346540d0000004c61766636312e372e31303000006461746100fc0000",
+      "trailer": "",
+      "original": "056f34b668a52ba137e5f8abc860dc869859a9027075d3ef8d4a1a2b54882fc3",
+      "wave": "037ca27a8d562730c0531510a867c0c307b8cd48dbb7b066cef39ddadc39f4f4",
+      "package": "c996bf1f0b13ac4462b25ba13c365da286997f2b8318bb9446d1f246a3ddb28d"
+    },
+    {
+      "source": "吞咽食物.mp3",
+      "wav": "Wav/S_FoodSwallow.wav",
+      "asset": "/Game/Audio/Consumables20261003/S_FoodSwallow",
+      "rate": 48000,
+      "frames": 85248,
+      "pcm": "e174e4c30eb5bb19c4f83dab86ca54241a19b46050a32ec872aa3adb8d51b96f",
+      "header": "524946466034050057415645666d7420100000000100020080bb000000ee0200040010004c49535434000000494e464f4943524411000000323032362d31302d30332031363a35390000495346540d0000004c61766636312e372e31303000006461746100340500",
+      "trailer": "",
+      "original": "43c5926754999e9c1c24209e4bb2abfd18d4cde529517b532f809b8e695a2533",
+      "wave": "f6f9dda47b6fa7cfea151266a231d8d88004783a9d5b40278217cd530c021db7",
+      "package": "452939d842adf69670824c35d96e3518cd7b921fb6c670f01aceea179487fb0f"
+    }
+  ],
+  "source": "FPS_SOUND_SOURCE or ../资产/音效",
+  "decoder": "FPS_FFMPEG or imageio-ffmpeg or PATH",
+  "pathAtImport": null,
+  "oldReceipt": "fdaadf41e9fc56f24d2a373420bf9da85f5cb053151d04e32c068ad22c6916b4",
+  "loading": "FORCE_INLINE"
+}

@@ -1,0 +1,122 @@
+{
+  "id": "VM-CHAPEL-R01",
+  "packages": {
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelAltar.uasset": {
+      "sha": "0e8cf2b5068631d310fd3e3e5517f277601465bead465fe98020c4ef812d8d0e",
+      "contract": "8200a0d720388036c57ceca89eb6b0c0e6b1d4328b43da0a945e861d0f6aed10"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelBell.uasset": {
+      "sha": "47f0a561ef20bc7af2112a2e8d1ecc9cbd830cf881cdb2a18e18a30f42572676",
+      "contract": "78b2c5978ad45a726f0da04cb3675d25de6691a3bf876cf52c2e1a004de43079"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelBellcote.uasset": {
+      "sha": "d508d384c43f3de8c01de386f882e67107d078c3914dcbb9c51a049ab527b76a",
+      "contract": "6bbebac167dc0eb2ea7a8573fe09560896fd03334d48bde716731b1f336cc152"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelButtress.uasset": {
+      "sha": "689eaf757d6f64aa1b7fbf863f07baf3d611740a9fd34f23af02dbf595af4fe5",
+      "contract": "a6ec207bf388105d006af24daa7d169c4c8fcad43f1aa8b8df41b6e4cc5edff2"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelDoor.uasset": {
+      "sha": "cc60610aa1328509f1fc2beecf9e45f242a8bf72d3c6ce8bb2fcc362cc3f92ea",
+      "contract": "c8c5f3a611ec61fc981ce9a5c24cc486e98866096deb943ac568fddaa954fb9f"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelEastGable.uasset": {
+      "sha": "95dc994ddc51010922fee0cbd63d3359f006d9ce598a74f70b8bc57f6113dcc3",
+      "contract": "05728d467e5fd5ac7e44ab2c7dc24f518a669239c5baae39289a8f95915743c4"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelFloorBay.uasset": {
+      "sha": "f310bc5ed3de52cff208adfc63a239b214504822dd3465d8ad0a70a143968835",
+      "contract": "6cf363c8d9a8d10006544c3a85434a250d3e617a7f4c6f9bdb4d43de4dabd3da"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelFont.uasset": {
+      "sha": "c999c35610ac51193e432155fd6a202b4e0ca84aaa145346a5a3e0b2c8caf5bb",
+      "contract": "3eb2db5852af33edbe5cd59657876080371449724c6447fb8e54829373550d7b"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelFoundation.uasset": {
+      "sha": "0f582019824db0927775eb26c544b4b62854579c5ed59ffdab3f79b0f1859ded",
+      "contract": "fa4de2e59ebaf3458ae1752a53d3566ebf1c7b51e20943a00c95866c03c605ec"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelHeadstone.uasset": {
+      "sha": "b43de0bf89a521b9060772c9db03f1b5eb0646eb29aa3313e3072d58bd9bce98",
+      "contract": "9a1420bb355d1366b7df1c5490351be73a8ea8b1089644b7966a7c2b07bbec2d"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelLancet.uasset": {
+      "sha": "6ba9de360e87b118e8dc6a97a70c1cf5708c98e2ba16d5b585bb67af9f28821c",
+      "contract": "ae67a4ce3792c397d317292fba38a7f9127d298d4a6cfa73817010137b619edc"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelLancetGlass.uasset": {
+      "sha": "f1725b1e465c3220a02d9d31799e89c3b3ec17e24f6173ab312492a55582d114",
+      "contract": "6918299b87d54c62ed63cd7b8e679b40dbc82e26d82575e7173ce30096c6824d"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelLectern.uasset": {
+      "sha": "bc06e84bcf8681c4e13fdd75336a92123cca36c9d2058eca4264cc1bfb1bfccd",
+      "contract": "82c915ba00804163920bf4551abf915254e46bd757764dd78dd109dd83a2a2d2"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelOakTruss.uasset": {
+      "sha": "da50c0eb8957bef48d2cb226995be8d384ae8b5457ebc20264e828f95e767486",
+      "contract": "220fb1f05eaac9f739874be2ff6d3364f0899048d6b062552435a1c9068af1ed"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelOculus.uasset": {
+      "sha": "38c373ec57d388b1377104d0c31e040475a3afbaf16cbb8b2e58697380164454",
+      "contract": "c1b4d930274b32f46aaccdb6cdfa706d157f7c472baeac22da76ab881d18a373"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelOculusGlass.uasset": {
+      "sha": "7d517a9405b5bb91e22b366e52fd3dfdd3bab2e8ab4905833e0e4624295249c6",
+      "contract": "04cba16b905b322bd69fe087c77a7a416fdd482197977438ab9f3292c7877c25"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelPath.uasset": {
+      "sha": "b4b0a8a93f0a31cbf5b8ec2f3aebbe46956c1bcebffaec9c8805d98813e7add9",
+      "contract": "5b9a5a505aade9a1bb5d188e0f36cb9a2541fa3c0873a70f47c3a16420320e29"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelPew.uasset": {
+      "sha": "f04390eaa247a527a92f4128315b46a7f2c08d455b8fb92c0a63acc766b59d74",
+      "contract": "fd5536483c2d29bb64fc09426e05432dbb45991efd9d7ffb7632984478aae980"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelPortal.uasset": {
+      "sha": "46c55020269a9159867811213df0157fce80a96e2fa8bde7a575ca86b5701d89",
+      "contract": "6c1390b3755b6eb9a13307a41a793a42c847af07f7b836f0a4073d6bec0b3082"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelPurlinBay.uasset": {
+      "sha": "f18b20d1eb9d8197b758f3c2191e8e8fb4548137cb2b5e05507f3d87dcc81ef9",
+      "contract": "22862b9a4821fc2d0dd4e975d517a1bffb26ea8116a370f87386abf415bf83f2"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelSanctuarySteps.uasset": {
+      "sha": "3a1c2c2ed6bd32e5070575178afcf26b041d5202be4cd2fa85ed9a24e98785b0",
+      "contract": "a9421fc97ccf2b463ba70fc9b683d321d321dd5b494059b5f4ad79ce10a15b57"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelSlateRoofBay.uasset": {
+      "sha": "662014cd2e9e180437daa4d0936f6df7e94c42f8814878ef3a5ed57385cb41bf",
+      "contract": "cdbca3def8cb8f8ecdeb244a2744c7e7005be66bcaedc5f81a12824fca8e971d"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelSolidBay.uasset": {
+      "sha": "b39e9f7000ac47d8e2f990aa1e3b8f940873f763a93b2c0c9753f152e1de8929",
+      "contract": "2875b7ecead89eb4314c523e3bfd461a71a11e14cd13ff53e225eb0605039fc7"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelWestGable.uasset": {
+      "sha": "9c29b4a509b55d3ae5932918c6ff87403ce329f11a53c53b8e1c0d72e2629116",
+      "contract": "d626da6ef8d080d840435b04db67015bebdc8a541c2a4e4a16b5cf210dadd352"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelWindowBay.uasset": {
+      "sha": "bbee1fc6d47310376b126bfec2e3181a1b7fd4a983292cc6b3459d1db166ca91",
+      "contract": "24d31e7f44f4a8573b6766d5603949068d8a36236c5b9c271f468ad7e2bea01d"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelYardPathStone.uasset": {
+      "sha": "a26101d1a638a9c1cf021518ec15f7bb4cd8fa86acfd82458ee84c908cea6126",
+      "contract": "0be9e27cfe1249a274039cab52a33cfad190f151ea3d4b7531c83576bd9ffeb6"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelYardPier.uasset": {
+      "sha": "5a01440834504f365175fb4f80d4d5e99a7feff660ff069ff6d95d16f5465be2",
+      "contract": "0a881b4827859f38fdb19436ea6f734bba99fc376639d47eda3ce46518792ede"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelYardWallA.uasset": {
+      "sha": "941b70eadd5fb0612f9c47446db5a3d72313fdddec741c3a0b2818cfa29edad6",
+      "contract": "5b8b213dd6b7d6e69de39d61210f0ad2a4753577ab50552843f809a49bb0c916"
+    },
+    "WorldGeneration/TemperateHills/OldChapel/Meshes/SM_ChapelYardWallB.uasset": {
+      "sha": "d085f04024a6ebbc78db4c1c807e7aee8b73008b4c6d84bbb9a470e98cc346d7",
+      "contract": "2b1f08024d90a46960e66177950420ef4ba71f9526fe82957b0ef22e975dff27"
+    }
+  },
+  "excludedLinks": []
+}

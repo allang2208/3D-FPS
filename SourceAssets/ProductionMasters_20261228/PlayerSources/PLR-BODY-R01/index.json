@@ -1,0 +1,13 @@
+{
+  "id": "PLR-BODY-R01",
+  "inputs": {
+    "Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+    "Content/ColdSteelData/modular_outfits.json": "4c6a29e0934f07ba394e2569e8438149cfd5e15ef880eb50527a2a67a7d0fba1"
+  },
+  "garments": [
+    "ue_chainmail_shirt",
+    "ue_field_sweater",
+    "ue_field_sweater_charcoal",
+    "ue_st6_sleeves"
+  ]
+}

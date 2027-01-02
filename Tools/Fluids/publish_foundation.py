@@ -11,11 +11,17 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[2]
 SOURCE = PROJECT / 'SourceAssets' / 'FluidFoundation20260923'
 AUTHOR_CONTENT = SOURCE / 'UEAuthoring' / 'Content'
+RECEIPTS = SOURCE / 'UEAuthoring' / 'Saved/FoundationAuthoring'
+if AUTHOR_CONTENT.resolve() != AUTHOR_CONTENT or RECEIPTS.resolve() != RECEIPTS:
+    raise RuntimeError('Refusing linked foundation staging roots')
 CONTENT = PROJECT / 'Content'
 records = []
 
 for stage in ('templates', 'volume', 'liquid', 'water'):
-    paths = json.loads((SOURCE / ('ue-' + stage + '-saved.json')).read_text(encoding='utf-8'))
+    paths = json.loads((RECEIPTS / ('ue-' + stage + '-saved.json')).read_text(encoding='utf-8'))
+    baseline = json.loads((SOURCE / ('ue-' + stage + '-saved.json')).read_text(encoding='utf-8'))
+    if set(paths) != set(baseline):
+        raise RuntimeError('Incomplete or changed foundation set: ' + stage)
     for object_path in dict.fromkeys(paths):
         package = object_path.split('.', 1)[0]
         if not package.startswith('/Game/Fluids/Foundation/'):
@@ -42,6 +48,6 @@ receipt = {'status': 'assets_saved_and_copied', 'files': records,
            'editor_restart': 'New plugin settings take effect on next normal project launch',
            'gameplay_replacement': False, 'runtime_tested': False, 'visually_tested': False,
            'zibravdb': 'Optional backend not installed; native SVT route is authored'}
-(SOURCE / 'delivery.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
+(RECEIPTS / 'delivery.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
 print('FLUID_FOUNDATION_DELIVERED', len(records), 'files')
-print(SOURCE / 'delivery.json')
+print(RECEIPTS / 'delivery.json')

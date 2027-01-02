@@ -1,0 +1,2801 @@
+{
+  "group": "SR03",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_m24",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/SR03.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/SR03.md",
+  "focus": "原厂与先进枪机、独立后握把、折叠脚架和栓机",
+  "author_sha": "bd150ce24faed7855925382af81b9c5aefecacf0d7d46009cf1cd7a8785e45cc",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py": "b2d9d10e37f9f2ff2440b725cf3ce58be2d34cca7fa2c92eda63064ad32132a3",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "M24",
+    "rigs": {
+      "SK_M24_MotionV9_139de5265671": {
+        "asset": "/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9",
+        "bones": [
+          "M24_V9_Rig",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "interaction",
+          "center_of_mass",
+          "WPN_root",
+          "WPN_BoltCarrier",
+          "WPN_BoltHandle",
+          "WPN_CheekRest",
+          "WPN_Trigger",
+          "WPN_Magazine",
+          "WPN_Cartridge",
+          "WPN_Suppressor",
+          "WPN_TopSight",
+          "WPN_Laser",
+          "WPN_LaserMount",
+          "WPN_Scope",
+          "WPN_ScopeGlass",
+          "WPN_TopGlass",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_SOCKET_Muzzle",
+          "WPN_Eject",
+          "WPN_SOCKET_Magazine",
+          "WPN_StockContact"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Hosts/SK_M24_MotionV9_139de5265671.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host",
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R",
+          "JC_Grip_L_6_19_41_52",
+          "JC_Grip_L_48_48_48_48",
+          "JC_Grip_R_0_52_55_54",
+          "JC_Grip_L_0_0_0_89",
+          "JC_Grip_L_54_54_54_54",
+          "JC_Pose_L_117_m126_m142_m63_6_19_41_52",
+          "JC_Pose_L_36_m33_3_75_48_48_48_48",
+          "JC_Pose_L_85_12_5_m102_0_0_0_7",
+          "JC_Pose_L_96_6_3_m147_0_0_0_7",
+          "JC_Pose_L_68_m23_5_50_48_48_48_48",
+          "JC_Pose_L_20_6_3_m45_16_16_14_7",
+          "JC_Pose_L_116_51_57_m74_26_26_26_26",
+          "JC_Pose_L_122_m127_m109_m97_54_54_54_54",
+          "JC_Pose_L_57_m39_m9_32_40_45_44_45",
+          "JC_Pose_L_113_m46_28_49_0_0_0_0",
+          "JC_Pose_L_44_m39_m18_53_48_48_48_48",
+          "JC_Pose_L_26_m27_0_76_12_29_44_51",
+          "JC_Pose_R_101_4_m9_m34_4_20_55_55",
+          "JC_Pose_R_84_m15_8_m77_0_52_55_54",
+          "JC_Pose_R_92_0_16_m29_0_52_55_54",
+          "JC_Pose_R_120_4_m23_m60_0_52_55_54",
+          "JC_Pose_R_101_4_m9_m34_0_52_55_54",
+          "JC_Pose_R_112_m17_3_m95_0_52_55_54",
+          "JC_Pose_R_73_m5_58_m26_0_52_55_54",
+          "JC_Pose_L_94_m1_0_m66_0_0_0_7",
+          "JC_Pose_L_38_m48_9_81_6_19_41_52",
+          "JC_Pose_L_15_10_4_63_15_15_10_0",
+          "JC_Pose_L_139_110_98_m88_26_26_26_26",
+          "JC_Pose_L_135_m112_m123_m63_6_19_41_52",
+          "JC_Pose_L_54_3_m2_m63_0_0_0_7",
+          "JC_Pose_L_88_m2_27_56_0_0_0_0",
+          "JC_Pose_L_124_82_m88_m118_48_48_48_48",
+          "JC_Pose_L_27_m6_m11_m69_0_9_26_35",
+          "JC_Pose_L_17_10_4_m69_0_0_0_0",
+          "JC_Pose_L_94_m1_1_m167_0_0_0_7",
+          "JC_Pose_L_56_29_15_m110_0_0_0_89",
+          "JC_Pose_R_101_5_m8_m34_0_52_55_54",
+          "JC_Pose_R_109_16_m8_m33_0_52_55_54",
+          "JC_Pose_L_103_m133_m145_m46_6_19_41_52",
+          "JC_Pose_L_127_140_129_133_0_8_19_25",
+          "JC_Pose_L_82_m10_63_47_0_0_0_38",
+          "JC_Pose_L_119_m109_m99_m80_48_48_48_48",
+          "JC_Pose_L_125_105_m94_m137_48_48_48_48",
+          "JC_Pose_L_35_2_0_m66_29_29_31_30",
+          "JC_Pose_L_66_34_4_m66_0_0_0_0",
+          "JC_Pose_L_140_162_165_m25_26_26_26_26",
+          "JC_Pose_L_94_m1_0_m167_0_0_0_7",
+          "JC_Pose_L_80_37_23_30_0_0_0_0",
+          "JC_Pose_L_66_34_4_m70_0_0_0_0",
+          "JC_Pose_L_60_26_16_m51_0_0_0_89",
+          "JC_Pose_L_127_171_138_m127_23_23_23_23",
+          "JC_Pose_L_115_60_74_m37_23_23_23_23",
+          "JC_Pose_L_151_51_m78_m134_48_48_48_48",
+          "JC_Pose_L_123_119_114_109_0_8_19_25",
+          "JC_Pose_L_126_m174_m179_m127_23_23_23_23",
+          "JC_Pose_L_95_34_39_m29_0_0_4_4",
+          "JC_Pose_L_138_164_143_m155_26_26_26_26",
+          "JC_Pose_L_78_m11_2_7_0_0_0_0",
+          "JC_Pose_L_140_164_157_m78_26_26_26_26",
+          "JC_Pose_L_96_m14_1_m22_0_0_0_0",
+          "JC_Pose_L_131_135_m94_m140_0_0_0_89",
+          "JC_Pose_L_139_6_m81_m147_0_0_0_89",
+          "JC_Pose_L_68_m18_11_64_9_0_0_0",
+          "JC_Pose_L_52_m41_m11_48_9_0_0_0",
+          "JC_Pose_L_147_m90_m90_m92_48_48_48_48",
+          "JC_Pose_L_31_2_m14_m90_11_42_52_63",
+          "JC_Pose_L_54_19_m25_m96_11_42_52_63",
+          "JC_Pose_L_58_25_m12_m96_15_23_27_26",
+          "JC_Pose_L_35_20_m4_m96_20_35_53_67",
+          "JC_Pose_L_56_3_m9_m83_11_42_52_63",
+          "JC_Pose_L_35_8_m3_m71_12_12_12_12",
+          "JC_Pose_L_76_6_m4_m78_11_42_52_63",
+          "JC_Pose_L_35_14_m15_m89_8_26_32_37",
+          "JC_Pose_L_57_14_m7_m90_12_13_13_12",
+          "JC_Pose_L_35_14_m30_m100_11_42_52_63",
+          "JC_Pose_L_46_m10_4_m58_20_35_53_67",
+          "JC_Pose_L_60_19_m32_m101_11_42_52_63",
+          "JC_Pose_L_71_7_m6_m79_11_42_52_63",
+          "JC_Pose_L_68_6_m7_m80_11_42_52_63",
+          "JC_Pose_L_76_9_m6_m77_11_42_52_63",
+          "JC_Pose_L_76_9_m7_m77_11_42_52_63",
+          "JC_Pose_L_77_10_m7_m77_11_42_52_63",
+          "JC_Pose_L_47_22_m13_m98_19_34_47_54",
+          "JC_Pose_L_35_27_2_m94_17_31_48_63",
+          "JC_Pose_L_35_19_m1_m75_12_17_23_29",
+          "JC_Pose_L_76_10_m7_m77_11_42_52_63",
+          "JC_Pose_L_64_5_m7_m81_11_42_52_63",
+          "JC_Pose_L_58_28_m13_m100_18_29_38_40",
+          "JC_Pose_L_35_23_0_m85_14_24_37_49",
+          "JC_Pose_L_35_16_m9_m45_9_20_23_26",
+          "JC_Pose_L_62_33_m12_m103_11_42_52_63",
+          "JC_Pose_L_72_30_m25_m106_11_42_52_63",
+          "JC_Pose_L_79_40_m23_m109_11_42_52_63",
+          "JC_Pose_L_44_32_m30_m73_11_42_52_63",
+          "JC_Pose_L_38_28_m28_m71_11_42_52_63",
+          "JC_Pose_L_78_34_m24_m113_11_42_52_63",
+          "JC_Pose_L_80_35_m24_m114_11_42_52_63",
+          "JC_Pose_L_80_35_m25_m115_11_42_52_63",
+          "JC_Pose_L_29_25_m18_m89_11_42_52_63",
+          "M24_BipodElbow30_04",
+          "M24_BipodElbow30_08",
+          "M24_BipodElbow30_12",
+          "M24_BipodElbow30_16",
+          "M24_BipodElbow30_20",
+          "M24_BipodElbow30_24",
+          "M24_BipodElbow30_28",
+          "M24_BipodElbow30_32",
+          "M24_BipodElbow30_36",
+          "M24_BipodElbow30_40"
+        ],
+        "package_sha": "87bd2f86d5f6e5ac48a29ca72d4ed1a6854f3b1e7c740ae31e11a8b470a5fd88",
+        "sha": "eca321191c24839622827dc98db748290bc025911e0e39b1deaedbd10bbb25df",
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "slots": [
+          "MI_Manny_01",
+          "MI_Manny_02",
+          "M24_Body",
+          "M24_Magazine5",
+          "M24_FactoryChassis",
+          "M24_FactoryFront",
+          "M24_FactoryStock",
+          "M24_FactoryRearSeat"
+        ],
+        "type": "rig",
+        "vertices": [
+          26891,
+          16480,
+          8805
+        ]
+      },
+      "SM_DropMag_m24_4f809545e736": {
+        "asset": "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_m24",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_DropMag_m24_4f809545e736.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/StockContinuity20261031/Materials/MI_M24_Regional_host.MI_M24_Regional_host"
+        ],
+        "package_sha": "2705779a4210fcdd8f51bcb2fb80e3a2d22cfb3415a3d6ea00ca9748e379b679",
+        "sha": "ea308df78b139d3e2757010bafe692c5d493699dda4db465ca4a8e5d14d96b23",
+        "slots": [
+          "M24_Magazine5"
+        ],
+        "triangles": 308,
+        "type": "mesh"
+      },
+      "SM_M24_AdvancedFront_ForIndependentGrip_df0ca58154aa": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_AdvancedFront_ForIndependentGrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_AdvancedFront_ForIndependentGrip_df0ca58154aa.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/AdvancedAction20261224/Materials/M_ESR24M_Receiver.M_ESR24M_Receiver",
+          "/Game/Weapons/M24/AdvancedAction20261224/Materials/M_ESR24M_Forend.M_ESR24M_Forend",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_M24_ESR24M.MI_UGR2_M24_ESR24M"
+        ],
+        "package_sha": "b998901971be366ad162c120fd65e6ac84b99d3e4264c4469d36006e6a73ce60",
+        "sha": "3125ae23df4f935e8149d60be85d265285e26515fee395294cc55155c0707277",
+        "slots": [
+          "M_ESR24M_Receiver",
+          "M_ESR24M_Forend",
+          "M_UGR2_TriggerGuard"
+        ],
+        "triangles": 34496,
+        "type": "mesh"
+      },
+      "SM_M24_Bipod_Base_2b47251ab2d1": {
+        "asset": "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_Base",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_Base_2b47251ab2d1.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_2dbf8e8e9d.MI_M24_metal_2dbf8e8e9d",
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_5f31358709.MI_M24_metal_5f31358709",
+          "/Game/Weapons/M24/AdvancedAction20261029/Materials/MI_M24_BipodSeat_Interior.MI_M24_BipodSeat_Interior"
+        ],
+        "package_sha": "dd95aa1cd7ce1b5301924d910fbda7ee411494f1407f4909e67cb15d6eecc734",
+        "sha": "b46659b04436e43a4bc4330137d54ffc853b0a0cd1c96751768a8303a4b0222b",
+        "slots": [
+          "M24_AAS_SatinSteel",
+          "M24_AAS_CoatedMetal",
+          "M24_AAS_Interior"
+        ],
+        "triangles": 10205,
+        "type": "mesh"
+      },
+      "SM_M24_Bipod_LegA_3263ad979004": {
+        "asset": "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegA",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegA_3263ad979004.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_pkm_f2d716efc9.MI_M24_pkm_f2d716efc9"
+        ],
+        "package_sha": "9d842c2410dd09935a0c503f8722799e509de93f4085534d5ad73e03022e4ead",
+        "sha": "55358fafa1c617f17f1347e43f5baf22e5f81949f9796370931bb3868121af89",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 424,
+        "type": "mesh"
+      },
+      "SM_M24_Bipod_LegB_4cc68785b9d9": {
+        "asset": "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegB",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegB_4cc68785b9d9.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_pkm_f2d716efc9.MI_M24_pkm_f2d716efc9"
+        ],
+        "package_sha": "7430514e78b8ffaae4295712115885fd9078c902087806fc48c623df7d227530",
+        "sha": "ca0115cfcf938c93cf953a8ca3a34dc05ae787117f8a53649c559906eb0d2f44",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 376,
+        "type": "mesh"
+      },
+      "SM_M24_CarbonSpine_Advanced_74c0cb34b16d": {
+        "asset": "/Game/Weapons/M24/CarbonSpine20261104/Meshes/SM_M24_CarbonSpine_Advanced",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Advanced_74c0cb34b16d.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_c26d31be2d.MI_M24_metal_c26d31be2d",
+          "/Game/Weapons/M24/CarbonSpine20261104/Meshy1105135808/M_M24_Meshy1105135808.M_M24_Meshy1105135808"
+        ],
+        "package_sha": "1a20370bbefe208201889d157dd7bb83c7f36154f8e172a1d254a10c079d89ce",
+        "sha": "d29ed1a4351e0c9e930b08077ce60a995b14a1f3c911531e4959d8d3cb476a4f",
+        "slots": [
+          "CS_Receiver",
+          "CS_Meshy"
+        ],
+        "triangles": 219645,
+        "type": "mesh"
+      },
+      "SM_M24_CarbonSpine_Native_1868d6ce96f8": {
+        "asset": "/Game/Weapons/M24/CarbonSpine20261104/Meshes/SM_M24_CarbonSpine_Native",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Native_1868d6ce96f8.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_b09f4a095c.MI_M24_metal_b09f4a095c",
+          "/Game/Weapons/M24/CarbonSpine20261104/Meshy1105135808/M_M24_Meshy1105135808.M_M24_Meshy1105135808"
+        ],
+        "package_sha": "b468061a3d60b839bb282385034fab545f1d6d1caa6ba4e82536ed904294f011",
+        "sha": "6e0ab6ca5bf808eebcd400ffcddac60ac2e4b91452e65ee33aa45a702725b59b",
+        "slots": [
+          "CS_Receiver",
+          "CS_Meshy"
+        ],
+        "triangles": 199938,
+        "type": "mesh"
+      },
+      "SM_M24_PistolGrip_Default_1ac022c25792": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_Default",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_Default_1ac022c25792.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_polymer_4559f7f8b7.MI_M24_polymer_4559f7f8b7"
+        ],
+        "package_sha": "49d2eca7bbbb20e5e75e8e365ecf82ce55d1d36a301da1face7dd456de2415ef",
+        "sha": "47818a8a3513c24fc89cc6b41475972053e6fd9e4579fff3437ae65898463fee",
+        "slots": [
+          "M24_NewPistolGrip"
+        ],
+        "triangles": 4092,
+        "type": "mesh"
+      },
+      "SM_M24_PistolGrip_balanced_87ceb1364110": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_balanced",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_balanced_87ceb1364110.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_r01_972f617292.MI_M24_r01_972f617292"
+        ],
+        "package_sha": "116b306bbd8213b5f92f26a6675fd03cea95ff44ef4d49d632155c5fccadd10b",
+        "sha": "7ec2c27ffa03aeeb7adbad8d5e4c1cd2fadd5ea1c3d6ceee76480fb3b1c67329",
+        "slots": [
+          "M24_Grip_balanced_0"
+        ],
+        "triangles": 47481,
+        "type": "mesh"
+      },
+      "SM_M24_PistolGrip_phantom_e9b4443ff9db": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_phantom",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_phantom_e9b4443ff9db.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_PBR.M_PhantomSL_PBR",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware"
+        ],
+        "package_sha": "81201732f9a0f69f16631ef02cfc9d9dc2508face2e475820f5a9efbad9b626f",
+        "sha": "2e8197fef3ed66bd751f20b6776d9d62e1027622d0b222426a2b2d2e48e8b2db",
+        "slots": [
+          "M_PhantomSL_PBR",
+          "M_PhantomSL_Hardware"
+        ],
+        "triangles": 7590,
+        "type": "mesh"
+      },
+      "SM_M24_PistolGrip_stable_a937058ab0c8": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_stable",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_stable_a937058ab0c8.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/MI_StableRearGrip_PBR.MI_StableRearGrip_PBR",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware"
+        ],
+        "package_sha": "285a209f528d3ecd1eef67a03db4c3eb314eb505936a593406d60ed76c71623c",
+        "sha": "b08066fb0dd3a2434c28b924016e3279d0d5168980430277b0dda2bd2b1523ba",
+        "slots": [
+          "M_StableRearGrip_PBR",
+          "M_StableRearGrip_Hardware"
+        ],
+        "triangles": 8800,
+        "type": "mesh"
+      },
+      "SM_M24_ReceiverStock_Advanced_38a242313190": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_ReceiverStock_Advanced",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Advanced_38a242313190.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_c26d31be2d.MI_M24_metal_c26d31be2d",
+          "/Game/Weapons/SkeletonSniperStock20261031/Materials/MI_SSS26M_Weathered.MI_SSS26M_Weathered"
+        ],
+        "package_sha": "b20f9ff3bcc8aa9da6dc18242ab45fa8b12c6289f64bc4bde0a6068ddff490ae",
+        "sha": "86726dae68f1118c9a2989203921ca97e24f17aff1d7650451fc4e7a00457f0d",
+        "slots": [
+          "M24_NewReceiverMetal",
+          "MI_SSS26M_Weathered"
+        ],
+        "triangles": 33114,
+        "type": "mesh"
+      },
+      "SM_M24_ReceiverStock_Native_5cea3b74ba50": {
+        "asset": "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_ReceiverStock_Native",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Native_5cea3b74ba50.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_b09f4a095c.MI_M24_metal_b09f4a095c",
+          "/Game/Weapons/SkeletonSniperStock20261031/Materials/MI_SSS26M_Weathered.MI_SSS26M_Weathered"
+        ],
+        "package_sha": "d48b82831c6d5e2ad65538f2287fe17c6b831017c9357462a3560a026f803433",
+        "sha": "9f9e912cefe07eacdf4e506e4309180c368eb7449e122421b82d037ecb590496",
+        "slots": [
+          "M24_NewReceiverMetal",
+          "MI_SSS26M_Weathered"
+        ],
+        "triangles": 22226,
+        "type": "mesh"
+      },
+      "SM_M24_m24_advanced_action_eb41cde02706": {
+        "asset": "/Game/Weapons/M24/AdvancedAction20261029/Meshes/SM_M24_m24_advanced_action",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_action_eb41cde02706.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M24/AdvancedAction20261224/Materials/M_ESR24M_Receiver.M_ESR24M_Receiver",
+          "/Game/Weapons/M24/AdvancedAction20261224/Materials/M_ESR24M_Forend.M_ESR24M_Forend"
+        ],
+        "package_sha": "f147ba96312549338613ce2b9ddf53dff509ec79b42ed4244029653bf8943f31",
+        "sha": "8eaefac529f30a68fe4ccd293735f61ec199aa82574366afe41fdd8d6478e12f",
+        "slots": [
+          "M_ESR24M_Receiver",
+          "M_ESR24M_Forend"
+        ],
+        "triangles": 32910,
+        "type": "mesh"
+      },
+      "SM_M24_m24_advanced_cheekrest_a624b1026dac": {
+        "asset": "/Game/Weapons/M24/AdvancedAction20261029/Meshes/SM_M24_m24_advanced_cheekrest",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_cheekrest_a624b1026dac.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/AdvancedAction20261029/Materials/MI_M24_AAS_ContactPolymer.MI_M24_AAS_ContactPolymer",
+          "/Game/Weapons/M24/AdvancedAction20261029/Materials/MI_M24_AAS_CoatedMetal.MI_M24_AAS_CoatedMetal",
+          "/Game/Weapons/M24/AdvancedAction20261029/Materials/MI_M24_AAS_Rubber.MI_M24_AAS_Rubber",
+          "/Game/Weapons/M24/AdvancedAction20261029/Materials/MI_M24_AAS_SatinSteel.MI_M24_AAS_SatinSteel"
+        ],
+        "package_sha": "681329934459e7998478eb8f0b4b07a5d7dd8a8b242765a921f03bf574f5fe2e",
+        "sha": "abe68360f77529573f155007de2093a1c1f4f0ce9544441c367888d6b1467e71",
+        "slots": [
+          "M24_AAS_ContactPolymer",
+          "M24_AAS_CoatedMetal",
+          "M24_AAS_Rubber",
+          "M24_AAS_SatinSteel"
+        ],
+        "triangles": 1600,
+        "type": "mesh"
+      },
+      "SM_M24_m24_extended_mag_10_8fca07198a9d": {
+        "asset": "/Game/Weapons/M24/MotionMagazine20261027/SM_M24_m24_extended_mag_10",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_extended_mag_10_8fca07198a9d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_regional_ab617d78aa.MI_M24_regional_ab617d78aa",
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_c9082b442e.MI_M24_metal_c9082b442e"
+        ],
+        "package_sha": "b75f1a48546e85f8acdf62a80a69eabf3331874325f5571a1926da1c0f8d703a",
+        "sha": "74bbc073c3896b837a76be82a0d799d0e44c708259c4758e2375623de8476d2e",
+        "slots": [
+          "M24_Magazine5",
+          "M24_ExtensionSteel"
+        ],
+        "triangles": 620,
+        "type": "mesh"
+      },
+      "SM_M24_m24_palma_iron_76e7c13481cf": {
+        "asset": "/Game/Weapons/M24/IronSights20261027/SM_M24_m24_palma_iron",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_palma_iron_76e7c13481cf.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/Surface20261027/Materials/MI_M24_IronSatin.MI_M24_IronSatin",
+          "/Game/Weapons/M24/Surface20261027/Materials/MI_M24_IronInterior.MI_M24_IronInterior",
+          "/Game/Weapons/M24/Surface20261027/Materials/MI_M24_IronMarking.MI_M24_IronMarking"
+        ],
+        "package_sha": "f6a956c3d9dcb6f772e677b1ff5fdf3656db16be90d16dd1f66bf4637e5c7de5",
+        "sha": "0179d93cf36cb261c9eada82e1add1f624054db8f3a71dd61b93498ea5d04d0c",
+        "slots": [
+          "M24_IronSatin",
+          "M24_IronInterior",
+          "M24_IronMarking"
+        ],
+        "triangles": 12148,
+        "type": "mesh"
+      },
+      "SM_M24_m24_rail_seat_advanced_d1fec8f84b8d": {
+        "asset": "/Game/Weapons/M24/RailSeats20261106/Meshes/SM_M24_m24_rail_seat_advanced",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_advanced_d1fec8f84b8d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_dd9c5fc5f3.MI_M24_metal_dd9c5fc5f3"
+        ],
+        "package_sha": "f7132f9221dd5dc4e8ba9bc5966dfc7d38b12544df7753c4bdf1975af0d99b65",
+        "sha": "43c76cbb9bc11ed82d7cf8925651a5a719e9fa14b2329f942bc2fe81cb1d1784",
+        "slots": [
+          "RailSeat_advanced"
+        ],
+        "triangles": 10979,
+        "type": "mesh"
+      },
+      "SM_M24_m24_rail_seat_native_bd02bbf87b37": {
+        "asset": "/Game/Weapons/M24/RailSeats20261106/Meshes/SM_M24_m24_rail_seat_native",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_native_bd02bbf87b37.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/FinishUnified20261103/Materials/MI_M24_metal_b09f4a095c.MI_M24_metal_b09f4a095c"
+        ],
+        "package_sha": "080997edf53086489f5809e80f64c8cfeb7e0ca7a5826e367ea324dac42078ca",
+        "sha": "09886af2c61f8152c0666ff8645618efadce6fea3d3670025f92578afdf7a689",
+        "slots": [
+          "RailSeat_native"
+        ],
+        "triangles": 10469,
+        "type": "mesh"
+      },
+      "SM_blessed_laser_2e738114e0ff": {
+        "asset": "/Game/Weapons/M24/Tactical20261104/SM_blessed_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_blessed_laser_2e738114e0ff.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Gold.M_Blessed_Gold",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Black.M_Blessed_Black",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Optic.M_Blessed_Optic",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Aperture.M_Blessed_Aperture",
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing"
+        ],
+        "package_sha": "21d0b74f13a3490c0f8b8ada4c6870a813ae619e3bdf11dbf7d68b055c644855",
+        "sha": "241bf724d70a2a87fe4fd75d0b4c45225df241d159319b784ee42774d0544ae3",
+        "slots": [
+          "M_Blessed_Graphite",
+          "M_Blessed_Gold",
+          "M_Blessed_Black",
+          "M_Blessed_Optic",
+          "M_Blessed_Aperture",
+          "M24_Tactical_Bearing"
+        ],
+        "triangles": 18416,
+        "type": "mesh"
+      },
+      "SM_flashlight_4542bbf80e76": {
+        "asset": "/Game/Weapons/M24/Tactical20261104/SM_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_flashlight_4542bbf80e76.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/Tactical20261104/Materials/M_M24_flashlight_Body.M_M24_flashlight_Body",
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing",
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing"
+        ],
+        "package_sha": "00debbeb040ae8ea6c386605d7b15511ced767cf026fb92dae559330db2704e3",
+        "sha": "4c2be023152f4fe3285fe4c386046cc7f35d019f3727a86e82b9ccf24beafaf0",
+        "slots": [
+          "M_ASH12_flashlight_Body",
+          "MI_ASH12_WS_flashlight_GripMetal",
+          "M24_Tactical_Bearing"
+        ],
+        "triangles": 36828,
+        "type": "mesh"
+      },
+      "SM_laser_5640fd296305": {
+        "asset": "/Game/Weapons/M24/Tactical20261104/SM_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_laser_5640fd296305.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M24/Tactical20261104/Materials/M_M24_laser_Body.M_M24_laser_Body",
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing",
+          "/Game/Weapons/M24/Tactical20261104/Materials/MI_M24_Tactical_Bearing.MI_M24_Tactical_Bearing"
+        ],
+        "package_sha": "a476054e67fd579b144393f0d32aa021cd53b515c397e80256c4ed2191a697cd",
+        "sha": "4ea35904a4d3528c7d205a4e4303be99bac1e365be95ff5abb8aa9188e26d7dc",
+        "slots": [
+          "M_ASH12_laser_Body",
+          "MI_ASH12_WS_laser_GripMetal",
+          "M24_Tactical_Bearing"
+        ],
+        "triangles": 36828,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_M24_MotionV9_139de5265671": [
+        "M24_V9_Rig",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "interaction",
+        "center_of_mass",
+        "WPN_root",
+        "WPN_BoltCarrier",
+        "WPN_BoltHandle",
+        "WPN_CheekRest",
+        "WPN_Trigger",
+        "WPN_Magazine",
+        "WPN_Cartridge",
+        "WPN_Suppressor",
+        "WPN_TopSight",
+        "WPN_Laser",
+        "WPN_LaserMount",
+        "WPN_Scope",
+        "WPN_ScopeGlass",
+        "WPN_TopGlass",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_SOCKET_Muzzle",
+        "WPN_Eject",
+        "WPN_SOCKET_Magazine",
+        "WPN_StockContact"
+      ]
+    },
+    "animations": {
+      "A_M24_MW19_ads_in_32551f84c895": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_ads_in",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_in_32551f84c895.npz",
+        "keys": 23,
+        "package_sha": "4e0dc5f3a742786e800f950787428b693e9ece9ee7a501fc3559bf991376d649",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "bc86c9d1a3e326146f687de22c5ddf2e5c706ac84163a73b34d04af4b2595e13"
+      },
+      "A_M24_MW19_ads_out_b0622c65a669": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_ads_out",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_out_b0622c65a669.npz",
+        "keys": 21,
+        "package_sha": "6cfc9f9ebc7155cdf1451a9e9d1166e7d4796fd6563fa2b66370dda7c58eb257",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "1deddcf2694fb7428a333964bbd37b64cf8bade17f279afd69e69f44272720f6"
+      },
+      "A_M24_MW19_aim_idle_95c5bf2e17ec": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_aim_idle",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_aim_idle_95c5bf2e17ec.npz",
+        "keys": 181,
+        "package_sha": "9892b52e94eaee3ada4df19198feabfabe16087ea82c2ae0b68a9296705ad6bc",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "9b02712d0cc55cc2df1d546176af04962859ba146b1fa8b84dc32dc5aa97b297"
+      },
+      "A_M24_MW19_bipod_in_42ac6a3c1cbc": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_bipod_in",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.75,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_in_42ac6a3c1cbc.npz",
+        "keys": 46,
+        "package_sha": "e90b011ac3cd7ecfd6aa8cdb239b412a8aac48f67b8e139a074c9ad87ff3e3a6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "4032c21f766721e4fbbdbc434362a206df2592e99c83efd341e44d26c8c19c4d"
+      },
+      "A_M24_MW19_bipod_out_61c6a0c08ba9": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_bipod_out",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.5833333134651184,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_out_61c6a0c08ba9.npz",
+        "keys": 36,
+        "package_sha": "795c28bc828f375f65da03bf12fe277b4284eda6c80ba2058d61bc53410f1689",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "fe335153ca07405b0527dcc582030f9936b375c65e5c95ac8efc8f936c1969fe"
+      },
+      "A_M24_MW19_cycle_ddebb3315902": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_cycle",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.5,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_ddebb3315902.npz",
+        "keys": 91,
+        "package_sha": "4aefe160f8c05da06aae7421309b0228d81d3690793ff4c2aeca2d7c922bc3c3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "9365b1bb86b1d7584e162550802b392d6dee2a77ed2dc51d05014454e8378b9b"
+      },
+      "A_M24_MW19_cycle_light_ac19e10cdf06": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_cycle_light",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.3333333730697632,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_light_ac19e10cdf06.npz",
+        "keys": 81,
+        "package_sha": "864028702da2c538e916fd72fb9e21fae5f62eaac5c27cffac94de8fa6e76488",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "ad39df0919b7cb92442b599cfa3c364129457281700569c0b924edf9019a12ae"
+      },
+      "A_M24_MW19_draw_e147bc590ee1": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_draw",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.1333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_e147bc590ee1.npz",
+        "keys": 69,
+        "package_sha": "500f32fa56c3987295264dafd76e72d41db4b76532d3fa1b410eaa0f507ec975",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "e1a455c74c370eec7e05e3aa12c30af61e925183602f51ba848fe8e61c047a9f"
+      },
+      "A_M24_MW19_draw_first_7dd9ad59873d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_draw_first",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.4333332777023315,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_first_7dd9ad59873d.npz",
+        "keys": 87,
+        "package_sha": "3ef01cd568b489ddc01d21c313f375d4d4407d0daa571fb75c8a6c0c6b35ee78",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "26dc657d2f3530561b50cbb7c92115b7aea8b749d896e8a973d8a3d695401a8e"
+      },
+      "A_M24_MW19_dryfire_beda0388ea75": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_dryfire",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_dryfire_beda0388ea75.npz",
+        "keys": 45,
+        "package_sha": "ae78df233e7dd28776258614ddabda880843a1404cda9dfc1ba972758107fc6a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "d697e7f8edc7abbf9caaf166ee6d054c628e1bb8042a6b6f738797fad11cd800"
+      },
+      "A_M24_MW19_fire_ads_af0b3ee8926e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_ads",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_af0b3ee8926e.npz",
+        "keys": 105,
+        "package_sha": "3ca52afc109f48a96b8658aa30c4c6673337ba718f548e979f00b4b356e70d90",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "59493b5a5b002225412ad5f10261c2a3ce92fae94a21c429810f9d4deb6fcdb1"
+      },
+      "A_M24_MW19_fire_ads_light_f614705ae61d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_ads_light",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.5666667222976685,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_light_f614705ae61d.npz",
+        "keys": 95,
+        "package_sha": "69fea26e9d4149ab9b41b2c8507337b50bef5483d04df4d80bc5e8bc8e02e078",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "f2eb8c9280bdfb23c00a65f0d770bdab9d8ebb3424ec4dfa7f63347f51ebd45b"
+      },
+      "A_M24_MW19_fire_cbba2cf5181d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_cbba2cf5181d.npz",
+        "keys": 107,
+        "package_sha": "ca29e58db9bba8f64b71c04b0df7c82cbb7b3ab4f718ec30b0a4b21d664656be",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "d02ab557b2eef4760a9414348f0e620d795c742a3579f75197d24e2a1d6d3051"
+      },
+      "A_M24_MW19_fire_last_f521d66f4569": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_last",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.9333333373069763,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_last_f521d66f4569.npz",
+        "keys": 57,
+        "package_sha": "d23448dde814c9ef115b880fac6551438dadef823b723ca1b2ade4a33e95e30f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "781aa5c3006a3dacad768b06eb6a6184af3536c53ec940cbe688401c9a2750dc"
+      },
+      "A_M24_MW19_fire_light_b74b8fcd7031": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_light",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.600000023841858,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_light_b74b8fcd7031.npz",
+        "keys": 97,
+        "package_sha": "cd3f1536797e78828a95f609a58d50289a6ad011239559513993ca191138d9b0",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "615662ef25c4ddbc590d58ca93cded7e23abcb84cbff7bca1437893051ebbc8d"
+      },
+      "A_M24_MW19_freefall_loop_3043160b728e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_freefall_loop",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_freefall_loop_3043160b728e.npz",
+        "keys": 121,
+        "package_sha": "2e7ea8ba553721139743b4a268c17693ec4674200fd76bcff32f99a4836d75df",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "1da7db11b5632072d97d8f778beada6911ac8bf4375bbec2203349de5c2afe00"
+      },
+      "A_M24_MW19_holster_4c7a0f7b82e7": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_holster",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.800000011920929,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_holster_4c7a0f7b82e7.npz",
+        "keys": 49,
+        "package_sha": "f2a183d85903979e632e0180848aef3f81c020aff4c7b9bf47a5b6403a7356ad",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "8bc889c2197cf4087bc22446793851127c073835a3226cb0651a4fb31dee8ab6"
+      },
+      "A_M24_MW19_hybrid_off_5f0255b52508": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_hybrid_off",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.0333333015441895,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_off_5f0255b52508.npz",
+        "keys": 63,
+        "package_sha": "ab59c0a63840b20ee53ec6c77374c30ffffd1cab74937f6b5315b4813f05ea4e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "d6cb6c46027a2c2c91ce0c9a0350efaad21b943c12857823e6c29445b3d4b6b5"
+      },
+      "A_M24_MW19_hybrid_on_b66941df650f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_hybrid_on",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.100000023841858,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_on_b66941df650f.npz",
+        "keys": 67,
+        "package_sha": "425006f73d3837e431282b457be61f30db3f77b2888c314d41836be1100695f8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "b71a4ddc587bffaa8146c724a29b4bcc4adfbac729c4e282794e7e77c14b2405"
+      },
+      "A_M24_MW19_idle_3eb202064bea": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_idle",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_idle_3eb202064bea.npz",
+        "keys": 225,
+        "package_sha": "2efe6b2cb325786fd418a3da6ba3dec0e4055b174c5ae7fd769cec3b7af82f0f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "aa8e3f798d7b1a6005ff1e83a75677e4636b24e630d62971370f85cc29ee1e55"
+      },
+      "A_M24_MW19_inspect_ba57c8ff213f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_inspect",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 5.266666889190674,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_ba57c8ff213f.npz",
+        "keys": 317,
+        "package_sha": "be4683fb60ef41884d2ab099b6abecd345a8be995d9c603f945fb6627e1f0666",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "d4955ebca6467ac946aabdccf0d977b3ef10b2d71a2092ec5ce932de6eab3c6a"
+      },
+      "A_M24_MW19_inspect_xmag_b7735d93e0be": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_inspect_xmag",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 5.266666889190674,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_xmag_b7735d93e0be.npz",
+        "keys": 317,
+        "package_sha": "51e1a93381e64596ef0bd84696364cbfc6c962d08511725578de39e129a9779b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "f82439a885ed1c0020e6075122581d5d6320d32af6f276d188b875b375c020e5"
+      },
+      "A_M24_MW19_jog_loop_29d84346cba2": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jog_loop",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_loop_29d84346cba2.npz",
+        "keys": 145,
+        "package_sha": "e3399f2ba02e7ad601265477d4c0e3f44e14922d5aa534667467e3f53387df93",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "4849529e212b26e9906b0126acd264548f7ca9404c33d1b5904567c24caf8164"
+      },
+      "A_M24_MW19_jog_out_79b91f26f01f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jog_out",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_out_79b91f26f01f.npz",
+        "keys": 47,
+        "package_sha": "0e26f99a29dec1b59e3696a3f522f198c25e834c2d069d0707e6d7a951b34ba7",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "bfb3104e68ac27828dc65cc16ed565bfd4df8bed5832619e0cdced77cb3b15d8"
+      },
+      "A_M24_MW19_jump_29b3292b5524": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jump",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_29b3292b5524.npz",
+        "keys": 23,
+        "package_sha": "6b8e4aa76fb2620973e981c086be4b743cbc9bd5d6061fa640789433fadde8c8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "e90b493905265cc6482993911a654d2c9dd04290d397b1257c946ba57aa57398"
+      },
+      "A_M24_MW19_jump_land_e4f5d7e2e33b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jump_land",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_land_e4f5d7e2e33b.npz",
+        "keys": 45,
+        "package_sha": "5c2ede17773081e3bbb9cd78158727815a76e31eb3c3d3e63034f97120bc68f1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "7ea3d97c7509c48abde279247d4850824f94bc3ba1d9e10443a89486a0266870"
+      },
+      "A_M24_MW19_melee_hit_01_753cfebb8010": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_01",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_01_753cfebb8010.npz",
+        "keys": 79,
+        "package_sha": "759da52cebd34eece8e31e9ccbb99d0011b87b9287704500682488c8ed9f8b26",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "40509a960a7b5f7de63c107a89e81d5d0517b001ae48db616926bb580ace8c68"
+      },
+      "A_M24_MW19_melee_hit_02_f44853597c66": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_02",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_02_f44853597c66.npz",
+        "keys": 79,
+        "package_sha": "790a4bed0b2dcf1ab736f7a85c7078c38b2cfa372c4359b2f94293622dfa580b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "89fdcacc2dce0494da70076428795b5ea1edfea4039d46e379eea4d760ca63b7"
+      },
+      "A_M24_MW19_melee_hit_03_0b01991bf4af": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_03",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.4666666984558105,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_03_0b01991bf4af.npz",
+        "keys": 89,
+        "package_sha": "11ed9847138367a4ff2a82a4f41c2558366fd94892f3d7092fb1e58e6a11ac2d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "ff2f10eea497f00ddc98064c537fba23aa5b9a1b59abda719e45b7ceb2a4c4c6"
+      },
+      "A_M24_MW19_melee_miss_01_e9a63aed1ed0": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_miss_01",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_01_e9a63aed1ed0.npz",
+        "keys": 79,
+        "package_sha": "a0df368c8e79dd0917ba3897c174d84b0ad8507d1c47123468a6fa79a18c270b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "8afd1c9a1b661849ee6d41baad6a4bfedbb6ea16759335445ca68ba8c7d4f765"
+      },
+      "A_M24_MW19_melee_miss_02_63b6eda58462": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_miss_02",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_02_63b6eda58462.npz",
+        "keys": 79,
+        "package_sha": "0adf0bdb17118cf327891f30557439bb442696c855d50653a78b47d213292c46",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "75c73eb2004d04a2165e4b005940b0ed36ae5836cd5cc4711825ecf72e2c401a"
+      },
+      "A_M24_MW19_melee_modstock_hit_01_ed5c3822c7c3": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_hit_01",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_01_ed5c3822c7c3.npz",
+        "keys": 79,
+        "package_sha": "7bc79f73c44f41a7e7904bfb2ce4317997521ab0f6a16e545abea0f1dfbccfbc",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "6d51646ace770deae2ad6b42d5f5b44e00d23518a1826fd18d1aafb827f8414c"
+      },
+      "A_M24_MW19_melee_modstock_hit_02_4ef7968baea0": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_hit_02",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_02_4ef7968baea0.npz",
+        "keys": 79,
+        "package_sha": "d57feb2aae50372c4abb0e9d7742f2c0be9a49da852e25c6bd656465f7a1fc1d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "5b2a8e5263035b68dc00b930ad5d7ce90397f8ddf7ef66091a4cb8aedb701b81"
+      },
+      "A_M24_MW19_melee_modstock_miss_01_aaf830baea5b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_miss_01",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_01_aaf830baea5b.npz",
+        "keys": 79,
+        "package_sha": "c4571a8ceae69bf0dc039e0cd4f5b495e0f8ec5dd793750ec01757e960587c83",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "46cadc7150f826dc601f64b0a51fda50e7b788577fa39fb07a01c06802ef2427"
+      },
+      "A_M24_MW19_melee_modstock_miss_02_050eba087628": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_miss_02",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_02_050eba087628.npz",
+        "keys": 79,
+        "package_sha": "1f384f28154d9c39e8f04a4efac687dc556f045992024f6f4cd6f1d7a910c3ab",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "efe7dc822381a175278ffdbbfb48dfdfed76a8ad5e2b39f2b1c97bf65934536d"
+      },
+      "A_M24_MW19_reload_empty_03096e6b1846": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_empty",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.933333396911621,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_empty_03096e6b1846.npz",
+        "keys": 237,
+        "package_sha": "5a0f62add4c23794997c1bf146323f54327ac6808a8713626f42754cb14a962b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "a26989b12e2be3d4bca92d3e4b23cafe2773a10c3774ce987e168165c78ea410"
+      },
+      "A_M24_MW19_reload_f549b7216ba1": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.9666666984558105,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_f549b7216ba1.npz",
+        "keys": 179,
+        "package_sha": "294ec9bee424c0f69c5854e5a1e55fd77a967e4b3e74144200d844e65d90fb41",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "4d670f5d1267e4397c15d4705a8b79fcfc359aaf6dc976983463e25ed676830a"
+      },
+      "A_M24_MW19_reload_fast_0b631633a6df": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_fast",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.0999999046325684,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_0b631633a6df.npz",
+        "keys": 127,
+        "package_sha": "9276c49ca326a590019de1858fadc104c121d3c7ed514c129e2567f2697d2ca1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "f63c2adae6ec3365622051587add097344ecc1292f5f104e90f12545539fb963"
+      },
+      "A_M24_MW19_reload_fast_empty_fb1b6afee861": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_fast_empty",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_empty_fb1b6afee861.npz",
+        "keys": 181,
+        "package_sha": "e75a7296130bc00a9415f2a5c8bbec26af508c41f0156d8d709c391f8635e089",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "b85e8059a476917029079bb2887501ac5e4463e14b656f9c0bfd8ea911fedfba"
+      },
+      "A_M24_MW19_reload_xmag_eb33cca03dce": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_eb33cca03dce.npz",
+        "keys": 189,
+        "package_sha": "a1d0729ecdef59c96c50fcd193122185d5ded0e2dd251aeac828cdbb3d26e223",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "adb5ed5eede23b802d050cfa15182659761fc711d170cd8b00f33c0d6c4017fc"
+      },
+      "A_M24_MW19_reload_xmag_empty_3f18ff47accb": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_empty",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 4.066666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_empty_3f18ff47accb.npz",
+        "keys": 245,
+        "package_sha": "adb3aa290712c1dde4a8941eed0cf81bcad076d95163ebaea3afd831955203f9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "60f4ce01cf7a81aa722946ac042c6b7a26c75da83d8b04f79e564c6517bbc6eb"
+      },
+      "A_M24_MW19_reload_xmag_fast_ae191b529f66": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_fast",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.2666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_ae191b529f66.npz",
+        "keys": 137,
+        "package_sha": "975026cd8a236c916478c6a27a707d58267c8e30bc8b5590d8f8555b8da1b695",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "f4dcc51b03549050d8e3c6527ca8ffa9d6182445cea6a575be7852865444ba9a"
+      },
+      "A_M24_MW19_reload_xmag_fast_empty_0d17e52ffd67": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_fast_empty",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.2333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_empty_0d17e52ffd67.npz",
+        "keys": 195,
+        "package_sha": "ca9e2c424765cf3d455275443eb99458b1f50dd30b80a1f1af99b6a4019397e8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "ba7766b887d67b134ed98078d769e72dbb253c1bfd1d0d625a70a4c84a16093f"
+      },
+      "A_M24_MW19_sprint_in_bd51e203757c": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_in",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_in_bd51e203757c.npz",
+        "keys": 21,
+        "package_sha": "a969f42f38cff37a86dbaa8a6460cd7fff463c70890319fe8b6c64a40b160292",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "e40ab49521d9e87415b403abd5bad87b5b7e7c5e82375c151e23309559cc62d4"
+      },
+      "A_M24_MW19_sprint_loop_bbf3470d4ce7": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_loop",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_loop_bbf3470d4ce7.npz",
+        "keys": 129,
+        "package_sha": "997d0ee3a2d734f95e62e1349de70c5de3e23f6522d4ed3f8d9a12c9c5f81163",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "9ddf5349a197ddc67201203cca5c30672dca32241210a48ac7a8db9c9dacc63f"
+      },
+      "A_M24_MW19_sprint_out_f5afe3e15f14": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_out",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_out_f5afe3e15f14.npz",
+        "keys": 21,
+        "package_sha": "19f4db3e6e990428575dfa5d7f3e4d4b043d7ecff6667757ef682920f4879221",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "453717f34e7c1af79af884db11a9b068a7533d1f83afcf258d412b1faf54fa9b"
+      },
+      "A_M24_MW19_super_sprint_in_a7287fc73516": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_in",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_in_a7287fc73516.npz",
+        "keys": 21,
+        "package_sha": "c3ecfc33cf65e6e746bd767ccd6ff4d9d2eaf5921650f6f719abdf014b4d67de",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "250aa11ad34337b7531e683984bd167b6e7ebc8f81f6b04fcc9b6f5e41344b4c"
+      },
+      "A_M24_MW19_super_sprint_loop_a54c80b9f550": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_loop",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_loop_a54c80b9f550.npz",
+        "keys": 121,
+        "package_sha": "d7a01d206a3af84487c82080ae7c70d292525b2a21de50a1041d468819ef9cc2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "a7f209783e874d2235514355a773f13e7094231bc72da38e1f369d64481527c6"
+      },
+      "A_M24_MW19_super_sprint_out_f7eb87e54b66": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_out",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_out_f7eb87e54b66.npz",
+        "keys": 21,
+        "package_sha": "7805fcfeed59cd5a4ee74c370943c0917a244f4ed9dc523998913232386ea643",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "a3bcf27a04b417f5f27dc7b5d33367356e3e186d9f67c8fd446e505e24f02074"
+      },
+      "A_M24_MW19_walk_loop_334b2199a597": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_walk_loop",
+        "body": "SK_M24_MotionV9_139de5265671",
+        "bones": 111,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_walk_loop_334b2199a597.npz",
+        "keys": 225,
+        "package_sha": "c3f1f1bb6bd45e8e98d162c9cfdbc65139966905ded397496d4a241690d500f9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M24/Hold20261027/SK_M24_HoldV9_Skeleton.SK_M24_HoldV9_Skeleton",
+        "track_names": [],
+        "pose": "842804d4f521d9765b6cab86eebacaa6c57ebefdbf9c1eedde5c6da52efe8dc2"
+      }
+    },
+    "waves": {
+      "S_M24_Fire_b3bdb68544bd": {
+        "asset": "/Game/Weapons/M24/FireAudio20261104/S_M24_Fire",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Fire_b3bdb68544bd.wav",
+        "package_sha": "162ade2416c640025fecb51b96ec8385ceb23ff8c1cd786c9b98670d4444347d",
+        "sha": "67759a0305adac2059edae13b7540ca623ea354feb7d9e3f41ee88dc831ef67a"
+      },
+      "S_M24_MW19_ads_down_8502792c7836": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_down_8502792c7836.wav",
+        "package_sha": "c55d6462e4914b298234c1c102869c3847364567969f2e164900479de02b5003",
+        "sha": "68a65940f8b7ebcfe85a2b91bf8d579d6faad0440314bd4ee78ba6dbd0b4cc0c"
+      },
+      "S_M24_MW19_ads_up_312ae02e8874": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_up_312ae02e8874.wav",
+        "package_sha": "b6ed07aa782af05cb5cc082b5170e5a0fbcea4dfa70aefe114e7c5603b6350dc",
+        "sha": "eda6183ac0009e28820a71bfb8b828bdf9da2921b8db4e7b89c2f2f77d0176c1"
+      },
+      "S_M24_MW19_disconnector_plr_01_a3514b10e676": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_disconnector_plr_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_disconnector_plr_01_a3514b10e676.wav",
+        "package_sha": "c8321263c59dc0f8a008e7e223ea89711ccb1b21f05223ce19c163a1ecc4edca",
+        "sha": "b3c88513faa14935c6a3fa81c6074a2927636fcc5a84f11e5d163d756a783ab9"
+      },
+      "S_M24_MW19_drop_ca1b9b983f3e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_drop_ca1b9b983f3e.wav",
+        "package_sha": "bc011dec5f9b39c0fa6f700e92e3b8be78c4a358d43d4bc59a3ef4dfb39f64a3",
+        "sha": "7af3df0350c00ba1b4d1294adec66d1bb900be13dd5aeff73c942f353abcd4d3"
+      },
+      "S_M24_MW19_fire_suppressed_530ddfea8705": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_fire_suppressed",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_fire_suppressed_530ddfea8705.wav",
+        "package_sha": "10107f1f3275c59280ed4ca36aaeffd6ccae0ea0eedac6eac8890994e6fa391e",
+        "sha": "3860498ca880f5cbe473a1e4960e1315413c506499faf605d665dc196dac5898"
+      },
+      "S_M24_MW19_hammer_plr_01_7efec556ce72": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hammer_plr_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hammer_plr_01_7efec556ce72.wav",
+        "package_sha": "86b49ca770beeed139419161d9cdd6877c71e4f207c53393a7ff02df599e3164",
+        "sha": "c72bc5f0f71b429169e87e014bdb78f2c722cbb813d5c1b125b41c89d307f315"
+      },
+      "S_M24_MW19_hybrid_toggle_off_9979a30fbf27": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hybrid_toggle_off",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_off_9979a30fbf27.wav",
+        "package_sha": "807adf45337023eacee376886f0ed0a33a63734ca920cd0557278c7becd27649",
+        "sha": "fb92ce0382ea62f415b42bfcb23a75dd33c978b796b6b0467ea58354a05651a8"
+      },
+      "S_M24_MW19_hybrid_toggle_on_9d84496d6b82": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hybrid_toggle_on",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_on_9d84496d6b82.wav",
+        "package_sha": "eaafc8ad530fdc2d839bad47970eaf87da6d3693933552692813bccb46903674",
+        "sha": "c96a3c492c64cd93047036e3779ace9872d99fdadf5bd0c10751c689ec8c71b6"
+      },
+      "S_M24_MW19_inspect_01_4e487be6583e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_01_4e487be6583e.wav",
+        "package_sha": "985e7713ddb4abdb4ca32f0dc1666cdf160545abb8d54765f0b1a9ee3453dd5d",
+        "sha": "46be8edd2c5bbbfed361b5af2c85c5f41d00414b0f288cc9c6ec1705c753e41e"
+      },
+      "S_M24_MW19_inspect_02_cd1672131ede": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_02_cd1672131ede.wav",
+        "package_sha": "e8ca5931bd0a8621e296ca67926cc00ad0c665c582dd6730cf52c7a007dcd038",
+        "sha": "a3006648af2bd249047fd2fc667e26da928b149e862e4c00f322c3cb8c81bec2"
+      },
+      "S_M24_MW19_inspect_03_9f515e438b7f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_03_9f515e438b7f.wav",
+        "package_sha": "036c137bb00b50ca35aa7be8e7392ca2060bfdae4465f2fc3821a9cb2ee37935",
+        "sha": "c3fb7b26ea999ec107d0a981393165cfe0b3a35d3e2c93d3adc410655fe80b70"
+      },
+      "S_M24_MW19_inspect_04_04c21d80ca97": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_04_04c21d80ca97.wav",
+        "package_sha": "3e7019a0ee7ae1994ce60ac4f81bd713dcd611fc36306ab351dd7809201e80df",
+        "sha": "6de8b3d126786ae618e6375111dc7d0e1e6a5e2a6715422e5d4e5b5f7c1c2162"
+      },
+      "S_M24_MW19_inspect_05_c67dcbd43fbf": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_05",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_05_c67dcbd43fbf.wav",
+        "package_sha": "e23551eebe9538ada0376054b08970815a9d376cbe262f0e86aaa985129d1664",
+        "sha": "2f0f254ba453c332881f74f7a2a92c1b14e93b1b20565c6a1c9c9048f3922008"
+      },
+      "S_M24_MW19_inspect_06_e5515a38c6af": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_06",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_06_e5515a38c6af.wav",
+        "package_sha": "c11bde7dc564e3a1e2750adae89b126cacfffcfb2ff035617d71ee36e250d59f",
+        "sha": "9dab7d7c399451b85bdcab37c45897ca0b32efa8ed3f0324f7fd04d1bbdc1d27"
+      },
+      "S_M24_MW19_inspect_07_829f305fa9d4": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_07",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_07_829f305fa9d4.wav",
+        "package_sha": "f30a1b27b8e7f305148a1a0b13ea7e9bb971853db65afed593c43c1a0fa859f7",
+        "sha": "a7db438ba96a5788902490809c52170351a035f08043012ee534a91ca3c4b75f"
+      },
+      "S_M24_MW19_inspect_08_7acb24e64398": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_08",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_08_7acb24e64398.wav",
+        "package_sha": "a770a69d82dd64efcffc64716c93fdcc7013f43476d5db9bbff91c24374c2051",
+        "sha": "4aea9d8be527dca28e0c28e3a3df70b567e75809d93ba62cfc22da28b8d22ac8"
+      },
+      "S_M24_MW19_inspect_xmags_boltclose_8d51ce79ee62": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltclose_8d51ce79ee62.wav",
+        "package_sha": "4494aa1a562167b281ee8af53bbd015a634b20d23e0def9914b353ebbcdb7095",
+        "sha": "99a9f8402dd4db81400d4caf9e3d636f0f644d8dc22ebb34803b306fd4d267e5"
+      },
+      "S_M24_MW19_inspect_xmags_boltopen_d793fe092120": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_boltopen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltopen_d793fe092120.wav",
+        "package_sha": "37cda3a1a492318a0890f21b919f5520b411ec2fcb5e388a5c4aeda211d15034",
+        "sha": "78e965b6435decee59d683ec59248f883ced9a7d29689c7fb7f623a3abcb89c0"
+      },
+      "S_M24_MW19_inspect_xmags_end_2ab6ca682984": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_end_2ab6ca682984.wav",
+        "package_sha": "2a3de4883b1c1ae30c3e08483cf265769a69c92e4f434041fff387bededb9c87",
+        "sha": "cd27f79f72d372b634ee3429b3e6cbed587f8b8a8404db4883624fa53b9350a8"
+      },
+      "S_M24_MW19_inspect_xmags_maghit_e3cbea2cf5dc": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_maghit_e3cbea2cf5dc.wav",
+        "package_sha": "ab1cf5226d3f4a833387fce6b7bc301356c8a0636be64eba4e9be648fc13702e",
+        "sha": "36b1ef73d34ad75ea72305982a1540824449fc09c76933b427c92a4545206f88"
+      },
+      "S_M24_MW19_inspect_xmags_magin_7a0acd12a016": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magin_7a0acd12a016.wav",
+        "package_sha": "5670871c70f427f39ee7a455cad07e0b4d0acf32651a83e156570b5f14e26d9b",
+        "sha": "3f6bea10fd404d20463e1f7238876b34a79092396065170c8e6af36924759a01"
+      },
+      "S_M24_MW19_inspect_xmags_magout_e64d22ee22dc": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magout_e64d22ee22dc.wav",
+        "package_sha": "cba230da943c128a00995dda5304c488b72ed22fd6d82a0d4e00c5d7800b8aad",
+        "sha": "1e5f1cfb5eb9d167e47568c05d42a14bf077d21f224401056879720d0f8f0aae"
+      },
+      "S_M24_MW19_inspect_xmags_rotate_d060e6f61c9d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_rotate_d060e6f61c9d.wav",
+        "package_sha": "25e875afe5aefbdc4d31b12a9203fb553159e33a314954257c58988f3d359341",
+        "sha": "f9fc04643267238e6ed5dc3aff04eb99b91d9dfb1559ab3d647837d77c9576c3"
+      },
+      "S_M24_MW19_inspect_xmags_up_ec253f813685": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_up_ec253f813685.wav",
+        "package_sha": "c396ea61788fef1c49d60864012abb9bedaae78adaca5c1159e7944722f242ed",
+        "sha": "412b65bf00629ceb1a107d311a14021e78b1eb1edb70284ed680cf8ca807a12a"
+      },
+      "S_M24_MW19_mag_drop_ak_metal_concrete_01_83caf24697b1": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_01_83caf24697b1.wav",
+        "package_sha": "8ef0d7d76b8719c6ba9cd792fbc003b1a473b57839cac2c3fedfb8e1200b05b6",
+        "sha": "ba17a5a7861a555028edc78c82fcfc738d2268e0543d3286ca0b27cf117e0a1f"
+      },
+      "S_M24_MW19_mag_drop_ak_metal_concrete_02_0b85c703e4e6": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_02_0b85c703e4e6.wav",
+        "package_sha": "4989bbabb5513ac695ecde1aa7d707419717645321d7b9057b16b8ed2000ba1c",
+        "sha": "712b63131940b01bb7edbf3473538357197d1b543263b5cafff3e49b3b0e90a4"
+      },
+      "S_M24_MW19_melee_hit_01_156ae659dd10": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_01_156ae659dd10.wav",
+        "package_sha": "896aea2342b7df71050604d0f7956dafb54ed0cf3bfece794346d5ffe5551631",
+        "sha": "25d40fd84f12b2e9a74aee8852a69021eea677a0becfedc0ad097ee88427de98"
+      },
+      "S_M24_MW19_melee_hit_02_4d569ea98d0e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_02_4d569ea98d0e.wav",
+        "package_sha": "88b45cc8d77ab9e080e170f456c040e981278cc24a90cd6970a12434d5d408e6",
+        "sha": "dbaebc8933d38ce21856d954efd74a2ab62146eb064ce8607c341e895df54cfd"
+      },
+      "S_M24_MW19_melee_hit_03_a008d274d31b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_03_a008d274d31b.wav",
+        "package_sha": "6a999a15bce8258c5a93cb442fb45c38e9c51faf09da8d8b9bc65b38f43938b1",
+        "sha": "536e45184facd62664d3f34b8e846c44a12609877b8c515a5347426c596063e8"
+      },
+      "S_M24_MW19_melee_swing_01_0690d42aa8ec": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_01_0690d42aa8ec.wav",
+        "package_sha": "41f09103436914d57de3db66637a92ff6bacffb08a23e8f318ba63244c248db8",
+        "sha": "9d6dfb46b64fba23639cc490cba2bc5e1f9030c6e274cc96e9433b8ccecb3259"
+      },
+      "S_M24_MW19_melee_swing_02_0d94718a3315": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_02_0d94718a3315.wav",
+        "package_sha": "88238bd8770dc3649fad421da9d910def5468fd60116363180d7804c848600e4",
+        "sha": "1857f6c603daf27f637c5a93a0c573bef515cd8addc16bf605ea215e7a654772"
+      },
+      "S_M24_MW19_melee_swing_03_ecc39bcaaa01": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_03_ecc39bcaaa01.wav",
+        "package_sha": "2832cc282a38e214d602586659f23305d00043a765cef264c90be1044d593648",
+        "sha": "b8f5be3706a7e28b8702224d5b58e61eee9f5fae51a7e5845ed67f94d65f2757"
+      },
+      "S_M24_MW19_raise_97e93d1fbd55": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_97e93d1fbd55.wav",
+        "package_sha": "c50c34c45936687efef4a1a314a3b8e517d5271d64730c9eb573de0f58be3a05",
+        "sha": "460669251d566bc9bd895f4d79ab692a190db6802a9abc40a171d9bca9e0f427"
+      },
+      "S_M24_MW19_raise_first_boltclose_07119bb9e0c1": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_boltclose_07119bb9e0c1.wav",
+        "package_sha": "7a5423ac2963ba10b49a42f4ecefcb94262b1057858e2945d5d7aa018d52b96d",
+        "sha": "eb2d85f81a9ffb993aa802b125727f5e85412f935909a4affe18a0c691364038"
+      },
+      "S_M24_MW19_raise_first_end_14880b2fd2c2": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_end_14880b2fd2c2.wav",
+        "package_sha": "9e7cb4454bc6c804fd9a2c86b175d90bc6292f5a75ebf6c7e06d17ffde341667",
+        "sha": "2724946ea45b374fbd2bd06d47f06f4b78764e022da5c7bde5fd8a9439a6fdfc"
+      },
+      "S_M24_MW19_raise_first_up_d77aa8c10297": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_up_d77aa8c10297.wav",
+        "package_sha": "e6ec5f77471cf12ff77a291a337f3b8d31a0bd2b5f61a75b88a4e4369798c550",
+        "sha": "7da0e4507887fe7ec79f5ef9bd9da51801d4bd9c6baeaf95c26e874db1124f7a"
+      },
+      "S_M24_MW19_rechamber_bolt_de0cdf7a12f4": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_bolt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_bolt_de0cdf7a12f4.wav",
+        "package_sha": "5e02b4fdb50337517dd48672fcb080349e8525d9c51ddce9d736fd62efefe6ef",
+        "sha": "4f3482bdab8d96afb8e88108a2d89e847a612f6d77a28bf5bbd703456b7ec04d"
+      },
+      "S_M24_MW19_rechamber_boltl_bolt_ff88cca68f93": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_boltl_bolt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_bolt_ff88cca68f93.wav",
+        "package_sha": "5f82c22953bc79cecd9fd685db341a23dfdc5fcd523ca4ceb85c9ec305c39b45",
+        "sha": "67318abaa3c5495d3bf0a69072866ea461bca738b28903099d5aec60dbebc628"
+      },
+      "S_M24_MW19_rechamber_boltl_grab_705e126fa99a": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_boltl_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_grab_705e126fa99a.wav",
+        "package_sha": "c7c8af3c89a8982e00d3ca52278f0fd0464c9669758d29df46e87f7953ba6603",
+        "sha": "54cae004139411bba275de7f1dff492a5a0da3fe44d42a115f16ff4a9ea14caa"
+      },
+      "S_M24_MW19_rechamber_grab_db06a8f8f72d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_grab_db06a8f8f72d.wav",
+        "package_sha": "20281eb61794dec294520631d1b49e082c4dcd716389c44e6d7e206b49d8c6be",
+        "sha": "66c478663deb702e166429545ddc04ab7645d4e9f46026c77c0999ddc8a30fd2"
+      },
+      "S_M24_MW19_reload_empty_boltclose_6919328ece28": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltclose_6919328ece28.wav",
+        "package_sha": "0bd8fe359dea0d504a70678ca7cab4060b3cd84ec5546cead8719e476cd43320",
+        "sha": "b21a7879ded380770d1729441655af61f3f8948aedab2a0d7a0c10ac79f5e92c"
+      },
+      "S_M24_MW19_reload_empty_boltopen_954f8e41053e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_boltopen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltopen_954f8e41053e.wav",
+        "package_sha": "38bc1426944f3717d265277b8585d0d6fc9d905224708396fc9c5898ee2d5fb0",
+        "sha": "ce65981bf2ea9c6e37dfbbdeab60eebde642c5b9a574b5b337c521b7319db165"
+      },
+      "S_M24_MW19_reload_empty_fast_boltclose_513ddd1c1ba7": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltclose_513ddd1c1ba7.wav",
+        "package_sha": "f4252278f617ac547374e23565509b3b93982c49289b80da3a2d0a9b391cdc60",
+        "sha": "191e4bd574959a748c15b4da9cd4f6d34e826bb18d8bdfef885a9296a35a146e"
+      },
+      "S_M24_MW19_reload_empty_fast_boltopen_78f787f9b1f3": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_boltopen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltopen_78f787f9b1f3.wav",
+        "package_sha": "c7279002fe5eb7a73c0629175981f0a970d9738fb560e04f0feba0cc65b39858",
+        "sha": "27b738a33c0131850a359668711af218514f25beabfaf312fe62a112926bd8e9"
+      },
+      "S_M24_MW19_reload_empty_fast_grab_c9700d09c43d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_grab_c9700d09c43d.wav",
+        "package_sha": "de738cc966785154381aa7ff230368956dac4928271e9a5fb3b9f46de6f542ee",
+        "sha": "3eba7503b55bf700af4afa62f3d3f3db18fb40d6f363ed2fe1e287819e8cbee0"
+      },
+      "S_M24_MW19_reload_empty_fast_maghit_102cb9812631": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_maghit_102cb9812631.wav",
+        "package_sha": "88d1895224c06ef7865ab8edeb6fc449ae0e5d0204b22dcbf5562ade3e6092ac",
+        "sha": "1e4c43c020ea838596758ba995a3e727bd6215ea28585c3359e862a1342f6b14"
+      },
+      "S_M24_MW19_reload_empty_fast_magin_efea9f1f575c": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magin_efea9f1f575c.wav",
+        "package_sha": "b1d7aad22f82eea08a04431180ce302e95170c18e53f978e6e42aba5c683268b",
+        "sha": "51239c5fc0c7c277cd274a645efe45148dde243b7c692021b3ac28b9c9d93228"
+      },
+      "S_M24_MW19_reload_empty_fast_magout_435416daf599": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magout_435416daf599.wav",
+        "package_sha": "5605e922319eb4cc32e64d9f5c8e49b9832241d8c1180c869c5fa102feac0d60",
+        "sha": "b6cffbab70e1ef842e7fa571eeda1e32c15573c85aa7cc1eabd7c62b8c1714bf"
+      },
+      "S_M24_MW19_reload_empty_fast_up_be8c95c2c59b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_up_be8c95c2c59b.wav",
+        "package_sha": "2f5cfcad7849a3270fefa14a6934d5adaee1afa53bfb5cd8b2c0a7e283239e5e",
+        "sha": "3a3b9261085b38de69768d0bb5c274e3e50bcdb59582bb253dc97ed3ff502be4"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_boltclose_1fbe9a39f77b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltclose_1fbe9a39f77b.wav",
+        "package_sha": "e65792babe9cca976dcb8ecaf406b9abe12e7966e211dd57b142baf4bbbf53ad",
+        "sha": "fdb3facdb15950ac34182243ae46b6ee93834231351331924168df1cb3296abc"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_boltopen_d6deb777f0f9": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_boltopen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltopen_d6deb777f0f9.wav",
+        "package_sha": "ba84fd5bb4bb251f7e5ffb35da6010a54ad5c592f0f0260d7ee489d44878114a",
+        "sha": "62eb9d841e50d8e1b091b4647e626ddb5b58f01acfb9f03d1f3f5e47d661b3ca"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_grab_dcee51c55f84": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_grab_dcee51c55f84.wav",
+        "package_sha": "43521e007fe7236e221e019dc36258df242d10f40af3d8cf4697467b3ed37ad1",
+        "sha": "bc12702bcd268deb2ea66e371b0d36470890e1b37d21119d5d0a76f4dc2d766b"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_maghit_20ce18b8529a": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_maghit_20ce18b8529a.wav",
+        "package_sha": "45a51457d4c1090bf8732a32a765738555d2eaa7554956d0dee1c3367dfa5aa3",
+        "sha": "7cd75b16bf78ab3599e77bc9e2895f2bfa43fd87fb33ef86a64a205dfb460fa9"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_magin_6dcfe9d93265": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magin_6dcfe9d93265.wav",
+        "package_sha": "96a9f4021f57d49314515f3c693c60a6bec42771ba7469dfb19ea5f0a416e065",
+        "sha": "f952a6b830be6d56db78852ddf1fcb9fc6547fc73788bbe3aac341ed080f6ef2"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_magout_de9f82904cde": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magout_de9f82904cde.wav",
+        "package_sha": "b6415dc09d596de72c3248b47b9ba4efba530465f56bd86cc004422b78064d03",
+        "sha": "aa71b4a285c1d666f4e930136112cc98ce53eceeb6178a61e7f1c842aefdd912"
+      },
+      "S_M24_MW19_reload_empty_fast_xmags_up_78d59282af5f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_up_78d59282af5f.wav",
+        "package_sha": "8460ef8e801e6cdd7275d34e2417447c436f7761edf6b535809426dfbf604e11",
+        "sha": "463b17f754611514d4eeec9a3e3fb867a2bf58281c6d5bb86bf7acbecabb6b64"
+      },
+      "S_M24_MW19_reload_empty_maghit_9ef790cf1154": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_maghit_9ef790cf1154.wav",
+        "package_sha": "9d0853baab6d1fa5920f62a485b60751369f7f8ab0f9d14a40c33af36ad43be9",
+        "sha": "c4f4998cbd5fd200a629393506db5ee65e0a1cd172b59c9497b362b0673a7e75"
+      },
+      "S_M24_MW19_reload_empty_magin_c486a0b81ee3": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magin_c486a0b81ee3.wav",
+        "package_sha": "0a7f6a16cb100f6c31209bb939e7ad3c18f1b507b7ef917f92bce58557213e23",
+        "sha": "fe8d1fce890a2d75ddc6e9720766a5fb366338917060f47a2fc2ab9211b7b10d"
+      },
+      "S_M24_MW19_reload_empty_magout_b6697abe6359": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magout_b6697abe6359.wav",
+        "package_sha": "9262cd8606b42ea4350a2b38be7ba056e89eb26ff4d91da1fa373b8437182711",
+        "sha": "9c600c6f4bc1501a87439dac0dcf2a4cde9179aa3bb6c4e942ce98319f93f570"
+      },
+      "S_M24_MW19_reload_empty_rotate_819024b81cf4": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_rotate_819024b81cf4.wav",
+        "package_sha": "a608de11488d8a1c8120f7935783eb001646dd43c73c43bb3b15a4ec26c6f250",
+        "sha": "2880c5834e15e657bc8a52114ba84fff6431331ae5f0b509ee5e1f570d8629da"
+      },
+      "S_M24_MW19_reload_empty_xmags_boltclose_b7ab318e00eb": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_boltclose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltclose_b7ab318e00eb.wav",
+        "package_sha": "c2dc34e33566bf2882165667fcebf73b173d7c6197e60dc7cb276e63e0831bd0",
+        "sha": "4ad6b11b14f2d366aaa1e5bb30e5e79f745c45b88ad87fb3abbb5629cf8407c7"
+      },
+      "S_M24_MW19_reload_empty_xmags_boltopen_b41d64868be7": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_boltopen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltopen_b41d64868be7.wav",
+        "package_sha": "4c4711d9f9f81147c9ad8fc897bb233ddc2d601d8e1c731c98ae7ef5c45f05de",
+        "sha": "44d7e32fc4ba165803606e70b34fa0168eb84186de75c1ba892522a440b9d7e4"
+      },
+      "S_M24_MW19_reload_empty_xmags_grab_570741023c2f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_grab_570741023c2f.wav",
+        "package_sha": "742c5086416c43d77c31461bec980a8c9a29b4c81b4322cdedaadce18abcb01f",
+        "sha": "559633a37862b26cdd19f2dd06426db0a99ea6f596456dce18222c6393c69b7b"
+      },
+      "S_M24_MW19_reload_empty_xmags_maghit_2100b18924a0": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_maghit_2100b18924a0.wav",
+        "package_sha": "e9814a6b962ddd972aed4e7f9f3112c337b188a45626562c66f048459594fd98",
+        "sha": "17c850db9c7642c82731e8a7d71c48c3dbb86fc7bf9e7842a7278260055b9b27"
+      },
+      "S_M24_MW19_reload_empty_xmags_magin_39c5152a5470": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magin_39c5152a5470.wav",
+        "package_sha": "c5840110ba36c3e813344a762c9932e15ed9b3e953bf369caf00714df2e46665",
+        "sha": "056c8c5c57e9665ed60700c7333cf9d66f226c230071fafb9ff56e5b522dcda5"
+      },
+      "S_M24_MW19_reload_empty_xmags_magout_2f6b62bfa17c": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magout_2f6b62bfa17c.wav",
+        "package_sha": "4e9df9b4071380dcc492dbfa4c5f72424b4db30d83842c42b75b947e993f8044",
+        "sha": "87091805ec26c4b122fcf16ab1c3d6fa79a7a9ed5ee1db303957965e66d831f5"
+      },
+      "S_M24_MW19_reload_empty_xmags_up_a00214e1ce2e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_up_a00214e1ce2e.wav",
+        "package_sha": "8ea8142c2bb42c6116de5a1bb93902e8afef86d130337dae7cada21eed1f27f1",
+        "sha": "f6b9b518c7bcda84b5b5af42b1192abb38e09afe73ff56fcb71a6f23c4cbddbc"
+      },
+      "S_M24_MW19_reload_end_61dbb39cd04b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_end_61dbb39cd04b.wav",
+        "package_sha": "09c4b314e0f80a9654712c26da893d703704cbf9a950d606ad0a392d78970daf",
+        "sha": "6b4b4f44bdb71bd4011b645cfb1d28e51a4cc7c04e129f1a8aac22bc203d2be8"
+      },
+      "S_M24_MW19_reload_fast_end_f2c920dabd7b": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_end_f2c920dabd7b.wav",
+        "package_sha": "d4321240cc8bc62d0d85ba203ac6d02c761dcce148eac861907a5e05be3b6286",
+        "sha": "5f398c04534d64ac48f61d7ae32c6118a58a9bcc993165eb1105653e172d45a3"
+      },
+      "S_M24_MW19_reload_fast_maghit_cf74be80891f": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_maghit_cf74be80891f.wav",
+        "package_sha": "85dc55925861771cd3482c08910d735cec6b92b702faa2cc7d5b627f3ac4d1a1",
+        "sha": "813bd9e8942638c5a2ae08384399a03623676b7d9e6df2be9e85717d0b00d728"
+      },
+      "S_M24_MW19_reload_fast_magin_821779a961af": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magin_821779a961af.wav",
+        "package_sha": "e1a02904741c638200b6ec90ffbeea774a0521a6b51b9286efbd507eb156cbcf",
+        "sha": "fc5991393a5bd5d2a16c78444e8142177e0b21836a702a5873c34f74cac8d8ad"
+      },
+      "S_M24_MW19_reload_fast_magout_35463b204546": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magout_35463b204546.wav",
+        "package_sha": "b59fd26298dc6f20bc345b3ad6a2dd39467a752da294933b68d30472817e0ca6",
+        "sha": "2e1e65f1afebe5c0fb3d70dff9ae96a153f6bbfa1b03afe3f4aa3e23613f4f4e"
+      },
+      "S_M24_MW19_reload_fast_up_d91ff55ccd07": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_up_d91ff55ccd07.wav",
+        "package_sha": "04cfbcb1fca64e39e3c60632096eec2327c4bca092a9496f119eae7834465244",
+        "sha": "5a74d65ed37ee024940ed30ccc348c47ec6c80173c3bd57bd5fa007ef8896881"
+      },
+      "S_M24_MW19_reload_fast_xmags_end_ae3661ba762e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_end_ae3661ba762e.wav",
+        "package_sha": "a38b2446e24262b7dec756b897384116f201150ec69d9d6f1add5c701213aa2e",
+        "sha": "3c8129c408a9f99fd7f876ccb154f1cdf3ca4877725211022faf50d2c14c2ef9"
+      },
+      "S_M24_MW19_reload_fast_xmags_maghit_d826cda00211": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_maghit_d826cda00211.wav",
+        "package_sha": "7975b09ccf1c5ca4a220632e864463b3469f8f72511ffd4d051cde5312c5b1ad",
+        "sha": "3e86a92d1a882fcbd2f859db010b1ec3889c643f67352acbc81cf27e16005fb8"
+      },
+      "S_M24_MW19_reload_fast_xmags_magin_a641fef9f95d": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magin_a641fef9f95d.wav",
+        "package_sha": "78509faba6969c5548854f9e46d2b4fe96f68b8a8df3f17752c59340a0a638be",
+        "sha": "8bc218485cd798314b7ed7e03752381ac0adfffe3e2cf53a4a728ce890ed4c10"
+      },
+      "S_M24_MW19_reload_fast_xmags_magout_b01e89e836da": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magout_b01e89e836da.wav",
+        "package_sha": "dd8186d46e77aff4708a6a06817d3d4d2a02e4b87d2064ad9a46814dd48ad55b",
+        "sha": "6dbee6bfce713749a9e469801c62438defe4dd9d97b4c3afb48f572627a42830"
+      },
+      "S_M24_MW19_reload_fast_xmags_up_d70c12b1f34a": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_up_d70c12b1f34a.wav",
+        "package_sha": "79669709b2c40d43769f33d7b84d7ded0552a1959e1d219af656dde286cb95d9",
+        "sha": "90170ffa04054a2fb53db3e1780073f5b0de1e49a09bfbcd688b9388e6b21d45"
+      },
+      "S_M24_MW19_reload_maghit_b47ef7c67664": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_maghit_b47ef7c67664.wav",
+        "package_sha": "f33793324008075cc733f1150a682ac214febeba3c9d76c6bac0e8b8007456d3",
+        "sha": "758c3f6bc8121b801bd2883814d731216db20fb51fd6f172be0d66f9de60d605"
+      },
+      "S_M24_MW19_reload_magin_335b8063ca7e": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magin_335b8063ca7e.wav",
+        "package_sha": "b243a8112aea25e4c60296243a8f958b23bd64df1bc3b1598a326b7693cf502a",
+        "sha": "1b0c062c20faa3c6ae759d941beddbb25f4cdc6724f3dace0b0f43b90c2b7680"
+      },
+      "S_M24_MW19_reload_magout_d51852fe8185": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magout_d51852fe8185.wav",
+        "package_sha": "eeb566a3c224467f3e92928a07c7f126987f091da51c3f3b20966eb890314072",
+        "sha": "ca26568c304aeae876e2fc0d277b9f0b8aeb7310f4b6a434c01035791b319897"
+      },
+      "S_M24_MW19_reload_up_9b4ce160ff36": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_up_9b4ce160ff36.wav",
+        "package_sha": "39b91fb1bf3d69ec8911270062924de45a426d66931a24831eacf34ebd406ef1",
+        "sha": "4931a565d73febb618dde7030da6df005f2c20259a34a6db7e22b410d8ace9e4"
+      },
+      "S_M24_MW19_reload_xmags_end_5bace5cf9576": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_end_5bace5cf9576.wav",
+        "package_sha": "801bb6e19baa97ae4170ecdd9ba11d9d632ab1974f3f9c7ca0c33b5832391dd8",
+        "sha": "5161eeed2f6d23ba38df774e3e1cfb38625bc51029bb5553b582db16627ebd2d"
+      },
+      "S_M24_MW19_reload_xmags_maghit_61734be75fd9": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_maghit_61734be75fd9.wav",
+        "package_sha": "d78c1fd3200abc0043efb7b5cc94b30b6c273465f7b60cbfe88a54eace68c672",
+        "sha": "905c3f32d0904edbcccb09b44ce14cf2378a4abded7e7d72cdf4cf0b06110e1d"
+      },
+      "S_M24_MW19_reload_xmags_magin_8ce65c81b668": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magin_8ce65c81b668.wav",
+        "package_sha": "cfcc2056fef1ee32dce7d3730f0933035b2061e5f09d14938274b6878e3653d2",
+        "sha": "a798122a8d439e61b4c499a1dff279efe49e99895496ad3e8d91d3bb1b2a5671"
+      },
+      "S_M24_MW19_reload_xmags_magout_7e72811ed6bf": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magout_7e72811ed6bf.wav",
+        "package_sha": "75ac4a5a3fbc4c33eb307d3b3c1f2bffb35cdc70919c32f8cdd5bb214509f4c4",
+        "sha": "33e6bb31471f0d59b947ec6c626d964a9222dd9046b63c3da8b45b85dc20e9eb"
+      },
+      "S_M24_MW19_reload_xmags_up_02638b297ed3": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_up_02638b297ed3.wav",
+        "package_sha": "b7727c7b77fae4921960f2d041c77e89f9f37052a94d50b52f59642368eae218",
+        "sha": "f5c98d27b733c819a4b70ea86165ce7bd44c9641a92ebe0ab9ae4286a13289e4"
+      },
+      "S_M24_MW19_switch1_b861e555bc15": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_switch1",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch1_b861e555bc15.wav",
+        "package_sha": "a53ceb2619e3a6019483d3ce3f5122e6c30be75744463d97bc9290085e54fa9d",
+        "sha": "e1a14b3481d32bb1da5cde2c2be004ac52911c78af4f9db180edbf4f9d5e599b"
+      },
+      "S_M24_MW19_switch2_d442a7e45be8": {
+        "asset": "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_switch2",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch2_d442a7e45be8.wav",
+        "package_sha": "7f97e64f5ec92d520220ea0cfee833bd822e04f8fdf8f7ed1a0e5575691e71ae",
+        "sha": "d19fdb802f731d09d8824b2bf640320a5da4fdd72c04dafb07535cd9581d42e4"
+      },
+      "S_M24_Suppressed_8040c61eecbb": {
+        "asset": "/Game/Weapons/M24/FireAudio20261104/S_M24_Suppressed",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_8040c61eecbb.wav",
+        "package_sha": "0af4d2671ada8b5bb5ef421be77135fbbbbf58fa1313d23c55c0faef9a682de6",
+        "sha": "bca51910649b05cdc4617076eb5d942c66e4367262c15ab040e685d6756171c3"
+      },
+      "S_M24_Suppressed_Warm_e73aaa1ea23e": {
+        "asset": "/Game/Weapons/M24/FireAudio20261104/S_M24_Suppressed_Warm",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_Warm_e73aaa1ea23e.wav",
+        "package_sha": "86de4c228f8b1921aaa042fc1a96a6b150c1f44e68f4ccaa3d13cc19e3e60069",
+        "sha": "cb564ae6cf974520838835a21624f450777d0b4a6aa266288a2110a7f81ff31f"
+      }
+    },
+    "icons": {
+      "ue_m24": "FData/Content/ColdSteelData/Icons/ue_m24.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 789,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "bb7f11a4787b3fd7b5250536807e710545e545409a48cdc7ead182d360174065"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_m24",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ],
+        [
+          "underbarrel",
+          "lmg_stability_foregrip",
+          "仅三挺机枪"
+        ]
+      ],
+      "gun": "M24",
+      "options": [
+        {
+          "id": "m24_custom_scope_6x",
+          "label": "M24 定制六倍瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "none",
+          "label": "M24 觇孔机械瞄具",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "M24OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "none",
+          "label": "裸枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_factory_suppressor",
+          "label": "狙击枪消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "sniper_zhiming",
+          "label": "止鸣",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "brake",
+          "label": "枪口制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "titanium_brake",
+          "label": "竞赛制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "true",
+          "label": "消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_suppressor",
+          "label": "战术消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "vex_30m_heavy",
+          "label": "重型VEX消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_cheekrest",
+          "label": "M24 原厂枪托",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_carbon_spine_stock",
+          "label": "玄脊碳纤维枪托",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "M24Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "sniper_skeleton_stock",
+          "label": "骨架狙击枪托",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "M24Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "5发原厂弹匣",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_extended_mag_10",
+          "label": "10发扩容弹匣",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无脚架",
+          "requires": [],
+          "rule": "M24Bipod.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_foldable_bipod",
+          "label": "战术双脚架",
+          "requires": [],
+          "rule": "M24Bipod.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "M24 原装栓机",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "bolt",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_carbon_light_bolt",
+          "label": "碳纤维轻型栓机",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "bolt",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "M24 原装后握",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "phantom_reargrip",
+          "label": "镂空轻型握把",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "stable_antislip_reargrip",
+          "label": "稳固防滑后握",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "balanced_reargrip",
+          "label": "均衡后握把",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "M24 原装枪身",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "body",
+          "source": "weapon"
+        },
+        {
+          "id": "m24_advanced_action",
+          "label": "先进枪机系统",
+          "requires": [],
+          "rule": "M24Attachments.cpp",
+          "slot": "body",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M24_advanced_action_1",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M24_advanced_action_1",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M24_advanced_action_1",
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1",
+          "requires": [
+            "m24_advanced_action",
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M24_advanced_action_1",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "M24Attachments::Mount / SightRear, SightFront, Magazine / advanced only",
+          "hosts": [
+            "M24/MotionMagazine20261027/SK_M24_MotionV9"
+          ],
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M24_advanced_action_1",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "M24Attachments::Mount / SightRear, SightFront, Magazine / advanced only",
+          "hosts": [
+            "M24/MotionMagazine20261027/SK_M24_MotionV9"
+          ],
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M24_advanced_action_1",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "M24Attachments::Mount / SightRear, SightFront, Magazine / advanced only",
+          "hosts": [
+            "M24/MotionMagazine20261027/SK_M24_MotionV9"
+          ],
+          "requires": [
+            "m24_advanced_action"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "M24Attachments::Mount / SightRear, SightFront, Magazine / advanced only",
+          "hosts": [
+            "M24/MotionMagazine20261027/SK_M24_MotionV9"
+          ],
+          "requires": [
+            "m24_advanced_action",
+            "每枪最多一台"
+          ],
+          "side": 1
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M24_advanced_action_1": {
+        "consumers": [
+          "SR03"
+        ],
+        "sha256": "72e6d01f63f8b0b7c594c16d78fa2527b919bcec2fff6b88349a4d59d52c6cd0"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M24_advanced_action_1": {
+        "consumers": [
+          "SR03"
+        ],
+        "sha256": "6c79c5f6ad165224322f04546f27fd9a9bcf980261673566a9e519fe6973c8b7"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M24_advanced_action_1": {
+        "consumers": [
+          "SR03"
+        ],
+        "sha256": "335c2b8876bfb21e4ebe889f9f1b8b7ccf08d7020ff8a15f1db042ab9f4f0de5"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1": {
+        "consumers": [
+          "SR03"
+        ],
+        "sha256": "ba9937990e052d518be1a1e7f6106639a90b51009a594544cdd40ca6cd4f689d"
+      },
+      "SniperHeavySuppressorOwner": "not supported"
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Hosts/SK_M24_MotionV9_139de5265671.fbx": "eca321191c24839622827dc98db748290bc025911e0e39b1deaedbd10bbb25df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_DropMag_m24_4f809545e736.fbx": "ea308df78b139d3e2757010bafe692c5d493699dda4db465ca4a8e5d14d96b23",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_AdvancedFront_ForIndependentGrip_df0ca58154aa.fbx": "3125ae23df4f935e8149d60be85d265285e26515fee395294cc55155c0707277",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_Base_2b47251ab2d1.fbx": "b46659b04436e43a4bc4330137d54ffc853b0a0cd1c96751768a8303a4b0222b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegA_3263ad979004.fbx": "55358fafa1c617f17f1347e43f5baf22e5f81949f9796370931bb3868121af89",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegB_4cc68785b9d9.fbx": "ca0115cfcf938c93cf953a8ca3a34dc05ae787117f8a53649c559906eb0d2f44",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Advanced_74c0cb34b16d.fbx": "d29ed1a4351e0c9e930b08077ce60a995b14a1f3c911531e4959d8d3cb476a4f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Native_1868d6ce96f8.fbx": "6e0ab6ca5bf808eebcd400ffcddac60ac2e4b91452e65ee33aa45a702725b59b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_Default_1ac022c25792.fbx": "47818a8a3513c24fc89cc6b41475972053e6fd9e4579fff3437ae65898463fee",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_balanced_87ceb1364110.fbx": "7ec2c27ffa03aeeb7adbad8d5e4c1cd2fadd5ea1c3d6ceee76480fb3b1c67329",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_phantom_e9b4443ff9db.fbx": "2e8197fef3ed66bd751f20b6776d9d62e1027622d0b222426a2b2d2e48e8b2db",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_stable_a937058ab0c8.fbx": "b08066fb0dd3a2434c28b924016e3279d0d5168980430277b0dda2bd2b1523ba",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Advanced_38a242313190.fbx": "86726dae68f1118c9a2989203921ca97e24f17aff1d7650451fc4e7a00457f0d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Native_5cea3b74ba50.fbx": "9f9e912cefe07eacdf4e506e4309180c368eb7449e122421b82d037ecb590496",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_action_eb41cde02706.fbx": "8eaefac529f30a68fe4ccd293735f61ec199aa82574366afe41fdd8d6478e12f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_cheekrest_a624b1026dac.fbx": "abe68360f77529573f155007de2093a1c1f4f0ce9544441c367888d6b1467e71",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_extended_mag_10_8fca07198a9d.fbx": "74bbc073c3896b837a76be82a0d799d0e44c708259c4758e2375623de8476d2e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_palma_iron_76e7c13481cf.fbx": "0179d93cf36cb261c9eada82e1add1f624054db8f3a71dd61b93498ea5d04d0c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_advanced_d1fec8f84b8d.fbx": "43c76cbb9bc11ed82d7cf8925651a5a719e9fa14b2329f942bc2fe81cb1d1784",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_native_bd02bbf87b37.fbx": "09886af2c61f8152c0666ff8645618efadce6fea3d3670025f92578afdf7a689",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_blessed_laser_2e738114e0ff.fbx": "241bf724d70a2a87fe4fd75d0b4c45225df241d159319b784ee42774d0544ae3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_flashlight_4542bbf80e76.fbx": "4c2be023152f4fe3285fe4c386046cc7f35d019f3727a86e82b9ccf24beafaf0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_laser_5640fd296305.fbx": "4ea35904a4d3528c7d205a4e4303be99bac1e365be95ff5abb8aa9188e26d7dc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Fire_b3bdb68544bd.wav": "67759a0305adac2059edae13b7540ca623ea354feb7d9e3f41ee88dc831ef67a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_down_8502792c7836.wav": "68a65940f8b7ebcfe85a2b91bf8d579d6faad0440314bd4ee78ba6dbd0b4cc0c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_up_312ae02e8874.wav": "eda6183ac0009e28820a71bfb8b828bdf9da2921b8db4e7b89c2f2f77d0176c1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_disconnector_plr_01_a3514b10e676.wav": "b3c88513faa14935c6a3fa81c6074a2927636fcc5a84f11e5d163d756a783ab9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_drop_ca1b9b983f3e.wav": "7af3df0350c00ba1b4d1294adec66d1bb900be13dd5aeff73c942f353abcd4d3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_fire_suppressed_530ddfea8705.wav": "3860498ca880f5cbe473a1e4960e1315413c506499faf605d665dc196dac5898",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hammer_plr_01_7efec556ce72.wav": "c72bc5f0f71b429169e87e014bdb78f2c722cbb813d5c1b125b41c89d307f315",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_off_9979a30fbf27.wav": "fb92ce0382ea62f415b42bfcb23a75dd33c978b796b6b0467ea58354a05651a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_on_9d84496d6b82.wav": "c96a3c492c64cd93047036e3779ace9872d99fdadf5bd0c10751c689ec8c71b6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_01_4e487be6583e.wav": "46be8edd2c5bbbfed361b5af2c85c5f41d00414b0f288cc9c6ec1705c753e41e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_02_cd1672131ede.wav": "a3006648af2bd249047fd2fc667e26da928b149e862e4c00f322c3cb8c81bec2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_03_9f515e438b7f.wav": "c3fb7b26ea999ec107d0a981393165cfe0b3a35d3e2c93d3adc410655fe80b70",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_04_04c21d80ca97.wav": "6de8b3d126786ae618e6375111dc7d0e1e6a5e2a6715422e5d4e5b5f7c1c2162",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_05_c67dcbd43fbf.wav": "2f0f254ba453c332881f74f7a2a92c1b14e93b1b20565c6a1c9c9048f3922008",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_06_e5515a38c6af.wav": "9dab7d7c399451b85bdcab37c45897ca0b32efa8ed3f0324f7fd04d1bbdc1d27",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_07_829f305fa9d4.wav": "a7db438ba96a5788902490809c52170351a035f08043012ee534a91ca3c4b75f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_08_7acb24e64398.wav": "4aea9d8be527dca28e0c28e3a3df70b567e75809d93ba62cfc22da28b8d22ac8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltclose_8d51ce79ee62.wav": "99a9f8402dd4db81400d4caf9e3d636f0f644d8dc22ebb34803b306fd4d267e5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltopen_d793fe092120.wav": "78e965b6435decee59d683ec59248f883ced9a7d29689c7fb7f623a3abcb89c0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_end_2ab6ca682984.wav": "cd27f79f72d372b634ee3429b3e6cbed587f8b8a8404db4883624fa53b9350a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_maghit_e3cbea2cf5dc.wav": "36b1ef73d34ad75ea72305982a1540824449fc09c76933b427c92a4545206f88",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magin_7a0acd12a016.wav": "3f6bea10fd404d20463e1f7238876b34a79092396065170c8e6af36924759a01",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magout_e64d22ee22dc.wav": "1e5f1cfb5eb9d167e47568c05d42a14bf077d21f224401056879720d0f8f0aae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_rotate_d060e6f61c9d.wav": "f9fc04643267238e6ed5dc3aff04eb99b91d9dfb1559ab3d647837d77c9576c3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_up_ec253f813685.wav": "412b65bf00629ceb1a107d311a14021e78b1eb1edb70284ed680cf8ca807a12a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_01_83caf24697b1.wav": "ba17a5a7861a555028edc78c82fcfc738d2268e0543d3286ca0b27cf117e0a1f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_02_0b85c703e4e6.wav": "712b63131940b01bb7edbf3473538357197d1b543263b5cafff3e49b3b0e90a4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_01_156ae659dd10.wav": "25d40fd84f12b2e9a74aee8852a69021eea677a0becfedc0ad097ee88427de98",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_02_4d569ea98d0e.wav": "dbaebc8933d38ce21856d954efd74a2ab62146eb064ce8607c341e895df54cfd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_03_a008d274d31b.wav": "536e45184facd62664d3f34b8e846c44a12609877b8c515a5347426c596063e8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_01_0690d42aa8ec.wav": "9d6dfb46b64fba23639cc490cba2bc5e1f9030c6e274cc96e9433b8ccecb3259",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_02_0d94718a3315.wav": "1857f6c603daf27f637c5a93a0c573bef515cd8addc16bf605ea215e7a654772",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_03_ecc39bcaaa01.wav": "b8f5be3706a7e28b8702224d5b58e61eee9f5fae51a7e5845ed67f94d65f2757",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_97e93d1fbd55.wav": "460669251d566bc9bd895f4d79ab692a190db6802a9abc40a171d9bca9e0f427",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_boltclose_07119bb9e0c1.wav": "eb2d85f81a9ffb993aa802b125727f5e85412f935909a4affe18a0c691364038",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_end_14880b2fd2c2.wav": "2724946ea45b374fbd2bd06d47f06f4b78764e022da5c7bde5fd8a9439a6fdfc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_up_d77aa8c10297.wav": "7da0e4507887fe7ec79f5ef9bd9da51801d4bd9c6baeaf95c26e874db1124f7a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_bolt_de0cdf7a12f4.wav": "4f3482bdab8d96afb8e88108a2d89e847a612f6d77a28bf5bbd703456b7ec04d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_bolt_ff88cca68f93.wav": "67318abaa3c5495d3bf0a69072866ea461bca738b28903099d5aec60dbebc628",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_grab_705e126fa99a.wav": "54cae004139411bba275de7f1dff492a5a0da3fe44d42a115f16ff4a9ea14caa",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_grab_db06a8f8f72d.wav": "66c478663deb702e166429545ddc04ab7645d4e9f46026c77c0999ddc8a30fd2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltclose_6919328ece28.wav": "b21a7879ded380770d1729441655af61f3f8948aedab2a0d7a0c10ac79f5e92c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltopen_954f8e41053e.wav": "ce65981bf2ea9c6e37dfbbdeab60eebde642c5b9a574b5b337c521b7319db165",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltclose_513ddd1c1ba7.wav": "191e4bd574959a748c15b4da9cd4f6d34e826bb18d8bdfef885a9296a35a146e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltopen_78f787f9b1f3.wav": "27b738a33c0131850a359668711af218514f25beabfaf312fe62a112926bd8e9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_grab_c9700d09c43d.wav": "3eba7503b55bf700af4afa62f3d3f3db18fb40d6f363ed2fe1e287819e8cbee0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_maghit_102cb9812631.wav": "1e4c43c020ea838596758ba995a3e727bd6215ea28585c3359e862a1342f6b14",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magin_efea9f1f575c.wav": "51239c5fc0c7c277cd274a645efe45148dde243b7c692021b3ac28b9c9d93228",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magout_435416daf599.wav": "b6cffbab70e1ef842e7fa571eeda1e32c15573c85aa7cc1eabd7c62b8c1714bf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_up_be8c95c2c59b.wav": "3a3b9261085b38de69768d0bb5c274e3e50bcdb59582bb253dc97ed3ff502be4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltclose_1fbe9a39f77b.wav": "fdb3facdb15950ac34182243ae46b6ee93834231351331924168df1cb3296abc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltopen_d6deb777f0f9.wav": "62eb9d841e50d8e1b091b4647e626ddb5b58f01acfb9f03d1f3f5e47d661b3ca",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_grab_dcee51c55f84.wav": "bc12702bcd268deb2ea66e371b0d36470890e1b37d21119d5d0a76f4dc2d766b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_maghit_20ce18b8529a.wav": "7cd75b16bf78ab3599e77bc9e2895f2bfa43fd87fb33ef86a64a205dfb460fa9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magin_6dcfe9d93265.wav": "f952a6b830be6d56db78852ddf1fcb9fc6547fc73788bbe3aac341ed080f6ef2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magout_de9f82904cde.wav": "aa71b4a285c1d666f4e930136112cc98ce53eceeb6178a61e7f1c842aefdd912",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_up_78d59282af5f.wav": "463b17f754611514d4eeec9a3e3fb867a2bf58281c6d5bb86bf7acbecabb6b64",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_maghit_9ef790cf1154.wav": "c4f4998cbd5fd200a629393506db5ee65e0a1cd172b59c9497b362b0673a7e75",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magin_c486a0b81ee3.wav": "fe8d1fce890a2d75ddc6e9720766a5fb366338917060f47a2fc2ab9211b7b10d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magout_b6697abe6359.wav": "9c600c6f4bc1501a87439dac0dcf2a4cde9179aa3bb6c4e942ce98319f93f570",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_rotate_819024b81cf4.wav": "2880c5834e15e657bc8a52114ba84fff6431331ae5f0b509ee5e1f570d8629da",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltclose_b7ab318e00eb.wav": "4ad6b11b14f2d366aaa1e5bb30e5e79f745c45b88ad87fb3abbb5629cf8407c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltopen_b41d64868be7.wav": "44d7e32fc4ba165803606e70b34fa0168eb84186de75c1ba892522a440b9d7e4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_grab_570741023c2f.wav": "559633a37862b26cdd19f2dd06426db0a99ea6f596456dce18222c6393c69b7b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_maghit_2100b18924a0.wav": "17c850db9c7642c82731e8a7d71c48c3dbb86fc7bf9e7842a7278260055b9b27",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magin_39c5152a5470.wav": "056c8c5c57e9665ed60700c7333cf9d66f226c230071fafb9ff56e5b522dcda5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magout_2f6b62bfa17c.wav": "87091805ec26c4b122fcf16ab1c3d6fa79a7a9ed5ee1db303957965e66d831f5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_up_a00214e1ce2e.wav": "f6b9b518c7bcda84b5b5af42b1192abb38e09afe73ff56fcb71a6f23c4cbddbc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_end_61dbb39cd04b.wav": "6b4b4f44bdb71bd4011b645cfb1d28e51a4cc7c04e129f1a8aac22bc203d2be8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_end_f2c920dabd7b.wav": "5f398c04534d64ac48f61d7ae32c6118a58a9bcc993165eb1105653e172d45a3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_maghit_cf74be80891f.wav": "813bd9e8942638c5a2ae08384399a03623676b7d9e6df2be9e85717d0b00d728",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magin_821779a961af.wav": "fc5991393a5bd5d2a16c78444e8142177e0b21836a702a5873c34f74cac8d8ad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magout_35463b204546.wav": "2e1e65f1afebe5c0fb3d70dff9ae96a153f6bbfa1b03afe3f4aa3e23613f4f4e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_up_d91ff55ccd07.wav": "5a74d65ed37ee024940ed30ccc348c47ec6c80173c3bd57bd5fa007ef8896881",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_end_ae3661ba762e.wav": "3c8129c408a9f99fd7f876ccb154f1cdf3ca4877725211022faf50d2c14c2ef9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_maghit_d826cda00211.wav": "3e86a92d1a882fcbd2f859db010b1ec3889c643f67352acbc81cf27e16005fb8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magin_a641fef9f95d.wav": "8bc218485cd798314b7ed7e03752381ac0adfffe3e2cf53a4a728ce890ed4c10",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magout_b01e89e836da.wav": "6dbee6bfce713749a9e469801c62438defe4dd9d97b4c3afb48f572627a42830",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_up_d70c12b1f34a.wav": "90170ffa04054a2fb53db3e1780073f5b0de1e49a09bfbcd688b9388e6b21d45",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_maghit_b47ef7c67664.wav": "758c3f6bc8121b801bd2883814d731216db20fb51fd6f172be0d66f9de60d605",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magin_335b8063ca7e.wav": "1b0c062c20faa3c6ae759d941beddbb25f4cdc6724f3dace0b0f43b90c2b7680",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magout_d51852fe8185.wav": "ca26568c304aeae876e2fc0d277b9f0b8aeb7310f4b6a434c01035791b319897",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_up_9b4ce160ff36.wav": "4931a565d73febb618dde7030da6df005f2c20259a34a6db7e22b410d8ace9e4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_end_5bace5cf9576.wav": "5161eeed2f6d23ba38df774e3e1cfb38625bc51029bb5553b582db16627ebd2d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_maghit_61734be75fd9.wav": "905c3f32d0904edbcccb09b44ce14cf2378a4abded7e7d72cdf4cf0b06110e1d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magin_8ce65c81b668.wav": "a798122a8d439e61b4c499a1dff279efe49e99895496ad3e8d91d3bb1b2a5671",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magout_7e72811ed6bf.wav": "33e6bb31471f0d59b947ec6c626d964a9222dd9046b63c3da8b45b85dc20e9eb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_up_02638b297ed3.wav": "f5c98d27b733c819a4b70ea86165ce7bd44c9641a92ebe0ab9ae4286a13289e4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch1_b861e555bc15.wav": "e1a14b3481d32bb1da5cde2c2be004ac52911c78af4f9db180edbf4f9d5e599b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch2_d442a7e45be8.wav": "d19fdb802f731d09d8824b2bf640320a5da4fdd72c04dafb07535cd9581d42e4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_8040c61eecbb.wav": "bca51910649b05cdc4617076eb5d942c66e4367262c15ab040e685d6756171c3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_Warm_e73aaa1ea23e.wav": "cb564ae6cf974520838835a21624f450777d0b4a6aa266288a2110a7f81ff31f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_in_32551f84c895.npz": "f64588e4db518dcf99fb39314cb6af621fc6cfafc327120efe5e35f6fcf670c2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_out_b0622c65a669.npz": "ae4180b11b6559c21e61000d38d4822bf87baf18e829b70a12cb9edfca2fe4aa",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_aim_idle_95c5bf2e17ec.npz": "bfd1c3910236c41f27bb2bfe1431b822b2f1e81c02fb50cc27dbaf4f04c673c3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_in_42ac6a3c1cbc.npz": "cac044deebd722e11d20e731d9368c9ffd966f308c4b4e1f900612bf837b364b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_out_61c6a0c08ba9.npz": "52b8e5a4377bb48909c2568cfe6d942504dfe820bd6df60f865a1a56544c2e5c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_ddebb3315902.npz": "57e9d7f7136e61ca7594436ceeba311ea33b43fff627bf37e2259a43b70e1376",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_light_ac19e10cdf06.npz": "8b5ab742aff30040effff1a0cc50473258d69cbbd150e990c6963f01095540e6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_e147bc590ee1.npz": "73a833c0c5cf54cc82ff45134d6c0197990db6f94d854e3b09db6eb86813750f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_first_7dd9ad59873d.npz": "1b4e282325928c7a50ef3ce4afbfc1796dd460f7dd6060dc7affe8ed1e6066ed",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_dryfire_beda0388ea75.npz": "ec7c1f6cdc43105016ff710accc9e692387daf85ddedc4874172458841be5da5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_af0b3ee8926e.npz": "61d67038b31b07c79a0e3b347e3f194cd5f2fb9dc098206178a236f227fb939b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_light_f614705ae61d.npz": "733b7cbac5acb15101f3dcd2216233f16e04dd8c31cbd1a0df35eb5b4f9ccb8e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_cbba2cf5181d.npz": "89d56135458fb96d31538a2e12d168e6a0d0f4765aea8fd96d149df52ee2e449",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_last_f521d66f4569.npz": "79792baa3663ded9ee1e35f61a49e0b58f16a57b8b2ed6afacd2d7194796c11b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_light_b74b8fcd7031.npz": "1f74ac4aab2239732d4550dddabbdba45d0aa61f7283e58ff78245553c0d62e8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_freefall_loop_3043160b728e.npz": "497aa9c7e3ddb3e1c8192324bdf5993bcb936a8232b8970aac6e06c90d8171f7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_holster_4c7a0f7b82e7.npz": "fe632b2e12bfa4517e59273eea467cd0fa0454cf42f165a0dd6f6a022b59c63d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_off_5f0255b52508.npz": "89517e0879cd577570acb665c1e389f32ef518956750158c9ad56f025731a9a0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_on_b66941df650f.npz": "0a7a835dd6cd1703c4b101bc8cda3ee092f5d1429e943e5c3a1ea1e21dc4a564",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_idle_3eb202064bea.npz": "e3ff3d57bd41bedc9e6357c7afd9bc29046d24cf4ced5dd0cf48e586d2c37a42",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_ba57c8ff213f.npz": "6ec869e5848e959a282060aa5cdcf32d99019b400a2c87be4720243f2e557067",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_xmag_b7735d93e0be.npz": "d2fa693740b5bdc78a30d90120981e42258307b8eece26561b6900816e1440bd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_loop_29d84346cba2.npz": "eada7bc39bda20f9ca28dec26e514b22be1ac2b9d7c9b9e778aadf31c6625032",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_out_79b91f26f01f.npz": "3551edddcd538babc93ac82a11d0c2fd44fba53fe589701a8e210fe7534bbb4c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_29b3292b5524.npz": "4f61ca4104e51f942af41c8acffcf3bd653bacc898091d92db9291142c16088e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_land_e4f5d7e2e33b.npz": "fd09a4195ba15e1e9abaa0a965360032ae5b1a4c3ac3de723e92683a7ce74371",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_01_753cfebb8010.npz": "3ed7d448923499c3fc11ad4e9391f698020ca1f2be66cf3e6e19d669f66781b6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_02_f44853597c66.npz": "af0e371cd367dc941e413eca1d147c73554b4cbc3b6ad53112b97cd3af62ab34",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_03_0b01991bf4af.npz": "03a59789a54b05f7a8cc2c1da1647926c884462246153c94ae092b848944bee6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_01_e9a63aed1ed0.npz": "3742a41683cf3490d16310975042147485b8c2fd1c3645c36984325892882be0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_02_63b6eda58462.npz": "e797064e2a1eb38b08b6960395291f5019638317fa3dca07415b716ea14abdb2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_01_ed5c3822c7c3.npz": "dffa77dc34116f6e601f9d5dd0c7ba44fec363116c6a04c5cdfc0d4b8cac03a1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_02_4ef7968baea0.npz": "ec866c71f86b27d2df1d554b57f394ec738fc00d3d3bf3c12a92269185780329",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_01_aaf830baea5b.npz": "984f70ef0e06f2342ac81b9ad4e71c133f4f3ba9f99185aedbf7bc6e3b89d22c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_02_050eba087628.npz": "15b1627d538ba76da42621e17e2f4aca155494ebfe5544174e27c6639bb95571",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_empty_03096e6b1846.npz": "54d9d5f278ded5ba1d626a554f66965d0faf46bf4343ef7614c6a277cacb5ede",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_f549b7216ba1.npz": "512ea680578c4a47007d7f7acc9036ac010b2267ff8c3bead145a7dfe9d95247",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_0b631633a6df.npz": "1c78f01ce44e52ab5d3612dff25346d5c06ff7889a2b6601ea14711c22240e9c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_empty_fb1b6afee861.npz": "6ad6614c2db39096938de41827525553dbcbbb654d3e430c55fd60922bc007d5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_eb33cca03dce.npz": "3e30d1b1642956f04d4eb2e9da5534147448e89e58e73beed7361bd9bdd07089",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_empty_3f18ff47accb.npz": "290bece72c6b9376c575c7dd53877568fbd4673d3d3be5fb83af406767856764",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_ae191b529f66.npz": "3955d6d9d56bcf0d978db090ec986395d5f137db59be1d2bb882c0bc9aaf2ced",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_empty_0d17e52ffd67.npz": "3877f30488bafdf5cd649eb372b7f16c807eab9c92bc41ad2780f17d25533b81",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_in_bd51e203757c.npz": "81fa0aafc893118afdbc9f575e1d2abbf6403d4405d2d65faa2fc91be9778e83",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_loop_bbf3470d4ce7.npz": "719d319b2c24d40c1eaf76e897844ca6240343794c441005ce96e8116e086985",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_out_f5afe3e15f14.npz": "35b7e6bb90eec781a74db4ee61c9045daf9598dd5b9adecc6628a5abacb18ce8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_in_a7287fc73516.npz": "f0bb1b2556d93ed53c1090c8b561c820c98e189bb97bb6fd7a48f0d5d0ac096a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_loop_a54c80b9f550.npz": "b348ba2e7f5971d276093895dc6b1f80cfd767b09197746d2c989a67def8c83e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_out_f7eb87e54b66.npz": "4643da1c565d182f32fe92a10bd8ccdd39bfc50e11137c4114bba093c6c748ca",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_walk_loop_334b2199a597.npz": "3c6aeea26ace3387a1fa98895d7dccc4cf65e303d26fc70d5d800b49f9e6df18",
+      "FData/Content/ColdSteelData/Icons/ue_m24.png": "5a9e6ce2c7d5ecac80a6bb6b1195aef2877d0148616f296d367c3790bad51f32"
+    },
+    "reimport": {
+      "/Game/Weapons/M24/MotionMagazine20261027/SK_M24_MotionV9": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Hosts/SK_M24_MotionV9_139de5265671.fbx",
+      "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_m24": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_DropMag_m24_4f809545e736.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_AdvancedFront_ForIndependentGrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_AdvancedFront_ForIndependentGrip_df0ca58154aa.fbx",
+      "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_Base": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_Base_2b47251ab2d1.fbx",
+      "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegA": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegA_3263ad979004.fbx",
+      "/Game/Weapons/M24/Bipod20261029/SM_M24_Bipod_LegB": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_Bipod_LegB_4cc68785b9d9.fbx",
+      "/Game/Weapons/M24/CarbonSpine20261104/Meshes/SM_M24_CarbonSpine_Advanced": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Advanced_74c0cb34b16d.fbx",
+      "/Game/Weapons/M24/CarbonSpine20261104/Meshes/SM_M24_CarbonSpine_Native": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_CarbonSpine_Native_1868d6ce96f8.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_Default": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_Default_1ac022c25792.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_balanced": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_balanced_87ceb1364110.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_phantom": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_phantom_e9b4443ff9db.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_PistolGrip_stable": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_PistolGrip_stable_a937058ab0c8.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_ReceiverStock_Advanced": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Advanced_38a242313190.fbx",
+      "/Game/Weapons/M24/ReceiverGripRebuild20261031/Meshes/SM_M24_ReceiverStock_Native": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_ReceiverStock_Native_5cea3b74ba50.fbx",
+      "/Game/Weapons/M24/AdvancedAction20261029/Meshes/SM_M24_m24_advanced_action": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_action_eb41cde02706.fbx",
+      "/Game/Weapons/M24/AdvancedAction20261029/Meshes/SM_M24_m24_advanced_cheekrest": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_advanced_cheekrest_a624b1026dac.fbx",
+      "/Game/Weapons/M24/MotionMagazine20261027/SM_M24_m24_extended_mag_10": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_extended_mag_10_8fca07198a9d.fbx",
+      "/Game/Weapons/M24/IronSights20261027/SM_M24_m24_palma_iron": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_palma_iron_76e7c13481cf.fbx",
+      "/Game/Weapons/M24/RailSeats20261106/Meshes/SM_M24_m24_rail_seat_advanced": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_advanced_d1fec8f84b8d.fbx",
+      "/Game/Weapons/M24/RailSeats20261106/Meshes/SM_M24_m24_rail_seat_native": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_M24_m24_rail_seat_native_bd02bbf87b37.fbx",
+      "/Game/Weapons/M24/Tactical20261104/SM_blessed_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_blessed_laser_2e738114e0ff.fbx",
+      "/Game/Weapons/M24/Tactical20261104/SM_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_flashlight_4542bbf80e76.fbx",
+      "/Game/Weapons/M24/Tactical20261104/SM_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Parts/SM_laser_5640fd296305.fbx",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_in_32551f84c895.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_ads_out_b0622c65a669.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_aim_idle_95c5bf2e17ec.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_bipod_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_in_42ac6a3c1cbc.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_bipod_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_bipod_out_61c6a0c08ba9.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_cycle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_ddebb3315902.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_cycle_light": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_cycle_light_ac19e10cdf06.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_e147bc590ee1.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_draw_first_7dd9ad59873d.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_dryfire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_dryfire_beda0388ea75.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_af0b3ee8926e.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_ads_light": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_ads_light_f614705ae61d.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_cbba2cf5181d.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_last": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_last_f521d66f4569.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_fire_light": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_fire_light_b74b8fcd7031.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_freefall_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_freefall_loop_3043160b728e.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_holster_4c7a0f7b82e7.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_hybrid_off": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_off_5f0255b52508.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_hybrid_on": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_hybrid_on_b66941df650f.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_idle_3eb202064bea.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_ba57c8ff213f.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_inspect_xmag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_inspect_xmag_b7735d93e0be.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_loop_29d84346cba2.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jog_out_79b91f26f01f.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jump": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_29b3292b5524.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_jump_land": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_jump_land_e4f5d7e2e33b.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_01_753cfebb8010.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_02_f44853597c66.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_hit_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_hit_03_0b01991bf4af.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_01_e9a63aed1ed0.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_miss_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_miss_02_63b6eda58462.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_01_ed5c3822c7c3.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_hit_02_4ef7968baea0.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_01_aaf830baea5b.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_melee_modstock_miss_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_melee_modstock_miss_02_050eba087628.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_empty_03096e6b1846.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_f549b7216ba1.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_fast": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_0b631633a6df.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_fast_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_fast_empty_fb1b6afee861.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_eb33cca03dce.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_empty_3f18ff47accb.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_fast": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_ae191b529f66.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_reload_xmag_fast_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_reload_xmag_fast_empty_0d17e52ffd67.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_in_bd51e203757c.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_loop_bbf3470d4ce7.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_sprint_out_f5afe3e15f14.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_in_a7287fc73516.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_loop_a54c80b9f550.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_super_sprint_out_f7eb87e54b66.npz",
+      "/Game/Weapons/M24_MW19_20261223/Animations/A_M24_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Channels/A_M24_MW19_walk_loop_334b2199a597.npz",
+      "/Game/Weapons/M24/FireAudio20261104/S_M24_Fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Fire_b3bdb68544bd.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_down_8502792c7836.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_ads_up_312ae02e8874.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_disconnector_plr_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_disconnector_plr_01_a3514b10e676.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_drop_ca1b9b983f3e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_fire_suppressed": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_fire_suppressed_530ddfea8705.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hammer_plr_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hammer_plr_01_7efec556ce72.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hybrid_toggle_off": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_off_9979a30fbf27.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_hybrid_toggle_on": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_hybrid_toggle_on_9d84496d6b82.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_01_4e487be6583e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_02_cd1672131ede.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_03_9f515e438b7f.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_04_04c21d80ca97.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_05": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_05_c67dcbd43fbf.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_06": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_06_e5515a38c6af.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_07": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_07_829f305fa9d4.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_08": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_08_7acb24e64398.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltclose_8d51ce79ee62.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_boltopen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_boltopen_d793fe092120.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_end_2ab6ca682984.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_maghit_e3cbea2cf5dc.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magin_7a0acd12a016.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_magout_e64d22ee22dc.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_rotate_d060e6f61c9d.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_inspect_xmags_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_inspect_xmags_up_ec253f813685.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_01_83caf24697b1.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_mag_drop_ak_metal_concrete_02_0b85c703e4e6.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_01_156ae659dd10.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_02_4d569ea98d0e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_hit_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_hit_03_a008d274d31b.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_01_0690d42aa8ec.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_02_0d94718a3315.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_melee_swing_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_melee_swing_03_ecc39bcaaa01.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_97e93d1fbd55.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_boltclose_07119bb9e0c1.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_end_14880b2fd2c2.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_raise_first_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_raise_first_up_d77aa8c10297.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_bolt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_bolt_de0cdf7a12f4.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_boltl_bolt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_bolt_ff88cca68f93.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_boltl_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_boltl_grab_705e126fa99a.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_rechamber_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_rechamber_grab_db06a8f8f72d.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltclose_6919328ece28.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_boltopen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_boltopen_954f8e41053e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltclose_513ddd1c1ba7.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_boltopen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_boltopen_78f787f9b1f3.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_grab_c9700d09c43d.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_maghit_102cb9812631.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magin_efea9f1f575c.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_magout_435416daf599.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_up_be8c95c2c59b.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltclose_1fbe9a39f77b.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_boltopen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_boltopen_d6deb777f0f9.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_grab_dcee51c55f84.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_maghit_20ce18b8529a.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magin_6dcfe9d93265.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_magout_de9f82904cde.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_fast_xmags_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_fast_xmags_up_78d59282af5f.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_maghit_9ef790cf1154.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magin_c486a0b81ee3.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_magout_b6697abe6359.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_rotate_819024b81cf4.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_boltclose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltclose_b7ab318e00eb.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_boltopen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_boltopen_b41d64868be7.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_grab_570741023c2f.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_maghit_2100b18924a0.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magin_39c5152a5470.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_magout_2f6b62bfa17c.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_empty_xmags_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_empty_xmags_up_a00214e1ce2e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_end_61dbb39cd04b.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_end_f2c920dabd7b.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_maghit_cf74be80891f.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magin_821779a961af.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_magout_35463b204546.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_up_d91ff55ccd07.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_end_ae3661ba762e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_maghit_d826cda00211.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magin_a641fef9f95d.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_magout_b01e89e836da.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_fast_xmags_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_fast_xmags_up_d70c12b1f34a.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_maghit_b47ef7c67664.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magin_335b8063ca7e.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_magout_d51852fe8185.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_up_9b4ce160ff36.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_end_5bace5cf9576.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_maghit_61734be75fd9.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magin_8ce65c81b668.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_magout_7e72811ed6bf.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_reload_xmags_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_reload_xmags_up_02638b297ed3.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_switch1": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch1_b861e555bc15.wav",
+      "/Game/Weapons/M24_MW19_20261223/Audio/S_M24_MW19_switch2": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_MW19_switch2_d442a7e45be8.wav",
+      "/Game/Weapons/M24/FireAudio20261104/S_M24_Suppressed": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_8040c61eecbb.wav",
+      "/Game/Weapons/M24/FireAudio20261104/S_M24_Suppressed_Warm": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M24/Audio/S_M24_Suppressed_Warm_e73aaa1ea23e.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip.",
+  "builder": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py",
+  "revision": 2,
+  "previous": "8700ef99816c55780793819a1d43bd8c5265d9dbf06441b759a8c9e9ccd70022",
+  "selection": "WeaponMagazineDrop.cpp:70 and 73. M24 and M249 are disjoint definitions."
+}

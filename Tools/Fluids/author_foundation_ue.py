@@ -6,12 +6,35 @@ FLUID_FOUNDATION_STAGES may select templates,volume,liquid,water for resuming.
 """
 import json
 import os
+import sys
+import runpy
+import uuid
 from pathlib import Path
 
 import unreal
 
 PROJECT = Path(__file__).resolve().parents[2]
 SOURCE = PROJECT / 'SourceAssets' / 'FluidFoundation20260923'
+sys.path.insert(0, str(PROJECT / 'Tools/Build'))
+from ue_python_queue import require_ue_ticket
+require_ue_ticket(__file__)
+HOST = SOURCE / 'UEAuthoring'
+if (Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir())).resolve() != HOST
+        or (HOST / 'Content').resolve() != HOST / 'Content'):
+    raise RuntimeError('Foundation requires its unlinked private authoring host')
+RECEIPTS = HOST / 'Saved/FoundationAuthoring'
+RECEIPTS.mkdir(parents=True, exist_ok=True)
+if RECEIPTS.resolve() != RECEIPTS:
+    raise RuntimeError('Private authoring records required')
+REBUILD = PROJECT / 'SourceAssets/ProductionMasters_20261228/NatureSources/ENV-FLUID-R01/rebuild.py'
+
+
+def import_manifest(kind):
+    # Never read the historic absolute file paths or materialize simulation caches at source.
+    scratch = PROJECT / 'Work/FluidImports' / uuid.uuid4().hex
+    return runpy.run_path(str(REBUILD))['build'](scratch, (kind,), portable=False)[kind]
+
+
 DEST = '/Game/Fluids/Foundation'
 EAL = unreal.EditorAssetLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
@@ -28,7 +51,7 @@ def save(asset, origin):
         raise RuntimeError('Save failed: ' + asset.get_path_name())
     path = asset.get_path_name()
     SAVED.append(path)
-    (SOURCE / ('ue-' + STAGE + '-saved.json')).write_text(
+    (RECEIPTS / ('ue-' + STAGE + '-saved.json')).write_text(
         json.dumps(SAVED, indent=2), encoding='utf-8')
     print('FLUID_ASSET_SAVED ' + path, flush=True)
     return asset
@@ -145,7 +168,7 @@ def import_file(filename, folder, name, factory, options=None):
 
 
 def volume():
-    manifest = json.loads((SOURCE / 'Fire/bake-manifest.json').read_text(encoding='utf-8'))
+    manifest = import_manifest('fire')
     # The SVT factory names sequences from their filename prefix (fluid_data).
     svt = import_file(manifest['files'][0], DEST + '/Volumes', 'fluid_data',
                       unreal.SparseVolumeTextureFactory())
@@ -200,7 +223,7 @@ def volume():
 
 
 def liquid():
-    manifest = json.loads((SOURCE / 'Liquid/bake-manifest.json').read_text(encoding='utf-8'))
+    manifest = import_manifest('liquid')
     options = unreal.AbcImportSettings()
     options.set_editor_property('import_type', unreal.AlembicImportType.GEOMETRY_CACHE)
     conversion = options.get_editor_property('conversion_settings')

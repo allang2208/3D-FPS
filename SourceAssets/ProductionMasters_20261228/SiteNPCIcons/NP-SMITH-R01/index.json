@@ -1,0 +1,22 @@
+{
+  "id": "NP-SMITH-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 村庄铁匠 · D:/FPS3D/FPSGAME/SourceAssets/VillageBlacksmithNPC20261118",
+  "sources": [
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-SMITH-R01/head.json",
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-SMITH-R01/parts.json"
+  ],
+  "rebuild": [
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/geometry.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-SMITH-R01/parts.json\" \"Work/NPRebuild/NP-SMITH-R01/Geometry\"",
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/head_rebuild.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-SMITH-R01/head.json\" \"Work/NPRebuild/NP-SMITH-R01/Head\""
+  ],
+  "activeInputs": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-SMITH-R01/migration.json",
+  "instructions": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-SMITH-R01/README.md",
+  "packages": [
+    "/Game/Characters/VillageBlacksmithNPC20261118/Animations/A_Smith_StandingBreath",
+    "/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered",
+    "/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Body",
+    "/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Head",
+    "/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Outfit"
+  ],
+  "retention": "同批 Meshy 交付的未选 OBJ 和 FBX 已由正式 GLB + 原始贴图和 UV 降面母版承担全部当前用途。交付清单与下载脚本保留历史语义。70 个角色包未记录这两份头模为重导输入。没有替换角色或修改 UE。"
+}

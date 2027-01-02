@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "ST01",
+  "definition": "ue_apprentice_staff",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/ST01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/ST01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "e28f9f0debc3d671f644885c7354e29799dd6752748994cf0a5e32c0eb5babf7",
+  "result": "fe3a146841e9a443d8f00a7b23114836d61e8e76eab6af1d1680df71279fe396",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME ST01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/ST01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME ST01"
+}

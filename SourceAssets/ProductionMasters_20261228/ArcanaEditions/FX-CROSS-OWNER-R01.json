@@ -1,0 +1,82 @@
+{
+  "id": "FX-CROSS-OWNER-R01",
+  "name": "跨线公共供体与外链补录",
+  "scope": "合并已发布三线的实际引用与 9 处跨分支魔法引用，补录怪物和特效的一跳外部供体。区分历史路径、正式包、动态装备和未解析引用。只生成索引，不退役外部输入。",
+  "base": "ArcanaRetirement-20270101-1345 / FX-CORE-R01 · MO-SHARED-R01 · MG-CAST-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/README.md": "34e0cbedf77264c3ab9d652b0c1455257296b4385df1c1a5acfb60c989d1030c",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/branch.py": "b5bff7ee25089aa20dfc8eab359a265b39750c5f38bbf989a4b81a43e0ac9281",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/compose.py": "b909dbf4d89ad908c51c3c56f8e29e95e1ff4d3363a19b5f7e7ef274dcf7bf61",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/external.py": "736d471a3193e037f2f50aa90691a5856ecbd7d8dc386377e8fbd01a94d4474d",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Cross/sources.json": "bd567603f9440e6b771d63e55ffb017c7ebbb04ab8761cbdb0f3b0cd8c13e21d",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/ue_meta.py": "ea5f719087b5886809d31bb727fba7382a636600b23644794a611c868db233d5",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "inputs": "c5955b2cd034655a1b332f1cc14484ccf321b31bc5af0422b4633956aca3e3b5",
+  "payload": "90f317d8f1f0cdba61c41a7be5636c855689137c85a0c38295c77b7e55606040",
+  "records": 462,
+  "summary": {
+    "classes": {
+      "AnimBlueprint": 1,
+      "AnimSequence": 14,
+      "ControlRigBlueprint": 1,
+      "Material": 63,
+      "MaterialFunction": 1,
+      "MaterialInstanceConstant": 41,
+      "MaterialParameterCollection": 1,
+      "NiagaraSystem": 7,
+      "PhysicsAsset": 1,
+      "SkeletalMesh": 15,
+      "SkeletalMeshLODSettings": 10,
+      "Skeleton": 15,
+      "SoundAttenuation": 2,
+      "SoundCue": 1,
+      "SoundWave": 14,
+      "StaticMesh": 130,
+      "Texture2D": 47,
+      "TextureCube": 2,
+      "VoxelBuildPalette": 1
+    },
+    "external_names": 374,
+    "external_state": {
+      "map_name_present": 4,
+      "missing": 3,
+      "parsed": 367
+    },
+    "fx_external": 10,
+    "joined_state": {
+      "engine": 2,
+      "map_name_present": 4,
+      "missing": 3,
+      "parsed": 367,
+      "registered": 5344
+    },
+    "linked_to_fx": 8,
+    "magic_external_references": 9,
+    "monster_branches": 76,
+    "monster_resolved_in_fx": 48,
+    "monster_unmapped": 411,
+    "multi_consumer_candidates": 709,
+    "multiple_source_roots": 250,
+    "specializations": 121,
+    "spells": 17,
+    "versions": {
+      "[-6, 505, 0]": 4,
+      "[-7, 510, 0]": 9,
+      "[-7, 516, 0]": 2,
+      "[-7, 522, 0]": 6,
+      "[-8, 522, 1004]": 1,
+      "[-8, 522, 1009]": 10,
+      "[-8, 522, 1013]": 1,
+      "[-9, 522, 1016]": 1,
+      "[-9, 522, 1017]": 1,
+      "[-9, 522, 1018]": 332
+    }
+  },
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER FX-CROSS-OWNER-R01",
+  "prior_edition": "1214689fd4f2301a3f30834255505b75c07cec2de0e96405341f57f0b52fbe6e",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_candidate": "9c8429c5d39f5247d13a3c0b584fffd51cd1ba743d9afa0e0ab5da51e1bbbe02"
+}

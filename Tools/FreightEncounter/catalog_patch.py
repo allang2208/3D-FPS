@@ -44,20 +44,8 @@ def patch_document(data):
     result=copy.deepcopy(data);move_chest(result);return result
 
 def update_sources(project,root):
-    receipt=root/'Receipts/sources.json';receipt.parent.mkdir(parents=True,exist_ok=True)
-    saved=json.loads(receipt.read_text(encoding='utf8')) if receipt.exists() else []
-    for relative in SOURCES:
-        path=project/'SourceAssets'/relative
-        if not path.exists():continue
-        text=path.read_text(encoding='utf-8-sig');data=json.loads(text);result=patch_document(data)
-        if result==data:continue
-        backup=root/'Backups'/relative;backup.parent.mkdir(parents=True,exist_ok=True)
-        if not backup.exists():backup.write_text(text,encoding='utf8')
-        path.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
-        if relative not in saved:saved.append(relative)
-        receipt.write_text(json.dumps(saved,ensure_ascii=False,indent=2),encoding='utf8')
-    return saved
+    raise RuntimeError('Historical publisher BRN-ENCOUNTER-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py Work/BRN-ENCOUNTER-R01-Export')
 
-if __name__=='__main__':
-    project=Path(__file__).resolve().parents[2]
-    print('FREIGHT_SOURCES_SAVED '+str(len(update_sources(project,project/'SourceAssets/FreightEncounter20261014'))))
+
+if __name__ == "__main__":
+    raise SystemExit('Historical publisher BRN-ENCOUNTER-R01 retired. Offline recovery from the project root: python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-ENCOUNTER-R01/rebuild.py Work/BRN-ENCOUNTER-R01-Export')

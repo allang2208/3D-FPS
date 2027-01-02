@@ -20,8 +20,8 @@
 1. 在合法本机素材下按依赖顺序运行作者脚本：
    - Blender：`author_model.py`，然后 `ClawV10/author_fab_claw.py`；
    - Python：`finger_landmarks.py`（需在 `author_fab_claw.py` 之前）、`ClawV10/author_textures.py`、`ClawV10/author_scale_detail.py`、`HudV10/author_hud.py`。
-2. 根目录 `run_install.ps1` 执行 `install_current_ue.py`，依次运行共享法线 → `ClawV10/install_textures_ue.py` → `HudV10/install_hud_ue.py` → `ClawV10/install_fab_ue.py`。有编辑器时走批次桥，否则用后台 commandlet。
-3. 根目录 `run_build.ps1` 转到 `ClawV10/run_build.ps1`，执行后台原生构建。
+2. 从工程根按 [收束恢复说明](../../Tools/AssetHygiene/SourceConsolidation/Branches69/BRN-DRAGON-R01/README.md) 离线生成。另有正式发布需求时，根目录 `run_install.ps1 -Publish` 执行 `install_current_ue.py`，依次运行共享法线 → `ClawV10/install_textures_ue.py` → `HudV10/install_hud_ue.py` → `ClawV10/install_fab_ue.py`。仅走 V4.2 发布队列，受保护的编辑器和包不抢占。
+3. 根目录 `run_build.ps1` 转到 `ClawV10/run_build.ps1`，经 V4.2 构建 FPSGAMEEditor。
 
 ## 废案与公开边界
 

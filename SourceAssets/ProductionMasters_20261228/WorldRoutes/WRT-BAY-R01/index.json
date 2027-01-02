@@ -1,0 +1,20 @@
+{
+  "id": "WRT-BAY-R01",
+  "branch": "BAY",
+  "routes": {
+    "maps": [
+      "Content/GameMaps/L_CyberpunkApartment.umap"
+    ],
+    "release": "Project/SourceAssets/ApartmentCloseout_20261227/final.json"
+  },
+  "readers": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py"
+  ],
+  "sources": {
+    "Content/GameMaps/L_CyberpunkApartment.umap": "967111b718ab96d52b5189a9e5d1363f1ef76aa38e4eb1c60418c535dc191a2c",
+    "Project/SourceAssets/ApartmentCloseout_20261227/final.json": "9cef429a2eda4ec24f2dc1033d6b87c2b6b96b3fae9a6f92343529b648474a8c",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e"
+  }
+}

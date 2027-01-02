@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "CORE",
+  "definition": "CORE",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/catalog.py",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/CORE/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "7676c8498ba4ccfaca1eab6fe0764258c5fa72d604d6fd8cff773648c3ab38c5",
+  "result": "0f581895413df72e3541f73ce6049e29d644dcde28dcf723365cf13cb1274966",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME CORE",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/CORE/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME CORE"
+}

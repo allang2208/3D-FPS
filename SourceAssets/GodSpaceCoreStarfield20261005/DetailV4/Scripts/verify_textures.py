@@ -4,7 +4,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter
 from PIL import Image
 R=Path(__file__).resolve().parents[1];W=R.parent
-O=W/'BaselineV2/Authored/Textures';N=R/'Authored/Textures'
+O=W/'Authored/Textures';N=R/'Authored/Textures'
 report={'scope':'Offline source pixels and Python syntax only; not UE sampling, compilation, residency or visual acceptance','files':[],'comparisons':{}}
 for f in sorted(N.glob('*.png')):
     with Image.open(f) as im:

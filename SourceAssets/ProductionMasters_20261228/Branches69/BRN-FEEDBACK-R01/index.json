@@ -1,0 +1,99 @@
+{
+  "id": "BRN-FEEDBACK-R01",
+  "description": "喘息按 80 毫秒交叉循环、命中反馈和确认音按原采样率解码。保留许可、播放条件和旧保存说明。",
+  "inputs": {
+    "SourceAssets/PlayerExhaustion20261014/Panting_drewsimko_682882_hq.mp3": "c590e2ca01bd51998bd2d27e0826fab0c23ad4c2c2d9808276366ff3e8e7a80c",
+    "SourceAssets/PlayerHitFeedback20260914/hit.mp3": "b1a13021a26e5617b57585eb31405215b8239f25c59ceb5173a62fda9b787920",
+    "SourceAssets/UIConfirm20260914/confirm.mp3": "a6ec8674f904c4e4442186bee18c5e6b0434efda4eff4f9ff2195fee056bb56a"
+  },
+  "bindings": {
+    "/Game/Player/Exhaustion/S_ExhaustionPanting": {
+      "sha256": "eeddd1b8df8a7b2c74fb843e4a013b15508c764d59fef8fcec5855aac8b8e6fa",
+      "bytes": 231195
+    },
+    "/Game/Audio/PlayerHitFeedback20260914/S_Player_MonsterHit": {
+      "sha256": "7fac901b5cdbc9730e3d4e57381825cf4c7e407001c91ec30a1338c267393696",
+      "bytes": 29491
+    },
+    "/Game/Audio/UIConfirm20260914/S_Gunsmith_Confirm": {
+      "sha256": "ec230c26afb4b975f1170ff96e9ff6f140ee8ce5ff564e887432e47ba33df9fc",
+      "bytes": 55934
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h": {
+      "S_Player_MonsterHit": [
+        16
+      ]
+    },
+    "Project/Source/FPSGAME/FPSGAMECharacter.cpp": {
+      "S_Player_MonsterHit": [
+        485
+      ]
+    },
+    "Project/Source/FPSGAME/Movement/FPSExhaustionComponent.cpp": {
+      "S_ExhaustionPanting": [
+        16
+      ]
+    },
+    "Project/Source/FPSGAME/UI/M4GunsmithWidget.cpp": {
+      "S_Gunsmith_Confirm": [
+        28
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/DesertEagleSovereignPyre.h": {
+      "S_Player_MonsterHit": [
+        90
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/HK416HeavyHydraulic.h": {
+      "S_Player_MonsterHit": [
+        26
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/TimeSandEchoComponent.cpp": {
+      "S_Player_MonsterHit": [
+        34
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "audio": [
+    {
+      "mode": "pant",
+      "input": "SourceAssets/PlayerExhaustion20261014/Panting_drewsimko_682882_hq.mp3",
+      "master": "SourceAssets/PlayerExhaustion20261014/S_ExhaustionPanting.wav",
+      "wave": "S_ExhaustionPanting.wav",
+      "package": "/Game/Player/Exhaustion/S_ExhaustionPanting",
+      "sha256": "d7bf1cfcad611244876c2bc7c40a4c13c845063bdf7f2d0ee0fb37a4c2c3fe69",
+      "settings": {
+        "looping": true,
+        "volume": 1,
+        "compression_quality": 80,
+        "loading": "RetainOnLoad"
+      }
+    },
+    {
+      "mode": "direct",
+      "input": "SourceAssets/PlayerHitFeedback20260914/hit.mp3",
+      "master": "SourceAssets/PlayerHitFeedback20260914/S_Player_MonsterHit.wav",
+      "wave": "S_Player_MonsterHit.wav",
+      "package": "/Game/Audio/PlayerHitFeedback20260914/S_Player_MonsterHit",
+      "sha256": "0cdc912e0505bb5b960f01752eb9757956684cd44afcd021bc49b3170766f7b0",
+      "settings": {
+        "unchanged": true
+      }
+    },
+    {
+      "mode": "direct",
+      "input": "SourceAssets/UIConfirm20260914/confirm.mp3",
+      "master": "SourceAssets/UIConfirm20260914/S_Gunsmith_Confirm.wav",
+      "wave": "S_Gunsmith_Confirm.wav",
+      "package": "/Game/Audio/UIConfirm20260914/S_Gunsmith_Confirm",
+      "sha256": "9d22b9823404df58ee138f1a4582a475cc6bcfaf635aecc9aa3c661f25eaa95d",
+      "settings": {
+        "unchanged": true
+      }
+    }
+  ]
+}

@@ -1,6 +1,10 @@
-import unreal as u
-if u.get_editor_subsystem(u.LevelEditorSubsystem).is_in_play_in_editor():
-    u.EditorLevelLibrary.editor_end_play()
-    print('HASTE_RUNE_USER_AUTHORIZED_END_PLAY_REQUESTED')
-else:
-    print('HASTE_RUNE_EDITOR_ALREADY_IDLE')
+"""Retired publisher. Offline export to a new directory only."""
+def export_inputs():
+    from pathlib import Path
+    import sys, runpy
+    if "unreal" in sys.modules or len(sys.argv)!=2 or sys.argv[1].startswith("-"):
+        raise RuntimeError("Use system Python with a new output directory. No in-place publishing.")
+    project=Path(__file__).resolve().parents[2]
+    runpy.run_path(str(project / "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/rebuild.py"),run_name="__main__")
+if __name__=="__main__":
+    export_inputs()

@@ -1,0 +1,97 @@
+{
+  "id": "BRN-INSPECT-R01",
+  "description": "两份检视录音从工程外固定目录迁入独立相对入口，保留峰值时刻、淡入和原始来源。武器与生产工具共用。",
+  "inputs": {
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-INSPECT-R01/Original/武器划过空气-1.mp3": "bcc8071d47488d15fd8d83cc5cd5e9f64db0bc8a2b7871a4a2abbb8fb55d432a",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-INSPECT-R01/Original/武器划过空气-2.mp3": "4d846f97ca94a2cec9eb6b22921be2907f60f4072de0da96793927d67a11c508"
+  },
+  "bindings": {
+    "/Game/Audio/TwoHandInspect/S_TwoHandInspect_Air_01": {
+      "sha256": "aba658c6ce185b807b6bc0f9aefbf38aa17fddc114b2aa5e29369e52c7ca5b69",
+      "bytes": 76148
+    },
+    "/Game/Audio/TwoHandInspect/S_TwoHandInspect_Air_02": {
+      "sha256": "fbcd94643788021bac0e1a7fc21e53a395f3088965142a1cedf0708fcf486ea9",
+      "bytes": 58049
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Production/ProductionToolComponent.h": {
+      "TwoHandInspectAudio": [
+        9,
+        511
+      ]
+    },
+    "Project/Source/FPSGAME/Production/ProductionToolEquipment.cpp": {
+      "TwoHandInspectAudio": [
+        325
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/RuneSwordComponent.h": {
+      "TwoHandInspectAudio": [
+        14,
+        283
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/TwoHandInspectAudio.cpp": {
+      "S_TwoHandInspect_Air_01": [
+        7
+      ],
+      "S_TwoHandInspect_Air_02": [
+        8
+      ],
+      "TwoHandInspectAudio": [
+        1,
+        6,
+        11,
+        19,
+        31
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/TwoHandInspectAudio.h": {
+      "TwoHandInspectAudio": [
+        4,
+        11
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/WeaponOwnershipPreloadSubsystem.cpp": {
+      "TwoHandInspectAudio": [
+        80,
+        593
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "audio": [
+    {
+      "mode": "inspect",
+      "input": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-INSPECT-R01/Original/武器划过空气-1.mp3",
+      "master": "SourceAssets/TwoHandInspectAudio20261107/S_TwoHandInspect_Air_01.wav",
+      "wave": "S_TwoHandInspect_Air_01.wav",
+      "package": "/Game/Audio/TwoHandInspect/S_TwoHandInspect_Air_01",
+      "sha256": "203244160999e861c8325d5e73db303df8d4a5edac01a0f0a6ea3edc0bd2669d",
+      "settings": {
+        "looping": false,
+        "compression": "PCM",
+        "loading": "ForceInline",
+        "classFrom": "/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick",
+        "original": "资产/音效/武器划过空气-1.mp3"
+      }
+    },
+    {
+      "mode": "inspect",
+      "input": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-INSPECT-R01/Original/武器划过空气-2.mp3",
+      "master": "SourceAssets/TwoHandInspectAudio20261107/S_TwoHandInspect_Air_02.wav",
+      "wave": "S_TwoHandInspect_Air_02.wav",
+      "package": "/Game/Audio/TwoHandInspect/S_TwoHandInspect_Air_02",
+      "sha256": "d2569ab7c9e5d9563f84ab85903ba4a6f7e78de32b16d32c48c9d6c3e2b3c032",
+      "settings": {
+        "looping": false,
+        "compression": "PCM",
+        "loading": "ForceInline",
+        "classFrom": "/Game/Audio/WeaponHit20260916/S_MeleeHit_Quick",
+        "original": "资产/音效/武器划过空气-2.mp3"
+      }
+    }
+  ]
+}

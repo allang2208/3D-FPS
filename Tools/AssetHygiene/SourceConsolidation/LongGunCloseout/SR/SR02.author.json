@@ -1,0 +1,245 @@
+{
+  "job": "Published02SR02",
+  "root": "Work/LongGunCloseout-20270101/SR/",
+  "stock": {
+    "SM_SniperSkeleton_SVCH": {
+      "topology": {
+        "name": "SM_SniperSkeleton_SVCH",
+        "file": "SM_SniperSkeleton_SVCH.bin",
+        "slots": [
+          "MI_SSS26M_Weathered"
+        ],
+        "vertices": 7936,
+        "triangles": 15488,
+        "uv_sets": 2,
+        "bbox_min_cm": [
+          -1.98,
+          -22.245,
+          1.784
+        ],
+        "bbox_max_cm": [
+          0.98,
+          -3.1,
+          10.733
+        ]
+      },
+      "rebuilt": "1883575b0ab7b69ce688efd5cb987b9df165a03f1532494e579e4f658e8a7e40",
+      "reference": "1883575b0ab7b69ce688efd5cb987b9df165a03f1532494e579e4f658e8a7e40",
+      "max_delta": {
+        "points": 0.0,
+        "faces": 0.0,
+        "normals": 0.0,
+        "uv": 0.0,
+        "uv1": 0.0,
+        "slots": 0.0
+      }
+    }
+  },
+  "export": {
+    "fbx": {
+      "SK_SVCH_RealFoldingSights_SplitMuzzle.fbx": {
+        "reference": "58cfbbaf3cae5ec8894586bdff53342f7838aef4fb7d34e20e9f1caaa4a29cb9",
+        "rebuilt": "37dad59c39ca297cd9cfe18870901ab3bc2f8b89e42c6ddcb7aaa2640cbc5947",
+        "arrays": 526,
+        "tangent_max_abs": {}
+      }
+    },
+    "split": {
+      "material_slots": [
+        "MI_Manny_01",
+        "MI_Manny_02",
+        "KVInhibitor_PartA",
+        "KVInhibitor_PartB",
+        "KVInhibitor_barrel",
+        "KVInhibitor_mag",
+        "KVInhibitor_stock",
+        "bullet_338lp",
+        "SVCH_New_FactorySights",
+        "SVCH_FactoryMuzzle"
+      ],
+      "factory_muzzle_verts": 2681,
+      "factory_muzzle_polys": 3132,
+      "bare_barrel_verts": 334,
+      "barrel_other_polys": 7528,
+      "bolt_compensated_verts": 857,
+      "factory_muzzle_y_cm": [
+        75.2885,
+        81.6267
+      ],
+      "bare_barrel_y_cm": [
+        64.5156,
+        75.3589
+      ]
+    },
+    "bindings": "b3250ef7c7d7508af8a63d79154ac3e94e5e17335afdd1083e8165a1bd02e01c",
+    "clip_roles": 45,
+    "mounts": {
+      "frame": "WPN_root relative transform, mesh cm at 0.01 runtime scale",
+      "opposite_device_before_station_overrides": [
+        [
+          -0.01,
+          0.0,
+          0.0,
+          7.272e-05
+        ],
+        [
+          0.0,
+          0.01,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -0.01,
+          0.11399462
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod": [
+        [
+          0.009961946936107248,
+          -0.0,
+          -0.0008715579396594282,
+          -0.0060411317835593545
+        ],
+        [
+          0.0,
+          0.009999999999999998,
+          -0.0,
+          0.013019999999999993
+        ],
+        [
+          0.0008715579396594282,
+          0.0,
+          0.009961946936107248,
+          0.025450326653574974
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "sniper_zhiming": [
+        [
+          0.0,
+          -0.009961946936107248,
+          -0.0008715579396594282,
+          -0.008399698
+        ],
+        [
+          0.01,
+          0.0,
+          0.0,
+          0.609842476
+        ],
+        [
+          0.0,
+          -0.0008715579396594282,
+          0.009961946936107248,
+          0.061431048
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "sniper_heavy_suppressor": [
+        [
+          0.0,
+          -0.009961946936107248,
+          -0.0008715579396594282,
+          -0.008399698
+        ],
+        [
+          0.01,
+          0.0,
+          0.0,
+          0.609842476
+        ],
+        [
+          0.0,
+          -0.0008715579396594282,
+          0.009961946936107248,
+          0.061431048
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "resonance": {
+        "mesh": "/Game/Weapons/ResonanceGrip_20261220/Meshes/SM_HRX8M_SVD",
+        "route": 13,
+        "mount_translation": [
+          -1.44832166,
+          16.72841246,
+          2.25054079
+        ],
+        "quat": [
+          0.00044538,
+          4e-08,
+          -0.00024264,
+          0.99999987
+        ],
+        "idle": [
+          10.37259673,
+          33.80146139,
+          -4.3939562
+        ],
+        "aim": [
+          10.37259673,
+          33.80146139,
+          -4.3939562
+        ]
+      }
+    }
+  },
+  "stock_input_hashes": {
+    "fit.json": "b1660716501c62a335c980ac3d8cdfc2d9367ab7ba412d4c1c8e2a1316b312be",
+    "lmg201_v3_common.py": "cc8e961ef8250cf9177e15d12361a3233e219903690f7f7630833efffce6edb6",
+    "lmg201_v3_mikk.py": "a7e40bbfdc0d55f1f2410ba66475d8731efd3c9d7fe51cf4b24c3f78f584d767",
+    "lmg201_v3_uv_packer.py": "06c553eaf48fe91c2222615e68dfe635b7297ef7bbe029bfed8d606032fee251",
+    "nest.py": "063e7107038d52c1281a8f6174f0c0efeb9ea31922f7f0c5590ea623f0f07255",
+    "SSS26M_Production_HiLo_Master.blend": "248b654432b616982e8e5dc971ac367630e3edb476b2e4edc19eb84cc100d821",
+    "step3_assemble_4_sniper_bins.py": "6f7e8ff9f8f9fccc4ac8c2b5193759f1cf7524ee99aec4bd0f12083ab283e07d",
+    "stock.py": "5c98d15111c4cc8dffa248b499b688a36e258cca93b261b36082346392f2fbf5"
+  },
+  "model_input_hashes": {
+    "bolt_fit_recipe.json": "2d476856217d0968f57de77c162717bfbb0f3ab6d78687dabe3b9ab950402138",
+    "models.py": "c580e05343ba0420c6141cddb2395010417a1189b190daffae2a1cb6cc28ab9b",
+    "split_svch_factory_muzzle.py": "fc591613dbacea8709a6d75db3395a8c04d1e75c19ac62d42eb9ade6017d8ecf",
+    "SVCH_RealFoldingSights_Editable.blend": "0011d881ba3476a533b446d52585c8bbff515964ddbf17400038f34842b650a8"
+  },
+  "binding_input_hashes": {
+    "mounts.py": "f3091867fe3accafc2b3546393c0bdb0589bf5669decd2e3cc655f79db8dbd8a",
+    "ResonanceData.inl": "72733b15c2e367e7467c2ff31dee1965a841420e081c26d08887d9505d8079eb",
+    "ResonanceWindows.inl": "57cfdcfcedc0e892b6db9f6eb53fe2150c7ee294b24e6a6d23fc394fb839fe5e",
+    "resonance_export.json": "5f016c88fe081b98cfe205863f60307aeed2b06c7342b2ada5cb9b36f0e275d2",
+    "SVCHWeaponAssets.h": "7af507b20482a775568fbe28f16b756499d80e7695c5a86eca0bdbd478a7c7ea",
+    "TacticalDeviceComponent.cpp": "2df5f137e975cb21cb7110f11360307aeaf384ef910fb7e88370e0ec113502f0",
+    "tracks_manifest.json": "0bb1bc9ebcbfdd8f733f547085a00912463f3280ebc0680dfce7b37f62fae8bb",
+    "ue_import_receipt.json": "4932c7efa91e2a2a0f305d03d386fc4df2b205fa48cb9b9dbb7481e14d976cb3",
+    "UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076"
+  },
+  "tools": {
+    "rebuild.py": "4a339b3cefc5004f13ac8da2f1fe0f56f8fabc422f26f85fffeb2f0d448cc632",
+    "stock.py": "5c98d15111c4cc8dffa248b499b688a36e258cca93b261b36082346392f2fbf5",
+    "models.py": "c580e05343ba0420c6141cddb2395010417a1189b190daffae2a1cb6cc28ab9b",
+    "mounts.py": "f3091867fe3accafc2b3546393c0bdb0589bf5669decd2e3cc655f79db8dbd8a"
+  },
+  "command": "python -B -I -X utf8 Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/rebuild.py SR02 <fresh_name>",
+  "runtime_tested": false,
+  "scope": "Author geometry, contact mapping and placement only. No UE imports or historical deletion."
+}

@@ -1,3 +1,2 @@
-import runpy
-for label in ('jason','kaitlin'):
-    runpy.run_path('D:/FPS3D/FPSGAME/SourceAssets/KukriWindmillFlow20261026/save_assets.py',init_globals={'BODY_LABEL':label})
+# Archived save_all.py for BRN-KUKRI-R01. The original is retained in Originals.zip.
+raise RuntimeError('Historical writer retired. Export independent sources via python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-KUKRI-R01/rebuild.py Work/KukriExport in a clean directory. No project changes made.')

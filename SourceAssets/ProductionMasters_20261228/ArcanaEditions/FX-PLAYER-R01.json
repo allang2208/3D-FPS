@@ -1,0 +1,27 @@
+{
+  "id": "FX-PLAYER-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "玩家表现与战斗公共效果适用关系",
+  "scope": "按角色、战斗和界面入口保留护盾、闪电、枪火、弹壳、预加载和受击回退，分别记录供体与调用位置。",
+  "base": "FPSGAME / ArcanaRetirement-20270101-1345 / PLAYER",
+  "group": "Effects",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/README.md": "ae1b2d1941e13ee9a6811076e3bd478a8568bb0f1c51ad2d5cd281bc3cc246c4",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/author.py": "a323dacb860346c6759176a031e86276436debfd417cb6a62ae24f97c667dab8",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py": "eb3cb1ec951f3b2a3fb68f7e4fb812af4f9249c5de0aac4fdf6a081d89fbadab",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/compose.py": "be1574fe1a111f6b900b7cdb22e3b633e987e02bf67af71c4f7e47c6d1b38c5f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/routing.py": "703d271b627aac2b2e3939a7b845b738b87e40626159b6f345491d8794660c06",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/sources.json": "5c270d4cd71779d7d9d443b347c449909ceec8385bd8d6b578ca4f5850f62bc6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/ue_meta.py": "ea5f719087b5886809d31bb727fba7382a636600b23644794a611c868db233d5",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "8dc59bd67f3baad0ce42b508b8243cf563d1908a2c07f72928fa9284e019e190",
+  "inputs": "c3fc0979a97777b5a8aba5abc39b6cd29ce87fb783ed188004127f565445468f",
+  "records": 12,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER FX-PLAYER-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set.",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "7bec59da2716641473b959fc89dd3fc928292aca16e19e4e4e90036ee78a492e",
+  "revision": 2
+}

@@ -1,0 +1,31 @@
+{
+  "id": "BRN-OUTLINE-R01",
+  "kind": 14,
+  "title": "交互 · 轮廓与商店高亮",
+  "inputs": {
+    "Tools/ResidentInteraction/author_outline.py": "92d10b2c1ec2b3fa05004d7c80f0bdf93eca02a4f71aafe8ba445ecc32fbcfd4",
+    "Tools/ResidentInteraction/resident_outline.hlsl": "718ca4260b9336ead4c8c6ddedc2bd3f63b71ad08901d8422d3a01ea86e92945",
+    "Tools/ResidentInteraction/shop_highlights.hlsl": "24e2a0ed753ec89b9edfe952a424c430fafd3730b9ec5451f073cbd18b803fbf",
+    "Tools/ResidentInteraction/shop_highlights.py": "8ca9253028b0dc5ec6571f1b8e5d9fbdeaca79f63942f9a7d89a526e94d961fb"
+  },
+  "packages": {
+    "Characters/ResidentInteraction/M_ResidentFocusOutline.uasset": "eef135cb0b47da43761e75b845c6aea1162087f7dd0780c7211e1fffd5dbfd16",
+    "Characters/ResidentInteraction/M_ResidentShopHighlightResponse.uasset": "cfe2c34c518fc03b10d1edff6f17ebeb2f8a93890300e4f9e1b63b3c1939d2f6"
+  },
+  "shared": {
+    "FData/Content/Dungeons/StaffLiving20261002/ScenePolishV4/Materials/M_Staff_ContainerOutline_V4.uasset": "b4c7897a8fb274b3f544c50b53719f05d5c3912cf9a45b019b664f1e7c5081f9"
+  },
+  "consumers": [
+    "Project/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp",
+    "Project/Source/FPSGAME/UI/ResidentHighlightSubsystem.cpp",
+    "Project/Source/FPSGAME/WorldGeneration/VillageDefenseFocusVisual.cpp"
+  ],
+  "writers": [
+    "Tools/ResidentInteraction/author_outline.py",
+    "Tools/ResidentInteraction/shop_highlights.py"
+  ],
+  "authoring": [
+    "Tools/ResidentInteraction/author_outline.py",
+    "Tools/ResidentInteraction/shop_highlights.py"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "SM_AlchemyBody_LOD0": {
+    "file": "SM_AlchemyBody_LOD0.z",
+    "sha256": "78f4cff93f968440143e9e000e567d259d751d81a29c2266824eb6222b1c5991",
+    "members": 4,
+    "length": 9958594
+  },
+  "SM_AlchemyBody_LOD1": {
+    "file": "SM_AlchemyBody_LOD1.z",
+    "sha256": "e48c0e953f63eaf0a13b5a54ea574a9d95841c5d2e04ecb3cc7b0f7d78e56189",
+    "members": 4,
+    "length": 4688327
+  },
+  "SM_AlchemyBody_LOD2": {
+    "file": "SM_AlchemyBody_LOD2.z",
+    "sha256": "0e96bbc206e1a9c29c8d9407cc4db6330a8bf33051b5e27984a8a3ae6e60e159",
+    "members": 4,
+    "length": 2042945
+  },
+  "SM_AlchemyCentrifugeLid_LOD0": {
+    "file": "SM_AlchemyCentrifugeLid_LOD0.z",
+    "sha256": "5e7dc7499fa28cdff669eae546babedb9702ecb721bf371439ac0bff3a8ff6cf",
+    "members": 4,
+    "length": 278031
+  },
+  "SM_AlchemyCentrifugeLid_LOD1": {
+    "file": "SM_AlchemyCentrifugeLid_LOD1.z",
+    "sha256": "2e9e6843f9c5bd48836da0c025f421e2c6a494fef6728db6f5f872b34085cba1",
+    "members": 4,
+    "length": 147018
+  },
+  "SM_AlchemyCentrifugeLid_LOD2": {
+    "file": "SM_AlchemyCentrifugeLid_LOD2.z",
+    "sha256": "1c39dba62023e22488bf28b22f7d00d51835f7c0489820aba0a90639b501cb7e",
+    "members": 4,
+    "length": 68498
+  },
+  "SM_AlchemyCentrifugeRotor_LOD0": {
+    "file": "SM_AlchemyCentrifugeRotor_LOD0.z",
+    "sha256": "81e3b142c5a37b935d1b50fb8ff96b5be0d59ab777df373214dd5cf6f6138cca",
+    "members": 4,
+    "length": 3425220
+  },
+  "SM_AlchemyCentrifugeRotor_LOD1": {
+    "file": "SM_AlchemyCentrifugeRotor_LOD1.z",
+    "sha256": "c9378c1a8055478c61884e4f4c88fac3ac5d5eecb273da8281e464addd9f920c",
+    "members": 4,
+    "length": 1501140
+  },
+  "SM_AlchemyCentrifugeRotor_LOD2": {
+    "file": "SM_AlchemyCentrifugeRotor_LOD2.z",
+    "sha256": "1bc7034b89f4ae9fa96e28bef52f09826d3dbdd2b14f5855f9e8bd75ac70687d",
+    "members": 4,
+    "length": 807389
+  },
+  "SM_PotionWorkbench_LOD0": {
+    "file": "SM_PotionWorkbench_LOD0.z",
+    "sha256": "837e86da02f65819448a1d792c2c14d60d6b554b27935f567f797a208cfe3e3a",
+    "members": 4,
+    "length": 14710263
+  },
+  "SM_PotionWorkbench_LOD1": {
+    "file": "SM_PotionWorkbench_LOD1.z",
+    "sha256": "06f4411f836acc45df4f652b99a9d91774f8120eb7a529987e52c18640edb71e",
+    "members": 4,
+    "length": 6710904
+  },
+  "SM_PotionWorkbench_LOD2": {
+    "file": "SM_PotionWorkbench_LOD2.z",
+    "sha256": "70cbfd319fc8a08e47e61a11a0fa1ce141fdc275069774f6dcf3b59f908b671a",
+    "members": 4,
+    "length": 2970593
+  }
+}

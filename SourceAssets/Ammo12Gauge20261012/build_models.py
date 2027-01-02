@@ -5,8 +5,9 @@ import bpy, math, json
 from pathlib import Path
 from mathutils import Vector
 
-OUT=Path(__file__).parent/'Models'
-OUT.mkdir(exist_ok=True)
+import uuid
+OUT = Path(__file__).resolve().parents[2]/'Work/WRT-AMMO-R01'/uuid.uuid4().hex/'Models'
+OUT.mkdir(exist_ok=False, parents=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 scene.unit_settings.system='METRIC';scene.unit_settings.scale_length=.01

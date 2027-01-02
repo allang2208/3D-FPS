@@ -1,17 +1,9 @@
-﻿param([string]$Receipt='pipeline-before')
+﻿param([ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Receipt='pipeline-before')
 $ErrorActionPreference='Stop'
-$furnitureProject='D:/FPS3D/FPSGAME'
-$furnitureWork=Join-Path $furnitureProject 'SourceAssets/KaitlinFurniture20261024'
-$furnitureGate=[Threading.Mutex]::new($false,'Local\CodexUeMcp-Port-8000')
-$furnitureHeld=$false
-try {
-    try {$furnitureHeld=$furnitureGate.WaitOne()} catch [Threading.AbandonedMutexException] {$furnitureHeld=$true}
-    $furnitureLog=Join-Path $furnitureWork ($Receipt+'.log')
-    & 'E:/Program Files (x86)/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe' (Join-Path $furnitureProject 'FPSGAME.uproject') '-run=FurnitureBodyDiagnosis' ('-Out='+(Join-Path $furnitureWork ($Receipt+'.json'))) '-unattended' '-nop4' '-nosplash' '-nosound' '-nullrhi' ('-abslog='+$furnitureLog) *> ($furnitureLog+'.stdout.txt')
-    $furnitureExit=$LASTEXITCODE
-    Get-Content -LiteralPath ($furnitureLog+'.stdout.txt') -Tail 5
-    exit $furnitureExit
-} finally {
-    if($furnitureHeld){$furnitureGate.ReleaseMutex()}
-    $furnitureGate.Dispose()
-}
+$project=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+$queue=Join-Path $project 'Tools/Build'
+$folder=Join-Path $project ('Work/PLR-KAIT-R01/Furniture-'+[guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $folder | Out-Null
+$output=Join-Path $folder ($Receipt+'.json')
+Write-Output $output
+& (Join-Path $queue 'Invoke-UEHeavy.ps1') -CommandletArguments @('-run=FurnitureBodyDiagnosis',('-Out='+$output),'-nullrhi') -AssetMutex -AllEditors

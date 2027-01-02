@@ -1,3 +1,7 @@
+# V9 历史资料
+
+现役母版见 [V10 独立入口](../BareSkinV10_20261226/Independent.md)，[离线取用及分界](../../Tools/AssetHygiene/SourceConsolidation/PlayerSources/PLR-HANDS-R01/README.md)。原 D 盘备份地址已失效，以本轮逐件归档索引和 Y 盘 HandMaster 为准。下面是旧版制作原文，禁止回放历史安装。
+
 # Bare skin V9 rollout (2026-10-17)
 
 Record: `Docs/Characters/bare-skin-v9-rollout-20261017.md`. Source of truth for the surface: `SourceAssets/BareSkinV9M4_20261017/`.

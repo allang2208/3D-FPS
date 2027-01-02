@@ -1,0 +1,925 @@
+diff --git a/SourceAssets/JingangRune20261006/catalog_extension.py b/SourceAssets/JingangRune20261006/catalog_extension.py
+--- a/SourceAssets/JingangRune20261006/catalog_extension.py
++++ b/SourceAssets/JingangRune20261006/catalog_extension.py
+@@ -1,50 +1,10 @@
+-"""One legendary rune; existing parts and player saves stay owned by their current transactions."""
+-# Apply the shared workbench copy standard when publishing catalogs.
+-from pathlib import Path as _WorkbenchCopyPath
+-import runpy as _workbench_copy_runpy
+-_workbench_copy_root = next(p for p in _WorkbenchCopyPath(__file__).resolve().parents if (p / 'FPSGAME.uproject').exists())
+-_apply_workbench_copy = _workbench_copy_runpy.run_path(str(_workbench_copy_root / 'SourceAssets/WorkbenchCopy20261101/copy_rules.py'))['apply_for_target']
+-
+-from pathlib import Path
+-import json
+-P=Path(__file__).resolve().parent;ROOT=P.parents[1];DATA=ROOT/'Content/ColdSteelData'
+-UE='/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006'
+-OPTION={'id':'jingang_rune','name':'金刚符文','tier':'legendary','weapons':['ue_xuanchi_zhenyue'],
+- 'description':'玄螭镇岳专属。金刚经行草鎏入剑脊，随生命状态显现三种光纹。',
+- 'stats':{'jingang_bonus':.25,'jingang_high_threshold':.7,'jingang_low_threshold':.3,'jingang_leech_seconds':10,'jingang_leech_ratio':.1},
+- 'special_effects':[
+-  '高血量 · 生命≥70%｜物理伤害、魔法伤害提高25%。',
+-  '中血量 · 30%≤生命<70%｜攻击速度提高25%，技能冷却缩减25%。',
+-  '低血量 · 生命<30%｜双防、双伤、攻速与冷却缩减均变为50%，替代上述加成，不额外叠加。',
+-  '攻击吸血｜进入低血量获得10秒吸血，实际攻击伤害的10%转化为生命；低血量攻击命中刷新至10秒，回血脱离低血量保留剩余时间。',
+-  '解除｜切换武器或卸下符文，立即清除全部加成及吸血。'],
+- 'effects':[
+-  {'text':'持握时物理防御、魔法防御+25%','benefit':1},
+-  {'text':'生命值 ≥70%：物理伤害、魔法伤害+25%','benefit':1},
+-  {'text':'生命值 ≥30% 且 <70%：攻击速度+25%，技能冷却缩减 25%','benefit':1},
+-  {'text':'生命值 <30%：物理／魔法防御、物理／魔法伤害、攻击速度、技能冷却缩减均为+50%','benefit':1},
+-  {'text':'进入低血量获得10秒攻击吸血，实际伤害的10%转化为生命；低血量攻击命中刷新至10秒','benefit':1},
+-  {'text':'回血离开低血量保留剩余吸血时间；切换武器或卸下符文立即失去全部效果','benefit':0}]}
+-STATES=[
+- ('jingangHigh','金刚·无住','應無所住，而生其心。生命≥70%：物理／魔法防御提高25%，物理／魔法伤害提高25%。'),
+- ('jingangMiddle','金刚·如如','不取於相，如如不動。生命≥30%且<70%：物理／魔法防御提高25%，攻击速度提高25%，技能冷却缩减25%。'),
+- ('jingangLow','金刚·破相','凡所有相，皆是虛妄。生命<30%：物理／魔法防御、物理／魔法伤害、攻击速度提高50%，技能冷却缩减50%。'),
+- ('jingangLeech','金刚·返照','攻击造成的实际伤害有10%转化为生命。进入低血量触发10秒，低血量攻击命中刷新；离开低血量保留剩余时间，切武器立即解除。')]
+-def update(file,fn):
+-    raw=file.read_bytes();value=json.loads(raw.decode('utf-8-sig'));fn(value)
+-    b=P/'Before'/file.relative_to(ROOT);b.parent.mkdir(parents=True,exist_ok=True)
+-    if not b.exists():b.write_bytes(raw)
+-    if file.read_bytes()!=raw:raise RuntimeError('Concurrent edit '+str(file))
+-    file.write_text(json.dumps(_apply_workbench_copy(file, value),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+-def install():
+-    def options(root):
+-        slot=next(x for x in root['columns'] if x['key']=='blade_2')
+-        slot['options']=[x for x in slot['options'] if x['id']!='jingang_rune']+[OPTION]
+-    update(DATA/'melee-gunsmith.json',options)
+-    def status(root):
+-        ids={x[0] for x in STATES}
+-        root['effects']=[x for x in root['effects'] if x['type'] not in ids]+[
+-          {'type':key,'icon':'金','name':name,'kind':'buff','group':'weapon','color':'E9BD67','description':description}
+-          for key,name,description in STATES]
+-    update(DATA/'status_effects.json',status)
+-if __name__=='__main__':install()
++"""Retired publisher. Offline export to a new directory only."""
++def export_inputs():
++    from pathlib import Path
++    import sys, runpy
++    if "unreal" in sys.modules or len(sys.argv)!=2 or sys.argv[1].startswith("-"):
++        raise RuntimeError("Use system Python with a new output directory. No in-place publishing.")
++    project=Path(__file__).resolve().parents[2]
++    runpy.run_path(str(project / "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/rebuild.py"),run_name="__main__")
++if __name__=="__main__":
++    export_inputs()
+diff --git a/SourceAssets/ZhenmoRune20261005/catalog_extension.py b/SourceAssets/ZhenmoRune20261005/catalog_extension.py
+--- a/SourceAssets/ZhenmoRune20261005/catalog_extension.py
++++ b/SourceAssets/ZhenmoRune20261005/catalog_extension.py
+@@ -1,47 +1,10 @@
+-"""Idempotent catalog contribution: one exclusive legendary rune, no save rewrite."""
+-# Apply the shared workbench copy standard when publishing catalogs.
+-from pathlib import Path as _WorkbenchCopyPath
+-import runpy as _workbench_copy_runpy
+-_workbench_copy_root = next(p for p in _WorkbenchCopyPath(__file__).resolve().parents if (p / 'FPSGAME.uproject').exists())
+-_apply_workbench_copy = _workbench_copy_runpy.run_path(str(_workbench_copy_root / 'SourceAssets/WorkbenchCopy20261101/copy_rules.py'))['apply_for_target']
+-
+-from pathlib import Path
+-import json
+-P=Path(__file__).resolve().parent
+-ROOT=P.parents[1]
+-DATA=ROOT/'Content/ColdSteelData'
+-UE='/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005'
+-OPTION={
+- 'id':'zhenmo_rune','name':'镇魔符文','tier':'legendary',
+- 'weapons':['ue_xuanchi_zhenyue'],
+- 'description':'镇岳专属传说符文。八卦镇印与凌厉篆符交织，折锋金线沿剑脊贯通。',
+- 'special_effects':[
+-  '暴击触发｜攻击暴击展开镇魔阵，持续15秒；再次暴击刷新时间，效果不叠加。',
+-  '镇魔阵｜随玩家移动，半径15米。阵内怪物受到的全部伤害提高25%，移动速度降低50%；离阵即解除。'],
+- 'effects':[
+-  {'text':'暴击率+25%','benefit':1},
+-  {'text':'攻击暴击触发镇魔阵，持续15秒；重复触发刷新，不叠加','benefit':1},
+-  {'text':'阵法随玩家移动，半径15米','benefit':1},
+-  {'text':'阵内怪物受到的全部伤害+25%','benefit':1},
+-  {'text':'阵内怪物移动速度-50%；离阵即解除','benefit':1}],
+- 'stats':{'critical_chance_add':25,'zhenmo_seconds':15,'zhenmo_radius_cm':1500,
+-          'zhenmo_damage_taken_bonus':.25,'zhenmo_slow':.5}}
+-def update(file,fn):
+-    original=file.read_bytes();value=json.loads(original.decode('utf-8-sig'));fn(value)
+-    before=P/'Before'/file.relative_to(ROOT);before.parent.mkdir(parents=True,exist_ok=True)
+-    if not before.exists():before.write_bytes(original)
+-    if file.read_bytes()!=original:raise RuntimeError('Concurrent edit: '+str(file))
+-    file.write_text(json.dumps(_apply_workbench_copy(file, value),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+-def install():
+-    def options(root):
+-        slot=next(x for x in root['columns'] if x['key']=='blade_2')
+-        for row in slot['options']:
+-            if row['id'] in ('auspicious_cloud_rune','mountain_rune'):row['tier']='special'
+-        slot['options']=[x for x in slot['options'] if x['id']!='zhenmo_rune']+[OPTION]
+-    update(DATA/'melee-gunsmith.json',options)
+-    def status(root):
+-        root['effects']=[x for x in root['effects'] if x['type']!='zhenmoField']+[
+-          {'type':'zhenmoField','icon':'☯','name':'镇魔八卦阵','kind':'buff','group':'weapon',
+-           'color':'E2B653','description':'暴击展开随身八卦阵，半径15米；阵内怪物承伤提高25%，移动速度降低50%。持续15秒，暴击刷新。'}]
+-    update(DATA/'status_effects.json',status)
+-if __name__=='__main__':install()
++"""Retired publisher. Offline export to a new directory only."""
++def export_inputs():
++    from pathlib import Path
++    import sys, runpy
++    if "unreal" in sys.modules or len(sys.argv)!=2 or sys.argv[1].startswith("-"):
++        raise RuntimeError("Use system Python with a new output directory. No in-place publishing.")
++    project=Path(__file__).resolve().parents[2]
++    runpy.run_path(str(project / "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/rebuild.py"),run_name="__main__")
++if __name__=="__main__":
++    export_inputs()
+diff --git a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/prepare_install.py b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/prepare_install.py
+--- a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/prepare_install.py
++++ b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/prepare_install.py
+@@ -9,5 +9,4 @@
+ ROOT = Path(__file__).resolve().parent.parent
+ PLAN = ROOT / 'Plan'
+-CAT = ROOT.parent / 'DungeonFacilityFlow20261007' / 'Config' / 'catalog.json'
+ ROOMS = ('ShoredBreach', 'AbandonedIncineratorHall', 'AbandonedFlueGasStation')
+ FLICKER = '/Game/UndergroundTunnel/Materials/Functions/M_LF_Flicker.M_LF_Flicker'
+@@ -59,37 +58,28 @@
+ 
+ 
+-R2 = json.loads((ROOT / 'Plan' / 'round2.json').read_text('utf8')) if (ROOT / 'Plan' / 'round2.json').exists() else {}
+-R2RECEIPT = json.loads((ROOT / 'Receipts' / 'round2-assets.json').read_text('utf8')) if (ROOT / 'Receipts' / 'round2-assets.json').exists() else {}
+-R2MATS = R2RECEIPT.get('materials', {}) if R2RECEIPT.get('stage') == 'assets_saved' else {}
+-SOOT_ENABLED = False
+-CHARRED_MASONRY = False
++R2 = json.loads((PLAN / 'round2.json').read_text('utf8'))
+ KEEP_PUDDLES = False
+ GRADE_ROOM_VOLUMES = True  # flip after the FPSGAMEEditor/FPSGAME binaries with optional post_process fields are built
+-R5 = json.loads((ROOT / 'Plan' / 'round5.json').read_text('utf8')) if (ROOT / 'Plan' / 'round5.json').exists() else {}
+-R5RECEIPT = json.loads((ROOT / 'Receipts' / 'round5-assets.json').read_text('utf8')) if (ROOT / 'Receipts' / 'round5-assets.json').exists() else {}
++R5 = json.loads((ROOT / 'Plan' / 'round5.json').read_text('utf8'))
++R5RECEIPT = json.loads((ROOT / 'Receipts' / 'round5-assets.json').read_text('utf8'))
+ # Reference grade (UndergroundTunnel PostProcess_Main: T_LUT_Grading, cool desaturated midtones, lifted shadows, film grain), at partial strength.
+ GRADE = {'color_grading_lut': '/Game/UndergroundTunnel/Textures/Effects/T_LUT_Grading.T_LUT_Grading', 'color_grading_intensity': 0.6,
+          'saturation_midtones': [0.88, 0.9, 1.0, 1.0], 'offset_shadows': [0.006, 0.007, 0.009, 0.0], 'film_grain': 0.18, 'local_exposure_shadow_contrast': 0.8}
+-R4 = json.loads((ROOT / 'Plan' / 'round4.json').read_text('utf8')) if (ROOT / 'Plan' / 'round4.json').exists() else {}
+-ASH_GREY = json.loads((ROOT / 'Receipts' / 'round4-assets.json').read_text('utf8')).get('ash', {}) if (ROOT / 'Receipts' / 'round4-assets.json').exists() else {}
+-R3 = json.loads((ROOT / 'Plan' / 'round3.json').read_text('utf8')) if (ROOT / 'Plan' / 'round3.json').exists() else {}
++R4 = json.loads((ROOT / 'Plan' / 'round4.json').read_text('utf8'))
++ASH_GREY = json.loads((ROOT / 'Receipts' / 'round4-assets.json').read_text('utf8')).get('ash', {})
++R3 = json.loads((ROOT / 'Plan' / 'round3.json').read_text('utf8'))
+ EMERGENCY_BULB = '/Game/Dungeons/TunnelStyleIncinerator20261111/Materials/MI_TS_EmergencyBulb.MI_TS_EmergencyBulb'
+ 
+ 
+-def main():
++def assemble(catalog):
+     receipt = json.loads((ROOT / 'Receipts' / 'assets.json').read_text('utf8'))
+     if receipt.get('stage') != 'assets_saved':
+         raise SystemExit('assets not saved yet')
+     mats = receipt['materials']
+-    catalog = json.loads(CAT.read_text('utf8'))
+-    # Always derive the plan from the catalog WITHOUT this layer; reading the applied catalog compounded
+-    # the grade (saturation x0.8 per reinstall) and re-classified already-warmed lights.
+-    import runpy
+-    recipe = runpy.run_path(str(ROOT / 'recipe.py'))
+-    contract = runpy.run_path(str(CAT.parents[1] / 'restore_entry_recipe.py'))['contract_hash']
+-    if catalog.get(recipe['MARK']) == recipe['REVISION']:
+-        catalog = recipe['revert'](catalog, contract)
++    masonry = json.loads((ROOT / 'Receipts' / 'round3b-assets.json').read_text('utf8'))
++    if masonry.get('stage') != 'saved' or masonry['masonry'] not in receipt['meshes'].values():
++        raise ValueError('Review Round 3b masonry before assembling')
+     mods = {m['id']: m for m in catalog['modules']}
+-    props = json.loads((PLAN / 'props.json').read_text('utf8')) if (PLAN / 'props.json').exists() else {}
++    props = json.loads((PLAN / 'props.json').read_text('utf8'))
+     out = {'revision': 'tunnel_style_incinerator_20261111', 'materials': mats, 'modules': {}}
+     for rid in ROOMS:
+@@ -134,8 +124,4 @@
+         for i, d in enumerate(plan.get('stains', [])):
+             actors.append(decal('TunnelStyle.%s.Rust%d' % (rid, i), mats['rust_decal'], d, 2, 0.012, pitch=d['pitch']))
+-        soot_mat = R2MATS.get('MI_TS_Decal_SootBurnt', mats['soot_decal'])
+-        # 2026-11-12 review: the furnace soot (burnt-wall) decals looked wrong and were removed.
+-        for i, d in enumerate(plan.get('soot', []) if SOOT_ENABLED else []):
+-            actors.append(decal('TunnelStyle.%s.Soot%d' % (rid, i), soot_mat, d, 3, 0.008, pitch=d['pitch']))
+         for p in props.get(rid, []):
+             parts.append(p)
+@@ -157,14 +143,10 @@
+             assets.update(s['slots'].values())
+         assets.add(FLICKER)
+-        r2_removed = [c['index'] for c in (R2.get(rid, {}).get('light_removals', []) if R2MATS else [])]
++        r2_removed = [c['index'] for c in (R2[rid].get('light_removals', []))]
+         lights = light_changes(module, r2_removed)
+         extra = {'light_removals': [], 'part_updates': []}
+-        r2 = R2.get(rid) if R2MATS else None
++        r2 = R2[rid]
+         if r2:
+-            # Round 2 (2026-11-12): Quixel ash/oil/cracks, wall water/damp/peel, charred furnace brick, dead/failing/emergency lamps.
+-            for s in shells:
+-                # 2026-11-12 review: the charred-brick scan read as burnt mush; masonry keeps the reference brick.
+-                if CHARRED_MASONRY and s['source'].split('.')[0].endswith('_FurnaceMasonry'):
+-                    s['slots']['0'] = full(R2MATS['MI_TS_Masonry_CharredBrick2L'])
++            # Scanned ash, oil, cracks, water, damp and peeling paint. Round 3b owns the masonry.
+             for d in r2['runtime_actors']:
+                 d = dict(d, type='decal')
+@@ -223,8 +205,7 @@
+         out['modules'][rid] = {'shells': shells, 'parts': parts, 'runtime_actors': actors, 'lights': lights,
+                                'atmosphere_sites': haze, 'runtime_actor_updates': pp, 'assets': sorted(assets), **extra}
+-    (ROOT / 'Config' / 'install-plan.json').write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding='utf8')
+-    print(json.dumps({k: {kk: len(vv) for kk, vv in v.items()} for k, v in out['modules'].items()}, indent=1))
++    return out
+ 
+ 
+ if __name__ == '__main__':
+-    main()
++    raise SystemExit('Run run_background.ps1 without arguments to regenerate offline. No direct installation.')
+diff --git a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/import_quixel.py b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/import_quixel.py
+--- a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/import_quixel.py
++++ b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/import_quixel.py
+@@ -8,4 +8,8 @@
+ from pathlib import Path
+ import unreal as u
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -209,5 +213,12 @@
+         if row.get('action') == 'download' and not row['path'].endswith('_exr.zip'):
+             downloads[Path(row['path']).parent.name] = row
++    # Restrict this historical import pass to the approved local scans, even if
++    # an older download is restored to Sources. Never descend into a junction.
++    approved = frozenset(('1524e0fe', '1b831362', '23db3419', '28e3f016', '2d4d3427', '33b85665', '3c36623d', '45c982ce', '6f27bd7a', '74f01085', '8db4e28d', 'b6fa708c', 'baa6e27c', 'c8978e52', 'cf013e62', 'd4552a83', 'd91bfe39'))
+     for folder in sorted(SOURCES.iterdir()):
++        if folder.name.rsplit('-', 1)[-1] not in approved:
++            continue
++        if folder.resolve() != folder or not folder.is_dir():
++            raise RuntimeError('Unexpected scan root: ' + str(folder))
+         row = downloads.get(folder.name)
+         if not row:
+diff --git a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/build_round2.py b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/build_round2.py
+--- a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/build_round2.py
++++ b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/build_round2.py
+@@ -1,7 +1,10 @@
+-"""UE: round-2 realism assets (2026-11-12): masks, a surface-in-decal material, wall/soot/damp instances,
+-charred-brick furnace masonry on the reference two-layer master. Saves only packages under BASE."""
++"""UE: Round 2 masks and wet/damaged surfaces. Round 3b supplies the approved furnace masonry."""
+ import json, math, runpy, traceback
+ from pathlib import Path
+ import unreal as u
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -115,6 +118,4 @@
+              'patch1': tex('T_TS_PatchMask1.png', 'T_TS_PatchMask1', 'mask'),
+              'patch2': tex('T_TS_PatchMask2.png', 'T_TS_PatchMask2', 'mask')}
+-    ormh = tex('T_TS_CharredBricks_ORMH.png', 'T_TS_CharredBricks_ORMH', 'linear')
+-    plume = u.load_asset(BASE + '/Textures/T_TS_SootPlumeMask')
+     peel = 'FlakedPaintWall_1524e0fe'
+     master = surface_decal_master({'BaseColor': quixel(peel, 'BaseColor'), 'Normal': quixel(peel, 'Normal'), 'Roughness': quixel(peel, 'Roughness'), 'Mask': masks['patch1']})
+@@ -130,27 +131,9 @@
+     surf('MI_TS_Decal_PeelPaint', peel, masks['patch1'], 1.4)
+     surf('MI_TS_Decal_CrackedPlaster', 'CrackedPaintedPlaster_d91bfe39', masks['patch2'], 1.6)
+-    surf('MI_TS_Decal_SootBurnt', 'BurntWall_6f34eae3', plume, 2.4, tint=(0.55, 0.52, 0.5, 1), strength=1.25, normal=0.6)
+     mats['MI_TS_Decal_RisingDamp'] = BA['mi']('MI_TS_Decal_RisingDamp', P + 'Master/M_Decal_Basic', {'Transition Phase': 0.5, 'Roughness': 0.55},
+                                              {'Tint': (0.33, 0.30, 0.26, 1)}, {'Mask': masks['damp'].get_path_name(), 'Grunge': T + 'Blends/T_Blend_Leaks01a'}).get_path_name()
+-    # Furnace refractory: reference brick/plaster two-layer, layer A = scanned charred bricks (1 m scan).
+-    mats['MI_TS_Masonry_CharredBrick2L'] = BA['copy_reference_mi']('MI_TS_Masonry_CharredBrick2L', 'MI_Env_BrickWall01a',
+-        textures={'Albedo A': quixel('CharredBricks_cd1c98ff', 'BaseColor').get_path_name(), 'Normal A': quixel('CharredBricks_cd1c98ff', 'Normal').get_path_name(),
+-                  'ORMH A': ormh.get_path_name()}).get_path_name()
+     out['materials'] = mats
+     out['stage'] = 'materials_saved'
+     rec()
+-    # Masonry copy with 100 cm per UV for the 1 m brick scan; the vertex paint stays the same rule.
+-    shells = json.loads((ROOT / 'Config' / 'shells.json').read_text('utf8'))
+-    spec = dict(shells['AbandonedIncineratorHall']['/Game/Dungeons/IncineratorHall20260929/Meshes/SM_Incinerator_FurnaceMasonry'])
+-    spec['texel_cm'] = 100
+-    catalog = json.loads((ROOT.parent / 'DungeonFacilityFlow20261007' / 'Config' / 'catalog.json').read_text('utf8'))
+-    hall = next(m for m in catalog['modules'] if m['id'] == 'AbandonedIncineratorHall')
+-    part = next(p for p in hall['parts'] if 'FurnaceMasonry' in p['mesh'])
+-    src = (part.get('tunnel_style_original') or {}).get('mesh', part['mesh']).split('.')[0]
+-    built = BA['receipt']['materials'] = json.loads((ROOT / 'Receipts' / 'assets.json').read_text('utf8'))['materials']
+-    built = dict(built)
+-    built['masonry'] = mats['MI_TS_Masonry_CharredBrick2L']
+-    BA['process_shell']('AbandonedIncineratorHall', src, spec, built, BA['MaskSet']('AbandonedIncineratorHall'), part)
+-    out['masonry'] = BA['receipt']['meshes'][src]
+     # Facts for placement: emergency signal light and dead-tube glass.
+     sig = u.load_asset('/Game/UndergroundTunnel/Meshes/Props/SM_Signal01a')
+diff --git a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/plan_round2.py b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/plan_round2.py
+--- a/SourceAssets/TunnelStyleIncinerator20261111/Scripts/plan_round2.py
++++ b/SourceAssets/TunnelStyleIncinerator20261111/Scripts/plan_round2.py
+@@ -24,5 +24,5 @@
+     'OilStain_b6fa708c': (50, 50), 'OilStain_8db4e28d': (50, 100), 'LargeConcreteCrack_cf013e62': (100, 200),
+     'IndustrialDecalConcreteCrack01_3c36623d': (50, 50), 'IndustrialDecalConcreteCrack13_33b85665': (200, 100),
+-    'ConcreteDamage_28e3f016': (50, 100), 'ConcreteDamage_45c982ce': (50, 100), 'MudStain_0c20290d': (25, 25),
++    'ConcreteDamage_28e3f016': (50, 100), 'ConcreteDamage_45c982ce': (50, 100),
+ }
+ LIGHT_DEAD_GLASS = '/Game/Dungeons/FacilityCompletion20261109/Materials/M_Glass_M_CoolGlass_8165f9e.M_Glass_M_CoolGlass_8165f9e'  # unlit frosted glass for a dead tube
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/prepare_living.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/prepare_living.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/prepare_living.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/prepare_living.py
+@@ -5,5 +5,4 @@
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+-CAT = ROOT.parent / 'DungeonFacilityFlow20261007' / 'Config' / 'catalog.json'
+ INC = '/Game/Dungeons/TunnelStyleIncinerator20261111/'
+ LMAT = '/Game/Dungeons/TunnelStyleLiving20261112/Materials/'
+@@ -41,14 +40,10 @@
+ 
+ 
+-def main():
++def assemble(catalog):
+     plan = json.loads((ROOT / 'Plan' / 'living.json').read_text('utf8'))
+     assets_receipt = json.loads((ROOT / 'Receipts' / 'living-assets.json').read_text('utf8'))
+     if assets_receipt.get('stage') != 'saved':
+         raise SystemExit('living assets not saved yet')
+-    catalog = json.loads(CAT.read_text('utf8'))
+     recipe = runpy.run_path(str(ROOT / 'recipe.py'))
+-    contract = runpy.run_path(str(CAT.parents[1] / 'restore_entry_recipe.py'))['contract_hash']
+-    if catalog.get(recipe['MARK']) == recipe['REVISION']:
+-        catalog = recipe['revert'](catalog, contract)
+     mods = {m['id']: m for m in catalog['modules']}
+     out = {'revision': recipe['REVISION'], 'modules': {}}
+@@ -111,8 +106,7 @@
+         out['modules'][rid] = {'part_removals': part_removals, 'runtime_actor_removals': actor_removals, 'shells': [], 'parts': parts, 'runtime_actors': actors, 'lights': lights, 'light_removals': p['light_removals'],
+                                'part_updates': p['part_updates'], 'atmosphere_sites': haze, 'runtime_actor_updates': pp, 'assets': sorted(assets)}
+-    (ROOT / 'Config' / 'install-plan.json').write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding='utf8')
+-    print(json.dumps({k: {kk: len(vv) for kk, vv in v.items()} for k, v in out['modules'].items()}, indent=1))
++    return out
+ 
+ 
+ if __name__ == '__main__':
+-    main()
++    raise SystemExit('Run run_background.ps1 without arguments to regenerate offline. No direct installation.')
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/import_quixel.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/import_quixel.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/import_quixel.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/import_quixel.py
+@@ -8,4 +8,8 @@
+ from pathlib import Path
+ import unreal as u
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+@@ -209,5 +213,12 @@
+         if row.get('action') == 'download' and not row['path'].endswith('_exr.zip'):
+             downloads[Path(row['path']).parent.name] = row
++    # Restrict this historical import pass to the approved local scans, even if
++    # an older download is restored to Sources. Never descend into a junction.
++    approved = frozenset(('30abb9f7', '43a26a5c', '598541cd', '5a3f6890', '634f4e59', '63b84849', '72036b54', '748f3ced', '8b4faac0', 'a8436206', 'd1a50d6d', 'd1f367fc', 'd4b352a1', 'dd6fb18a', 'e98f96d2'))
+     for folder in sorted(SOURCES.iterdir()):
++        if folder.name.rsplit('-', 1)[-1] not in approved:
++            continue
++        if folder.resolve() != folder or not folder.is_dir():
++            raise RuntimeError('Unexpected scan root: ' + str(folder))
+         row = downloads.get(folder.name)
+         if not row:
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/build_assets.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/build_assets.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/build_assets.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/build_assets.py
+@@ -1,15 +1,13 @@
+-"""UE stage 1: reference-semantics materials, vertex-painted shell copies and edge-trim meshes.
+-
+-* Material instances parent directly to the UndergroundTunnel masters (same shader graphs);
+-  the pack's own assets are never modified or saved.
+-* Shell copies are new packages under BASE; the originals stay untouched for rollback.
+-* Floors are remeshed (planar regions, creases kept) so vertex paint has ~35 cm resolution:
+-  R = clean layer A (1) / damaged layer B (0), A = dry (1) / wet (0), as M_Env_Advanced_2lyr reads them.
+-* UVs use the reference texel density (250 cm per UV tile).
+-"""
++"""Helpers for build_living.py. No separate furnace-shell entry for the living route."""
++if __name__ == '__main__':
++    raise SystemExit('Use Scripts/build_living.py via the project queue.')
+ import json, math, struct, traceback
+ from array import array
+ from pathlib import Path
+ import unreal as u
++import sys
++sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+@@ -355,43 +353,2 @@
+                                          'ceiling_segments': len(plan.get('ceiling_trims', []))}
+     return dst
+-
+-def main():
+-    shells = json.loads((ROOT / 'Config' / 'shells.json').read_text('utf8'))
+-    catalog = json.loads((ROOT.parent / 'DungeonFacilityFlow20261007' / 'Config' / 'catalog.json').read_text('utf8'))
+-    mods = {m['id']: m for m in catalog['modules']}
+-    mats = build_materials()
+-    receipt['materials'] = mats
+-    receipt['stage'] = 'materials_saved'
+-    save_receipt()
+-    for rid in ('ShoredBreach', 'AbandonedIncineratorHall', 'AbandonedFlueGasStation'):
+-        masks = MaskSet(rid)
+-        module = mods[rid]
+-        parts = list(module['parts']) + [p for s in module.get('side_sockets', []) for p in s.get('parts', [])]
+-        by_name = {}
+-        for p in parts:
+-            by_name.setdefault(p['mesh'].split('.')[0].rsplit('/', 1)[-1], p)
+-        for name, spec in shells[rid].items():
+-            if name == 'comment':
+-                continue
+-            key = name.rsplit('/', 1)[-1]
+-            part = by_name.get(key)
+-            if part is None:
+-                receipt['errors'].append('no part for ' + name)
+-                continue
+-            src = part['mesh'].split('.')[0]
+-            process_shell(rid, src, spec, mats, masks, part)
+-            save_receipt()
+-        build_trims(rid, mats, masks.rep)
+-        save_receipt()
+-    receipt['stage'] = 'assets_saved'
+-    save_receipt()
+-    print('TS_ASSETS_SAVED', len(receipt['assets']), 'errors', len(receipt['errors']))
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        main()
+-    except Exception:
+-        receipt['error'] = traceback.format_exc()
+-        save_receipt()
+-        raise
+\ No newline at end of file
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round2.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round2.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round2.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round2.py
+@@ -1,5 +1,3 @@
+-"""External planner, round 2 (2026-11-12): source-driven incinerator wear with the new Quixel scans,
+-wall water/damp/peel on the facility plaster, oil under machines and drums, broken and emergency lights.
+-Writes Plan/round2.json; recipe input is assembled by prepare_install.py."""
++"""Living route helper library for plan_living.py. Never writes a room plan directly."""
+ import json, math, sys
+ import numpy as np
+@@ -24,5 +22,5 @@
+     'OilStain_b6fa708c': (50, 50), 'OilStain_8db4e28d': (50, 100), 'LargeConcreteCrack_cf013e62': (100, 200),
+     'IndustrialDecalConcreteCrack01_3c36623d': (50, 50), 'IndustrialDecalConcreteCrack13_33b85665': (200, 100),
+-    'ConcreteDamage_28e3f016': (50, 100), 'ConcreteDamage_45c982ce': (50, 100), 'MudStain_0c20290d': (25, 25),
++    'ConcreteDamage_28e3f016': (50, 100), 'ConcreteDamage_45c982ce': (50, 100),
+ }
+ LIGHT_DEAD_GLASS = '/Game/Dungeons/FacilityCompletion20261109/Materials/M_Glass_M_CoolGlass_8165f9e.M_Glass_M_CoolGlass_8165f9e'  # unlit frosted glass for a dead tube
+@@ -117,194 +115,4 @@
+ 
+ 
+-def plan(rid, module, meshes, props, rng):
+-    R = Room(rid, module, meshes)
+-    decals, lights, parts, light_removals, part_updates = [], [], [], [], []
+-    tag = 'TunnelStyle2.%s.' % rid
+-    ground = R.level_of(0.0)
+-    # 1. Ash, charcoal and burnt paper at their sources (furnace mouths, ash receiver, loading troughs, hoppers, dust bins).
+-    ash_sources = []
+-    for key in ('FurnaceDoorKit', 'AshReceiver', 'AshDrawer', 'LoadingTroughs', 'Hoppers', 'DustBins', 'ChargingTrolley', 'MedicalWasteHopper'):
+-        for mn, mx, p in R.parts_bounds(key):
+-            front = np.array([(mn[0] + mx[0]) / 2, mn[1] - 35.0]) if key == 'FurnaceDoorKit' else np.array([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2])
+-            ash_sources.append((key, front, R.level_of(mn[2]), (mx[0] - mn[0], mx[1] - mn[1])))
+-    taken = []
+-    for i, (key, c, lv, size) in enumerate(ash_sources):
+-        reach = max(size) * 0.5 + 60
+-        heavy = key in ('FurnaceDoorKit', 'AshReceiver', 'AshDrawer', 'Hoppers', 'DustBins')
+-        for j, xy in enumerate(R.free_points(c, lv, 20 if key == 'FurnaceDoorKit' else reach * 0.6, reach, rng, 2 if heavy else 1, taken=taken)):
+-            k = ('AshPile_1b831362', 'AshPile_2d4d3427', 'AshandCharcoalPile_74f01085')[(i + j) % 3]
+-            decals.append(floor_decal(tag + 'Ash%d_%d' % (i, j), k, xy, lv['height'], rng, (1.3, 2.4), sort=5))
+-            taken.append(xy)
+-        for j, xy in enumerate(R.free_points(c, lv, 0, reach + 80, rng, 1, spacing=150, taken=[])):
+-            k = 'Ash_c8978e52' if j % 2 == 0 and key != 'Hoppers' else 'CharcoalScatter_6f27bd7a'
+-            decals.append(floor_decal(tag + 'AshSpread%d' % i, k, xy, lv['height'], rng, (0.7, 1.1), sort=4))
+-        if key in ('MedicalWasteHopper', 'ChargingTrolley', 'FurnaceDoorKit') and rng.random() < 0.75:
+-            for xy in R.free_points(c, lv, 40, reach + 40, rng, 1, spacing=80, taken=taken):
+-                decals.append(floor_decal(tag + 'Paper%d' % i, 'BurntPaper_baa6e27c', xy, lv['height'], rng, (0.6, 1.0), sort=5))
+-                taken.append(xy)
+-    # 2. Oil under drums / gas cylinders (our prop clusters), the charging trolley and the fan skid.
+-    oil_sources = []
+-    by_cluster = {}
+-    for p in props.get(rid, []):
+-        if p.get('tunnel_style_cluster') in ('fuel_drums', 'propane', 'toolbox'):
+-            by_cluster.setdefault(p['tunnel_style_cluster'] + str(round(p['position'][0] / 300)) + str(round(p['position'][1] / 300)), []).append(p['position'])
+-    for pts in by_cluster.values():
+-        c = np.mean(np.array(pts), axis=0)
+-        oil_sources.append((c[:2], R.level_of(c[2]), 70))
+-    for key in ('ChargingTrolley', 'FanSkid', 'FanMotor'):
+-        for mn, mx, p in R.parts_bounds(key):
+-            oil_sources.append((np.array([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2]), R.level_of(mn[2]), max(mx[0] - mn[0], mx[1] - mn[1]) * 0.5 + 30))
+-    for i, (c, lv, r) in enumerate(oil_sources):
+-        for j, xy in enumerate(R.free_points(c, lv, 0, r, rng, 1 + (i % 2), min_dist=0, spacing=45)):
+-            k = 'OilStain_b6fa708c' if (i + j) % 2 == 0 else 'OilStain_8db4e28d'
+-            decals.append(floor_decal(tag + 'Oil%d_%d' % (i, j), k, xy, lv['height'], rng, (1.2, 2.2), sort=3))
+-    # 3. Cracks across open floor and spalling at heavy equipment bases.
+-    for lv in R.levels:
+-        ys, xs = np.nonzero((lv['free'] > 0) & (lv['dist'] > 110))
+-        picks = []
+-        for _ in range(300):
+-            if len(picks) >= max(2, int(lv['area_m2'] / 110)) or not len(xs):
+-                break
+-            i = rng.integers(len(xs))
+-            xy = R.grid.world(xs[i], ys[i])
+-            if any(np.hypot(*(xy - q)) < 380 for q in picks):
+-                continue
+-            picks.append(xy)
+-        for i, xy in enumerate(picks):
+-            k = ('LargeConcreteCrack_cf013e62', 'IndustrialDecalConcreteCrack13_33b85665', 'IndustrialDecalConcreteCrack01_3c36623d')[i % 3]
+-            decals.append(floor_decal(tag + 'Crack%d_%d' % (lv['index'], i), k, xy, lv['height'], rng, (1.0, 1.5), sort=1))
+-        ys, xs = np.nonzero((lv['free'] > 0) & (lv['dist'] > 25) & (lv['dist'] < 70) & (lv['dirt'] > 0.45))
+-        spalls = []
+-        for _ in range(300):
+-            if len(spalls) >= max(1, int(lv['area_m2'] / 180)) or not len(xs):
+-                break
+-            i = rng.integers(len(xs))
+-            xy = R.grid.world(xs[i], ys[i])
+-            if any(np.hypot(*(xy - q)) < 400 for q in spalls) or near((xy[0], xy[1], lv['height']), R.ports, lv['height'], 260):
+-                continue
+-            spalls.append(xy)
+-        for i, xy in enumerate(spalls):
+-            k = ('ConcreteDamage_28e3f016', 'ConcreteDamage_45c982ce')[i % 2]
+-            decals.append(floor_decal(tag + 'Spall%d_%d' % (lv['index'], i), k, xy, lv['height'], rng, (1.2, 1.8), depth=10, sort=2))
+-    # 4. Walls: leaks from the ceiling joint, rising damp in wet rooms, peeling paint / cracked plaster on the facility finish.
+-    walls = ('_Walls', '_Shell')
+-    leak_mat = REAL + 'MI_LeakOxide.MI_LeakOxide' if rid != 'ShoredBreach' else REAL + 'MI_LeakFaint.MI_LeakFaint'
+-    used = []
+-    for lv in R.levels:
+-        segs = [s for s in R.wall_segments(walls + ('_B1Walls',), lv['height'] + 60) if np.linalg.norm(s[1] - s[0]) > 160]
+-        rng.shuffle(segs)
+-        wet = rid in ('ShoredBreach', 'AbandonedFlueGasStation') or lv['height'] < -200
+-        counts = {'leak': 0, 'damp': 0, 'peel': 0}
+-        limits = {'leak': 4, 'damp': 4 if wet else 1, 'peel': 4}
+-        ceil = [c['height'] for c in R.rep.get('ceiling_trims', []) if c['height'] > lv['height'] + 200]
+-        top = min(ceil) if ceil else lv['height'] + 400
+-        for a, b, nn, mesh in segs:
+-            mid = (a + b) / 2
+-            if near((mid[0], mid[1], lv['height']), R.ports + R.sockets, lv['height'], 280):
+-                continue
+-            if any(np.hypot(*(mid - q)) < 260 for q in used):
+-                continue
+-            L_ = float(np.linalg.norm(b - a))
+-            kind = min((k for k in counts if counts[k] < limits[k]), key=lambda k: counts[k], default=None)
+-            if kind is None:
+-                break
+-            if kind == 'leak':
+-                hgt = float(rng.uniform(170, 320))
+-                decals.append(wall_decal(tag + 'Leak%d_%d' % (lv['index'], counts[kind]), leak_mat, a, b, nn, top - hgt / 2 - 4,
+-                                         float(rng.uniform(60, 120)), hgt, rng, upright_v=False))
+-            elif kind == 'damp':
+-                hgt = float(rng.uniform(70, 115))
+-                decals.append(wall_decal(tag + 'Damp%d_%d' % (lv['index'], counts[kind]), MAT + 'MI_TS_Decal_RisingDamp.MI_TS_Decal_RisingDamp', a, b, nn,
+-                                         lv['height'] + hgt / 2 - 6, min(L_ * 0.8, float(rng.uniform(220, 420))), hgt, rng))
+-            else:
+-                size = float(rng.uniform(80, 150))
+-                mat = MAT + ('MI_TS_Decal_PeelPaint.MI_TS_Decal_PeelPaint' if counts[kind] % 2 == 0 else 'MI_TS_Decal_CrackedPlaster.MI_TS_Decal_CrackedPlaster')
+-                decals.append(wall_decal(tag + 'Peel%d_%d' % (lv['index'], counts[kind]), mat, a, b, nn, lv['height'] + float(rng.uniform(110, 210)),
+-                                         size * float(rng.uniform(0.9, 1.3)), size, rng))
+-            counts[kind] += 1
+-            used.append(mid)
+-    # 5. Lights: one dead lamp and one failing lamp per room off the main path; a red emergency lamp over the exit.
+-    # A lamp can fail only if it is its own fixture part (merged fixture meshes would switch every tube off),
+-    # it does not light a stair, and another light still covers its area (minimum readable lighting rule).
+-    lamp_parts = [p for p in module['parts'] if 'CeilingLamp' in p['mesh'] and not p.get('tunnel_style_added')]
+-    def lamp_for(l):
+-        a = l.get('fixture_anchor_cm')
+-        if not a or not l.get('fixture_mesh'):
+-            return None
+-        for p in lamp_parts:
+-            if p['mesh'].split('.')[0] == l['fixture_mesh'].split('.')[0] and math.hypot(p['position'][0] - a[0], p['position'][1] - a[1]) < 40 and abs(p['position'][2] - a[2]) < 40:
+-                return p
+-        return None
+-    def neighbour(l):
+-        p = np.array(l['position'])
+-        return min([np.linalg.norm(p - np.array(o['position'])) for o in module['lights'] if o is not l and abs(o['position'][2] - p[2]) < 250] or [1e9])
+-    lamps = []
+-    for i, l in enumerate(module['lights']):
+-        part = lamp_for(l)
+-        if l.get('role') == 'key' or l.get('light_function') or part is None:
+-            continue
+-        if any('Stair' in m for m in part.get('materials', [])):
+-            continue
+-        if neighbour(l) > 700:
+-            continue
+-        lamps.append((i, l, part))
+-    lamps.sort(key=lambda x: -min(np.hypot(*(np.array(x[1]['position'][:2]) - q[:2])) for q in R.ports))
+-    if lamps:
+-        i, l, part = lamps[0]
+-        light_removals.append({'index': i, 'position': l['position'], 'reason': 'dead lamp'})
+-        part_updates.append({'mesh': part['mesh'], 'position': part['position'], 'set_slot': 1, 'material': LIGHT_DEAD_GLASS})
+-    if len(lamps) > 1:
+-        i, l, part = lamps[1]
+-        lights.append({'index': i, 'position': l['position'], 'set': {'intensity': round(l['intensity'] * 0.35, 2), 'light_function': '/Game/UndergroundTunnel/Materials/Functions/M_LF_Flicker.M_LF_Flicker'}})
+-    exit_port = module['ports'][-1]
+-    pn = np.array(exit_port['normal'][:2], float)
+-    pp = np.array(exit_port['position'][:2], float)
+-    best = None
+-    for a, b, nn, mesh in R.wall_segments(walls, ground['height'] + 320):
+-        if np.dot(nn, -pn) < 0.9:
+-            continue
+-        # intersect the port axis with this wall line
+-        d = np.dot(a - pp, nn) / np.dot(-pn, nn) if abs(np.dot(-pn, nn)) > 1e-3 else None
+-        if d is None or d < 0:
+-            continue
+-        hit = pp - pn * d
+-        t = np.dot(hit - a, b - a) / max(np.dot(b - a, b - a), 1e-6)
+-        if -0.05 <= t <= 1.05 and (best is None or d < best[0]):
+-            best = (d, hit, nn)
+-    if best:
+-        d, hit, nn = best
+-        z = exit_port['position'][2] + exit_port['height'] + 38
+-        side = np.array([-nn[1], nn[0]]) * 0.0
+-        yaw = math.degrees(math.atan2(-nn[0], nn[1]))  # SM_Light01a back plate faces -Y, so +Y = wall normal
+-        pos = hit + nn * 0.5 + side
+-        parts.append({'mesh': EMERGENCY_FIXTURE, 'position': [round(float(pos[0]), 1), round(float(pos[1]), 1), round(float(z), 1)], 'yaw': round(yaw, 2),
+-                      'scale': [1.6, 1.6, 1.6], 'collision': False, 'fluid': False, 'materials': ['', 'EMERGENCY_BULB'], 'cast_shadow': False,
+-                      'affects_navigation': False, 'max_draw_distance_cm': 4200})
+-        lp = hit + nn * 24
+-        lights.append({'new': True, 'light': {'position': [round(float(lp[0]), 1), round(float(lp[1]), 1), round(float(z), 1)], 'type': 'point', 'role': 'path',
+-                       'intensity': 180.0, 'radius': 420.0, 'optimized_radius_cm': 420.0, 'color': [1.0, 0.06, 0.03], 'cast_shadows': False,
+-                       'source_radius': 2.0, 'volumetric_scattering_intensity': 2.5, 'max_draw_distance_cm': 2600, 'fade_range_cm': 400,
+-                       'indirect_lighting_intensity': 0.6, 'light_function': '/Game/UndergroundTunnel/Materials/Functions/M_LF_Flicker.M_LF_Flicker'}})
+-    return {'runtime_actors': decals, 'parts': parts, 'lights': lights, 'light_removals': light_removals, 'part_updates': part_updates,
+-            'counts': {'decals': len(decals), 'emergency': len(parts), 'dead': len(light_removals)}}
+-
+-
+ if __name__ == '__main__':
+-    catalog = json.loads(CATALOG.read_text('utf8'))
+-    import runpy
+-    recipe = runpy.run_path(str(ROOT / 'recipe.py'))
+-    if catalog.get(recipe['MARK']) == recipe['REVISION']:
+-        catalog = recipe['revert'](catalog, runpy.run_path(str(CATALOG.parents[1] / 'restore_entry_recipe.py'))['contract_hash'])
+-    mods = {m['id']: m for m in catalog['modules']}
+-    meshes = load_meshes()
+-    props = json.loads((PLAN / 'props.json').read_text('utf8'))
+-    out = {}
+-    for rid in ROOMS:
+-        out[rid] = plan(rid, mods[rid], meshes, props, np.random.default_rng({'ShoredBreach': 5101, 'AbandonedIncineratorHall': 5202, 'AbandonedFlueGasStation': 5303}[rid]))
+-    (PLAN / 'round2.json').write_text(json.dumps(out, indent=1), encoding='utf8')
+-    for rid, v in out.items():
+-        kinds = {}
+-        for d in v['runtime_actors']:
+-            k = d['id'].split('.')[-1].rstrip('0123456789_')
+-            kinds[k] = kinds.get(k, 0) + 1
+-        print(rid, v['counts'], kinds)
++    raise SystemExit('Shared helpers only. Use plan_living.py for the staff route.')
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round3.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round3.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round3.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round3.py
+@@ -1,20 +1,8 @@
+-"""External planner, round 3 (2026-11-12, after the user removed the furnace soot): settled dust on machine
+-tops, paper litter from the waste hopper / records areas, cobwebs in low ceiling corners. Writes Plan/round3.json."""
++"""Living route helper library for plan_living.py. Never writes a room plan directly."""
+ import json, math
+ import numpy as np
+ import cv2
+ from plan_common import *
+-from plan_round2 import Room
+-
+-PLAN = ROOT / 'Plan'
+-R3 = json.loads((ROOT / 'Receipts' / 'round3-assets.json').read_text('utf8'))
+-TOP_DUST = R3['top_dust']
+-Q = '/Game/Dungeons/TunnelStyleIncinerator20261111/Quixel/'
+-PAPER = Q + 'UrbanTrashBagPaperCrumpled01_d4552a83/Meshes/SM_UrbanTrashBagPaperCrumpled01_d4552a83.SM_UrbanTrashBagPaperCrumpled01_d4552a83'
+-FILES = Q + 'UrbanOfficeEquipmentFilePaperStacked01_23db3419/Meshes/SM_UrbanOfficeEquipmentFilePaperStacked01_23db3419.SM_UrbanOfficeEquipmentFilePaperStacked01_23db3419'
+ WEBS = ['/Game/Dungeons/ArtPass20260922/Meshes/SM_Prop_Cobweb_%d.SM_Prop_Cobweb_%d' % (i, i) for i in (1, 2, 3)]
+-EQUIPMENT = ('FurnaceDoorKit', 'ChargingTrolley', 'MedicalWasteHopper', 'AshReceiver', 'AshDrawer', 'PowerCabinet', 'LoadingTroughs', 'ColdBank',
+-             'MortuaryTrolley', 'PreparationTable', 'RecordsDesk', 'WashSink', 'Scrubber', 'Baghouse', 'Hoppers', 'DustBins', 'FanSkid', 'FanHousing',
+-             'FanMotor', 'ControlPanel', 'EquipmentPlinths', 'FurnaceMasonry', 'RecordsCabinet', 'VentService')
+ 
+ 
+@@ -55,87 +43,4 @@
+ 
+ 
+-def plan(rid, module, meshes, rng):
+-    R = Room(rid, module, meshes)
+-    tag = 'TunnelStyle3.%s.' % rid
+-    decals, parts = [], []
+-    # 1. Settled dust: one thin downward decal over each machine top, sized to the top face.
+-    # Deferred decals cost per screen pixel: keep the 20 largest tops and skip ones next to a larger one.
+-    chosen = []
+-    for top in sorted(tops(R, EQUIPMENT), key=lambda t: -t['w'] * t['h']):
+-        if len(chosen) >= 20:
+-            break
+-        if any(np.hypot(*(top['xy'] - c['xy'])) < 90 and abs(top['z'] - c['z']) < 40 for c in chosen):
+-            continue
+-        chosen.append(top)
+-    for i, top in enumerate(chosen):
+-        w, h = min(max(top['w'], 40), 320), min(max(top['h'], 40), 320)
+-        decals.append({'id': tag + 'TopDust%d' % i, 'type': 'decal', 'material': TOP_DUST, 'position': [round(float(top['xy'][0]), 1), round(float(top['xy'][1]), 1), round(top['z'] + 1.5, 1)],
+-                       'yaw': round(top['angle'], 1), 'pitch': -90.0, 'roll': 0.0, 'decal_size': [6.0, round(h / 2 + 2, 1), round(w / 2 + 2, 1)],
+-                       'sort_order': 2, 'fade_screen_size': 0.008})
+-    # 2. Paper litter: crumpled sheets around the waste hopper, trolleys and records furniture; file stacks on the records desk.
+-    sources = []
+-    for key in ('MedicalWasteHopper', 'ChargingTrolley', 'RecordsDesk', 'RecordsCabinet', 'MortuaryTrolley', 'ControlPanel', 'PowerCabinet'):
+-        for mn, mx, p in R.parts_bounds(key):
+-            sources.append((key, np.array([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2]), R.level_of(mn[2]), max(mx[0] - mn[0], mx[1] - mn[1]) / 2))
+-    taken = []
+-    for key, c, lv, half in sources:
+-        n = 3 if key in ('MedicalWasteHopper', 'RecordsDesk') else 1
+-        for xy in R.free_points(c, lv, half + 15, half + 140, rng, n, min_dist=6, spacing=35, taken=taken):
+-            parts.append(small_part(PAPER, (xy[0], xy[1], lv['height']), rng.uniform(-180, 180), float(rng.uniform(0.9, 1.3))))
+-            taken.append(xy)
+-    for top in tops(R, ('RecordsDesk',), lo_above=60, hi_above=110):
+-        if top['w'] * top['h'] < 2000:
+-            continue
+-        a = math.radians(top['angle'])
+-        axis = np.array([math.cos(a), math.sin(a)])
+-        for j, off in enumerate((-0.22, 0.18)):
+-            xy = top['xy'] + axis * top['w'] * off
+-            parts.append(small_part(FILES, (xy[0], xy[1], top['z']), top['angle'] + rng.uniform(-14, 14), 1.0))
+-        break
+-    # 3. Cobwebs: concave corners of low ceilings (<= 5 m over the floor), sheet pivot at its lowest point.
+-    segs = R.rep.get('ceiling_trims', [])
+-    corners = []
+-    for i, s in enumerate(segs):
+-        for t_ in segs[i + 1:]:
+-            if abs(s['height'] - t_['height']) > 3:
+-                continue
+-            n1, n2 = np.array(s['n']), np.array(t_['n'])
+-            if abs(np.dot(n1, n2)) > 0.2:
+-                continue
+-            for p in (s['p0'], s['p1']):
+-                for q in (t_['p0'], t_['p1']):
+-                    if np.hypot(p[0] - q[0], p[1] - q[1]) < 18:
+-                        corners.append((np.array(p), n1, n2, s['height']))
+-    webs = []
+-    for p, n1, n2, z in corners:
+-        lv = R.level_of(z - 300)
+-        if z - lv['height'] > 500 or any(np.hypot(*(p - w)) < 300 for w in webs):
+-            continue
+-        if any(np.hypot(*(p - q[:2])) < 250 for q in R.ports + R.sockets):
+-            continue
+-        centre = p + (n1 + n2) * 27
+-        if not R.free_at(centre, lv) and not R.free_at(p + (n1 + n2) * 60, lv):
+-            continue
+-        mesh = WEBS[len(webs) % 3]
+-        yaw = math.degrees(math.atan2((n1 + n2)[1], (n1 + n2)[0])) - 45
+-        parts.append(small_part(mesh, (centre[0], centre[1], z - 23), yaw, float(rng.uniform(0.9, 1.25))))
+-        webs.append(p)
+-        if len(webs) >= 5:
+-            break
+-    return {'runtime_actors': decals, 'parts': parts, 'counts': {'top_dust': len(decals), 'paper': sum(1 for p in parts if 'Paper' in p['mesh']),
+-                                                                 'webs': len(webs)}}
+-
+-
+ if __name__ == '__main__':
+-    import runpy
+-    catalog = json.loads(CATALOG.read_text('utf8'))
+-    recipe = runpy.run_path(str(ROOT / 'recipe.py'))
+-    if catalog.get(recipe['MARK']) == recipe['REVISION']:
+-        catalog = recipe['revert'](catalog, runpy.run_path(str(CATALOG.parents[1] / 'restore_entry_recipe.py'))['contract_hash'])
+-    mods = {m['id']: m for m in catalog['modules']}
+-    meshes = load_meshes()
+-    out = {}
+-    for rid, seed in (('ShoredBreach', 6101), ('AbandonedIncineratorHall', 6202), ('AbandonedFlueGasStation', 6303)):
+-        out[rid] = plan(rid, mods[rid], meshes, np.random.default_rng(seed))
+-        print(rid, out[rid]['counts'])
+-    (PLAN / 'round3.json').write_text(json.dumps(out, indent=1), encoding='utf8')
++    raise SystemExit('Shared helpers only. Use plan_living.py for the staff route.')
+diff --git a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_living.py b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_living.py
+--- a/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_living.py
++++ b/SourceAssets/TunnelStyleLiving20261112/Scripts/plan_living.py
+@@ -41,5 +41,5 @@
+              'cup': ('UrbanTrashCupPaperCrumpled01', 'UrbanTrashCupPaperCrumpled02'), 'news': ('UrbanTrashNewspaperCrumpled01',),
+              'cig': ('UrbanTrashCigaretteBurnedMixedSmall',), 'food': ('UrbanTrashFoodRollMixedEaten',), 'book': ('Book',),
+-             'towel': ('FoldedTowel',), 'blanket': ('UrbanShantyTownBlanketFabricWorn',), 'bag': ('TrashBag',), 'box': ('CardboardBox',)}[kind]
++             'towel': ('FoldedTowel',), 'bag': ('TrashBag',), 'box': ('CardboardBox',)}[kind]
+     pool = [x for n in names for x in ITEMS.get(n, [])]
+     return pool[rng.integers(len(pool))] if pool else None
+@@ -149,5 +149,5 @@
+         if any(np.hypot(*(xy - q)) < half + 6 for q in taken):
+             continue
+-        yaw = top['angle'] + (rng.uniform(-25, 25) if kind in ('book', 'towel', 'files', 'blanket') else rng.uniform(-180, 180))
++        yaw = top['angle'] + (rng.uniform(-25, 25) if kind in ('book', 'towel', 'files') else rng.uniform(-180, 180))
+         p = small_part(full(mesh), (xy[0], xy[1], top['z'] + 0.1 + (size[0] / 2 if kind == 'book' else 0.0)), yaw, float(rng.uniform(0.92, 1.08)))
+         if kind == 'book':
+diff --git a/SourceAssets/CropHarvest20261111/inspect_source.py b/SourceAssets/CropHarvest20261111/inspect_source.py
+--- a/SourceAssets/CropHarvest20261111/inspect_source.py
++++ b/SourceAssets/CropHarvest20261111/inspect_source.py
+@@ -3,5 +3,5 @@
+ from collections import Counter
+ from mathutils import Vector
+-root=Path('D:/FPS3D/FPSGAME/SourceAssets/CropsV3_20261022/Source/Models')
++root=Path(__file__).resolve().parents[1]/'CropsV3_20261022/Source/Models'
+ for kind in ['Carrot','Tomato','Wheat']:
+  bpy.ops.wm.read_factory_settings(use_empty=True)
+diff --git a/SourceAssets/HillsLandscape20261112/author_assets.py b/SourceAssets/HillsLandscape20261112/author_assets.py
+--- a/SourceAssets/HillsLandscape20261112/author_assets.py
++++ b/SourceAssets/HillsLandscape20261112/author_assets.py
+@@ -4,6 +4,11 @@
+ import shutil
+ from datetime import datetime
++
++import sys
+ from pathlib import Path
+-
++_project_root = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(_project_root / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ import unreal as u
+ 
+diff --git a/SourceAssets/HillsSoftGrass20261112/author_assets.py b/SourceAssets/HillsSoftGrass20261112/author_assets.py
+--- a/SourceAssets/HillsSoftGrass20261112/author_assets.py
++++ b/SourceAssets/HillsSoftGrass20261112/author_assets.py
+@@ -2,6 +2,11 @@
+ import json
+ import runpy
++from types import SimpleNamespace
++import sys
+ from pathlib import Path
+-from types import SimpleNamespace
++_project_root = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(_project_root / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ import unreal as u
+ 
+diff --git a/SourceAssets/HillsSoftGrass20261112/bind_palette.py b/SourceAssets/HillsSoftGrass20261112/bind_palette.py
+--- a/SourceAssets/HillsSoftGrass20261112/bind_palette.py
++++ b/SourceAssets/HillsSoftGrass20261112/bind_palette.py
+@@ -2,5 +2,10 @@
+ import json
+ import runpy
++import sys
+ from pathlib import Path
++_project_root = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(_project_root / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ import unreal as u
+ 
+@@ -16,5 +21,10 @@
+ palette = list(da.get_editor_property('rainforest_grass'))
+ before = [mesh.get_name() if mesh else '' for mesh in palette]
+-palette[:3] = palette_tools['load_grass_palette']()
++slots = palette_tools['load_grass_palette']()
++if len(palette) < 3 or len(slots) != 3:
++    raise RuntimeError('Expected three leading grass slots. Preserve the current palette.')
++if [m.get_path_name() if m else '' for m in palette[:3]] != [m.get_path_name() for m in slots]:
++    raise RuntimeError('Grass selection has changed. Review the live branch before rebinding.')
++palette[:3] = slots
+ da.set_editor_property('rainforest_grass',palette)
+ if not u.EditorLoadingAndSavingUtils.save_packages([da.get_outermost()], False):
+diff --git a/SourceAssets/HillsSoftGrass20261112/save_imported_normal.py b/SourceAssets/HillsSoftGrass20261112/save_imported_normal.py
+--- a/SourceAssets/HillsSoftGrass20261112/save_imported_normal.py
++++ b/SourceAssets/HillsSoftGrass20261112/save_imported_normal.py
+@@ -1,3 +1,9 @@
+ """Finish the texture already imported by this batch in the open editor."""
++import sys
++from pathlib import Path
++_project_root = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(_project_root / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket
++require_ue_ticket(__file__)
+ import unreal as u
+ 
+diff --git a/SourceAssets/ElementalArrowColdMist20261109/install.py b/SourceAssets/ElementalArrowColdMist20261109/install.py
+--- a/SourceAssets/ElementalArrowColdMist20261109/install.py
++++ b/SourceAssets/ElementalArrowColdMist20261109/install.py
+@@ -1,3 +1,11 @@
+ """Author cold-arrow condensation and outward white motes. No playback/rendering."""
++from pathlib import Path as _BranchPath
++import sys as _branch_sys
++_branch_project = _BranchPath(__file__).resolve().parents[2]
++_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket as _require_ue_ticket
++_require_ue_ticket(__file__)
++import runpy as _branch_runpy
++_branch_runpy.run_path(str(_branch_project / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-ARROW-R01/publish_gate.py'))['authorize'](_branch_project, _BranchPath(__file__))
+ import json
+ import shutil
+@@ -6,5 +14,5 @@
+ import unreal as u
+ 
+-ROOT = Path('D:/FPS3D/FPSGAME')
++ROOT = _branch_project
+ OUT = Path(__file__).resolve().parent
+ DEST = '/Game/Skills/ElementalArrow20261109/ColdMistV2'
+diff --git a/SourceAssets/ElementalArrowWarmFire20261109/install.py b/SourceAssets/ElementalArrowWarmFire20261109/install.py
+--- a/SourceAssets/ElementalArrowWarmFire20261109/install.py
++++ b/SourceAssets/ElementalArrowWarmFire20261109/install.py
+@@ -1,3 +1,11 @@
+ """Create the elemental arrow's fitted warm charge flame; author/save only."""
++from pathlib import Path as _BranchPath
++import sys as _branch_sys
++_branch_project = _BranchPath(__file__).resolve().parents[2]
++_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket as _require_ue_ticket
++_require_ue_ticket(__file__)
++import runpy as _branch_runpy
++_branch_runpy.run_path(str(_branch_project / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-ARROW-R01/publish_gate.py'))['authorize'](_branch_project, _BranchPath(__file__))
+ import json
+ import shutil
+@@ -6,5 +14,5 @@
+ import unreal as u
+ 
+-ROOT = Path('D:/FPS3D/FPSGAME')
++ROOT = _branch_project
+ OUT = Path(__file__).resolve().parent
+ SOURCE = '/Game/Skills/FlameArmor20261108/AllWeaponsV12/NS_FlameArmorWeapon'
+diff --git a/SourceAssets/ElementalArrowWarmFire20261109/read_donor.py b/SourceAssets/ElementalArrowWarmFire20261109/read_donor.py
+--- a/SourceAssets/ElementalArrowWarmFire20261109/read_donor.py
++++ b/SourceAssets/ElementalArrowWarmFire20261109/read_donor.py
+@@ -1,6 +1,12 @@
++from pathlib import Path as _BranchPath
++import sys as _branch_sys
++_branch_project = _BranchPath(__file__).resolve().parents[2]
++_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
++from ue_python_queue import require_ue_ticket as _require_ue_ticket
++_require_ue_ticket(__file__, writes=False)
+ import json, sys
+ from pathlib import Path
+ import unreal as u
+-ROOT=Path('D:/FPS3D/FPSGAME');OUT=Path(__file__).resolve().parent
++ROOT=_branch_project;OUT=Path(__file__).resolve().parent
+ sys.path.insert(0,str(ROOT/'Tools/Fluids'))
+ from author_flame_armor_v2 import API,ref

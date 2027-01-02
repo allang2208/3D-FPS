@@ -1,0 +1,8 @@
+{
+  "id": "SW04ICON",
+  "host": "SW04",
+  "batch": "WeaponCloseout-20270101-0252",
+  "root": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW04ICON/source.json",
+  "sha256": "c48fd8ac8d150ee6e239e1db55705c8ab3466c4dcf66134b3197b97b5e61d28a",
+  "use": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/side_source.py export NEW_NAME SW04ICON"
+}

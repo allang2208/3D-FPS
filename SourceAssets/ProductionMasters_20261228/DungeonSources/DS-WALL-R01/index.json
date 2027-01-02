@@ -1,0 +1,41 @@
+{
+  "id": "DS-WALL-R01",
+  "source": "SourceAssets/DungeonWallUpgrade20260924",
+  "tools": {
+    "author_textures.py": "ab3f6017c33b939526b2ddb6a8a86fe850caf9b30a4e73c3893e470716cc598b",
+    "source_views.py": "fbda920f8464728c71d8a8522b6cf0f28cf228449dcc986526090b1dd1144586",
+    "scan.py": "461b2977b383addd34149c421bb738d55d5aa345c00c76da1e304f9d497d9b07"
+  },
+  "inputs": {
+    "SourceAssets/DungeonWallUpgrade20260924/Sources/PolyHaven/plastered_wall_diff_4k.jpg": "e1c04a26f6d0718bdd8471d91ca6722345ed771348ceb48171a51127900b909d",
+    "SourceAssets/DungeonWallUpgrade20260924/Sources/PolyHaven/plastered_wall_nor_dx_4k.png": "9f5bb7092406657027659f52bc76f85ab5488809ba7f0f34c4c617d5a708b4b9",
+    "SourceAssets/DungeonWallUpgrade20260924/Sources/PolyHaven/plastered_wall_arm_4k.png": "be4b48fdb071b78f8778bfbf50cb822cb004b4696f121ccad1f32f7f123c622a",
+    "SourceAssets/DungeonWallUpgrade20260924/Sources/PolyHaven/plastered_wall_disp_4k.png": "b161265a76342ca510b5364792823cd2b31ec4f32dfbfc41629b41a99ac74fdd",
+    "SourceAssets/DungeonWallDamage20260923/Sources/provenance.json": "e07482a6e1de483ef98b20e880f0daf816bf5d0957e69bc5fff9db7dcb83f04e"
+  },
+  "external": {
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_BaseColor_8K_UDIM.1003.png": "474a290b9c81b58b3ec3b47950d082c330ddb504afdd9a3e5fa40bed37fcee3a",
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_Normal_8K_UDIM.1003.png": "bd7c94a00b50a1e33896b5ccf0e50dba67f3176f76a9d1f88d2a2fe52860cf08",
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_ORM_8K_UDIM.1003.png": "9812f1ff0a6081f86a225b45e7e0f7851d0a2e3c6df48e6544bc036d01a2c25d",
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_BaseColor_8K_UDIM.1001.png": "1012c71540d5b5f91c6b306660ab90b09779672ca6d0c16b8daaf2edfdac3269",
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_Normal_8K_UDIM.1001.png": "e31a642653097b41a7029bf1f5274d6b50b4016b1473925271ecefe9a09d18d4",
+    "ArtProduction/SourceAssets/Environment/DungeonWallDamage20260923/FabOriginal/fbx/FMP_MBL_EXP_CWS05_FBX_v01/Textures/8K/T_FMP_MBL_EXP_CWS05_v01_ORM_8K_UDIM.1001.png": "9c1771dfbe1c2fd562c6bd8e093632bdb1aae70a76537778e033b70dcfc128d4"
+  },
+  "outputs": {
+    "Authored/Textures/Wall_BaseColor.png": "6c4c1b26a9314f0324d57d76b64f3006946c4eada3a24383d7951ab75144f649",
+    "Authored/Textures/Wall_Normal.png": "b721414e984d48eec0fe38d4e466bb2bbae051fe5f12117bb07fedd1f86b3bd1",
+    "Authored/Textures/Wall_ORM.png": "aa52a8cbf4f3ec89d52ae84e54d9e7f4bbbe2a339a688e2c3c0c9c0c18672d2f",
+    "Authored/Textures/Wall_Height.png": "77b5c61cfc4c3da1996b3e4adcd154a6986728a3727dfbc951f10b32fbb34a70",
+    "Authored/Textures/Mortar_BaseColor.png": "0aa2f943dbfdbe7876138e3ad2597628f5f7c426fa7b9b23a04fea344bef3652",
+    "Authored/Textures/Mortar_Normal.png": "35c8262df86f47838b65017bf3e7e2996a4d2539d81098b14fec77640da15b7f",
+    "Authored/Textures/Mortar_ORM.png": "576d1be38f2db7a643ec886d3e4dd974004231a7cb5722dc3c0eaa86d06fc46b",
+    "Authored/Textures/Mortar_Height.png": "ae54fe9c8c010ebe14a5647dd30f377c257452d5b11d8d2dd4ee42462dd9c4e7",
+    "Authored/Textures/Grain_Normal.png": "d448ce40cbe76ce61a6b72ae855056c5f4371270990e327476df1755b22ddfc3",
+    "Authored/Textures/Grain_Surface.png": "424dc27af41798f8021e855524623b14af16b99a97cbc6db985ba186f59c284e",
+    "Authored/Textures/FabSection_BaseColor.png": "bda15c375a8d57b37a673166b9a57311afdbfd2f5803cf6f8433ef3d647a4543",
+    "Authored/Textures/FabSection_Normal.png": "b72ea512731105a9f7e3a25fba898f8c41e0b03c14c7537a6a1c3c6b42413608",
+    "Authored/Textures/FabSection_ORM.png": "d5dc7ef58005e3f9bb14f15ca130a23f0e1f4ea9a28e7d7bc7bca00da0fe64b4",
+    "Sources/WorkingViews/fab_atlas.jpg": "0fc37d48ed87b1dee93caa576638424a402486442b7685e71dba859ad7046947",
+    "Sources/WorkingViews/plaster.jpg": "7224949a6fe044981bdf9a3ad58cef6f2f22fb932e719b166579e54844da29ed"
+  }
+}

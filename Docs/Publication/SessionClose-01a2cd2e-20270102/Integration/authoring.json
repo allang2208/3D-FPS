@@ -1,0 +1,182 @@
+[
+  {
+    "path": "SourceAssets/JingangRune20261006/catalog_extension.py",
+    "action": "delta",
+    "tasks": [
+      "BRN-RUNES-R01"
+    ],
+    "priorSHA256LF": "7c07b22bd1cbe3b27e3dc56d5a4e5ae59e9ff4d3b456151e79370e6c9fe4cdec",
+    "currentSHA256LF": "900147307590cefc1bd31e31eece86e62714481c27832fac8a8cac825e7d5be2"
+  },
+  {
+    "path": "SourceAssets/ZhenmoRune20261005/catalog_extension.py",
+    "action": "delta",
+    "tasks": [
+      "BRN-RUNES-R01"
+    ],
+    "priorSHA256LF": "d94234a68c8e670cf9a54a2f665c988244a0e332322b1d0d3b5f7b97e808223d",
+    "currentSHA256LF": "900147307590cefc1bd31e31eece86e62714481c27832fac8a8cac825e7d5be2"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleIncinerator20261111/Scripts/prepare_install.py",
+    "action": "delta",
+    "tasks": [
+      "DS-INCIN-R01"
+    ],
+    "priorSHA256LF": "64363962bfa086871e18043df6a0adfae88fb8342bf9fad842de5e5b6ad7e6ac",
+    "currentSHA256LF": "f78001f045a20096c555a819b5d823595c2cbd206431f3ba6099a6bc6d82279e"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleIncinerator20261111/Scripts/import_quixel.py",
+    "action": "delta",
+    "tasks": [
+      "DS-INCIN-R01"
+    ],
+    "priorSHA256LF": "2f59c697656c709a22ed889cbfeb856febddf57d83226bb07230d6a8c69665b3",
+    "currentSHA256LF": "59a3ddac4afea0962e3cf25951e363f1620f4b08eec78dc3e784d58ac2fd0b5b"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleIncinerator20261111/Scripts/build_round2.py",
+    "action": "delta",
+    "tasks": [
+      "DS-INCIN-R01"
+    ],
+    "priorSHA256LF": "ec3634d380734c3ffe0285cc23919aa0b13f97a325d6a28f895bdbd799f11205",
+    "currentSHA256LF": "31c9e333f8844bcf495925dea79afcebab0eedacec9f0e1a99ca7adb3e5abeb6"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleIncinerator20261111/Scripts/plan_round2.py",
+    "action": "delta",
+    "tasks": [
+      "DS-INCIN-R01"
+    ],
+    "priorSHA256LF": "3179c8552c64fa3079914ebe2dbf3d7a28d608688fc9a1e7af40b9415d860045",
+    "currentSHA256LF": "3eb56a34d9ffce13710e533eb17987fa19263eff720330e11436ebdf05972b4c"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/prepare_living.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "34e2f447bbb1f9a0ca76bae4818b5cb526d99591b4a7e9349dc321b7c2f2fab0",
+    "currentSHA256LF": "b6e3428afe87fc24b5821977f87786d00575f0f7c9cd90605531251d68356e44"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/import_quixel.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "6b35e3a9ec00c811259e58516ee65059259c443dc3f59e2d79e04f89b8bbe79a",
+    "currentSHA256LF": "ae200dd8da06f20e0957777ad8463fdc85b6a7a3b088862422a685c3867455df"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/build_assets.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "f125045e0a7337f43984990f6953669be0635c19e0cbeaf32146cf001c046dc0",
+    "currentSHA256LF": "fc83401499364d6e985a7c411dd4f63bd5577d3a25eca80cce2c20d6a2365003"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round2.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "3179c8552c64fa3079914ebe2dbf3d7a28d608688fc9a1e7af40b9415d860045",
+    "currentSHA256LF": "6f8f0917c3e8e40fde65983f316ae13dbdf611b36e9357c59eac15ac097e89ea"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/plan_round3.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "969b0e8ccfb350835f0d608b0eaa0525a970d27c47676e3872242bcfc1c02c71",
+    "currentSHA256LF": "0dae3b2c9e591368c03944523317574fbb2f5a6ed2c71ea7a04f474f15b5d30f"
+  },
+  {
+    "path": "SourceAssets/TunnelStyleLiving20261112/Scripts/plan_living.py",
+    "action": "delta",
+    "tasks": [
+      "DS-LIVING-R01"
+    ],
+    "priorSHA256LF": "3f878c71ba096ff140aaf8be6b296298b3a901d5b707341b133ad76f9cf084ab",
+    "currentSHA256LF": "1ce69848c995ab1bd18a217cb307f79573bc67c5a28d4e547fdb78eb8c1bbd10"
+  },
+  {
+    "path": "SourceAssets/CropHarvest20261111/inspect_source.py",
+    "action": "delta",
+    "tasks": [
+      "FW-PLOTS-R01"
+    ],
+    "priorSHA256LF": "abd2e5855c6b680f4213edfbaf8d53db5b8e036eb6e148c3e0b3652d909b335b",
+    "currentSHA256LF": "92b832707cea6f0b4d9ad2fda61d1fbe7af1ecc2cc15f73654daab3452b2ff92"
+  },
+  {
+    "path": "SourceAssets/HillsLandscape20261112/author_assets.py",
+    "action": "delta",
+    "tasks": [
+      "ENV-FLOOR-R01"
+    ],
+    "priorSHA256LF": "da9782e62687db18d34ad636d1fdecce5bb428652375da624670c4ea0e2bf624",
+    "currentSHA256LF": "b984a9765868d16580d9046199e77adb1b7a2ff72e150ccd740c3f271d95ec89"
+  },
+  {
+    "path": "SourceAssets/HillsSoftGrass20261112/author_assets.py",
+    "action": "delta",
+    "tasks": [
+      "ENV-FLOOR-R01"
+    ],
+    "priorSHA256LF": "fbc2a44626f6ac42b2c72a46626b35ee27bd0ec5415551067a7ff5efcba25d30",
+    "currentSHA256LF": "8bda5911168671f91c84f9057c00e9b1f039be9ef23a71d9ca9831efc9448069"
+  },
+  {
+    "path": "SourceAssets/HillsSoftGrass20261112/bind_palette.py",
+    "action": "delta",
+    "tasks": [
+      "ENV-FLOOR-R01"
+    ],
+    "priorSHA256LF": "7a0b8ba96c7e1fb59f25099f0a92c1de1ab402e534b2fc6b1b232a798c4dd3cc",
+    "currentSHA256LF": "9fd1cd4449e5105e4aa089955b89944034649d900a22ebd3f3d8686c87e73472"
+  },
+  {
+    "path": "SourceAssets/HillsSoftGrass20261112/save_imported_normal.py",
+    "action": "delta",
+    "tasks": [
+      "ENV-FLOOR-R01"
+    ],
+    "priorSHA256LF": "938c8b1c1424cc5bc55fe398c3ef2cac3fbe3ef7b8309c87f90cccbe3ba41f41",
+    "currentSHA256LF": "bdb1b7a1ff2fd2dff13f6c00b80526cc3974f7812cd26fec7454a1e73b76c46c"
+  },
+  {
+    "path": "SourceAssets/ElementalArrowColdMist20261109/install.py",
+    "action": "delta",
+    "tasks": [
+      "BRN-ARROW-R01"
+    ],
+    "priorSHA256LF": "7ec9593ecab8dbe3ddd2a6bed65cd41d5faa9dc5cc6b9cd4e3b68b644587793c",
+    "currentSHA256LF": "d0a1df41140d8b2a69569cc728b9fd59b432718e56f5f212beba3bc3b41aa971"
+  },
+  {
+    "path": "SourceAssets/ElementalArrowWarmFire20261109/install.py",
+    "action": "delta",
+    "tasks": [
+      "BRN-ARROW-R01"
+    ],
+    "priorSHA256LF": "b35efad96f4bc6bbb09880b59688f6fab4f8549415355c67814c02635cafda49",
+    "currentSHA256LF": "11078834fad50d32f16b79281a444e00d510de2927c66128f3feec21b6c1ea3b"
+  },
+  {
+    "path": "SourceAssets/ElementalArrowWarmFire20261109/read_donor.py",
+    "action": "delta",
+    "tasks": [
+      "BRN-ARROW-R01"
+    ],
+    "priorSHA256LF": "850d702134c2158668d1fd19137d040e41e03d601ecaa5916ad7cfcaa615ad47",
+    "currentSHA256LF": "4dc6d0ec170d09544404de02ffa0dc3ee87c759f63968b665bea79f37f4763ed"
+  }
+]

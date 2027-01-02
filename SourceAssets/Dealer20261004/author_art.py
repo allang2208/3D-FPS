@@ -5,6 +5,8 @@ import runpy
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
+if Image.__version__ != '13.0.0':
+    raise RuntimeError('Dealer title atlas requires Pillow 13.0.0 for pixel-identical glyphs.')
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'Export' / 'Textures'
 OUT.mkdir(parents=True, exist_ok=True)

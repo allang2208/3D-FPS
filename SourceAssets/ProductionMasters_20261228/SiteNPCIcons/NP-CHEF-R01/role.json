@@ -1,0 +1,27 @@
+{
+  "id": "NP-CHEF-R01",
+  "inputs": {
+    "export_parts.py": {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/export_parts.py",
+      "sha256": "d7ee74feac14d58f32881725b64bde05a3f42d0f2c155c138c67e2beaafc1611"
+    },
+    "geometry_ready.json": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/NPC/VillageChefNPC20261207/AssemblyR1/geometry_ready.json",
+      "sha256": "e2684225c0d5c83dc944e5a593ceefdc30cf9e000a06eadbd86baca71a4f114f"
+    },
+    "VillageChef_R1.blend": {
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/NPC/VillageChefNPC20261207/AssemblyR1/VillageChef_R1.blend",
+      "sha256": "b630decf84ada01c3122f3ba3f6d9be45aed1da97d9676602b97dd8c0bd6fb1f"
+    },
+    "Tools/VillageChef/chef_blend_export.py": {
+      "source": "Tools/VillageChef/chef_blend_export.py",
+      "sha256": "217dd3a5e3a1d7b2157c9ad1c80ad3a61b917ba48e395cbd79097848aaef827f"
+    },
+    "SourceAssets/JasonStrong20261117/R3_ArmsRefined/AnatomyReview/derived_saved_mesh.json": {
+      "source": "SourceAssets/JasonStrong20261117/R3_ArmsRefined/AnatomyReview/derived_saved_mesh.json",
+      "sha256": "20540dac49871534b6a791b086af9ebbd37c8e1f1b549697dea1efbacc971439"
+    }
+  },
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py",
+  "reference": "F:/FPSGAMEData/ArtProduction/SourceAssets/NPC/VillageChefNPC20261207/AssemblyR1/geometry.json.gz"
+}

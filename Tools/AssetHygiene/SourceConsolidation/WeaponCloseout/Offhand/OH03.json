@@ -1,0 +1,1655 @@
+{
+ "id": "OH03",
+ "weapon": "ue_crystal_dagger",
+ "inputs": [
+  "FData/ArtProduction/CrystalDagger20261206/Batch1_20261206/import_receipt.json",
+  "FData/ArtProduction/CrystalDagger20261206/Batch2_BladeVariants/import_receipt.json",
+  "FData/ArtProduction/CrystalDagger20261206/Batch4_GripPolish/import_receipt.json",
+  "FData/ArtProduction/CrystalDagger20261206/Batch5_TailAudit/import_receipt.json",
+  "FData/ArtProduction/CrystalDagger20261206/Batch6_TailRemodel/import_receipt.json",
+  "FData/ArtProduction/CrystalDagger20261206/Batch7_LanyardsRemodel/import_receipt.json",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/audit_astral_eclipse.json",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/audit_hatchet_regression.json",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/bakes_audit.json",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/import_receipt.json",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/V4_HybridRelief/bake_stats.json",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/V4_HybridRelief/prep_report.json",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/audit_v4_hybrid.json",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/ue5_import_receipt.json",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/v4_hybrid_all18_audit.json",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/CrystalDagger_Editable.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Export/SM_CrystalDagger.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/CrystalDagger_Modules_Editable.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Blade_Factory.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripCheckered.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripLaminate.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripLeather.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Grip_Factory.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Pommel_Factory.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/modules.json",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Original/Meshy_AI_Moonfang_20261206_texture_remesh_quad.glb",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_BaseColor.png",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_MetalRough.png",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_Normal.png",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/model.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json",
+  "FData/Content/ColdSteelData/crystal-dagger-gunsmith.json",
+  "FData/Content/ColdSteelData/crystal-dagger-modules.json",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/shared-knife-blade-options.json",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h",
+  "SourceAssets/Kukri20261020/Clips/Attack.json",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json",
+  "SourceAssets/Kukri20261020/Clips/Equip.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json",
+  "SourceAssets/Kukri20261020/Clips/Idle.json",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json",
+  "SourceAssets/Kukri20261020/Clips/Run.json",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json",
+  "SourceAssets/Kukri20261020/Clips/Walk.json",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json",
+  "SourceAssets/Kukri20261020/README.md",
+  "SourceAssets/Kukri20261020/attack_keys.json",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py",
+  "SourceAssets/Kukri20261020/clips.json",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py",
+  "SourceAssets/Kukri20261020/equip_keys.json",
+  "SourceAssets/Kukri20261020/fit_equip.py",
+  "SourceAssets/Kukri20261020/fit_reference.py",
+  "SourceAssets/Kukri20261020/kmath.py",
+  "SourceAssets/Kukri20261020/kukri_rig.py",
+  "SourceAssets/Kukri20261020/model.json",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py",
+  "Tools/Weapons/CrystalDagger20261206/audit_tail_geometry.py",
+  "Tools/Weapons/CrystalDagger20261206/author_blade_variants.py",
+  "Tools/Weapons/CrystalDagger20261206/author_dagger.py",
+  "Tools/Weapons/CrystalDagger20261206/author_exclusive_qa_and_icons.py",
+  "Tools/Weapons/CrystalDagger20261206/author_grips_remodel.py",
+  "Tools/Weapons/CrystalDagger20261206/author_icons_and_qa.py",
+  "Tools/Weapons/CrystalDagger20261206/author_lanyards.py",
+  "Tools/Weapons/CrystalDagger20261206/author_modules.py",
+  "Tools/Weapons/CrystalDagger20261206/author_pommels.py",
+  "Tools/Weapons/CrystalDagger20261206/bake_blade_variant_runes.py",
+  "Tools/Weapons/CrystalDagger20261206/bake_runes.py",
+  "Tools/Weapons/CrystalDagger20261206/import_blade_variants_ue5.py",
+  "Tools/Weapons/CrystalDagger20261206/import_ue5_all.py",
+  "Tools/Weapons/CrystalDagger20261206/register_blade_variants.py",
+  "Tools/Weapons/CrystalDagger20261206/register_crystal_dagger.py",
+  "Tools/Weapons/CrystalDagger20261206/reimport_grips_ue5.py",
+  "Tools/Weapons/CrystalDagger20261206/reimport_lanyards_v7_ue5.py",
+  "Tools/Weapons/CrystalDagger20261206/reimport_tails_ue5.py",
+  "Tools/Weapons/CrystalDagger20261206/render_blade_variants_qa.py",
+  "Tools/Weapons/CrystalDagger20261206/render_grip_qa.py",
+  "Tools/Weapons/CrystalDagger20261206/render_lanyards_v7_qa.py",
+  "Tools/Weapons/CrystalDagger20261206/render_tail_audit_qa.py",
+  "Tools/Weapons/CrystalDagger20261206/verify_crystal_dagger.py",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/author_icon_and_vfx_meshes.py",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/build_astral_relief_v5_all6.py",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/import_astral_eclipse_ue5.py",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/import_astral_relief_v5_ue5.py",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/sculpt_and_bake_astral_eclipse.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/bake_v4_hybrid_relief.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/build_v4_hybrid_all18.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/cad_relief_core.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/import_universal_relief_ue5.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/render_bare_blades_1to1.py",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/streamline_frame.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/CrystalDagger20261206/Batch1_20261206/import_receipt.json": "0c4d7f50b437d744ffa5e74508a4814d77a8f6ae330b0fed3b89a9c3276cd1a4",
+  "FData/ArtProduction/CrystalDagger20261206/Batch2_BladeVariants/import_receipt.json": "b8f19e67886c3d83f0e4fa22347c7278e13a450cf6bf7ab9be6798562b8b7e76",
+  "FData/ArtProduction/CrystalDagger20261206/Batch4_GripPolish/import_receipt.json": "e7ea30138d3db9bf2b1b08fb7a34185027bf5bb65cb548e4f99fa681802d3395",
+  "FData/ArtProduction/CrystalDagger20261206/Batch5_TailAudit/import_receipt.json": "95282bc139feeeba7d157e8df74f524504cf98061cb34ec7c00b24a92aab70e3",
+  "FData/ArtProduction/CrystalDagger20261206/Batch6_TailRemodel/import_receipt.json": "f147f04834e242d3dc48b62f8d0a701123d0f12be18d2c5738374d4444c29a84",
+  "FData/ArtProduction/CrystalDagger20261206/Batch7_LanyardsRemodel/import_receipt.json": "7b524212149c41871885037514e47f7118fdbf9346c7907ca127e7b888194d38",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/audit_astral_eclipse.json": "2926a73e54711ecb261a4e69ddb0b9972bfdb499cbce2443badcafebf4a85ce7",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/audit_hatchet_regression.json": "34f0644dcca58203dfea8e363b0151035adb37c5e27af2c45e3b57f3f7924196",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/bakes_audit.json": "6af7e42d73dd38e79752cea986870afb5f20472e82bd503db87ffc7c1d7f769f",
+  "FData/ArtProduction/CrystalDaggerAstralEclipse_20261208/import_receipt.json": "47f7a97b8a03ab7fe84fec95d62d44500f2bc5202efe86214932427eaf8d4963",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/V4_HybridRelief/bake_stats.json": "fc4ace05a448e985b8342d68556e39c1b04de2de2af22e409657f4aa976358d2",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/V4_HybridRelief/prep_report.json": "901b63ad1d5dbbc72e82f6b7b1aebdaa5bd9c98238a6fa63486d35db1b228ef9",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/audit_v4_hybrid.json": "3f8011dc54aa20a48303655032e86aa8ddfa3b7364add8361fd6e1808dea4def",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/ue5_import_receipt.json": "ab4400c8e5bac64708a0b57002bca5d9afd9a4d35c6fc5290ee5e3d94638dcf6",
+  "FData/ArtProduction/CrystalDaggerUniversalRelief_20261209/v4_hybrid_all18_audit.json": "caf2d0a8b5b72965bf7212744c4fbef6f9807edd61f76815a2b50bfa5d111cfc",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/CrystalDagger_Editable.blend": "4323d9ec31109d1e5da304a975668756b3aa5494f24b671916e0799485b99b0e",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Export/SM_CrystalDagger.fbx": "6085441abe29f2e1ab14a32e1dde1474c94ecbf648880c10dbfb0e59a146df37",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/CrystalDagger_Modules_Editable.blend": "74670996a9032cbf8433d36c982c849895980b998942e76c103353091d46a66e",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Blade_Factory.fbx": "f4f5b2c8b98e6a1c8ccea93fb188b85ae421cf24fd1576468306d91bc6bd2374",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripCheckered.fbx": "57778f081bb8375adde896b6bde8bed83321600382c369ff5f31f1218b5c6824",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripLaminate.fbx": "787d07af5c6e1b1a6bdc685c48f87c761168df6be8d756b0c9f3c2422b713cf2",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_GripLeather.fbx": "f69d2cf874f3e5e65d534235509a3a1aee9befa660928404291a550c13780a75",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Grip_Factory.fbx": "2975cc45712e969cc98876dcdd3ef05f558ae0e73186e0dce7ba6ab3a84b4485",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/Export/SM_CrystalDagger_Pommel_Factory.fbx": "c4a73b0cf9c576659fab25cddff7918ecfb3c38eb60ded7bee79620b58666d94",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/ModulesV1/modules.json": "a84ba2c1f1bcdc17581d1cb7262099dd23a3deea9e8d674e8c022e054008faa3",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Original/Meshy_AI_Moonfang_20261206_texture_remesh_quad.glb": "d8d41eed978692b3b356537dce24248c8bdaf362da34463f80275a13bcf7a8ee",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_BaseColor.png": "e321cd63ee3887ae256c75c40530ec9500323b89eb8a0ce55e6762a11dead675",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_MetalRough.png": "70124d4c96289d7a03f9aa11ce8103819cf0c27d84d032d3ba3a7b8396efb4f7",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/Textures/T_CrystalDagger_Normal.png": "3a55f72d4f760a4293913db4ec4ed39207650a42f5219e894cf420a001a13449",
+  "FData/ArtProduction/SourceAssets/Weapons/CrystalDagger20261206/model.json": "dc1a9d8267c53cf3f126929cccb51dd8d5942d4752f0f107f708f513e8d68dbe",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json": "baf6b5e206c8315039a4e7116e1ba04c8bac0ed70b85db14b747a5514ebcead5",
+  "FData/Content/ColdSteelData/crystal-dagger-gunsmith.json": "a3aebb97703ab5635f55835f4bd3d2419eb6869b483ae3cc678c04137422f764",
+  "FData/Content/ColdSteelData/crystal-dagger-modules.json": "00ff64ad825bb800887d6f7ea1d61410155ea42183c1ea0256540fc16123be5c",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "FData/Content/ColdSteelData/shared-knife-blade-options.json": "20f55308a7e1d247d1393fdf5b0be4170e33cc31b59a2b6c5f0d4c7ef6a5d8e0",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json": "5209bb37282e3b35e848da42156ced6660fcfe22129fe7a5ffd15e2cb5bb4b74",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h": "d98b9f9a1506d021f1de83e2059329b859720989dfa6ffa87c10c32dd07e6fe3",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h": "0522bf6a930049a0e5eef71c93206bb2c470b5d3479dda80a6ba283a7c039be2",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h": "ba9502bbe81f5935ed43d4cf6c95bd236505dce0bf9c5eec867b481206770bc5",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h": "02231b2ebcb1e215a195e0603cca641467c7e098f6c6bb25df15ee501edbf2a6",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h": "9c9c9b4d62814bb2e828cd7c5fb3a364d9a7c62243c69569232586c50d80d401",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h": "e26b3b132f09641da4bf1a3c36f35a767a7d0291f9784737afd1fd34763709dc",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h": "ce6b338a9a72e96be21d911d2a591b1d45e7e12445c6bd9ca5e705a6a0549fb7",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h": "d918ad8b7a1e5bdf2e871ec3488a6b7d431a1453af54dc4e5ac9ea2fb46f7789",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl": "f50c1e0d896852dc362601b2709e55a25f68483c727d1f7536d45ac69426a79b",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp": "8a56feb9534d1b77a75226450ab35b12cd07fa9bc3f00fb0d8d4e5c929a143b5",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h": "a7f8b7ea0b69f3bd9a6f4774f0cc77ba4535422c5be2083892c3a5b328b81748",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h": "6b1165c03dd6372a357c6088becd12798dfb1d773691300eae9768df264a82ca",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h": "8f1659222d9e65fd90f74a479717c95573eb2f8b4bb250ecfaad369f10987ba1",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp": "ab8bf5bc3b2c07d12767e302af22bfa72c19fe2339c7a27b77288a7fdb2731e3",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h": "3f1e3fefc47d263cfc682d42c678d872ef2d0a5e131b5ab66db50fac7def45ee",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp": "659b357ef89955eaa1a72205dee2d65cfebc21fa35d9ad86ece08019a63461c4",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h": "d7c82f7a052f5206eb522011a81f75a651bc8e4d944219ef5441f91328e95053",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h": "62ea521808467b87ce172600619b7e10171cdfc2ae11350cc220caba5a7625f2",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp": "397d6d8b2f9d9427a005ef4af8aa95e2bb161dfea46713d9a95d28b100eee2ba",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h": "7ac5f51cdc20e110d9c883c83904c1f6df7aab76abd3b9ad9428819887debb22",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl": "427c05911a942e63a98fc963258c0a190caf32b24d11e1960492e8a0fc8e8cb7",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h": "29e1b0bbbb159fa00f4370e4bc1e7120a9ad0447bdc5b600e6d0d411240f37f1",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h": "08da763581e09724325d71de9b9541f8bd439ababfb0e44976690e276bae65fc",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl": "0aec9f1be2d196c1d735468732678f634d474df6bc0e834c1fe686d0558b844a",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp": "c645b194864c81a9e12232a2835157ba96a7bb4ae5fefad8b49bf8118258ed43",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h": "3169ec2df33f4fb663814acf733bedd4b472ca80000027918f4d0a36a7ebbb6d",
+  "SourceAssets/Kukri20261020/Clips/Attack.json": "804d22469b19b398e8a813b667bf8c22f6ccdb1dda43d722663da8b0907c8688",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json": "b1ff93457e53ffdb5779c99508c80101ec24b50dbd92af0e02a0336793a0f3b2",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json": "f21b39d0dcb2adaf664606262f0a74d234de6759ea4e9a50fc2acdc97703b25a",
+  "SourceAssets/Kukri20261020/Clips/Equip.json": "00e3ed3a15d36726c7ec42f39fce5a97de0763eb861daee354c818645fb08f82",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json": "0d401bf261b975f72d5dbc81e3f8eb314010c522d2025d03d9e5a01863fc9af1",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json": "f67a35b4cb913b8d35dfdf9f1773c1adcc3f48d2d8501f2a2ca6b81e62e21721",
+  "SourceAssets/Kukri20261020/Clips/Idle.json": "084923bf6c6a720c81852ed14a7f55540d22c170b1b7995bdeb8417a0b3c150b",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json": "20c166584ac3098a56417fccb2fa44754b151673cd9ad327de0fb4eda49fdc2c",
+  "SourceAssets/Kukri20261020/Clips/Run.json": "4a2dbf05e5bdbd053b068165935f1f35ae5bdb2bfeef60a8b51b45b83fadd54c",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json": "c93babb35038f17f950cf657c152a0f21596a86a73abc97e5c1a9b8afb100b5e",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json": "527b238d44c9c92661a2dd9423cd83415bace04878d1f21ce6d4d97cd1a6bec8",
+  "SourceAssets/Kukri20261020/Clips/Walk.json": "d6228f9d3c5f7ab1a6b57b0c311e47411027860756f8a4593c895907d51d7eb1",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json": "c7b46a4c76383a1f49b488f3662b3c1abbbe0e6a4ccae82355daf240b44caf58",
+  "SourceAssets/Kukri20261020/README.md": "37b7902fc2a320aef34f56709dd39dd540fb9f47d98676dcfd7787b2e2dda785",
+  "SourceAssets/Kukri20261020/attack_keys.json": "94cc4b583a870933c83d3afe9efa5f66da6ac13e9edfbe05dcb814c8511dc06b",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py": "f79612273f09fb45757b067711790cf30355079b84e434b6d851e98fc642e872",
+  "SourceAssets/Kukri20261020/clips.json": "2e93d9f2dc86aa175f9910aa67d465760d55a0d663f563cb9a689e7223866532",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py": "3d229f9a4e90a8b90a470eb6aec8e7260fa240f2d4a2432eefb8318743e550d9",
+  "SourceAssets/Kukri20261020/equip_keys.json": "bccbe20803e6f28578bce744de9fbabbc24186d874894749a206417646200041",
+  "SourceAssets/Kukri20261020/fit_equip.py": "946f5ddd94b2132660d040f6142a2d7851a006a8c547cc4153a9626ab6fd62ed",
+  "SourceAssets/Kukri20261020/fit_reference.py": "cbeee0a5db5a3c0bfcf767b9d30649380fa28732eb821f16dffd34b6985eb9b5",
+  "SourceAssets/Kukri20261020/kmath.py": "86c53d552780ff0c031c636cb898a8a11c4e657c9649644999cc151b1d1b1f5a",
+  "SourceAssets/Kukri20261020/kukri_rig.py": "0c3dde9383b3cf81373e8b17f7a79123f5b9f3700f700d83e332d8448241d6c2",
+  "SourceAssets/Kukri20261020/model.json": "5a637247412c4ee11042d5762905c3ed4e4c35392f2cb34267082f3ee497c63f",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py": "1e3fad44f6e9be1af51b4f634b4f27ce8ceb0909546f73a1459fd8c0a7905c51",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py": "bdbe5aa1da4ece419bae3a645ad094d8ac51954ff3c7bc962066ed81861b3f05",
+  "Tools/Weapons/CrystalDagger20261206/audit_tail_geometry.py": "09bc2a0900d244cb9e5d38252ab2fe96a805441d98dd6b6a4544beeee647f0d5",
+  "Tools/Weapons/CrystalDagger20261206/author_blade_variants.py": "811e3f6309972170a49ac32335b200cfd93e3378a2e32fd2fef5a542d4ddc405",
+  "Tools/Weapons/CrystalDagger20261206/author_dagger.py": "571872b950e44e6fff669589768949bf3378b1ebec7ca2d3d821b72416b8b754",
+  "Tools/Weapons/CrystalDagger20261206/author_exclusive_qa_and_icons.py": "beaa8aeb498485a8813db008b68ecc26033b2fb818d584809fdbcbea28b8067a",
+  "Tools/Weapons/CrystalDagger20261206/author_grips_remodel.py": "9f4f70bc270b050e8ec98fb5695caefd37e0ff1bc8902e0054107f805f3d482d",
+  "Tools/Weapons/CrystalDagger20261206/author_icons_and_qa.py": "3416c26ff2be5bf97832c492bc649aa8556450974e49b9f1eecb549d3de433c7",
+  "Tools/Weapons/CrystalDagger20261206/author_lanyards.py": "f04ec76d96fa01004f4dbdc318f54463627334b968fa72023735ca5a05714e69",
+  "Tools/Weapons/CrystalDagger20261206/author_modules.py": "d4c97a429b7c374479983e2a8c9b0cfda29cff56c81aab11b17efc53d0b1c951",
+  "Tools/Weapons/CrystalDagger20261206/author_pommels.py": "37c0e68cccfa2c521b5ecf92179521b279c1fc3133da0b3f5b4f08aaf020f402",
+  "Tools/Weapons/CrystalDagger20261206/bake_blade_variant_runes.py": "c5051ed76c72e68ffaa57cbb044f7f0857a1b595ac0cca9a4eec80b188e4da31",
+  "Tools/Weapons/CrystalDagger20261206/bake_runes.py": "5740b8f26e2f736737ca673a8faed2f2a438632e9011e1167e2dfb804572fa7a",
+  "Tools/Weapons/CrystalDagger20261206/import_blade_variants_ue5.py": "69fd93ba280d82d5d34414fdd4c0b20f68a8a9c003ab67ae68f7b2149f3ccea4",
+  "Tools/Weapons/CrystalDagger20261206/import_ue5_all.py": "42ec72395e0fee213a71b8c59a35d3d4910457e90af841cb3d8b3e72fc644239",
+  "Tools/Weapons/CrystalDagger20261206/register_blade_variants.py": "25e97398177d2dfd7751ad30cd3438ba35bdbe7b9abefeac4d9bb8a3444e8868",
+  "Tools/Weapons/CrystalDagger20261206/register_crystal_dagger.py": "fb360ab82f013c6155facceafdaac0ee1feddae780f2bd5bde441771eaeb3a6e",
+  "Tools/Weapons/CrystalDagger20261206/reimport_grips_ue5.py": "97a5c0177d63b565cec6d07434078b7fdbdc5d977fde842217d4b02631c06c49",
+  "Tools/Weapons/CrystalDagger20261206/reimport_lanyards_v7_ue5.py": "265126442d0b1db3afd3bb44db522d97f8f681af33a3e66a4c9972c3751ed77e",
+  "Tools/Weapons/CrystalDagger20261206/reimport_tails_ue5.py": "71081452c5aa23948393d323eeb2aee12104e45bcc5229d36e2cc234ba111da0",
+  "Tools/Weapons/CrystalDagger20261206/render_blade_variants_qa.py": "1657672072a847864a39b68c73a26337c256be82dfb6e1b68ca8db71e23603c5",
+  "Tools/Weapons/CrystalDagger20261206/render_grip_qa.py": "81cc2de4a1d8f9bf2b2c3b55f04f47c9f7e749daf09e20ba4086f8c30d66faa8",
+  "Tools/Weapons/CrystalDagger20261206/render_lanyards_v7_qa.py": "9c9ad3507116052560a9aeb3f742e6aa5f928cd6d057c0525d5b4da14ee729a4",
+  "Tools/Weapons/CrystalDagger20261206/render_tail_audit_qa.py": "cf296ede61613b85fff579b098e027381bf21d82321964550de495989c8c848a",
+  "Tools/Weapons/CrystalDagger20261206/verify_crystal_dagger.py": "28335295e356ab646aafc1e46458e0f2aa16d516ff7aceab00e50d06538079c4",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/author_icon_and_vfx_meshes.py": "444d212df2e787ef80b21642a7a6ec4cf048e52245d396f418fac75680022383",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/build_astral_relief_v5_all6.py": "9cfaf0585ed26dbc8509702fe1cc063211230df8383a6a2d51f51215c603c1ad",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/import_astral_eclipse_ue5.py": "b8d06b09816c2fcc45d84da616c2a00407bb445e59267d3fdf1c086992739dfd",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/import_astral_relief_v5_ue5.py": "153e62e26ddf7dec7764c5830a6b731576b9c4d838c71cfe837697a341328e78",
+  "Tools/Weapons/CrystalDaggerAstralEclipse_20261208/sculpt_and_bake_astral_eclipse.py": "9cfba6f1079a2c6c16f8d7efb2e17e14b5313e7b9e5e42a4b19d921697022803",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/bake_v4_hybrid_relief.py": "2883d578f59af91862a740b5c6bd472d7cd9d13f8bc0902e134cccd8689b355c",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/build_v4_hybrid_all18.py": "8a019ed6326d9e52e9925394671c065dcb09a0b5171e9bfc2bb5746d1e7de001",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/cad_relief_core.py": "64c9b26ed674fba00901e8aca8e86f1bae2e33c15a9d0b8affa6dd033fb2a628",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/import_universal_relief_ue5.py": "bc0a721b8db2761a3e2c4ea8b0b8fd179da13c97b36c86f27fae6e3debe6a1ff",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/render_bare_blades_1to1.py": "d40e135ab6c334bab388e30ce3f0b2d4d5ed70c7b16c160a7025d45ef8a9b2b6",
+  "Tools/Weapons/CrystalDaggerUniversalRelief_20261209/streamline_frame.py": "e2ad0427e0a927873978f8beac0d92fd998c7cf31c42fce0558745aa04808df2"
+ },
+ "replay": [
+  "rebuild.py JOB dagger",
+  "seats.py FIT_JOB"
+ ],
+ "comparison": {
+  "Dagger01": {
+   "geometry": {
+    "frame": "UE cm: +Z toward tip, +X cutting edge, origin=fist centre; WPN_root scale 0.01",
+    "length_cm": 39.921,
+    "source_scale": 0.21,
+    "source_grip_origin": [
+     -0.018037,
+     0.000204,
+     -0.395
+    ],
+    "grip_fit_xy": [
+     0.611867,
+     0.591214
+    ],
+    "fist_measured_cm": [
+     3.194,
+     1.713
+    ],
+    "top_cut_z_cm": 6.615,
+    "bot_cut_z_cm": -5.985,
+    "triangles": 198406,
+    "bounds_cm": {
+     "min": [
+      -3.8646,
+      -1.4869,
+      -11.6751
+     ],
+     "max": [
+      3.2163,
+      1.4813,
+      28.2459
+     ]
+    },
+    "trace_base_cm": [
+     3.2101,
+     0.0,
+     8.0001
+    ],
+    "trace_tip_cm": [
+     0.2059,
+     0.0,
+     28.2459
+    ],
+    "textures": {
+     "Normal": "3a55f72d4f760a4293913db4ec4ed39207650a42f5219e894cf420a001a13449",
+     "BaseColor": "e321cd63ee3887ae256c75c40530ec9500323b89eb8a0ce55e6762a11dead675",
+     "MetalRough": "70124d4c96289d7a03f9aa11ce8103819cf0c27d84d032d3ba3a7b8396efb4f7"
+    },
+    "runtime_tested": false
+   },
+   "base": {
+    "arrays": 11,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "slots": [
+     "M_CrystalDagger"
+    ],
+    "triangles": 198406,
+    "reference": "6085441abe29f2e1ab14a32e1dde1474c94ecbf648880c10dbfb0e59a146df37"
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "assembly": {
+  "arms": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+  "bone_mount": {
+   "location_cm": [
+    0,
+    0,
+    0
+   ],
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "catalog_total": 25,
+  "combos": 2880,
+  "options": {
+   "blade_1": {
+    "crescent_recurve_blade": "月弧双曲晶牙",
+    "crystal_strata_blade": "层叠晶脉均衡刃",
+    "folded_balanced_blade": "百炼均衡刃",
+    "heavy_back_blade": "厚背重刃",
+    "swift_blade": "轻型迅刃"
+   },
+   "blade_2": {
+    "crystal_rune_astral_eclipse": "星蚀·月晶纹",
+    "knife_mark_knot": "环结纹",
+    "knife_mark_peaks": "三峰纹",
+    "knife_mark_wing": "折翼纹"
+   },
+   "grip": {
+    "knife_grip_checkered": "棱纹胶柄",
+    "knife_grip_laminate": "层压木柄",
+    "knife_grip_leather": "缠革握柄"
+   },
+   "lanyard": {
+    "knife_lanyard_braid": "编织短绳",
+    "knife_lanyard_tag": "方牌挂饰",
+    "knife_lanyard_tassel": "铜环短穗"
+   },
+   "pommel": {
+    "knife_pommel_chenheng": "沉衡柄尾",
+    "knife_pommel_faceted": "棱面柄尾",
+    "knife_pommel_ringed": "环纹柄尾",
+    "knife_pommel_steel": "包钢柄尾",
+    "knife_pommel_yangu": "燕骨柄尾"
+   }
+  },
+  "runes": {
+   "crescent_recurve_blade/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrescentRecurve",
+   "crescent_recurve_blade/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrescentRecurve",
+   "crescent_recurve_blade/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrescentRecurve",
+   "crescent_recurve_blade/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrescentRecurve",
+   "crystal_strata_blade/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrystalStrata",
+   "crystal_strata_blade/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrystalStrata",
+   "crystal_strata_blade/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrystalStrata",
+   "crystal_strata_blade/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrystalStrata",
+   "factory/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Factory",
+   "factory/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Factory",
+   "factory/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Factory",
+   "factory/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Factory",
+   "folded_balanced_blade/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_FoldedBalanced",
+   "folded_balanced_blade/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_FoldedBalanced",
+   "folded_balanced_blade/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_FoldedBalanced",
+   "folded_balanced_blade/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_FoldedBalanced",
+   "heavy_back_blade/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_HeavyBack",
+   "heavy_back_blade/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_HeavyBack",
+   "heavy_back_blade/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_HeavyBack",
+   "heavy_back_blade/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_HeavyBack",
+   "swift_blade/crystal_rune_astral_eclipse": "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Swift",
+   "swift_blade/knife_mark_knot": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Swift",
+   "swift_blade/knife_mark_peaks": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Swift",
+   "swift_blade/knife_mark_wing": "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Swift"
+  },
+  "stations": {
+   "factory/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/factory/knife_lanyard_braid": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/factory/knife_lanyard_tag": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/factory/knife_lanyard_tassel": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_braid": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tag": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tassel": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_braid": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tag": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tassel": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_braid": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tag": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tassel": {
+    "anchor": [
+     -0.3003,
+     0.0,
+     -9.805
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     -0.0803,
+     0.0,
+     -7.165
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -5.985
+    ]
+   }
+  },
+  "sweeps": {
+   "crescent_recurve_blade": {
+    "trace_base_cm": [
+     2.4966,
+     0.0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     -1.08,
+     0.0,
+     28.6459
+    ]
+   },
+   "crystal_strata_blade": {
+    "trace_base_cm": [
+     2.6663,
+     0.0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     0.02,
+     0.0,
+     28.6959
+    ]
+   },
+   "factory": {
+    "trace_base_cm": [
+     3.2101,
+     0.0,
+     8.0001
+    ],
+    "trace_tip_cm": [
+     0.2059,
+     0.0,
+     28.2459
+    ]
+   },
+   "folded_balanced_blade": {
+    "trace_base_cm": [
+     2.4151,
+     0.0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     -0.05,
+     0.0,
+     28.7959
+    ]
+   },
+   "heavy_back_blade": {
+    "trace_base_cm": [
+     3.1221,
+     0.0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     0.18,
+     0.0,
+     28.2459
+    ]
+   },
+   "swift_blade": {
+    "trace_base_cm": [
+     3.114,
+     0.0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     0.1812,
+     0.0,
+     28.5459
+    ]
+   }
+  }
+ },
+ "coverage": {
+  "sha": "b311d4cfe498d2f5c385951816b2f9d96378a9c0b542e901de780c4637fd1542",
+  "choices": 25,
+  "logical_product": 2880,
+  "marks": 24,
+  "stations": 96,
+  "buckler": 0,
+  "referenced": {
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Factory": "652d8b7d61304fefdb46f3a31a0c0086124b7f23da366353c5ec20163e2c47fa",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Swift": "cfb15c85223706a0f40c05cedcad57c197d899d0c5208432b9a8332d86c197f2",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrescentRecurve": "b294d5978a3c31219e2cc9bfd10b2a3ea40b86ea44bff65f09dd8f5d29424b2d",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Swift": "efeee10d8aa0ee71c29327e71373d48c6fd026b42934b6f215427e64b01b0434",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_FoldedBalanced": "788c994906c0e2108c1a79e3af369b2c33c78ea69b7e3c9c404617d6b6ad9cdb",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrescentRecurve": "e3b70d89c4bf7cb25e9859fce458865bcdaeff592209ba504b45bd92a52dd703",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_CrystalStrata": "a81e29ab2300f589c60448567b3123e08f65edf971246c3872f443f581bf2ba9",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_HeavyBack": "5c11f08db294cbf633ea4ca30bf2f006be00a34073e36897238c5480ab531a7d",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_FoldedBalanced": "f94f8d39aec1ec06c720821fdbe3f674d0e4ef882f3d951d1b98b5e4067ea3d4",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_Factory": "74d4d477ebc4d6a9dc69891ee1ec84fb4eb4250c3e1695c372283621d54ee310",
+   "/Game/Weapons/CrystalDagger20261206/LegendaryAstralEclipse/Relief3D/SM_CrystalDagger_AstralEclipse_HeavyBack": "8400f44942bad96e25aa882832762ce8f3afc7272f149ac976a9b79d549e4d82",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_HeavyBack": "61d46f76419b2d916c34bbd360de1e19fec6b1c3c2ae36b5a2d24d31b65ff186",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_Factory": "227f122f3787d3dcfa8af18264dd06a01e406ccaff0e2f8472aa3b1aac1d9d48",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrescentRecurve": "fe1d1c1305fef67965cb56907e212b7fb6f9c6d4b695974c8b51362db1bd9e8c",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_FoldedBalanced": "9a2192e646151cc1582d3c18fefb85f163d40ca150e3d1f56d7398ec3ba88a14",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrescentRecurve": "63c7a178fce3b253b7b289738370322647d13cfac37645fbb3efa31a7e9c1761",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_CrystalStrata": "66f6d9f079c7031549b81a6976b4f0d8ad8dd445ab0320cf09fd086fa2923305",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_Swift": "360c3e5e7eff724da002abf4fc8a56dd7a7929abe514a9fc934ee650a4678d99",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Swift": "fd0d9e98f43b46092059ff3f2dc6d1d8b86919a5f24f7419e96b107064dfe82e",
+   "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms": "4d41cbd9ac8fb3961845bbfcba76c5fcc862920e0e79d2a835fb6a9bbddb6867",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_FoldedBalanced": "e9802ce235bb5280580de4e26b211d052a6877e1446ebc8b382c9e4d1f9f30de",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_CrystalStrata": "a31bf702058f5c0b467e12e48e6334f691d043e87c0b0d64671a2416dfdca4a4",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RunePeaks_HeavyBack": "49cc37d39375a15c256bcc3e4a6f367c2fbec99163992d3a3017d39bccbb3db8",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneWing_CrystalStrata": "be91e134bfadf4448e4df19221d3ebbe83b90bae231d3baa128afaa6d13c6ff6",
+   "/Game/Weapons/CrystalDagger20261206/CommonRunes/Relief3D/SM_CrystalDagger_RuneKnot_Factory": "a8fafc2ebcacfa930fedbf90a8a6db5453374101497156f250ea4b9a976f59bd"
+  }
+ }
+}

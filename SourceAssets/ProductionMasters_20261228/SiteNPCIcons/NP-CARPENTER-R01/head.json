@@ -1,0 +1,30 @@
+{
+  "id": "NP-CARPENTER-R01",
+  "inputs": {
+    "Tools/VillageBlacksmithNPC/HeadHair/prepare_head.py": "fae4dd6d6aa195803d8af0671516b557aa991ac1501a311fbeef1d2fe6de4dd0",
+    "SourceAssets/JasonStrong20261117/R3_ArmsRefined/head_source.json": "f1827cf81d39e66b0dfdae6604032b6c3d1af921d4ecbdfa73f6cf59448b1ba3",
+    "SourceAssets/JasonStrong20261117/R3_ArmsRefined/AnatomyReview/derived_saved_mesh.json": "20540dac49871534b6a791b086af9ebbd37c8e1f1b549697dea1efbacc971439",
+    "SourceAssets/VillageBlacksmithNPC20261118/BodyOutfit/Textures/T_Smith_Skin_head_BC.png": "4ea1645140b325ba83475e5f685e454a48b4ed90c5d86cf31c3ff0f9fb7d870e",
+    "SourceAssets/VillageCarpenterNPC/Head/game_surface.npz": "21bf5d4224d43ebe2d12a2ad8acccc43b4fb2945ba0a289dd638668af103d192",
+    "Tools/VillageCarpenterNPC/Head/fit_head.py": "bdb0fd932903ff9b52cc777a8907f66bd568511ed4237dfee0d51f98c4bb4b61",
+    "SourceAssets/VillageCarpenterNPC/Meshy/HeadR1/Source/texture_0_base_color.png": "3923a75e694dea5cfe1ce273afc56777d6a45b209c879ff27180c327e684d36b",
+    "SourceAssets/VillageCarpenterNPC/Meshy/HeadR1/Source/texture_0_roughness.png": "bc2de9a508be9d9d91d81fcec64bde141835112bb04886a19193138b0199a417",
+    "SourceAssets/VillageCarpenterNPC/Meshy/HeadR1/Source/texture_0_metallic.png": "49218997cc57ef477c47b672ffb05f6cdf65e4066c6ab4acf586783715082b1a"
+  },
+  "steps": [
+    "Tools/VillageCarpenterNPC/Head/fit_head.py"
+  ],
+  "outputPaths": [
+    "SourceAssets/VillageCarpenterNPC/Head/fitted.json.gz",
+    "SourceAssets/VillageCarpenterNPC/Head/T_Carpenter_Head_SRM.png"
+  ],
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/head_rebuild.py",
+  "upstream": {
+    "master": "SourceAssets/VillageCarpenterNPC/Meshy/HeadR1/head.glb",
+    "delivery": "SourceAssets/VillageCarpenterNPC/Meshy/HeadR1/delivery.json",
+    "reduction": "Tools/VillageCarpenterNPC/Head/reduce_master.py",
+    "masterHash": "325c3837142430a5010f465ed844cedfc8b81ae9953ab0a440ab6359544a241d",
+    "recipeHash": "5525f0b494fff70c2fbd49d389042c56804204d466a6af6427537cec0508944d",
+    "note": "实际复建采用已发布降面母版 game_surface.npz，保留未降面 GLB 与初始降面工具。"
+  }
+}

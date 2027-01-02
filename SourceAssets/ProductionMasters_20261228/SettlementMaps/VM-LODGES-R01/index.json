@@ -1,0 +1,350 @@
+{
+  "id": "VM-LODGES-R01",
+  "packages": {
+    "ForestPathStudy/VillageRegion/FishingCabin/Fish/SM_FC_DriedHangingFish.uasset": {
+      "sha": "5491f7c135423cec162874d4aca3b6a4e425d6b703a1f7d342ae4d6c463a257d",
+      "contract": "58ad4090b9ff4a63ec313d8e036f100803630e307f9febfcab22f685a094be6f"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Fish/SM_FC_FreshTrout_Static.uasset": {
+      "sha": "639c75f3a35ae0b3ec3eb80b4a05dd7781c6664865dc9d4084597d1d861fcc57",
+      "contract": "288e78fbcff33f35e9b372944aab302fd51d3a213f90be66dc7ff12b6006e3af"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/L_ForestFishingCabin.umap": {
+      "sha": "817a4590bac9663e9fc0e59539d6775943c90a3fa29a06690b4b54daff493064",
+      "contract": "37c0e7de9b6580d2e5ae975f250485dc6a73970264aedd827af94ef4ffdf3f5b"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_L.uasset": {
+      "sha": "0c6a9381e59310781501703b7439c7f1f09901cf10e362f97df4334f4a778431",
+      "contract": "9d707dda360b340b61d90d0e17a6a90aacffde66343f88868bc8d380a2c7f1fd"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_R.uasset": {
+      "sha": "769955a7228d30fc76116e658db66fa47d195b3e2f8d405e5f06bf67a8c30e41",
+      "contract": "361d4e2dedecb87257cd6726ba5310cba54d302a13b7f9ecc4406a483a257882"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_Wild_L.uasset": {
+      "sha": "825a930bc6b2cf28c1f7956c65e105b0cc6265afe00d670c58b738085edbcda9",
+      "contract": "54e7ced02cb60652329e9411c026773b0313e4548b4df078512989500fd05330"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DoorLeaf_Wild_R.uasset": {
+      "sha": "4ef6700a4981d775fb6e0e3c60f8a228cbe3d1bb6f70adc7ec40b1f156c0c01c",
+      "contract": "a512b812e378a8a2917515fbba07de7628cf6ecc2bf57e124c7f88525752282f"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DryingNetFrame.uasset": {
+      "sha": "dec6aec4b77be32b9180358c18882ebcbca224ad064bf0e51d8efa5fdbad0da2",
+      "contract": "0773f7135118d5d5ddbb684b7d7a81473deca23c5f765cf49a967041a75f5715"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_DryingNetFrame_Wild.uasset": {
+      "sha": "feec0b5a58f960f52a832412bd83bb656400976e8d1a7450da451c0dfc76aaa9",
+      "contract": "abc7ab304205251486010f437dbc18091c6be832413fb1a7386513583683facb"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishDryingRack.uasset": {
+      "sha": "be40b7bc192edb956d900e36a186bf8db1a9cb724289ea500c1589c33fd90902",
+      "contract": "30b6220b3772eb8998aea5c21f256b79916979587aa28602eaf1ac2c4f88356d"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishDryingRack_Wild.uasset": {
+      "sha": "61c3fe6313e716bb3a838d744118c669699afd3b7d7daeecdcf5dc2c2d8a86c5",
+      "contract": "fb8acf8c2387879717b60011c58d8fcbe5d9b29223cb210139a7080787e0cce0"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin.uasset": {
+      "sha": "66aaf76e2b689cc0182c70625bc232fc1334cfa783d8a361c840387b5c5b9439",
+      "contract": "03e685d291b2e9bb122079f5466101c5336d12445273b7bb9d74fa0397783d76"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Glass.uasset": {
+      "sha": "04bd810d164d0de6fb967b51c819755398bb47fddbc9fa09fea8873bf65427d2",
+      "contract": "cf6c3319e7916a387f7812d11256173e9c9583613c21e15720c11f3e030bf3f5"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Wild.uasset": {
+      "sha": "c4d1327d1135054cfda5790e5ba9ef7dd4b648a9e0197088672171e24f410a1a",
+      "contract": "02dd284752f1d109a157530c499090b6205ef5af65c43da12dc86c83d6b871d8"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_FishingCabin_Wild_Glass.uasset": {
+      "sha": "645f35a4252a0de91506cbb181197ba03218ef56353375f2e3835488d2065b61",
+      "contract": "b9a75245a5996dcbfbeb80edbb8902ae851ede7c3931e536b571401a9fd70129"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_AnglerWorkbench.uasset": {
+      "sha": "41e668d121e2ae17625303b309b2ebd8d27ddac46a3006b38323aa85491f0938",
+      "contract": "8020cf1365667ca5b0b5b870a60aa5ddca8969950d7a7653db8edd344118aac3"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_AnglerWorkbench_Wild.uasset": {
+      "sha": "33659123328343b9f3d8624715fe18ca9d7b63ce239e10d21ead7f4cf535a43b",
+      "contract": "542bda0f7ed4d51053830ceb30573f221eb9c732847c45cf7f8ea392e71e2814"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_BunkBed.uasset": {
+      "sha": "49fb3faa77228e372ca84d175148c3b9997c1c2959bf0f25fb45dbead866ef08",
+      "contract": "42e96972755b67cf4d3c8e264ec99001963a29887d127d0f22a8fe48284139d6"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_BunkBed_Wild.uasset": {
+      "sha": "56f95b6fe75e6c9e2a74ec8327dbb62886b5fac356166d884228f94169a696e7",
+      "contract": "82aa683b1690d4924126c993c26236d1d316f6a04df6709aafe94d04bb35677d"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_HearthTableAndBenches.uasset": {
+      "sha": "b259fb4fa5a81f07d1d7126d470bf01a3ed409d7574c62264b807df948e9e2b1",
+      "contract": "673db2a9bb38cd43456bcb105dfb8c147766eb8ea1d67fc5d737e61fea8ae7f0"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_HearthTableAndBenches_Wild.uasset": {
+      "sha": "8bb7f5cc7f431d34932a9ca1345c0752c7241ed9a5e519d420f693b9c75a4ba2",
+      "contract": "1415a93cf3d54fc0a9cd13394dce8dd4808bebdcc42557a2c26a38765b5f1e28"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_RodAndGearRack.uasset": {
+      "sha": "d2f2d695a43579f1c634fc12be84ecd29ad110d01eeb0eb77ca0bdf9fbfebc73",
+      "contract": "5ca1bdae2ffd260bd81896bd26b65741097fbc11f271b6ef58c94d1375ca47f0"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_RodAndGearRack_Wild.uasset": {
+      "sha": "63272b1f56dd17f81230f503acfb42db00a417b76830318dbae9857f77db6612",
+      "contract": "6af01112e3a6bfd25828ab07674f63cc1c125c2c566ea6a018bc388123a67dea"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_WallCabinetsAndLoft.uasset": {
+      "sha": "0e347446503bbef26d5941e9c04e081026afeb6f7be3fd785b4daa7cdde4de05",
+      "contract": "2240ada58d1742c7ed29107ba1ab617b8e02b706fd1019ad2f1d7aca50decab2"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Int_WallCabinetsAndLoft_Wild.uasset": {
+      "sha": "1a28501d1da1d37442a2ff110a509a923fd681ff89bf3663fd5fdc766d7f8331",
+      "contract": "29e1c35a28ee73f47e6791a795044b08ed7a356c71eb9344fe6473d669ded02c"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier.uasset": {
+      "sha": "818beb932bd6a5081166e1f62a19ade031d0eb461ac69d8e15c17505fd3f8777",
+      "contract": "cf6f1af12695ebeab74ce05238c7ed6ed293854593ba180887fefae3a75501e3"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier_Glass.uasset": {
+      "sha": "f101fc30e6d5f75d049df350bfdd9f1b56275c28a8f2c3dd0deb1cad6ff837a7",
+      "contract": "cb6dbf7d6204387bb91c3b8c836dc0ada0b7bb1dbe7c974670fc3426ad1e4dda"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_LakePier_Wild.uasset": {
+      "sha": "b5320c85c60ed13726dd90c520e25b682af94ff39a7e2f5b901f393e193f31fb",
+      "contract": "140f1c0b5117a508b31c1595bab2d1de51a9623aeea2723a363520affbe9dcf6"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Signpost.uasset": {
+      "sha": "3ba0dc5cf99776516afffb5cc5086c570315a92fee47d8a03101df2fab5e51a9",
+      "contract": "921b0dfce4d7fa3cdbbf10fd20ab31d912956e9967e798e9d403ea7b4c52596b"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Signpost_Wild.uasset": {
+      "sha": "95afa492458b03cb2e3b9dbbf00aff07d264a0fe91a3412894fbec8546763d56",
+      "contract": "a4c027e22cea28c0982c6c911813763dc3d2808adfd613cbb529b6f05a492633"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaBaitBucket.uasset": {
+      "sha": "e32a0ad4a47e579d3208d92d2ed4f851a5a39b697e22e46a20f1f796174eb8c1",
+      "contract": "b97ec45eaba4aed4e2cb75adaf4b1b4946524325a65cabc8dd67498f0e0877ee"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaCatchTub.uasset": {
+      "sha": "3165309bbc7020943cd6f7683a342881546b88dd1dadec91e44c85427e7eace7",
+      "contract": "7cc85aaee91f9bac014f74cbb29be255afcf1cc612f6b49a58e8f2b505c964b7"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaMooringRope.uasset": {
+      "sha": "15173ba2b4259bd47e355b523846fa406a2e4a6a20f2013a44df5ea051bc2f9d",
+      "contract": "54a63bfbb172e96df0f8c4185ace11cf3d55fd9104a575b6c35873a7d6ee4eeb"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_VerandaWickerCreel.uasset": {
+      "sha": "ab33a93b39024d230cefaf71411695ce2324403f53d655a6d9066698d42ad965",
+      "contract": "ebc65b498855dc50929af61776eac4c31190fe05e4076e919a465eb06732ed46"
+    },
+    "ForestPathStudy/VillageRegion/FishingCabin/Meshes/SM_FC_Wild_VerandaDebris.uasset": {
+      "sha": "e05808449deb45107973763a42b864d1021f7ecdc5cd253f9ad165fa6506d349",
+      "contract": "4710e5871c1554bff41fbf61aa2c657061895f240c311a82670653bcaeaec50e"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_FenceBroken.uasset": {
+      "sha": "2002fe3c3364be10119c3270e6f72e79a915fd34353e18b44860fa345fcabb49",
+      "contract": "14768908d9e012025d89abd7245475be5f580d25ddda7df0c4ca0336ca0e3b97"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_FencePanel.uasset": {
+      "sha": "d3a318b4eb5c112ab61d8fe805f46cda70f08f2e2859fcefdddb7b55a594e988",
+      "contract": "36d3c8df04d7a1729b82d262e8cc240ebca12a7d1b8607c7cfc34ce0416e50f7"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_FencePost.uasset": {
+      "sha": "81024bb3326ecce04c9c0a4853580783eaf21e0ea016ec46bf032c36b09350a7",
+      "contract": "6e4996f009cd11df8a32f50bcd45ab5c1945544eba4f840cd1307e648bd0dd35"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_GateArch.uasset": {
+      "sha": "28aeb696418a51101e82171810dee6bf29be2a184f4c9bbad1b54bd40a513c43",
+      "contract": "5ee08cc7e0770c3bf77d03a478f55401033efe5518cb1046835b02d65e897e8a"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_GateArch_Wild.uasset": {
+      "sha": "a5ec3e85a50cd23edd41231df941e2edd0d2e0e9d9382af967a1384c3b744422",
+      "contract": "a0454cd10de4cbe7a0be7101ef44f7e7eb34e747c66a3ecb5a563c74d3716564"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_LodgeCabin.uasset": {
+      "sha": "e3a929cfb2d3027632b77e0ed203664775675b917616bfb270f8af4424e95f83",
+      "contract": "21afa6b623d9f79093066357a98b3f3a08ad4e64dc799b0b8461f216eb67f569"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_LodgeCabin_Wild.uasset": {
+      "sha": "bc17c431e168040d595950bbca8e80115bc9bc7f043fb620eb8896ae243f92c2",
+      "contract": "312b8adbaec188d94c035ecc7c24989e54fbf99808aac44e949a594a63b36858"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_RoadFence_SecA.uasset": {
+      "sha": "af41dfeb19c4d30e6faf5c3d7a5b52ab03b27a44a73745d9902f8e5f5b7f8caa",
+      "contract": "c51fd16cdbfca581c94b8b5ed85f2af5d4a475e2f9bb78d20a6ad7ca3200be87"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_RoadFence_SecB.uasset": {
+      "sha": "af4354ab5e062790871e1fd12244ac56dc7e240f93146b88dd1e5791d64a6fe8",
+      "contract": "ce4041c96cacf825022b772a386aa49d4d30719399115eb9920ed02566ea5743"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_RoadFence_Term.uasset": {
+      "sha": "05a55654e9dcaee4f6ee80c7e66f3ca41d5e0020d7a57c83bc1c69cd96a20f5f",
+      "contract": "663802b0b67cf6f42263bee047ccd3d8eab3a4ab47b4caf96d6a5469f43fe7ae"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_SmokehouseShed.uasset": {
+      "sha": "eb200a57b352b8730d0ddf31feec061399b644cd41131cda2b04c00b46f01fcd",
+      "contract": "49e6764f8e38c4eda4a24cc3cb3c188c54c50dcbc9772a66f1dceebdea91cb2f"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_SmokehouseShed_Wild.uasset": {
+      "sha": "1c93beb326fed1343dde1929cf145f4469d3ff17fc3336eb686dc9b3b6eea453",
+      "contract": "4c1564fc4064d1b32e6f26ad23bcfd3f59f3827c4ffe5e672dfbd2770e1481c9"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Arch/SM_HL_SupplyCanopy.uasset": {
+      "sha": "e852a04387ad76f0c2c1f9469e5e3367c99d54f77f3c6dbcc2df0e15afa61534",
+      "contract": "fcf5c49aff7bc1bcb4e393b4a854df93b562b14f2ad3ceaad24c2510252a7df8"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/L_ForestHunterLodge.umap": {
+      "sha": "9a5ef5a8df60e86e858e7ddf30c9bc352295f8214fe5c42ede557ea714ebdd8b",
+      "contract": "3cfb68549a4a6b36ecd37f072fbbe18e0ed646a46e774ae71148d6cf13829734"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_ArcheryTarget.uasset": {
+      "sha": "a17a74883d8b416fc391ab51153a3e1d687535693e0cddf8a84902204faebba6",
+      "contract": "31e768ec3074d332de038eec5d1845be44ff3cf8a14d81e8dec90c9f23fa0abb"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_CampfireRing.uasset": {
+      "sha": "777b3af457c1acbc72ff79983439f07a3db39b9bc1f048434657cba415a6e16f",
+      "contract": "9db6bf869fd62bf95aaa9f75f2eb09edc7d07a484794951b4a2dd10f9a1b6650"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_CampfireRing_Wild.uasset": {
+      "sha": "4465f2e692a103c7d25c468164e5291bd1db361055187995657203b0d74d4739",
+      "contract": "26e2a67a3bd36e2aeb4754389034747987783a9d0474580baa1a1a063dfe1020"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_ChoppingBlock.uasset": {
+      "sha": "0e4bed60fa9c19526e20e08bf82a2e1cad2c7b1adf8ec692c07489725ba8daba",
+      "contract": "5b3296a53c2a0e777d729ba1004c330d50a59ae44a9783712f3a25b07c43db88"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_FirewoodStack.uasset": {
+      "sha": "b5aaa2fc26dcdb68135f22d10e400ad5f1e258ce0b7e87c209b8016fd830363c",
+      "contract": "99f0f3098b845288cd047607bae1657c79e3e4bee6ce06ec7dc31d5b9cba79f6"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_FleshingBeam.uasset": {
+      "sha": "f18c0fb72775bf57616e37158b355fb98e35957795d928c0619ba545a8fae291",
+      "contract": "effa20a1420bbef7942275cf4d4b5983d43bc6146c717265047816bd4b754f0e"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_GameHangingGallows.uasset": {
+      "sha": "3850eb936343e46aaa3c049b371d28f98d2d2563834bc2bb48108319831f5056",
+      "contract": "30954267faa17ab7ca41c42e9be1354020e99b898e966c5b963a1c963a9736da"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_HearthLogBed.uasset": {
+      "sha": "7d5006afe1a959d94de19607a130041253fa882ac0c022062867c0c608017aeb",
+      "contract": "29953870ab97ddb41a7248650425b7549e3a68ae065bd1ea52acf8692086b456"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_HideTanningFrame_A.uasset": {
+      "sha": "ace5fba79e27a7e6812f4c4c77e511cbfebae3302085eebe1f657e82552fef1e",
+      "contract": "09cae709ae90b098f386ca5cee9ac9f9436d66a027ebecb94db03b3bacbfe956"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_HideTanningFrame_B.uasset": {
+      "sha": "12eaecaec39f7f2528d7aafd450a6434363bf051e1007a1cf06c4d316fc4c590",
+      "contract": "95e06aed588c007b036103123c039577f57ea8aa1d445196bd63c5cbc4201a2c"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_HideTanningFrame_Wild.uasset": {
+      "sha": "a429d569cd825f81e617f75a850b3fc486f81f605b556554859d00776b31e9ae",
+      "contract": "5b67efc923703a37e70bceac61b05b6356af645ea371ea72358e19585db4e328"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_HunterMapTable.uasset": {
+      "sha": "b0b97981fcd72beafbb7f35fcaccb9156dec506e7230f36b9eb2ded447de1e2a",
+      "contract": "a2474c140062b710acd40e1bdefbed7295483b7ac7fcc53646fc293c15a939b9"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_LogBench.uasset": {
+      "sha": "9fe79f0867961b3029de294664ecdb272db37b1a93c746e05ed61d80478c426f",
+      "contract": "afde314f5d5c3034969fe060da9772eefe346257940c0df31a1277d9439fb578"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_TimberLampPost.uasset": {
+      "sha": "d7d4574aebfc1dca6d927e13ba3c26da8fd86e033cc54431928707a0f1c1a7e0",
+      "contract": "24a88475b24faf3f8b55a21f2e648902d2bbc7373f87e62bb5dd4685c3b69e05"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_TrophyAntlerMount.uasset": {
+      "sha": "92653ad3341570f46581048dada8aa7097ffca1fec272c670580f6bfb990e45c",
+      "contract": "751bba7dab2cf02ee3712acded09ad2d22aecc71a7c783607f2372051f3c762e"
+    },
+    "ForestPathStudy/VillageRegion/HunterLodge/Props/SM_HL_WeaponBowRack.uasset": {
+      "sha": "56f8eb14af93f4a160de17b4eb19fe589dacae23a8685d5c9e916c8cce92b3c6",
+      "contract": "623257a63bfab5fc32563d6e853ad515e7d01fc0b17a9a05d70ad4a1a8075a0a"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_ArmillarySphere.uasset": {
+      "sha": "2bb866cde4b32dd95338cd63bdb6b5bf459e8b9f4f7c7d814169a6f2f1a0f063",
+      "contract": "a0f829df904b1a0c8554c6d332c4782709f31d9137a209a571ce7a5c3746a95c"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_CourtyardTelescope.uasset": {
+      "sha": "83e234e58214ac932e41cf8779f5427354033404b2c6caf00fccf70fac584c44",
+      "contract": "b6df5dd1f162a46b4d623af3949cd1ad762712a5f497c9e406e365c3def6f2ee"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_CurvedBookcase.uasset": {
+      "sha": "0aa8789e6f6727b178bd0b84303f698d9ed8ad9b29b975543dca728307b9568a",
+      "contract": "1d818d45c78b39d9123c8ab90dd27ec649ac1cdb57bb81da965d150dd3de2f86"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_MainBase.uasset": {
+      "sha": "901f318284370b56c3f997566f4afd46c43bbb29ee183f0f8b6ecbcf0193bf6a",
+      "contract": "85514bac764db32649d890b14e0bf0b6a2fc8323927a8ef2b166ec1a9e4e21c5"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_RotatingGlassDome.uasset": {
+      "sha": "2b80f459fbd29d609d2b3302c4399d91e4514fa6713b118dacf27a0021ce5ff5",
+      "contract": "cb9be2a9be2af48fab0672b8e735de87fedd7689520e0f422224c44fd13aff23"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_ScrollRack.uasset": {
+      "sha": "7af1de9b3efa0d7cbc727f43669bbb33d89ad9e228f5c11ebf90f5d818bf45a0",
+      "contract": "84b38351001cb551081b72f0b07d7855868d705b4ca0cc03a24f09f8423dc13a"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_SideBellTower.uasset": {
+      "sha": "438e54da4718de75efc006f51f026f398f52c365b8c39d482e9534d516da14a2",
+      "contract": "b779b25db9574dc6c4e6043bb8d1e34bb01a86aa3931d44ad43b417c47beb8b5"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_Skybridge.uasset": {
+      "sha": "51bbe802444763615e535ef28996d8833c83036ad84323418ffde023d67baca0",
+      "contract": "936690dd87412770cd55ebcddebe6bee1fd642df552c200c0cc8ef6dddd4f587"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_SpiralTurret.uasset": {
+      "sha": "376945887d51e19379b2b0a76d7ac2c63a9ba05a86aee874632e3d7c53da1915",
+      "contract": "87e5fe1a0123eff8b5e04b8cae24749d49c599f66a2112ae160a98aa8c4ab455"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_SquareDoor.uasset": {
+      "sha": "bc8899fd21fdfd706c2fa4999aaad705f9a7c613de2804f6168f371432efed8f",
+      "contract": "e98143c07eb033540c1815e3d02a050b9d8caa90ded9cfce53ea41bb0dbf505a"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_StoneBench.uasset": {
+      "sha": "7eec7e53faa3f78e36ce2686617eb216ae3fe2a1f7488a08cf74491a9487e64f",
+      "contract": "e1d96514620c31557b036d95a25a0a9b6cb3322528acafac4fdf7b8801669cd3"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_TelescopeTube.uasset": {
+      "sha": "cd407d8b8e88b97cf609272fa50243c9dc8b14620494e6f8e47b57a13cbb87ce",
+      "contract": "1a99fabe07f75ebc310e1de9742c58d3a33942ce439a97b8efa3c1dab7b252a7"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_TelescopeYaw.uasset": {
+      "sha": "4dd859a9cc8582c9e136edf23f41524d9b73651b1f4bc5e50227c7b7235fca9e",
+      "contract": "d769921da90f29596614c3616aeaae17eb591e8eeb7a039d3e39f9b4bbd2eb17"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_TerracePlaza.uasset": {
+      "sha": "20decad57242b4b650dfc4fdef523e8bf33ece511e3b5ea9fc0ad70b43b5e080",
+      "contract": "952ebe70e63d2185d4a15a92fe50861fab5021dad01df7a78f9917c6fa80d03a"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_Window2F_Frame.uasset": {
+      "sha": "359bcdcd4e89d68e2bb191858900e4bf88a5cfdc7f717cd4d169e4c7b9a7eaa2",
+      "contract": "1c724d345cef9b6635703385c69a6038a3e0e2a91be3395a80e7b2b458196ed5"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_Window2F_LeafL.uasset": {
+      "sha": "aaea0d4fce470165f9f49b1c1ab544b56d0ed8b0da7802391e3047b944210144",
+      "contract": "d7916e08c1e6bccb0e9bcc0e8a04272b258d15ef08144decb07d388baf89e611"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Arch/SM_Obs_Window2F_LeafR.uasset": {
+      "sha": "eebc526d630e80d7a74b0c8316059fbc16a8be63e971560b03b67b4a554dec18",
+      "contract": "ff4024e993ce45f2bf4d46d932e9601ee2fdb8b903a2ee230e8893eb5b0e5ec4"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Meshy/SM_Obs_CelestialGlobe.uasset": {
+      "sha": "a2b0194da7b106d4f983e8fea4ed4cdfe8263b19ad10bdb3a7ebd9aee579189f",
+      "contract": "543847a51dc3c69bae36193470a439395f3a66cb6ffb56cdf517ef30f8d8e6fe"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Meshy/SM_Obs_Finial.uasset": {
+      "sha": "dbbd858f6ebfe1d0ac65481de2b0d639d7edeff8c00d69a72a8724ae18386960",
+      "contract": "b577cdcb57567acf50707758d32ed64f57d55083bdc01272113ba92c84fbd52d"
+    },
+    "ForestPathStudy/VillageRegion/MountainObservatory/Meshy/SM_Obs_Sundial.uasset": {
+      "sha": "5d28dea59eec35a4b19066fc3773179ccb95323fdd5cb5d8eaf387d4f250b5d1",
+      "contract": "8e794414279124ef261a72179f8519c6534f606523748ea6d9478f92464e7fa6"
+    },
+    "ForestPathStudy/VillageRegion/WitchHut/L_ForestWitchHut.umap": {
+      "sha": "ff7dd2daa5fe5e68bf98cd19f601084e344b166a2a94e909de91c89e152050f6",
+      "contract": "7420f551c6aa1b67c9d24b24be8c96d9d50051b341479dcfa19dde3f25695071"
+    }
+  },
+  "excludedLinks": []
+}

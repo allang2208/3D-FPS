@@ -1,0 +1,345 @@
+diff --git a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.h b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.h
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.h
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.h
+@@ -175,7 +175,7 @@
+ 	UPROPERTY(ReplicatedUsing = OnRep_LostResearcherState, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+ 	bool bLostResearcherWalking = false;
+ 
+-	/** Authoritative wall state of 「藏宝库 (treasureVault)」: 0=IntactCrackedFissure, 1=BreachedOpen, 2=CollapsedSealed (permanent!). */
++	/** Authoritative wall state of 「藏宝库 (treasureVault)」: 0=IntactCrackedFissure, 1=SuccessfulBreach (passage opens after fracture), 2=CollapsedSealed (permanent!). */
+ 	UPROPERTY(ReplicatedUsing = OnRep_TreasureVaultState, VisibleAnywhere, BlueprintReadOnly, Category = "Dungeon Event")
+ 	uint8 TreasureVaultWallState = 0;
+ 
+@@ -667,9 +667,6 @@
+ 	void MulticastPlayLostResearcherSlainFX(FVector_NetQuantize HeadWorldPos);
+ 
+ 	UFUNCTION(NetMulticast, Unreliable)
+-	void MulticastPlayTreasureVaultWallFX(bool bBreached, uint8 BreachMethod);
+-
+-	UFUNCTION(NetMulticast, Unreliable)
+ 	void MulticastPlayHiddenPassageOpenFX();
+ 
+ 	void RefreshCampfireVisuals();
+@@ -688,7 +685,10 @@
+ 	void PickNextLostResearcherWaypointAuthority();
+ 	FVector GetLostResearcherWorldLocation() const;
+ 	void RefreshTreasureVaultVisuals();
+-	void TickTreasureVaultWallAnim(float DeltaSeconds);
++	void FinishVaultBreachAuthority();
++	void SyncVaultWallPresentation();
++	void PlayVaultBreachStartLocal();
++	void TickTreasureVaultWallAnim();
+ 	void SpawnTreasureVaultInteriorChestAuthority();
+ 	void LaunchTreasureVaultWallDebrisLocal(bool bBreached, uint8 BreachMethod);
+ 	void RefreshHiddenPassageVisuals();
+@@ -881,10 +881,22 @@
+ 	TObjectPtr<UPointLightComponent> VaultBackRimLight;
+ 
+ 	TWeakObjectPtr<ADungeonRandomEventNode> LinkedVaultChest;
++	// The choice result is committed before the short fracture. Only this server
++	// transition authorizes traversal. Local animation cannot alter collision.
++	UPROPERTY(ReplicatedUsing = OnRep_TreasureVaultState)
++	bool bVaultPassageOpen = false;
++
++	UPROPERTY(ReplicatedUsing = OnRep_TreasureVaultState)
++	double VaultBreachStartedAt = -1.0;
++
++	UPROPERTY(ReplicatedUsing = OnRep_TreasureVaultState)
++	uint8 VaultBreachMethod = 0; // 0=Pickaxe, 1=FireMagic, 2=GrenadeBlast
++
++	FTimerHandle VaultBreachTimer;
+ 	bool bAnimatingVaultBreach = false;
+-	uint8 VaultBreachMethod = 0; // 0=Pickaxe, 1=FireMagic, 2=GrenadeBlast
++	bool bVaultSawIntact = false;
+ 	bool bVaultBreachDebrisFired = false;
+-	float VaultBreachElapsed = 0.f;
++	double LastVaultShakeStart = -1.0;
+ 
+ 	/** HedgeMaze Hidden Passage (`hiddenPassage`) sealed throat blocker, articulated inward-swinging stone sentinel double doors & keystone socketed Horrific Eyeball. */
+ 	UPROPERTY(VisibleAnywhere, Category = "Components")
+diff --git a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+@@ -86,6 +86,7 @@
+ #include "Engine/SkeletalMesh.h"
+ #include "Engine/StaticMesh.h"
+ #include "Engine/World.h"
++#include "GameFramework/GameStateBase.h"
+ #include "FXSystem.h"
+ #include "GameFramework/Pawn.h"
+ #include "GameFramework/PlayerController.h"
+@@ -2095,6 +2096,9 @@
+ 	DOREPLIFETIME(ADungeonRandomEventNode, LostResearcherWorldYaw);
+ 	DOREPLIFETIME(ADungeonRandomEventNode, bLostResearcherWalking);
+ 	DOREPLIFETIME(ADungeonRandomEventNode, TreasureVaultWallState);
++	DOREPLIFETIME(ADungeonRandomEventNode, bVaultPassageOpen);
++	DOREPLIFETIME(ADungeonRandomEventNode, VaultBreachStartedAt);
++	DOREPLIFETIME(ADungeonRandomEventNode, VaultBreachMethod);
+ 	DOREPLIFETIME(ADungeonRandomEventNode, bVaultChestUnlocked);
+ 	DOREPLIFETIME(ADungeonRandomEventNode, bHiddenPassageOpened);
+ 	DOREPLIFETIME(ADungeonRandomEventNode, WanderingWatcherStage);
+@@ -2261,6 +2265,7 @@
+ 		if (GfBasinWaterMesh && GfBasinWaterMesh->GetStaticMesh())
+ 			if (auto* WaterFX=World->GetSubsystem<URiverPilotFXSubsystem>()) WaterFX->UnregisterWaterSurface(GfBasinWaterMesh);
+ 		ClearGargoyleFountainAudio();
++		World->GetTimerManager().ClearTimer(VaultBreachTimer);
+ 		World->GetTimerManager().ClearTimer(TrialDialogueSafetyTimer);
+ 		World->GetTimerManager().ClearTimer(TrialRosterTimer);
+ 		World->GetTimerManager().ClearTimer(BriarAmbushWatchTimer);
+@@ -2407,7 +2412,7 @@
+ 
+ 	if (bAnimatingVaultBreach)
+ 	{
+-		TickTreasureVaultWallAnim(FMath::Clamp(DeltaSeconds, 0.f, 0.08f));
++		TickTreasureVaultWallAnim();
+ 	}
+ 
+ 	if (bAnimatingHiddenPassageOpen)
+@@ -2927,11 +2932,16 @@
+ 	bLostResearcherWalking = false;
+ 	bLostResearcherHasTarget = false;
+ 	LostResearcherPauseRemaining = 0.8f;
++	if (UWorld* W = GetWorld()) W->GetTimerManager().ClearTimer(VaultBreachTimer);
+ 	TreasureVaultWallState = 0;
+ 	bVaultChestUnlocked = false;
++	bVaultPassageOpen = false;
++	VaultBreachStartedAt = -1.0;
++	VaultBreachMethod = 0;
+ 	bAnimatingVaultBreach = false;
++	bVaultSawIntact = false;
+ 	bVaultBreachDebrisFired = false;
+-	VaultBreachElapsed = 0.f;
++	LastVaultShakeStart = -1.0;
+ 	bHiddenPassageOpened = false;
+ 	bAnimatingHiddenPassageOpen = false;
+ 	HiddenPassageOpenElapsed = 0.f;
+@@ -9690,7 +9700,7 @@
+ 		SP))
+ 	{
+ 		ChestNode->ConfigureEvent(FName(TEXT("treasureVaultChest")), RoomCode, EventSeed ^ 104729, EventGrade);
+-		ChestNode->bVaultChestUnlocked = (TreasureVaultWallState == 1);
++		ChestNode->bVaultChestUnlocked = bVaultPassageOpen;
+ 		ChestNode->ForceNetUpdate();
+ 		LinkedVaultChest = ChestNode;
+ 	}
+@@ -9735,7 +9745,9 @@
+ 
+ 	// 1) Throat collision blocker: blocks passage in state 0 (Intact Cracked Fissure) & state 2 (Collapsed Rockslide),
+ 	//    disables collision & refreshes NavMesh cleanly once state 1 (Breached Open) completes!
+-	const bool bBlocked = (TreasureVaultWallState != 1) || bAnimatingVaultBreach;
++	// Replicated release is the only gate, including during loss, relevancy changes
++	// and late join. Never reopen or re-block the passage from a local FX clock.
++	const bool bBlocked = !bVaultPassageOpen;
+ 	if (VaultFissureBlocker)
+ 	{
+ 		const ECollisionEnabled::Type WantColl = bBlocked ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision;
+@@ -9755,8 +9767,9 @@
+ 	// 2) PropMesh shows exact per-room Surface-Native FissureSkin (state 0), Throat-Fitted CollapsedSeal (state 2), or vanishes (state 1)!
+ 	if (PropMesh)
+ 	{
+-		if (TreasureVaultWallState == 1 && !bAnimatingVaultBreach)
+-		{
++		if (!bBlocked)
++		{
++			PropMesh->SetRelativeLocation(FVector::ZeroVector);
+ 			PropMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+ 			PropMesh->SetVisibility(false, true);
+ 			PropMesh->SetHiddenInGame(true, true);
+@@ -9822,79 +9835,112 @@
+ 		VaultBackRimLight->SetVisibility(bShowHoard);
+ 		VaultBackRimLight->SetIntensity(bShowHoard ? 10.0f : 0.f);
+ 	}
++	SyncVaultWallPresentation();
+ }
+ 
+-void ADungeonRandomEventNode::MulticastPlayTreasureVaultWallFX_Implementation(bool bBreached, uint8 BreachMethod)
++void ADungeonRandomEventNode::FinishVaultBreachAuthority()
+ {
+-	if (bBreached)
+-	{
++	if (!HasAuthority() || !IsTreasureVault() || bDynamiteDetonated ||
++		TreasureVaultWallState != 1 || bVaultPassageOpen)
++	{
++		return;
++	}
++	bVaultPassageOpen = true;
++	RefreshTreasureVaultVisuals();
++	if (LinkedVaultChest.IsValid()) LinkedVaultChest->UnlockVaultChestAuthority();
++	ForceNetUpdate();
++}
++
++void ADungeonRandomEventNode::SyncVaultWallPresentation()
++{
++	if (GetNetMode() == NM_DedicatedServer || IsRunningDedicatedServer()) return;
++	if (TreasureVaultWallState == 0)
++	{
++		bVaultSawIntact = true;
++		bAnimatingVaultBreach = false;
++		bVaultBreachDebrisFired = false;
++		LastVaultShakeStart = -1.0;
++		return;
++	}
++	// A newly relevant wall already in its final state only needs the final pose.
++	// Multiple RepNotifies for one update must not replay wind-up, debris or sound.
++	if (!bVaultSawIntact || !HasActorBegunPlay() || VaultBreachStartedAt < 0.0) return;
++	const UWorld* World = GetWorld();
++	if (!World) return;
++	const AGameStateBase* GS = World->GetGameState();
++	const double Now = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
++	const double Age = Now - VaultBreachStartedAt;
++	if (bVaultPassageOpen || TreasureVaultWallState == 2)
++	{
++		bAnimatingVaultBreach = false;
++		if (bVaultBreachDebrisFired) return;
++		bVaultBreachDebrisFired = true;
++		const double ImpactAt = bVaultPassageOpen ? TreasureVaultBreachShakeDurationSec : 0.0;
++		if (Age >= -0.25 && Age <= ImpactAt + 0.5)
++		{
++			LaunchTreasureVaultWallDebrisLocal(bVaultPassageOpen, VaultBreachMethod);
++		}
++		return;
++	}
++	if (TreasureVaultWallState == 1 && !bVaultBreachDebrisFired &&
++		LastVaultShakeStart != VaultBreachStartedAt && Age >= -0.25 && Age < TreasureVaultBreachShakeDurationSec)
++	{
++		LastVaultShakeStart = VaultBreachStartedAt;
+ 		bAnimatingVaultBreach = true;
+-		VaultBreachMethod = BreachMethod;
+-		bVaultBreachDebrisFired = false;
+-		VaultBreachElapsed = 0.f;
+-		// Ensure PropMesh stays visible for the 0.42 s fracture shudder even if OnRep_TreasureVaultState(1) arrived first on a remote client!
+-		RefreshTreasureVaultVisuals();
+ 		SetActorTickEnabled(true);
+-		if (GetNetMode() != NM_DedicatedServer && !IsRunningDedicatedServer())
+-		{
+-			const FVector WallPos = GetActorLocation() + FVector(0.f, 0.f, 120.f);
+-			if (BreachMethod == 2u)
+-			{
+-				// Grenade breach: crisp 3D-attenuated pin-pull + spoon-ping arming cue right before the full grenade explosion!
+-				USoundAttenuation* FoleyAtten = ThrowableAudio::GetFoleyAttenuation();
+-				if (USoundBase* PinSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundPinPull))
+-				{
+-					UGameplayStatics::PlaySoundAtLocation(this, PinSfx, WallPos, 0.85f, 1.0f, 0.f, FoleyAtten);
+-				}
+-				if (USoundBase* PingSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundSpoonPing))
+-				{
+-					UGameplayStatics::PlaySoundAtLocation(this, PingSfx, WallPos, 0.78f, 1.02f, 0.f, FoleyAtten);
+-				}
+-			}
+-			else if (USoundBase* Sfx = LoadObject<USoundBase>(nullptr, TreasureVaultRockShatterSfxPath))
+-			{
+-				ColdSteelSpatialAudio::PlayAtLocation(this, Sfx, WallPos, EColdSteelAudioTier::IntimateFoley, 0.72f, 0.76f);
+-			}
+-		}
+-	}
+-	else
+-	{
+-		// Permanent failed cave-in collapse!
++		PlayVaultBreachStartLocal();
++	}
++}
++
++void ADungeonRandomEventNode::PlayVaultBreachStartLocal()
++{
++	const FVector WallPos = GetActorLocation() + FVector(0.f, 0.f, 120.f);
++	if (VaultBreachMethod == 2u)
++	{
++		// Grenade breach: crisp 3D-attenuated pin-pull + spoon-ping arming cue right before the full grenade explosion!
++		USoundAttenuation* FoleyAtten = ThrowableAudio::GetFoleyAttenuation();
++		if (USoundBase* PinSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundPinPull))
++		{
++			UGameplayStatics::PlaySoundAtLocation(this, PinSfx, WallPos, 0.85f, 1.0f, 0.f, FoleyAtten);
++		}
++		if (USoundBase* PingSfx = LoadObject<USoundBase>(nullptr, ThrowableAssets::SoundSpoonPing))
++		{
++			UGameplayStatics::PlaySoundAtLocation(this, PingSfx, WallPos, 0.78f, 1.02f, 0.f, FoleyAtten);
++		}
++	}
++	else if (USoundBase* Sfx = LoadObject<USoundBase>(nullptr, TreasureVaultRockShatterSfxPath))
++	{
++		ColdSteelSpatialAudio::PlayAtLocation(this, Sfx, WallPos, EColdSteelAudioTier::IntimateFoley, 0.72f, 0.76f);
++	}
++}
++
++void ADungeonRandomEventNode::TickTreasureVaultWallAnim()
++{
++	const UWorld* World = GetWorld();
++	if (!World || !IsTreasureVault() || bVaultPassageOpen || TreasureVaultWallState != 1)
++	{
+ 		bAnimatingVaultBreach = false;
+-		RefreshTreasureVaultVisuals();
+-		LaunchTreasureVaultWallDebrisLocal(/*bBreached=*/false, BreachMethod);
+-	}
+-}
+-
+-void ADungeonRandomEventNode::TickTreasureVaultWallAnim(float DeltaSeconds)
+-{
+-	VaultBreachElapsed += DeltaSeconds;
+-	const float T = FMath::Clamp(VaultBreachElapsed / TreasureVaultBreachShakeDurationSec, 0.f, 1.f);
+-
+-	// Escalating jagged fracture shudder right before the rock wall bursts open!
+-	if (PropMesh && T < 1.f)
+-	{
++		return;
++	}
++	const AGameStateBase* GS = World->GetGameState();
++	const double Now = GS ? GS->GetServerWorldTimeSeconds() : World->GetTimeSeconds();
++	const float Elapsed = static_cast<float>(FMath::Max(0.0, Now - VaultBreachStartedAt));
++	if (Elapsed >= TreasureVaultBreachShakeDurationSec)
++	{
++		// Stop shaking at the scheduled time, but wait for authoritative release.
++		bAnimatingVaultBreach = false;
++		if (PropMesh) PropMesh->SetRelativeLocation(FVector::ZeroVector);
++		return;
++	}
++	if (PropMesh)
++	{
++		const float T = Elapsed / TreasureVaultBreachShakeDurationSec;
+ 		const float Amp = FMath::Lerp(1.8f, 9.5f, T * T);
+ 		const FVector Jitter(
+-			FMath::Sin(VaultBreachElapsed * 95.f) * Amp,
+-			FMath::Cos(VaultBreachElapsed * 112.f) * Amp * 0.85f,
+-			FMath::Sin(VaultBreachElapsed * 84.f) * Amp * 0.55f);
++			FMath::Sin(Elapsed * 95.f) * Amp,
++			FMath::Cos(Elapsed * 112.f) * Amp * 0.85f,
++			FMath::Sin(Elapsed * 84.f) * Amp * 0.55f);
+ 		PropMesh->SetRelativeLocation(Jitter);
+-	}
+-
+-	if (VaultBreachElapsed >= TreasureVaultBreachShakeDurationSec)
+-	{
+-		bAnimatingVaultBreach = false;
+-		if (PropMesh)
+-		{
+-			PropMesh->SetRelativeLocation(FVector::ZeroVector);
+-		}
+-		if (!bVaultBreachDebrisFired)
+-		{
+-			bVaultBreachDebrisFired = true;
+-			LaunchTreasureVaultWallDebrisLocal(/*bBreached=*/true, VaultBreachMethod);
+-		}
+-		RefreshTreasureVaultVisuals();
+ 	}
+ }
+ 
+@@ -20824,10 +20870,16 @@
+ 	{
+ 		const bool bBreached = Result.OutcomeType == EDungeonEventOutcomeType::RewardPotion;
+ 		TreasureVaultWallState = bBreached ? 1 : 2;
+-		if (bBreached && LinkedVaultChest.IsValid()) LinkedVaultChest->UnlockVaultChestAuthority();
+-		// BreachMethod: 0=Pickaxe (Choice 1), 1=FireMagic (Choice 2), 2=GrenadeBlast (Choice 0)
+-		const uint8 BreachMethod = (ChoiceIndex == 0) ? 2u : ((ChoiceIndex == 2) ? 1u : 0u);
+-		MulticastPlayTreasureVaultWallFX(bBreached, BreachMethod);
++		bVaultPassageOpen = false;
++		VaultBreachMethod = (ChoiceIndex == 0) ? 2u : ((ChoiceIndex == 2) ? 1u : 0u);
++		VaultBreachStartedAt = GetWorld()->GetTimeSeconds();
++		if (bBreached)
++		{
++			GetWorld()->GetTimerManager().SetTimer(VaultBreachTimer, this,
++				&ADungeonRandomEventNode::FinishVaultBreachAuthority, TreasureVaultBreachShakeDurationSec, false);
++		}
++		// The listen host does not receive its own RepNotify.
++		RefreshTreasureVaultVisuals();
+ 	}
+ 	if (bHiddenPassage)
+ 	{

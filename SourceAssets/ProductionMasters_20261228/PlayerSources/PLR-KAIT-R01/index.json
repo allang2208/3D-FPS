@@ -1,0 +1,9 @@
+{
+  "id": "PLR-KAIT-R01",
+  "inputs": {
+    "SourceAssets/KaitlinCompletion20261024/packs_publication.json": "4357adf79a64cb15607c4c533e22db7f1df7d4d5503219a389930d7ccfa927b6",
+    "SourceAssets/KaitlinCompletion20261024/furniture_publication.json": "2d9e9b74977c8c689719d4a0040e6f0217d1347323ca74c0f4e5c8913c4ea8eb",
+    "SourceAssets/KaitlinWeaponContacts20261024/plan.json": "1464bc7da0e9d48368e0e859e5a2d76f8b28ca7a08bebf28647eceef110215c7",
+    "Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686"
+  }
+}

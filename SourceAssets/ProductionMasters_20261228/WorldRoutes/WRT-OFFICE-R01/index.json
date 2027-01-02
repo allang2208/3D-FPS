@@ -1,0 +1,32 @@
+{
+  "id": "WRT-OFFICE-R01",
+  "branch": "OFFICE",
+  "routes": {
+    "maps": [
+      "Content/GameMaps/Design/L_FacilityTransit_Alternate_Subject.umap",
+      "Content/GameMaps/Design/L_FacilityTransit_Subject.umap",
+      "Content/GameMaps/Design/L_Hospital_Theme_Subject.umap",
+      "Content/GameMaps/Design/L_MedicalDoctorOffice_Subject.umap",
+      "Content/GameMaps/Design/L_ReceptionHall_Subject.umap",
+      "Content/GameMaps/L_Dungeon_Randomized.umap"
+    ],
+    "catalog": "Project/SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json",
+    "bank": "Project/SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json"
+  },
+  "readers": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py"
+  ],
+  "sources": {
+    "Content/GameMaps/Design/L_FacilityTransit_Alternate_Subject.umap": "198fa50cc118bd29d17ace0c0b9f941e1047d359cd225a8740d760c948ac0a89",
+    "Content/GameMaps/Design/L_FacilityTransit_Subject.umap": "318415ae19a920ab06c1e550c23c6726a6fec1605c1670598226043340d25ab1",
+    "Content/GameMaps/Design/L_Hospital_Theme_Subject.umap": "f0467ebbf3392acb322e0afe70dba37da10a3045e499b6982428557630f3ca42",
+    "Content/GameMaps/Design/L_MedicalDoctorOffice_Subject.umap": "6f0fe4f3574650076c4bfeb9aac7936c4db1cfbde5f1968fa974bfc74505bfbc",
+    "Content/GameMaps/Design/L_ReceptionHall_Subject.umap": "206877579857d53f32b2d13f909b407532e43afe25481798110f8c40e25e3a8f",
+    "Content/GameMaps/L_Dungeon_Randomized.umap": "d34e72244cee41a7db3714cdb94f50bada4e2a0a49161a280ee4e074fdcfbc10",
+    "Project/SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json": "a6228b6035443ef3c03ac7d56040570fe6dc712e47179b3dcb5a35c43201f986",
+    "Project/SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json": "32e39dc3dfbd40069f6c31daede4e0af63e6d1badfca80aad13eb49bb410c042",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e"
+  }
+}

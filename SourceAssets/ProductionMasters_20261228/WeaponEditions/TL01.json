@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "TL01",
+  "definition": "tool_axe",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/TL01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/TL01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "f155cf6361aee67a09d2011951d9a9f18ca4d329b7d1d8866c72c9c9cc69dfc1",
+  "result": "ddf52f635fcfefa29768ed83820534eaa8603e077b3e268e59478ffcec68877c",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME TL01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/TL01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME TL01"
+}

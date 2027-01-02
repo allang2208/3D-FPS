@@ -1,0 +1,453 @@
+{
+ "id": "SC-SPIRE-R01",
+ "recipe": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/author_spire_textures.py",
+ "sha256": "16da1178d36e1cc65da4bc232e0bd6316a9302f9d89f54f5274ca2d8131caced",
+ "channels": [
+  {
+   "key": "SpireCastIron_base_color",
+   "slot": "SpireCastIron",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCastIron_base_color.png",
+   "sha256": "d66963bd09a50588b01dafb3f9b7240cc010df30eeda7231eb651dd0f2f4376a",
+   "pixels": "9f96e974a4a1b10fc4fca50c3d0c618a3f39221bf31d162fdeb017af26227d38",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCastIron.M_SpireCastIron",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCastIron_base_color",
+   "currentHash": "2e07c39b171ded3eebfc4f41f32a4b983596c31dddce1038c8958e5e066190e8"
+  },
+  {
+   "key": "SpireCastIron_metallic",
+   "slot": "SpireCastIron",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCastIron_metallic.png",
+   "sha256": "f4e300b98d723833f2f323bfe126603693b762fa784a0486ac8d231945974782",
+   "pixels": "6ac28f50b24b589c2fad137fc2f9ddccc696e2bc310f6dd957e1f3dface1f77b",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCastIron.M_SpireCastIron",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCastIron_metallic",
+   "currentHash": "ac316d6473a2ad1106759f704de93ac0d790006bf11d4bafb9c22a6d52343e0a"
+  },
+  {
+   "key": "SpireCastIron_normal",
+   "slot": "SpireCastIron",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCastIron_normal.png",
+   "sha256": "f851e14f1bd56ddbabb8ad9a1878032f284f654b3256033156a2f4ca79acc016",
+   "pixels": "56b80da436081a88269665f81e4e3e9f9142858c49f58cb7a2bf4b501180b186",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCastIron.M_SpireCastIron",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCastIron_normal",
+   "currentHash": "2e5093b6ef822138ac2c214c864f5f6b1263ce29702bd07bec86f5026e2ffd55"
+  },
+  {
+   "key": "SpireCastIron_roughness",
+   "slot": "SpireCastIron",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCastIron_roughness.png",
+   "sha256": "2b510790703cc5794ce7c181f502673fc9389da407fdf4f392b5103fe65f4cf4",
+   "pixels": "17f4b5a438782e00ea7dd42866ba9244eb9c00b0e17eb2f3c58526fdefa0fb64",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCastIron.M_SpireCastIron",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCastIron_roughness",
+   "currentHash": "c9805d4cd4c6fede882c4621eed92c30b6eee02c02c9189564af4885f8502ae2"
+  },
+  {
+   "key": "SpireCopperBrass_base_color",
+   "slot": "SpireCopperBrass",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCopperBrass_base_color.png",
+   "sha256": "9457911d208ae416c8938863fc556bcb8ea7147c29ea822791f2929a61b1bd16",
+   "pixels": "eac6b8e0de459056f542da768851fb8416dd08f5c2b6ff106ef2b3a31de4f74e",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCopperBrass.M_SpireCopperBrass",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCopperBrass_base_color",
+   "currentHash": "d00045f2cca0e634e537fffcbec72b0a9112ad5bd9b65c1775091e4bd1d55fb2"
+  },
+  {
+   "key": "SpireCopperBrass_metallic",
+   "slot": "SpireCopperBrass",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCopperBrass_metallic.png",
+   "sha256": "d83a9597fae7891b7e531e369d126f1c267efa85d259091eadd8b7174463bd9f",
+   "pixels": "1bf38ebcefff02e4b749902b49a5544bc0639dbd43cafd5143be98eb15e145b6",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCopperBrass.M_SpireCopperBrass",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCopperBrass_metallic",
+   "currentHash": "c1c8035546772803bfa1752c10e021c18500fcdeea0704e0b995bc0b556157f6"
+  },
+  {
+   "key": "SpireCopperBrass_normal",
+   "slot": "SpireCopperBrass",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCopperBrass_normal.png",
+   "sha256": "e0b287c8ae5ab98d6cf0b8fe48766b8e83ea180958879b55ee9da22971dcccf8",
+   "pixels": "109890b3ea58b4486b347c57a76f50deb5659dfe3f5cb71f19434fdf66b13786",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCopperBrass.M_SpireCopperBrass",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCopperBrass_normal",
+   "currentHash": "eaecd508496863a12a3ab6a916dc1d74f83f68c9cc69e64323f26a6788222169"
+  },
+  {
+   "key": "SpireCopperBrass_roughness",
+   "slot": "SpireCopperBrass",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCopperBrass_roughness.png",
+   "sha256": "a1be9f0bf6d3f23b251dab86ef5c23464e4a718aaca6d5ebe698dc3949007a9e",
+   "pixels": "230e9c314057a10ae5f9cde640e8e2806209a163d70f092413ac16254e797b50",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCopperBrass.M_SpireCopperBrass",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCopperBrass_roughness",
+   "currentHash": "5637c942f240730c2cfaf915cfc95073ddb8fd28e49cba44195cc1563f65fb0c"
+  },
+  {
+   "key": "SpireCrystal_base_color",
+   "slot": "SpireCrystal",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCrystal_base_color.png",
+   "sha256": "7e3620f3e0ca44d897277228795d3bbe15b88cd316c53f9092a0d5e2c3b2e5b2",
+   "pixels": "13620f71ba933714767bee2ea8e9fbb462008659de08bee3c91d69ef75118af2",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCrystal.M_SpireCrystal",
+   "roles": [
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCrystal_base_color",
+   "currentHash": "c3c6e8ea8f546a6facf31755227f464510475fead5cdeadcb5d3f7808b286783"
+  },
+  {
+   "key": "SpireCrystal_emissive",
+   "slot": "SpireCrystal",
+   "channel": "emissive",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCrystal_emissive.png",
+   "sha256": "724fd49491a0ca303dfea43b34337a9c775273e1f1f1200b2984be5b5fe9b459",
+   "pixels": "981649989071e6be6ea3fc684ada4983b2a371cf3d68b04db154b9f5eeaf5184",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCrystal.M_SpireCrystal",
+   "roles": [
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCrystal_emissive",
+   "currentHash": "112eb0283af598ff45d5cca865151fa86cf2eddde20466737fa8400e7f870f75"
+  },
+  {
+   "key": "SpireCrystal_metallic",
+   "slot": "SpireCrystal",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCrystal_metallic.png",
+   "sha256": "500362a8a2c1eb9ec8e8fbe2d0b7d5a30e7bf23f561f21f0b8f49ac41c8a5cb3",
+   "pixels": "82df21b2451b8f84425bfa137129ade6b39ece9ed9f3086161b366cd1238a4f4",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCrystal.M_SpireCrystal",
+   "roles": [
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCrystal_metallic",
+   "currentHash": "d1ec323d806ad219c0c1ced28c6e219a3e8760905fa4ee2fb75b56f552db9868"
+  },
+  {
+   "key": "SpireCrystal_normal",
+   "slot": "SpireCrystal",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCrystal_normal.png",
+   "sha256": "145876f678b507e99be736c2cb0413e4d62439ed843016cec69c5e431b609dcc",
+   "pixels": "17d8720c2ac79c78328e3110e78b7c966682ecbbc832061d28c2beb53f48ba69",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCrystal.M_SpireCrystal",
+   "roles": [
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCrystal_normal",
+   "currentHash": "75f3a67dfb1006354f42cb4c3c000bb0cfbbce4539616dfb52925328f4ed1375"
+  },
+  {
+   "key": "SpireCrystal_roughness",
+   "slot": "SpireCrystal",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireCrystal_roughness.png",
+   "sha256": "86766c333d1084e9cfdafbd664e76eb3b51f1c7226d4b95e1fc27c81a8ba8a9a",
+   "pixels": "68ba50faa9fc7650b9df198618684a01f2c8797b867f1c67e7a25cfff948b9db",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireCrystal.M_SpireCrystal",
+   "roles": [
+    "SM_LightningSpireCrystal",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireCrystal_roughness",
+   "currentHash": "33752559c6c593eadbe0a72b00c5a82df21ce15455b391435bdc30d90104b63b"
+  },
+  {
+   "key": "SpireInsulator_base_color",
+   "slot": "SpireInsulator",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireInsulator_base_color.png",
+   "sha256": "806cc5624111245ee06a41bb9d8c22277a4092737216d96f9ae80e016894832f",
+   "pixels": "89a3bd2f0de1c87ccf245fdb629e086f5fc8b3a305f8a2163a8fa82084545b4d",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireInsulator.M_SpireInsulator",
+   "roles": [
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireInsulator_base_color",
+   "currentHash": "5ab3189a616059087bdd22a96016f518fc0644346be58cc61480201a41e1163f"
+  },
+  {
+   "key": "SpireInsulator_metallic",
+   "slot": "SpireInsulator",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireInsulator_metallic.png",
+   "sha256": "a0ba06c2b277b3d873c47660f1c70d147f9a0b5889295211710cdca7cb2d1258",
+   "pixels": "9f28b8f03eb573560ef347b2695e0d944b0695229d1e18a24e77e9fbae564c69",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireInsulator.M_SpireInsulator",
+   "roles": [
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireInsulator_metallic",
+   "currentHash": "4c605d7146d3fc5f12b299cd89b24c5862fa13ed055a95e50a3fcec70d85ca6f"
+  },
+  {
+   "key": "SpireInsulator_normal",
+   "slot": "SpireInsulator",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireInsulator_normal.png",
+   "sha256": "a80845e14bb013c0c99924e3df15f8c60a055df1ebe877f9cbb365c3d4647103",
+   "pixels": "4a1e582b4d793029950b906da84b87fb4b85b91f63dd28246f78bc31ea1ab7ef",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireInsulator.M_SpireInsulator",
+   "roles": [
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireInsulator_normal",
+   "currentHash": "9394dfd717847f1bec91e6d1f109f4d60ba85622e17eda45019cb5ec9db764b6"
+  },
+  {
+   "key": "SpireInsulator_roughness",
+   "slot": "SpireInsulator",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireInsulator_roughness.png",
+   "sha256": "24b71c8060d90dd27647346444b11a52de5bc7c35453db03a2ff980bfbdae569",
+   "pixels": "e85a5256bddaaf2d6e56b61344d95dc466441d0f7b41ebbac1ce54be3b9fd000",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireInsulator.M_SpireInsulator",
+   "roles": [
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireInsulator_roughness",
+   "currentHash": "f133a17917aa66abc5b109f9240af7d8bbf17c20594792f58c78249ee2e2fd1a"
+  },
+  {
+   "key": "SpireRuneGlow_base_color",
+   "slot": "SpireRuneGlow",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireRuneGlow_base_color.png",
+   "sha256": "72ca35aad0a0e72e8fe56774158446fc1e786b736c1a58f02ed84844ce86d122",
+   "pixels": "9776e5b29f6443d118fd4bfe6db4b181f12bfd55ffb0ddbdc36c50b5249a8a46",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireRuneGlow.M_SpireRuneGlow",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireRuneGlow_base_color",
+   "currentHash": "ae4403ff282b182c0b0a0352736c10c0a26838746f299355150ac9d2777d3dc0"
+  },
+  {
+   "key": "SpireRuneGlow_emissive",
+   "slot": "SpireRuneGlow",
+   "channel": "emissive",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireRuneGlow_emissive.png",
+   "sha256": "3e4f0f1363bd3fa12f10b63388aeef1b67d3959c57124777fbc23daa5158e6c2",
+   "pixels": "6ad1ab4cd10f83e028f64915b1929a20c21932adc354b190fee8521db7f54186",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireRuneGlow.M_SpireRuneGlow",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireRuneGlow_emissive",
+   "currentHash": "4016b5500d98086285572b0fd2c6cd981cf5857e9e8e944a01a2e694edb7b164"
+  },
+  {
+   "key": "SpireRuneGlow_metallic",
+   "slot": "SpireRuneGlow",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireRuneGlow_metallic.png",
+   "sha256": "65f37bde6b7975655f331a06ed7773bce56070468f61f650ad1ff314a26cd8c1",
+   "pixels": "17d7cb9628334c95ea347b423584d27ec8bc5d947d04d2840f3145360af9dee1",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireRuneGlow.M_SpireRuneGlow",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireRuneGlow_metallic",
+   "currentHash": "c8d763ef9d97806e5c0834e24ec024d4aeeb81729dfb8122ccf57aa5af36407a"
+  },
+  {
+   "key": "SpireRuneGlow_normal",
+   "slot": "SpireRuneGlow",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireRuneGlow_normal.png",
+   "sha256": "0b615beeae7167eabbf5ab4dfa38bf606c255e4df0219607dd592281b46321e3",
+   "pixels": "52e5778504cd8b2c5abc4862e9d1372eb27ef4953dce8a960b09d80e1cbec87a",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireRuneGlow.M_SpireRuneGlow",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireRuneGlow_normal",
+   "currentHash": "3c70871f9e895b3a2072b0480762447e5962e28268e1e6336f01f10ca40b3b8a"
+  },
+  {
+   "key": "SpireRuneGlow_roughness",
+   "slot": "SpireRuneGlow",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireRuneGlow_roughness.png",
+   "sha256": "b60004ff8ef3f8ba73e9c6b3f690f266c4f8a1159eba8e77aedfc09eb3d8669c",
+   "pixels": "8115fd65625f8f4a10428e9bfd4a13907b4a87560d428805191467fbe4fa06c6",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireRuneGlow.M_SpireRuneGlow",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpireRings",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireRuneGlow_roughness",
+   "currentHash": "36138d3ba26d337aa62e524a36d4767f6bc3a87b4dd90296d27d44ee74d16b21"
+  },
+  {
+   "key": "SpireStone_base_color",
+   "slot": "SpireStone",
+   "channel": "base_color",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireStone_base_color.png",
+   "sha256": "c5368e238f81b210543913cc175e639fd76f178a37c77549fed057f911cbf48b",
+   "pixels": "bcc1c7c545955c88d197a15512c3fcabb4da38450077d14d19ff7622fe4f676b",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireStone.M_SpireStone",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireStone_base_color",
+   "currentHash": "2b34b8ce8089446466ec2086f397ffdeba34c66366bc684835d48db2d6e06264"
+  },
+  {
+   "key": "SpireStone_metallic",
+   "slot": "SpireStone",
+   "channel": "metallic",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireStone_metallic.png",
+   "sha256": "0f4b1668d119f77ceb6b86645573f088ab2341d7b284314d5df0be7226ea5d91",
+   "pixels": "30e14955ebf1352266dc2ff8067e68104607e750abb9d3b36582b8af909fcb58",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireStone.M_SpireStone",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireStone_metallic",
+   "currentHash": "ea74890c1793ced6facfc08c9759f2493ea1eef8cc78c2f90b663ff6c0dd354f"
+  },
+  {
+   "key": "SpireStone_normal",
+   "slot": "SpireStone",
+   "channel": "normal",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireStone_normal.png",
+   "sha256": "87c5b9d1e94eac635a491679103d2c11c2ec3e23f1f3e64601c83183445a65e3",
+   "pixels": "8921a48cb75cdd89ec7f805cf44b6e08f24a2e23027a694973f70e5156c3e44d",
+   "mode": "RGB",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireStone.M_SpireStone",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireStone_normal",
+   "currentHash": "a3edd21f1bf564ad0d392a261722440fbd11bb7b7e7c66c15d3c6b5a0c9649ea"
+  },
+  {
+   "key": "SpireStone_roughness",
+   "slot": "SpireStone",
+   "channel": "roughness",
+   "png": "SourceAssets/HillsVillageHighWall20261120/LightningSpire/PropTextures/SpireStone_roughness.png",
+   "sha256": "8151411e39b9ce3e1587129c8bc47b8071d510ca24cff922de2aa9334d31f450",
+   "pixels": "14c0cea57500355c03ab7fe23ad2d11c34083117862c5e1b2d9c8ecdc246f172",
+   "mode": "L",
+   "material": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Materials/M_SpireStone.M_SpireStone",
+   "roles": [
+    "SM_LightningSpireBase",
+    "SM_LightningSpireMast",
+    "SM_LightningSpirePreview"
+   ],
+   "package": "/Game/WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/Textures/T_SpireStone_roughness",
+   "currentHash": "e4fea7b0a2ec39d1dc1ad2f9c61fe62e420b1506f0b8b8851d59ecb250974b31"
+  }
+ ]
+}

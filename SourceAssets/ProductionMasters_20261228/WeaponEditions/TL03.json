@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "TL03",
+  "definition": "tool_fishing_rod",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/TL03.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/TL03/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "7702e8527aa4c527cc32dfe55cb8ecb11e59272d89aef739c52fd4a2777babb2",
+  "result": "a0e56f041642fb72148e596f2db98fe5fd8e4724753f5689183d0f6327911fa1",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME TL03",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/TL03/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME TL03"
+}

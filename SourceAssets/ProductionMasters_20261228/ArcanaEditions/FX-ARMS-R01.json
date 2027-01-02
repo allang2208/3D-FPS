@@ -1,0 +1,26 @@
+{
+  "id": "FX-ARMS-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "武器和炮台公共效果适用关系",
+  "scope": "区分武器、附魔、箭、手持与炮台消费关系。解析枪口、弹道、冲击材质和按表面生成的贴花及混合音路径。",
+  "base": "FPSGAME / ArcanaRetirement-20270101-1345 / ARMS",
+  "group": "Effects",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/README.md": "ae1b2d1941e13ee9a6811076e3bd478a8568bb0f1c51ad2d5cd281bc3cc246c4",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/author.py": "a323dacb860346c6759176a031e86276436debfd417cb6a62ae24f97c667dab8",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/branch.py": "eb3cb1ec951f3b2a3fb68f7e4fb812af4f9249c5de0aac4fdf6a081d89fbadab",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/compose.py": "be1574fe1a111f6b900b7cdb22e3b633e987e02bf67af71c4f7e47c6d1b38c5f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/routing.py": "703d271b627aac2b2e3939a7b845b738b87e40626159b6f345491d8794660c06",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/sources.json": "5c270d4cd71779d7d9d443b347c449909ceec8385bd8d6b578ca4f5850f62bc6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Effects/ue_meta.py": "ea5f719087b5886809d31bb727fba7382a636600b23644794a611c868db233d5",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "2f05ff8e9403b347a0bba52ea1d3cc6bac2117af3e663a213e6c932383a346da",
+  "inputs": "3501d71ad3d2fba70e56bf03586a6321165044c81a605eeb241810760c424ae5",
+  "records": 65,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER FX-ARMS-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set.",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "299f16b39ae27d11f11f54aa8ff30992fc8553cac94a463e2ed137fbd1b42753"
+}

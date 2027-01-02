@@ -17,15 +17,19 @@
 门扇缩放后要**逐槽拷回材质**（`copy_mesh_to_static_mesh` 默认只留一个空槽，包门扇的 M_Glass 小窗会丢，
 2026-09-18 上一轮就是栽在这里）。
 
-运行（编辑器必须关闭）：
-  UnrealEditor-Cmd.exe D:/FPS3D/FPSGAME/FPSGAME.uproject -run=pythonscript \
-      -Script=D:/FPS3D/FPSGAME/SourceAssets/DoubleDoor20260918/build_double_door_meshes_20260918.py \
-      -unattended -nop4 -nosplash -NullRHI -nosound -abslog=<日志>
+通过 Tools/Build/Invoke-UEPython.ps1 -ScriptPath SourceAssets/DoubleDoor20260918/build_double_door_meshes_20260918.py 启动，禁止从编辑器内排队。
 """
 
 import json
 import os
 import time
+
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
 
 import unreal
 
@@ -34,7 +38,7 @@ DIR = "/Game/Props/DoubleDoor20260918"
 FRAME_PATH = DIR + "/SM_DoubleDoorFrame_200"
 LEAF_PATH = DIR + "/SM_DoubleDoorLeaf_200"
 MATERIAL = "/Game/Building/Voxels/Rounded/M_Voxel_Wood"
-OUT_DIR = r"D:\FPS3D\FPSGAME\SourceAssets\DoubleDoor20260918\preview_20260918"
+OUT_DIR = str(_Path(__file__).resolve().parent / "preview_20260918")
 COLOR_JSON = os.path.join(OUT_DIR, "material_colors.json")
 
 # --- 尺寸（cm）。改这里就要同步调色板占格与 ColdSteelDoubleDoor 的 FrameMemberCm／LeafHalfThicknessCm。

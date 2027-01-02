@@ -1,0 +1,61 @@
+{
+  "id": "BRN-ENCOUNTER-R01",
+  "inputs": {
+    "Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "Content/GameMaps/L_Dungeon_Randomized.umap": "d34e72244cee41a7db3714cdb94f50bada4e2a0a49161a280ee4e074fdcfbc10",
+    "Tools/AssetHygiene/SourceConsolidation/SettlementMaps/VM-FACILITY-R01/layouts.py": "ee6a9105d700c6f935128b0f138d4fe43623bdfb8cc384b1000272af9289a312",
+    "SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json": "a6228b6035443ef3c03ac7d56040570fe6dc712e47179b3dcb5a35c43201f986",
+    "SourceAssets/DungeonRoutes20260922/Config/catalog.json": "498481ac4eb6899516214da597662041fccfc31cf753c54b9923b6cc0998fb9e",
+    "SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json": "32e39dc3dfbd40069f6c31daede4e0af63e6d1badfca80aad13eb49bb410c042",
+    "Content/__ExternalActors__/GameMaps/L_Dungeon_Randomized/8/N2/KZ839Z5RGFD4Y0908097LH.uasset": "2d70b2bb51d6e3e588872dbf14566e3ce588bbe7c8e103acb1054b41b88d3bf6",
+    "SourceAssets/DungeonTransitStation20260928/Config/module.json": "d7b19a14516cf321c55da4bc7ec351b1841163603a8692b6e6cd86c43fd9cf60",
+    "SourceAssets/DungeonThemedRoutes20261001/Config/catalog.json": "26bede94a445655500932492741b093634843b9f95022c04599756f752b9c4b9",
+    "SourceAssets/DungeonSplitLevels20261001/Config/catalog.json": "26bede94a445655500932492741b093634843b9f95022c04599756f752b9c4b9",
+    "SourceAssets/WarehouseContainers20261002/Config/catalog.json": "b850449a5a6a3151090915261369d09d65ba9da0c7fb7c627f5064fec0b55117",
+    "SourceAssets/DungeonStaffLiving20261002/Production20261002/Config/catalog.json": "b850449a5a6a3151090915261369d09d65ba9da0c7fb7c627f5064fec0b55117",
+    "SourceAssets/SceneLootExpansion20261003/Config/catalog.json": "b850449a5a6a3151090915261369d09d65ba9da0c7fb7c627f5064fec0b55117",
+    "SourceAssets/StationWorkshop20261003/Config/catalog.json": "b850449a5a6a3151090915261369d09d65ba9da0c7fb7c627f5064fec0b55117",
+    "SourceAssets/StationWorkshop20261003/RefineV2/Config/catalog.json": "6f626fa0ac66c337907556d75ef7c8ea7c7edaf6e3059773ec8b6ca78d083ada",
+    "SourceAssets/StationWorkshop20261003/RefineV3/Config/catalog.json": "0273d2d085c025a20bc448a4366cba0d582af4d1344574d200e3292af9dcc199",
+    "SourceAssets/StationWorkshop20261003/RefineV4/Config/catalog.json": "e7992de41e64bf1a59ef2f58f5e3a764c90ca761dbccdd3cd2b1fd46ad8312fa",
+    "SourceAssets/StationWorkshop20261003/Config/workshop.json": "48df2c34c13a791abe032f008c03a36d685bb6d810753330f0473db2c21f1854",
+    "SourceAssets/StationWorkshop20261003/RefineV2/Config/workshop.json": "044a164aa7d2d46db984554e2c25d60b2763da8692a754b08065a74b871682fc",
+    "SourceAssets/StationWorkshop20261003/RefineV3/Config/workshop.json": "48df2c34c13a791abe032f008c03a36d685bb6d810753330f0473db2c21f1854",
+    "SourceAssets/StationWorkshop20261003/RefineV4/Config/workshop.json": "48df2c34c13a791abe032f008c03a36d685bb6d810753330f0473db2c21f1854",
+    "SourceAssets/DungeonFacilityFlow20261007/SpawnEntries20261009/placements.json": "35cfebd338aa8ff2f4f010ac4477d86f53387d993a8e647b38413e25dcf1fd9c"
+  },
+  "geometry": "Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py",
+  "maps": [
+    "Content/GameMaps/L_Dungeon_Randomized.umap"
+  ],
+  "layers": {
+    "catalog": "SourceAssets/DungeonFacilityFlow20261007/Config/catalog.json",
+    "routes": "SourceAssets/DungeonRoutes20260922/Config/catalog.json",
+    "bank": "SourceAssets/DungeonFacilityFlow20261007/Config/layout-bank-v1.json",
+    "generator": "Content/__ExternalActors__/GameMaps/L_Dungeon_Randomized/8/N2/KZ839Z5RGFD4Y0908097LH.uasset"
+  },
+  "compiler": "Tools/AssetHygiene/SourceConsolidation/SettlementMaps/VM-FACILITY-R01/layouts.py",
+  "module": "AbandonedTransitStation",
+  "descriptors": [
+    "SourceAssets/DungeonTransitStation20260928/Config/module.json",
+    "SourceAssets/DungeonRoutes20260922/Config/catalog.json",
+    "SourceAssets/DungeonThemedRoutes20261001/Config/catalog.json",
+    "SourceAssets/DungeonSplitLevels20261001/Config/catalog.json",
+    "SourceAssets/WarehouseContainers20261002/Config/catalog.json",
+    "SourceAssets/DungeonStaffLiving20261002/Production20261002/Config/catalog.json",
+    "SourceAssets/SceneLootExpansion20261003/Config/catalog.json",
+    "SourceAssets/StationWorkshop20261003/Config/catalog.json",
+    "SourceAssets/StationWorkshop20261003/RefineV2/Config/catalog.json",
+    "SourceAssets/StationWorkshop20261003/RefineV3/Config/catalog.json",
+    "SourceAssets/StationWorkshop20261003/RefineV4/Config/catalog.json",
+    "SourceAssets/StationWorkshop20261003/Config/workshop.json",
+    "SourceAssets/StationWorkshop20261003/RefineV2/Config/workshop.json",
+    "SourceAssets/StationWorkshop20261003/RefineV3/Config/workshop.json",
+    "SourceAssets/StationWorkshop20261003/RefineV4/Config/workshop.json"
+  ],
+  "fixtures": "SourceAssets/DungeonFacilityFlow20261007/SpawnEntries20261009/placements.json"
+}

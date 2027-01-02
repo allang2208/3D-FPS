@@ -69,6 +69,18 @@ def water_budget():
     smoke.save(s)
 
 def main():
+    # The 20260924 batch authored four now-shared targets. Keep callable helpers
+    # for subsequent recipes but prohibit bulk replay on the live project.
+    project=Path(__file__).resolve().parents[2]
+    sys.path.insert(0,str(project/'Tools/Build'))
+    from ue_python_queue import require_ue_ticket
+    require_ue_ticket(__file__)
+    host=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()
+    if not host.is_relative_to(project/'Work') or (host/'Content').resolve()!=host/'Content':
+        raise RuntimeError('Historical interaction batch requires an unlinked private host under Work')
+    for name in [p for p,_ in smoke.SYSTEMS]+[WATER,STEAM,venom.DEST+'/M_WitchPoisonPool']:
+        p=host/'Content'/(name.removeprefix('/Game/')+'.uasset')
+        if p.resolve()!=p or (p.exists() and p.stat().st_nlink!=1):raise RuntimeError('Linked target '+name)
     OUT.mkdir(parents=True,exist_ok=True)
     targets=[p for p,_ in smoke.SYSTEMS]+[WATER,STEAM,venom.DEST+'/M_WitchPoisonPool']
     if '-run=pythonscript' not in u.SystemLibrary.get_command_line().lower():

@@ -4,11 +4,15 @@
 `ActorClass` 指向 `/Script/FPSGAME.ColdSteelDoubleDoor`（继承 `AColdSteelWindow` 的双扇平开逻辑），
 `Mesh` 只做抽屉缩略图与预览 ghost。
 
-运行（编辑器必须关闭；先做过全量 BuildEditor，否则 load_class 找不到门类）：
-  UnrealEditor-Cmd.exe D:/FPS3D/FPSGAME/FPSGAME.uproject -run=pythonscript \
-      -Script=D:/FPS3D/FPSGAME/SourceAssets/DoubleDoor20260918/register_double_door_prefabs_20260918.py \
-      -unattended -nop4 -nosplash -NullRHI -nosound -abslog=<日志>
+通过 Tools/Build/Invoke-UEPython.ps1 -ScriptPath SourceAssets/DoubleDoor20260918/register_double_door_prefabs_20260918.py 启动，禁止从编辑器内排队。
 """
+
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
 
 import unreal
 
@@ -58,9 +62,11 @@ log("components before=%d" % len(entries))
 for entry_id, caption, surface_path, group in ENTRIES:
     surface = unreal.load_asset(surface_path)
     if not surface:
-        log("SKIP %s: surface missing (%s)" % (entry_id, surface_path))
-        continue
-    entry = unreal.VoxelBuildPrefab()
+        raise RuntimeError("Missing surface for %s: %s" % (entry_id, surface_path))
+    matches = [j for j, x in enumerate(entries) if str(x.get_editor_property("id")) == entry_id]
+    if len(matches) > 1:
+        raise RuntimeError("Duplicate entry " + entry_id)
+    entry = entries[matches[0]] if matches else unreal.VoxelBuildPrefab()
     entry.set_editor_property("id", entry_id)
     entry.set_editor_property("display_name", unreal.Text(caption))
     entry.set_editor_property("mesh", frame_mesh)
@@ -70,14 +76,18 @@ for entry_id, caption, surface_path, group in ENTRIES:
     entry.set_editor_property("material", unreal.Name(group))
     entry.set_editor_property("actor_class", door_class)
     entry.set_editor_property("actor_offset_cm", unreal.Vector(0.0, 0.0, 0.0))
-    entries = [e for e in entries if str(e.get_editor_property("id")) != entry_id]
-    entries.append(entry)
+    if matches:
+        entries[matches[0]] = entry
+    else:
+        entries.append(entry)
     log("entry %-20s cells=%s class=%s group=%s surface=%s" % (
         entry_id, CELLS, door_class.get_name(), group, surface.get_name()))
 
 palette.modify()
 palette.set_editor_property("components", entries)
 saved = unreal.EditorLoadingAndSavingUtils.save_packages([unreal.load_package(PALETTE)], False)
+if not saved:
+    raise RuntimeError("调色板保存失败")
 log("saved=%s" % saved)
 
 back = unreal.EditorAssetLibrary.load_asset(PALETTE) or unreal.load_asset(PALETTE)

@@ -1,5 +1,2 @@
-import runpy
-from pathlib import Path
-root=Path(__file__).resolve().parent
-runpy.run_path(str(root/'save_all.py'))
-runpy.run_path(str(root/'read_preview.py'))
+# Archived save_and_preview.py for BRN-KUKRI-R01. The original is retained in Originals.zip.
+raise RuntimeError('Historical writer retired. Export independent sources via python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-KUKRI-R01/rebuild.py Work/KukriExport in a clean directory. No project changes made.')

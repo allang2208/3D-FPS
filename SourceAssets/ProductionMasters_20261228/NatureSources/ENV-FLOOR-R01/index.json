@@ -1,0 +1,443 @@
+{
+  "id": "ENV-FLOOR-R01",
+  "sources": {
+    "SourceAssets/HillsLandscape20261112/prepare.py": "80a3a833e0d79dd1e8e9175d2c94c70081c6626d36cecfd6cb7516df604fc63e",
+    "SourceAssets/HillsRainforestCarpet20261111/prepare.py": "4f81710719e5207c02a92383cb54d71ebdcd7cc4e949d763e7948c1f408fbb1d",
+    "SourceAssets/HillsRainforestFloor20261111/prepare_textures.py": "e20daa268c76014aef745e8a62cdf88998b81efaa50003b5a2f376edf5979075",
+    "SourceAssets/HillsSoftGrass20261112/prepare.py": "c95df0f34ada232d017e61b3f9016ca8a61c2fd34185f00dc0b0128eb303243b",
+    "SourceAssets/HillsRainforestCarpet20261111/GrassyGround/littered_grassy_ground_vlqvdja_2k.zip": "8d8eaf94ec8488e168d6b264e9df2d466ca215cee0655b8d9e3ab9894657ca7c",
+    "SourceAssets/HillsRainforestCarpet20261111/GreenSward/lawn_grass_tkynejer_2k.zip": "0829daf97461b5a8b5774e7c130013f15b4a14d4f9693b7f7ba4883247215a19",
+    "SourceAssets/HillsRainforestFloor20261111/jungle_ground_tjckaf3g_2k.zip": "c6f1cc99eeee98b41b56ced1cdc0ddc1903c2814be2aa4704a2e4054cef76287",
+    "SourceAssets/HillsRainforestFloor20261111/mossy_forest_floor_vfylbge_2k.zip": "510641fdf99661680972e233f048a9b446d15d93b4cc88b303e37868aa689acb",
+    "SourceAssets/HillsLandscape20261112/rocky_steppe_uknicjmmw_2k.zip": "4fbfc66f204dccbd2d5e86d93e69d931f5bcdcc9b982df77a0cb6b7003b30948",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/vlkhcbxia.json": "09698515c0a9b81935c927ab9216e66d4947238a0c526d46e99a318de5b7ccfa",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/vlkhcbxia_tier_3.bin": "e570a7f4c757a85d522793017b6cb7ace40a14c84f5421c9c81429bb16026042",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/vlkhcbxia_tier_3.gltf": "0fa5524fdf70068fdc498afe1e3efd4af1b2fd88266c6fa7e122e46de93ee44c",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/standard/vlkhcbxia_tier_3_nonUE.gltf": "67bcf8f14e4b6c304b6044bf59b41ac0fd2c0b86cbb38db27772ad0ab3582cc0",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_B-O.png": "7185d4796b9653f28c2e0211aa4d8c92a5aacd4eb707e79365115513a8f0e4e5",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_B.jpg": "423f7d6b38d6f99e4425e3210b3d98404c1eb6184f0a5acd32f81fcf948cd019",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_Billboard_B-O.png": "7285531bd1bd60d165463bef858083ae9808b6e90ad82b6806405914e3d274d5",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_Billboard_N-T.png": "8238963db332747b9e27953646c45739ee470ed5452712d0812ced8af989a36a",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_N.jpg": "dede1102c1383cf09128887c7771c0c32ff7948ba936a9a925777285ea3e21ad",
+    "SourceAssets/HillsRainforestCarpet20261111/WildTufts/Textures/T_vlkhcbxia_1K_ORT.jpg": "e46de9c63cb31e795e8d2c870446f9ff250f8017002dde0aead4eee3401c2eb6"
+  },
+  "recipes": [
+    "SourceAssets/HillsLandscape20261112/prepare.py",
+    "SourceAssets/HillsRainforestCarpet20261111/prepare.py",
+    "SourceAssets/HillsRainforestFloor20261111/prepare_textures.py",
+    "SourceAssets/HillsSoftGrass20261112/prepare.py"
+  ],
+  "packages": {
+    "WorldGeneration/TemperateHills/Upland/Textures/T_RockySteppe_BaseColor.uasset": {
+      "sha256": "b487cbc844227675335458a30ac10d3cbd07c1eea064b0d052e50a01b16f8fd3",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Upland/Textures/T_RockySteppe_Normal.uasset": {
+      "sha256": "306ebf2976241cf1bfceda9d79c9397f8ec98b8f5064d38666ec0ae3e58f4bca",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Upland/Textures/T_RockySteppe_ARH.uasset": {
+      "sha256": "0f05345344b619bca245f1a37a07f7f9ec78124b7c109a688d3c982e6020b253",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Upland/Textures/T_LitteredGrass_BaseColor.uasset": {
+      "sha256": "542629775f7aed6507fa0c31befa39d71eebc2e5da37596753b1ad3ff4bee907",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Upland/Textures/T_LitteredGrass_Normal.uasset": {
+      "sha256": "af6a1f152b996ac84b813981b99772c868b78664ff0858d89a9c03b00c748c07",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Upland/Textures/T_LitteredGrass_ARH.uasset": {
+      "sha256": "4b42850313bf7261f8b3fb60afe8587990821aed940a1ee86b2b69dde42cdf32",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/M_TemperateGround.uasset": {
+      "sha256": "8de1b4e580bc4fdbeec871f45c3855bd3d9d4551f040ae98bfeceb713c2d2f05",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json",
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json",
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/PebbleShore/M_PebbleShoreGround.uasset": {
+      "sha256": "2d9293520bf45d1fb1ad49e63f706c8dcc04992459b523eb1f0f41e1197c5d13",
+      "receipts": [
+        "SourceAssets/HillsLandscape20261112/Receipts/assets-authored.json",
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json",
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_LivingGrass_BaseColor.uasset": {
+      "sha256": "ac9ef400d216f1b4c566788d28d2b3dd52d068ec9497ea1ee3620f872c20303a",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/final-ground.json",
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_LivingGrass_Normal.uasset": {
+      "sha256": "5262aa32c4f36d8ad85557372313c5d5a409966bcb8d9b66e1a920981c46b70d",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/final-ground.json",
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_LivingGrass_ARH.uasset": {
+      "sha256": "084631e3de37277ea576cb56fbcf3f8895433a84860249388d7bf6018cbdb2c1",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/final-ground.json",
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_WildTuft_ColorOpacity.uasset": {
+      "sha256": "b1212744324b60c52f9171b2c765068b8f37f99655bba6a791a7cf1d63441541",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/WildGrass/M_WetWildGrass.uasset": {
+      "sha256": "3bb3051a303b55d74de423afde8afe7dfac0bc3cd1c1a3faa6fc585e768f04b8",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/WildGrass/SM_WetGrass_B.uasset": {
+      "sha256": "22f763e2bd34d7d6770b8a871592a6973c8d04f24ccc160c95b892ed6910eb6d",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/WildGrass/SM_WetGrass_D.uasset": {
+      "sha256": "00be6d3e3188359dc7ceb2fde35f46579079fe9bfa95b88debccda462455d048",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/WildGrass/SM_WetGrass_E.uasset": {
+      "sha256": "7de150b3477868ad6ffe49687a31acbe55332016ca234ac47e803c6f18c3fd9d",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/DA_TemperateHillsStreaming.uasset": {
+      "sha256": "76717c1838a8569510e4bd40346227f711b66f41f0368b803e8f37ebca6c95c2",
+      "receipts": [
+        "SourceAssets/HillsRainforestCarpet20261111/Receipts/saved.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_RainforestMoss_BaseColor.uasset": {
+      "sha256": "d1efe86ede42e619e49e662487da6f44fdcdbb8b2b7c1540ca68a3bb79bb4fef",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_RainforestMoss_Normal.uasset": {
+      "sha256": "5942abb03ae00f82a77797a77e97c89240fa997e5e26fe321b3820cb99da8a5c",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_RainforestMoss_ARH.uasset": {
+      "sha256": "e7ec3aa0c1c9811ec14118b7b202d1bb2ecb443ad5ee74411290bbdff1601741",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_JungleGround_BaseColor.uasset": {
+      "sha256": "9a0ef405131babc7268b905ae5b0a3457f777fa4d13cf81393d17136483a995a",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_JungleGround_Normal.uasset": {
+      "sha256": "a71b361985947466e269d6a333e4ae81f20e1f53b4a2d6b1a591f416577008fa",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/Textures/T_JungleGround_ARH.uasset": {
+      "sha256": "b3b25a69d8bf7e7e7e119e5798107c7c36b0a6b31dabf288659c676063530671",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Grass/M_TemperateMeadow.uasset": {
+      "sha256": "c39840b83089ee04e3f0f14a737ca7f25fb083dbdab262c0b60424abddbfa01f",
+      "receipts": [
+        "SourceAssets/HillsRainforestFloor20261111/Receipts/assets-authored.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/ScannedGrass/M_SoftWildGrass.uasset": {
+      "sha256": "70ea3ffae7c54638c42946814e15bfb49cbf718cf89549f766c71b49653dc970",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/author_assets.py"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/ScannedGrass/SM_SoftWildGrassLow.uasset": {
+      "sha256": "4bd60461d560e1a8e7de312a81a2febbf339ec2f2ee3f33cfb7a2fab01ad7734",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/author_assets.py"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/ScannedGrass/SM_SoftWildGrassTuft.uasset": {
+      "sha256": "1aedee66401cdc7e972df177722ef00f91a598be051070e284ce0d1ea8c23079",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/author_assets.py"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/ScannedGrass/Textures/T_SoftWildGrass_Normal.uasset": {
+      "sha256": "4128bd32c21c51f3184d5d28a023059b23cde1e498b6f6ea3bc3755e58aab057",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/author_assets.py"
+      ]
+    },
+    "WorldGeneration/TemperateHills/WetForest/ScannedGrass/Textures/T_SoftWildGrass_ORT.uasset": {
+      "sha256": "f423d3674a11977f933185ba6b7945fdd33d84dfa9cf4cfb2cfa0bfcc1e5465b",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/author_assets.py"
+      ]
+    },
+    "WorldGeneration/TemperateHills/RiverEcologyDense/SM_RiverDense_grass_04_03_mesh.uasset": {
+      "sha256": "10e40a50e435d729c21cc72323e91a2f880f018ac46328de7c4b6df3d02a241c",
+      "receipts": [
+        "SourceAssets/HillsSoftGrass20261112/saved.json"
+      ]
+    }
+  },
+  "archives": {
+    "SourceAssets/HillsRainforestCarpet20261111/GrassyGround/littered_grassy_ground_vlqvdja_2k.zip": {
+      "Littered_Grassy_Ground_vlqvdja_2K_AO.jpg": "62c286b2adc685bd8972f3effb96eabc875c21c3e3ac62bb7d4b0e55f58e180a",
+      "Littered_Grassy_Ground_vlqvdja_2K_BaseColor.jpg": "868003e285479fc113f1bcb093578b253568f387b6f67c1ecfec210568f1b221",
+      "Littered_Grassy_Ground_vlqvdja_2K_Bump.jpg": "35dd7e3e26a60262a2b90663ae31d8263f1e56b1807cd3dd27a7a4297294c048",
+      "Littered_Grassy_Ground_vlqvdja_2K_Cavity.jpg": "50cc564cfbe7cca34aaad8af1b22d90b812b499152d53acc27e5b3e187011a55",
+      "Littered_Grassy_Ground_vlqvdja_2K_Displacement.jpg": "83da5e164f4c03d999bee39cbb4cfec8c6a1cd25b5062032a90ca4f01ab31bee",
+      "Littered_Grassy_Ground_vlqvdja_2K_Gloss.jpg": "11e9d0ac81cb583129b58351203929297d24673abbd113547d6bdb6b14560365",
+      "Littered_Grassy_Ground_vlqvdja_2K_Normal.jpg": "4e7ed3f673b4c5ad785abf1f5006f151f3c0397cd4bcbe15149cb7484b13a978",
+      "Littered_Grassy_Ground_vlqvdja_2K_Roughness.jpg": "e4a1a3143b55b3e2780680224a1a160216fb7b9a2d7bf6ca8e305e047559cdad",
+      "Littered_Grassy_Ground_vlqvdja_2K_Specular.jpg": "8b9f6a602c8773605fe9b4a68e5408e5ce2ed3c56f2899bcdf3c41a3bc0520e2",
+      "vlqvdja.json": "1be3dee5eff5a7614948aaf26252e3ef60fc76b8989806e2ce83604dc7475585"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/GreenSward/lawn_grass_tkynejer_2k.zip": {
+      "Lawn_Grass_tkynejer_2K_AO.jpg": "5dbc8e1ded3b89b3fd979ddd6ba1b3474d0cb1c888ab24c7a2641e0ff980e583",
+      "Lawn_Grass_tkynejer_2K_BaseColor.jpg": "3dd7529ff0d87a668274926329fa62b860b917631b8b55482381b8761a07dc87",
+      "Lawn_Grass_tkynejer_2K_Bump.jpg": "f77cbaa92636f83d0cf8b775742ec764c6a5f9b2bbe0d8bd70473633f0017142",
+      "Lawn_Grass_tkynejer_2K_Cavity.jpg": "ea42506178bb9061a5b9b73f61a41966663a3c26015c71331153fc38d20ace50",
+      "Lawn_Grass_tkynejer_2K_Displacement.jpg": "3a8fcf6a356e5d29715d0b3043348867d96e0ba711955fb73d9720ab1a2463cd",
+      "Lawn_Grass_tkynejer_2K_Gloss.jpg": "83757e1ba15beae2357d961864451133488b7bdd8e3ca3257a41263f7dd538c8",
+      "Lawn_Grass_tkynejer_2K_Normal.jpg": "44a62dccca3e7bb19f9a6a56036f76ee36550942e9ef39c5f23a300fda73f19e",
+      "Lawn_Grass_tkynejer_2K_Roughness.jpg": "be0038b0a0044a2a4efb91ec195df94b3406d6a63e37dcd71a10659021310353",
+      "Lawn_Grass_tkynejer_2K_Specular.jpg": "b16e4e0219a44939f565eb4a47b5b07d521c78b34c5e7a0e6102d3219074d2dc",
+      "tkynejer.json": "64b8ade2ea6a5fe20d4b704b964a7f1d9d6e00366d05e3ddc895bbc4be5a11d9"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/jungle_ground_tjckaf3g_2k.zip": {
+      "Jungle_Ground_tjckaf3g_2K_AO.jpg": "f0b8ae0994767280452ddbf5b2228a1caf8b1ae68ffcb39835ce763582967186",
+      "Jungle_Ground_tjckaf3g_2K_BaseColor.jpg": "2468a84ff42bd6874038931996212fb1b53a065033892d4d102a63fc673df304",
+      "Jungle_Ground_tjckaf3g_2K_Bump.jpg": "7a9488fb4a09cbc3ad8fea35feefaf3310d3c17c4c7912b048fe6bf3eee3af44",
+      "Jungle_Ground_tjckaf3g_2K_Cavity.jpg": "4a7191119bb0cc85d6b3077d362b28d1e71233e39d76f9055d77b2d59633b7c1",
+      "Jungle_Ground_tjckaf3g_2K_Displacement.jpg": "9e6c17c33bd9dc99c7288ad2c2db3c86d390e64ca423c3f00b886e58682e5b17",
+      "Jungle_Ground_tjckaf3g_2K_Gloss.jpg": "6a457ee30c343a92f124a4dd774290b37533693f30f4e5d9ee1d0c18e86d161b",
+      "Jungle_Ground_tjckaf3g_2K_Normal.jpg": "95e7f4e464b3cf73f91b30fa54466a8e14c39d23f4975be8839cb9d292684272",
+      "Jungle_Ground_tjckaf3g_2K_Roughness.jpg": "0d6e65c6f218b83ba68c700de9fa5e57c9f4d154bebaf303e6e536c6b07b2f57",
+      "Jungle_Ground_tjckaf3g_2K_Specular.jpg": "ef2fb3cfb478179614b60f0ea4fdbddea593ae60213f070f84982586213a605e",
+      "tjckaf3g.json": "c75c6058712402bd1d4bbe130369223bd0342d46c31eaaad62ecc25523d731a9"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/mossy_forest_floor_vfylbge_2k.zip": {
+      "Mossy_Forest_Floor_vfylbge_2K_AO.jpg": "32d99f77dd6ace17b0c1f5166e923735cc63ac877194a186fc5d74998314a498",
+      "Mossy_Forest_Floor_vfylbge_2K_BaseColor.jpg": "b64f9e28c2d304f4bb7aada308104499e706ecf6751de4772502f7741c4ac05c",
+      "Mossy_Forest_Floor_vfylbge_2K_Bump.jpg": "d2d576d375ffd9a1f70d1d82aeef6a9780db00a04114606b793ea70c0ce351b9",
+      "Mossy_Forest_Floor_vfylbge_2K_Cavity.jpg": "03e84dc70a2c036a1c829586193d2a5f4bb757088d5dc007052061e50107b0d2",
+      "Mossy_Forest_Floor_vfylbge_2K_Displacement.jpg": "3098751a5771ff8c70efb599689fde4f723aac7b8b9f6644acba7b67b68816e7",
+      "Mossy_Forest_Floor_vfylbge_2K_Gloss.jpg": "89bc86ff2f904565db23df03a8db28d3f397201139e7bc4a802f5163a58fe0ba",
+      "Mossy_Forest_Floor_vfylbge_2K_Normal.jpg": "dd49f56db65eb0dfb5d9c387a11040c13ba58d314a49e38e1da9db66d828b4c2",
+      "Mossy_Forest_Floor_vfylbge_2K_Roughness.jpg": "4c6daaefb823d2d67fcc02679113da6ad23023afee8c599f9a10859c8b496a6a",
+      "Mossy_Forest_Floor_vfylbge_2K_Specular.jpg": "52b80cdbd778fc7d834241cac4cb4982a37f025d2a66a4ccc9750ef5a8b9d348",
+      "Mossy_Forest_Floor_vfylbge_2K_Transmission.jpg": "d13fe16d9161aac3d5363bf89a0ae31fb69e1b5af9d7347a5a59c7efe232cecc",
+      "vfylbge.json": "5deeee09705ffbc21204479bd426de4d29c9960a77741f51f25418f712c0af0c"
+    },
+    "SourceAssets/HillsLandscape20261112/rocky_steppe_uknicjmmw_2k.zip": {
+      "Rocky_Steppe_uknicjmmw_2K_AO.jpg": "7ca972d82ae58bd878a4f32017e04e25471360d32599415cb977730670ccd553",
+      "Rocky_Steppe_uknicjmmw_2K_BaseColor.jpg": "62e20377bd7c04593570256e72d3a489bd8e2cd7aa0fa91676c36c7c5ccd34d8",
+      "Rocky_Steppe_uknicjmmw_2K_Bump.jpg": "a7cc07192843b803765a0a8dfed6c93508656f8e19fd77098163b19cda00a4d5",
+      "Rocky_Steppe_uknicjmmw_2K_Cavity.jpg": "e8bd0ae668421e4451dcf852309770a5b1b969b4d973eb3ddfe86fa528c0c0ca",
+      "Rocky_Steppe_uknicjmmw_2K_Displacement.jpg": "65e9bda0922721d75865df8b79e5f3636258ee2a30fbcc4c2ccbf9c44c9cbbee",
+      "Rocky_Steppe_uknicjmmw_2K_Gloss.jpg": "fbd69eec009f704a6575a4765cf481d53affa22638fe2eca8d6c41bae995c53a",
+      "Rocky_Steppe_uknicjmmw_2K_Normal.jpg": "ba0c943de0c6ca525c6ecf7bf7dbb4fc8c7baa619152dd846e38a6e29056d0d6",
+      "Rocky_Steppe_uknicjmmw_2K_Roughness.jpg": "e4f9df86971cf35af244f4418434317f285df3bcd5ea7f0b959730feee572317",
+      "Rocky_Steppe_uknicjmmw_2K_Specular.jpg": "664949546d087fa77478817aae09ebb173c8598a1282600aa831fc69e4cfde70",
+      "uknicjmmw.json": "f4c3bee296475fbee620c24fb3cf1706bef4c0974e23a73d70349690aefbc285"
+    }
+  },
+  "products": {
+    "SourceAssets/HillsLandscape20261112/Prepared/T_LitteredGrass_ARH.png": {
+      "sha256": "630db59a3c6d6b62d1fa293d86af9a01ae2354ccc843989ef21566279cfbabc0",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "8fe89f5c887a9ef918ebbf6b9be0225a5c2b4858218094b4e501c55af556c4a4"
+    },
+    "SourceAssets/HillsLandscape20261112/Prepared/T_LitteredGrass_BaseColor.png": {
+      "sha256": "975536f7b2b38f76d40765711299f8b35b0e50c97fda63085d94b3098a66b21a",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "58af24ae1d0d0f36a80c23788c15e1bad71f271adbffd7dfbb114f919dd398cf"
+    },
+    "SourceAssets/HillsLandscape20261112/Prepared/T_LitteredGrass_Normal.png": {
+      "sha256": "5f9062974f8544bf2faaae8372a37acabd31784c0ad7aec316532b999fc104b0",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "904ae0146970fa1cc26d4b5b6373f74245d0e9ffa17eff5cf5dddcf77b7c4203"
+    },
+    "SourceAssets/HillsLandscape20261112/Prepared/T_RockySteppe_ARH.png": {
+      "sha256": "baf8aef9f9a1a46caac42d272ee71d5e34cded96820d8c63e03a16c132fed7b0",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "f73ff8eb6f07e3006274c6a44218ea3c8b2f2cfcf874877fa546cf98c7e9b9d1"
+    },
+    "SourceAssets/HillsLandscape20261112/Prepared/T_RockySteppe_BaseColor.png": {
+      "sha256": "e9cc55804fa3c2e59c586c5b52cb86ccced3fa7f2f8f76f99f40413acc08c740",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "916bd5c69fad6932bbacedb187e1fbc704378c152d0de2dc4e07e936e2b9a7af"
+    },
+    "SourceAssets/HillsLandscape20261112/Prepared/T_RockySteppe_Normal.png": {
+      "sha256": "69c1cded5eec00a895700bbba8637edd78a76a78d1a7db7a0c838ec737c95704",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "8b0bd2665a8372094fc94a2dd83a99657223eed2b8c6227711e50273822984ac"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/SM_WetGrass_B.glb": {
+      "sha256": "1138289a9be455540ff30bd144f1dd77f8af07c5a86c60d903f1314bcfd5dee4"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/SM_WetGrass_D.glb": {
+      "sha256": "60c430fd9a0cceecefc8758144d011fcf6764de1abe81286094eb76b3587a94b"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/SM_WetGrass_E.glb": {
+      "sha256": "8be3780b1630d8c47ebb3edfa7799a841482b1e43f4fa6884e0c4e018036a502"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/T_LivingGrass_ARH.png": {
+      "sha256": "a8633025171a471fe3298e49d5ce46746985f3ccf059d9e7d3ad313de937fedf",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "9ca8148754e8e1912b6edf855a3c5ac7b8a1733e4eb454880f24b51e9d1ddd65"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/T_LivingGrass_BaseColor.png": {
+      "sha256": "0dfd88e3c02e908db59f5381f13df39fb3495d031f6f8c53a8d657d37f864776",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "df8f35aa80c7666df0d4dc800f360180eff2e8777b0dd0a67008bea11ee261f8"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/T_LivingGrass_Normal.png": {
+      "sha256": "ae3a6f18bb82bc6ef6de6539c55c8fcf5d2d366918039967bbf02206051ce0f7",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "e9be96e763079e5dd633ec4246049c6ce8889d80055f19f73fa5de8c0acce969"
+    },
+    "SourceAssets/HillsRainforestCarpet20261111/Prepared/T_WildTuft_ColorOpacity.png": {
+      "sha256": "63afce550b70f5f00be2abc33157f9f10e785331ece0203c3f94a1af7f16993b",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "pixels": "65691c5a9baa800c506778f99a72f596c19aa60cd34d8fda2efc6df68da66f58"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_JungleGround_ARH.png": {
+      "sha256": "f579e65955d240fa01c66f81dfe5f509e58a250a71e0876145ebc69f7f825994",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "ba0f3df695545e6c76a17f9259eff125891137aafb715a133e52004f3aa0ac8a"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_JungleGround_BaseColor.png": {
+      "sha256": "45581b4e110a0dfe648dd8ca875e10fff436d8006e5d7ca01f7b7d4f89a597ea",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "fa8b6434caf7145bb5f9b21679aebb27709bf89bd8a7e0750b6d1a15c942eeaf"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_JungleGround_Normal.png": {
+      "sha256": "80002fc01273a5f6ac35ff236d5ef8457798424183b5997aad7d12a5d8b03da9",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "b2b961806631ccecf46c8a7eac8c7d955af176837cec43c3c131738fd2add7b7"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_RainforestMoss_ARH.png": {
+      "sha256": "37d77df029697e164ac3e1103c76939fabb393ca56254573c9928f007826651c",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "55b23d68cc52e0004b87bc7d89fee92e27d4a350abb4bb539bcbc15f789f4648"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_RainforestMoss_BaseColor.png": {
+      "sha256": "12377f25c0b7a944fb61d19a26b2d9d7f0924093d96efe6c699d902f4f58bb1c",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "e251079fee657f3edcdcf146feb7f8f90d0674b69abef72a6188bdcb32670dd9"
+    },
+    "SourceAssets/HillsRainforestFloor20261111/Textures/T_RainforestMoss_Normal.png": {
+      "sha256": "7e4ce2c7f761cd61327eafee13d0f5fc6f259b2d3347ae04d7ac50b6ab1dc768",
+      "size": [
+        2048,
+        2048
+      ],
+      "mode": "RGB",
+      "pixels": "cb5a4dc80c70cf431b32e2611b8adc87a03d980f7d231fce334347429ce18e6f"
+    },
+    "SourceAssets/HillsSoftGrass20261112/Prepared/SM_SoftWildGrassLow.glb": {
+      "sha256": "b18d8cb549ea44c924a71fb6679c477bcbd475b5448f11c2c17fbe41b778b8b0"
+    },
+    "SourceAssets/HillsSoftGrass20261112/Prepared/SM_SoftWildGrassTuft.glb": {
+      "sha256": "b335e75514a8f6afaa2eee801c4d1ec6bbe21d14727791118a1881906d94c1a4"
+    }
+  }
+}

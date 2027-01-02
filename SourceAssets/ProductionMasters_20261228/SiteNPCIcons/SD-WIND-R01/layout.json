@@ -1,0 +1,18 @@
+{
+  "level.umap": {
+    "source": "Content/WorldGeneration/TemperateHills/AbandonedVillage/L_AbandonedVillage.umap",
+    "sha256": "49b9f4b6f994388b8b3c92d74099856d98904dec170aa7a0ed2f82f72ab4ae59"
+  },
+  "generator.cpp": {
+    "source": "Source/FPSGAME/WorldGeneration/HillsWindmill.cpp",
+    "sha256": "b02e3226b2fd3fc714212807955dc19a7c8f362dee49801b0ff29e2fa6a19d2f"
+  },
+  "scene_layout.py": {
+    "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py",
+    "sha256": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e"
+  },
+  "formats.py": {
+    "source": "Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "sha256": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f"
+  }
+}

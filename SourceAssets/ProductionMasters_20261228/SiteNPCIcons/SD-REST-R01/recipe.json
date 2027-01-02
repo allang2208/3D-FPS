@@ -1,0 +1,210 @@
+{
+  "branch": "REST",
+  "inputs": {
+    "Tools/FurnitureRest/refine_bed_family_support.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/FurnitureRest/refine_bed_family_support.py",
+      "sha256": "f7e73de2a9cfe7619f3d193d9e9b7f8a90e246b25e67f1eae11a6788188f973e"
+    },
+    "Tools/FurnitureRest/meshy_bed.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/FurnitureRest/meshy_bed.py",
+      "sha256": "2afeed00f79d4e3af66bbc1d26bc3cc7ba2a143176c5f1447d11461d1e6e8fb0"
+    },
+    "Tools/FurnitureRest/refine.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/FurnitureRest/refine.py",
+      "sha256": "355d9e883b98e78886c97ab1fc106818ed4208595b1253b87f686e925db331ed"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/authored.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/authored.json",
+      "sha256": "861f8131054c2b4534e8961859625049ed0406166797ca730850a211b6f10265"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/clip_metadata.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/clip_metadata.json",
+      "sha256": "cd9d53fc327d7915aa72cccf586c17ecdcbed93c04e85f97087f17e4e28d4692"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/baseline_routes.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/baseline_routes.json",
+      "sha256": "e988475df77cb9f1188bf6d56fa23a5537ee9cdd7218fd911b0425fa81311b63"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/baseline.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/baseline.json",
+      "sha256": "19ee622859d36a2742d050750800c6879dd548e18d2afe4d962071f262c265d5"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/fit_parameters.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/fit_parameters.json",
+      "sha256": "2b3fb843deb53c85a8eb3c67f432d3d920ddf0456e346d95970114f6e89d1399"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/inventory.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/inventory.json",
+      "sha256": "6e0b6d1800f1af06def4e641c3b9a75c9dd28ddf414efb16071a1a22dc1351da"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/type_updates.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/type_updates.json",
+      "sha256": "bcc4e527435a5588800b01853b882a63e61a7642064c8ee881f6e0f6f94c46d9"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/review_config.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/review_config.json",
+      "sha256": "d4486aec4d4159c13e5017c063f104f9d801321f36dd86ae7dbddd82c5b6629f"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/index.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/index.json",
+      "sha256": "a73641e191df4a55d900fbc589df1e597794aeca33592b7aac45e9c65f1bc191"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/assets_saved.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/assets_saved.json",
+      "sha256": "ceb8404f02d19e4f4f8fd75724028989e9630700b55536ec867cd81c2dea8db8"
+    },
+    "SourceAssets/FurnitureRest20261022/MeshySitLieBed37120261024/retargeted.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/MeshySitLieBed37120261024/retargeted.json",
+      "sha256": "f5c88d78d96f05353268313d20989c57bd052786b0cb324c67882fec6a1c4b06"
+    },
+    "SourceAssets/FurnitureRest20261022/MeshySitLieBed37120261024/source_world.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/MeshySitLieBed37120261024/source_world.json",
+      "sha256": "5d1d59893ac40001daf87932efe8461cd6ecea58a0472015c8fae20ecaedad22"
+    },
+    "SourceAssets/FurnitureRest20261022/ChairReuse20261024/authored.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/ChairReuse20261024/authored.json",
+      "sha256": "6d6fc0a02a3119c91866a64fbabab391843aee4cbceecc3990009ffb9fce8a8e"
+    },
+    "SourceAssets/FurnitureRest20261022/MeshyBed20261024/support_fit.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/MeshyBed20261024/support_fit.json",
+      "sha256": "4bf90eb0a21b26745b98ac69505949998c3be9e564ca21aeb7bdf5fbe8a8db61"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/index.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/index.json",
+      "sha256": "385390c77d50259f439c0dfdf880b77e4d70cd34c7ba4edfad205ad185d31ab5"
+    },
+    "SourceAssets/PlayerDeath20261006/authoring-input.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/PlayerDeath20261006/authoring-input.json",
+      "sha256": "011a49902b495281e5df8180281349099a193516f17061861fe45e98a1e50261"
+    },
+    "Content/ColdSteelData/furniture_rest.json": {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/furniture_rest.json",
+      "sha256": "7411671b2062d96a534c3f6b8c602558dbbc85d03365d99ca3f500d5074b4a37"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/0.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/0.json",
+      "sha256": "c8079c3edcb4db4b7e35ae3791c1d2559c48c063d5341ae8ab43304926f79105"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/1.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/1.json",
+      "sha256": "f47138db59341512c983ea7faa84d8df46914d4ee3a96381bc024d1cf072ef7b"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/10.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/10.json",
+      "sha256": "38a90f53ffa56ce73df34d8140018f47c25061262e39bad0e2bd4f8dad73505f"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/11.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/11.json",
+      "sha256": "dc400d62982fe3c3afbc820b8191a8d1a3947ad85f6386f37cebbadfc2061a00"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/12.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/12.json",
+      "sha256": "33b4dc2e27b336205be35530482429066c9d485fb582fcc4e14f2da7619afa89"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/13.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/13.json",
+      "sha256": "d33aed965dfad596c71f55a2c05cffa10e3b1d67bb66c3a2b89aec80d62a2bdd"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/14.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/14.json",
+      "sha256": "1562ca1003e2759d7f90b3aaca21fb1230d159170859268262d6989239660a37"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/15.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/15.json",
+      "sha256": "8304d50695c7732c342faae718349843edfda04430ef367d3901d400dc75061d"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/16.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/16.json",
+      "sha256": "6b93559ecc4c164f5686b5ec0a974779b0c71da01a5dae81a70027c2637afd00"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/17.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/17.json",
+      "sha256": "e5997905f247d6b026a32aac7b177a7e2ba965faf8198e6ab1a10a708e2f2343"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/18.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/18.json",
+      "sha256": "73e8ab14fb83d7f25d14a00396ed2f9c5405cf89ec2073ea1705cd4aa454dbba"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/19.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/19.json",
+      "sha256": "559cc1a6a9869765548066ffeb52ea2f16a563b9917119ba364446ab6c33b20f"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/2.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/2.json",
+      "sha256": "3bf9d904ebe22bdbc90116a1b98e624c0e7ae543083763bc4ad94dab1677f8ff"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/20.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/20.json",
+      "sha256": "7bbaa0c3cf493c7439a2234263a9786f37e153562eb5c165669ad6ad3daa5618"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/3.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/3.json",
+      "sha256": "5d08982f932a5fe616484828b370241dc0806f34d5f71227605a4e01ae6dcb1d"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/4.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/4.json",
+      "sha256": "c24b3550030f3d7c70c883a8cbe28cfe4836ab7ff7a5e628fe8f7c68cdd1a757"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/5.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/5.json",
+      "sha256": "82f14130e7c9675e291265260a8aa765e0a64a009bc67d9be924af815a2788c6"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/6.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/6.json",
+      "sha256": "6fa06ee3a6e5e5aac2877d1d1926c99e2ba6a53e4005225640b2d5f9c013242d"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/7.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/7.json",
+      "sha256": "d0cf9b6b96561b17ab41b896161acf7f761b37e9997a48167c2a757fc67f7950"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/8.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/8.json",
+      "sha256": "fc624991861237b59d26fa45fc852002b7d2fb1f3ff45f17685be15ce28a2600"
+    },
+    "SourceAssets/FurnitureRest20261022/RefineV2/Geometry/9.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/RefineV2/Geometry/9.json",
+      "sha256": "ea50d9310ef741d5ba5835a9e7d3a404dc5d7e0340b8463352266113555ff2b7"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/0.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/0.json",
+      "sha256": "e5997905f247d6b026a32aac7b177a7e2ba965faf8198e6ab1a10a708e2f2343"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/1.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/1.json",
+      "sha256": "73e8ab14fb83d7f25d14a00396ed2f9c5405cf89ec2073ea1705cd4aa454dbba"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/2.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/2.json",
+      "sha256": "8304d50695c7732c342faae718349843edfda04430ef367d3901d400dc75061d"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/3.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/3.json",
+      "sha256": "6b93559ecc4c164f5686b5ec0a974779b0c71da01a5dae81a70027c2637afd00"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/4.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/4.json",
+      "sha256": "38a90f53ffa56ce73df34d8140018f47c25061262e39bad0e2bd4f8dad73505f"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/5.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/5.json",
+      "sha256": "ea50d9310ef741d5ba5835a9e7d3a404dc5d7e0340b8463352266113555ff2b7"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/6.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/6.json",
+      "sha256": "dc400d62982fe3c3afbc820b8191a8d1a3947ad85f6386f37cebbadfc2061a00"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/7.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/7.json",
+      "sha256": "33b4dc2e27b336205be35530482429066c9d485fb582fcc4e14f2da7619afa89"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/8.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/8.json",
+      "sha256": "d33aed965dfad596c71f55a2c05cffa10e3b1d67bb66c3a2b89aec80d62a2bdd"
+    },
+    "SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/9.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/FurnitureRest20261022/BedFamilyReuse20261024/Geometry/9.json",
+      "sha256": "1562ca1003e2759d7f90b3aaca21fb1230d159170859268262d6989239660a37"
+    }
+  },
+  "entry": "Tools/FurnitureRest/refine_bed_family_support.py"
+}

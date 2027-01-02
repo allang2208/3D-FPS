@@ -3,10 +3,11 @@ import os,json,hashlib,shutil
 here=Path(__file__).resolve().parent
 project=here.parents[2]
 stage=project/'Work/WaterV2/GardenStage'
-batch=Path('F:/FPSGAMEData/ArtProduction/GardenWeather/20261217')
-shots=Path('F:/FPSGAMEData/ArtReviews/GardenWeather/20261217')
-src=Path('F:/FPSGAMEData/ArtProduction/SourceAssets/GardenWeather/20261217')
+batch=stage/'GardenReceipts'
+if batch.resolve()!=batch:raise RuntimeError("Garden records must remain in the private host")
 out='/Game/Fluids/GardenWeather'
-river=Path('F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/RiverLake-R1/Terrain/river-lake.bin')
 def record(file,data):
-    (batch/(file+'.json')).write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf8')
+    target=batch/(file+'.json')
+    if target.parent!=batch or target.resolve()!=target or (target.exists() and target.stat().st_nlink!=1):
+        raise RuntimeError("Unexpected record path "+str(target))
+    target.write_text(json.dumps(data,indent=2,ensure_ascii=False),encoding='utf8')

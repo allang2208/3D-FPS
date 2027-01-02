@@ -1,0 +1,20 @@
+{
+  "id": "WRT-BAG-R01",
+  "inputs": {
+    "Source/FPSGAME/UI/ColdSteelInventoryWidget.cpp": "c8b1481b5a74adbe90aa25488f54790bbdcc3d341aca2271450077d1ff94d8b4",
+    "Source/FPSGAME/UI/ColdSteelInventoryWidget.h": "6c92bde18cfe8fb030c84467b9071ef7ba909493f06b817cdc4a9115d7463b91",
+    "Source/FPSGAME/UI/ColdSteelInventoryDragAudit.cpp": "d93dbd848eb6bb0b07d817f999fbb252194d41ae97a5e7e84994d782b418d3d9",
+    "Source/FPSGAME/UI/ColdSteelInventoryAudit.cpp": "6f99920e73d44c29193b73f8e9054de0041afb800f6978e14fe7a7972ef4c53a",
+    "Source/FPSGAME/UI/ColdSteelWarehouseAudit.cpp": "21c392eaeba97fb21ffb51380e08f1910d2da98a96322e701d1ce83edeaf8228",
+    "Source/FPSGAME/UI/ColdSteelItemTooltipAudit.cpp": "36ae3f58af55db1ddb5289cfa34532294c188643ca587eded0e3fd42160e8598",
+    "Source/FPSGAME/UI/ColdSteelEquipmentLayout.h": "a1450b6fd99e4c2dd6bffe994c0306466cf7a9de17f3fa7a34e4b13def35925f"
+  },
+  "history": "Project/SourceAssets/InventoryLayout20260910/changes.diff",
+  "consumers": [
+    "ColdSteelInventoryWidget.cpp",
+    "ColdSteelInventoryDragAudit.cpp",
+    "ColdSteelInventoryAudit.cpp",
+    "ColdSteelWarehouseAudit.cpp",
+    "ColdSteelItemTooltipAudit.cpp"
+  ]
+}

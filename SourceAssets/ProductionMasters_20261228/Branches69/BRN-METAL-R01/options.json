@@ -1,0 +1,280 @@
+{
+  "options": {
+    "damascus_steel": {
+      "slot": "blade_material",
+      "data": {
+        "id": "damascus_steel",
+        "name": "大马士革钢",
+        "description": "银亮与深灰钢层交织，呈现流动水纹与细腻蚀刻。",
+        "tier": "special",
+        "weapons": [
+          "ue_rune_sword",
+          "ue_highland_claymore",
+          "ue_tang_dao",
+          "ue_xuanchi_zhenyue",
+          "ue_steel_warhammer",
+          "ue_zhanmadao",
+          "ue_runebound_warhammer",
+          "ue_thunder_god_hammer",
+          "ue_forged_steel_greatsword"
+        ],
+        "stats": {
+          "melee_critical_chance_add": 10.0,
+          "melee_critical_damage_bonus": 0.2,
+          "stamina_mult": 1.1
+        },
+        "effects": [
+          {
+            "text": "体力消耗 +10%",
+            "benefit": -1
+          },
+          {
+            "text": "暴击伤害 +20%",
+            "benefit": 1
+          },
+          {
+            "text": "暴击率 +10%",
+            "benefit": 1
+          }
+        ],
+        "special_effects": []
+      }
+    },
+    "meteoric_iron": {
+      "slot": "blade_material",
+      "data": {
+        "id": "meteoric_iron",
+        "name": "陨铁",
+        "description": "深灰半精抛剑面浮细密晶片，刃口清亮。",
+        "tier": "special",
+        "weapons": [
+          "ue_rune_sword",
+          "ue_highland_claymore",
+          "ue_tang_dao",
+          "ue_xuanchi_zhenyue",
+          "ue_steel_warhammer",
+          "ue_zhanmadao",
+          "ue_runebound_warhammer",
+          "ue_thunder_god_hammer",
+          "ue_forged_steel_greatsword"
+        ],
+        "stats": {
+          "physical_damage_mult": 1.1,
+          "toughness_damage_mult": 1.25,
+          "attack_speed_mult": 0.9
+        },
+        "effects": [
+          {
+            "text": "攻击速度 -10%",
+            "benefit": -1
+          },
+          {
+            "text": "韧性伤害 +25%",
+            "benefit": 1
+          },
+          {
+            "text": "物理伤害 +10%",
+            "benefit": 1
+          }
+        ],
+        "special_effects": []
+      }
+    }
+  },
+  "graphs": {
+    "M_AzureRunesword": {
+      "package": "/Game/Weapons/AzureRunesword20260913/M_AzureRunesword",
+      "references": [
+        "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2",
+        "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field"
+      ],
+      "programs": [
+        {
+          "program": "385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8.hlsl",
+          "offset": 23866
+        },
+        {
+          "program": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+          "offset": 25232
+        },
+        {
+          "program": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+          "offset": 26195
+        },
+        {
+          "program": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+          "offset": 27671
+        },
+        {
+          "program": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+          "offset": 29359
+        },
+        {
+          "program": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+          "offset": 30309
+        },
+        {
+          "program": "5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34.hlsl",
+          "offset": 30921
+        },
+        {
+          "program": "cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18.hlsl",
+          "offset": 31744
+        },
+        {
+          "program": "86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef.hlsl",
+          "offset": 33667
+        },
+        {
+          "program": "4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d.hlsl",
+          "offset": 34351
+        },
+        {
+          "program": "b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2.hlsl",
+          "offset": 35009
+        },
+        {
+          "program": "43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816.hlsl",
+          "offset": 36177
+        },
+        {
+          "program": "cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd.hlsl",
+          "offset": 37278
+        },
+        {
+          "program": "18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786.hlsl",
+          "offset": 37796
+        },
+        {
+          "program": "38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc.hlsl",
+          "offset": 38458
+        },
+        {
+          "program": "75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a.hlsl",
+          "offset": 39055
+        },
+        {
+          "program": "c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de.hlsl",
+          "offset": 42341
+        },
+        {
+          "program": "ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d.hlsl",
+          "offset": 45703
+        },
+        {
+          "program": "c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933.hlsl",
+          "offset": 48054
+        },
+        {
+          "program": "9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0.hlsl",
+          "offset": 49505
+        }
+      ],
+      "original": {
+        "sha256": "71347b43e9bc6cba60b808711b9bfc85d8bbfc02e54340cda9e5ddabca9a4c6c",
+        "bytes": 59376
+      }
+    },
+    "M_AzureRunesword_NativeGold": {
+      "package": "/Game/Weapons/AzureRunesword20260913/NativeRuneGold20260922/M_AzureRunesword_NativeGold",
+      "references": [
+        "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2",
+        "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field"
+      ],
+      "programs": [
+        {
+          "program": "556a5695f8b327fc19604cf06ec8782c63dbff923b043945eadfd8203fcf93f7.hlsl",
+          "offset": 34196
+        },
+        {
+          "program": "b5b1cdfb01e19a20157e257c8b8378d58b35bfaeb3e2105ae7c5b595387941b1.hlsl",
+          "offset": 35280
+        },
+        {
+          "program": "c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933.hlsl",
+          "offset": 37576
+        },
+        {
+          "program": "9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0.hlsl",
+          "offset": 39027
+        },
+        {
+          "program": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+          "offset": 39855
+        },
+        {
+          "program": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+          "offset": 40818
+        },
+        {
+          "program": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+          "offset": 42294
+        },
+        {
+          "program": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+          "offset": 43982
+        },
+        {
+          "program": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+          "offset": 44932
+        },
+        {
+          "program": "5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34.hlsl",
+          "offset": 45544
+        },
+        {
+          "program": "cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18.hlsl",
+          "offset": 46367
+        },
+        {
+          "program": "4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d.hlsl",
+          "offset": 48898
+        },
+        {
+          "program": "b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2.hlsl",
+          "offset": 49556
+        },
+        {
+          "program": "43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816.hlsl",
+          "offset": 50724
+        },
+        {
+          "program": "cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd.hlsl",
+          "offset": 51825
+        },
+        {
+          "program": "385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8.hlsl",
+          "offset": 52343
+        },
+        {
+          "program": "86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef.hlsl",
+          "offset": 53709
+        },
+        {
+          "program": "18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786.hlsl",
+          "offset": 54393
+        },
+        {
+          "program": "38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc.hlsl",
+          "offset": 55055
+        },
+        {
+          "program": "75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a.hlsl",
+          "offset": 55652
+        },
+        {
+          "program": "c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de.hlsl",
+          "offset": 58938
+        },
+        {
+          "program": "ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d.hlsl",
+          "offset": 62300
+        }
+      ],
+      "original": {
+        "sha256": "9e543fedca92ea86d7c7ab4ef5868dfeb8fd096504cadc83cdbf451a82fd4a9f",
+        "bytes": 79886
+      }
+    }
+  }
+}

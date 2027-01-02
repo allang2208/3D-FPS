@@ -1,0 +1,10 @@
+{
+  "id": "ENV-TRACE-R01",
+  "receipt": "Project/SourceAssets/WeatherUpgrade20261017/dynamic-wetness-receipt.json",
+  "sha256": "f74a62d18bac35d76d4045b1aa57bcfc4a22b82354ad86734ba0982ceb99807a",
+  "detail": "Project/Tools/AssetHygiene/SourceConsolidation/NatureSources/ENV-TRACE-R01/detail.json",
+  "entries": 615,
+  "restored": 0,
+  "archiveSHA256": "e222e17ed53ce900729500553ff56e3e4bd2bd0ee038f5a53d85a00005072486",
+  "note": "仅为追查资料，不是旧包。请用改前哈希比对外部旧文件。"
+}

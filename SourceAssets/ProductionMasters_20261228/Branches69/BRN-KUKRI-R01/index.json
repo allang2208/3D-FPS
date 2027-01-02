@@ -1,0 +1,2541 @@
+{
+  "id": "BRN-KUKRI-R01",
+  "inputs": {
+    "FData/Content/ColdSteelData/player_body.json": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+    "Project/SourceAssets/KukriDashFreeArm20261028/jason-actions.json": "ddd86cf3edc5afd11664d8344d35e71e968dea5d587b5353dcd6df56e698ea34",
+    "Project/SourceAssets/KukriDashFreeArm20261028/assets-saved.json": "648b55ba46b55c48f78d21cc7a3c715308e97d2883ba1787bed569721fe81df8",
+    "Project/SourceAssets/KukriDashFreeArm20261028/kaitlin-actions.json": "9587f92765cd51fb91d8bbf931bffa42575df7d456ea14b4acf457b85c1c43a8",
+    "Project/SourceAssets/KukriDashHands20261028/jason-actions.json": "90cc194045771e0e7b2f9c96ecfb4b70b50227fedbb0a275774103a5e85fabfe",
+    "Project/SourceAssets/KukriDashHands20261028/assets-saved.json": "bf075ed695575763f6160851d88a478ea92bf06bdf629fcb301fe42c8f93eb04",
+    "Project/SourceAssets/KukriDashHands20261028/kaitlin-actions.json": "329b840a3d31ea418d5d86dfb2363a5790c45c381c54ac6ce39404effa752d15",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json": "19b9fb970ad502f0bb1a64f1983f1e23797f1c1789ee7dcc5ac60775a89d6aa5",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/assets-saved.json": "cdf90822f6d63385496c04798d5c5e8c8039b32fc80ed280c3b302f20f5036d6",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json": "b39d029297a0861d8f5597250eec6e344c4489969d6578076031b9d04698798c",
+    "Project/SourceAssets/KukriDualComboRepair20261028/jason-actions.json": "3894032a20ce80759a3f3285b70cc43bc5fff376bdbef08319e6f65bf68cab4b",
+    "Project/SourceAssets/KukriDualComboRepair20261028/assets-saved.json": "8e16d01487345aa943046fa0396bbc07e3c5ef71cc97c08e12ba52f71a375dbe",
+    "Project/SourceAssets/KukriDualComboRepair20261028/kaitlin-actions.json": "013e2dfc30225138eb8dcf07f62a9d45a59c67cde63ba09273f21539a665b7e9",
+    "Project/SourceAssets/KukriDualFree3D20261029/jason-actions.json": "69d33f97c77ed8a3879028f35bd6f11c58f67748a6d5b105cc964558f7d0c37c",
+    "Project/SourceAssets/KukriDualFree3D20261029/assets-saved.json": "40578c4e668e960cdfb5cead55ff3b875b4078653ce9cc9f371e3a630fd0f6c4",
+    "Project/SourceAssets/KukriDualFree3D20261029/kaitlin-actions.json": "b02b1066d02d65b17f0bd61f5c67441e821db6a5e79ae82355d3481005edb3a4",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/jason-actions.json": "1b231e530a25cff6efcfea55643570dc9727b8d9b0e847aa86b20f28fc250931",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/assets-saved.json": "98410b0d128787359979ea54a1dd346ffb36cf8772731c6c782ce2663ab565ee",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/kaitlin-actions.json": "c1cfb7030079a06d9f8659268e38e6facf9d7adb4e4318c337ef48877aedc694",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json": "7c2d1fca1d829a2b757ff772b51ae67183f71cdbd29279063d0ea3018aeb85a4",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/assets-saved.json": "cc83a0780bfe1d0eb410528e58b387f006a3056d14c9f4e3212596ae7ed7fbc2",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json": "55f99e94106630c999287d397572c00829a61200baa742e70a28660d29cf50ad",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/jason-actions.json": "1d02180068a4c00e6ef488f6a7eddae452525e91445eb455797573f26e60feeb",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/assets-saved.json": "aba078c8222c6a20765499e27a6efd841636ed4ba886b6b5e92c4cb7e2c79ca3",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/kaitlin-actions.json": "827aa159dd2efc784459090218f5ddc98341026dba4c4c530e4a581e4ce98b85",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/jason-actions.json": "8539961a9207a3de181caa7c3f181a04f17621bba11497d9ebb7617dc6ce1133",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/assets-saved.json": "dcedd5da6c0828efa315309b4c5037866092ae030fe7486d6e72f333f77f7db0",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/kaitlin-actions.json": "4eb7e594f4e336838e8a9ca562c817f8e416ea0a1532d0de6376cdeef208d033",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/jason-actions.json": "74e386e30b74ef66a67bae7dcbd632c00fa85c6f6313e8499367e725eb709b32",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/assets-saved.json": "c109cc902f0bd3104854ad07478a7e678608138129a163652c1b5813d26c4a85",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/kaitlin-actions.json": "857c6719369e9a381762f864c863e8be8bf33fd96a77ec839d4ea6bd5ab30992",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/jason-actions.json": "6416a8e86ed0636fe2c3024a6a091ca1c0403af9cffd2a102d921283cc66c849",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/assets-saved.json": "8cf6ce80dd08ae8ae584a0fef15ca69945d648cd98ef1367fba98aaa8c9c97e1",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/kaitlin-actions.json": "effcab6d888186452a0e5a797dc859692b0ea9f101f9f986bfe8c1097543f78b",
+    "Project/SourceAssets/KukriHeavy20261025/jason-actions.json": "45bcc45b009f853342d5a8b7788fae0ef3b9ffada505237946e05a5f322fe62e",
+    "Project/SourceAssets/KukriHeavy20261025/assets-saved.json": "e029b8b2d6dea156f22488f67750d9d2466fb4e4abdf59f0cb72f88ef2cbce42",
+    "Project/SourceAssets/KukriHeavy20261025/kaitlin-actions.json": "9fda2c318a2a26b91095231def78d1188a274aaa0d5c0ba9db138fb1f90a343c",
+    "Project/SourceAssets/KukriSingleDash20261028/jason-actions.json": "3fa7f5ab507fbcc3ecb4258316d9226272211ad69d132776dfebccaf827a4f44",
+    "Project/SourceAssets/KukriSingleDash20261028/assets-saved.json": "e0d1601bd458c87c2a18fa7d46e426930c02643df3a3e8332c2b9cbeb4c967a9",
+    "Project/SourceAssets/KukriSingleDash20261028/kaitlin-actions.json": "ee849bd434b88ec353689a615e0243aedb33d6336e6fa973584fe38d9f739e29",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/jason-actions.json": "b3c5af3b22c912ead95884b4355d6f234c9bcd0ad1e23f58fc0f10c6d7616764",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/assets-saved.json": "f98094378aa346b76ad5a9d7db743b6d3dbf526077752fcc74b4039624944436",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/kaitlin-actions.json": "3b42363e2085bee5f199da980ad45107d1f1c8eab692fa84e3fd05564208de0a",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/jason-actions.json": "649dc1883eeb4e12427d51502572217460cf29fb9df9148e2e1f824ecdc0524e",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/assets-saved.json": "27cfa58a2bf72cf51576f4b6401af46190525a0d146d4205b1da6feb8ac5894c",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/kaitlin-actions.json": "59cf1551b69339c50724fd3828c5375e136db17d2f71b40f7371380aee4e35e2",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/jason-actions.json": "ce8550e66bb1d448a9971769cb8ddeec24df8d00c868e28842f38f543b384053",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/assets-saved.json": "8abbf630b862084abdc79b731c5eeb35caa228a3ed7ab8a321b0477440e20625",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/kaitlin-actions.json": "89ce427a5ab09f383d25bb66124e74427098cec05221c0b2b8b7eefbb2176880",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/jason-actions.json": "4266c0e0314c0ce8ffd1b62c02147085790914fa18f47114067d735fe9f6b788",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/assets-saved.json": "3027d2766b5c449a0e416bd8704711b31a8438814a1b7ca8d63ec10aea84e06d",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/kaitlin-actions.json": "2e4668c50bcd9b2f4c6544d11015bd52daa5fb8cf15292a3f64bf754caa51652",
+    "Project/SourceAssets/KukriThrustHand20261025/jason-actions.json": "d1e31cd307bc383c7b737d76a6fad9df6d92a7b67718bb9aba7f74654fd231f6",
+    "Project/SourceAssets/KukriThrustHand20261025/assets-saved.json": "7ebfec211f6527231542779aee054ffc0914a705f86ec5ff0c174006681c9172",
+    "Project/SourceAssets/KukriThrustHand20261025/kaitlin-actions.json": "3f6320e129547bb220e8359fdd4d097a0d002dd294fd21b3256ea8530d939cf1",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/jason-actions.json": "ed67492f0e254c9acaa9fd65fab0d3b04024ef7e7e959e79eb610a3da3874b83",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/assets-saved.json": "09e73d94e26b538df5f60c3ddee11f00477031f44e51862dd1b26397bb9fb35d",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/kaitlin-actions.json": "1a86e2f1c8d58735a9b6947a90eac285c656527f620f768e6b95fac91574295a",
+    "Project/SourceAssets/KukriThrustWrist20261025/jason-actions.json": "042ede22f0ff0b2fab9ca001f4258c1c3c18bef639a9b4f87774a71eba8cbc5c",
+    "Project/SourceAssets/KukriThrustWrist20261025/assets-saved.json": "2fde675c086f46792960b354eca0eb2d28fead870300f6a946f207fe78c0e7a3",
+    "Project/SourceAssets/KukriThrustWrist20261025/kaitlin-actions.json": "5eb2922b4e0815e8e2b1574a4b85a6f38fc5dbdb68323d58961d4ceadbd9ccda",
+    "Project/SourceAssets/KukriUppercut20261025/jason-actions.json": "aa03a1a7adb3149382eb0cd5b5bc2bf5b481fa25ef48aac56d29c8505837f4a1",
+    "Project/SourceAssets/KukriUppercut20261025/assets-saved.json": "037628152ea86ebf3d02bd6dc1d9f0bffb04a6b55ee6abe88e978ca18737a14a",
+    "Project/SourceAssets/KukriUppercut20261025/kaitlin-actions.json": "5fad450a7ec2c77197a7962deb4f1d2a0003234a21f89d991603c6c8af10ba32",
+    "Project/SourceAssets/KukriWhirlwind20261025/jason-actions.json": "3a076d60861a0f57cd1b81812f6007d1115d1b9d8769ed52fde0a384033e8df0",
+    "Project/SourceAssets/KukriWhirlwind20261025/assets-saved.json": "af83c205f890e9112c9fe2bbc52c2833f24fdb31096044b2d2f54f35db81d9a8",
+    "Project/SourceAssets/KukriWhirlwind20261025/kaitlin-actions.json": "49bbd1b2788999bf7af80841bd6ea0c2a920671bf8e58c344d38c2cdf508e39c",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/jason-actions.json": "0aa3a73f574c3ca1a1e64d868dabf4cbec2e4f42bf3183ee918184074a37a891",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/assets-saved.json": "ba34472cd641fe7e68bb0f741596e30ec7ce41844d13a16aa75bdefc08444656",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/kaitlin-actions.json": "ed29202bf43351036ee6a329d49a363f705d680d17d25d2f663403baeddb97b6",
+    "Project/SourceAssets/KukriWindmill20261026/jason-actions.json": "e1762a56b4eefd6e382d9ec6de6e5905d66cae574db16abfa81ccfb71954c794",
+    "Project/SourceAssets/KukriWindmill20261026/assets-saved.json": "db4943df2373c6199b4a74524d85b4eb00c031c2a8339113234ea2ae2d4b4523",
+    "Project/SourceAssets/KukriWindmill20261026/kaitlin-actions.json": "e9e4c509293a3bb333d5e3a89a6b9bbd0e989bfab630ed476355d797fcde82f7",
+    "Project/SourceAssets/KukriWindmillDetail20261026/jason-actions.json": "3cb25c941cd1fb00a6784df64e5302aab3f9537e61be90882fd4b89e930b7db9",
+    "Project/SourceAssets/KukriWindmillDetail20261026/assets-saved.json": "13053848cd3df0874c7aaa1d556444b2ebf3c4bf903eb60c6b88614af67783cd",
+    "Project/SourceAssets/KukriWindmillDetail20261026/kaitlin-actions.json": "3bcbd9c22045354b56326831adde1b4cd57d7c8ff61fcce14ce4cfa75325a23c",
+    "Project/SourceAssets/KukriWindmillElbow20261026/jason-actions.json": "6bba30566cc7701af19c37408db39aa4b2b08b19967108e97c75834ff738bc90",
+    "Project/SourceAssets/KukriWindmillElbow20261026/assets-saved.json": "9af6a30a7cb8912de07556062c6be79106ce405ba9ff0baf29f9c2ba6b6b29cb",
+    "Project/SourceAssets/KukriWindmillElbow20261026/kaitlin-actions.json": "e0e17b80f0602c82c35c82ea2a58d3f109e6385d00073978b8ac4ace83e9db0c",
+    "Project/SourceAssets/KukriWindmillFlow20261026/jason-actions.json": "3d9c9f37700737cd7e37c8b16f928ee9adcd8afa2797908a201ae0ca0e717c00",
+    "Project/SourceAssets/KukriWindmillFlow20261026/assets-saved.json": "864ae27c049834c06cab70d33ca772ca4f1cd466f0fe5bf5c8594fe99a2d6d0b",
+    "Project/SourceAssets/KukriWindmillFlow20261026/kaitlin-actions.json": "301feab402b06c5f43ad84e48f8a21bec274b39f9c69326cef5e9a80742bf65e",
+    "Project/SourceAssets/KukriWindmillGrip20261026/jason-actions.json": "1403f82177e541b2f6d5dfe3c956240fda9857807c8d6c736d3d994e9fcd5552",
+    "Project/SourceAssets/KukriWindmillGrip20261026/assets-saved.json": "1f0b1073fc6d53de1281de335eb112e0f4976fd92bf44782f0d178fc60e792c7",
+    "Project/SourceAssets/KukriWindmillGrip20261026/kaitlin-actions.json": "edd3e91c74116e614ee4c16eab29f25ddab056feb850fc01d11a8a1a479f1a32",
+    "Project/SourceAssets/KukriWindmillLowering20261026/jason-actions.json": "e2480b2d5059d8eec7c944684c809b8d363fd6c69cb77f8438ed62ed7ac71050",
+    "Project/SourceAssets/KukriWindmillLowering20261026/assets-saved.json": "45a2081ce7a493275fe49b12f129e4af9274b51033a7949411526b6e9300393a",
+    "Project/SourceAssets/KukriWindmillLowering20261026/kaitlin-actions.json": "7dc07c308d2626336d206747beb0cf85e06733c828a719618a1fcc23152fd4d1",
+    "Project/SourceAssets/KukriWindmillMaster20261026/jason-actions.json": "733c06c4bd5329d208a8b0d809c0ff1e35f5e7e7aecc9308366ddcc7b6bcff24",
+    "Project/SourceAssets/KukriWindmillMaster20261026/assets-saved.json": "7e4ded273591946c6248117269370555d67e806513fc83d4e57caf8dc0da4436",
+    "Project/SourceAssets/KukriWindmillMaster20261026/kaitlin-actions.json": "3a381f5cacaceec0de4b2b8119399a22f095153f13bd910c412a60dc6257d21e",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/jason-actions.json": "893f719bdf1bf72d8c2519100144768fa21b417ee634e7682896aefbc317fb41",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/assets-saved.json": "9f96728feb8dbdcfd122ecff96b8da01b4177a899d70b2b9edfbb6a08d6cbe05",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/kaitlin-actions.json": "292ff40da9cd25558e96c2bf5c19643dfac0021717da78ffe639382abcf52d15",
+    "Project/SourceAssets/KukriWindmillSync20261026/jason-actions.json": "8c29b33ff1ff443a5ed6749bc39ca9d3c18c430178f7d3abb573e3149018361f",
+    "Project/SourceAssets/KukriWindmillSync20261026/assets-saved.json": "65005a9fb812322d695c1edc0bb96ee95220b8cd09b38774f8e0f78339aa1391",
+    "Project/SourceAssets/KukriWindmillSync20261026/kaitlin-actions.json": "70f83bc8f80598f815a858434bd5654198e851d65705c139ec2a64c2bd8726ee"
+  },
+  "actions": [
+    {
+      "input": "Project/SourceAssets/KukriDashFreeArm20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDashFreeArm20261028/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Dash": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriDashFreeArm20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDashFreeArm20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Dash": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriDashHands20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDashHands20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDashHands20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDashHands20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualComboRepair20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualComboRepair20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualComboRepair20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualComboRepair20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualFree3D20261029/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualFree3D20261029/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualFree3D20261029/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualFree3D20261029/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Dual.Idle": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.Start": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.Loop": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.End": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Dual.Idle": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.Start": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.Loop": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry",
+        "Kukri.FullBody.Dual.Whirlwind.End": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualThrustRepair20261029/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualThrustRepair20261029/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualThrustRepair20261029/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualThrustRepair20261029/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualUppercutLegs20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualUppercutLegs20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualUppercutLegs20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualUppercutLegs20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualWhirlwind20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualWhirlwind20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualWhirlwind20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualWhirlwind20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriHeavy20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriHeavy20261025/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Charge": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack",
+        "Kukri.FullBody.Heavy": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriHeavy20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriHeavy20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Charge": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack",
+        "Kukri.FullBody.Heavy": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleDash20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleDash20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleDash20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleDash20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleDashImpact20261028/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleDashImpact20261028/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleDashImpact20261028/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleDashImpact20261028/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleUppercutArm20261027/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleUppercutArm20261027/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleUppercutArm20261027/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleUppercutArm20261027/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleUppercutLegs20261027/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleUppercutLegs20261027/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Uppercut": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleUppercutLegs20261027/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleUppercutLegs20261027/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Uppercut": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Whirlwind.Start": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair",
+        "Kukri.FullBody.Whirlwind.Loop": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair",
+        "Kukri.FullBody.Whirlwind.End": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Whirlwind.Start": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair",
+        "Kukri.FullBody.Whirlwind.Loop": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair",
+        "Kukri.FullBody.Whirlwind.End": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustHand20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustHand20261025/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustHand20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustHand20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustSourceArm20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustSourceArm20261025/assets-saved.json",
+      "body": "jason",
+      "live": {
+        "Kukri.FullBody.Thrust": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustSourceArm20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustSourceArm20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {
+        "Kukri.FullBody.Thrust": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+      }
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustWrist20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustWrist20261025/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriThrustWrist20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriThrustWrist20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriUppercut20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriUppercut20261025/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriUppercut20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriUppercut20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWhirlwind20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWhirlwind20261025/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWhirlwind20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWhirlwind20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWhirlwindGuard20261025/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWhirlwindGuard20261025/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWhirlwindGuard20261025/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWhirlwindGuard20261025/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmill20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmill20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmill20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmill20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillDetail20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillDetail20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillDetail20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillDetail20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillElbow20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillElbow20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillElbow20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillElbow20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillFlow20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillFlow20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillFlow20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillFlow20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillGrip20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillGrip20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillGrip20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillGrip20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillLowering20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillLowering20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillLowering20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillLowering20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillMaster20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillMaster20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillMaster20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillMaster20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillShoulder20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillShoulder20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillShoulder20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillShoulder20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillSync20261026/jason-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillSync20261026/assets-saved.json",
+      "body": "jason",
+      "live": {}
+    },
+    {
+      "input": "Project/SourceAssets/KukriWindmillSync20261026/kaitlin-actions.json",
+      "proof": "Project/SourceAssets/KukriWindmillSync20261026/assets-saved.json",
+      "body": "kaitlin",
+      "live": {}
+    }
+  ],
+  "packages": [
+    {
+      "source": "Project/SourceAssets/KukriDashFreeArm20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm",
+      "sha256": "31d5850dd590e94bcf70b33b5ae6d22efbcfce11e260a0a5af876fea5d53b2a2",
+      "bytes": 1243361,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDashFreeArm20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm",
+      "sha256": "2212e78f5bad984cea88984fd66445d589f27bb500b8d7c61187e01a4c73377a",
+      "bytes": 1078563,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDashHands20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashHandsV3/A_Kukri_Dash_Hands.A_Kukri_Dash_Hands",
+      "sha256": "137bad9e260aec7543c8ab9ce31421c218fea9cbe1a7a0a1ac556bfa4bff80f1",
+      "bytes": 1197016,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDashHands20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Dash",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashHandsV3/A_Kukri_Dual_Dash_Hands.A_Kukri_Dual_Dash_Hands",
+      "sha256": "71f912166280d5454fdd71c834751f90fdec13d5ad3b24aa76fe6aaa7f7b43da",
+      "bytes": 1011588,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Dash_R1.A_Dual_Dash_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDashHands20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashHandsV3/A_Kukri_Dash_Hands.A_Kukri_Dash_Hands",
+      "sha256": "ca195e4c4899d6436ec721d18de57952807e7a179c8e547f5cd1f61aa30354f9",
+      "bytes": 1032218,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDashHands20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Dash",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashHandsV3/A_Kukri_Dual_Dash_Hands.A_Kukri_Dual_Dash_Hands",
+      "sha256": "5ce1c243ef7bf2c8cf66bb01f2d152469877ba5a5e3bc4ad3365e7890c9fed21",
+      "bytes": 846790,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Dash_R1.A_Dual_Dash_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Slash1_Combat.A_Kukri_Dual_Slash1_Combat",
+      "sha256": "9d1de7b3d2500c3e71d7339bdb5cafa7a52987c3bf527afdef6c4fe6fdbdb4dd",
+      "bytes": 1056015,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Slash2_Combat.A_Kukri_Dual_Slash2_Combat",
+      "sha256": "c85404cb2f295bcbb22e4a45e9d31083b64b456af6c5f5ca24d97e19901f559a",
+      "bytes": 1068688,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Thrust",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Thrust_Combat.A_Kukri_Dual_Thrust_Combat",
+      "sha256": "3d5c04f3d8f5daa8a2b3aa2857c5b8aa3b985e57fe4469fcdb4a42f8571df878",
+      "bytes": 1175996,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Thrust_R1.A_Dual_Thrust_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Charge",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Charge_Combat.A_Kukri_Dual_Charge_Combat",
+      "sha256": "91d92d8acd8380569fcd3e7a543a54db6ed570fe98ccb117ff5cd7f0614bc38a",
+      "bytes": 1133856,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Charge_R1.A_Dual_Charge_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Heavy",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Heavy_Combat.A_Kukri_Dual_Heavy_Combat",
+      "sha256": "48dd2856d7fe6f2ed9070f0dcfc8d7b54b19a047830b5778fde472d21d2eb02d",
+      "bytes": 776829,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Heavy_R1.A_Dual_Heavy_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Recover1",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Recover1_Combat.A_Kukri_Dual_Recover1_Combat",
+      "sha256": "66c4a3ca361db3b41e90b43869ea60ae961b02f8a6d1c343d4928de2a1c5fc4e",
+      "bytes": 569206,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Recover1_R3.A_Dual_Recover1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Recover2",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCombat20261028/A_Kukri_Dual_Recover2_Combat.A_Kukri_Dual_Recover2_Combat",
+      "sha256": "47f4a45c57af38c5a6c306048c947641921cdd6ff6e08b971ac1e87743c0eb9d",
+      "bytes": 569206,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Recover2_R1.A_Dual_Recover2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Slash1_Combat.A_Kukri_Dual_Slash1_Combat",
+      "sha256": "26b247816f082456442b0752ec7397876c927f6965d184f81ee8adcdef972742",
+      "bytes": 2815023,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Slash2_Combat.A_Kukri_Dual_Slash2_Combat",
+      "sha256": "efbe4a43a36e2454b0ce7ab498bb0a20c9d567caffe7c6501485214610c807ee",
+      "bytes": 2868176,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Thrust",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Thrust_Combat.A_Kukri_Dual_Thrust_Combat",
+      "sha256": "b18b66b575c92795df517cd02daf0f231d85ae685ebe3edf24acb35622da3b14",
+      "bytes": 3286428,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Thrust_R1.A_Dual_Thrust_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Charge",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Charge_Combat.A_Kukri_Dual_Charge_Combat",
+      "sha256": "3f3e4955b58269d994c44fcbce21d36897e5cace8b72f78a689845568a8aae4a",
+      "bytes": 3146752,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Charge_R1.A_Dual_Charge_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Heavy",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Heavy_Combat.A_Kukri_Dual_Heavy_Combat",
+      "sha256": "15b56367cdf3242cd17bef893b11fe7797929b45da91525ca3dcd418cbcc9627",
+      "bytes": 1787485,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Heavy_R1.A_Dual_Heavy_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Recover1",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Recover1_Combat.A_Kukri_Dual_Recover1_Combat",
+      "sha256": "98ae78acdf481397a2cacf7e654da2b73b39951a5dda90bf4d9805ab407ee5f9",
+      "bytes": 561464,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Recover1_R3.A_Dual_Recover1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualCombatThirdPerson20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Recover2",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCombat20261028/A_Kukri_Dual_Recover2_Combat.A_Kukri_Dual_Recover2_Combat",
+      "sha256": "472af325114e3d2034e54b2e62a673aa0d3b47df74199bd895754d8ec961e68c",
+      "bytes": 561464,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Recover2_R1.A_Dual_Recover2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualComboRepair20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualComboRepair20261028/A_Kukri_Dual_Slash1_ComboV2.A_Kukri_Dual_Slash1_ComboV2",
+      "sha256": "5a81301122008a92580c933beaef1e05c29dfbd61d219f2185d5c127889ea29f",
+      "bytes": 1036012,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualComboRepair20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualComboRepair20261028/A_Kukri_Dual_Slash2_ComboV2.A_Kukri_Dual_Slash2_ComboV2",
+      "sha256": "d9c87e8f39c797c05069355719b3e72921902a4ebbd3da22d1e0988ec9c26586",
+      "bytes": 1048301,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualComboRepair20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualComboRepair20261028/A_Kukri_Dual_Slash1_ComboV2.A_Kukri_Dual_Slash1_ComboV2",
+      "sha256": "a4afe217b44a91d1f47fe974bc94fd5971ebd42d6177bc2119d3bfbd3ba816ed",
+      "bytes": 935756,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualComboRepair20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualComboRepair20261028/A_Kukri_Dual_Slash2_ComboV2.A_Kukri_Dual_Slash2_ComboV2",
+      "sha256": "a3393b90d0aed41119727730157e6a2909cfe590e2d733fee843b83ab87d0905",
+      "bytes": 946125,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualFree3D20261029/A_Kukri_Dual_Slash1_Free3DV1.A_Kukri_Dual_Slash1_Free3DV1",
+      "sha256": "97bfe5b7379e3330a34332e068c23bbb02a0111f0650aef9c479799d7c572061",
+      "bytes": 1036057,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualFree3D20261029/A_Kukri_Dual_Slash2_Free3DV1.A_Kukri_Dual_Slash2_Free3DV1",
+      "sha256": "b77127af30eae8a63b8326b458b384801dc79cefcb252bea5bb9ffd277b1531d",
+      "bytes": 1048345,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash1",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualFree3D20261029/A_Kukri_Dual_Slash1_Free3DV1.A_Kukri_Dual_Slash1_Free3DV1",
+      "sha256": "315d69de208cfb6600a7cf3b7f420c2bcaac83eebdd5671018d60f08246160a9",
+      "bytes": 942489,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash1_R3.A_Dual_Slash1_R3"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualFree3D20261029/A_Kukri_Dual_Slash2_Free3DV1.A_Kukri_Dual_Slash2_Free3DV1",
+      "sha256": "b392b37bd5a3fc8bfbb28a1edee23a4184965b2fd1d6e5605e4eeae52c8f7250",
+      "bytes": 952985,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualFree3DSecondV220261029/A_Kukri_Dual_Slash2_Free3DSecondV2.A_Kukri_Dual_Slash2_Free3DSecondV2",
+      "sha256": "c43ab23f0fccb690246dac31820038473fcef8c43cd621cd8debdb293592f5da",
+      "bytes": 1048355,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Slash2",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualFree3DSecondV220261029/A_Kukri_Dual_Slash2_Free3DSecondV2.A_Kukri_Dual_Slash2_Free3DSecondV2",
+      "sha256": "86e6244c9b5427592fb0f8ffe155faaa2e682f203db8241d5c6b4c8d2b3d155d",
+      "bytes": 952995,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Slash2_R1.A_Dual_Slash2_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Idle",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry",
+      "sha256": "308e0e2a557b6c26d7ef320fffabe77db725fa4e7369e34da8e1089d959330ec",
+      "bytes": 857009,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry",
+      "sha256": "7c377fd0266f9be60e270e0c2dd698719235e25374092c33be9d6448aa7dc07d",
+      "bytes": 533839,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry",
+      "sha256": "0b83be4aa5948cf9ad80e0789c7967e0cefcc1d9e216faf0e08f5099bee83ee8",
+      "bytes": 723531,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry",
+      "sha256": "941255503c333ae2ff31fc4855eafc3fe39ae689f85a6464ad497d4aacd28c27",
+      "bytes": 635207,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Idle",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry",
+      "sha256": "559e2c40a911847b6026f7b61ff02c227a1e39a1cb3c0166ae40a584b832c829",
+      "bytes": 836478,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Idle_DualCarry.A_Kukri_Dual_Idle_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry",
+      "sha256": "816c3244a86fcd1aa691464e6d26c252bc334da5ac1a42af98d1970230e7fe60",
+      "bytes": 502671,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry",
+      "sha256": "e766e12508cfa37b99d915663a10ee800efe9ca8cc098d1853e0a46b37a01a7a",
+      "bytes": 585996,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualIdleThirdPerson20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry",
+      "sha256": "d0b2feaa0044bfa2ee9d57b7056aa335ac2037a97ce42827e7aa34b9872190e2",
+      "bytes": 570760,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualThrustRepair20261029/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Thrust",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustNaturalV220261029/A_Kukri_Dual_Thrust_NaturalV2.A_Kukri_Dual_Thrust_NaturalV2",
+      "sha256": "e131a0893c0576fb73a617d7a58553ab265331e6d2678cfef911f3c2de29ed89",
+      "bytes": 1176072,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Thrust_R1.A_Dual_Thrust_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualThrustRepair20261029/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Thrust",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustNaturalV220261029/A_Kukri_Dual_Thrust_NaturalV2.A_Kukri_Dual_Thrust_NaturalV2",
+      "sha256": "b1daf9aef8a0795b74c3ecdbf9f8a9f6ea8a42dfe117a3259c61d95a3af49f61",
+      "bytes": 3262794,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Thrust_R1.A_Dual_Thrust_R1"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualUppercutLegs20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Uppercut",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutDualLegsV1/A_Kukri_Dual_Uppercut_SupportedLegs.A_Kukri_Dual_Uppercut_SupportedLegs",
+      "sha256": "6be46fdf8db7004e97dc1c0c89d8145d2261c7f4c69f4949b691750d80325c96",
+      "bytes": 1362872,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Jason/A_Dual_Uppercut_R4.A_Dual_Uppercut_R4"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualUppercutLegs20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Uppercut",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutDualLegsV1/A_Kukri_Dual_Uppercut_SupportedLegs.A_Kukri_Dual_Uppercut_SupportedLegs",
+      "sha256": "d88d615f3d188326b42577da2eba51fbc81a1cc98fd10295831cc3be008b0898",
+      "bytes": 2787674,
+      "active": false,
+      "current": "/Game/Weapons/TacticalHatchet20261101/DualOneHanded3PRepair20261129/Kaitlin/A_Dual_Uppercut_R4.A_Dual_Uppercut_R4"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_Start_DualWindmill.A_Kukri_Dual_Whirlwind_Start_DualWindmill",
+      "sha256": "c9347e7daa7fff6454366937bb3858f938eb4bb2153eb9dccda48afd0c8750f0",
+      "bytes": 512463,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_Loop_DualWindmill.A_Kukri_Dual_Whirlwind_Loop_DualWindmill",
+      "sha256": "57c5f4cd36d145c7f49f8f138de74255041961854a3a844ca130f37284643650",
+      "bytes": 624555,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_End_DualWindmill.A_Kukri_Dual_Whirlwind_End_DualWindmill",
+      "sha256": "4f849c7699293fb2ae2222b0e401cc177f6e34fadcccfc49d319e37dd11fd870",
+      "bytes": 560711,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_Start_DualWindmill.A_Kukri_Dual_Whirlwind_Start_DualWindmill",
+      "sha256": "4401cc63b96ff16e584d1731697cbae1275eae4b1db496d6280a476144c717fc",
+      "bytes": 496911,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_Loop_DualWindmill.A_Kukri_Dual_Whirlwind_Loop_DualWindmill",
+      "sha256": "b7c8f371432028c0f5a0724e6be76fae243947b267d56f5429714038aefcb28b",
+      "bytes": 588844,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwind20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV1/A_Kukri_Dual_Whirlwind_End_DualWindmill.A_Kukri_Dual_Whirlwind_End_DualWindmill",
+      "sha256": "6153edbae0d96aa36a2a006b210db63ff67980e08342a1c10e56a1419fecd0b2",
+      "bytes": 530536,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_Start_DualWindmillRepair.A_Kukri_Dual_Whirlwind_Start_DualWindmillRepair",
+      "sha256": "f92b4adf4173fedbeffb7b0071b5fd521fbcee5234ea4078e50dfe5a66f4621e",
+      "bytes": 533911,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_Loop_DualWindmillRepair.A_Kukri_Dual_Whirlwind_Loop_DualWindmillRepair",
+      "sha256": "b6fbda1d1a4332dc6a3d73e85ea76b4fe41d0438024b5a334e8a211566490d8a",
+      "bytes": 723603,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_End_DualWindmillRepair.A_Kukri_Dual_Whirlwind_End_DualWindmillRepair",
+      "sha256": "ff670850cbed7d624380f97587b1bc24a40f2097465781e356a39ec2363aa9b5",
+      "bytes": 635279,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_Start_DualWindmillRepair.A_Kukri_Dual_Whirlwind_Start_DualWindmillRepair",
+      "sha256": "ef0455c226438a5873d09329957849a205bfa7977e5745fba4cf334fd010ecb0",
+      "bytes": 502743,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Start_DualCarry.A_Kukri_Dual_Whirlwind_Start_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_Loop_DualWindmillRepair.A_Kukri_Dual_Whirlwind_Loop_DualWindmillRepair",
+      "sha256": "070df46dd2e460314df96a5d21da4cc7993a02891d6775809e470791b399175b",
+      "bytes": 586068,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_Loop_DualCarry.A_Kukri_Dual_Whirlwind_Loop_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriDualWhirlwindRepair20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dual.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualWhirlwindV2/A_Kukri_Dual_Whirlwind_End_DualWindmillRepair.A_Kukri_Dual_Whirlwind_End_DualWindmillRepair",
+      "sha256": "1bd9c37c69b6b7e47defff0f04969b4e71dd92893533838dbdd1585cbfb31554",
+      "bytes": 570832,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DualCarry20261027/A_Kukri_Dual_Whirlwind_End_DualCarry.A_Kukri_Dual_Whirlwind_End_DualCarry"
+    },
+    {
+      "source": "Project/SourceAssets/KukriHeavy20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Charge",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack",
+      "sha256": "c5c4047c4ee72db863b3bccd416e761898b5e814f3eed9ef92e9feae18ba9ec1",
+      "bytes": 1149123,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack"
+    },
+    {
+      "source": "Project/SourceAssets/KukriHeavy20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Heavy",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal",
+      "sha256": "09df723b45919b62f53de55cb257ec16ca6db8699de29318491a29b7b0cc8224",
+      "bytes": 1300931,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal"
+    },
+    {
+      "source": "Project/SourceAssets/KukriHeavy20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Charge",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack",
+      "sha256": "190604671b7c6058521ba6c804b2e99c22e018e1582063db47269d71276e4b18",
+      "bytes": 4099661,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyCharge_ShoulderBack.A_Kukri_HeavyCharge_ShoulderBack"
+    },
+    {
+      "source": "Project/SourceAssets/KukriHeavy20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Heavy",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal",
+      "sha256": "1baaad3dee5a92d4ca54952aad5e4648432cd9619d438103961512027e243778",
+      "bytes": 4734637,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/HeavyV4/A_Kukri_HeavyRelease_Diagonal.A_Kukri_HeavyRelease_Diagonal"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleDash20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/SingleDashV1/A_Kukri_Dash_SprintOverhead.A_Kukri_Dash_SprintOverhead",
+      "sha256": "e3f38a153a6e92584e27a550db44a7abd3a974520b00bda0811ed17ff87c3ef3",
+      "bytes": 1135226,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleDash20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/SingleDashV1/A_Kukri_Dash_SprintOverhead.A_Kukri_Dash_SprintOverhead",
+      "sha256": "ee95f218381b40da354ac088260e4b7b61068803ad12d36b4abfbee48b6c062f",
+      "bytes": 991034,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleDashImpact20261028/jason-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/SingleDashImpactV2/A_Kukri_Dash_OverheadImpact.A_Kukri_Dash_OverheadImpact",
+      "sha256": "3298eeab437b96cefdefb64c3f6d5d1e1f4f8318c6924ac2e65903b4407cdfa6",
+      "bytes": 1135243,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleDashImpact20261028/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Dash",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/SingleDashImpactV2/A_Kukri_Dash_OverheadImpact.A_Kukri_Dash_OverheadImpact",
+      "sha256": "d51afc891b9aa6a1aa82edeb5fd61cea0277b0dbd7dc570a301226d3fa0ceebd",
+      "bytes": 991051,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/DashFreeArmV4/A_Kukri_Dash_FreeArm.A_Kukri_Dash_FreeArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleUppercutArm20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleArmV1/A_Kukri_Uppercut_NativeArm.A_Kukri_Uppercut_NativeArm",
+      "sha256": "803666ab125a36881b4b6911ee129505677ebcd60453747a7dbf8ae33fdd9fa0",
+      "bytes": 1436178,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleUppercutArm20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleArmV1/A_Kukri_Uppercut_NativeArm.A_Kukri_Uppercut_NativeArm",
+      "sha256": "bfecdfc98abbc735b11e7eea1ae10f1e42617841e53072504cd7c17379ec71c0",
+      "bytes": 4040914,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleUppercutLegs20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs",
+      "sha256": "ed58ae837a1c4c1f704e4f345b9197b6eb80d5cb522022d03d2c0a29de49e138",
+      "bytes": 1406882,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleUppercutLegs20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs",
+      "sha256": "cc7b9db65cd4266538b72a0795e91ed97393a102947e429e6d8af269b56bccc3",
+      "bytes": 4011676,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair",
+      "sha256": "4549a959c651e13252eb0389c6be08c2daa11e69d60eafebebdd740c9d71e7cc",
+      "bytes": 533934,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair",
+      "sha256": "5d1cdefc65d124ff21de482c2f5545a02573a40fe70252fe1eb323a35165f155",
+      "bytes": 963051,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair",
+      "sha256": "f65fc83fdde4756587a86afabcf461f9f1fbd96cc4d6f447af1bd461953e0b77",
+      "bytes": 810695,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair",
+      "sha256": "fe9a3364de2d570874d2575eb0570a1ff7092c3f14cba90cc8620fe32d41e77f",
+      "bytes": 502766,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair",
+      "sha256": "e7d5b5b6c3d3dfd4148c9a962c7807f8f5d424229071f6498f3a7b4363806f26",
+      "bytes": 825515,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair",
+      "sha256": "d1905efa226e340008a3969622a07da504c1f184b4238614eabaa9c6d93b4741",
+      "bytes": 746247,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustHand20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustFistV4/A_KukriCombo_ThrustClosedGuard.A_KukriCombo_ThrustClosedGuard",
+      "sha256": "561d9062954198af1a868a901e0e377404b96066e6384e6ea9a8a7f34b61de77",
+      "bytes": 852262,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustHand20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustFistV4/A_KukriCombo_ThrustClosedGuard.A_KukriCombo_ThrustClosedGuard",
+      "sha256": "f43b96f241958dc6ffd59c2e2192c8462d7a19a021535111cc5811d4f881c622",
+      "bytes": 2737298,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustSourceArm20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm",
+      "sha256": "a7312fa9e7b54a50c455384ee9e5974207236b6128aaef370acbb831933e8d54",
+      "bytes": 852640,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustSourceArm20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm",
+      "sha256": "7d04a0e6eea1013c2b9e0a0f79364b464cb50e56142e27ad1d3c746191e2ce88",
+      "bytes": 2735212,
+      "active": true,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustWrist20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustWristV5/A_KukriCombo_ThrustNaturalWrist.A_KukriCombo_ThrustNaturalWrist",
+      "sha256": "4d11c728bbd417a2e1d313f03ad77d01485b82f8f05a8be5f0c9e3153c5d173b",
+      "bytes": 852376,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriThrustWrist20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Thrust",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustWristV5/A_KukriCombo_ThrustNaturalWrist.A_KukriCombo_ThrustNaturalWrist",
+      "sha256": "9a8fcbbb4f0031aec339fcc9f1884847836c98492b378b94254e57af339eaf1e",
+      "bytes": 2742340,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/ThrustSourceArmV6/A_KukriCombo_ThrustSourceArm.A_KukriCombo_ThrustSourceArm"
+    },
+    {
+      "source": "Project/SourceAssets/KukriUppercut20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutV4/A_Kukri_Uppercut_RisingStep.A_Kukri_Uppercut_RisingStep",
+      "sha256": "1b15c6af7a6e54b68d5f6074a69c7540149d8b8987cca52d9b217270d15d16b1",
+      "bytes": 849988,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriUppercut20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Uppercut",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutV4/A_Kukri_Uppercut_RisingStep.A_Kukri_Uppercut_RisingStep",
+      "sha256": "0e03ad4590bc73e73cde5204bb5a0382139b73292160d2fa9ac06e7dd5c59d04",
+      "bytes": 2730094,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/UppercutSingleLegsV1/A_Kukri_Uppercut_SupportedLegs.A_Kukri_Uppercut_SupportedLegs"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindV4/A_Kukri_Whirlwind_Start_TurningStep.A_Kukri_Whirlwind_Start_TurningStep",
+      "sha256": "4d31268e1ad6bcc86ab9639b1b0650ea2b74340be80d9a59fc1af20db088e914",
+      "bytes": 528982,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindV4/A_Kukri_Whirlwind_Loop_TurningStep.A_Kukri_Whirlwind_Loop_TurningStep",
+      "sha256": "aea60dd788d32bc0ab136c3720ae0d6f6dc5980cfc0d4cc9ebfca69ac5f89932",
+      "bytes": 622329,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindV4/A_Kukri_Whirlwind_End_TurningStep.A_Kukri_Whirlwind_End_TurningStep",
+      "sha256": "e940d343d0dd79e64545af988526e95277fc60b5ed6f937adaf9a63d4c650375",
+      "bytes": 542926,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindV4/A_Kukri_Whirlwind_Start_TurningStep.A_Kukri_Whirlwind_Start_TurningStep",
+      "sha256": "4dc29670a2bb508b76933a8a72a5cfec365cd6c1ce185b6a0b1b52d5e4fbf4f9",
+      "bytes": 1280993,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindV4/A_Kukri_Whirlwind_Loop_TurningStep.A_Kukri_Whirlwind_Loop_TurningStep",
+      "sha256": "50f28f7a4d8fb8d412c8be1dac6bfaeee5be12fdeeba13eae1caad5b9e69d801",
+      "bytes": 589379,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwind20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindV4/A_Kukri_Whirlwind_End_TurningStep.A_Kukri_Whirlwind_End_TurningStep",
+      "sha256": "43ff4423f3b24c2194ddcb294aaa764d6779cbff5c57edb0373711dcdfaeab76",
+      "bytes": 1344505,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_Start_ExtendedGuard.A_Kukri_Whirlwind_Start_ExtendedGuard",
+      "sha256": "b3f9a307447db258a0bff7e87ba8da4839fe0659243b3119cf6241259b87757d",
+      "bytes": 529040,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_Loop_ExtendedGuard.A_Kukri_Whirlwind_Loop_ExtendedGuard",
+      "sha256": "fa433f1f6ee8542e741e534d616b5b271f1f87f3c1050e38085660cf43107585",
+      "bytes": 622387,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_End_ExtendedGuard.A_Kukri_Whirlwind_End_ExtendedGuard",
+      "sha256": "511ef8c05ca524db80613c959293ab5f2d39922a31eb81ca18b21f9c4526e1d1",
+      "bytes": 542984,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_Start_ExtendedGuard.A_Kukri_Whirlwind_Start_ExtendedGuard",
+      "sha256": "c34f966c17b2ee13faf1cce81ab39e956ee24bb44221ee4c292217b15f16ee18",
+      "bytes": 1281051,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_Loop_ExtendedGuard.A_Kukri_Whirlwind_Loop_ExtendedGuard",
+      "sha256": "e29adc5c4fe13592908c13e4be705402ce89155afa3f9376b816e73fa9220079",
+      "bytes": 572925,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWhirlwindGuard20261025/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindGuardV5/A_Kukri_Whirlwind_End_ExtendedGuard.A_Kukri_Whirlwind_End_ExtendedGuard",
+      "sha256": "24dd4a353c0e06c5629dbf41d5dbe802c1a1cc95cdb7eb772f827e7192e964ad",
+      "bytes": 1344563,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_Start_Windmill.A_Kukri_Whirlwind_Start_Windmill",
+      "sha256": "efc242408a355a2912369d088f787adda0e041c14808ae93c0cbe87f50088f61",
+      "bytes": 731116,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_Loop_Windmill.A_Kukri_Whirlwind_Loop_Windmill",
+      "sha256": "9a529c64bb55903a50946a53cc73fd8ec8b51425df9d247cf7966d0b74a1d16b",
+      "bytes": 1111691,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_End_Windmill.A_Kukri_Whirlwind_End_Windmill",
+      "sha256": "017a09e51dfe3ba62a6e95d53eaaffa8ce52c518cc50d8cbcd471e8406be212c",
+      "bytes": 742180,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_Start_Windmill.A_Kukri_Whirlwind_Start_Windmill",
+      "sha256": "19ede525cf9c0d3dd95d99b5c7e2ab12d6464d68cd18f2f614bedef497871ba5",
+      "bytes": 699948,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_Loop_Windmill.A_Kukri_Whirlwind_Loop_Windmill",
+      "sha256": "b51a78ae328538f4b78ebfa7cdfd5e3a2ff7fc69c2b258bec5ad152823989220",
+      "bytes": 1029195,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmill20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV8/A_Kukri_Whirlwind_End_Windmill.A_Kukri_Whirlwind_End_Windmill",
+      "sha256": "4c1b9f1cc1883f7c6457fbd9d94ec7555996eca4452d5cbf9e8abb272fed269a",
+      "bytes": 709988,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_Start_WindmillDetail.A_Kukri_Whirlwind_Start_WindmillDetail",
+      "sha256": "53e74a24514b97908039b58752aea263a7fa9d6c30d46c21135bfcf69fc3ec94",
+      "bytes": 512545,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_Loop_WindmillDetail.A_Kukri_Whirlwind_Loop_WindmillDetail",
+      "sha256": "1fff6176e87f6f827cca83c088f609ab0498d88f9914d54db0d2248cc155901f",
+      "bytes": 864062,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_End_WindmillDetail.A_Kukri_Whirlwind_End_WindmillDetail",
+      "sha256": "c290f936cda41f373ce68407c72ce0ffff2944e4030806f140946782488b8c1c",
+      "bytes": 736186,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_Start_WindmillDetail.A_Kukri_Whirlwind_Start_WindmillDetail",
+      "sha256": "879f12a3a980c863a021dd5cc122a7d8b0b1db483f42ea00cd19823ff358d6e5",
+      "bytes": 496993,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_Loop_WindmillDetail.A_Kukri_Whirlwind_Loop_WindmillDetail",
+      "sha256": "0d88635eeb1f8f89537a152fcbd5f2114473538461c836c51061c1e3beb9f5bf",
+      "bytes": 828350,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillDetail20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV17/A_Kukri_Whirlwind_End_WindmillDetail.A_Kukri_Whirlwind_End_WindmillDetail",
+      "sha256": "e17e1e3fcf377a30792bb51262818ac76b50ec5c8396d32e73870096782667c1",
+      "bytes": 706010,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_Start_WindmillElbow.A_Kukri_Whirlwind_Start_WindmillElbow",
+      "sha256": "94b05a36608cc783da5571be44d7053a4a1c82f933f0427b7b0c2137fe9cf672",
+      "bytes": 733070,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_Loop_WindmillElbow.A_Kukri_Whirlwind_Loop_WindmillElbow",
+      "sha256": "6a68dec0e4b6c87eb6275881b52a8ab4675135af3444f980f4d997ed1acd40e0",
+      "bytes": 591561,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_End_WindmillElbow.A_Kukri_Whirlwind_End_WindmillElbow",
+      "sha256": "8c7718285723d33fbb091da68d85cbb8e99cea179bb3e13e79f85d4f3d296557",
+      "bytes": 744198,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_Start_WindmillElbow.A_Kukri_Whirlwind_Start_WindmillElbow",
+      "sha256": "24f685823920462f4ebdad56d4abbe163fde0b29c53b13e9c1233a7aac0a0e74",
+      "bytes": 701902,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_Loop_WindmillElbow.A_Kukri_Whirlwind_Loop_WindmillElbow",
+      "sha256": "38df13999679137a531b1fb3612e6e4dbc49979faab67ef27083ab01978aa6b2",
+      "bytes": 569610,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillElbow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV14/A_Kukri_Whirlwind_End_WindmillElbow.A_Kukri_Whirlwind_End_WindmillElbow",
+      "sha256": "bd7958ee0f1757c7126b21fe0be44105f5d7eaa54d7dffd86c1d7d8ebaacbe56",
+      "bytes": 712006,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_Start_WindmillFlow.A_Kukri_Whirlwind_Start_WindmillFlow",
+      "sha256": "c64534e797f02ea58a3194eea941a463052b68b4db1fb1841b5353c823c026aa",
+      "bytes": 733097,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_Loop_WindmillFlow.A_Kukri_Whirlwind_Loop_WindmillFlow",
+      "sha256": "0d4b1916bee6018de17f5882fbd4b1971465d8ec9ea45b60d6cecd07d95b82cb",
+      "bytes": 1111720,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_End_WindmillFlow.A_Kukri_Whirlwind_End_WindmillFlow",
+      "sha256": "3711a681250642e683c5bd4966c6b018266d92e0bf4ad818a5ee402d0f18e378",
+      "bytes": 742209,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_Start_WindmillFlow.A_Kukri_Whirlwind_Start_WindmillFlow",
+      "sha256": "fbff1fb7927e4041bb189449fa6f9e4e1abcd39a0791b0706967ec8a3f3c30c1",
+      "bytes": 701929,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_Loop_WindmillFlow.A_Kukri_Whirlwind_Loop_WindmillFlow",
+      "sha256": "381967150da92c4681cf4f583ef4f5a00e3ca4e722317cd0cc1532fb7d0719bb",
+      "bytes": 1029224,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillFlow20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV9/A_Kukri_Whirlwind_End_WindmillFlow.A_Kukri_Whirlwind_End_WindmillFlow",
+      "sha256": "abdad8e45a9e86a925efea488f8d6c2cf4fc0ac1cf83cc18a6ef8e3f6c878275",
+      "bytes": 710017,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_Start_WindmillGrip.A_Kukri_Whirlwind_Start_WindmillGrip",
+      "sha256": "c27689a5820cc8c758d55a7bd58f23ef959f1bea8304581c160f1cffdeb4515b",
+      "bytes": 512495,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_Loop_WindmillGrip.A_Kukri_Whirlwind_Loop_WindmillGrip",
+      "sha256": "dc9ea5c41a9b154027dbfa7974dc995eb4eb692a90b1b17136a810ac9ca09df3",
+      "bytes": 872268,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_End_WindmillGrip.A_Kukri_Whirlwind_End_WindmillGrip",
+      "sha256": "77c3c0a3428348eff42ba4a1150fb9369070063671e35599006411b971394ea3",
+      "bytes": 738152,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_Start_WindmillGrip.A_Kukri_Whirlwind_Start_WindmillGrip",
+      "sha256": "efed2075e038b9d73bc12afa7361ae9042c7da670393aaa92f2b5959173bc081",
+      "bytes": 496943,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_Loop_WindmillGrip.A_Kukri_Whirlwind_Loop_WindmillGrip",
+      "sha256": "ec2fdf144b409d90dbabd8021b06403cfbc2156d1f1da5fbc66256f7140604cf",
+      "bytes": 828300,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillGrip20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV16/A_Kukri_Whirlwind_End_WindmillGrip.A_Kukri_Whirlwind_End_WindmillGrip",
+      "sha256": "8f2f4410d945fb5525cee4b1caaf67f42510038e6dc30761489f0b45f43a1048",
+      "bytes": 705960,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_Start_WindmillLowering.A_Kukri_Whirlwind_Start_WindmillLowering",
+      "sha256": "e9973dfb12476df4ff714839d25ad5100244d4cfef30339b0b70e066497b3c3f",
+      "bytes": 733107,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_Loop_WindmillLowering.A_Kukri_Whirlwind_Loop_WindmillLowering",
+      "sha256": "af3117014209f46d65ff0530a05923d29e7ceaeae417fcb084f3f16b3e2611f6",
+      "bytes": 752594,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_End_WindmillLowering.A_Kukri_Whirlwind_End_WindmillLowering",
+      "sha256": "2909eebbfa2fa15d0f2733db47db2ce6c1f4bf3feb6e393c9a79a86d785dacbb",
+      "bytes": 744235,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_Start_WindmillLowering.A_Kukri_Whirlwind_Start_WindmillLowering",
+      "sha256": "76774bbf98066d2c39837455db1724dfc402ed55026743013482dbd27b7b6972",
+      "bytes": 701939,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_Loop_WindmillLowering.A_Kukri_Whirlwind_Loop_WindmillLowering",
+      "sha256": "c242d273d71b184bb9173aede5134b51107e04cd91b2c7073434863831683bca",
+      "bytes": 686610,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillLowering20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV11/A_Kukri_Whirlwind_End_WindmillLowering.A_Kukri_Whirlwind_End_WindmillLowering",
+      "sha256": "5c46702f30f3b45ccac41de793692f092d3b7972865df67aa8ac5438201fb311",
+      "bytes": 712043,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_Start_WindmillMaster.A_Kukri_Whirlwind_Start_WindmillMaster",
+      "sha256": "3ad4cfc60bb35adb7bf8c46d062062c756450faad7f7d4d1cda019388042433c",
+      "bytes": 733069,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_Loop_WindmillMaster.A_Kukri_Whirlwind_Loop_WindmillMaster",
+      "sha256": "32d7d835516d99a7d6d5e465ee042f09b15b489bc14d1755656ad4b1636daf87",
+      "bytes": 1111692,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_End_WindmillMaster.A_Kukri_Whirlwind_End_WindmillMaster",
+      "sha256": "b97d00fcaf9798fa88e7c9e4e87ac5aa09308d8ff519df0e0a1f3c0e224caac9",
+      "bytes": 744197,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_Start_WindmillMaster.A_Kukri_Whirlwind_Start_WindmillMaster",
+      "sha256": "252c88f55843c0b22b2de6c2a442595c5788c50f279441ce660547905237e7c5",
+      "bytes": 701901,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_Loop_WindmillMaster.A_Kukri_Whirlwind_Loop_WindmillMaster",
+      "sha256": "3fedd4621db00e6f0b22835d0ff036d4879815d43dfd7ff4c68c6fea3f409f93",
+      "bytes": 1045708,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillMaster20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV10/A_Kukri_Whirlwind_End_WindmillMaster.A_Kukri_Whirlwind_End_WindmillMaster",
+      "sha256": "3d3ac4962df967cdd7a54ac1d87176364012658c624ecd0ad9a87a5f377d125f",
+      "bytes": 712005,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_Start_WindmillShoulder.A_Kukri_Whirlwind_Start_WindmillShoulder",
+      "sha256": "6297838fabfd146a4985c1ac2d2ecbea66635d4a1b873c906f268e8977523772",
+      "bytes": 733074,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_Loop_WindmillShoulder.A_Kukri_Whirlwind_Loop_WindmillShoulder",
+      "sha256": "f8956e7e4780aceaeb3a28e34afd63ea8b96b7696208facbb48126e5752bc056",
+      "bytes": 591565,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_End_WindmillShoulder.A_Kukri_Whirlwind_End_WindmillShoulder",
+      "sha256": "b59a7e81433f7aec7c0b16530648e49581b23dbd9419d2c54fb39ef2931b0c3f",
+      "bytes": 744202,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_Start_WindmillShoulder.A_Kukri_Whirlwind_Start_WindmillShoulder",
+      "sha256": "8c354af625b8c89a709ab6dba0b31645976a7c198a1b35fca5747e75d824de6e",
+      "bytes": 701906,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_Loop_WindmillShoulder.A_Kukri_Whirlwind_Loop_WindmillShoulder",
+      "sha256": "f55ddc74cc8ca15651e81df444884ae6509fd966d9c2cda0c59afa7869bafafe",
+      "bytes": 569614,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillShoulder20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV13/A_Kukri_Whirlwind_End_WindmillShoulder.A_Kukri_Whirlwind_End_WindmillShoulder",
+      "sha256": "15104a1a94a8e204785f913270e25df84ce32549d65540fa25d831a31c9b6358",
+      "bytes": 712010,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_Start_WindmillSync.A_Kukri_Whirlwind_Start_WindmillSync",
+      "sha256": "9078606b0464a7164903088829700096a4e83846c87adf80110372379d31296a",
+      "bytes": 512520,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_Loop_WindmillSync.A_Kukri_Whirlwind_Loop_WindmillSync",
+      "sha256": "fb6aea9ed4cbb33af28b2d9a34a437fe3722b72d48979246ac5ebcc95a83ce40",
+      "bytes": 872293,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/jason-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "jason",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_End_WindmillSync.A_Kukri_Whirlwind_End_WindmillSync",
+      "sha256": "9134dc6f81021b622f92bc2262fe8dd2c2e3ca8e8f892b57a50b024bf17a3ed8",
+      "bytes": 744225,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Jason/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Start",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_Start_WindmillSync.A_Kukri_Whirlwind_Start_WindmillSync",
+      "sha256": "7ef67fd346e15dd98652292070a2ff11eb19718d3798f69e0290d2ed5697fc56",
+      "bytes": 496968,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Start_SingleWindmillRepair.A_Kukri_Whirlwind_Start_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.Loop",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_Loop_WindmillSync.A_Kukri_Whirlwind_Loop_WindmillSync",
+      "sha256": "f65891dbfcdf3b061b62cf22a7606a42099044e5f97f49205a0f4db48868b30e",
+      "bytes": 828325,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_Loop_SingleWindmillRepair.A_Kukri_Whirlwind_Loop_SingleWindmillRepair"
+    },
+    {
+      "source": "Project/SourceAssets/KukriWindmillSync20261026/kaitlin-actions.json",
+      "role": "Kukri.FullBody.Whirlwind.End",
+      "body": "kaitlin",
+      "package": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindWindmillV15/A_Kukri_Whirlwind_End_WindmillSync.A_Kukri_Whirlwind_End_WindmillSync",
+      "sha256": "e991e5475f295076b1bb59f1c7429bff0bad9df1242093128c16c91d27e44a26",
+      "bytes": 712033,
+      "active": false,
+      "current": "/Game/Characters/JasonPlayer20261003/Kukri20261024/ComboV3/Kaitlin/Animations/WhirlwindSingleV18/A_Kukri_Whirlwind_End_SingleWindmillRepair.A_Kukri_Whirlwind_End_SingleWindmillRepair"
+    }
+  ],
+  "consumers": [
+    {
+      "file": "Tools/GarmentLab/Afternoon/Stride/motion.py",
+      "sha256": "d89d0b5a968a5fef67958d2945b2ea9f821fd2044cc4b1556fb41fc96b492023",
+      "line": 46,
+      "text": "dual=read(assets/'KukriDualIdleThirdPerson20261027/kaitlin-actions.json')",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "Tools/GarmentLab/Afternoon/Stride/motion.py",
+      "sha256": "d89d0b5a968a5fef67958d2945b2ea9f821fd2044cc4b1556fb41fc96b492023",
+      "line": 50,
+      "text": "    add(k,from_local(q),'KukriDualIdleThirdPerson20261027/'+k,data['rate_num']/data['rate_den'])",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "Tools/GarmentLab/Afternoon/Fit/receipt.py",
+      "sha256": "6ac8826ad64fcd3a617fb8974921b79fcd1cd164a3a760e122afd66c4e0c64f8",
+      "line": 39,
+      "text": "    samples=dict(body_vertices_per_pose=23561,horizontal_directions=8,inputs=['KukriDualIdleThirdPerson20261027','PlayerJump3P20261209'],",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "Tools/GarmentLab/Afternoon/Fit/overlap.py",
+      "sha256": "17817474b115b54c9bafb06ead5a09adb2843401be3a8572385024edd69f187a",
+      "line": 51,
+      "text": "    dual=read(base.parent/'KukriDualIdleThirdPerson20261027/kaitlin-actions.json')",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/DualOneHanded3PRepair20261129/author_dual_3p_repair.py",
+      "sha256": "367b44f35436d8c1123796ba24b4ca0a6f739df2c3051f572e9643f1e144a44d",
+      "line": 294,
+      "text": "        ku_path = ROOT / f'SourceAssets/KukriSingleUppercutLegs20261027/{low_kind}-actions.json'",
+      "donor": "KukriSingleUppercutLegs20261027"
+    },
+    {
+      "file": "SourceAssets/KukriMeshyWhirlwind20261025/author.py",
+      "sha256": "6542704e005ff6714abfbfe29ad28ba1a4ea8e6c383dbb4ecbee68e7835fdf0f",
+      "line": 24,
+      "text": "arms=module('meshy_native_arms',Path('SourceAssets/KukriWhirlwindGuard20261025/author.py'))",
+      "donor": "KukriWhirlwindGuard20261025"
+    },
+    {
+      "file": "SourceAssets/KukriMeshyWhirlwind20261025/author.py",
+      "sha256": "6542704e005ff6714abfbfe29ad28ba1a4ea8e6c383dbb4ecbee68e7835fdf0f",
+      "line": 25,
+      "text": "fingers=module('meshy_native_fist',Path('SourceAssets/KukriThrustHand20261025/author.py'))",
+      "donor": "KukriThrustHand20261025"
+    },
+    {
+      "file": "SourceAssets/KukriMeshyWhirlwind20261025/author.py",
+      "sha256": "6542704e005ff6714abfbfe29ad28ba1a4ea8e6c383dbb4ecbee68e7835fdf0f",
+      "line": 26,
+      "text": "steps=module('meshy_native_steps',Path('SourceAssets/KukriWhirlwind20261025/author.py'))",
+      "donor": "KukriWhirlwind20261025"
+    },
+    {
+      "file": "SourceAssets/KukriDualUppercut20261027/author.py",
+      "sha256": "e0bad20fd21efef18b7da1f52d7638977734fb25391113181fb0fe5b6aca6bc7",
+      "line": 9,
+      "text": "spec=importlib.util.spec_from_file_location('native_dual_carry',ROOT/'SourceAssets/KukriDualIdleThirdPerson20261027/author.py')",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDualUppercut20261027/author.py",
+      "sha256": "e0bad20fd21efef18b7da1f52d7638977734fb25391113181fb0fe5b6aca6bc7",
+      "line": 80,
+      "text": "    carry_dir=ROOT/'SourceAssets/KukriDualIdleThirdPerson20261027'",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriThirdPersonCompletion20261029/read_inputs.py",
+      "sha256": "ffa43ec66dd63621405ed3ea6bb58f14090e24eef9271781a478566ac7ceb71e",
+      "line": 11,
+      "text": "    names=json.loads((ROOT/'SourceAssets/KukriDualFree3D20261029'/(label+'-actions.json')).read_text())['names']",
+      "donor": "KukriDualFree3D20261029"
+    },
+    {
+      "file": "SourceAssets/KukriThirdPersonCompletion20261029/prepare_preview.py",
+      "sha256": "0346f669ead8c5870b8ffb8bfe5d87ee15b8c5f6bff770a669f5879e015e637f",
+      "line": 21,
+      "text": "head=json.loads((ROOT/'SourceAssets/KukriDualFree3D20261029/Preview/head-weighted.json').read_text())",
+      "donor": "KukriDualFree3D20261029"
+    },
+    {
+      "file": "SourceAssets/KukriThirdPersonCompletion20261029/author.py",
+      "sha256": "e90f0657861ed823247f9075581919deffb15df423464bc4d3534b55080d6ed4",
+      "line": 17,
+      "text": "old=module('completion_native','SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/PistolKukriThrustBody20261029/author.py",
+      "sha256": "fcbb900557ebb851aa41dae383694a2c65e491379917893ef7cf12108e89e4a0",
+      "line": 16,
+      "text": "dual=module('knife_solver','SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/PistolHatchetCarry20261107/fit_fingers.py",
+      "sha256": "6abc64a3210c3e8c875947e2990f5e21b4711caf5d76565fa9e9453c81a57af3",
+      "line": 20,
+      "text": "seed = json.loads((ASSETS / \"KukriDualWhirlwind20261026/native-left-grip.json\").read_text())",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDashFreeArm20261028/author.py",
+      "sha256": "543a4c79e831a1d17790191c156db6fae7cc27cef92782a0762f3ee64aec9658",
+      "line": 11,
+      "text": "PREVIOUS = ROOT / 'SourceAssets/KukriDashHands20261028'",
+      "donor": "KukriDashHands20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDashFreeArm20261028/compare_saved.py",
+      "sha256": "321af75c29b32f6314e36e46e0388f833f88039152912e1c331745d28884e5ab",
+      "line": 11,
+      "text": "        ('before', 'installed-before.json', OUT.with_name('KukriDashHands20261028')),",
+      "donor": "KukriDashHands20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDashHands20261028/author.py",
+      "sha256": "e0ea60a3857369e34af8513e3ef0f560ce3adff11d77c9390e05468f07f3a73c",
+      "line": 18,
+      "text": "dash=module('dash_impact','SourceAssets/KukriSingleDashImpact20261028/author.py')",
+      "donor": "KukriSingleDashImpact20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDashHands20261028/author.py",
+      "sha256": "e0ea60a3857369e34af8513e3ef0f560ce3adff11d77c9390e05468f07f3a73c",
+      "line": 19,
+      "text": "carry=module('dash_dual_carry','SourceAssets/KukriDualIdleThirdPerson20261027/author.py')",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDashHands20261028/author.py",
+      "sha256": "e0ea60a3857369e34af8513e3ef0f560ce3adff11d77c9390e05468f07f3a73c",
+      "line": 199,
+      "text": "        source,asset=saved_source(ROOT/'SourceAssets/KukriSingleDashImpact20261028',label,'Dash',active,data)",
+      "donor": "KukriSingleDashImpact20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDashHands20261028/author.py",
+      "sha256": "e0ea60a3857369e34af8513e3ef0f560ce3adff11d77c9390e05468f07f3a73c",
+      "line": 200,
+      "text": "        idle,carry_asset=saved_source(ROOT/'SourceAssets/KukriDualIdleThirdPerson20261027',label,'Dual.Idle',active,data)",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDualCombatThirdPerson20261028/author.py",
+      "sha256": "71f72c033189409889bdf8e001913bda32e74e5dec1920572fc7a66b273a3726",
+      "line": 16,
+      "text": "spec=importlib.util.spec_from_file_location('dual_combat_carry',ROOT/'SourceAssets/KukriDualIdleThirdPerson20261027/author.py')",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDualCombatThirdPerson20261028/prepare_saved.py",
+      "sha256": "efdb7babdef2dd1924db76a947dfa113b9d79595cb9abb18b06021fb5f93bda7",
+      "line": 7,
+      "text": "folders={'Dual.Idle':'KukriDualIdleThirdPerson20261027','Slash1':'KukriThirdPerson20261024/ComboV3',",
+      "donor": "KukriDualIdleThirdPerson20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDualCombatThirdPerson20261028/prepare_saved.py",
+      "sha256": "efdb7babdef2dd1924db76a947dfa113b9d79595cb9abb18b06021fb5f93bda7",
+      "line": 8,
+      "text": "    'Slash2':'KukriThirdPerson20261024/ComboV3','Thrust':'KukriThrustSourceArm20261025','Charge':'KukriHeavy20261025','Heavy':'KukriHeavy20261025'}",
+      "donor": "KukriHeavy20261025"
+    },
+    {
+      "file": "SourceAssets/KukriDualCombatThirdPerson20261028/prepare_saved.py",
+      "sha256": "efdb7babdef2dd1924db76a947dfa113b9d79595cb9abb18b06021fb5f93bda7",
+      "line": 8,
+      "text": "    'Slash2':'KukriThirdPerson20261024/ComboV3','Thrust':'KukriThrustSourceArm20261025','Charge':'KukriHeavy20261025','Heavy':'KukriHeavy20261025'}",
+      "donor": "KukriThrustSourceArm20261025"
+    },
+    {
+      "file": "SourceAssets/KukriDualComboRepair20261028/author.py",
+      "sha256": "1201653b3622f3e054d63ad5261f62e6ee0e4f3e669d7e3fde40363b7701696e",
+      "line": 14,
+      "text": "s=importlib.util.spec_from_file_location('old_dual',ROOT/'SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDualComboRepair20261028/diagnose.py",
+      "sha256": "257fc7006a38f91d92e9328431eaf01c9cef1675cdc3b809e17d4a6530fb7247",
+      "line": 7,
+      "text": "spec=importlib.util.spec_from_file_location('dual_combat_v1',ROOT/'SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDualComboRepair20261028/prepare_review.py",
+      "sha256": "6f2dfc7ae740659da18292635e6bd1dfd0d254e198cf2589d619de368a4400cd",
+      "line": 7,
+      "text": "s=importlib.util.spec_from_file_location('review_math',ROOT/'SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDualComboRepair20261028/read_saved.py",
+      "sha256": "e8c35e6d282ac6a997143fbfc5fa269351dd74b6769e12c827613349b7a99ac0",
+      "line": 10,
+      "text": "    source=json.loads(((OUT if version=='after' else ROOT/'SourceAssets/KukriDualCombatThirdPerson20261028')/(label+'-actions.json')).read_text())",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDualFree3D20261029/author.py",
+      "sha256": "128104742775f81d536209b0677572c07fe14bf15a8ed4ca10ba050ac8edc89f",
+      "line": 13,
+      "text": "spec=importlib.util.spec_from_file_location('dual_source_helpers',ROOT/'SourceAssets/KukriDualCombatThirdPerson20261028/author.py')",
+      "donor": "KukriDualCombatThirdPerson20261028"
+    },
+    {
+      "file": "SourceAssets/KukriDualIdleThirdPerson20261027/author.py",
+      "sha256": "b4a99fd3e5fa188e4eafbf5b917ce3462e658d9f7ed59cef22318e040214a0ac",
+      "line": 8,
+      "text": "spec=importlib.util.spec_from_file_location('dual_supported',ROOT/'SourceAssets/KukriDualWhirlwindRepair20261026/author.py')",
+      "donor": "KukriDualWhirlwindRepair20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualThrustRepair20261029/finalize.py",
+      "sha256": "f5cdd5deef95d4672461a56f99d4201e97b7c898815dbdab5bbf247ce62d1061",
+      "line": 50,
+      "text": "[保存及哈希汇总](../../SourceAssets/KukriDualThrustRepair20261029/delivery.json) · [源动作检查](../../SourceAssets/KukriDualThrustRepair20261029/source-checks.json) · [保存回读检查](../../SourceAssets/KukriDualThrustRepair20261029/saved-checks.json)",
+      "donor": "KukriDualThrustRepair20261029"
+    },
+    {
+      "file": "SourceAssets/KukriDualThrustRepair20261029/finalize.py",
+      "sha256": "f5cdd5deef95d4672461a56f99d4201e97b7c898815dbdab5bbf247ce62d1061",
+      "line": 54,
+      "text": "[Jason 双持第三段预览 GIF](../../SourceAssets/KukriDualThrustRepair20261029/Preview/jason-after-Kukri.FullBody.Dual.Thrust.gif)",
+      "donor": "KukriDualThrustRepair20261029"
+    },
+    {
+      "file": "SourceAssets/KukriDualThrustRepair20261029/prepare_preview.py",
+      "sha256": "51a7d6f6cacfff3e43605dfbf393e3e66403fa3266c17c48a0ce65c0682052f4",
+      "line": 22,
+      "text": "head=json.loads((ROOT/'SourceAssets/KukriDualFree3D20261029/Preview/head-weighted.json').read_text())",
+      "donor": "KukriDualFree3D20261029"
+    },
+    {
+      "file": "SourceAssets/KukriDualThrustRepair20261029/read_inputs.py",
+      "sha256": "db2111ee4e888cfa9d3b7b0d393683ad0eba211275f1408783d9707c25ad99ee",
+      "line": 14,
+      "text": "    names=json.loads((ROOT/'SourceAssets/KukriDualFree3D20261029'/(label+'-actions.json')).read_text())['names']",
+      "donor": "KukriDualFree3D20261029"
+    },
+    {
+      "file": "SourceAssets/KukriDualUppercutLegs20261028/author.py",
+      "sha256": "af8efebca5e17dbd6d2bcce6fb718a10f6e5bcf5256eda0956714628c9990802",
+      "line": 16,
+      "text": "SINGLE=ROOT/'SourceAssets/KukriSingleUppercutLegs20261027'",
+      "donor": "KukriSingleUppercutLegs20261027"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwind20261026/author.py",
+      "sha256": "f666a970e38dec98c6ac2d9b5fb05e8557af134e8218811569e461a38414b562",
+      "line": 14,
+      "text": "spec=importlib.util.spec_from_file_location('dual_spin_base',ROOT/'SourceAssets/KukriWindmillDetail20261026/author.py')",
+      "donor": "KukriWindmillDetail20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwind20261026/author.py",
+      "sha256": "f666a970e38dec98c6ac2d9b5fb05e8557af134e8218811569e461a38414b562",
+      "line": 155,
+      "text": "        '// Generated by SourceAssets/KukriDualWhirlwind20261026/author.py.',",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwind20261026/author.py",
+      "sha256": "f666a970e38dec98c6ac2d9b5fb05e8557af134e8218811569e461a38414b562",
+      "line": 171,
+      "text": "    report={'version':'Dual whirlwind V1','base':'KukriWindmillDetail20261026 V17','tuning':tuning,'runtime_tested':False,'rendered':False,'first_person_changed':False,'bodies':{}}",
+      "donor": "KukriWindmillDetail20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/author.py",
+      "sha256": "14c8f8304444cb06db7f0733ba2fb3444e2703ddfa74902a9a58939d00aaa37d",
+      "line": 8,
+      "text": "s=importlib.util.spec_from_file_location('dual_grip_v1',ROOT/'SourceAssets/KukriDualWhirlwind20261026/author.py')",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/prepare_outfit.py",
+      "sha256": "d0b304349583d5ca12d27890759ed30937561395558083ea8d47eac569b4bb60",
+      "line": 9,
+      "text": "body=a.c.Body(a.base.rig.DATA['jason']);origin=OUT if version=='after' else ROOT/'SourceAssets/KukriDualWhirlwind20261026'",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/prepare_review.py",
+      "sha256": "a9d654fbaff5d7316167ec35ceff3790500da495e95f4c236b9012228acd5c32",
+      "line": 7,
+      "text": "s=importlib.util.spec_from_file_location('dual_v1',ROOT/'SourceAssets/KukriDualWhirlwind20261026/author.py')",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/prepare_review.py",
+      "sha256": "a9d654fbaff5d7316167ec35ceff3790500da495e95f4c236b9012228acd5c32",
+      "line": 10,
+      "text": "origin=OUT if version=='after' else ROOT/'SourceAssets/KukriDualWhirlwind20261026'",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/read_active.py",
+      "sha256": "e2ee4b2b23efb5f1b192c6f8cec07c24b338bd9907843eb4fa7017c80444e67a",
+      "line": 7,
+      "text": "OUT=ROOT/'SourceAssets/KukriDualWhirlwindRepair20261026'",
+      "donor": "KukriDualWhirlwindRepair20261026"
+    },
+    {
+      "file": "SourceAssets/KukriDualWhirlwindRepair20261026/read_active.py",
+      "sha256": "e2ee4b2b23efb5f1b192c6f8cec07c24b338bd9907843eb4fa7017c80444e67a",
+      "line": 9,
+      "text": "source=ROOT/'SourceAssets/KukriDualWhirlwind20261026'",
+      "donor": "KukriDualWhirlwind20261026"
+    },
+    {
+      "file": "SourceAssets/KukriHeavy20261025/author.py",
+      "sha256": "19a5caebf60ed2ebddd1b28c44b5bb67b795c6c33830f3330f409e9e3c47a7ee",
+      "line": 29,
+      "text": "fingers = module('kukri_heavy_fingers',ROOT/'SourceAssets/KukriThrustHand20261025/author.py')",
+      "donor": "KukriThrustHand20261025"
+    },
+    {
+      "file": "SourceAssets/KukriSingleDash20261028/author.py",
+      "sha256": "be4d4fa39387e691138b6e57a7523a9ff90f17ce833bf2a06d14e165e1af450c",
+      "line": 21,
+      "text": "arm=module('dash_native_arm','SourceAssets/KukriSingleUppercutArm20261027/author.py')",
+      "donor": "KukriSingleUppercutArm20261027"
+    },
+    {
+      "file": "SourceAssets/KukriSingleDash20261028/author.py",
+      "sha256": "be4d4fa39387e691138b6e57a7523a9ff90f17ce833bf2a06d14e165e1af450c",
+      "line": 22,
+      "text": "legs=module('dash_native_legs','SourceAssets/KukriSingleUppercutLegs20261027/author.py')",
+      "donor": "KukriSingleUppercutLegs20261027"
+    },
+    {
+      "file": "SourceAssets/KukriSingleDashImpact20261028/author.py",
+      "sha256": "c323adb9b6106dcff63f262810a25ee113528344882c669fdef7443b5272364f",
+      "line": 17,
+      "text": "PREVIOUS=ROOT/'SourceAssets/KukriSingleDash20261028'",
+      "donor": "KukriSingleDash20261028"
+    },
+    {
+      "file": "SourceAssets/KukriSingleWhirlwindRepair20261027/author.py",
+      "sha256": "186fc1f5bfee5cff933836cf4b39540f95d3d9e95c6bfb1d3389e8c20d8709fe",
+      "line": 12,
+      "text": "    ROOT / 'SourceAssets/KukriDualWhirlwindRepair20261026/author.py')",
+      "donor": "KukriDualWhirlwindRepair20261026"
+    },
+    {
+      "file": "SourceAssets/KukriThrustSourceArm20261025/prepare.py",
+      "sha256": "c33ec21b7f164a9d18774081782a7622e00339defce2a554fac049f12e72a645",
+      "line": 47,
+      "text": "    old = json.loads((ROOT/f'SourceAssets/KukriThrustWrist20261025/{label}-actions.json').read_text())['clips']['Thrust']",
+      "donor": "KukriThrustWrist20261025"
+    },
+    {
+      "file": "SourceAssets/KukriThrustWrist20261025/prepare.py",
+      "sha256": "dbea34773357b76965dfdcd12d2247e3840eb14d54b8495d99860e0c8f638d0c",
+      "line": 44,
+      "text": "    original = json.loads((ROOT/f'SourceAssets/KukriThrustHand20261025/{label}-actions.json').read_text())['clips']['Thrust']",
+      "donor": "KukriThrustHand20261025"
+    },
+    {
+      "file": "SourceAssets/KukriUppercut20261025/author.py",
+      "sha256": "5df3ed22ae1a63e9870414b56c36a22c9708e0bd1654927c84a6fdf44c6aaeb6",
+      "line": 29,
+      "text": "fingers = module('kukri_uppercut_fist', ROOT/'SourceAssets/KukriThrustHand20261025/author.py')",
+      "donor": "KukriThrustHand20261025"
+    },
+    {
+      "file": "SourceAssets/KukriWhirlwind20261025/author.py",
+      "sha256": "e1b1c65d09c3f2a12376778e984d1b7d634705bebc7f8db2bc01b436b13aa044",
+      "line": 28,
+      "text": "guard=module('kukri_whirl_fingers',ROOT/'SourceAssets/KukriThrustHand20261025/author.py')",
+      "donor": "KukriThrustHand20261025"
+    },
+    {
+      "file": "SourceAssets/KukriWhirlwind20261025/author.py",
+      "sha256": "e1b1c65d09c3f2a12376778e984d1b7d634705bebc7f8db2bc01b436b13aa044",
+      "line": 29,
+      "text": "heavy=module('kukri_whirl_fit',ROOT/'SourceAssets/KukriHeavy20261025/author.py')",
+      "donor": "KukriHeavy20261025"
+    },
+    {
+      "file": "SourceAssets/KukriWhirlwindGuard20261025/author.py",
+      "sha256": "cb20e555c07055789d1c9b87573c53e067ad08c1921ab4936789377d3f74558a",
+      "line": 14,
+      "text": "PREVIOUS=ROOT/'SourceAssets/KukriWhirlwind20261025'",
+      "donor": "KukriWhirlwind20261025"
+    },
+    {
+      "file": "SourceAssets/KukriWindmillDetail20261026/prepare_detail.py",
+      "sha256": "0292508d5b336114afb4f8b55f06dd04c5ba7ce15523ac4d2aed91c110c4660d",
+      "line": 9,
+      "text": "source=OUT.parent/'KukriWindmillGrip20261026' if version=='V16' else OUT",
+      "donor": "KukriWindmillGrip20261026"
+    },
+    {
+      "file": "SourceAssets/KukriWindmillDetail20261026/review_details.py",
+      "sha256": "0cc80556b50a082db75771da283e06eebadd48de395ea5171d5d949f7ad60ae2",
+      "line": 8,
+      "text": "baseline=OUT.parent/'KukriWindmillGrip20261026'",
+      "donor": "KukriWindmillGrip20261026"
+    },
+    {
+      "file": "SourceAssets/KukriWindmillFlow20261026/author.py",
+      "sha256": "1210e2f81b51372fe2a5cca7fd8b9f760de81de1efbe60976f344c96bf684492",
+      "line": 15,
+      "text": "spec = importlib.util.spec_from_file_location('windmill_v8_helpers', ROOT/'SourceAssets/KukriWindmill20261026/author.py')",
+      "donor": "KukriWindmill20261026"
+    }
+  ],
+  "retiredWriters": [
+    "Project/SourceAssets/KukriDashFreeArm20261028/publish.py",
+    "Project/SourceAssets/KukriDashFreeArm20261028/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDashFreeArm20261028/save_all.py",
+    "Project/SourceAssets/KukriDashHands20261028/build_editor.ps1",
+    "Project/SourceAssets/KukriDashHands20261028/end_play_for_save.py",
+    "Project/SourceAssets/KukriDashHands20261028/publish.py",
+    "Project/SourceAssets/KukriDashHands20261028/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDashHands20261028/save_all.py",
+    "Project/SourceAssets/KukriDashHands20261028/save_assets.py",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/finish_background.ps1",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/publish.py",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/save_all.py",
+    "Project/SourceAssets/KukriDualCombatThirdPerson20261028/save_assets.py",
+    "Project/SourceAssets/KukriDualComboRepair20261028/publish.py",
+    "Project/SourceAssets/KukriDualComboRepair20261028/save_all.py",
+    "Project/SourceAssets/KukriDualComboRepair20261028/save_assets.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/publish.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/save_all.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/save_assets.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/save_background.ps1",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/publish.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/save_all.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/save_assets.py",
+    "Project/SourceAssets/KukriDualFree3D20261029/SecondAttackV2/save_background.ps1",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/publish.py",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/save_all.py",
+    "Project/SourceAssets/KukriDualIdleThirdPerson20261027/save_assets.py",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/publish.py",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/save_and_read.py",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/save_assets.py",
+    "Project/SourceAssets/KukriDualThrustRepair20261029/save_background.ps1",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/publish.py",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/save_all.py",
+    "Project/SourceAssets/KukriDualUppercutLegs20261028/save_assets.py",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/finish_delivery.ps1",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/publish.py",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/save_all.py",
+    "Project/SourceAssets/KukriDualWhirlwind20261026/save_assets.py",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/publish.py",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/save_all.py",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/save_and_read.py",
+    "Project/SourceAssets/KukriDualWhirlwindRepair20261026/save_assets.py",
+    "Project/SourceAssets/KukriHeavy20261025/publish.py",
+    "Project/SourceAssets/KukriHeavy20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriHeavy20261025/save_assets.py",
+    "Project/SourceAssets/KukriSingleDash20261028/build_editor.ps1",
+    "Project/SourceAssets/KukriSingleDash20261028/publish.py",
+    "Project/SourceAssets/KukriSingleDash20261028/run_commandlet.ps1",
+    "Project/SourceAssets/KukriSingleDash20261028/save_all.py",
+    "Project/SourceAssets/KukriSingleDash20261028/save_assets.py",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/build_editor.ps1",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/publish.py",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/run_commandlet.ps1",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/save_all.py",
+    "Project/SourceAssets/KukriSingleDashImpact20261028/save_assets.py",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/publish.py",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/run_commandlet.ps1",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/save_all.py",
+    "Project/SourceAssets/KukriSingleUppercutArm20261027/save_assets.py",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/publish.py",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/run_commandlet.ps1",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/save_all.py",
+    "Project/SourceAssets/KukriSingleUppercutLegs20261027/save_assets.py",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/publish.py",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/run_commandlet.ps1",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/save_all.py",
+    "Project/SourceAssets/KukriSingleWhirlwindRepair20261027/save_assets.py",
+    "Project/SourceAssets/KukriThrustHand20261025/build.ps1",
+    "Project/SourceAssets/KukriThrustHand20261025/publish.py",
+    "Project/SourceAssets/KukriThrustHand20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriThrustHand20261025/save_assets.py",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/publish.py",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriThrustSourceArm20261025/save_assets.py",
+    "Project/SourceAssets/KukriThrustWrist20261025/publish.py",
+    "Project/SourceAssets/KukriThrustWrist20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriThrustWrist20261025/save_assets.py",
+    "Project/SourceAssets/KukriUppercut20261025/publish.py",
+    "Project/SourceAssets/KukriUppercut20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriUppercut20261025/save_assets.py",
+    "Project/SourceAssets/KukriWhirlwind20261025/publish.py",
+    "Project/SourceAssets/KukriWhirlwind20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWhirlwind20261025/save_assets.py",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/publish.py",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWhirlwindGuard20261025/save_assets.py",
+    "Project/SourceAssets/KukriWindmill20261026/publish.py",
+    "Project/SourceAssets/KukriWindmill20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmill20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmill20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmill20261026/save_jason.py",
+    "Project/SourceAssets/KukriWindmill20261026/save_kaitlin.py",
+    "Project/SourceAssets/KukriWindmillDetail20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillDetail20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillDetail20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillDetail20261026/save_and_preview.py",
+    "Project/SourceAssets/KukriWindmillDetail20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillElbow20261026/finish_delivery.ps1",
+    "Project/SourceAssets/KukriWindmillElbow20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillElbow20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillElbow20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillElbow20261026/save_and_preview.py",
+    "Project/SourceAssets/KukriWindmillElbow20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillFlow20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillFlow20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillFlow20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillFlow20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillGrip20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillGrip20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillGrip20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillGrip20261026/save_and_preview.py",
+    "Project/SourceAssets/KukriWindmillGrip20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillLowering20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillLowering20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillLowering20261026/run_preview_read.ps1",
+    "Project/SourceAssets/KukriWindmillLowering20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillLowering20261026/save_and_preview.py",
+    "Project/SourceAssets/KukriWindmillLowering20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillMaster20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillMaster20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillMaster20261026/run_preview_read.ps1",
+    "Project/SourceAssets/KukriWindmillMaster20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillMaster20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/resume_save_after_pie.py",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillShoulder20261026/save_assets.py",
+    "Project/SourceAssets/KukriWindmillSync20261026/publish.py",
+    "Project/SourceAssets/KukriWindmillSync20261026/run_commandlet.ps1",
+    "Project/SourceAssets/KukriWindmillSync20261026/save_all.py",
+    "Project/SourceAssets/KukriWindmillSync20261026/save_assets.py"
+  ],
+  "scope": "31 根和 SecondAttackV2，64 份动作逐一保留身份独立原位压缩。关闭历史直写，保护共用作者脚本。 双盘回读、隔离复建及正式复取，不改游戏包和数值。",
+  "restore": "Originals.json / Originals.zip"
+}

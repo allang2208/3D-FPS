@@ -1,0 +1,1636 @@
+{
+  "id": "WRT-LEATHER-R01",
+  "name": "装备资料 · 露指皮手套",
+  "count": 271,
+  "logicalBytes": 2127159964,
+  "members": [
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/A762.json",
+      "sha256": "dbe24faf4a543f26baf3a9650c1ce382e60cde969021cd90a28a9a9bd652a23c",
+      "bytes": 7385095
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/AKM.json",
+      "sha256": "0d803f302b7be47ffc1942dc8db513961a0946cbe3e9e1bcb593ea8baf36b8e7",
+      "bytes": 7385307
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/ASH12.json",
+      "sha256": "4ba51172eb793e6a4d1682349d17d2b12328344c9e50c28dae9286a472199f05",
+      "bytes": 7421360
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/Axe.json",
+      "sha256": "46358e857f07c42f6aef84caff32db6b44bba42876730119f2c1417596e00f07",
+      "bytes": 7385091
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/Body.json",
+      "sha256": "2831ca7223312387bac1a5d36207290882b0159957a2b964386abde1a99512cc",
+      "bytes": 2979917
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/Bow.json",
+      "sha256": "32cd56249aba8b374e39c7812b5ea2be1fa238d3967ba7d499956d9be86de47b",
+      "bytes": 7369677
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/DW715.json",
+      "sha256": "77ea836d56e79fea48d44b1c45cf6a2f60917ee4b2e1d7b61250f9b92e13800a",
+      "bytes": 7392876
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/DW715_l.json",
+      "sha256": "b490477ab62292aebe723953144dec1c735f23b83571ec9fb72dcdbd7083957f",
+      "bytes": 3716453
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/DW715_r.json",
+      "sha256": "96623f2f12dfe8ffc9b63807fdf25354a104c584d21cdf9cd8a71dc2ac6cbf02",
+      "bytes": 3708807
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/FrostArms.json",
+      "sha256": "bf658ec9ba181dac5a9d3d86dccafe99386b8c9b0e94df48dd6df6fcc95efd17",
+      "bytes": 7385788
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/FrostSword.json",
+      "sha256": "f39b9a102cfaf6af39ab34f0911545f43a8de6bd6e563db1771770bc16985623",
+      "bytes": 7385798
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/M16.json",
+      "sha256": "5eebf138ff208acf057ceeeabbb356461745da8c5728635d027313c524ef3d03",
+      "bytes": 7435170
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/M1911.json",
+      "sha256": "6f831b4b358517a2c226709e2a9156e60a94fabe3b2984712b468e1e91036931",
+      "bytes": 7387936
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/M1911_l.json",
+      "sha256": "ea9590108281d493ad67673f707526bfb938c851db67abfe101d3ca8c730a4cc",
+      "bytes": 3711513
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/M1911_r.json",
+      "sha256": "fdfff247e0fd308e6a68f548af05153aa4c287f87b7c968b92efacfed168e649",
+      "bytes": 3703867
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/M4.json",
+      "sha256": "0d01b64021b2cd26e24b5e7b4e83472b41aba0b5ed492448de1e5ddb265a0206",
+      "bytes": 7385297
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/Pickaxe.json",
+      "sha256": "e038f1edadd6f8114a7b51808df580c0662cdf892c389103c5b04772eb575051",
+      "bytes": 7385133
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/PKM.json",
+      "sha256": "1d88b9315bfce1d33a5798a3033f2870157978bb9d5b4c6f19385ffe81e77bb6",
+      "bytes": 7382061
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/QBZ191.json",
+      "sha256": "9da7347c5f93fd49cc3457681dc0ad682f86aba38729895c34498b5bc9304ca1",
+      "bytes": 7385336
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/RuneSword.json",
+      "sha256": "6fb54823cfc6c7d85630c5bf5138541ebe42bed640474feee62eaaf6da2c77fc",
+      "bytes": 7385788
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/SVD.json",
+      "sha256": "caf284e2725242e9a9b06f489d2793d20b67459887c9d6dda8ff1dac2f7354e4",
+      "bytes": 7385509
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/Authored/Traversal.json",
+      "sha256": "166b3b61fc694bc9c86ae61610e8acbdeb6c33be473886413afba85507310b45",
+      "bytes": 7385367
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762_glove.json",
+      "sha256": "dff417b5bf5a0bcdd29145f640131909f7b3372f278a4985a4cb5665a40c7f4a",
+      "bytes": 1507039
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762_shirt.json",
+      "sha256": "a56a875d1d83a6e5f4359ab0ca6c862ccd27190e4f54cb6741362be8d2561d56",
+      "bytes": 1906485
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762_skin.json",
+      "sha256": "c03689d645e7a0bb09c4a95156a52852edf45e83b72077f526122dffd3bf0c77",
+      "bytes": 2881354
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762_skin_lod1.json",
+      "sha256": "a0deab39b78197fd20a34a29d9f072c43f953e4a177bb6b0283aa0c42c8b76aa",
+      "bytes": 1593242
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762_skin_lod2.json",
+      "sha256": "a56f04531ddeb6303c2f2806faafe90184b132750467bb30195c040e7719af73",
+      "bytes": 1141188
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__angled_A_A762_angled_drum_reload_empty_poses.json",
+      "sha256": "3617136806faa2c9a79bd2f860ebaf1ea0ec96e9215814edadd20908b3bd5538",
+      "bytes": 1813745
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__angled_A_A762_angled_drum_reload_poses.json",
+      "sha256": "bae7454cf02f384feecbb9f59504592d15ac1aa5bc507701ddd46f54faf19979",
+      "bytes": 1401480
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__angled_A_A762_angled_reload_empty_poses.json",
+      "sha256": "63309bd036e2c2985e3d2e88f61a96e21212db743a77dd82bc7bde83b272bfff",
+      "bytes": 1813979
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__angled_A_A762_angled_reload_poses.json",
+      "sha256": "692ab42b3378b2dd25490b65ff0466d91848a293e692e744dc45cb7717b7d042",
+      "bytes": 1401705
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__base_A_A762_base_drum_reload_empty_poses.json",
+      "sha256": "59e6899351d8b4741ec1655b2568ef2e90f0abb47b65c627d1e181238bb86347",
+      "bytes": 1811976
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__base_A_A762_base_drum_reload_poses.json",
+      "sha256": "4c7210d1c0fed3669fadbb8a52923ab86b5ef6fcf42cb78bf8add7defd00ac73",
+      "bytes": 1399995
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__base_reload_empty_poses.json",
+      "sha256": "e574beabddcb6a24d300b93c083c3fd22abafe74eb385884e4b14512f92b7e50",
+      "bytes": 1811836
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__base_reload_poses.json",
+      "sha256": "eb54c7a4d243db7791412a39a1ed4ba95bacaabd6c4459e42cbde61e83269d4c",
+      "bytes": 1400094
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__canted_A_A762_canted_drum_reload_empty_poses.json",
+      "sha256": "845c93b363a62b50d0c00f6717cf58218bae2ec8fc083398aaf0a0a7a1bd74f8",
+      "bytes": 1814008
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__canted_A_A762_canted_drum_reload_poses.json",
+      "sha256": "5cbe0374d86b2cd54bef2e60c373e1489af9ec88258ae6b219540651f70d00e3",
+      "bytes": 1401673
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__canted_A_A762_canted_reload_empty_poses.json",
+      "sha256": "465698914a323df54f4256040f70ebfecbbcc3b492200a612cba8cc81c4c6a72",
+      "bytes": 1813970
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__canted_A_A762_canted_reload_poses.json",
+      "sha256": "6c61b035e3908f70dc3f5c91cb9b89194d4fc78398977f773a18cc9495b0b7aa",
+      "bytes": 1401908
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__prism_A_A762_prism_drum_reload_empty_poses.json",
+      "sha256": "294d1af29409f0603510f8a4786baba0dccabef630a23fe53d1c7d65091f64f5",
+      "bytes": 1813502
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__prism_A_A762_prism_drum_reload_poses.json",
+      "sha256": "e038d63072f411a48ddea3b09ad62e42b04fb0c700c2008b63d61caa005f4db4",
+      "bytes": 1401290
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__prism_A_A762_prism_reload_empty_poses.json",
+      "sha256": "81ea79693f83fbe41d24f79f42d6c82ec97f562c32ce0ea83f8ebf7aa057775e",
+      "bytes": 1813570
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__prism_A_A762_prism_reload_poses.json",
+      "sha256": "a1dc7734b241e957cf8fe3ffbc3e16b56d6b5a72852e14e93b77aef605c7e262",
+      "bytes": 1401369
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__vertical_A_A762_vertical_drum_reload_empty_poses.json",
+      "sha256": "f0c8a4ded4dd338cb5579db1a1848c8b50e5869da37c387d00ac1955591c9876",
+      "bytes": 1813462
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__vertical_A_A762_vertical_drum_reload_poses.json",
+      "sha256": "0678f42077c0640fe9f2e4d7e119d98409b3a6e3682c4e18f8d1c520d5e9c45b",
+      "bytes": 1401341
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__vertical_A_A762_vertical_reload_empty_poses.json",
+      "sha256": "de911508e3b527635f2252cf431861dbcf521165fd80a92f534b3358f4802a7d",
+      "bytes": 1813633
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/A762__vertical_A_A762_vertical_reload_poses.json",
+      "sha256": "38e356c85551c7d0bd4fed166b8754dbeecada2814e8ff525084dda262188c29",
+      "bytes": 1401426
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/AKM_glove.json",
+      "sha256": "5bbe0fb5ecb06053b3c02db813064480eddd498ea8d04fe3f9bfe39cbe926ca4",
+      "bytes": 1507023
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/AKM_skin.json",
+      "sha256": "527673cdaa8b20ed56359e6955891d70c9111e32ff5a9b5dde2db59f30c80817",
+      "bytes": 2881324
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/ASH12_glove.json",
+      "sha256": "f952ef7db8c62c780069ad129c2c636f7e03dbe5ceee480f6145967f4c458cc4",
+      "bytes": 1507273
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/ASH12_skin.json",
+      "sha256": "018eb5316a9f996198085937b0756f3551efe8b03b066b5e0c8d54327d9c8f7e",
+      "bytes": 2880426
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Axe_glove.json",
+      "sha256": "f7c2f52931c4227770c62067569f6b1b40882da482ead6a1173ddb3cf21d5dd0",
+      "bytes": 1507042
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Axe_skin.json",
+      "sha256": "9e49ea28a8c308a4770b414e157ed3cb33bc9444139c0c90bb8fa09460e06705",
+      "bytes": 2881357
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Body_skin.json",
+      "sha256": "117805c2833b6106aabec572728deb496c40c6648b1bc6fb4ca94065bb04bf68",
+      "bytes": 8591006
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Bow_glove.json",
+      "sha256": "cd92d8da3422fd7bc83d551aecdcdd86ed78d4dfab09b692f9469f6c2ad1856b",
+      "bytes": 1491365
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Bow_skin.json",
+      "sha256": "9623969b159901b1df432ddae2830108d907c2a5a96617e1cbea52f8a57f9a6a",
+      "bytes": 2863856
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/clearance-full.json",
+      "sha256": "389739f4a7492740d58384be0fa3c688f0e4596629714dcde62cc096728f17d6",
+      "bytes": 1455552
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/DW715_glove.json",
+      "sha256": "ea8462519d83452cab1543d8d0cf882c6679b1e34a72a3ce9f252ef9011a2ebb",
+      "bytes": 1514578
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/DW715_l_skin.json",
+      "sha256": "aed2ca0e8fce46f881a2bafea3cae2e57d8926d631572c9ac459ce1279f48af3",
+      "bytes": 1450437
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/DW715_r_skin.json",
+      "sha256": "a2e58f23fb621889586c4f4a0a0b4dbae56e76aeaac32906a907db0cce53a3c2",
+      "bytes": 1443072
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/DW715_skin.json",
+      "sha256": "467f47674d3ccc2e3adbc99a7600b19d0a8a4fd20a797984c82ef08d7b6fe58b",
+      "bytes": 2888879
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/FrostArms_glove.json",
+      "sha256": "a4fd8802ebfd685b5006a9791404f659f7019a72c73991884d90a8c44d5ce4f5",
+      "bytes": 1507697
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/FrostArms_skin.json",
+      "sha256": "39c835a455a96f23522643e80e7955d50e5715a87b3f8a58840032e6f61f6e1c",
+      "bytes": 2882012
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/FrostSword_glove.json",
+      "sha256": "9f2d1aa6c4451415b2cd3483faaa1e9b52eeabd7c2dc727bf3d1af6ea742de58",
+      "bytes": 1507700
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/FrostSword_skin.json",
+      "sha256": "e2626c12b4e3c4647ad6dcfb7499aa73395717aa9fb69a3d9c26c06b418d6922",
+      "bytes": 2882015
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M16_glove.json",
+      "sha256": "bf947118c42b9c9d86f6d107926f6cfaf643b759c09ccbb0b3c9c201dd238570",
+      "bytes": 1509265
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M16_skin.json",
+      "sha256": "87562fb3e320fd7cbccd1d4cdc96b6622f79601c566c5d796b3348e996cdf2e9",
+      "bytes": 2882620
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M1911_glove.json",
+      "sha256": "a86dfad7a0ce72085c48ff3451a31913d0169a013304b2ff16626430fbc3358f",
+      "bytes": 1509638
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M1911_l_skin.json",
+      "sha256": "4bb07255dfef4cb772e630ea33d35fd9b934022c77940ebc7ccf2db3a5929b9a",
+      "bytes": 1445497
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M1911_r_skin.json",
+      "sha256": "edbd6d74f1e507ff0ff9fdf165e93747f94e1088852862bd8d88ee9e6872fc57",
+      "bytes": 1438132
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M1911_skin.json",
+      "sha256": "73d9dd5e8ef21d5ec757a8ee1c242e0ce2602d250257ac10814737e457744a14",
+      "bytes": 2883939
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4_glove.json",
+      "sha256": "14177fe076d7239e93242cea7306de644a03944fbd2fb0016f8f15a6b937a688",
+      "bytes": 1507020
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4_shirt.json",
+      "sha256": "b29bf448fceffe9ce6c12efe87591884f80865747da8b9bbdb80201b87b964ae",
+      "bytes": 1906267
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4_skin.json",
+      "sha256": "d132c56f6fe40e50106eac6c1a473652c79bdd9e76c1cc1dc7f60f602af1139a",
+      "bytes": 2881321
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4_skin_lod1.json",
+      "sha256": "c9a9cc444707f9c8389a3a5acb5f0393b63133837c2d49043315ebf2e7e5888f",
+      "bytes": 1592875
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4_skin_lod2.json",
+      "sha256": "a66a0ba81c277f5e7a72a1eedfbbfc6991de05e57b286f86456fc57510df1de2",
+      "bytes": 1141260
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/M4__base_reload_empty_poses.json",
+      "sha256": "f42fc6575501c39c99ed3a17f9f96dc68b00d89d41b3cbedfbacc6fcb52dbcad",
+      "bytes": 1145883
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Pickaxe_glove.json",
+      "sha256": "8681a333f528a73485c9bb599dfd85e822d23692cb20b68ea740e1429bee25ae",
+      "bytes": 1507056
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Pickaxe_skin.json",
+      "sha256": "ba5195d7b31454571d9e3824736fafd794bd5685bf796936f451265efa45ccb1",
+      "bytes": 2881371
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM_glove.json",
+      "sha256": "3d4087e7fa49ffd787cf7503a1e73de681bda88e1d2d053b6e7e3c52a7f7c029",
+      "bytes": 1503933
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM_shirt.json",
+      "sha256": "aae0d4a125f68b50dfca6ece751da161aa944022471451a543e31e290cb3e67f",
+      "bytes": 1884945
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM_skin.json",
+      "sha256": "b937e27c17dc62fabd97cad3ee619c9e8b6b8cec2ff0681fabfde0e6b456f9ae",
+      "bytes": 2891159
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM_skin_lod1.json",
+      "sha256": "943e548624cb048d5688667c0d41897854ea20feeb213155d2ae20f0cd01ed82",
+      "bytes": 1622926
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM_skin_lod2.json",
+      "sha256": "f1def35d6a30843384eff75fea7216a72d43fafb80104c8671e48b1d7d212c9a",
+      "bytes": 1174138
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__angled_A_PKM_angled_reload_empty_poses.json",
+      "sha256": "fadfcf20759f349bc2b08d462befe1f12cd3259a5f0198bb338bdb7f4c309bbe",
+      "bytes": 6837982
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__angled_A_PKM_angled_reload_poses.json",
+      "sha256": "a6f3e6cd0a94ae0b9134dc5286421730674466f50385676cd21ff3bf2c28fc79",
+      "bytes": 6748483
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__base_reload_empty_poses.json",
+      "sha256": "8303a60381b453823ff8760377d0a7aff1ce6b25bb59c6acbc4882e1240f48a3",
+      "bytes": 6835983
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__base_reload_poses.json",
+      "sha256": "b5aff941823d17ae23cc769ae12425d383a1cca2be3d0e7e8354f5de805e66b7",
+      "bytes": 6747648
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__canted_A_PKM_canted_reload_empty_poses.json",
+      "sha256": "1cb8240f103e13d5f4fb5c948d84e9145a718d362f9ebe9fe1f7220576432a36",
+      "bytes": 6838385
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__canted_A_PKM_canted_reload_poses.json",
+      "sha256": "d8f9dfa49221f0ef901b85de5832f2c2b76d0072d14535f825d5463106669718",
+      "bytes": 6748811
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__prism_A_PKM_prism_reload_empty_poses.json",
+      "sha256": "d83a10c353a0f58ee995df2791764883eb0ac64429e4127bc9abd71601f9033e",
+      "bytes": 6838271
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__prism_A_PKM_prism_reload_poses.json",
+      "sha256": "213122d58865dd9672fdedbc78b7d7bc46474774fdc200d11dba91512a11b413",
+      "bytes": 6749194
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__vertical_A_PKM_vertical_reload_empty_poses.json",
+      "sha256": "3729c4cb9194341d9850d06f4e8ae8fc26b606bfa3769ee364f6766431b8205e",
+      "bytes": 6838327
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/PKM__vertical_A_PKM_vertical_reload_poses.json",
+      "sha256": "1238c545ae370362ec83036c95d74af13d8688728e0c1693d8ba4c8dfacd15d8",
+      "bytes": 6749379
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/QBZ191_glove.json",
+      "sha256": "20917a82a3aa787ff10366fb02a39a295a80424db3655daf903b02c5ebd4987b",
+      "bytes": 1507031
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/QBZ191_skin.json",
+      "sha256": "c369c330faf56a71c6459eab7ffa99220cfd6bfba235716a9580022c471a188d",
+      "bytes": 2881332
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/RuneSword_glove.json",
+      "sha256": "ef39062a985753963cea9640f16488fef6c6c510d1a1fea547d5721a9a69c896",
+      "bytes": 1507697
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/RuneSword_skin.json",
+      "sha256": "39088addc97880622d26a74695679388c366ae2c736851a742cafeedf52af608",
+      "bytes": 2882012
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/SVD_glove.json",
+      "sha256": "c96377e5dd34c1d9bf3a50be0aeb39bcc0435a0973a9d028a404d79f7af174b4",
+      "bytes": 1507394
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/SVD_skin.json",
+      "sha256": "03ec108de7709e7e79d4dd9c4b4fb263e03353f18f0569205b913f3dcf7f7889",
+      "bytes": 2881502
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Traversal_glove.json",
+      "sha256": "d2967513dda5d2093aa1b50e95ceb2c748168e1c8749f3c0839add5d0846a706",
+      "bytes": 1507041
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceAfter/Traversal_skin.json",
+      "sha256": "3b11f1a402e42c9f935c904af342c169c691f1b2fce84f301922ff686d402a13",
+      "bytes": 2881342
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_glove.json",
+      "sha256": "4cf96a5732e6d56020f141e74b8a9eff3864f514b138308c3165c8c15b20150d",
+      "bytes": 4073438
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_glove_lod1.json",
+      "sha256": "806496273f4bfe4f5f25c9f26dbdf9fb02374bc9a416408c9edcf2100d66acb6",
+      "bytes": 2244844
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_shirt.json",
+      "sha256": "a56a875d1d83a6e5f4359ab0ca6c862ccd27190e4f54cb6741362be8d2561d56",
+      "bytes": 1906485
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_skin.json",
+      "sha256": "0cb6aec7f2e493c336cf0676cb538bb231100423f3ace650ee1febdf6c7c7995",
+      "bytes": 32340099
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_skin_before_thumb_web.json",
+      "sha256": "9adb028335661d72e1cc5311bc217bca01ea4f118fb5cbb16936540c2e5f9a01",
+      "bytes": 25594376
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762_skin_lod1.json",
+      "sha256": "b3693108cb28e76a716d532897d1ecdb27b98a7c1ecb5d2513793dcf62995ed9",
+      "bytes": 2210039
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__angled_A_A762_angled_drum_reload_empty_poses.json",
+      "sha256": "d1bddcf43fdb2345fd717f4a7d12e2b9dc52bc942f19e931ddb254e11e0d98ed",
+      "bytes": 1813775
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__angled_A_A762_angled_drum_reload_poses.json",
+      "sha256": "f2f00db47e6bf9ea70a68b702b3b646da2c4ca5aedfa6d94a88eb4167c2142b5",
+      "bytes": 1401607
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__angled_A_A762_angled_reload_empty_poses.json",
+      "sha256": "cf737c52865928ad1f044d66b57a47e92bbaeda962151936a7825bd3b72d0064",
+      "bytes": 1813942
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__angled_A_A762_angled_reload_poses.json",
+      "sha256": "b9b620fb5a55865ba5c674a279e9785fdafcf1da839b270a7a6b70d04c7e66e6",
+      "bytes": 1401805
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__base_A_A762_base_drum_reload_empty_poses.json",
+      "sha256": "bd0588ec38ad8f63fc9113bd4f439118e7ef36252254c395e73b6651d3d82750",
+      "bytes": 1812139
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__base_A_A762_base_drum_reload_poses.json",
+      "sha256": "69ca18a55e9efea438ae2b012851f76118c8f887f2d278e609f856819e1de63b",
+      "bytes": 1400205
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__base_reload_empty_poses.json",
+      "sha256": "469dd10d747b4197571e38cdf197bb41da9d9805bc821099e81e1694f5299ed6",
+      "bytes": 1812085
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__base_reload_poses.json",
+      "sha256": "ddfbb6897e22265bf524d681d311cb451645d20e6fd62f0676e47d8a243c3f28",
+      "bytes": 1400396
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__canted_A_A762_canted_drum_reload_empty_poses.json",
+      "sha256": "b66cf1d78bd6a8befe0161effd320e2b56badf375868eab7239efe298e9b14a3",
+      "bytes": 1813965
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__canted_A_A762_canted_drum_reload_poses.json",
+      "sha256": "fa85c827a16094a71ce81665eafd13b896aa61f18666cb043ff8134c5b2d5434",
+      "bytes": 1401837
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__canted_A_A762_canted_reload_empty_poses.json",
+      "sha256": "5f5d2659ee537170159055541b71fa78a03abab41168b0b31635a1e4f9074b6e",
+      "bytes": 1814103
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__canted_A_A762_canted_reload_poses.json",
+      "sha256": "6d96447a9e543fd2529105f43d150604b9fd0a585dcc53db1692148270f25663",
+      "bytes": 1402058
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__prism_A_A762_prism_drum_reload_empty_poses.json",
+      "sha256": "1cae33b8f035b0dc12a313e54d7fd0b31d8dfc4c2f9a8a1683c0053f21b90e05",
+      "bytes": 1813461
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__prism_A_A762_prism_drum_reload_poses.json",
+      "sha256": "d0c92bed25343d82a9eb6aafdf5d77e3dc853a7ca42f22cce566154239484de5",
+      "bytes": 1401454
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__prism_A_A762_prism_reload_empty_poses.json",
+      "sha256": "bc67b1dbda2c423f42488fb7d145e61bc44efa5a91d4ed08ee0092f465f5dd04",
+      "bytes": 1813554
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__prism_A_A762_prism_reload_poses.json",
+      "sha256": "855ec337bde60e7b995ba2ff42841a3d071845ab9469bc81b34f95de45bd69df",
+      "bytes": 1401519
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__vertical_A_A762_vertical_drum_reload_empty_poses.json",
+      "sha256": "14ed04ab7ad419a031a81794b62a909683debeae4d42a911a768d9f7f8ae36a6",
+      "bytes": 1813522
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__vertical_A_A762_vertical_drum_reload_poses.json",
+      "sha256": "65463b2bc5304f81958bd4ba10fb9779aa142273f96705e64e6faa874f9399fa",
+      "bytes": 1401550
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__vertical_A_A762_vertical_reload_empty_poses.json",
+      "sha256": "1bd4b72f9f17bea5d18321d9738002392dec3c7646eb1460192ce0e363da0bbb",
+      "bytes": 1813654
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/A762__vertical_A_A762_vertical_reload_poses.json",
+      "sha256": "6a8b1828ac1c61ed637cd5b1de5cd9e98dd5fa4d128deb8acc50eaf126deef5a",
+      "bytes": 1401587
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/AKM_glove.json",
+      "sha256": "a7e3e291a9f6885826048b895df292cebbc6c510084c5136341307443e97d8f4",
+      "bytes": 4073597
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/AKM_skin.json",
+      "sha256": "53d7407afbddb311d3ecefb1af00b97c2c503b4e57a392a6cee17418484b94eb",
+      "bytes": 32339127
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/ASH12_glove.json",
+      "sha256": "e77deb9fec2b5f31a00a9017deafe0f2292939f4576efcfe3175d74823bb4111",
+      "bytes": 4072782
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/ASH12_skin.json",
+      "sha256": "688ee4645e0a609ed422b02dccf64a65d5cb4e950c23d1e35d5d75a3e7d11637",
+      "bytes": 32352264
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Axe_glove.json",
+      "sha256": "ecafcc1507101740bfd1ec8d795804783d2e69fee380192e5bdc0d6f08cac43d",
+      "bytes": 4073441
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Axe_skin.json",
+      "sha256": "6b2e6541fe0d1d21bb54d6bdc8bdd6fdb5d0a5ca467c53ede1c19d71d8dddecb",
+      "bytes": 32340102
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Body_glove.json",
+      "sha256": "2f2cc53961d8a57b819e82c79eb29d1624e4c7cabc38e5cee5dcb8f51b340a4c",
+      "bytes": 1426933
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Body_skin.json",
+      "sha256": "3dffae45d1a31474d9d396677ec5641a9382f8bb01da532e20e05bc14e73e3f3",
+      "bytes": 56730823
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Bow_glove.json",
+      "sha256": "44338982e9461c3c3eeee812e8e1423c486f918b7e0dc39bfb603f57f01baf78",
+      "bytes": 4048116
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Bow_skin.json",
+      "sha256": "3a0b89282db9012b08b9225d46d89cd33d7448bfed6d3ed16f79c176117866fb",
+      "bytes": 31411039
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/clearance-author-full.json",
+      "sha256": "cee4315d90272657a50c30c2ce7d4b2db4304f96c9c3a95aa601ee0150eddea3",
+      "bytes": 1695094
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_glove.json",
+      "sha256": "eeb863c2e23ecbd673b537338b84e5d71daa4d1945b2e2c77e06672908477188",
+      "bytes": 4081152
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_l_glove.json",
+      "sha256": "e84e93fe8f2ca09f60c508fef29f557e5738b1e59d52ab494774211276d30d7f",
+      "bytes": 2049683
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_l_skin.json",
+      "sha256": "fe0afc6572cc04e86a66a4aedca8b684fad8c3affac3a151753927fa473db76b",
+      "bytes": 16200740
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_r_glove.json",
+      "sha256": "da663300d963cc8e334226d61ea5dddb6bfd9fdf12d58349e3eb5fe01ad348ac",
+      "bytes": 2041999
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_r_skin.json",
+      "sha256": "25c4b0cbc4908e17dc4a4edbf35fbfa54fda6656ef30b6885ca3e5f2e3ed725f",
+      "bytes": 16123391
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/DW715_skin.json",
+      "sha256": "7017e5629452f86ef72bd418a242ba59285039657dd1af4bcb960c3a6de236e7",
+      "bytes": 32346682
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/FrostArms_glove.json",
+      "sha256": "a5dd46a4d947ea81e0ecb9c2c13e037ef70fff0dc58f6f1cb7dfe7e929b63366",
+      "bytes": 4074096
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/FrostArms_skin.json",
+      "sha256": "12e4f14e972717b2d28f3afa3e57d01d9689309a53d6281ffdd24280c6ce7283",
+      "bytes": 32340757
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/FrostSword_glove.json",
+      "sha256": "28a395027215fbe574ff8dd15f95ae6f018ece721ffcd7dc81dedd633b9dc85e",
+      "bytes": 4074099
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/FrostSword_skin.json",
+      "sha256": "98086fada015831964e6c6648aad30d9af940016ee6d55d1ec73e8d86ac5ad80",
+      "bytes": 32340760
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M16_glove.json",
+      "sha256": "77325bcd36995d0ce58aded6110a7371d31d918edae9c817d1e627bc12678132",
+      "bytes": 4074951
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M16_skin.json",
+      "sha256": "2cd5a14176439e127dfb0dd060c8b591e439afc75c6fc8d2a482e83aff02b677",
+      "bytes": 32358405
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_glove.json",
+      "sha256": "06b9d3c55d823eee5f5ec123a8c5f1a53097fbed40d6fa300920ea69fccdb312",
+      "bytes": 4076212
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_l_glove.json",
+      "sha256": "5f93eec4a781f2faa1e361b2450435ff22fe092c359c0a3879e7aad1eea21434",
+      "bytes": 2044743
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_l_skin.json",
+      "sha256": "21814c6990d7578082cc5f48949bb0a821420d328cc16cf6a53458e620d20de2",
+      "bytes": 16195800
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_r_glove.json",
+      "sha256": "0a1fe56b1e73523d2b80d223e5895ff70feb22bf7e00a33527e4deead85d1ae7",
+      "bytes": 2037059
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_r_skin.json",
+      "sha256": "c9e632827125e1e4861ccb26d5cf049efa78d0ac50856dfab490ec8892f89b0d",
+      "bytes": 16118451
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M1911_skin.json",
+      "sha256": "24673341897a007e7f9bbdcb71509b408eea83c3f7e7a2c8be4ed7b56c2fa7c8",
+      "bytes": 32341742
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4_glove.json",
+      "sha256": "e97e83c30baf5bdcb233c91686815a7ef919229927292b27642d3dde1e90db28",
+      "bytes": 4073594
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4_glove_lod1.json",
+      "sha256": "0d4d1141bfd43080793c8fd2891c2d7815cf0cab6460bb8d1994f5a316777333",
+      "bytes": 2244679
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4_shirt.json",
+      "sha256": "b29bf448fceffe9ce6c12efe87591884f80865747da8b9bbdb80201b87b964ae",
+      "bytes": 1906267
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4_skin.json",
+      "sha256": "6c0d22ba438f4d84685def29608d21ec72e48a69b946e1d66a678de5b21cde31",
+      "bytes": 32339124
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4_skin_lod1.json",
+      "sha256": "623fec5b8dde3702c27fb5694a360a643cf4f77ddc13d091a08bf551383f2a50",
+      "bytes": 2210081
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/M4__base_reload_empty_poses.json",
+      "sha256": "f42fc6575501c39c99ed3a17f9f96dc68b00d89d41b3cbedfbacc6fcb52dbcad",
+      "bytes": 1145883
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Pickaxe_glove.json",
+      "sha256": "b181cd248a41a57612a49268f7cc2be1fc4013ee151e4c4b019e9cae1eb36c35",
+      "bytes": 4073455
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Pickaxe_skin.json",
+      "sha256": "25f7695d981eab8e97b06949b91bc78a1fe916af4bfb996c0b16dc9babbcff7a",
+      "bytes": 32340116
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM_glove.json",
+      "sha256": "3d58c4928dd7562609bd052aa16d2cd2aa7e4837228ea2f69c55a3dbce93e7ce",
+      "bytes": 4000616
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM_glove_lod1.json",
+      "sha256": "a4fb39035b4e5f189e42bde761e5f7c64021d050365a37c46eb4d56281ea606f",
+      "bytes": 2218649
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM_shirt.json",
+      "sha256": "aae0d4a125f68b50dfca6ece751da161aa944022471451a543e31e290cb3e67f",
+      "bytes": 1884945
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM_skin.json",
+      "sha256": "6e8b20da1713b85197fd470f2df23cf6212d067c8c586a11a412e9f5f8e3dcd3",
+      "bytes": 32296880
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM_skin_lod1.json",
+      "sha256": "3b04fce159e467fc71b3921e4fda25a9156dbd5b7fc86e7aa01e7dcdb7ccf008",
+      "bytes": 2207153
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__angled_A_PKM_angled_reload_empty_poses.json",
+      "sha256": "7f746f1658870c61f3d22d0d20937f327cc1d175da02257638ba77a3c4c4f21c",
+      "bytes": 6838028
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__angled_A_PKM_angled_reload_poses.json",
+      "sha256": "7ea0a54d77a97ae5eca3a9ad606b19932b8895add016b3b1abde9293e2cb3fe7",
+      "bytes": 6748785
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__base_reload_empty_poses.json",
+      "sha256": "a582916ed6c7aa0aefdff10c9f47950a8035457b154b6bf5b29576ea052383fa",
+      "bytes": 6836065
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__base_reload_poses.json",
+      "sha256": "f1543296522363d080639c4ca138ed164ff22eec62a697d89ecd68d3044b45c9",
+      "bytes": 6747793
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__canted_A_PKM_canted_reload_empty_poses.json",
+      "sha256": "239d38812d5da61571b48f2b1e1ab6cdae787821c54854e022484b3f260693d5",
+      "bytes": 6838490
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__canted_A_PKM_canted_reload_poses.json",
+      "sha256": "9e3fb5ac76cffb09f73aa253822a3495fab9585fa95b48bbe2e74ca98d20b8d7",
+      "bytes": 6749193
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__prism_A_PKM_prism_reload_empty_poses.json",
+      "sha256": "6a0654f47fdf377b60fc1a317c0936da26c0d27cb3ae8915e99fcf62845404e4",
+      "bytes": 6838191
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__prism_A_PKM_prism_reload_poses.json",
+      "sha256": "e1549d9607b14cb77182bcd0633cea9b4d5c94c114ec9f4dbc42dab648e6c966",
+      "bytes": 6749486
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__vertical_A_PKM_vertical_reload_empty_poses.json",
+      "sha256": "b3c4250c83febbc1be83c2e5479070889e34e4629abe3711cec0d37f0e8a3d38",
+      "bytes": 6838495
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/PKM__vertical_A_PKM_vertical_reload_poses.json",
+      "sha256": "a9a8ec74abf337f14cd12cf13785edbb760242b91378ddc02b45b0fa53845c8e",
+      "bytes": 6749691
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/QBZ191_glove.json",
+      "sha256": "281440a5d00c27eea94f31d4da2f3bbaf1f115b2f27a1b2f128865ad78454791",
+      "bytes": 4073605
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/QBZ191_skin.json",
+      "sha256": "c447e1f0ec1fe308cc497a27b69da639c7191907e81215429e7a9e52a30774fa",
+      "bytes": 32339135
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/RuneSword_glove.json",
+      "sha256": "626b8708b8285b78cccf5961c69cd90e606d4a9047f709e31e29a275bcdb675b",
+      "bytes": 4074096
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/RuneSword_skin.json",
+      "sha256": "9733f709b00671d22ffa3ebec804ea76c499768ef04c756c088a8343753ce55f",
+      "bytes": 32340757
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/SVD_glove.json",
+      "sha256": "df3be54ac87bbd87495dea929f1d4a1fa9c8f4908bf613a9211631a199b5f648",
+      "bytes": 4073393
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/SVD_skin.json",
+      "sha256": "14290c526db091467838a22d6ceb42d0746739b8529a75cdae728b5e5b49ba87",
+      "bytes": 32339040
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Traversal_glove.json",
+      "sha256": "044218e3374f40638ae6d16e73f7850efdcf195d31126cd0e0c38a2ab79a1731",
+      "bytes": 4073615
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/ClearanceReview/Traversal_skin.json",
+      "sha256": "5cb6aed815c2e4129618ccbbbc4363e9a2c2dcdb0f9c806575f26aecc5e620d2",
+      "bytes": 32339145
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__angled_A_A762_angled_drum_reload_empty_poses.json",
+      "sha256": "92c80b7f04828ea3de89a9fd283d9285bc3de9911cc67d6988e9d596b99a4d73",
+      "bytes": 1813544
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__angled_A_A762_angled_reload_empty_poses.json",
+      "sha256": "15e7e4bccd4af6c77137333dd24a3b3c9eebe0ff904c2bf59bb14371b0a42c62",
+      "bytes": 1813826
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__base_A_A762_base_drum_reload_empty_poses.json",
+      "sha256": "a2171c78a86a44106eced1ca731903f6bace1f404dba080a29f33b327ea72274",
+      "bytes": 1811972
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__base_reload_empty_poses.json",
+      "sha256": "a990a9dcde2510879ed3208138acd26c5c1ead35708dcad111f2ec42824650c2",
+      "bytes": 1812070
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__canted_A_A762_canted_drum_reload_empty_poses.json",
+      "sha256": "37ca60bfe513874b0dc7dfe4f0ddad7d65e442416fa2cb3aa91d506bb86da7d2",
+      "bytes": 1813772
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__canted_A_A762_canted_reload_empty_poses.json",
+      "sha256": "e5a66f86e69fcb7abd37154cba7bef3043a7477098aa9bcba763270ae8eed37e",
+      "bytes": 1813802
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__prism_A_A762_prism_drum_reload_empty_poses.json",
+      "sha256": "460968851aae09f82a4a6a2aafbb8849cffa002ee0b0be6521d5639216533cf9",
+      "bytes": 1813266
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__prism_A_A762_prism_reload_empty_poses.json",
+      "sha256": "728d791214c262e400187ddf55eb1c786672c4cc3ce594980c11ae20ed3c646e",
+      "bytes": 1813359
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__vertical_A_A762_vertical_drum_reload_empty_poses.json",
+      "sha256": "20c22885b82c500574bcd335947bb1091b36419cfd2ac62bfd4bb7707caf8786",
+      "bytes": 1813221
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/CuffShoulderClearance/A762__vertical_A_A762_vertical_reload_empty_poses.json",
+      "sha256": "0a4f5c34e16f65c3041b71ca3e10917f5339b3a2291d611b9b5565e926150f63",
+      "bytes": 1813442
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__angled_A_A762_angled_drum_reload_empty_poses.json",
+      "sha256": "ff5410de6d6efa0502ec67a2d9bad43975cf6eccafe1e3540734e2a8a0b834f8",
+      "bytes": 1813738
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__angled_A_A762_angled_drum_reload_poses.json",
+      "sha256": "66539387f9984d4ba6f91281b5c2240914f47b54b39bf6b37fa7607d2c48bd6a",
+      "bytes": 1401519
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__angled_A_A762_angled_reload_empty_poses.json",
+      "sha256": "d450ee7751390733eca1d1f89f719a398dd73331aeb9ca2671170bf6a1669d3a",
+      "bytes": 1813861
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__angled_A_A762_angled_reload_poses.json",
+      "sha256": "4587ae85852f551a27b3cf36633c42ce07bd4405c9765d095a3f9813a94f3ec7",
+      "bytes": 1401676
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__base_A_A762_base_drum_reload_empty_poses.json",
+      "sha256": "d93c1d70c639239e20fb2f93e606499de2bbbcfdfc3abf6af50dd25ae62a73e0",
+      "bytes": 1812026
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__base_A_A762_base_drum_reload_poses.json",
+      "sha256": "74450288c15584e012ed80306b23ca06060cc82855761de076754604cffeaea2",
+      "bytes": 1400031
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__base_reload_empty_poses.json",
+      "sha256": "9d4f8b6475ed354d4a19d66118e1b0949d96ba0da2e915f2d2645276d3637b2b",
+      "bytes": 1811966
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__base_reload_poses.json",
+      "sha256": "5c1c901698c95703f20b4186921cbf4f782cbc4883ec440fc6bfbaacbdb8d9f2",
+      "bytes": 1400239
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__canted_A_A762_canted_drum_reload_empty_poses.json",
+      "sha256": "d810b8e5d877617966eb7163b42dc730b69584bcd0a4341365a70b9bef18655c",
+      "bytes": 1813903
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__canted_A_A762_canted_drum_reload_poses.json",
+      "sha256": "9bf2f6d239b608600e7695821a1d6588132cf288d5f19dc68e4f32c7755e5eb0",
+      "bytes": 1401701
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__canted_A_A762_canted_reload_empty_poses.json",
+      "sha256": "aab3e84eb437978bd09c96145b6765b7e3c35131ad01dd18feecbefa023312e1",
+      "bytes": 1814005
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__canted_A_A762_canted_reload_poses.json",
+      "sha256": "68e7fa395c3b1ad2ee6b0b7a1e2e40d8b1c6b0efa32809b083e615cb8f735538",
+      "bytes": 1401920
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__prism_A_A762_prism_drum_reload_empty_poses.json",
+      "sha256": "71b425d482dc9d1105a51c13cfe16390b37fcf37ff471b551d70dcbe65e76c76",
+      "bytes": 1813418
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__prism_A_A762_prism_drum_reload_poses.json",
+      "sha256": "b6b0bdfde9051a8cbd7e672d605c810d2120d190d117f4d8a6e12c6e6b15a868",
+      "bytes": 1401318
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__prism_A_A762_prism_reload_empty_poses.json",
+      "sha256": "c663bc31001504c6ace5decdcdd3b4f999d3c9f01e0d42893452e3016a18fcd2",
+      "bytes": 1813443
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__prism_A_A762_prism_reload_poses.json",
+      "sha256": "c092f893f1d77f55396ce2165c1251f4f2ac52c2bd2b4bfe3626850a0b1799a1",
+      "bytes": 1401381
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__vertical_A_A762_vertical_drum_reload_empty_poses.json",
+      "sha256": "a631fa7ff915953ecc3b72fe20970b0722d304fb2bdfdd19ab242399bcce7e34",
+      "bytes": 1813435
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__vertical_A_A762_vertical_drum_reload_poses.json",
+      "sha256": "bbd657d8904bfb278e8c04198b341bc3d079b70ca8522ef5847f29c8fba015a4",
+      "bytes": 1401318
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__vertical_A_A762_vertical_reload_empty_poses.json",
+      "sha256": "c795ad1cd04da356873ab767669e0bb318cceb95408988a6139b165a5ca0688b",
+      "bytes": 1813486
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/A762__vertical_A_A762_vertical_reload_poses.json",
+      "sha256": "8c3c8274ccebbc816ede1a4267242c11dfec1f11a80dd8842c9e78ba8422db24",
+      "bytes": 1401411
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/M4__base_reload_empty_poses.json",
+      "sha256": "f42fc6575501c39c99ed3a17f9f96dc68b00d89d41b3cbedfbacc6fcb52dbcad",
+      "bytes": 1145883
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__angled_A_PKM_angled_reload_empty_poses.json",
+      "sha256": "ee49a14ee6512c3c8b546f6c3594a3e9d7bc425ebd5ee533ac898261abc6fc52",
+      "bytes": 6838099
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__angled_A_PKM_angled_reload_poses.json",
+      "sha256": "b43922855f5a5d0fca067ad1c3070865f0b0929d1fad78553c594599bfbfa725",
+      "bytes": 6748954
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__base_reload_empty_poses.json",
+      "sha256": "8343e5e367d130cb1b3d0beeb795e96dc139a0d1c7811aff1b3d6a0e3f58ef3c",
+      "bytes": 6836100
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__base_reload_poses.json",
+      "sha256": "38ac17edec71d28ae10c93804727ef362407a67d8d0e9c8ccede053015c45e24",
+      "bytes": 6747810
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__canted_A_PKM_canted_reload_empty_poses.json",
+      "sha256": "f02333508baffc80d66092ee8a9d6035bf0fbc9d242571bb5d0132df02c72851",
+      "bytes": 6838537
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__canted_A_PKM_canted_reload_poses.json",
+      "sha256": "9a489b2f4f6e331836f617a7214b0268b66d3c2d559a9e33dfc66d808edad14a",
+      "bytes": 6749259
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__prism_A_PKM_prism_reload_empty_poses.json",
+      "sha256": "05e06b75680ceabbacea2fc2e3ec8b495e7baa8fc257f699d1208d7d3fbb8296",
+      "bytes": 6838237
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__prism_A_PKM_prism_reload_poses.json",
+      "sha256": "1d3b9b8b4e21557eec3245f6aa502bd866a4e3ac7445da98895adcd4c4a61ff1",
+      "bytes": 6749515
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__vertical_A_PKM_vertical_reload_empty_poses.json",
+      "sha256": "1b7ce93c30f464068ed35e2c0b06006b0e30906fed28a9e7ecd54e4f0b7e7d98",
+      "bytes": 6838532
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FingerClearance/CorrectedPoses/PKM__vertical_A_PKM_vertical_reload_poses.json",
+      "sha256": "5bdf335ef56c819a5a1ff9b45e89bba75d7c0fcaa3e2baf7f756a3b587cf0c60",
+      "bytes": 6749801
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/A762.json",
+      "sha256": "ddca0c9830a479980d8a8ef7ae6052bf93d8a01c03969c717e3c37b15696c69a",
+      "bytes": 14762723
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/AKM.json",
+      "sha256": "c1528b17a2f1d1f53ff519a809588a0f47edddc4f59e0ac1df1e805ba603b264",
+      "bytes": 14763519
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/ASH12.json",
+      "sha256": "696dac92f2afe7adbb7bf1f5834bd8a49995a961e9ffc7ec07a69980fa3cc625",
+      "bytes": 14822293
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/Axe.json",
+      "sha256": "02a60ac0b3ca6d18a1122daacce162a864e13fde782ed610260861ccedba3994",
+      "bytes": 14762719
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/Body.json",
+      "sha256": "1d641fafa68127cd9a9cd0ef977b62f03213848a85ad70f923a9868abcead14a",
+      "bytes": 5934851
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/Bow.json",
+      "sha256": "4a8ca951523c2eebddd3a8fcbb1504350b1e5435af5786f464ed431908d0314c",
+      "bytes": 14743104
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/DW715.json",
+      "sha256": "fadc0cd93d66cbf91f69bf3944ade20e3917e8c50b0c213325811f2730cc1e23",
+      "bytes": 14771088
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/DW715_l.json",
+      "sha256": "8f01fcec1be3d1d28184c1ea391575ba114ea524093e3901085dd153d6e62567",
+      "bytes": 7401940
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/DW715_r.json",
+      "sha256": "aea0d713068481dbce56c29687ffcf24d8fa50ae80abc1cb217203472cb8f7fb",
+      "bytes": 7387583
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/FrostArms.json",
+      "sha256": "c25358a77e2a74cbb57233f5eececefdace6e9473f5c32bc978ba958c9db440f",
+      "bytes": 14763416
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/FrostSword.json",
+      "sha256": "b594e4021dbbf4809106076fc49540318e92759909fd2c1a33c34326cb81cdc0",
+      "bytes": 14763426
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/M16.json",
+      "sha256": "5002a3b943ec8ac4c512bb2e895bd8411d60718472fa813d6d0cc72067c779ec",
+      "bytes": 14850763
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/M1911.json",
+      "sha256": "9d0a0b6caee5dd6981bea81c8246dd1d91cf13451d17543cce2234d1b26abf02",
+      "bytes": 14766148
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/M1911_l.json",
+      "sha256": "56edc418044c005e53cf74990e0ed9972c0b668b556dbf27e9d0d3ae46c84840",
+      "bytes": 7397000
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/M1911_r.json",
+      "sha256": "a9c04cdc8616fa3d0d50dfa2c06b36bd43cf43b6b22d141d0a8146d0e3990cfa",
+      "bytes": 7382643
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/Pickaxe.json",
+      "sha256": "0bffd2481a27f724083fdbb8eed4b696d6bf0ff02cf6665f39fe91fd6adbcc19",
+      "bytes": 14762761
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/PKM.json",
+      "sha256": "1f0a190da75037386a367c343132485a20d5bde216c7f7c187d1f347a5ef96a1",
+      "bytes": 14709314
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/QBZ191.json",
+      "sha256": "ef223d250ed12b7a318f636269ddd9076d352e98d86396dc5cd21e30be2a4ab2",
+      "bytes": 14763548
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/RuneSword.json",
+      "sha256": "7b4d1bee54ba14533377bc10fb39dd8f6e9da0d4226a3fc18d24099edb86f767",
+      "bytes": 14763416
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/SVD.json",
+      "sha256": "bef80d76cf5a6dd1eb1f542aa21958408a03b57090cca9cf242333c7cc688098",
+      "bytes": 14762936
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/FullShell/Traversal.json",
+      "sha256": "40e2cb2714651615011851bbcb0f199f56c98c0b02722c1b6f71f52dc69afc69",
+      "bytes": 14763579
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/A762_review.json",
+      "sha256": "1b8970cb9cfeea636d668f31080db8c277238f93ed83c5f2f7d76ee4d314e999",
+      "bytes": 24265588
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/AKM_review.json",
+      "sha256": "7d36fc829ef4a3e2ebeb999d4dd537f065c1bbfe177fb1bb255e6fca1e8e5a27",
+      "bytes": 24264512
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/ASH12_review.json",
+      "sha256": "da0512a725c96254e987c7e6348fc651889f17e49d99eac276c5ef8191621540",
+      "bytes": 24265852
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/Axe_review.json",
+      "sha256": "85ce1f74977bc77e53578b3f2e5e881cd926e0ce1ae852252111bdeab34ef4c0",
+      "bytes": 24265587
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/Body_review.json",
+      "sha256": "bb5450258443d36e5acc6591706359811267654d039348f1fd79b1f96119bc60",
+      "bytes": 54263471
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/Bow_review.json",
+      "sha256": "abd6a3c6bc73b6467f6f7901eac214fe8779d6231258e91385c3b0c676fad156",
+      "bytes": 23629527
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/DW715_l_review.json",
+      "sha256": "9176f1f73ccf9fa1133878947e447578c3754f4b9ceec8a90a26f390821da1a2",
+      "bytes": 12161066
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/DW715_review.json",
+      "sha256": "7888bbc7c3c64debe47d37a81fbc1cd00aa4b7697cacf4fde5bc4430b1a6fd44",
+      "bytes": 24272075
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/DW715_r_review.json",
+      "sha256": "1d8670d42f1924183f87203b6a98c52ecd357b2c99c7b426fd1502cc092a464f",
+      "bytes": 12104627
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/FrostArms_review.json",
+      "sha256": "7399cf6fde816f4acd7cd702a83b42c4ea94827c7b597b460c454706f684fda5",
+      "bytes": 24266266
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/FrostSword_review.json",
+      "sha256": "7d8384fe5f90bb9200345e3a92b8d8c51a78a668ce65994ebfcef9ae82ad018d",
+      "bytes": 24266273
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/M16_review.json",
+      "sha256": "d5a677b1099615aa4f6230029700f55a334ced37e2041826e057978e5b4d2232",
+      "bytes": 24270087
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/M1911_l_review.json",
+      "sha256": "6541ed855375641ce35eee92a32e4f1029c38d820465eaf178da2f22f15bb6bc",
+      "bytes": 12156126
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/M1911_review.json",
+      "sha256": "20502440ccb0019bc11cd1d18f5f9eaa71f02d24b6f6c0cb81c9a6bc54af445b",
+      "bytes": 24267135
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/M1911_r_review.json",
+      "sha256": "2f25ef00f142b7fb2827251503aa6ade630198b552035393a6a58690c6ff6b5f",
+      "bytes": 12099687
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/M4_review.json",
+      "sha256": "19cfe4b66770c842f885ae62ccdf18c286188a7cb52f138e4b9ef44d81a57d90",
+      "bytes": 24264505
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/Pickaxe_review.json",
+      "sha256": "a9e2ba5e8a7cf2ce27558960edf5414dd725d46e37ecd1525975f5c31d2bdfbf",
+      "bytes": 24265617
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/QBZ191_review.json",
+      "sha256": "31303ed6f14de86a2bf376a4108190c7544b616be43faa6df0d5081bb5b37574",
+      "bytes": 24264532
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/RuneSword_review.json",
+      "sha256": "85707011f315e62e31c97262afcb699fee777d51b90b3a64f180624df429f842",
+      "bytes": 24266266
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/SVD_review.json",
+      "sha256": "801bdd4a93cdc1bc1190ff54e4fe125e9698818df861cf7c23de206f1b6266a1",
+      "bytes": 24264972
+    },
+    {
+      "root": 1398,
+      "relative": "SourceAssets/ModularOutfit20260926/FingerlessHuntV2/SkinCoverage/Traversal_review.json",
+      "sha256": "8f453702b68077b5c9ab13e8a7c2e50c3f018a986286b406945f3df8f84afc24",
+      "bytes": 24264554
+    }
+  ],
+  "entry": "rebuild.py",
+  "inputs": "Project-relative current SourceAssets JSON files"
+}

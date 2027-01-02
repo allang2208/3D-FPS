@@ -1,0 +1,78 @@
+{
+  "id": "WRT-TARGET-R01",
+  "inputs": {
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/FBX/SM_PracticeTarget.fbx": "92f6732e07d4732a2cbcba43d2fa78210221d0f5359a926bbb806b3fb66ae2b5",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_BC.png": "0795ed4a3363a3e3816d68638859a8d746258d8ce87073489948376fe9390778",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_N.png": "2a9875b3e70848f8d7ec2bea313cd2e4ea436e4870835affb8d97e80172a412c",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_ORM.png": "8cc3e4d4636f35daf0a2466718360ab7690f9fa4cee2a6e5141420b7d30f1e05",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_BC.png": "70239e51dcbe328d3d5062a21242dc045e338b279102bf85f2d7da682568b686",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_N.png": "76695d2d31307e29ad32d861c26eea63ff3b41a6e7ebc17818247b2d86af6b1f",
+    "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_ORM.png": "055a4801893d24f5023d16e9b06022e3b317c69446bdeac8d576fbd29cbfbac9",
+    "FData/Content/Props/PracticeTarget20261002/SM_PracticeTarget.uasset": "2fd19feb178b3d64a5040ad5d065fd550b6e610f4d1230a923a5253c506359e7",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "FData/Content/Props/PracticeTarget20261002/SM_PracticeTarget.uasset"
+  ],
+  "modules": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py"
+  ],
+  "model": {
+    "fbx": "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/FBX/SM_PracticeTarget.fbx",
+    "editable": "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/PracticeTarget_And_WashBarrel_AAA.blend",
+    "triangles": 17520,
+    "materials": [
+      "/Game/Props/PracticeTarget20261002/Materials/MI_PracticeTarget_FaceAAA",
+      "/Game/Props/PracticeTarget20261002/Materials/MI_PracticeTarget_StrawRimAAA"
+    ],
+    "textures": [
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_BC.png",
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_N.png",
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_Face_ORM.png",
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_BC.png",
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_N.png",
+      "FData/ArtProduction/SourceAssets/Props/PracticeTarget20261002/TexturesAAA/T_PracticeTarget_StrawRim_ORM.png"
+    ],
+    "sourceReceipt": "FData/ArtProduction/HillsForestPath/VillageLayoutV2-R1/six_fixes_receipt.json",
+    "entry": {
+      "asset": "/Game/Props/PracticeTarget20261002/SM_PracticeTarget.SM_PracticeTarget",
+      "nanite": true,
+      "min_cm": [
+        -67.5,
+        -62.5,
+        0.0
+      ],
+      "max_cm": [
+        9.59,
+        62.5,
+        200.63
+      ],
+      "reused_up_to_date": true
+    },
+    "roles": [
+      "Project/Source/FPSGAME/Props/FPSPracticeTarget.cpp",
+      "Project/Source/FPSGAME/WorldGeneration/VillageDivisionDressing.cpp"
+    ],
+    "fbxSHA256": "92f6732e07d4732a2cbcba43d2fa78210221d0f5359a926bbb806b3fb66ae2b5",
+    "blendSHA256": "32c7a70adb27e23e113093b43046adb26cd58527e9758809e16c08f1695d700e"
+  },
+  "official": {
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/SM_PracticeTarget.uasset": "2fd19feb178b3d64a5040ad5d065fd550b6e610f4d1230a923a5253c506359e7",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Materials/MI_PracticeTarget_FaceAAA.uasset": "5788eba096efef58e607835545be31dfa25d9df8312a6534ce9b75999de31dab",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Materials/MI_PracticeTarget_StrawRimAAA.uasset": "5ab6f318b52ba53c08711496f99ff8425b31771938dbfbbef8c3f84602f8f6ef",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_Face_BC.uasset": "d967c3321fc06e9a3674e3590d22dab2974f521cf7b0e826c89fac1f72859584",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_Face_N.uasset": "f00877c35d53dc77d17b23b9979941821fd6586820cde4ce93f54b31ad4ff781",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_Face_ORM.uasset": "48e2db746896bd07465ebcc77b3715a81d6cfca7a8b5947ab97c33cf60389873",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_StrawRim_BC.uasset": "8ff60eeb3f4305c6db1d8f23e85e8b16e096b6c85c1f3c3019424b8e4154d965",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_StrawRim_N.uasset": "6116a75256471b5898ac2b1688a886b02eef1740cf3cf4db230161d02f2dd670",
+    "F:/FPSGAMEData/Content/Props/PracticeTarget20261002/Textures/T_PracticeTarget_StrawRim_ORM.uasset": "812711422957d59696312b5862e2c53a1d1dedd2882d46938accf04bdaf08581"
+  }
+}

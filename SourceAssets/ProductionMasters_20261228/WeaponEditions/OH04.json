@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "OH04",
+  "definition": "ue_wooden_torch",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/OH04.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH04/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "4b2fc8f73c58989c7ac12d1e5ae21e0ace19f133e9ed51e26099d12bef16432d",
+  "result": "8df26f154336cef1896c3f5df7178fe995d9316b8f1e08b8d4d363289f6cc5ba",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME OH04",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH04/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME OH04"
+}

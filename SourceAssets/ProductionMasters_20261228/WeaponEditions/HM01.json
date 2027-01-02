@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "HM01",
+  "definition": "ue_steel_warhammer",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM01.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/HM01/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "f78c9d0ee1eb44dd068122ecb959cc76d64edc719a95f92b288b788224659d89",
+  "result": "8d6932e479e6c365ea82ec1aff33b2d51a4fd8420348b4f8b50fd2ac911fc600",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME HM01",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/HM01/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME HM01"
+}

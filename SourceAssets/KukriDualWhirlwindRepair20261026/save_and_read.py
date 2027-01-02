@@ -1,8 +1,2 @@
-"""One exclusive UE batch: read active takes, save only V2, read compression."""
-import runpy
-from pathlib import Path
-OUT=Path(__file__).resolve().parent
-if not (OUT/'before-compressed.json').exists():runpy.run_path(str(OUT/'read_active.py'))
-runpy.run_path(str(OUT/'save_all.py'))
-runpy.run_path(str(OUT/'read_active.py'),init_globals={'READ_VERSION':'after'})
-print('DUAL_REPAIR_ASSETS_AND_COMPRESSED_POSES_COMPLETE',flush=True)
+# Archived save_and_read.py for BRN-KUKRI-R01. The original is retained in Originals.zip.
+raise RuntimeError('Historical writer retired. Export independent sources via python -B SourceAssets/ProductionMasters_20261228/Branches69/BRN-KUKRI-R01/rebuild.py Work/KukriExport in a clean directory. No project changes made.')

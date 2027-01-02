@@ -1,0 +1,70 @@
+{
+  "id": "BRN-MUSIC-R01",
+  "description": "地牢与丘陵分别从本地制作工程已保存的原始录音恢复，保持完整长度、音高和采样率，不依赖 E 或 F 旧路径。旧音轨来源和授权沿用原记录。",
+  "inputs": {
+    "SourceAssets/DungeonBGM20261017/Original/dungeon_echo.mp3": "5bdfc79575b3cf455e3e6bcfdb069322c4079e614e1fbca4ab751431e1f50c1e",
+    "SourceAssets/HillsDesertBGM/Original/旷野慢风.mp3": "991fddcf53e6b9ca033c95737ec53ac4a95f3882167d9a4fad01400c6587d918"
+  },
+  "bindings": {
+    "/Game/Audio/DungeonBGM20261017/S_DungeonEcho": {
+      "sha256": "d3137c59abc25725aaded38bc64ab93e2f179565b557983298b70d7a6f0f5d33",
+      "bytes": 23787315
+    },
+    "/Game/Audio/HillsDesertBGM/S_HillsDesert": {
+      "sha256": "c23384ef27a84a341354c2254caf7caa5bda06bb60f2cc3db57bccf9104eccbd",
+      "bytes": 18668023
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/FPSGAMEPlayerController.cpp": {
+      "S_DungeonEcho": [
+        2035
+      ],
+      "S_HillsDesert": [
+        2037
+      ]
+    },
+    "Project/Source/FPSGAME/WorldGeneration/HillsTavernAudio.cpp": {
+      "S_HillsDesert": [
+        881
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "audio": [
+    {
+      "mode": "music",
+      "input": "SourceAssets/DungeonBGM20261017/Original/dungeon_echo.mp3",
+      "master": "SourceAssets/DungeonBGM20261017/Audio/S_DungeonEcho.wav",
+      "wave": "S_DungeonEcho.wav",
+      "package": "/Game/Audio/DungeonBGM20261017/S_DungeonEcho",
+      "sha256": "2b2749a2677fb15b9ee084f48ae29c3ea4abbbf57d07f67cde2c339a76b96896",
+      "settings": {
+        "looping": true,
+        "compression": "BinkAudio",
+        "quality": 80,
+        "loading": "PrimeOnLoad",
+        "group": "Music",
+        "virtualization": "PlayWhenSilent",
+        "provenance": "SourceAssets/DungeonBGM20261017/provenance.json"
+      }
+    },
+    {
+      "mode": "music",
+      "input": "SourceAssets/HillsDesertBGM/Original/旷野慢风.mp3",
+      "master": "SourceAssets/HillsDesertBGM/Audio/S_HillsDesert.wav",
+      "wave": "S_HillsDesert.wav",
+      "package": "/Game/Audio/HillsDesertBGM/S_HillsDesert",
+      "sha256": "2b041ad657eec2db972f1db13bb8518df11b14f9b44cdadf72b16e5bd2c1f1be",
+      "settings": {
+        "looping": true,
+        "compression": "BinkAudio",
+        "quality": 80,
+        "loading": "PrimeOnLoad",
+        "group": "Music",
+        "virtualization": "PlayWhenSilent",
+        "provenance": "SourceAssets/HillsDesertBGM/provenance.json"
+      }
+    }
+  ]
+}

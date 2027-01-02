@@ -1,0 +1,23 @@
+{
+  "id": "SD-HEDGE-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 树篱迷宫场景 · D:/FPS3D/FPSGAME/SourceAssets/HedgeMaze",
+  "scope": "按各房间、布局和场景构件追溯制作源，复用已有怪物和特效登记，排除音轨。逐分支登记现役输入、消费者与恢复方式，隔离复建并从正式入口复取。仅双盘核对后的退役件可清退。",
+  "locations": [
+    "D:/FPS3D/FPSGAME/SourceAssets/HedgeMaze",
+    "F:/FPSGAMEData/ArtProduction/HedgeMaze",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze"
+  ],
+  "recipes": [
+    "layout.json",
+    "recipe.json",
+    "surface.json"
+  ],
+  "entries": [
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/reproduce.py HEDGE official Work/SD-HEDGE-R01-Author",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/surface.py HEDGE official Work/SD-HEDGE-R01-Geometry",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/layout_build.py HEDGE official Work/SD-HEDGE-R01-Layout"
+  ],
+  "producer": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/README.md",
+  "reuse": "R1 与 R2 分别保留原始建模、材质和交付约定，R3 使用 R2 材质。断翼鸦庭 R2 遮蔽输入沿用 R1。早期布局回执与独立发布回退点未认定可删。46 条旧 Meshes、V3、V4、V5 导入位置未找到原始文件，均不在当前主题地图的直接包导入中，编辑网格可独立导出。禁止据此推断无动态消费者。另 24 条指纹变化，20 条顶点数及位置近似吻合，4 条不吻合，保留外部版本与正式包。",
+  "evidence": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/stage-official.json"
+}

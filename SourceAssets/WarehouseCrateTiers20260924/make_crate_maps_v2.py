@@ -1,4 +1,4 @@
-﻿"""Regenerate the five crate surface/normal map pairs with a quality pass (v2).
+"""Regenerate the five crate surface/normal map pairs with a quality pass (v2).
 
 Diagnosis from the in-game screenshot: v1 maps read as "static noise" 鈥?too much
 high-frequency amplitude, no directional structure, and the material graph ignored
@@ -19,8 +19,10 @@ from pathlib import Path
 from PIL import Image
 
 HERE = Path(__file__).parent
-OUT = HERE / 'Textures'
-OUT.mkdir(exist_ok=True)
+import uuid
+OUT = HERE.resolve().parents[1] / 'Work/WRT-CRATES-R01' / uuid.uuid4().hex / 'Textures'
+OUT.mkdir(parents=True, exist_ok=False)
+print('New textures:', OUT)
 SIZE = 2048
 
 def rng(seed): return np.random.default_rng(seed)

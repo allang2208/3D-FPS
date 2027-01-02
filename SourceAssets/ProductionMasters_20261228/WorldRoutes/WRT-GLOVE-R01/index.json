@@ -1,0 +1,658 @@
+{
+  "id": "WRT-GLOVE-R01",
+  "name": "装备资料 · 钢甲和硬壳手套",
+  "count": 108,
+  "logicalBytes": 2133254454,
+  "members": [
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/DW715_motion.json",
+      "sha256": "accd1b937e7697ef04f98afc600e4b9601222aa7bf3c1dffa9a67f792ff1b17c",
+      "bytes": 3898911
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/M1911_motion.json",
+      "sha256": "cdf92da9d49ef0439dad7789d2427667e51a34ea57ca40ef5a2d887c2d14961a",
+      "bytes": 1296974
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/M4_motion.json",
+      "sha256": "687f37bbb11332bc3ab150367afb26f3b83bd5aead5f6bd6c8f5258b203886a4",
+      "bytes": 2198452
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/Candidate/Authored/DW715.json",
+      "sha256": "f8451ba0166bf34d0ffcfd8ffc15e334d9628bf0ce31a8e98c78ce92f1152dd6",
+      "bytes": 34704687
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/Candidate/Authored/M1911.json",
+      "sha256": "2a1355080062d1ef26d7f284f8c22100a9d6c533c177f180150d339131cf5577",
+      "bytes": 34699740
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/Candidate/Authored/M4.json",
+      "sha256": "f33005de7cc68bfb507bfd9badc97cb0034ff24f7983b38d0fb375ddca94ab52",
+      "bytes": 34697094
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/ArticulationSolve20260928/Candidate/Master/M4.json",
+      "sha256": "da1fc392c7c4e82bd20740f82b105e1d9882520346a2209fd99a6fdea524f6fc",
+      "bytes": 66142433
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/A762.json",
+      "sha256": "bab6ffa6357b59d60c365a12eaa16be3c07f0e4ebaaf772f04bb2cb9cc400528",
+      "bytes": 56333719
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/AKM.json",
+      "sha256": "68f99efc4961559edf678e6b30ca00748e9490550c768a30889a0a051dd5f39a",
+      "bytes": 56333194
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/ASH12.json",
+      "sha256": "eae5764890dc761d5676bd5f2ef4a998e847a87173e97e39525822af3e29386f",
+      "bytes": 56429414
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/Axe.json",
+      "sha256": "02a2002f74a285326a4c6eae38a2ca9d9a58b43f0ce9d0869b0f6b741fb4d713",
+      "bytes": 56333742
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/Body.json",
+      "sha256": "e5922c641a29d0cc01f4c0b6f6fa62e9a302aaa9ec36a6dccad71258c940c9c2",
+      "bytes": 56361811
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/Bow.json",
+      "sha256": "fbb03ad3f1155c4a4c08817a21468e0691dbf7da434b6cdc08074e802385095b",
+      "bytes": 66973336
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/DW715.json",
+      "sha256": "e971b7935a552870a20372008b2f0ee5861b3ad2ddebee4715cb8416e311d57b",
+      "bytes": 56340780
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/DW715_l.json",
+      "sha256": "c152e2f468133baf5dfb5a8625d9f78f4f3b7f080fd1a3bb2081ad8951001498",
+      "bytes": 28169298
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/DW715_r.json",
+      "sha256": "f5362a4e647ac5525169f8e455875dd354362f51aa6d54134e0cd0b7be6a8ca5",
+      "bytes": 28146293
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/FrostArms.json",
+      "sha256": "e59c0a441cf79c137c3118c7e393db1ce2acd556439e195c0187a807123c4ed8",
+      "bytes": 56334429
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/FrostSword.json",
+      "sha256": "201a1b2250bc9ac128c84203a3732aa6bce615bf31a626c8a3ed82758c1ff0ac",
+      "bytes": 56334436
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/M16.json",
+      "sha256": "a3a300f0e9812fc76d3adb3a3094aaaff3122fde8984d0d767f02a1860c4b74f",
+      "bytes": 56436754
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/M1911.json",
+      "sha256": "dda95759d25b3c001e505a7541c451c89b0d6b3423a387428a5f588837f5b07b",
+      "bytes": 56335833
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/M1911_l.json",
+      "sha256": "2b3ecbe068ce0726ea85119fc6f01fa1f7655ee7162d9a21aa7242d193273671",
+      "bytes": 28164351
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/M1911_r.json",
+      "sha256": "e34770668b64b8361f65a3fa29fa673834df2e135cc1dd635427356f975a4cd2",
+      "bytes": 28141346
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/M4.json",
+      "sha256": "373da84c713dc99f9ce8810c36f312b18ebbed048d21938bdf7373a4f590a45d",
+      "bytes": 56333187
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/Pickaxe.json",
+      "sha256": "233dcd81e385cc0ab884831e8bc475ec5a37acc8d3bf1e6e54095a766cd420e9",
+      "bytes": 56333779
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/PKM.json",
+      "sha256": "329efb13d389726d18d47bd029a5fe38355b72c2e16b6f19f61ba73f52a64b5b",
+      "bytes": 56329636
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/QBZ191.json",
+      "sha256": "c104bc735fa59bcb3e4be6aab98e89e381174f9e4891e3b75776ec8be991625b",
+      "bytes": 56333225
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/RuneSword.json",
+      "sha256": "5e4f51046e82727ae2aec2a8be4dd2ce7638c4e500cf46085fb4607a8b9149c8",
+      "bytes": 56334429
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/SVD.json",
+      "sha256": "322afb1581f3c02855992f796d4cdae7f560ccf0628eb0d412552389716b3f1f",
+      "bytes": 56332539
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Authored/Traversal.json",
+      "sha256": "5ac00eea787c8a8f51f1eac03a2e01069d253f5d0d276952927e6f91b18d1867",
+      "bytes": 56333236
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/BeforeHandBackFix/Master/M4.json",
+      "sha256": "5442fd8fa4dd046755dc886ad6205a87a219bcd68ddcda912901c61569343e9e",
+      "bytes": 38152802
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/GripFix/DW715_saved_before.json",
+      "sha256": "48367deddd0e9143272de4cc00a19986768a6633467e13d1d85caeae18761bfa",
+      "bytes": 4491226
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/HandBackDiagnosis/Candidate/Master/M4.json",
+      "sha256": "5d65c00679b5f74b7311fcb60c55e221a56ff4777d6f0e3213a043f25333d22d",
+      "bytes": 35818944
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Master/M4.json",
+      "sha256": "4de7e0956d3ea55fb9577d9653484262ad02415d2c86be28cdef805a40013df8",
+      "bytes": 106114175
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/A762.json",
+      "sha256": "7e8f4427ab33c5a752f35f9f29cdb59032886ab3d4164868604c392e07dc6205",
+      "bytes": 10080458
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/AKM.json",
+      "sha256": "6c87887484fcfbf3b8e8d8dd67e3557cac6ffafad6af5d85a2518636eaba7295",
+      "bytes": 10079522
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/ASH12.json",
+      "sha256": "bc4576131fd96dd9584897568db55ca3874a4aab0c03039ce390faea7cc3a319",
+      "bytes": 10083477
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/Axe.json",
+      "sha256": "810fba46dc6a5e8c38af6d416747d7c1fe74a1e2dfde0cb2fc762a03cb262a53",
+      "bytes": 10080481
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/Body.json",
+      "sha256": "d4f2f186fefd68da8b338ed326bc3efe4d942d6bfba0c078508471b43ac96036",
+      "bytes": 10212968
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/Bow.json",
+      "sha256": "dcb56191292a1d40cae156667ea6af9b7d10f1c7c5726a7df78d53a140400062",
+      "bytes": 20600225
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/DW715.json",
+      "sha256": "d87b0980f36e0e27cf9357f1a5755fc5b50026ce455ead840a23cbc060290d1d",
+      "bytes": 10087108
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/DW715_l.json",
+      "sha256": "4c6f17ebc884869c6e5815b1b9c937750b937e87a3033c70e90447f93488e341",
+      "bytes": 5056964
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/DW715_r.json",
+      "sha256": "4995e4f42bff85e4e4b90e56a59706b64ca6c2acb2bd62f5a541878a231b3102",
+      "bytes": 5046454
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/FrostArms.json",
+      "sha256": "d70aeb2d5f31790c6f5e6b9cf66297595631054b19c8de37e50a70b6739d19d1",
+      "bytes": 10081168
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/FrostSword.json",
+      "sha256": "6f3478b2342568262657b2565d8457684fb2d540dc896b055224ee8998b32815",
+      "bytes": 10081175
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/M16.json",
+      "sha256": "a103a85943c602143cd8f545d2f4712980ea9b22e41a115802dc34756ee46f69",
+      "bytes": 10087219
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/M1911.json",
+      "sha256": "30c82d4738d39a7ac11c93956ec34f7fcda6992934820885a4c04bd595cb2bac",
+      "bytes": 10082161
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/M1911_l.json",
+      "sha256": "522b176f2d33c04e173dcb929d300fda817cb04a415e637f008e3bade1331850",
+      "bytes": 5052017
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/M1911_r.json",
+      "sha256": "4ad6be78551af9c05c8dcd8775991177d23e0303d175e10bb78c2736aba37101",
+      "bytes": 5041507
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/M4.json",
+      "sha256": "c9487489cf06f22bce47893d667fa3ca88c35b1542810b0b92eee0c00370d2f9",
+      "bytes": 10079515
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/Pickaxe.json",
+      "sha256": "eff924ca0e9748104cce29d20e59ddac516a14441f3588904f0a99b19771c52e",
+      "bytes": 10080518
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/PKM.json",
+      "sha256": "4f8d6a74f9b6e3090dbf45bb458683cafbd34ce5451cce0234d43a3bf9b06d53",
+      "bytes": 10076375
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/QBZ191.json",
+      "sha256": "1e0da27b237905071e8ef775cf087064a6ac53518262893fe26812d730601d4c",
+      "bytes": 10079553
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/RuneSword.json",
+      "sha256": "bbceb1d523827a4f0180a271b90329b1d2835268423f691566a2ba7c516d88f5",
+      "bytes": 10081168
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/SVD.json",
+      "sha256": "9640429f5de30fb387cf6e0c7fe55af835903ecac80002536656389169c1ffa4",
+      "bytes": 10080421
+    },
+    {
+      "root": 1370,
+      "relative": "SourceAssets/MetalGauntlet20260927/SteelGauntletV1/Sources/Traversal.json",
+      "sha256": "41dfc5b82c330009ae25bfe07c0a564849426361a463a7129602d86de7201c48",
+      "bytes": 10079564
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/A762_ue_hardknuckle_gloves.json",
+      "sha256": "5d1427e3be5a8a5d54b2ae365ee5bf40e41faf3dc17b615e67e3e4fedaf07ac8",
+      "bytes": 7395270
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/AKM_ue_hardknuckle_gloves.json",
+      "sha256": "87685a4fc21aac2457228aa4867f5ecaaceb7a7dee6ad431f6cd55925bed457c",
+      "bytes": 7395198
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/ASH12_ue_hardknuckle_gloves.json",
+      "sha256": "4376bb49aa77a8327cf82b78c05ca07569da40b024bc32c4dc4b46dbfd25bb02",
+      "bytes": 7397699
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Axe_ue_hardknuckle_gloves.json",
+      "sha256": "d9e18f659c602a2ca57768884317ad3ca53128ddbf4cdbaa42d169787337b70d",
+      "bytes": 7395821
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Body_ue_hardknuckle_gloves.json",
+      "sha256": "c87ca283e591d331731eff1c233f872efa7c9209be62b8b1152a71d4b5187065",
+      "bytes": 6449172
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Bow_ue_hardknuckle_gloves.json",
+      "sha256": "e1a2650841d87ddabe6778b9e2192f4bb20110b8c037b87820b52eeece4a388b",
+      "bytes": 7383543
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/DW715_l_ue_hardknuckle_gloves.json",
+      "sha256": "87ef223d5b3afa4de8c83bb3c0b6326966bf29bc4ce9d2e4338b9306a9c6b0b7",
+      "bytes": 6082514
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/DW715_r_ue_hardknuckle_gloves.json",
+      "sha256": "5cb46d98961ba0dcf5cd700e8d3b82198523bc4fc7155bd970dd46a86a9e4e0a",
+      "bytes": 6081095
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/DW715_ue_hardknuckle_gloves.json",
+      "sha256": "2eacaeeaf732e5fa83011555de820d2dde4b2a09f244899b1b65ca65d20e71c8",
+      "bytes": 7395178
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/FrostArms_ue_hardknuckle_gloves.json",
+      "sha256": "2c51661387d67bfb69494a9294088f96062dcf5e13978409f435686777f51e09",
+      "bytes": 7395303
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/FrostSword_ue_hardknuckle_gloves.json",
+      "sha256": "fbdf3d26c959155387232300d1e9689e601f3903b6e597c2b752aea6e460bb53",
+      "bytes": 7395304
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Jason_ue_hardknuckle_gloves.json",
+      "sha256": "f5a0e7d0f10427b3b7eebd0e0ceb423c1a7e0e44029508102eebbefa99897e16",
+      "bytes": 6535528
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/LMG201_ue_hardknuckle_gloves.json",
+      "sha256": "f1de7d4466e505c534b1440b43cd54911d6ca801462c784c4ca3ee79c90e153f",
+      "bytes": 7262700
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/M16_ue_hardknuckle_gloves.json",
+      "sha256": "bc7fd87fdff30a8d87f0ba87e9dcd7585c2625a25a3b8647229e707290705179",
+      "bytes": 7375876
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/M1911_l_ue_hardknuckle_gloves.json",
+      "sha256": "f15d9a5043bc69f2ffadf8877f8533400205d1317e34ca9aaba21dd7cbd3dfcb",
+      "bytes": 6082514
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/M1911_r_ue_hardknuckle_gloves.json",
+      "sha256": "b8576886799f63813b9cb360d912a03da23f83d690cf77b2a48c64552687c039",
+      "bytes": 6081095
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/M1911_ue_hardknuckle_gloves.json",
+      "sha256": "6bc4ff76368f0330c01dc6071ae827387fa71116e924b2579daf1d054e000354",
+      "bytes": 7395175
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/M4_ue_hardknuckle_gloves.json",
+      "sha256": "37867119668e722aa09b0c5facda9315a2634068b6a8472dd5077454ab488896",
+      "bytes": 7395883
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Pickaxe_ue_hardknuckle_gloves.json",
+      "sha256": "c59cf51c8e624934ed2b8dbceefd7ed2ac276f626d8245bc141bba446e60715c",
+      "bytes": 7395832
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/PKM_ue_hardknuckle_gloves.json",
+      "sha256": "19439b76874e4eb86ccb713b98a9303ef8d9b0fd336256c4f5fc7174a9da59f0",
+      "bytes": 7261708
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/QBZ191_ue_hardknuckle_gloves.json",
+      "sha256": "a244ff54c06f333d094a9ff67efdc6cd7174c4b169f7c590a8f7c364abe20b31",
+      "bytes": 7395177
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/RuneSword_ue_hardknuckle_gloves.json",
+      "sha256": "3d9d98e5066fcc92a273bc5c05b68b991b41a98455a110e6a1cf10ddf7d1ee72",
+      "bytes": 7395294
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Super90_ue_hardknuckle_gloves.json",
+      "sha256": "d92af541f22f7252d04c1adf42db2f4a1dd8f2976ea6fcba10596a063fcbb022",
+      "bytes": 6586497
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/SVD_ue_hardknuckle_gloves.json",
+      "sha256": "f890198b7e9d99b2b791ec9e73b3ac14bda89cbeaae2d8a2ecc72efd466ac5f8",
+      "bytes": 7396023
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Authored/Traversal_ue_hardknuckle_gloves.json",
+      "sha256": "b242b9bf588281e0fc4ed7b7f1b4e061244d47dc33ecfa17cf655d803b55c925",
+      "bytes": 7395218
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/A762_41d74a2a.json",
+      "sha256": "764dd68cbb54f1cd4edb768b7727ee24515082127d56163cab96f8bdd54ab0d9",
+      "bytes": 9274919
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/AKM_a17e5124.json",
+      "sha256": "62bebd4c1d5fd5dbc9a1e9f4ccb042ab4a0a41f37f024002ef3f9e04b467d308",
+      "bytes": 9275220
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/ASH12_3c1d9396.json",
+      "sha256": "fbf4708351a3778c2a0402c0c21c46f2d20063dd722f2338302c43e8a5ea000e",
+      "bytes": 11336542
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Axe_47abd51f.json",
+      "sha256": "a93e0ce7782ea10badb2adaa6c3c3a6ebbbe907c13832f660b30073e6ce38fa7",
+      "bytes": 9274946
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Body_02a3657d.json",
+      "sha256": "141b93e600687fa784b8585d8a5ba242fd4ebe312f68a3d8bd590712da727b9f",
+      "bytes": 8280448
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Bow_8ab77869.json",
+      "sha256": "5e258969b81f7f223ea6a377ec816bc06a24dfd36c8b5b211ce21ba081d540f2",
+      "bytes": 9027471
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Bow_a4847fbb.json",
+      "sha256": "b85f710a0657a65a40e84fbbd9fd62ea94dcdbcf8a8ee1cfced69f8d7278b68c",
+      "bytes": 9037368
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/current_glove_M4.json",
+      "sha256": "28d20966607c5e3da6493947e4c8e10826f4caaa58cd84c77fa1bcec0b0bf3f1",
+      "bytes": 9766818
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/DW715_8c3401eb.json",
+      "sha256": "c75664a458381e40976e689fc03e05d0f43029af5a5f1094f4c7e3ca1ff8b3cd",
+      "bytes": 9282798
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/DW715_l_1059fc94.json",
+      "sha256": "6152f72c96e08a239bc58883c04c9b81baeb74be160e5a6974b833b2a5d1db67",
+      "bytes": 4657527
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/DW715_r_aaf6873e.json",
+      "sha256": "80e0241ef1b9f3fd091e1f8cd3f05ffb8e3554726631f9b1574f515a3a9cd283",
+      "bytes": 4648423
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/FrostArms_1fe8e218.json",
+      "sha256": "6743ff31948fd86c345e0a2a23983d3f5d0e7c2d76ac8efc8d6d659013892cd4",
+      "bytes": 9275609
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/FrostSword_bedb0961.json",
+      "sha256": "9f8536c9852f92897526d9e273155d3cffe9359ed685da58177558cc752c7a14",
+      "bytes": 9275612
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Jason_5b5a780d.json",
+      "sha256": "7cee06ee604f3c189675edc30045f097630095a5ac1edf77e2acee090036ad20",
+      "bytes": 8931234
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Jason_e81d09cc.json",
+      "sha256": "5fc5656353736999a778da4be30d3695948b946b3a8e20ba8282b1dc16376f7b",
+      "bytes": 8930457
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/M16_f0249a33.json",
+      "sha256": "5ab22950e955fe21887a5f746cdc4a58345610468d54f44911300f610b67c3ec",
+      "bytes": 10330412
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/M1911_7a354681.json",
+      "sha256": "618c90370bed442c62d7c8d29aa15a0df9a002c064067066a254579fc9f82eef",
+      "bytes": 9277851
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/M1911_l_74a74457.json",
+      "sha256": "c2917a132af83c8b8b0eec77ee29b2f916c9238d883bf8598c429e5d350e66b1",
+      "bytes": 4652580
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/M1911_r_00ca033a.json",
+      "sha256": "efb565c96d6096cc6d1d24b07661b94b7f2fb9f14e5a3b57ff0fb99cc7da9e98",
+      "bytes": 4643476
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/M4_2d7cb8ab.json",
+      "sha256": "aeb78f98130b1fc0dba9944f54b6dd51b1aae0c4384da4425dbe81c7f5f5e09c",
+      "bytes": 9275217
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Pickaxe_d3864ab2.json",
+      "sha256": "6ab207b9c15b7ab46d13ca6e12c533f611d4324f83843e05e5684df31426d7af",
+      "bytes": 9274967
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/PKM_be251eb9.json",
+      "sha256": "e9c7a6f9ec71f4ccd3ea379083e7c2270dded8eb297c9a15535f3ecf6b584f2c",
+      "bytes": 9193424
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/QBZ191_cd0af098.json",
+      "sha256": "a1114db5636d5406c8247c482821de34ca209f9914701bcdb2998597a7d37489",
+      "bytes": 9275239
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/RuneSword_2fa2e7ac.json",
+      "sha256": "2f6483df7976d68011eadced8c410df9335bada82c558106d80dc26511a03826",
+      "bytes": 9275609
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Super90_1ccb2729.json",
+      "sha256": "56352f66d85d18ee2eb8b93cbe55a20123f118b03ddd48710ad28e0bf4443124",
+      "bytes": 10241460
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Super90_3ca77250.json",
+      "sha256": "4694af5e8d24d25754945dee5928c2a03c6a089de34fdd6462d928eafeb8e056",
+      "bytes": 10243346
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/SVD_c4dece60.json",
+      "sha256": "548f79c04043001b4072f7026bb25577296584d3da3fc704af9919b6c3ced795",
+      "bytes": 9275403
+    },
+    {
+      "root": 885,
+      "relative": "SourceAssets/HardKnuckleRepair20261017/Read/Traversal_978e8547.json",
+      "sha256": "6971fdf4b30db11b3a19060ba7bd773db5316e3e36a93e77d659e82f04196b41",
+      "bytes": 9275238
+    }
+  ],
+  "entry": "rebuild.py",
+  "inputs": "Project-relative current SourceAssets JSON files"
+}

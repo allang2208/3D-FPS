@@ -1,0 +1,38 @@
+{
+  "id": "FW-BEECH-R01",
+  "jobs": [
+    {
+      "name": "Beech",
+      "tool": "cut_tree_sections.py",
+      "delivery": "FellingCut/Delivery",
+      "inputs": {
+        "cut_tree_sections.py": {
+          "host": "Project",
+          "source": "SourceAssets/BeechHarvestOreFix20261110/cut_tree_sections.py",
+          "sha256": "cad0330f7d534250ccb5cb658d36f6f56e6ad6409e00f1ca5580cb64a6245c91"
+        },
+        "FellingCut/SourceTree_A.fbx": {
+          "host": "Project",
+          "source": "SourceAssets/BeechHarvestOreFix20261110/FellingCut/SourceTree_A.fbx",
+          "sha256": "631dcb988570879c2ca1d5d4d0d78e8643667df5f36cbda26b500b883b1b93a9"
+        },
+        "FellingCut/SourceTree_B.fbx": {
+          "host": "Project",
+          "source": "SourceAssets/BeechHarvestOreFix20261110/FellingCut/SourceTree_B.fbx",
+          "sha256": "ad1712c894704cc8ac1f67521cf794a447e4e1735ed8fc1ccf095e1b622ad282"
+        },
+        "FellingCut/SourceTree_C.fbx": {
+          "host": "Project",
+          "source": "SourceAssets/BeechHarvestOreFix20261110/FellingCut/SourceTree_C.fbx",
+          "sha256": "f36f8475d516215aef71cbc870f9f45e9bb86210c0ec267bdb104e88ee4abac9"
+        },
+        "FellingCut/SourceTree_D.fbx": {
+          "host": "Project",
+          "source": "SourceAssets/BeechHarvestOreFix20261110/FellingCut/SourceTree_D.fbx",
+          "sha256": "8ca41d3103c6f901521781226ed3d650bcb34bf4d471f131029cee9d80e677fe"
+        }
+      }
+    }
+  ],
+  "role": "Approved editable inputs for felling sections. Do not import over current packages."
+}

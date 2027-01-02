@@ -1,0 +1,61 @@
+{
+  "id": "FW-CROPS-R01",
+  "packages": [
+    {
+      "filename": "Crops_V3_01_RootCropModels.zip",
+      "bytes": 9395589,
+      "sha256": "cabc037802e43c0371137017c5c4ab11935d00e63d773ebe29a45e98e7c7c001",
+      "crc_ok": true
+    },
+    {
+      "filename": "Crops_V3_02_TomatoWheatModels.zip",
+      "bytes": 9703096,
+      "sha256": "4861a84e905430e92d2fbb5a6a246ea02e152488a431fba3b45445bd8ea0021d",
+      "crc_ok": true
+    },
+    {
+      "filename": "Crops_V3_03_LeafTextures.zip",
+      "bytes": 10735838,
+      "sha256": "0f6532241e229851a05643dc76114e0ef44fbcc7fe5b94e2cca285ddc326d77c",
+      "crc_ok": true
+    },
+    {
+      "filename": "Crops_V3_04_PlantSurfaceTextures.zip",
+      "bytes": 9777039,
+      "sha256": "b9e978f65851808807b40e78594c331e5cea345c1d86901b24faf93a0f1dec66",
+      "crc_ok": true
+    },
+    {
+      "filename": "Crops_V3_05_GroundAndWheatTextures.zip",
+      "bytes": 10914957,
+      "sha256": "71d99070d2c0c134c6d03526cdddbacdb3508b855d29ee2a11070be899d68b6a",
+      "crc_ok": true
+    }
+  ],
+  "inputs": {
+    "SourceAssets/CropsV3_20261022/Receipts/fbx-audit.json": "e77a3132d074c06588bfff9a49849bf1851b4443f68bfda82b6351cf22110054",
+    "SourceAssets/CropsV3_20261022/Receipts/pre-engine-fix-ue-render-basis.json": "1edc4b2a2ecda5cca5ec3af78a0ce46349c26e5645f23ea11f7c2cf7572a75e9",
+    "SourceAssets/CropsV3_20261022/Receipts/ue-readback.json": "eff7b76807d51218c8f6a1e9fae434fcb7a6e0f145d1b765d711026748751fb8",
+    "SourceAssets/CropsV3_20261022/Packages/Crops_V3_01_RootCropModels.zip": "cabc037802e43c0371137017c5c4ab11935d00e63d773ebe29a45e98e7c7c001",
+    "SourceAssets/CropsV3_20261022/Packages/Crops_V3_02_TomatoWheatModels.zip": "4861a84e905430e92d2fbb5a6a246ea02e152488a431fba3b45445bd8ea0021d",
+    "SourceAssets/CropsV3_20261022/Packages/Crops_V3_03_LeafTextures.zip": "0f6532241e229851a05643dc76114e0ef44fbcc7fe5b94e2cca285ddc326d77c",
+    "SourceAssets/CropsV3_20261022/Packages/Crops_V3_04_PlantSurfaceTextures.zip": "b9e978f65851808807b40e78594c331e5cea345c1d86901b24faf93a0f1dec66",
+    "SourceAssets/CropsV3_20261022/Packages/Crops_V3_05_GroundAndWheatTextures.zip": "71d99070d2c0c134c6d03526cdddbacdb3508b855d29ee2a11070be899d68b6a",
+    "Tools/Crops/prepare_v3.py": "96d84e32715579efb377824aef6e54a972e2583346e89bc1e628782a8096dd32",
+    "Tools/Crops/install_v3.py": "2986aeb575e7b0a3eb8f8211958121fc42e2c48e72f9a570c36dd0b8c8611f53",
+    "Tools/Crops/audit_fbx_v3.py": "ea33378e5afdd3fceeec0348eaf4ff92a097fb05cdae502556edbeb27b3d0f50",
+    "Tools/Crops/repair_lod_basis_v3.py": "42ade36ebee1e1f6e5aae518ef6ec8e00e53bebbea062951741ba5c72d938117",
+    "Tools/Crops/repair_engine_basis_v3.py": "a2f142e4ff72c5c94386d87ab362415c37d6e9586b3a93110b53391d9ed57c80"
+  },
+  "catalog": "64f0dc0220e31d12bd1a4bfd623bb2d16ad4ac5104ab9a647a7de142c7665be9",
+  "reference": "65e5c0ad66217212bb2d2a75970a6780602b267fcc610809fd34893162253c1a",
+  "repairs": {
+    "Derived": 9,
+    "EngineBasis": 20
+  },
+  "sourceReadOrder": [
+    "EngineBasis",
+    "Derived",
+    "Source"
+  ]
+}

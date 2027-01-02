@@ -1,0 +1,109 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-PM-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "毒蛆制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "动作与静态网格导出器按路径写出外部贴图。保留独立导出位置，共用三通道源。",
+  "objects": {
+    "5713d95e13b71dab836620495cc0afdaf7892f9d2b483eb48d37ce46c0384286": {
+      "owner": "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Death.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Hit.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Idle.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Move.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Spit.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/SK_PoisonMaggot.fbm/T_Maggot_Normal.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_Normal.png"
+      ]
+    },
+    "bd70b83554ffecf7b31a1c992011466c87ec405dbc4ea9761a635d1132771fd0": {
+      "owner": "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Death.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Hit.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Idle.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Move.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Spit.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/SK_PoisonMaggot.fbm/T_Maggot_Roughness.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_Roughness.png"
+      ]
+    },
+    "ebfd40053509d4bb888592836f3bdad09c3cfe3dff98c89c7e030660d423d18b": {
+      "owner": "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Death.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Hit.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Idle.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Move.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Spit.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/SK_PoisonMaggot.fbm/T_Maggot_BaseColor.png",
+        "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_BaseColor.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/PoisonMaggot/rig_animate.py": "31077c83cfe53b534aeeadd95d663ca2392c723aa617cd7d71bd564f045a994c"
+  },
+  "imports": {
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Death.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Death.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Hit.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Hit.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Idle.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Idle.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Move.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Move.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Spit.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/A_PoisonMaggot_Spit.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/SK_PoisonMaggot.fbm/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/SK_PoisonMaggot.fbm/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_BaseColor.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_BaseColor"
+    ],
+    "Project/SourceAssets/PoisonMaggot20260911/delivery/T_Maggot_Roughness.png": [
+      "/Game/Monsters/PoisonMaggot/Textures/T_PoisonMaggot_Roughness"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 3,
+  "consumer_paths": 21,
+  "matched_groups": 3,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-PM-R01"
+}

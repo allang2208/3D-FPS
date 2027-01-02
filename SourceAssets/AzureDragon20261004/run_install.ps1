@@ -1,27 +1,12 @@
-param([string]$EngineRoot='E:/Program Files (x86)/UE_5.8')
-$ErrorActionPreference='Stop'
-$taskProject=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-$taskScript=Join-Path $PSScriptRoot 'install_current_ue.py'
-$taskStamp=[DateTime]::Now.ToString('yyyyMMdd-HHmmss')
-function Invoke-ExistingBridge {
-    & (Join-Path $taskProject 'Tools/AssetPipeline/mcp_call_codex.ps1') -PythonScript $taskScript `
-        -OutputFile (Join-Path $PSScriptRoot "install-$taskStamp-bridge.txt") -MaxOutputChars 2200 -QueueWaitSeconds 600
-    if($LASTEXITCODE -ne 0){throw 'Azure Dragon V10 restore failed; existing editor preserved.'}
+param([string]$EngineRoot='E:/Program Files (x86)/UE_5.8',[ValidateSet('install_current_ue.py')][string]$Script='install_current_ue.py',[switch]$Publish)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+if (-not $Publish) { throw 'Publication requires explicit -Publish. For offline recovery use SourceAssets/ProductionMasters_20261228/Branches69/BRN-DRAGON-R01/rebuild.py.' }
+$before = $env:FPSGAME_AUTHOR_EDITION
+try {
+    $env:FPSGAME_AUTHOR_EDITION = 'BRN-DRAGON-R01'
+    & (Join-Path $root 'Tools/Build/Invoke-UEPython.ps1') -ScriptPath (Join-Path $PSScriptRoot $Script) -EngineRoot $EngineRoot -Options @('-AllowCommandletRendering','-d3d12','-RenderOffscreen')
+    if ($LASTEXITCODE -ne 0) { throw 'Queued authoring failed. Inspect its receipt before continuing.' }
+} finally {
+    $env:FPSGAME_AUTHOR_EDITION = $before
 }
-if(Get-Process UnrealEditor -ErrorAction SilentlyContinue){Invoke-ExistingBridge;exit 0}
-$taskNotified=$false
-while(Get-CimInstance Win32_Process | Where-Object {
-    $_.Name -match '^(UnrealBuildTool|cl|link|UnrealEditor-Cmd)\.exe$' -or
-    ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool')
-}){
-    if(-not $taskNotified){Write-Output 'Waiting for current native build or asset commandlet.';$taskNotified=$true}
-    Start-Sleep -Seconds 10
-}
-if(Get-Process UnrealEditor -ErrorAction SilentlyContinue){Invoke-ExistingBridge;exit 0}
-& "$EngineRoot/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$taskProject/FPSGAME.uproject" `
-    -run=pythonscript "-script=$taskScript" -AllowCommandletRendering -d3d12 `
-    -unattended -nop4 -nosplash -nosound -RenderOffscreen `
-    '-ini:EditorPerProjectUserSettings:[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]:bAutoStartServer=False' `
-    "-abslog=$PSScriptRoot/install-$taskStamp-commandlet.log" *> "$PSScriptRoot/install-$taskStamp-console.log"
-if($LASTEXITCODE -ne 0){throw "Azure Dragon V10 restore failed; see install-$taskStamp-commandlet.log."}
-Write-Output 'AZURE_DRAGON_V10_RESTORED'

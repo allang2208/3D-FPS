@@ -1,0 +1,2686 @@
+{
+  "group": "MG03",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_lmg201",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG03.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG03.md",
+  "focus": "双轨共用零件、布箱、弹鼓与 R5 换弹",
+  "author_sha": "d5a15e7bbce826bd7ac3d7b69b3e920e037a3ef57d18b411ef5f41760af849cd",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py": "b2d9d10e37f9f2ff2440b725cf3ce58be2d34cca7fa2c92eda63064ad32132a3",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {
+    "S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2": {
+      "owner": "MG01",
+      "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav",
+      "sha": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5",
+      "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy"
+    },
+    "S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877": {
+      "owner": "MG01",
+      "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav",
+      "sha": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649",
+      "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Miss_Heavy"
+    }
+  },
+  "release": {
+    "gun": "QJB201",
+    "rigs": {
+      "SK_LMG201_Cover10_0d7769616f2a": {
+        "asset": "/Game/Weapons/LMG201/Cover10/SK_LMG201_Cover10",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "WPN_root",
+          "WPN_SOCKET_Magazine",
+          "WPN_Trigger",
+          "WPN_bolt",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "LMG201_Box",
+          "LMG201_BoxLid",
+          "LMG201_BeltRoot",
+          "LMG201_Belt_00",
+          "LMG201_Belt_01",
+          "LMG201_Belt_02",
+          "LMG201_Belt_03",
+          "LMG201_Belt_04",
+          "LMG201_Belt_05",
+          "LMG201_Belt_06",
+          "LMG201_Belt_07",
+          "LMG201_Belt_08",
+          "LMG201_Belt_09",
+          "LMG201_Belt_10",
+          "LMG201_Belt_11",
+          "LMG201_Belt_12",
+          "LMG201_Belt_13",
+          "LMG201_Belt_14",
+          "LMG201_Belt_15",
+          "LMG201_Belt_16",
+          "LMG201_Belt_17",
+          "LMG201_Belt_18",
+          "LMG201_Belt_19",
+          "LMG201_Belt_20",
+          "LMG201_Belt_Link_00",
+          "LMG201_Belt_Link_01",
+          "LMG201_Belt_Link_02",
+          "LMG201_Belt_Link_03",
+          "LMG201_Belt_Link_04",
+          "LMG201_Belt_Link_05",
+          "LMG201_Belt_Link_06",
+          "LMG201_Belt_Link_07",
+          "LMG201_Belt_Link_08",
+          "LMG201_Belt_Link_09",
+          "LMG201_Belt_Link_10",
+          "LMG201_Belt_Link_11",
+          "LMG201_Belt_Link_12",
+          "LMG201_Belt_Link_13",
+          "LMG201_Belt_Link_14",
+          "LMG201_Belt_Link_15",
+          "LMG201_Belt_Link_16",
+          "LMG201_Belt_Link_17",
+          "LMG201_Belt_Link_18",
+          "LMG201_Belt_Link_19",
+          "LMG201_EmptyLink",
+          "New_LMG201_Box",
+          "New_LMG201_BoxLid",
+          "New_LMG201_BeltRoot",
+          "New_LMG201_Belt_00",
+          "New_LMG201_Belt_01",
+          "New_LMG201_Belt_02",
+          "New_LMG201_Belt_03",
+          "New_LMG201_Belt_04",
+          "New_LMG201_Belt_05",
+          "New_LMG201_Belt_06",
+          "New_LMG201_Belt_07",
+          "New_LMG201_Belt_08",
+          "New_LMG201_Belt_09",
+          "New_LMG201_Belt_10",
+          "New_LMG201_Belt_11",
+          "New_LMG201_Belt_12",
+          "New_LMG201_Belt_13",
+          "New_LMG201_Belt_14",
+          "New_LMG201_Belt_15",
+          "New_LMG201_Belt_16",
+          "New_LMG201_Belt_17",
+          "New_LMG201_Belt_18",
+          "New_LMG201_Belt_19",
+          "New_LMG201_Belt_20",
+          "New_LMG201_Belt_Link_00",
+          "New_LMG201_Belt_Link_01",
+          "New_LMG201_Belt_Link_02",
+          "New_LMG201_Belt_Link_03",
+          "New_LMG201_Belt_Link_04",
+          "New_LMG201_Belt_Link_05",
+          "New_LMG201_Belt_Link_06",
+          "New_LMG201_Belt_Link_07",
+          "New_LMG201_Belt_Link_08",
+          "New_LMG201_Belt_Link_09",
+          "New_LMG201_Belt_Link_10",
+          "New_LMG201_Belt_Link_11",
+          "New_LMG201_Belt_Link_12",
+          "New_LMG201_Belt_Link_13",
+          "New_LMG201_Belt_Link_14",
+          "New_LMG201_Belt_Link_15",
+          "New_LMG201_Belt_Link_16",
+          "New_LMG201_Belt_Link_17",
+          "New_LMG201_Belt_Link_18",
+          "New_LMG201_Belt_Link_19",
+          "LMG201_Cover",
+          "interaction",
+          "center_of_mass"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Hosts/SK_LMG201_Cover10_0d7769616f2a.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_Receiver.M_LMG201_V3_Receiver",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_BarrelHandguard.M_LMG201_V3_BarrelHandguard",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_BarrelHandguard.M_LMG201_V3_BarrelHandguard",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_FactoryStock.M_LMG201_V3_FactoryStock",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_FactoryRearGrip.M_LMG201_V3_FactoryRearGrip",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_Magazine40.M_LMG201_V3_Magazine40",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_ClothPouch.M_LMG201_V3_ClothPouch",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_ClothPouch.M_LMG201_V3_ClothPouch",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltCase.M_LMG201_26_BeltCase",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltCopper.M_LMG201_26_BeltCopper",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltLink.M_LMG201_26_BeltLink",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltCase.M_LMG201_26_BeltCase",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltCopper.M_LMG201_26_BeltCopper",
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_26_BeltLink.M_LMG201_26_BeltLink",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_LMG201_Billet.MI_UGR2_LMG201_Billet",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_Trig_dlc_dark.MI_UGR2_Trig_dlc_dark"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R"
+        ],
+        "package_sha": "1a50c7d99ed3d41f7fa58e46ad6854a2f25704bec50eecea61a2427507fad8d4",
+        "sha": "edd48cf50fc40657f99d7a26b69dbeaa5c84d67c2dde3fa3756652f442b87948",
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "slots": [
+          "M_LMG201_MannySkin_0",
+          "M_LMG201_MannySkin_1",
+          "M_LMG201_MannySkin_2",
+          "M_LMG201_Receiver",
+          "M_LMG201_HandguardBarrel",
+          "M_LMG201_FactoryMuzzle",
+          "M_LMG201_FactoryStock",
+          "M_LMG201_FactoryRearGrip",
+          "M_LMG201_Magazine",
+          "M_LMG201_Cloth33__OldBox_Cloth",
+          "M_LMG201_Cloth33__NewBox_Cloth",
+          "M_LMG201_Cloth33__OldBelt_B53_Case",
+          "M_LMG201_Cloth33__OldBelt_B53_Copper",
+          "M_LMG201_Cloth33__OldBelt_B53_Link",
+          "M_LMG201_Cloth33__NewBelt_B53_Case",
+          "M_LMG201_Cloth33__NewBelt_B53_Copper",
+          "M_LMG201_Cloth33__NewBelt_B53_Link",
+          "M_UGR2_TriggerGuard",
+          "M_V6_CrescentTrigger"
+        ],
+        "type": "rig",
+        "vertices": [
+          387707,
+          187539,
+          84493,
+          36432
+        ]
+      },
+      "SM_DropMag_lmg201_6de27da57d98": {
+        "asset": "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_6de27da57d98.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_magazine_6e587841a4.MI_LMG201_R01_magazine_6e587841a4",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_magazine_38aab62456.MI_LMG201_R01_magazine_38aab62456"
+        ],
+        "package_sha": "632bc243e4b0852153432c8ddb6e622927b8ba9a447302e502a3905518b21213",
+        "sha": "c2b934b8b3e5b58f0a0f8369bb46465f5b1743cbf3b452395616b91a64ca1fd5",
+        "slots": [
+          "M_LMG201_Magazine",
+          "M_LMG201_Magazine_F50"
+        ],
+        "triangles": 19890,
+        "type": "mesh"
+      },
+      "SM_DropMag_lmg201_cloth_d4844cbb9735": {
+        "asset": "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201_cloth",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_cloth_d4844cbb9735.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/LMG201/ClothTop45/Materials/M_LMG201_C45_Cloth.M_LMG201_C45_Cloth",
+          "/Game/Weapons/LMG201/ClothTop45/Materials/M_LMG201_C45_Mount.M_LMG201_C45_Mount"
+        ],
+        "package_sha": "4fbde8264bf81e8cccc0a357f7e7d9a663f5e4befe4f8995437c9ce0764b6f0d",
+        "sha": "907626a89241238d56cb7234d8413be7fda33ac17bae4133bfd8006a3b27fee6",
+        "slots": [
+          "M_LMG201_Cloth33__OldBox_Cloth",
+          "M_LMG201_Cloth33__OldBox_C45Mount"
+        ],
+        "triangles": 80390,
+        "type": "mesh"
+      },
+      "SM_LMG201_BipodBase_6fb932380872": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodBase",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodBase_6fb932380872.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_AuxSightsBipod.M_LMG201_V3_AuxSightsBipod"
+        ],
+        "package_sha": "b3538e5012b9d484cc3091ff183b28e333daf7023c7b2900cfed45e0997dd0f2",
+        "sha": "ae5db4279e97f88adfaf5fa185f4296fccbc87ec84548f4d0fa24cf36256be73",
+        "slots": [
+          "M_LMG201_V3_AuxSightsBipod"
+        ],
+        "triangles": 5328,
+        "type": "mesh"
+      },
+      "SM_LMG201_BipodLegA_d41b8aefdf98": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegA",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegA_d41b8aefdf98.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_AuxSightsBipod.M_LMG201_V3_AuxSightsBipod"
+        ],
+        "package_sha": "ce236647c94c8bbaf29ec13aa30486f5acf9b6828b0ccb993559aba43b9b1813",
+        "sha": "2dd297e156a588e611f76198f01f118d47db5c01fedf947ab30e108eb87c9201",
+        "slots": [
+          "M_LMG201_V3_AuxSightsBipod"
+        ],
+        "triangles": 7503,
+        "type": "mesh"
+      },
+      "SM_LMG201_BipodLegB_3985f66da083": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegB",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegB_3985f66da083.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_AuxSightsBipod.M_LMG201_V3_AuxSightsBipod"
+        ],
+        "package_sha": "380f7b8402cd594f6e761eb6b502f8a20ca86424d12b38f9dbdc3504ba76a844",
+        "sha": "272fefbeafec479256a90347f698b431ffd99aa5838b3854dbd5cea50b70a2b6",
+        "slots": [
+          "M_LMG201_V3_AuxSightsBipod"
+        ],
+        "triangles": 7505,
+        "type": "mesh"
+      },
+      "SM_LMG201_FrontSight_4d1f5523b1c1": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/SM_LMG201_FrontSight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_FrontSight_4d1f5523b1c1.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_AuxSightsBipod.M_LMG201_V3_AuxSightsBipod"
+        ],
+        "package_sha": "155379e2d003412f4bb3b2d09342d885bf04b1d7eda5eb46275906fc252935b1",
+        "sha": "276946993c9381dea123ce02b91b3613ddf33c2a1288d15bb445a06809b7ab50",
+        "slots": [
+          "M_LMG201_V3_AuxSightsBipod"
+        ],
+        "triangles": 2236,
+        "type": "mesh"
+      },
+      "SM_LMG201_LargeDrum_92ea8e2d996b": {
+        "asset": "/Game/Weapons/LMG201/Drum46/SM_LMG201_LargeDrum",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_LargeDrum_92ea8e2d996b.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M4A1_MW19_R8/DrumV2/M_DrumV2_PolymerHousing.M_DrumV2_PolymerHousing",
+          "/Game/Weapons/M4A1_MW19_R8/DrumV2/M_DrumV2_SteelHardwareAndAmmo.M_DrumV2_SteelHardwareAndAmmo",
+          "/Game/Weapons/M4A1_MW19_R8/DrumV2/M_DrumV2_SmokedGlass.M_DrumV2_SmokedGlass"
+        ],
+        "package_sha": "e2bef8d933f6f5a54baf04cc04216d601c6964bed634c849840c62bbdf3a6ce0",
+        "sha": "2c7dc9d30c0d62542412d9257bc491f40835a4c98eb17cb833d68823e6a544a9",
+        "slots": [
+          "Mat_DrumV2_PolymerHousing",
+          "Mat_DrumV2_SteelHardwareAndAmmo",
+          "Mat_DrumV2_SmokedGlass"
+        ],
+        "triangles": 56468,
+        "type": "mesh"
+      },
+      "SM_LMG201_Mag40_R5_2d872c2c2ed6": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Meshes/SM_LMG201_Mag40_R5",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_Mag40_R5_2d872c2c2ed6.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_Magazine40.M_LMG201_V3_Magazine40"
+        ],
+        "package_sha": "3b358da88205181f75cfec9d76332bc2e2b31a0c2f501a7a3376bc3049296df3",
+        "sha": "97f022636ec3401527ae566aa90d701e8df6a0b1dbcacceb7398c512b6389469",
+        "slots": [
+          "M_LMG201_Magazine"
+        ],
+        "triangles": 3496,
+        "type": "mesh"
+      },
+      "SM_LMG201_RearSight_3511cb9e0316": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/SM_LMG201_RearSight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_RearSight_3511cb9e0316.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201Upgrade_20261221/Materials/M_LMG201_V3_AuxSightsBipod.M_LMG201_V3_AuxSightsBipod"
+        ],
+        "package_sha": "748e105eba6bb960c5b1227f51a3d939450c00621ad52d40219ee51c3ca64a4d",
+        "sha": "e2163e907c3a31041ecf74c79fb51d38f3c7bf0c80c451967d6f951462d93964",
+        "slots": [
+          "M_LMG201_V3_AuxSightsBipod"
+        ],
+        "triangles": 2348,
+        "type": "mesh"
+      },
+      "SM_LMG201_angled_d8ec84035a47": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_angled",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_angled_d8ec84035a47.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_26c7a21b21.MI_LMG201_R01_receiver_26c7a21b21"
+        ],
+        "package_sha": "42ce3320852f51e02fbcb410522cab701e2856867cd76e10c29e9f4dd6bf4307",
+        "sha": "2e5ea6027b4c086ccb902924c21a4733c7e4d83c5b99ea0f4bea4a211857030a",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_angled_1"
+        ],
+        "triangles": 112599,
+        "type": "mesh"
+      },
+      "SM_LMG201_balanced_reargrip_c2b2ba61edcb": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_balanced_reargrip_c2b2ba61edcb.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730",
+          "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+        ],
+        "package_sha": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+        "sha": "ac1432f5e3c5f525933c584858238824d0189b93b13adf02f9291803b32469ff",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_balanced_reargrip_1"
+        ],
+        "triangles": 427285,
+        "type": "mesh"
+      },
+      "SM_LMG201_brake_b664a4f38608": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_brake_b664a4f38608.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_muzzle_47f6585955.MI_LMG201_R01_muzzle_47f6585955",
+          "/Game/Weapons/M4MuzzlesV1/MI_MuzzleRecess.MI_MuzzleRecess"
+        ],
+        "package_sha": "0c910263dbe29f64d2f6dee0c57eaa30ab388c0e2d15df01043cd204f9023653",
+        "sha": "12de95421d3c227ee9d07a1a1a58628b6edc3434b29a9e737abbb61eda5daedc",
+        "slots": [
+          "A762_brake_0",
+          "A762_brake_1"
+        ],
+        "triangles": 6524,
+        "type": "mesh"
+      },
+      "SM_LMG201_canted_532655224269": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_canted",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_canted_532655224269.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_f042ae5c45.MI_LMG201_R01_receiver_f042ae5c45",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_b71843a0e4.MI_LMG201_R01_receiver_b71843a0e4"
+        ],
+        "package_sha": "f4fa459ecb61a1668c0a07acb8d3aecd978d777b07db2db2bd170ddbb78e99fc",
+        "sha": "015afc9aad43102279042603c0f7234d9473ca67cee806d97a10eee9737d97df",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_canted_0",
+          "LMG20122_canted_1"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      },
+      "SM_LMG201_core_stock_b133b842cafd": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_core_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_core_stock_b133b842cafd.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_88181b2398.MI_LMG201_R01_receiver_88181b2398",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_de7e117c07.MI_LMG201_R01_receiver_de7e117c07",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_08d2df07d1.MI_LMG201_R01_receiver_08d2df07d1"
+        ],
+        "package_sha": "f3627f33393bac00d26055e29bd8a15c8a979070d3738e57e500c7e87e6319d9",
+        "sha": "cb513721fd22193deb02088b08c22c3c137f05a09396a2d2c7d7d6107afcb480",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_core_stock_1",
+          "LMG20122_core_stock_2",
+          "LMG20122_core_stock_3"
+        ],
+        "triangles": 82459,
+        "type": "mesh"
+      },
+      "SM_LMG201_flashlight_01649e22d49a": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_flashlight_01649e22d49a.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_49eb8be908.MI_LMG201_R01_receiver_49eb8be908",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_75a2c471cc.MI_LMG201_R01_receiver_75a2c471cc"
+        ],
+        "package_sha": "0ad194c2303bc090b675e2f828518d3b8f0dcf490b4f1885107069ae5c1673fa",
+        "sha": "a9cf9198428ef4e2049e0b680cb0e417f3ea80cb7b9eae0fb5d65b60e951b9fb",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_flashlight_1",
+          "LMG20122_flashlight_2"
+        ],
+        "triangles": 35201,
+        "type": "mesh"
+      },
+      "SM_LMG201_holographic_0049c45dafe6": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_holographic_0049c45dafe6.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_e63561ecfc.MI_LMG201_R01_optic_e63561ecfc",
+          "/Game/Weapons/M4Holographic/M_HoloReticle.M_HoloReticle"
+        ],
+        "package_sha": "88334accb71f396a234a012879f71bd341db48132dfbf5bff1ddeab11a6787b6",
+        "sha": "a06a9c5b43fe6650ed624cc600aa64cc3843d8470e53e7e5db1e0d668a7851b4",
+        "slots": [
+          "A762_holographic_0",
+          "A762_holographic_1"
+        ],
+        "triangles": 8661,
+        "type": "mesh"
+      },
+      "SM_LMG201_laser_044845b26a79": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_laser_044845b26a79.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_eda15e6fee.MI_LMG201_R01_receiver_eda15e6fee",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_90ad945ee2.MI_LMG201_R01_receiver_90ad945ee2"
+        ],
+        "package_sha": "f83025011a63b3c6d3ab8e5249d2de378226f54f9cc59be50b4cb80a2ba4fb69",
+        "sha": "2ab2e6cecfb88a397326a8dd6ad70b8f6990eb1dce3c14a8174f0cf6ac0b6e33",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_laser_1",
+          "LMG20122_laser_2"
+        ],
+        "triangles": 35536,
+        "type": "mesh"
+      },
+      "SM_LMG201_lpvo_1_6x_7f8e93e7a6cb": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_1_6x_7f8e93e7a6cb.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Reticle.M_LPVO_Reticle",
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Glass.M_LPVO_Glass",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_975c525737.MI_LMG201_R01_optic_975c525737"
+        ],
+        "package_sha": "5a8f85b3c3ca66c27531124ac30f054931a249a4b37bed2b869db44816b8e6da",
+        "sha": "eea8d9d9aa3df366f730e5d5e5f514b8bc377d9c3fa423387999d37e41ba2551",
+        "slots": [
+          "A762_lpvo_1_6x_0",
+          "A762_lpvo_1_6x_1",
+          "A762_lpvo_1_6x_2"
+        ],
+        "triangles": 16866,
+        "type": "mesh"
+      },
+      "SM_LMG201_lpvo_ring_204b1eee942b": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_lpvo_ring",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_ring_204b1eee942b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_a44f4d0925.MI_LMG201_R01_optic_a44f4d0925"
+        ],
+        "package_sha": "8f70748c3be649f76ec16e3564c9fbf4bdd64a57053eb970aff27b04a7952311",
+        "sha": "9448e6d9ef600a6547b762ee1ee94d6de297fa9baeb63b4bc5ede8a15dad0088",
+        "slots": [
+          "A762_lpvo_ring_0"
+        ],
+        "triangles": 2204,
+        "type": "mesh"
+      },
+      "SM_LMG201_panoramic_red_dot_63cecb39134f": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_panoramic_red_dot_63cecb39134f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Glass.M_Panoramic_Glass",
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Reticle.M_Panoramic_Reticle",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_737ea94e61.MI_LMG201_R01_optic_737ea94e61"
+        ],
+        "package_sha": "06f1bc96254180ffc9270e284394a3e5e2a0d52f456b0acfd7295fd24d1df011",
+        "sha": "8f8d605f1d10d091412651f62e9bc873151b5d74ddedfe2c9441aaa96a120639",
+        "slots": [
+          "A762_panoramic_red_dot_0",
+          "A762_panoramic_red_dot_1",
+          "A762_panoramic_red_dot_2"
+        ],
+        "triangles": 13869,
+        "type": "mesh"
+      },
+      "SM_LMG201_phantom_reargrip_9c8e5f192855": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_phantom_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_phantom_reargrip_9c8e5f192855.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_PBR.M_PhantomSL_PBR",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware"
+        ],
+        "package_sha": "66414116301487f495836ac74432b7e91da683de6d6a7a307954443718a87019",
+        "sha": "efd98938775949722865e0539140755a222480856c3917971b7c7eb03dd25b0d",
+        "slots": [
+          "M_PhantomSL_PBR",
+          "M_PhantomSL_Hardware"
+        ],
+        "triangles": 7606,
+        "type": "mesh"
+      },
+      "SM_LMG201_prism_7553d121f042": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_prism",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_7553d121f042.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_4667a398f9.MI_LMG201_R01_receiver_4667a398f9",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_f70a83c9e1.MI_LMG201_R01_receiver_f70a83c9e1",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_591a10ac94.MI_LMG201_R01_receiver_591a10ac94"
+        ],
+        "package_sha": "3c3754166661ba32e25f9d347bf91c289abb8a706bef520821486466343442ab",
+        "sha": "43775acc981076ef0a03d39771b262fbeeba15edc4fa5dcad45bd99746744ea7",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_prism_0",
+          "LMG20122_prism_1",
+          "LMG20122_prism_2"
+        ],
+        "triangles": 16374,
+        "type": "mesh"
+      },
+      "SM_LMG201_prism_scope_2x_475514bb9138": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_scope_2x_475514bb9138.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Reticle.M_Scope2X_Reticle",
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Glass.M_Scope2X_Glass",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_12bdb7c278.MI_LMG201_R01_optic_12bdb7c278"
+        ],
+        "package_sha": "50b3e9014496332ebdf0fe64219805a0d6b8bf4c324dadb93a98783b6290a10a",
+        "sha": "f831ab0a41590759e84772dad0612beb9bb1d5e2106c1fe6953c7097ce9a11c8",
+        "slots": [
+          "A762_prism_scope_2x_0",
+          "A762_prism_scope_2x_1",
+          "A762_prism_scope_2x_2"
+        ],
+        "triangles": 14298,
+        "type": "mesh"
+      },
+      "SM_LMG201_pso1_4x_f3af416d8aa4": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_pso1_4x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_pso1_4x_f3af416d8aa4.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_ed4d768fc1.MI_LMG201_R01_optic_ed4d768fc1",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_optic_b2fbe059ff.MI_LMG201_R01_optic_b2fbe059ff",
+          "/Game/Weapons/SVDDragunov20260922/Complete20260923/Materials/M_SVD_OpticalGlass.M_SVD_OpticalGlass"
+        ],
+        "package_sha": "df9bc55fd904457e5ca14ed17c1182453032be6d4bb97e7abf9105ccd29091e5",
+        "sha": "eace475d28970252206cafbf620866a48b9d179f04e318a43b68e48f6e5f5fce",
+        "slots": [
+          "LMG20122_pso1_4x_0",
+          "LMG20122_pso1_4x_1",
+          "LMG20122_pso1_4x_2"
+        ],
+        "triangles": 7782,
+        "type": "mesh"
+      },
+      "SM_LMG201_qr_performance_d42088799398": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_qr_performance",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_qr_performance_d42088799398.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_2a6a808392.MI_LMG201_R01_receiver_2a6a808392",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_041477d37e.MI_LMG201_R01_receiver_041477d37e",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_269f096885.MI_LMG201_R01_receiver_269f096885",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_f72e78a0fd.MI_LMG201_R01_receiver_f72e78a0fd"
+        ],
+        "package_sha": "ca4f2accd9ca35bdc754cdb1c71ff7fd023c2d67cd68d786350aa4944fdbc23e",
+        "sha": "058f39e1e41ab0082dd66465211551a6719e17e6dfd8d652ca41d2112a5adabf",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_qr_performance_1",
+          "LMG20122_qr_performance_2",
+          "LMG20122_qr_performance_3",
+          "LMG20122_qr_performance_4"
+        ],
+        "triangles": 58880,
+        "type": "mesh"
+      },
+      "SM_LMG201_skeleton_1d82c0de676a": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_skeleton",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_skeleton_1d82c0de676a.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_48e25d66fb.MI_LMG201_R01_receiver_48e25d66fb",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_dea86d4bb9.MI_LMG201_R01_receiver_dea86d4bb9",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_f5fd76e090.MI_LMG201_R01_receiver_f5fd76e090"
+        ],
+        "package_sha": "d270f80ddfe6ee58efac601408764e089003534a99ba924753f416f0a29dc83c",
+        "sha": "58c80b6b3e54c5f89a5c9069c648c406011bd0de20731e3993a17790e3f3083e",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_skeleton_1",
+          "LMG20122_skeleton_2",
+          "LMG20122_skeleton_3"
+        ],
+        "triangles": 38455,
+        "type": "mesh"
+      },
+      "SM_LMG201_stable_antislip_reargrip_1c4ea4dbae26": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_stable_antislip_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_stable_antislip_reargrip_1c4ea4dbae26.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/MI_StableRearGrip_PBR.MI_StableRearGrip_PBR",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware"
+        ],
+        "package_sha": "4dcd1299f3540781c6f1bfa272442d2c28895a1bbd955583e9ac3f50918c3cbb",
+        "sha": "073fbef358d6a6754013755f688f79095c47a1c264c42f9ea88f641668134ffb",
+        "slots": [
+          "M_StableRearGrip_PBR",
+          "M_StableRearGrip_Hardware"
+        ],
+        "triangles": 8956,
+        "type": "mesh"
+      },
+      "SM_LMG201_suppressor_02d5edc5c06f": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_suppressor_02d5edc5c06f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_muzzle_43199bb913.MI_LMG201_R01_muzzle_43199bb913",
+          "/Game/Weapons/M4MuzzlesV1/MI_MuzzleRecess.MI_MuzzleRecess"
+        ],
+        "package_sha": "a51500ee09bdb4600aec4f0a74c46955f018a6f81283b37fe578bbf2bd58faf1",
+        "sha": "de784092a77acd804febd564bff3e24586dafe5caf6151a8f1c122d262506c7d",
+        "slots": [
+          "A762_suppressor_0",
+          "A762_suppressor_1"
+        ],
+        "triangles": 38976,
+        "type": "mesh"
+      },
+      "SM_LMG201_tactical_suppressor_a6da14b52d35": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_tactical_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_suppressor_a6da14b52d35.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_muzzle_c6f5c00a09.MI_LMG201_R01_muzzle_c6f5c00a09",
+          "/Game/Weapons/TacticalSuppressor20260913/M4/M_TacticalSuppressor_Recess.M_TacticalSuppressor_Recess",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_muzzle_e6b3468df7.MI_LMG201_R01_muzzle_e6b3468df7"
+        ],
+        "package_sha": "c9061cfa83a041adadc1a057c4a334ed4fb3533dddbfd8415a95df9e517eb25b",
+        "sha": "f44a2f962f695fe8ed7f21fef38b88bda54ca4f4f63456e1ae75e3365fa1ca87",
+        "slots": [
+          "A762_tactical_suppressor_0",
+          "A762_tactical_suppressor_1",
+          "A762_tactical_suppressor_2"
+        ],
+        "triangles": 65225,
+        "type": "mesh"
+      },
+      "SM_LMG201_tactical_telescopic_ec6553d7537b": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_tactical_telescopic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_telescopic_ec6553d7537b.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_6f8aca1c43.MI_LMG201_R01_receiver_6f8aca1c43",
+          "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock"
+        ],
+        "package_sha": "73b3975ee2e9d30047e5e081f25eac7e61b47665886e1c7465c888034468847c",
+        "sha": "2f9891c8592c94e1935663a4f5f71da0f3903833391ed118a3846c52a425a198",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_tactical_telescopic_4",
+          "M_VKT68S_TacticalTelescopic"
+        ],
+        "triangles": 76171,
+        "type": "mesh"
+      },
+      "SM_LMG201_tactical_vertical_9c49b2835e24": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_tactical_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_vertical_9c49b2835e24.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_6c38ba88a4.MI_LMG201_R01_receiver_6c38ba88a4",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_b25e4f38f0.MI_LMG201_R01_receiver_b25e4f38f0"
+        ],
+        "package_sha": "48fd29bd4bc6a55fe8fc8754f326d33ee163ac4d879d700caa6aac4cea675083",
+        "sha": "5c5d7d0daba8bb7060e1fc88a93d51f925a93c5ed3ab06b58e9121c6b3222a68",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_tactical_vertical_1",
+          "LMG20122_tactical_vertical_2"
+        ],
+        "triangles": 28415,
+        "type": "mesh"
+      },
+      "SM_LMG201_titanium_brake_9e781fa16627": {
+        "asset": "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_titanium_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_titanium_brake_9e781fa16627.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceFinish50/Materials/M_F50_mixed_7689d323db.M_F50_mixed_7689d323db",
+          "/Game/Weapons/M4MuzzlesV1/MI_MuzzleRecess.MI_MuzzleRecess",
+          "/Game/Weapons/M4MuzzlesV1/MI_TitaniumTrim.MI_TitaniumTrim"
+        ],
+        "package_sha": "576f68e65c0bf70ce90603ba09a035e084b1c8fc11c586caaf1ea3334e6f6293",
+        "sha": "39d3f2267cffbc6bdc0815b22196f18b439c10295e4c012164568b47ed386830",
+        "slots": [
+          "A762_titanium_brake_0",
+          "A762_titanium_brake_1",
+          "A762_titanium_brake_2"
+        ],
+        "triangles": 31170,
+        "type": "mesh"
+      },
+      "SM_LMG201_vertical_f81fa525efda": {
+        "asset": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_vertical_f81fa525efda.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_mount_04222ef6f3.MI_LMG201_R01_mount_04222ef6f3",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_3f34553a6c.MI_LMG201_R01_receiver_3f34553a6c",
+          "/Game/Weapons/LMG201/SurfaceStandard20261001/Materials/MI_LMG201_R01_receiver_0aceb6a551.MI_LMG201_R01_receiver_0aceb6a551"
+        ],
+        "package_sha": "811f19bd06b1a860651216cd392838504e95eff858fa435659a1d8bf62e19278",
+        "sha": "70698addc1f6e9de77b17d7075d78b598b6f67d0f8617f2da7a2f8f45ab3dfdf",
+        "slots": [
+          "LMG20122_Interface",
+          "LMG20122_vertical_0",
+          "LMG20122_vertical_1"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_LMG201_Cover10_0d7769616f2a": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "WPN_root",
+        "WPN_SOCKET_Magazine",
+        "WPN_Trigger",
+        "WPN_bolt",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "LMG201_Box",
+        "LMG201_BoxLid",
+        "LMG201_BeltRoot",
+        "LMG201_Belt_00",
+        "LMG201_Belt_01",
+        "LMG201_Belt_02",
+        "LMG201_Belt_03",
+        "LMG201_Belt_04",
+        "LMG201_Belt_05",
+        "LMG201_Belt_06",
+        "LMG201_Belt_07",
+        "LMG201_Belt_08",
+        "LMG201_Belt_09",
+        "LMG201_Belt_10",
+        "LMG201_Belt_11",
+        "LMG201_Belt_12",
+        "LMG201_Belt_13",
+        "LMG201_Belt_14",
+        "LMG201_Belt_15",
+        "LMG201_Belt_16",
+        "LMG201_Belt_17",
+        "LMG201_Belt_18",
+        "LMG201_Belt_19",
+        "LMG201_Belt_20",
+        "LMG201_Belt_Link_00",
+        "LMG201_Belt_Link_01",
+        "LMG201_Belt_Link_02",
+        "LMG201_Belt_Link_03",
+        "LMG201_Belt_Link_04",
+        "LMG201_Belt_Link_05",
+        "LMG201_Belt_Link_06",
+        "LMG201_Belt_Link_07",
+        "LMG201_Belt_Link_08",
+        "LMG201_Belt_Link_09",
+        "LMG201_Belt_Link_10",
+        "LMG201_Belt_Link_11",
+        "LMG201_Belt_Link_12",
+        "LMG201_Belt_Link_13",
+        "LMG201_Belt_Link_14",
+        "LMG201_Belt_Link_15",
+        "LMG201_Belt_Link_16",
+        "LMG201_Belt_Link_17",
+        "LMG201_Belt_Link_18",
+        "LMG201_Belt_Link_19",
+        "LMG201_EmptyLink",
+        "New_LMG201_Box",
+        "New_LMG201_BoxLid",
+        "New_LMG201_BeltRoot",
+        "New_LMG201_Belt_00",
+        "New_LMG201_Belt_01",
+        "New_LMG201_Belt_02",
+        "New_LMG201_Belt_03",
+        "New_LMG201_Belt_04",
+        "New_LMG201_Belt_05",
+        "New_LMG201_Belt_06",
+        "New_LMG201_Belt_07",
+        "New_LMG201_Belt_08",
+        "New_LMG201_Belt_09",
+        "New_LMG201_Belt_10",
+        "New_LMG201_Belt_11",
+        "New_LMG201_Belt_12",
+        "New_LMG201_Belt_13",
+        "New_LMG201_Belt_14",
+        "New_LMG201_Belt_15",
+        "New_LMG201_Belt_16",
+        "New_LMG201_Belt_17",
+        "New_LMG201_Belt_18",
+        "New_LMG201_Belt_19",
+        "New_LMG201_Belt_20",
+        "New_LMG201_Belt_Link_00",
+        "New_LMG201_Belt_Link_01",
+        "New_LMG201_Belt_Link_02",
+        "New_LMG201_Belt_Link_03",
+        "New_LMG201_Belt_Link_04",
+        "New_LMG201_Belt_Link_05",
+        "New_LMG201_Belt_Link_06",
+        "New_LMG201_Belt_Link_07",
+        "New_LMG201_Belt_Link_08",
+        "New_LMG201_Belt_Link_09",
+        "New_LMG201_Belt_Link_10",
+        "New_LMG201_Belt_Link_11",
+        "New_LMG201_Belt_Link_12",
+        "New_LMG201_Belt_Link_13",
+        "New_LMG201_Belt_Link_14",
+        "New_LMG201_Belt_Link_15",
+        "New_LMG201_Belt_Link_16",
+        "New_LMG201_Belt_Link_17",
+        "New_LMG201_Belt_Link_18",
+        "New_LMG201_Belt_Link_19",
+        "LMG201_Cover",
+        "interaction",
+        "center_of_mass"
+      ]
+    },
+    "animations": {
+      "A_LMG201_MW19_ads_in_e8dbae3a4a68": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_ads_in",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_in_e8dbae3a4a68.npz",
+        "keys": 23,
+        "package_sha": "053a902bc51d5d8cd3bff8bc2cdc6e6aac9cada8a1f2781eb171d9233aa9bf9f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "f913c29240c248ebb747785fd1e42eb8c47efbdf614f91cefb014b667d0b0567"
+      },
+      "A_LMG201_MW19_ads_out_684806a3eb02": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_ads_out",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_out_684806a3eb02.npz",
+        "keys": 21,
+        "package_sha": "02da2fbc558e9b63c2c3575aafd9f6a0b15f4c194adc8a2404bf9325ac474b24",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "e048fd91195057df164e8df5fb9a428abe01cb24190889640de9cf84d912c09f"
+      },
+      "A_LMG201_MW19_aim_idle_2b164482fa40": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_aim_idle",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_aim_idle_2b164482fa40.npz",
+        "keys": 181,
+        "package_sha": "585cd56788059c1db6f10a002588c0d27a87ee6022c93af28d4d45344a61f107",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "4151004be962966fa12baf079c66243612a7f078b2f1363e9fc9f8b1cf467d74"
+      },
+      "A_LMG201_MW19_bipod_in_0f7e3e5c1cf0": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_bipod_in",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.75,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_in_0f7e3e5c1cf0.npz",
+        "keys": 46,
+        "package_sha": "f7aa4767c53f1ef40c1cce658401808c8e504f98e2575d9185c87f9c6f97c5d5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "9d4b20067fa36aa59f5b66692a030a945b9b3c8acb8807180dacd7bf631ecfd3"
+      },
+      "A_LMG201_MW19_bipod_out_0751cb1954e4": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_bipod_out",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.5833333134651184,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_out_0751cb1954e4.npz",
+        "keys": 36,
+        "package_sha": "1ec0dacab947b3f5adda2671f426f7d2345a7b9b2f0dc0e5ae223c1bbf1287f5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "4aafd9ca664b08efe3dd5f23fb30a2da41f892c31423121d5f467a60e48bd923"
+      },
+      "A_LMG201_MW19_draw_609b3a689e76": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_draw",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 1.1333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_609b3a689e76.npz",
+        "keys": 69,
+        "package_sha": "c7072bbc642aab2680abab676fd0964a1a9d808be9a8391534b6906691c158c1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "3d0771590c4c34a64ea091763bd7260acd5d7035587d6f30a3e51e890f423853"
+      },
+      "A_LMG201_MW19_draw_first_117b7f3b5935": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_draw_first",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 2.566666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_first_117b7f3b5935.npz",
+        "keys": 155,
+        "package_sha": "bca25db0540fbb178f4c2b98fd9cc78e118666cadad3d51c2cf98f2f1b99fb13",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "e1ea8ffeb15d2b5e3ce08bc8c08fe49c54c9b4f3bba233c0a574d60ccd9e7d03"
+      },
+      "A_LMG201_MW19_fire_9a41eccaefa5": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_fire",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.699999988079071,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_9a41eccaefa5.npz",
+        "keys": 43,
+        "package_sha": "9855192bcf57c8aaf3d3e28af70bac1c888c2d9d484dbfe246b56cd996ff9dfe",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "22b6856e88d6dfdccd62f76e7cec5f5d3b087808f714e00a416483cd59deb027"
+      },
+      "A_LMG201_MW19_fire_ads_1f7bdb2f4d06": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_fire_ads",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 1.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_ads_1f7bdb2f4d06.npz",
+        "keys": 61,
+        "package_sha": "849dd6f38d79dde5bc3b7512810095e0d52673a4cf6a481957196764b8197dcd",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "20e4d0921ea9648b2b86720667adb47dedd74afe53d5d0d67c81081237c247f8"
+      },
+      "A_LMG201_MW19_grip_angled_da5237f96b04": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_angled",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_angled_da5237f96b04.npz",
+        "keys": 2,
+        "package_sha": "80798c05331e02103cbe8025fccb4afd030f2e7089d0e054804501ba7aad33d1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "cd992d55a95de862ca18e3ee43fe2064dba037b525f9d4a28307783cea5bd775"
+      },
+      "A_LMG201_MW19_grip_canted_66574ae09aec": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_canted",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_canted_66574ae09aec.npz",
+        "keys": 2,
+        "package_sha": "8c7f285b2ded0d946abd0f7db792a76c8ab96ea79496a2872188d655b6cbc469",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "d2deab4bfa047d94db9f4f9de38d4871c5d55e68412caa8e5a9f4a399d4e08a4"
+      },
+      "A_LMG201_MW19_grip_prism_dd5a246d6a79": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_prism",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_prism_dd5a246d6a79.npz",
+        "keys": 2,
+        "package_sha": "107664a9af0ddf56940e51cf9645b8b8157b9a903c04a804022940e8100dd1ea",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "31c119dfaeba77a41f8cc460506d7cab20ca574c862a223e88b93d9969d80c9b"
+      },
+      "A_LMG201_MW19_grip_vertical_d9917e964f96": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_vertical",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_vertical_d9917e964f96.npz",
+        "keys": 2,
+        "package_sha": "bed85f49dec02c760aae602e95135c27c10b635fccd6f6a5e49049b280cd8e95",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "97eef92ad6c068791b08c0a1756947f0ed89c45c495b4ca15e0583a3972c5c5c"
+      },
+      "A_LMG201_MW19_holster_d3696510b778": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_holster",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_holster_d3696510b778.npz",
+        "keys": 45,
+        "package_sha": "7718f1a62d876db16c49f8d0a57e62a0bf3335474cfc3543d2ae19835a3b9896",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "4f049691e8d5e5f836dd1daf00178063df9e2572b5207ae64a4784359c4e323b"
+      },
+      "A_LMG201_MW19_idle_c607d449fe05": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_idle",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 6.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_idle_c607d449fe05.npz",
+        "keys": 361,
+        "package_sha": "e6fab4d6cad42686e1d56ab74237a8eada934a79d76d48a79eeb35ff5c830c0f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "405d5fd00431faf68b89876481a963330a921f2b77ce5de9758a6222e17d5b46"
+      },
+      "A_LMG201_MW19_inspect_7b034acadaf7": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_inspect",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_inspect_7b034acadaf7.npz",
+        "keys": 343,
+        "package_sha": "6e1fc27b808ea9427148ce44252891582aa2133b72bd2b0b4301abd861e6d5ea",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "edec45a17e64f9f47646631c773c7a07ef5f960c3fb6e6ba512832be62879159"
+      },
+      "A_LMG201_MW19_jog_loop_ff74b4bc9ee3": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_jog_loop",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_loop_ff74b4bc9ee3.npz",
+        "keys": 145,
+        "package_sha": "f65402a48d2181d58804b7cc0bb9a86aa75170e34943cb35ab7b7684abf153a5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "2053df982d5c8575778449cbb69c612e193a0d32538e822d4758d9cd5deb66ee"
+      },
+      "A_LMG201_MW19_jog_out_7e8a21b74df9": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_jog_out",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.6000000238418579,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_out_7e8a21b74df9.npz",
+        "keys": 37,
+        "package_sha": "e9ab84718d82ff1ba352a79be63871dee36a55142536327d2b5fa5071ec3faaf",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "2cfa720dfe28740aee5425c0d365634b2808d39d17e2cc99c3c15e4e79eb2819"
+      },
+      "A_LMG201_MW19_melee_hit_01_aa4ba10cd236": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_melee_hit_01",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_hit_01_aa4ba10cd236.npz",
+        "keys": 79,
+        "package_sha": "fe4411556d5fd98f8425587ae743f98b4d8a2d4f37659e34ba410ac9d596082c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "c03541016c26d49bb08939e7c8bdc1aaeef542dc36d6e62e8ba018849cef5b5c"
+      },
+      "A_LMG201_MW19_melee_miss_01_41671b27580b": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_melee_miss_01",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_miss_01_41671b27580b.npz",
+        "keys": 79,
+        "package_sha": "f84ce4a17777fdcc2a1aa563c0661bbc32c4a79ddae0d6c2824c8f8b67791c1b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "c03541016c26d49bb08939e7c8bdc1aaeef542dc36d6e62e8ba018849cef5b5c"
+      },
+      "A_LMG201_MW19_reload_1ec3f8cff5dc": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_1ec3f8cff5dc.npz",
+        "keys": 181,
+        "package_sha": "7929aba1f74aa13f6fa4f5cf89779e848c0ed3bfda6e75c87e00cedde80f7926",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "032feaa91d56c9ace09ff1d9d6f6e0773aa908775bfd60d1f7534d322c410a86"
+      },
+      "A_LMG201_MW19_reload_cloth_b47e47a59a1b": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_cloth",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 6.233333110809326,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_b47e47a59a1b.npz",
+        "keys": 375,
+        "package_sha": "7fa5e79f286f01f3ef6cc82ab41dc009e540cd6bc2f104c5863a2c850e752e8c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "7253dc7655e17c3a91eeb368007074c8b244c8f37941597898de225a11791ddb"
+      },
+      "A_LMG201_MW19_reload_cloth_empty_5ec7837aded4": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_cloth_empty",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 7.099999904632568,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_empty_5ec7837aded4.npz",
+        "keys": 427,
+        "package_sha": "388ec1eb958de0c7588eb884432f68987ecedb00c69740e08853c30bb52b6eff",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "9849cdf0740a8af593eca6c0e024c9f7bec4d1b3637498e3162e5a523e2dcdc9"
+      },
+      "A_LMG201_MW19_reload_drum_81b2b336f2c3": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_drum",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_drum_81b2b336f2c3.npz",
+        "keys": 181,
+        "package_sha": "56bfc9755b026e665fbc9ea86ebf9f3c52386f789abed03b3ee40d0e4aa28da0",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "6f542f881ac70873c8efa92275a607757f4942fc66cd8f86be2e32fb3878e613"
+      },
+      "A_LMG201_MW19_reload_empty_drum_c5e807eb8525": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_empty_drum",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 4.133333206176758,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_drum_c5e807eb8525.npz",
+        "keys": 249,
+        "package_sha": "f94e9cd156fd5d30c51b10c5ca83694fd532a820b6f5bc8e4028b4f7eff7407d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "bb41b5191b2e6bcacc0453777cb137e753094d6804ba7f71495e15ffe028d010"
+      },
+      "A_LMG201_MW19_reload_empty_f136e1c4d7bb": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_empty",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 3.2666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_f136e1c4d7bb.npz",
+        "keys": 197,
+        "package_sha": "bca915beee55ed4e6c86dcfe32161496833c82f5bbbbbf9c21247e931869b799",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "23eaffc8e1cd285a467a423dc964b3137703a73d487375229a666a1cbd174657"
+      },
+      "A_LMG201_MW19_sprint_in_36c88bfb252c": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_in",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_in_36c88bfb252c.npz",
+        "keys": 21,
+        "package_sha": "791012ba13a7e5207273e7f3f205c3a15f2394f427b1dee85f1b3e803cf0424f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "5c96d351055c2627a6bf55fd350d154cf735aa9b9bc69185fa7d89df28dc822f"
+      },
+      "A_LMG201_MW19_sprint_loop_7420f17823ed": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_loop",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_loop_7420f17823ed.npz",
+        "keys": 129,
+        "package_sha": "6cf3d349b2f76b8b12d8221f852e57febcff4e74e3d7f7e996ece23cb6533e6f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "cd8142837c13caf751c1ff0d7bb953ed5d2217d26d666ad0ccf921672793efb2"
+      },
+      "A_LMG201_MW19_sprint_out_803b7879ae73": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_out",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_out_803b7879ae73.npz",
+        "keys": 21,
+        "package_sha": "fad07c208018e8e67ae6aad15aa241596f86cac5e9e1fafea78e5de771c1e99f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "f9d099d3944a323843cba7efea0a4f1249ca63a43f6f697d1ed459e74c243137"
+      },
+      "A_LMG201_MW19_super_sprint_in_5fda2c38f047": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_in",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_in_5fda2c38f047.npz",
+        "keys": 21,
+        "package_sha": "abc22672341d329304ab9410d761cdfd5eee0cb8ab9d186352d66fc8a838fc01",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "636b943d7ab9e0b617c2a4df8fc4808dc18579b0fd2dd00397d2e351ddc5581d"
+      },
+      "A_LMG201_MW19_super_sprint_loop_78ab87a0d7eb": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_loop",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_loop_78ab87a0d7eb.npz",
+        "keys": 121,
+        "package_sha": "3ef8af4e91492d0a750f702ef8eee097ff25c0aae4342bb08275f170a9b37015",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "b0f27564f63a31070a56e3f0f74f5668955bd2ab8af64a9052960ff8f9417cb5"
+      },
+      "A_LMG201_MW19_super_sprint_out_0dae53a01e6c": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_out",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_out_0dae53a01e6c.npz",
+        "keys": 21,
+        "package_sha": "2549bafcc1456c1ae66273b4619e2ced5f5b61f064b5fbf13d60e98f38aed4d3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "795403044ed12a553c3c0a2fcbcd0ee21cabb03818ec20435097eb664fff6be6"
+      },
+      "A_LMG201_MW19_walk_loop_6598962c23ba": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_walk_loop",
+        "body": "SK_LMG201_Cover10_0d7769616f2a",
+        "bones": 191,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_walk_loop_6598962c23ba.npz",
+        "keys": 225,
+        "package_sha": "c742a43c849b76e9b8665a8d4060eee02e34d43a375501bff1eb9e20a8947fa2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/LMG201/BeltFeed08/SK_LMG201_FeedSkeleton.SK_LMG201_FeedSkeleton",
+        "track_names": [],
+        "pose": "903bba4b7c949253e71dd3a565a35b45fa14ef869f4a9cd2708fa9e634a70954"
+      }
+    },
+    "waves": {
+      "S_LMG201_Fire_01_07cebf38d710": {
+        "asset": "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_01_07cebf38d710.wav",
+        "package_sha": "7b96286d94ef160c43572231a226741ac908a16a14f430b191f2e80b4d1057a0",
+        "sha": "f9fadac380486aa46d0b99889f2580fb541cae6cf32066fb2a817700eaeb74cb"
+      },
+      "S_LMG201_Fire_02_6a12407a0d79": {
+        "asset": "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_02_6a12407a0d79.wav",
+        "package_sha": "3b6ecc5fb39171cded0167ec31a7fcff752ae0ac50adfa904aa66335b11e820e",
+        "sha": "46d91fddad217191cb9af3a0a4c2f9d12c3e739e18cda396fa8ee5f1d5ea0c13"
+      },
+      "S_LMG201_Fire_03_64b72c0d04d4": {
+        "asset": "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_03_64b72c0d04d4.wav",
+        "package_sha": "b94b11832e18ac6065458db7cc28e0f532191fdffd08c5508123354f4a1cf566",
+        "sha": "6d759af8b7e9770875c4fc89b3aa6773beb0026e4b0d49e9c6163be000bfc102"
+      },
+      "S_LMG201_Fire_04_32f2d57c42c5": {
+        "asset": "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_04_32f2d57c42c5.wav",
+        "package_sha": "8b4e5fae9b1de3b338241a5fbf0fbdf9e16af357ae7ce1f4c6a1721b375ba175",
+        "sha": "8c68d79a3bb026df02ab7ac498a4c3578077407e6ca2a89b0b62e322de5190ca"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_3b77cdb3759b": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_3b77cdb3759b.wav",
+        "package_sha": "31d8cc993bb06badd9602e34e437e0d54dd75391f95a83bc25c21750664175f2",
+        "sha": "a6db41b8bbb44bb00ed8b7a8e4a3576c20515fa3f7c5623b1511ef5fc77f7bf2"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end_ad8120ac0043": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end_ad8120ac0043.wav",
+        "package_sha": "92d22faec3335d0216cd3022c28e1a2676f313b6f789ab82b802863dd5c1599c",
+        "sha": "e66a499aa18b155a54bcb0c4232d5a038226e961f72f39cfd7dd23db7e6dea52"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_9da7323dc188": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v2_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_9da7323dc188.wav",
+        "package_sha": "2f3e9e0e65d49fd3ce477dd894d962e14082e50f3c7abed94df2518ce9ef0922",
+        "sha": "d9c6a97f3196414463a2323b8624ba324144dfba14fd58ba3a13fd47e69eb2de"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_d7b16daa87af": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v2_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_d7b16daa87af.wav",
+        "package_sha": "220d67c0c8595eaec33277347ec66d4116232adbaa7ea02190d58eb2fe5d6d0b",
+        "sha": "9ae424b058e46acb8f7fec713ae819e5ca0f7849eaa656127ba761b1e44d54f9"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout__acc9240424f4": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout__acc9240424f4.wav",
+        "package_sha": "244a04d9c50ab5ebf4918f6d48eeabeaee70e7953c2eff4a56a67b20cc0b2b8d",
+        "sha": "51e135beca5fd11b596193952ef63d7bc77e47e3ef18193cca779eb7237f3d1d"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt_9412c46afed4": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt_9412c46afed4.wav",
+        "package_sha": "5498f00c6b7231b958775feb97b4e7cde307ae6b7eb33023603a0c3ce60f4218",
+        "sha": "8bc176d223d1fafe23337392135f2d5e9ec6304d969801a54e32e031702b53bd"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise_c085f064b0f6": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise_c085f064b0f6.wav",
+        "package_sha": "106f482ffac6671c890cf1f1a361bb4e4a9420dece9d3f7e201010eb8575e9a5",
+        "sha": "f883b7575f86415a1e365a2b4b758e27e79f992c6f263b69bc49b66251c12da4"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end_6a3484865511": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end_6a3484865511.wav",
+        "package_sha": "fd78511796f6dcbbacbfcdd967406c7ac401fa9cac80d0e625eba4fb0f663b5a",
+        "sha": "a775296a1b2deafdda2a812b5ffeb87232959b96b6d7faa950e61b52629b6438"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag_55419ca2b999": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag_55419ca2b999.wav",
+        "package_sha": "1ba9f0eb5d348b16edd23cc84c84953e0eac4b95e4322aa7a85c9671b43ad46c",
+        "sha": "92e1ed9adbc21cdaea5241c349b9ccd9a41698a066e076a784d303a4c9da6cf0"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01_e2d1382cc05d": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01_e2d1382cc05d.wav",
+        "package_sha": "271eaacd42ec51780ee6a9206bd6a8e6b0a6f63d56ea7f8244bfb56181e85091",
+        "sha": "cfb6083d6208d4776b3a23502a4fbb3e0cbdf6f5495b9ead5157030a05731ade"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02_aa8b305389c8": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02_aa8b305389c8.wav",
+        "package_sha": "e9239def039e78bf39fec74f144591fcf43b38719e8f9a09ecf731f142fd2c69",
+        "sha": "3d6b1e2862869d4b6084141f0d7f13478f4df5918fc9bd95ea4dee56a7fdcae8"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01_9216e3bf34b1": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01_9216e3bf34b1.wav",
+        "package_sha": "47b2f1e14e29069e5f837bd959b10cb68b1dbfaafb393387cbe39af237f31f97",
+        "sha": "0c6980f8accef467418713ec30ff6a1d3e8803b75cf4f65cc6251cd286586bf5"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist_14a69536586a": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist_14a69536586a.wav",
+        "package_sha": "1c1314639aec34846325cb72d8208074cd65fe6f89fa4c58a66b2972c341b1ed",
+        "sha": "6d6d01bcad4de62be2765b061cc0b56bcb8fe7368889cc1c11a17edd7cee57ef"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_click_14b037660d37": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_click",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_click_14b037660d37.wav",
+        "package_sha": "c80066e981a4260301373ced4a8fb711b4bba189831a14af75f3d5cca643f074",
+        "sha": "3ab573a7ff332ebc5b881df8b73f13bab2b72391351c420c64497735e79b4c03"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01_f7ea81590e73": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01_f7ea81590e73.wav",
+        "package_sha": "11dc5e4562e48986618b4db472f658e09ed0a84b4685a0468413a34ffacfefb7",
+        "sha": "c1f0372c7f55795c4870472e9a61a16b1e05eba9818d44845449a84e6fbc30cb"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end_92c93cb66ce1": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end_92c93cb66ce1.wav",
+        "package_sha": "f4c033f1bf6ea25a599cd0a73e44590516654cbc2303888f336542367b749492",
+        "sha": "a0272947a052b057c848a78df292efd8ff4aac8e3530b62ae47f231e71a29618"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01_d26ac690eedd": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01_d26ac690eedd.wav",
+        "package_sha": "ee0d3f68ba3217524c692fdacf6ab55cb9457515b336528fd65f4f330bd45ff4",
+        "sha": "a921de1af9510336edc845d46ddcc52fd7f90aaed2a7522c865b4c9e3fdca759"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01_d000ea7c64b8": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01_d000ea7c64b8.wav",
+        "package_sha": "f3e61c250fdf4a921076626737b2eafe525bb1d046ddd99f1a632367da4b3594",
+        "sha": "547afb8ce75c53a4534f10bc7b27e49717036af07a210acedd116a7de3c2af9b"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02_21e910608018": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02_21e910608018.wav",
+        "package_sha": "08e67e71e5507d7da0880e3760b0572d90ace4b0225e83414fe59a03c0385673",
+        "sha": "8941ed4f2a1d8b5e9e0d085c7b259c9afd4516cef1633468d453550d70f1dea0"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01_a9f0405e38c8": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01_a9f0405e38c8.wav",
+        "package_sha": "aabee571de27d5fd9c73c631f558626ae7bd1eccbf5651c53c5cd94bf7d7604e",
+        "sha": "92c3b147e3fafd48592f3cee776787d24193f4df0f30ac0cf0c6ade6f8a71507"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist_e240ae5b31cf": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist_e240ae5b31cf.wav",
+        "package_sha": "780180ba997ac07433cde5d163c8bac5618c89caebf876f99dc684922cc7a2fe",
+        "sha": "67c4fb71a8de9c8c9da024bbdcf196c1ea830ca4114d91bbc123d2cb37e241bc"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_end_b7d31d6d67fd": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_end_b7d31d6d67fd.wav",
+        "package_sha": "96755dd857e0f8bff5d33c0351729fb0a70f5414cb65a1d36e712f75569dad2c",
+        "sha": "6b8d20e335fe1ebb6b18eac1a9b3b6801fd8991181662793efc79576f05bd8c8"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_grab_283c5f131cb6": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_grab",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_grab_283c5f131cb6.wav",
+        "package_sha": "28a4db146be58459066c40016b5f338a244f29329f76dfac5ff8beae7de9b6ec",
+        "sha": "4a86f92f784c85e05dfdb0deffe95cf0832bc0c865192ee69a39874135421557"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit_69a9376a20b1": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit_69a9376a20b1.wav",
+        "package_sha": "7b4be10e4c1efe74511cdf3ffb6bccd04b74a6a782ba21d1a377afa60bb271ea",
+        "sha": "b8dbe46fe17a405e479e80b56818513b5a46540083ee877af06786823d94022b"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01_325bd391f94b": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01_325bd391f94b.wav",
+        "package_sha": "c57e3a6f0434a134221b54b2813a25190bc6ad6e85c188cd62d340fa0335769e",
+        "sha": "918247dfc71817d5eed526f6b5c19f201827ee7051c4c8f6966dd22a4e89bd28"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02_bb2dcb6e5054": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02_bb2dcb6e5054.wav",
+        "package_sha": "7b33aaa740916beed34bd1c852d7cc569716c946df3bd8a1fe6389a8b92564da",
+        "sha": "4105399be1d7a86fc741013e5e1bc75794cc5248aa06a5cc3f7b96ea77c0bb9a"
+      },
+      "S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01_b676cae3284d": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01_b676cae3284d.wav",
+        "package_sha": "ddfe06e62db6b78a403d9bcc28630755ce3136bd147f74b6a50d33d9c7c6993b",
+        "sha": "7da5b1f12ff427dc98437a788e4075bac485e87451eb973d82dc4972f2a01f74"
+      },
+      "S_LMG201_MW19_wfoly_lm_mkilo3_ads_down_cb6df7ca0a37": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_down_cb6df7ca0a37.wav",
+        "package_sha": "83d6e320185b05e7c47a627a875674954b5b2a1b934dbb5f65bac4bdfff61749",
+        "sha": "2d4249b17a2ffd6d6fbf7f0f0a92183b50889f1e41e2db0ccf7f38833d2e2915"
+      },
+      "S_LMG201_MW19_wfoly_lm_mkilo3_ads_up_9e8a68e7328e": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_up_9e8a68e7328e.wav",
+        "package_sha": "484405c3db968f43c4b644590107e83a8cfc7cd994aa50a3eeabf36f9fad7518",
+        "sha": "b0080742852f2cb8416b483df334f741e86b8a81350e4e132261b3878c6a38e6"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_drop_8c97dd6c35f6": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_drop_8c97dd6c35f6.wav",
+        "package_sha": "5edc44e5197ddbed3ff979e6c0961484cc1931c40cddbf31f659a2e1c8bccfeb",
+        "sha": "a117720768cadd089e5d5456ccb4b90d0d802c17b037ce0b15effac562d4c7c1"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_inspect_01_2d89d5b68671": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_01_2d89d5b68671.wav",
+        "package_sha": "f590cd0f11766810a85095c06572e7ccfdf3032a127792ad830c39bfca12a66e",
+        "sha": "7eff3c160148ccdd4882d895e49a89db0e1b7310caf52d2ab923d9c75d1384e5"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_inspect_02_6e6e18b4a54f": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_02_6e6e18b4a54f.wav",
+        "package_sha": "5f84eb291ce943a3387d59333b51e7abb4b4d8bd74fcf857437444de99caa412",
+        "sha": "580122ded660ed39789d3749823a0f7a248e095994854da216b2fca447fa9e67"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_inspect_03_1f7c103120dc": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_03_1f7c103120dc.wav",
+        "package_sha": "671e7a7cfe1875e9eac1ad1a4cad70b4de0eb6cac94b969c5c6af1445cb8bac7",
+        "sha": "5f9d5cb7e328717b3cc09109dcc3f913704d6b7cce8430b0638d1b9d366ff973"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_inspect_04_5d193175898f": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_04_5d193175898f.wav",
+        "package_sha": "7584755c2409d18861cf7a62412c213cbbc77e0b699e1d93e08e34b8e4d81ba0",
+        "sha": "ba374af333b08e79b9bc7fbd221d35625f24e7981d7803b90f9a55e49d9dfa47"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_raise_2d4d15dfa10b": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_2d4d15dfa10b.wav",
+        "package_sha": "4f1c70d3b0c6e598d826e1c384e3fb9579eca362fc0bc54caa365613b1e33008",
+        "sha": "f828f2a92fdd2f7581ab25cf7b022bc4323dc7a2d8f3bdc2df797443d6cc32d5"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end_a9515a0e3855": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end_a9515a0e3855.wav",
+        "package_sha": "1a60be721fa552ed4c6918597142ffa54f88820d67a16cdb8342dbb23fd97971",
+        "sha": "c8c7c17af042139c7667e5988dbd80d213edf2b22d3fa2370add314bf1549249"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift_46a32142557d": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift_46a32142557d.wav",
+        "package_sha": "c3947cfa3e3a1cd2223c603b1d167d5588350d17f0877c608a6edba715eee7f2",
+        "sha": "5cc03e5ab74a57fe43058ca2d556487b7c1890c76a7ef92461d7824819127700"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull_132eeac84f72": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull_132eeac84f72.wav",
+        "package_sha": "6cb6e365363a652b645f24a05e3a6d48428b71c2cadba9d31fde07685070e72d",
+        "sha": "e20cff2ac450f37b28a03899bc461f938f3ede79ac602550d5174d5d869167f8"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets_8395f7ab9bbc": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets_8395f7ab9bbc.wav",
+        "package_sha": "f88eff5275fe40ce4f58d1ab1429d2100ea6cade52ab4acbbe10bf708e7c94a0",
+        "sha": "9334e42fd256cfc008498c8a5ebe94c1ebd1d009580ed8483c29896545bca2f3"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover_91bdfdbc5f01": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover_91bdfdbc5f01.wav",
+        "package_sha": "49d5a08a26f23b4a5e3a39a64207960af05df28562bd3a1dd47ba4c9e6d5bbea",
+        "sha": "28cd9714fae214e7fb1c103c56667b94492dadc4a0939693938a06fd12b7e046"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen_6aa69c6d243c": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen_6aa69c6d243c.wav",
+        "package_sha": "f4a39b3d62e745c030cdcf52a0361803a5487deeb37a38be1d473fe663c12b0e",
+        "sha": "5bb704ca0ccce4499f3526b7885300dbdfa04cd5446e945574e93e5ec453184e"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge_41d50b338940": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge_41d50b338940.wav",
+        "package_sha": "d2ccacd175dc30d7d2451ed8f39fc281421fd523158370f5799b68c259a6b903",
+        "sha": "8bb9d19ea33cd5865ffd23f1e2e1791dfbdbcb359760c4cc906c426d95c93efb"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_end_e46c40715c9c": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_end_e46c40715c9c.wav",
+        "package_sha": "ac4902e9224a28145074ac4ecc579cca06cd5bbc6ec12e9e6d1623607a9a5b06",
+        "sha": "aac2bd068527dbdc15549dbf8335509330ced2e332167fcf1a27a00d57013b3e"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_lift_6804c96f0577": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_lift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_lift_6804c96f0577.wav",
+        "package_sha": "a95fb7affed257341ef4aa688740689f02b1e709fb090f506f7dae048ef79646",
+        "sha": "0674952063fc964b6b1c9f04ea933feeebaba399fe948d23beb9a4fae25166c7"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit_6ca050a79f9a": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit_6ca050a79f9a.wav",
+        "package_sha": "93a27c678174263619c63e715f3632809f8e0c7814438b000c8f5feeadf3d3b1",
+        "sha": "118166b504298a90c833b817cd61259dc16ff6fa0eb7daba9a163c0ca7ec6c4d"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_magin_22fd432bf0a5": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magin_22fd432bf0a5.wav",
+        "package_sha": "0b867d161c7bf1d8bd4dc662482a9d9c01ee3c00874ab5eb6b3ebb13fdc4bcaf",
+        "sha": "84013d48a4143d6d565768f9f71bffab11f74d3fd72fcbc3fb8a75e4e7a2611c"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_magout_8f10a0573087": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magout_8f10a0573087.wav",
+        "package_sha": "a7aee4e0cc2a34f9f933fea03cc13aaf2465c429a737287cc6f05a4d709559db",
+        "sha": "c1681aba43d7bfa056ddbd742e8ec05412eb91bca4d35428fa75af513b7fb0d4"
+      },
+      "S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate_8546d81b3a6e": {
+        "asset": "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate_8546d81b3a6e.wav",
+        "package_sha": "a63df7216a9a69b7b054a2170416e52723ca2d037f0a2d255dfce30428efe7f6",
+        "sha": "bca7d6ece3dc4517ff290aae9754c26a78647685adff543e1cf24c2de36dcb9f"
+      },
+      "S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav",
+        "package_sha": "0122765f16c7de020ee12ec4e8eb157e30033d7b9f6fb31615b53960aa10899c",
+        "sha": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5"
+      },
+      "S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Miss_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav",
+        "package_sha": "2629d20e44ea9c01a0f8c2f6331e616d34276f506d7c52dc332d0f4c87c5d8da",
+        "sha": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649"
+      }
+    },
+    "icons": {
+      "ue_lmg201": "FData/Content/ColdSteelData/Icons/ue_lmg201.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 819,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "700813e3083c7bedb1d0a403c542a0b77089361a47b5ef57966468914af97b4e"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_lmg201",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ]
+      ],
+      "gun": "QJB201",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂机械瞄具",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "optic",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "true",
+          "label": "消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_suppressor",
+          "label": "战术消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "brake",
+          "label": "枪口制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "titanium_brake",
+          "label": "竞赛制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "multi_caliber_suppressor",
+          "label": "多口径消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "vex_30m_heavy",
+          "label": "重型VEX消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无脚架",
+          "requires": [],
+          "rule": "UnifiedBipod201Assets.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "lmg201_bipod",
+          "label": "战术双脚架",
+          "requires": [],
+          "rule": "UnifiedBipod201Assets.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无前握把",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "lmg_stability_foregrip",
+          "label": "机枪稳固握把",
+          "package": "/Game/Weapons/LMGStabilityGrip20261111/SM_LMG201_StabilityGrip",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "underbarrel",
+          "source": "lmg_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "LMG201Attachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "phantom_reargrip",
+          "label": "镂空轻型握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "stable_antislip_reargrip",
+          "label": "稳固防滑后握",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "balanced_reargrip",
+          "label": "均衡后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂弹匣",
+          "requires": [],
+          "rule": "LMG201WeaponAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "lmg201_cloth_box",
+          "label": "125 发布料弹药箱",
+          "requires": [],
+          "rule": "LMG201WeaponAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "large_drum",
+          "label": "大弹鼓",
+          "requires": [],
+          "rule": "LMG201WeaponAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "qbz191_obsidian_magazine",
+          "label": "聚合物透明弹匣",
+          "requires": [],
+          "rule": "LMG201WeaponAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "polymer_extended_magazine",
+          "label": "聚合物透明加长弹匣",
+          "requires": [],
+          "rule": "LMG201WeaponAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+          "hosts": [
+            "LMG201/Cover10/SK_LMG201_Cover10"
+          ],
+          "requires": [],
+          "side": 2
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/LMGStabilityGrip20261111/SM_LMG201_StabilityGrip": {
+        "consumers": [
+          "MG03"
+        ],
+        "sha256": "47ad4044daabc39cf713476b9526544953c5e9bed36c5c712b40c0508441780c"
+      },
+      "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "d861c89fdb60ca4cf175342dd7ff209939882b534b48ced1d6609d0a554dff0f"
+      },
+      "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "ded3d146b37cfc472c2b55baf53d3e3e6c2f903a75590d0d055945508b6c1444"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "4d8504fc6920253c71dc6f04c12fdf822cb62081966cef80ac5de0c6b8eec8d1"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "5e74746d74e8dbf1e08b9cb7c74d4d4dcae32d96987bc0f120af9ec2317f9281"
+      }
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Hosts/SK_LMG201_Cover10_0d7769616f2a.fbx": "edd48cf50fc40657f99d7a26b69dbeaa5c84d67c2dde3fa3756652f442b87948",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_6de27da57d98.fbx": "c2b934b8b3e5b58f0a0f8369bb46465f5b1743cbf3b452395616b91a64ca1fd5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_cloth_d4844cbb9735.fbx": "907626a89241238d56cb7234d8413be7fda33ac17bae4133bfd8006a3b27fee6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodBase_6fb932380872.fbx": "ae5db4279e97f88adfaf5fa185f4296fccbc87ec84548f4d0fa24cf36256be73",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegA_d41b8aefdf98.fbx": "2dd297e156a588e611f76198f01f118d47db5c01fedf947ab30e108eb87c9201",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegB_3985f66da083.fbx": "272fefbeafec479256a90347f698b431ffd99aa5838b3854dbd5cea50b70a2b6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_FrontSight_4d1f5523b1c1.fbx": "276946993c9381dea123ce02b91b3613ddf33c2a1288d15bb445a06809b7ab50",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_LargeDrum_92ea8e2d996b.fbx": "2c7dc9d30c0d62542412d9257bc491f40835a4c98eb17cb833d68823e6a544a9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_Mag40_R5_2d872c2c2ed6.fbx": "97f022636ec3401527ae566aa90d701e8df6a0b1dbcacceb7398c512b6389469",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_RearSight_3511cb9e0316.fbx": "e2163e907c3a31041ecf74c79fb51d38f3c7bf0c80c451967d6f951462d93964",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_angled_d8ec84035a47.fbx": "2e5ea6027b4c086ccb902924c21a4733c7e4d83c5b99ea0f4bea4a211857030a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_balanced_reargrip_c2b2ba61edcb.fbx": "ac1432f5e3c5f525933c584858238824d0189b93b13adf02f9291803b32469ff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_brake_b664a4f38608.fbx": "12de95421d3c227ee9d07a1a1a58628b6edc3434b29a9e737abbb61eda5daedc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_canted_532655224269.fbx": "015afc9aad43102279042603c0f7234d9473ca67cee806d97a10eee9737d97df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_core_stock_b133b842cafd.fbx": "cb513721fd22193deb02088b08c22c3c137f05a09396a2d2c7d7d6107afcb480",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_flashlight_01649e22d49a.fbx": "a9cf9198428ef4e2049e0b680cb0e417f3ea80cb7b9eae0fb5d65b60e951b9fb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_holographic_0049c45dafe6.fbx": "a06a9c5b43fe6650ed624cc600aa64cc3843d8470e53e7e5db1e0d668a7851b4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_laser_044845b26a79.fbx": "2ab2e6cecfb88a397326a8dd6ad70b8f6990eb1dce3c14a8174f0cf6ac0b6e33",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_1_6x_7f8e93e7a6cb.fbx": "eea8d9d9aa3df366f730e5d5e5f514b8bc377d9c3fa423387999d37e41ba2551",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_ring_204b1eee942b.fbx": "9448e6d9ef600a6547b762ee1ee94d6de297fa9baeb63b4bc5ede8a15dad0088",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_panoramic_red_dot_63cecb39134f.fbx": "8f8d605f1d10d091412651f62e9bc873151b5d74ddedfe2c9441aaa96a120639",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_phantom_reargrip_9c8e5f192855.fbx": "efd98938775949722865e0539140755a222480856c3917971b7c7eb03dd25b0d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_7553d121f042.fbx": "43775acc981076ef0a03d39771b262fbeeba15edc4fa5dcad45bd99746744ea7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_scope_2x_475514bb9138.fbx": "f831ab0a41590759e84772dad0612beb9bb1d5e2106c1fe6953c7097ce9a11c8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_pso1_4x_f3af416d8aa4.fbx": "eace475d28970252206cafbf620866a48b9d179f04e318a43b68e48f6e5f5fce",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_qr_performance_d42088799398.fbx": "058f39e1e41ab0082dd66465211551a6719e17e6dfd8d652ca41d2112a5adabf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_skeleton_1d82c0de676a.fbx": "58c80b6b3e54c5f89a5c9069c648c406011bd0de20731e3993a17790e3f3083e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_stable_antislip_reargrip_1c4ea4dbae26.fbx": "073fbef358d6a6754013755f688f79095c47a1c264c42f9ea88f641668134ffb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_suppressor_02d5edc5c06f.fbx": "de784092a77acd804febd564bff3e24586dafe5caf6151a8f1c122d262506c7d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_suppressor_a6da14b52d35.fbx": "f44a2f962f695fe8ed7f21fef38b88bda54ca4f4f63456e1ae75e3365fa1ca87",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_telescopic_ec6553d7537b.fbx": "2f9891c8592c94e1935663a4f5f71da0f3903833391ed118a3846c52a425a198",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_vertical_9c49b2835e24.fbx": "5c5d7d0daba8bb7060e1fc88a93d51f925a93c5ed3ab06b58e9121c6b3222a68",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_titanium_brake_9e781fa16627.fbx": "39d3f2267cffbc6bdc0815b22196f18b439c10295e4c012164568b47ed386830",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_vertical_f81fa525efda.fbx": "70698addc1f6e9de77b17d7075d78b598b6f67d0f8617f2da7a2f8f45ab3dfdf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_01_07cebf38d710.wav": "f9fadac380486aa46d0b99889f2580fb541cae6cf32066fb2a817700eaeb74cb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_02_6a12407a0d79.wav": "46d91fddad217191cb9af3a0a4c2f9d12c3e739e18cda396fa8ee5f1d5ea0c13",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_03_64b72c0d04d4.wav": "6d759af8b7e9770875c4fc89b3aa6773beb0026e4b0d49e9c6163be000bfc102",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_04_32f2d57c42c5.wav": "8c68d79a3bb026df02ab7ac498a4c3578077407e6ca2a89b0b62e322de5190ca",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_3b77cdb3759b.wav": "a6db41b8bbb44bb00ed8b7a8e4a3576c20515fa3f7c5623b1511ef5fc77f7bf2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end_ad8120ac0043.wav": "e66a499aa18b155a54bcb0c4232d5a038226e961f72f39cfd7dd23db7e6dea52",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_9da7323dc188.wav": "d9c6a97f3196414463a2323b8624ba324144dfba14fd58ba3a13fd47e69eb2de",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_d7b16daa87af.wav": "9ae424b058e46acb8f7fec713ae819e5ca0f7849eaa656127ba761b1e44d54f9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout__acc9240424f4.wav": "51e135beca5fd11b596193952ef63d7bc77e47e3ef18193cca779eb7237f3d1d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt_9412c46afed4.wav": "8bc176d223d1fafe23337392135f2d5e9ec6304d969801a54e32e031702b53bd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise_c085f064b0f6.wav": "f883b7575f86415a1e365a2b4b758e27e79f992c6f263b69bc49b66251c12da4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end_6a3484865511.wav": "a775296a1b2deafdda2a812b5ffeb87232959b96b6d7faa950e61b52629b6438",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag_55419ca2b999.wav": "92e1ed9adbc21cdaea5241c349b9ccd9a41698a066e076a784d303a4c9da6cf0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01_e2d1382cc05d.wav": "cfb6083d6208d4776b3a23502a4fbb3e0cbdf6f5495b9ead5157030a05731ade",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02_aa8b305389c8.wav": "3d6b1e2862869d4b6084141f0d7f13478f4df5918fc9bd95ea4dee56a7fdcae8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01_9216e3bf34b1.wav": "0c6980f8accef467418713ec30ff6a1d3e8803b75cf4f65cc6251cd286586bf5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist_14a69536586a.wav": "6d6d01bcad4de62be2765b061cc0b56bcb8fe7368889cc1c11a17edd7cee57ef",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_click_14b037660d37.wav": "3ab573a7ff332ebc5b881df8b73f13bab2b72391351c420c64497735e79b4c03",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01_f7ea81590e73.wav": "c1f0372c7f55795c4870472e9a61a16b1e05eba9818d44845449a84e6fbc30cb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end_92c93cb66ce1.wav": "a0272947a052b057c848a78df292efd8ff4aac8e3530b62ae47f231e71a29618",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01_d26ac690eedd.wav": "a921de1af9510336edc845d46ddcc52fd7f90aaed2a7522c865b4c9e3fdca759",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01_d000ea7c64b8.wav": "547afb8ce75c53a4534f10bc7b27e49717036af07a210acedd116a7de3c2af9b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02_21e910608018.wav": "8941ed4f2a1d8b5e9e0d085c7b259c9afd4516cef1633468d453550d70f1dea0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01_a9f0405e38c8.wav": "92c3b147e3fafd48592f3cee776787d24193f4df0f30ac0cf0c6ade6f8a71507",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist_e240ae5b31cf.wav": "67c4fb71a8de9c8c9da024bbdcf196c1ea830ca4114d91bbc123d2cb37e241bc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_end_b7d31d6d67fd.wav": "6b8d20e335fe1ebb6b18eac1a9b3b6801fd8991181662793efc79576f05bd8c8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_grab_283c5f131cb6.wav": "4a86f92f784c85e05dfdb0deffe95cf0832bc0c865192ee69a39874135421557",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit_69a9376a20b1.wav": "b8dbe46fe17a405e479e80b56818513b5a46540083ee877af06786823d94022b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01_325bd391f94b.wav": "918247dfc71817d5eed526f6b5c19f201827ee7051c4c8f6966dd22a4e89bd28",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02_bb2dcb6e5054.wav": "4105399be1d7a86fc741013e5e1bc75794cc5248aa06a5cc3f7b96ea77c0bb9a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01_b676cae3284d.wav": "7da5b1f12ff427dc98437a788e4075bac485e87451eb973d82dc4972f2a01f74",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_down_cb6df7ca0a37.wav": "2d4249b17a2ffd6d6fbf7f0f0a92183b50889f1e41e2db0ccf7f38833d2e2915",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_up_9e8a68e7328e.wav": "b0080742852f2cb8416b483df334f741e86b8a81350e4e132261b3878c6a38e6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_drop_8c97dd6c35f6.wav": "a117720768cadd089e5d5456ccb4b90d0d802c17b037ce0b15effac562d4c7c1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_01_2d89d5b68671.wav": "7eff3c160148ccdd4882d895e49a89db0e1b7310caf52d2ab923d9c75d1384e5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_02_6e6e18b4a54f.wav": "580122ded660ed39789d3749823a0f7a248e095994854da216b2fca447fa9e67",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_03_1f7c103120dc.wav": "5f9d5cb7e328717b3cc09109dcc3f913704d6b7cce8430b0638d1b9d366ff973",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_04_5d193175898f.wav": "ba374af333b08e79b9bc7fbd221d35625f24e7981d7803b90f9a55e49d9dfa47",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_2d4d15dfa10b.wav": "f828f2a92fdd2f7581ab25cf7b022bc4323dc7a2d8f3bdc2df797443d6cc32d5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end_a9515a0e3855.wav": "c8c7c17af042139c7667e5988dbd80d213edf2b22d3fa2370add314bf1549249",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift_46a32142557d.wav": "5cc03e5ab74a57fe43058ca2d556487b7c1890c76a7ef92461d7824819127700",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull_132eeac84f72.wav": "e20cff2ac450f37b28a03899bc461f938f3ede79ac602550d5174d5d869167f8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets_8395f7ab9bbc.wav": "9334e42fd256cfc008498c8a5ebe94c1ebd1d009580ed8483c29896545bca2f3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover_91bdfdbc5f01.wav": "28cd9714fae214e7fb1c103c56667b94492dadc4a0939693938a06fd12b7e046",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen_6aa69c6d243c.wav": "5bb704ca0ccce4499f3526b7885300dbdfa04cd5446e945574e93e5ec453184e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge_41d50b338940.wav": "8bb9d19ea33cd5865ffd23f1e2e1791dfbdbcb359760c4cc906c426d95c93efb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_end_e46c40715c9c.wav": "aac2bd068527dbdc15549dbf8335509330ced2e332167fcf1a27a00d57013b3e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_lift_6804c96f0577.wav": "0674952063fc964b6b1c9f04ea933feeebaba399fe948d23beb9a4fae25166c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit_6ca050a79f9a.wav": "118166b504298a90c833b817cd61259dc16ff6fa0eb7daba9a163c0ca7ec6c4d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magin_22fd432bf0a5.wav": "84013d48a4143d6d565768f9f71bffab11f74d3fd72fcbc3fb8a75e4e7a2611c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magout_8f10a0573087.wav": "c1681aba43d7bfa056ddbd742e8ec05412eb91bca4d35428fa75af513b7fb0d4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate_8546d81b3a6e.wav": "bca7d6ece3dc4517ff290aae9754c26a78647685adff543e1cf24c2de36dcb9f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_in_e8dbae3a4a68.npz": "59f950d7fda37b8acf3ee6526df2ab84b5c4606c2181e48d2e859fb895f1f7a5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_out_684806a3eb02.npz": "e46f57e190c90c7c18abd06bdfb6dc52b73a53a823326c86d28206b3f498b415",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_aim_idle_2b164482fa40.npz": "309950ab64bd85f993fd4b5266db9ee9571b3803037fabdd977ac95a117d670c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_in_0f7e3e5c1cf0.npz": "339978668b7ddbae569fb6f18c788e8b628b405dadd48547e08b2d4ebb9316bd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_out_0751cb1954e4.npz": "62b02414fd80d490f8d131ecf096ae9165b35a8813d5464ed7bf6300b8ce32c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_609b3a689e76.npz": "45695e8f8c50aeae794fa73a9898b8be1e71ac29b215c0792ff1e32a730a0fb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_first_117b7f3b5935.npz": "0b42470f23baff9e9e6897eecc5dc2eef994b3c1a4fe81a318565516912a9d7f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_9a41eccaefa5.npz": "7ce9f51c963abdbe75685f1e5b5b1d27572e1498c1372c1a5ad742413e0adfab",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_ads_1f7bdb2f4d06.npz": "61f99d8490c684cc8e91584dac1806af32ef000fba8a7a2823912ac1f8445bbe",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_angled_da5237f96b04.npz": "4659911e51b8464c4e100a5d09c4512e5c06fc56c9da74717548025f9a606adb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_canted_66574ae09aec.npz": "8a845672e59888dc40f95ac12c681ae909a409cf01cb411a16c981deb4e58c5f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_prism_dd5a246d6a79.npz": "ef91dc1c2a39683895fed1006cd39a89810b9c25513c70a34a6c29bb1ffcfc2e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_vertical_d9917e964f96.npz": "a31cfb1acbb0bfc999f5ee7ce53829f27a7b595c30eae116ffd50e31389cacb6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_holster_d3696510b778.npz": "b5192463ed3a4d9f924d37912def146dc0d007098324ebd6e5d3393028cf5398",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_idle_c607d449fe05.npz": "2b5a16113dfc9a8f1ea87d657761117ce9938d2300db53b342d2e737d3ae3eef",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_inspect_7b034acadaf7.npz": "c7a7b556e8062e7f71e428bf25c4a79810bbe0cde9bdb29aacd620f45f23cbd2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_loop_ff74b4bc9ee3.npz": "9ec3fca2984bffb6cb6fee0c0305bbe2e8de72cef27e013806fa4dcdcaa2be22",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_out_7e8a21b74df9.npz": "644dd47865e7074f597dcaf95baae47c888de6947398a35cdfd01a0b33b5006d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_hit_01_aa4ba10cd236.npz": "c6af80d6d99ca68fcf571582034c32eaef13efd474fd76de96215594a9988766",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_miss_01_41671b27580b.npz": "c6af80d6d99ca68fcf571582034c32eaef13efd474fd76de96215594a9988766",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_1ec3f8cff5dc.npz": "63bb637e0b2955cc1d6f1dc91619d06f3d8e8d7063a57fcd2bd4a46b84a93c87",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_b47e47a59a1b.npz": "1ca9c64f039a26e3d8b59940e0603ea237a769047c1124800c07ca3bfee28c0a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_empty_5ec7837aded4.npz": "68097674d0fce4c048a6aaab13960081126de6b4b449ff9919fc91b004045d68",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_drum_81b2b336f2c3.npz": "0656a019d0a19806343df861ee9f1c7794ca2c176beba155744f8d52c947d548",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_drum_c5e807eb8525.npz": "3674c590eb134f8679c193795ce6bfd93d558274e0f58ab335a02faf62ad115d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_f136e1c4d7bb.npz": "6a85cd2255b35b9eeca8c686157d8236386c3b7c62e2f0bf9e1d8657762cce99",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_in_36c88bfb252c.npz": "5a64b15537284a47c24160fb9b79ac24d0df07c93b1847e29d1951d38b6b71ee",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_loop_7420f17823ed.npz": "c8abfefad02b9ce49162905dd0c50ac79163e9854c34883ffa2de847682c9083",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_out_803b7879ae73.npz": "6f921dec3a75b7e89971c561cf80d2c09bfeb3b96a485a0a9194c976417c85bf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_in_5fda2c38f047.npz": "b52e5b2eac053de4588e81e0148e8de9be86e0e59d753b81dabb25bce5d99d9a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_loop_78ab87a0d7eb.npz": "764ef76ef8c3f6a0577600693574e6d2c4c2c552a871c843f0a1bf0753338b79",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_out_0dae53a01e6c.npz": "caf166a3549603126e794f479800b383ad6defe5cce04d5f66f26a5d9051c723",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_walk_loop_6598962c23ba.npz": "0abc982df3c4c70094af8b8515ce95563ea872c2224242127c6113f9b88eec14",
+      "FData/Content/ColdSteelData/Icons/ue_lmg201.png": "c3b948f5b4a0e2a5d85fca8954d8d9181afe32aa7bdef26e4c3c76bc2ac62dfb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649"
+    },
+    "reimport": {
+      "/Game/Weapons/LMG201/Cover10/SK_LMG201_Cover10": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Hosts/SK_LMG201_Cover10_0d7769616f2a.fbx",
+      "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_6de27da57d98.fbx",
+      "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_lmg201_cloth": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_DropMag_lmg201_cloth_d4844cbb9735.fbx",
+      "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodBase": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodBase_6fb932380872.fbx",
+      "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegA": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegA_d41b8aefdf98.fbx",
+      "/Game/Weapons/LMG201/Production20260927/SM_LMG201_BipodLegB": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_BipodLegB_3985f66da083.fbx",
+      "/Game/Weapons/LMG201/Production20260927/SM_LMG201_FrontSight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_FrontSight_4d1f5523b1c1.fbx",
+      "/Game/Weapons/LMG201/Drum46/SM_LMG201_LargeDrum": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_LargeDrum_92ea8e2d996b.fbx",
+      "/Game/Weapons/LMG201_MW19_R5/Meshes/SM_LMG201_Mag40_R5": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_Mag40_R5_2d872c2c2ed6.fbx",
+      "/Game/Weapons/LMG201/Production20260927/SM_LMG201_RearSight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_RearSight_3511cb9e0316.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_angled_d8ec84035a47.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_balanced_reargrip_c2b2ba61edcb.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_brake_b664a4f38608.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_canted_532655224269.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_core_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_core_stock_b133b842cafd.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_flashlight_01649e22d49a.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_holographic_0049c45dafe6.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_laser_044845b26a79.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_1_6x_7f8e93e7a6cb.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_lpvo_ring": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_lpvo_ring_204b1eee942b.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_panoramic_red_dot_63cecb39134f.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_phantom_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_phantom_reargrip_9c8e5f192855.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_7553d121f042.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_prism_scope_2x_475514bb9138.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_pso1_4x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_pso1_4x_f3af416d8aa4.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_qr_performance": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_qr_performance_d42088799398.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_skeleton": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_skeleton_1d82c0de676a.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_stable_antislip_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_stable_antislip_reargrip_1c4ea4dbae26.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_suppressor_02d5edc5c06f.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_tactical_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_suppressor_a6da14b52d35.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_tactical_telescopic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_telescopic_ec6553d7537b.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_tactical_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_tactical_vertical_9c49b2835e24.fbx",
+      "/Game/Weapons/LMG201/Production20260927/Attachments/SM_LMG201_titanium_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_titanium_brake_9e781fa16627.fbx",
+      "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Parts/SM_LMG201_vertical_f81fa525efda.fbx",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_in_e8dbae3a4a68.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_ads_out_684806a3eb02.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_aim_idle_2b164482fa40.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_bipod_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_in_0f7e3e5c1cf0.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_bipod_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_bipod_out_0751cb1954e4.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_609b3a689e76.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_draw_first_117b7f3b5935.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_9a41eccaefa5.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_fire_ads_1f7bdb2f4d06.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_angled_da5237f96b04.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_canted_66574ae09aec.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_prism_dd5a246d6a79.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Grips/A_LMG201_MW19_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_grip_vertical_d9917e964f96.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_holster_d3696510b778.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_idle_c607d449fe05.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_inspect_7b034acadaf7.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_loop_ff74b4bc9ee3.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_jog_out_7e8a21b74df9.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_hit_01_aa4ba10cd236.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_melee_miss_01_41671b27580b.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_1ec3f8cff5dc.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_cloth": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_b47e47a59a1b.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_cloth_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_cloth_empty_5ec7837aded4.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_drum": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_drum_81b2b336f2c3.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_empty_drum": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_drum_c5e807eb8525.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_reload_empty_f136e1c4d7bb.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_in_36c88bfb252c.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_loop_7420f17823ed.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_sprint_out_803b7879ae73.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_in_5fda2c38f047.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_loop_78ab87a0d7eb.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_super_sprint_out_0dae53a01e6c.npz",
+      "/Game/Weapons/LMG201_MW19_R5/Animations/A_LMG201_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Channels/A_LMG201_MW19_walk_loop_6598962c23ba.npz",
+      "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_01_07cebf38d710.wav",
+      "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_02_6a12407a0d79.wav",
+      "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_03_64b72c0d04d4.wav",
+      "/Game/Weapons/LMG201/FireAudio01/S_LMG201_Fire_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_Fire_04_32f2d57c42c5.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_chamber_3b77cdb3759b.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_end_ad8120ac0043.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v2_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_9da7323dc188.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v2_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magin_v_d7b16daa87af.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_magout__acc9240424f4.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_mvmnt_9412c46afed4.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_empty_rise_c085f064b0f6.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_end_6a3484865511.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_grabmag_55419ca2b999.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_01_e2d1382cc05d.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magin_v2_02_aa8b305389c8.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_magout_01_9216e3bf34b1.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_drum_reload_twist_14a69536586a.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_click": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_click_14b037660d37.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_chamber_01_f7ea81590e73.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_end_92c93cb66ce1.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_maghit_01_d26ac690eedd.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_01_d000ea7c64b8.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magin_v2_02_21e910608018.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_magmvmnt_01_a9f0405e38c8.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_empty_twist_e240ae5b31cf.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_end_b7d31d6d67fd.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_grab": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_grab_283c5f131cb6.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_maghit_69a9376a20b1.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_01_325bd391f94b.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magin_v2_02_bb2dcb6e5054.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_ar_akilo47_reload_magout_01_b676cae3284d.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_down_cb6df7ca0a37.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_mkilo3_ads_up_9e8a68e7328e.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_drop_8c97dd6c35f6.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_01_2d89d5b68671.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_02_6e6e18b4a54f.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_03_1f7c103120dc.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_inspect_04_5d193175898f.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_2d4d15dfa10b.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_end_a9515a0e3855.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_raise_first_lift_46a32142557d.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_beltpull_132eeac84f72.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_bullets_8395f7ab9bbc.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_closecover_91bdfdbc5f01.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_coveropen_6aa69c6d243c.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_empty_charge_41d50b338940.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_end_e46c40715c9c.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_lift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_lift_6804c96f0577.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_maghit_6ca050a79f9a.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magin_22fd432bf0a5.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_magout_8f10a0573087.wav",
+      "/Game/Weapons/LMG201_MW19_R5/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/QJB201/Audio/S_LMG201_MW19_wfoly_lm_sierrax_reload_rotate_8546d81b3a6e.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Miss_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip.",
+  "builder": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py"
+}

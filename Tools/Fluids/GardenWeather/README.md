@@ -19,4 +19,14 @@
 
 [stage.py](stage.py) 在 Work/WaterV2/GardenStage 创建隔离宿主。[sources.py](sources.py) 提取正式目录和实际材质连接，[grove.py](grove.py) 编译 31 个独立材质及材质实例和 1 个局部参数集合。[publish.py](publish.py) 只发布 /Game/Fluids/GardenWeather 的新包，实际目录由工程 Content 联接至 F 盘。原水体、原材质、原关卡均保留。
 
-[上版源码备份](F:/FPSGAMEData/ArtProduction/GardenWeather/20261217/Before/) 主要包含生成器、天气、接触与配置。旧版备份不含新增文件及 FPSUDSBridgeComponent.cpp 的桥接行。回退时仅合并本轮改动并重编译，避免替换其他工作。原始读入和生成记录位于同一批次，NAS 待备份。本轮未运行游戏、截图或测量实际帧耗。
+[上版源码备份](F:/FPSGAMEData/ArtProduction/GardenWeather/20261217/Before/) 保留 12 份生成器、天气、接触与配置改前文件。旧版备份不含新增文件及 FPSUDSBridgeComponent.cpp 的桥接行。回退时仅按差异合并，保护后续修订。
+
+## 制作入口 ENV-GARDEN-R01
+
+[登记源](../../../SourceAssets/ProductionMasters_20261228/NatureSources/ENV-GARDEN-R01/index.json) 使用本目录的 [共用表达式](garden_recipe.py) 和既有 F 盘材质采集记录。项目根运行以下命令会在全新目录生成 29 份着色表达式、两个实例父级、局部参数、包名和映射。此步骤不生成 UE 包。
+
+```powershell
+python -B -X utf8 SourceAssets/ProductionMasters_20261228/NatureSources/ENV-GARDEN-R01/rebuild.py Work/GardenSource-R01
+```
+
+后续 UE 制作遵循[队列要求](../../Build/README.md)。新宿主只在自身 GardenReceipts 下记录采集、改前源码、链接与发布清单。首版 20261217 仍供恢复与对照，空的 SourceAssets/GardenWeather 不再创建。正式关联和[双盘恢复记录](../../AssetHygiene/SourceConsolidation/NatureSources/ENV-GARDEN-R01/README.md)按最新分支取用，勿整批回放旧水面或覆盖活动关卡。

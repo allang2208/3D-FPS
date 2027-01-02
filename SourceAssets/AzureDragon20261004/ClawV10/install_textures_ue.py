@@ -4,6 +4,14 @@ T_AzureDragonClawVeins (claw glass veins) and T_AzureDragonClawSmoke (author_tex
 Split out of the retired V10.1 original-claw installer (2026-10-07, see Docs/Publication/AzureDragon20261007);
 same ownership tag, so the textures it saved stay replaceable. Background commandlet or editor batch bridge.
 """
+from pathlib import Path as _BranchPath
+import sys as _branch_sys
+_branch_project = _BranchPath(__file__).resolve().parents[3]
+_branch_sys.path.insert(0, str(_branch_project / 'Tools/Build'))
+from ue_python_queue import require_ue_ticket as _require_ue_ticket
+_require_ue_ticket(__file__)
+import runpy as _branch_runpy
+_branch_runpy.run_path(str(_branch_project / 'SourceAssets/ProductionMasters_20261228/Branches69/BRN-DRAGON-R01/publish_gate.py'))['authorize'](_branch_project, _BranchPath(__file__))
 import json
 from pathlib import Path
 import unreal as u

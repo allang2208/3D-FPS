@@ -1,0 +1,1755 @@
+{
+ "id": "SH01",
+ "weapon": "ue_wooden_buckler",
+ "inputs": [
+  "FData/ArtProduction/WoodenBucklerForgedSteelGrip20261206/import_receipt.json",
+  "FData/ArtProduction/WoodenBucklerNotchedRim20261206/import_receipt.json",
+  "FData/ArtProduction/WoodenBucklerSerratedRim20261206/import_receipt.json",
+  "FData/ArtProduction/WoodenBucklerWoodBodyClean20261206/import_receipt.json",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/shield-gunsmith.json",
+  "FData/Content/ColdSteelData/wooden-buckler-modules.json",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Shield/AvengerShieldProjectile.cpp",
+  "Source/FPSGAME/Weapons/Shield/AvengerShieldProjectile.h",
+  "Source/FPSGAME/Weapons/Shield/ModularShieldVisual.cpp",
+  "Source/FPSGAME/Weapons/Shield/ModularShieldVisual.h",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldAssets.h",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldCharge.cpp",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldComponent.cpp",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldComponent.h",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldPistolBrace.h",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldSlam.cpp",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldThrow.cpp",
+  "Source/FPSGAME/Weapons/Shield/ShieldAudioSubsystem.cpp",
+  "Source/FPSGAME/Weapons/Shield/ShieldAudioSubsystem.h",
+  "Source/FPSGAME/Weapons/Shield/ShieldGunsmith.cpp",
+  "Source/FPSGAME/Weapons/Shield/ShieldImpactFXSubsystem.cpp",
+  "Source/FPSGAME/Weapons/Shield/ShieldImpactFXSubsystem.h",
+  "Source/FPSGAME/Weapons/Shield/ShieldThrowTargeting.cpp",
+  "Source/FPSGAME/Weapons/Shield/ShieldThrowTargeting.h",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Factory.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Flat.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Flat.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Lattice.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Lattice.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Spiked.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Spiked.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripOnly_Factory.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Factory.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Lightweight.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Lightweight.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Modular.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Factory.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Notched.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Notched.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Serrated.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Serrated.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_WoodBody.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_WoodBody_Notched.fbx",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_flat_boss_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_forged_steel_grip_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_lattice_boss_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_lightweight_grip_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_modules_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_notched_rim_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_serrated_rim_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_spiked_boss_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_woodbody_clean_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/SM_WoodenBuckler_Calibrated.blend",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_BaseColor.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_Normal.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_ORM.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_BaseColor.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_Normal.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_ORM.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_BaseColor.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_Normal.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_ORM.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_BaseColor.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_Normal.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_ORM.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_BaseColor.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_Normal.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_ORM.png",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_flat_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_forged_steel_grip.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_lattice_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_lightweight_grip.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_notched_rim.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_serrated_rim.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_serrated_rim_textures.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_spiked_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_wood_materials.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_shield_animations.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_wooden_buckler_mesh.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/buckler_mesh_meta.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clean_buckler_woodbody_mesh.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clean_buckler_woodbody_textures.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clips.json",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_flat_boss_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_forged_steel_grip_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_lattice_boss_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_lightweight_grip_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_notched_rim_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_serrated_rim_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_spiked_boss_qa_and_icons.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_flat_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_forged_steel_grip.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_lattice_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_lightweight_grip.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_notched_rim.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_serrated_rim.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_spiked_boss.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_wood_materials.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_woodbody_clean.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_wooden_buckler_assets.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_wooden_buckler_modules.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_buckler_silver_walnut_qa.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_buckler_wood_materials_qa.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_shield_preview.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/run_import_and_review.py",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/split_wooden_buckler_modules.py",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/WoodenBucklerForgedSteelGrip20261206/import_receipt.json": "915a997d1e390944bbff56cf1687f8c4302ab568efd87414c3ac8952458bbb00",
+  "FData/ArtProduction/WoodenBucklerNotchedRim20261206/import_receipt.json": "950bf9222ad80edce4ecac2379f57f7ef681100a43749c10c7111c6d80b5bee1",
+  "FData/ArtProduction/WoodenBucklerSerratedRim20261206/import_receipt.json": "938db6542361e50dfa15090ce3ddb83b13279c98aaf8ed0895fa1eeb7d918604",
+  "FData/ArtProduction/WoodenBucklerWoodBodyClean20261206/import_receipt.json": "1c33ed100f90cf8fa0ca734d534d3656be08f5c7901fa8901d4b92e7effd4281",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "FData/Content/ColdSteelData/shield-gunsmith.json": "8f4a043ca4966fc4f722477798e7a6ae454da9cc3f9843f69e43e58ac1307cf6",
+  "FData/Content/ColdSteelData/wooden-buckler-modules.json": "6a92a71afb7417fe90cd481e5cf4c3c6669db5b172d2eb7e19bcdf8022b32475",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Shield/AvengerShieldProjectile.cpp": "c791eff85b13e9c20085d0c1240ca00197f0e5cc6f3b86dfc4ae89fc295197e6",
+  "Source/FPSGAME/Weapons/Shield/AvengerShieldProjectile.h": "ebd79c7bb4727e432993e3efd1be705eebac4745b6b516a58df07678cb43c786",
+  "Source/FPSGAME/Weapons/Shield/ModularShieldVisual.cpp": "7100bd8b600b4fe7b6baac98c2e922303c07d060b2e9c1e3a306478ca7070b5e",
+  "Source/FPSGAME/Weapons/Shield/ModularShieldVisual.h": "3831ae7814c6d85599c614078007b2185b5199c679250204bde07b19df90d5df",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldAssets.h": "5fe1acdd87b66f976b8a0cdfc84872f2e480705c448313579864a9c5d0a5c6d3",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldCharge.cpp": "33f9b4c0ce30493d332ca9d3d215a8f51650b500936860a34f3d2139b706869d",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldComponent.cpp": "2ff7c8b3e73a41495db0e4d7ab1ce51a70019eaeb4b073e6e5f6d595759e4fc9",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldComponent.h": "3c84d9d86a56a2221a84615e73575da2d374283b51e92d9865c3cf3ca4b4928f",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldPistolBrace.h": "5a382e85eb93e8a7532fe5fdb3f911a8970734d000157f1660d89ca3eec4be33",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldSlam.cpp": "a3ea5a82403e7eeb58da0aabf7854e50ecccfb694cb87226105358710f1545c0",
+  "Source/FPSGAME/Weapons/Shield/OffhandShieldThrow.cpp": "15ca316c032fd01720f77cf1caa9c305ef93abebce30064ecc4da4743332f18f",
+  "Source/FPSGAME/Weapons/Shield/ShieldAudioSubsystem.cpp": "a6863cea45aab73bec9e72ee566a2529fade202cec2c60b40172f59826dd400b",
+  "Source/FPSGAME/Weapons/Shield/ShieldAudioSubsystem.h": "815d1a20c4ed491b8296c1b7ee66287162800895fdc29b4afbf20495c5b1de75",
+  "Source/FPSGAME/Weapons/Shield/ShieldGunsmith.cpp": "512aec4a9cae6a0dab3d98aa416c77896332f9305ad11fba9d3821686c7a0cc9",
+  "Source/FPSGAME/Weapons/Shield/ShieldImpactFXSubsystem.cpp": "45595d3d98e0e2843dbde15d9ca307104e6541573d6ea6d32fec77e09d557ae8",
+  "Source/FPSGAME/Weapons/Shield/ShieldImpactFXSubsystem.h": "5137fdc5461278daba1660be0602984aafa5c88897ca413d3c64a467b1046fae",
+  "Source/FPSGAME/Weapons/Shield/ShieldThrowTargeting.cpp": "dc803d20d8a8d6fe4b1094ba395f889b0ad443b3677f971fdf0b1c3da9031b64",
+  "Source/FPSGAME/Weapons/Shield/ShieldThrowTargeting.h": "745ce06d576d13f847ce4f21d482d575291c977931109b630eaa42b75d59628c",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Factory.fbx": "51ccbb9b5758b75d7fb4fee93fe7ef599321c40acc6bfca471557810956876d0",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Flat.blend": "02aaec748f371aee78706b1e2574cde21877982d3a4c984bb31f2b53742c7dc5",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Flat.fbx": "26a49d0aaded40cb5be30893cdc851106afeb41dfe4c38a737c2b356a345343b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Lattice.blend": "c94fd40e50ed162cadd58b44e535e715fe148b32f54eb0c5e7d7a4ecd6f98842",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Lattice.fbx": "8b3e583812e6a1c234e16e247a46c164e77104ea97104b9c174f46e5564a565e",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Spiked.blend": "1d960fdbfba81aeee241576710dcc1f269fff9078112c28a37d58775482c8740",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Boss_Spiked.fbx": "ec0f67bc2c1b1d1c2601c26964f8dc8ff51af96d7203953d80c07fb12b6b2ee7",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripOnly_Factory.fbx": "3506547e851b50ba42c9d42e5d78147e6ed0f577128d6209d6b6ebd872e6610f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel.fbx": "8bcc3c660aa1cb4900b60d156f7d3ccd78fa01117ed8bdc11646df66a43fb435",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Factory.fbx": "6ea78523cb49bca467bfe57ee5b0e0a7d7dcbd47c297b989fb4ad36d240639ed",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel.blend": "4f18e8a20a8c44d9f43ac823075e2461385cdb9a5e0cf7040fe3a828d5e6b24d",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel.fbx": "53580ffbbfd460872fef76548edfa59ee79b6846bad418397cbf39ce9739c30f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Lightweight.blend": "da3c8decfbf1b295c48e349421cd1b4b62815ffd503616f2cfd4d1e61f22f9ff",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_GripStrap_Lightweight.fbx": "79bd18b2f4fa76e17ebcb11ac181a7a8921418e6193075a4f61fe0087539d8c5",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Modular.blend": "2c9e561cc452bec925671db486cd41f06a89b241282f10c47b7790b412ebc8a7",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Factory.fbx": "b82c22a5d05a4a6d694424f2f7620b7481d69bf2fc27f5f95b419ba893b673c2",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Notched.blend": "1775ffaae054eda41588a2ff09efad276112ce378005701410442dbd3882245f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Notched.fbx": "6be536e6af99691f88d707461950f51047a8f095c06e1ef52a09ab75e35a7963",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Serrated.blend": "d64a84936a5f13467e99fdbd715c461beb0a4047fee187ebf3df71a3d0864c33",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_Rim_Serrated.fbx": "e74ce552a6141ca599f5d2b113b3d80699089436ca212e8134a50ec595e7173b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_WoodBody.fbx": "0683a8c8426bfaefb3077bb7ec884d79125fddfa88aae53a9567382aca4c9f23",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/SM_WoodenBuckler_WoodBody_Notched.fbx": "48c8cffa6a1dc5a098abec3fb74b0a5686c8330434d1f971233bbad2eca875cd",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_flat_boss_meta.json": "cad521b184ac7de32b736abc2440656ec6032f7c334811fb9a773592571c2261",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_forged_steel_grip_meta.json": "8295a133d485d7b9d397f9e5691a1b818c5bf152e44513c64e6de88e8c94f6e4",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_lattice_boss_meta.json": "573fb2736083a0bf4f9b6c34179ae20a7fc6b674fb21b0c954d7e31ca2bd3388",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_lightweight_grip_meta.json": "39cf4ada1a18c57bf5becc59d44393a442538ce30724b93eff9824763bbb6b99",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_modules_meta.json": "04a319a4fa5236aaf91f7fdeeddfc77e9108156dffe172e0f93e8db8d881091d",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_notched_rim_meta.json": "a49a2c82d61c300db395251034bf9b9b8e9a2f1da4c1565288744c0e0e892e9b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_serrated_rim_meta.json": "dcf7d8b311263dc650e29e769d50a50ca3da8979915b2109c29a1cf550bba339",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_spiked_boss_meta.json": "4a7fa9d2f969b6d2502deff739b803fe495ccc5254d852a61e26b19df96d590a",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Modules/buckler_woodbody_clean_meta.json": "14e2bf95feb08500c6328ff834d03b547f7e61418e1f76f6c4f50a3a121f79e6",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/SM_WoodenBuckler_Calibrated.blend": "56de2b2612df319368144547998f31a3280e4a5b1f4535ac808ffd39fe3a67b6",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_BaseColor.png": "4bb2037c8bc46d358021ff4090cab7d934a0441163617e57f3c4c6524de22f2b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_Normal.png": "3cc840beead630aba5f9ba586d5b4fc1070cb49eef6284afd54e90a3ddd31d17",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_Ironwood_ORM.png": "1367a7bc2cdbae18062712400b32a7040cec501037b177e6d6923fbb12d68082",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_BaseColor.png": "6dadca6f3f25dec3177ba8b6a98e8d20d35799a632e4995b0d87ddacafc50635",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_Normal.png": "11b6737315e844546dc4ae1b30c9e7278e14e9626a88c6489fbad22f61b97bc9",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SerratedRim_ORM.png": "e1a03c7c87883b57a6799a53b0d919f14499b912e663d3573fc22cddb7a01746",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_BaseColor.png": "a7e47595880abe425bfdc122a11820c471e51256446a9f4fb1df7ec5dc6010f5",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_Normal.png": "849072e5f6b3d40c807cd0d30c1c1b403f6091b28951518d256e21f642f56833",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_SilverWalnut_ORM.png": "a9dc379717d75c8e8b945989435b2055723251fc3b53443827026637b43eef1b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_BaseColor.png": "7c4d78cc4daf75e2bb7f9a47f062e4d4c1a063021f0585264ea2f708933a2898",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_Normal.png": "f9e8be6fbe3935c1a746431f8636a0d75cf681a036e38b2940148878b1cf4c69",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/Materials/T_WoodenBuckler_TannedHide_ORM.png": "314a6df0ff616ff44a293250f08a96c9116c7685c34cc8991959058f73511c1f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_BaseColor.png": "5ac3c57bb0df8ebd908a4dcaa0f539ba0498ae52f8e80bc968f7df3f08c5c5b5",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_Normal.png": "fe4e55e86c2d4411bcf7b070b050ed8277562cc853ddae4c664bdf42a5dcea8d",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/Textures/T_WoodenBuckler_ORM.png": "49912d5136e5ca5326d887d34a63f58a05758d88e1d36c547d603833a2a8b659",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_flat_boss.py": "758272e7b21c5aa17fdcde2544fb77db4b8831e34ef8ac3e4d2bf9cff5fd3aa7",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_forged_steel_grip.py": "0993fe7c74370744140e78bd8daa82e8e3c45f5b85fd6ee0c243637b81a90d00",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_lattice_boss.py": "13694b0f3fdd3457d46fb9a3c97c5b051331d2501098c3329def151e3fc522ad",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_lightweight_grip.py": "50ab53d19ec1fcee2e293ddec7b8f503916e0299dd3652d90631a74933854d78",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_notched_rim.py": "722e11fdf3543c3670c2bc7b2611c8e28c48b93958c68ce217134e3825a534ef",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_serrated_rim.py": "e3853ed5cc207023d6f99440cb12af67bbc38ea698a3faf0e4eca5b859179a02",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_serrated_rim_textures.py": "8fd941bebac654c97ff14b036f9b6ebb410cff47d5d24341f39798778beebf9f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_spiked_boss.py": "32eaa60fe0c9188c5f74920a94f11b86a2713d6101ffbb691b54810cb79d2967",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_buckler_wood_materials.py": "d0bb8d6dfeb82fbc1ac08723719c1c490b01a6ae858caa83b78f66d4f94e12cf",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_shield_animations.py": "9dd274c10eb82a821eb5661d35f8889ab7712b4eb16a2f708c0f04a0d95385ac",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/author_wooden_buckler_mesh.py": "995f42f60ccdee4e024cbb8e02b033016439b8b4e0a1f31fd876cbc9123488d3",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/buckler_mesh_meta.json": "04b66faed4a3019df258375019528ee77355fd0db36431f38caa38bdd8304aa5",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clean_buckler_woodbody_mesh.py": "2419e23824d35c6815a04a031e8d999265469e29cbd5afd730d0e7059e75d6dc",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clean_buckler_woodbody_textures.py": "51bc1a3499813fe7504b50bff3afac5d652d0e7ee8ae19e26b9584f242e89592",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/clips.json": "b1d25048f7ae007747cf07e915fd8f54a209b1bcdb649bb46fff3b7cf323035f",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_flat_boss_qa_and_icons.py": "04f20af7c17127c0e961e42e33f90078c9f2309fd853a54c717337d2c78c6b05",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_forged_steel_grip_qa_and_icons.py": "680a2b41fa3eec215f0e48c72c8654f71fac84f99af77b2b60bf5af320fd6e5c",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_lattice_boss_qa_and_icons.py": "be56ae16fb940d0c7a6283a5c865bfb3fedc3462b7c243f39a88e8ac01bbf1e6",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_lightweight_grip_qa_and_icons.py": "a52236427088efc5d58dff180ba57cbbffaa1a8d046c485d0bca2a97761fde53",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_notched_rim_qa_and_icons.py": "386401260bfb0033f5a69c4bf7a058dd50ff2b140b8989c560ff161142598b20",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_serrated_rim_qa_and_icons.py": "d869e69cbaa6f60f1dc894ffabd605d1c956fb42e10de8a4d5405318ee44a4df",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/compose_spiked_boss_qa_and_icons.py": "1cc06fc2f0b84d3e78aee643f937e0b9a4a5776d482ea6b116f6cff8903345dd",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_flat_boss.py": "3214f5a476d0d7a6576cff64f54a188ccfdecf22b1f24db04a54b7e8a48e105a",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_forged_steel_grip.py": "c0493187479999eec788205e1cfc51bc64f5dae766b96da440fbbbbaf2e65b1b",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_lattice_boss.py": "0941af2e7e06b93ae5c3dfac67aad77182fb7189739a7bd1315cbd88d4f5d091",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_lightweight_grip.py": "d8ccd50ee356c05371cd1a50706f40b8339dd1d98c69b3a321e8462703cfc399",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_notched_rim.py": "7aa30321f09611b749b4585eac66f8080e02b88f7d0e027bd16888578b04474e",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_serrated_rim.py": "3b18743d2ef12ce53cb9026dd6bcb113194a7ae7a4fb8c1d4f6d1310c5b233e2",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_spiked_boss.py": "3f6599b734be1d386e4947bb9e338c8c65e239ecf1fb479dba783d28e777ee60",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_wood_materials.py": "76b8c646aba4e91be2e203ae0a8a4513cc82c96457c24ef568796f112d7ffa7d",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_buckler_woodbody_clean.py": "9e1a46b81a6e64a6b5c716d617610d00ac5826f6ad20c83e87b4b95678f96813",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_wooden_buckler_assets.py": "5be53735b333007e2a6df5fd94e56291eec2f01e44a473c8d50dce70aca41e0d",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/import_wooden_buckler_modules.py": "026a043987e235e4aa314651e13c5dc7c75e2e9f3c06a120756c8b5a4c020b77",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_buckler_silver_walnut_qa.py": "a21049749f65cbfb2580ecfe28a441984590ae99375bfa028ac54cfe74b894e7",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_buckler_wood_materials_qa.py": "f4052b8ebc9e25f9c441808001ad7293cb1d81a2ff34984d9ea7811f69067783",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/render_shield_preview.py": "09d7eecf937e09bb27271967c34aed37fde8960fe095a67f2be37c1e5fe6da57",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/run_import_and_review.py": "a63e06be7aca9de28143337e0ad4d956ec69f3f637280f7a7a2e79e1286f65df",
+  "SourceAssets/Weapons/Shields/WoodenBuckler/split_wooden_buckler_modules.py": "fba58b6b12b16700dfb23ec517a96442110b4559a7df9105545f311164233c4c",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py": "1e3fad44f6e9be1af51b4f634b4f27ce8ceb0909546f73a1459fd8c0a7905c51",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py": "bdbe5aa1da4ece419bae3a645ad094d8ac51954ff3c7bc962066ed81861b3f05"
+ },
+ "replay": [
+  "rebuild.py JOB shield",
+  "seats.py FIT_JOB"
+ ],
+ "comparison": {
+  "Shield01": {
+   "rim": {
+    "arrays": 9,
+    "rounding": {},
+    "slots": [
+     "M_WoodenBuckler_Rim.002"
+    ],
+    "triangles": 18432,
+    "reference": "e74ce552a6141ca599f5d2b113b3d80699089436ca212e8134a50ec595e7173b"
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "assembly": {
+  "catalog_total": 14,
+  "combos": 144,
+  "options": {
+   "boss": {
+    "lightweight_flat_boss": "轻量化平面盾芯",
+    "openwork_lattice_boss": "镂空网格盾芯",
+    "spiked_iron_boss": "尖刺锻铁盾芯"
+   },
+   "grip_strap": {
+    "forged_steel_leather_grip": "锻钢皮革握把",
+    "lightweight_wrapped_grip": "轻型缠皮铁杆握把"
+   },
+   "rim": {
+    "notched_lightweight_rim": "凹槽轻量包边",
+    "serrated_bladed_rim": "锯刃旋锋包边"
+   },
+   "wood_material": {
+    "conductive_silver_walnut": "导魔银纹胡桃木",
+    "ironwood_inlay": "铁木镶嵌",
+    "tanned_leather_wrap": "熟牛皮包覆"
+   }
+  },
+  "states": {
+   "factory/factory/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/factory/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "factory/notched_lightweight_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/notched_lightweight_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "factory/serrated_bladed_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "factory/serrated_bladed_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/factory/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/factory/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/notched_lightweight_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "lightweight_flat_boss/serrated_bladed_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/factory/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/factory/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/notched_lightweight_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "openwork_lattice_boss/serrated_bladed_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/factory/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/factory/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/notched_lightweight_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/factory/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/factory/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/factory/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/factory/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/forged_steel_leather_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/forged_steel_leather_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/forged_steel_leather_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/forged_steel_leather_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/lightweight_wrapped_grip/conductive_silver_walnut": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut.MI_WoodenBuckler_SilverWalnut"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/lightweight_wrapped_grip/factory": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler.M_WoodenBuckler"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/lightweight_wrapped_grip/ironwood_inlay": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood.MI_WoodenBuckler_Ironwood"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   },
+   "spiked_iron_boss/serrated_bladed_rim/lightweight_wrapped_grip/tanned_leather_wrap": {
+    "base": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody",
+    "boss": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked",
+    "finish": {
+     "M_WoodenBuckler_Wood": "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide.MI_WoodenBuckler_TannedHide"
+    },
+    "flight": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "hand": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight",
+    "rim": "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated"
+   }
+  }
+ },
+ "coverage": {
+  "sha": "e0c3135183e530e3f9e3697593667edb7c556da4e345129b6f16ed68a1dd301e",
+  "choices": 14,
+  "logical_product": 144,
+  "marks": 0,
+  "stations": 0,
+  "buckler": 144,
+  "referenced": {
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody_Notched": "a57b98f95fa9231aaa68972dba0df08fd2789c832bdc279a51c8b34953017edb",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Factory": "b36e451c49060e31f6cd6e28a30151117536eeb140ff6103d4196f7e6261dab8",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_ForgedSteel": "29fff9240068ba332cfe68f418419f700e8a2b9d177d9fce8540c69d78ad093d",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_SilverWalnut": "d76a99d4809013051a457e7e0d7787bff4b9b4614a7527ed97187859b4fd5c00",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Flat": "3037d212cca2649bfaf336ba65c1c706216184960a796771cc006cf8f13b9749",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_TannedHide": "6c741b1462589968113ffcfeff466d86a01f900d784c3e731b8e0af8bdc5d27a",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Serrated": "d13cd203c634dff9c27c2bd03a702e6dc502a479050c8e812e34c263bdcbfc6b",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Spiked": "1706979a48798f1c8096d95eea4ebb1322303eb7821d0b73f76919477b307316",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Boss_Lattice": "0d030bdd5424a40dcde0474c823f06f658a5cc6821d1281b663c1465f65cbabe",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/MI_WoodenBuckler_Ironwood": "68faa99534b71b21bb7e7b4c1b7f76b69a6c9dce85e82ea19a909e688aaf3ce4",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Lightweight": "3dc668dcf5f824139975f6be5f9783f6c72cd40ef0c1f5d0d3d9c0a538021b16",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripStrap_Factory": "2c696824e07642dc583181b0147bae82416b07dedf2e1ddd58b2a17a4ebf9d6b",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_ForgedSteel": "482e43fdf4f3ebbd9305d311094ab76b1652884a5132064bc66d2c4374842edb",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Materials/M_WoodenBuckler": "34a0382ee77a4b19d6b48e1245d9dac46ef2229bb632cdc9f17acd686fead16a",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Notched": "28dc5015aa98a08170d689858c131d387dcf39b77f72d84554967045b40673fb",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_GripOnly_Factory": "fe5c6726b732cf5677b68309cdef50824acf4ae571793de19a6ffb1e733c2d7f",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_WoodBody": "3e8d4ff4ead1e85c55cb138d8c46857c575b0675c34966865df07de2c08a3e95",
+   "/Game/Weapons/Shields/WoodenBuckler20261128/Modules/SM_WoodenBuckler_Rim_Factory": "46f4e24c1eb4c25d56427f4d679126018e1137a9fd87c7cdff20f383fd2a67f7"
+  }
+ }
+}

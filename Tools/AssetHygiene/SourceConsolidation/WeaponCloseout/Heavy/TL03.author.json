@@ -1,0 +1,112 @@
+{
+  "assemblies_sha": null,
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py TL03 NEW_JOB",
+  "definition": "tool_fishing_rod",
+  "first": "Rod04",
+  "geometry": {
+    "SK_FC_BambooFishingRod": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 28152,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 4864
+    },
+    "SK_FC_BambooFishingRod_LOD1": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 14076,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 2518
+    },
+    "SK_FC_BambooFishingRod_LOD2": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 7038,
+      "slots": [
+        "MI_FC_FishingRod_Bamboo_Skel_4K"
+      ],
+      "vertices": 1345
+    }
+  },
+  "id": "TL03",
+  "input_manifest": "6f712ba09097ea7c101b5af1c43198dfd5c9a45bb3b2cc1278b674cbc24c005f",
+  "job": "LiveATL03",
+  "live_fbx": [
+    {
+      "path": "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod.fbx",
+      "sha": "0b5f2851e15e773367078c755d386f237b7ece7f18bf3ecaa57a3e6377d4d5c1"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD1.fbx",
+      "sha": "5a8a91519f3df1484425be4dde23a27d3b2eb29a58be4e3c1f3a9b24d21b2dfc"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD2.fbx",
+      "sha": "e145bd7233fadec9b030b4c74640f160e40c23fd541b460af0b10ede8c52c3e5"
+    }
+  ],
+  "live_source_hashes": {
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Blender/FishingRod_Bamboo_Pure4KPBR.blend": "f8274860023a1265a3035798deba11c4568041bebbdbd145616ca2a440e2d464",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_AO.png": "2161713c0abe33a1c7f569aa4a224cae2bda73119e275cafd7989508a6150ece",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_BC.png": "883040b69e802bcb315af0aad18b2c5f43a67f83d24ea7782233a96a648ed8a2",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_H.png": "060340d58f43ae8f0ad52817745d9a62cda5e4e2f3ad62be07c74cc6c0faf5a8",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_M.png": "eb90ccceeb5189eca4158a8b78bba8b2f2bc07474492ab380deecfd120ec79c2",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_DX.png": "2bac88f070244ac168925dd3b2e3564ea82a6733a45420c4fa922ecc9d852e55",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_GL.png": "6063676d0e5cd357e3b2f83ad96e2320da522251af64ea185d5e3582d21b9acf",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_ORM.png": "7398dadad117106ae3dd2342186cddf8c04e7adeab259d30dcde358ca2fc966c",
+    "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_R.png": "3fb77a74133650b629eac9769905bf3ef76fc861cb4b83a6b9c0d8c4c56aaa26",
+    "Tools/WorldGeneration/FishingSystem/build_fishing_system_assets_r1.py": "3a1161e204aa90c1c2db4c1720534e7183417764f40acc55b88b3dddfced8626",
+    "tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba"
+  },
+  "reads": {
+    "denied": [],
+    "loaded": [
+      {
+        "images": [
+          "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_AO.png",
+          "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_BC.png",
+          "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_M.png",
+          "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_N_GL.png",
+          "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Textures4K/FishingRod_Bamboo/T_FC_FishingRod_Bamboo_R.png"
+        ],
+        "orphan_images": [
+          "T_FR_Cork_BC.png",
+          "T_FR_Cork_N.png",
+          "T_FR_Cork_ORM.png",
+          "T_GunshopR3_AntiqueBrass_BC.png",
+          "T_GunshopR3_AntiqueBrass_N.png",
+          "T_GunshopR3_AntiqueBrass_ORM.png",
+          "T_StableRope_BaseColor.png",
+          "T_StableRope_NormalDX.png",
+          "T_StableRope_ORM.png",
+          "T_TC_SwatchClaret_BC.png",
+          "T_TW_WalnutPlank_R2_BaseColor.png",
+          "T_TW_WalnutPlank_R2_Normal.png",
+          "T_TW_WalnutPlank_R2_ORM.png",
+          "T_VDV2_ForgedIronAAA_BC.png",
+          "T_VDV2_ForgedIronAAA_N.png",
+          "T_VDV2_ForgedIronAAA_ORM.png",
+          "T_VDV2_HewnOakAAA_BC.png",
+          "T_VDV2_HewnOakAAA_N.png",
+          "T_VDV2_HewnOakAAA_ORM.png"
+        ],
+        "scene": "FData/ArtProduction/SourceAssets/WorldGeneration/FishingCabin/R69_SceneRodHookPolish_20261218/Blender/FishingRod_Bamboo_Pure4KPBR.blend"
+      }
+    ],
+    "paths": [
+      "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod.fbx",
+      "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD1.fbx",
+      "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/FBX/SK_FC_BambooFishingRod_LOD2.fbx",
+      "FData/ArtProduction/SourceAssets/WorldGeneration/FishingSystem/R1_20261218/fishing_system_r1_manifest.json",
+      "Tools/WorldGeneration/FishingSystem/build_fishing_system_assets_r1.py",
+      "reads.json",
+      "scripts.json"
+    ]
+  },
+  "role": "Author rebuild, no game publication",
+  "runtime_tested": false
+}

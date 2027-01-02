@@ -1,0 +1,3091 @@
+{
+  "group": "MG01",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_m249",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG01.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG01.md",
+  "focus": "右轨独立定位、侧匣、稳定握把和脚架",
+  "author_sha": "11e47f58a1775b133c372666813d0423c8b4ded2c800f5268701f937487a1685",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py": "b2d9d10e37f9f2ff2440b725cf3ce58be2d34cca7fa2c92eda63064ad32132a3",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "M249",
+    "rigs": {
+      "SK_M249_V7_446d9df732d7": {
+        "asset": "/Game/Weapons/M249/SK_M249_V7",
+        "bones": [
+          "PKM_Manny_Rig",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "WPN_root",
+          "WPN_SOCKET_Magazine",
+          "WPN_Trigger",
+          "WPN_bolt",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "PKM_Cover",
+          "PKM_Tray",
+          "PKM_Box",
+          "PKM_BoxLid",
+          "PKM_Charge",
+          "PKM_Trigger",
+          "PKM_Latch",
+          "PKM_InnerCarrier",
+          "PKM_BeltRoot",
+          "PKM_Belt_00",
+          "PKM_Belt_01",
+          "PKM_Belt_02",
+          "PKM_Belt_03",
+          "PKM_Belt_04",
+          "PKM_Belt_05",
+          "PKM_Belt_06",
+          "PKM_Belt_07",
+          "PKM_Belt_08",
+          "PKM_Belt_09",
+          "PKM_Belt_10",
+          "PKM_Belt_11",
+          "PKM_Belt_12",
+          "PKM_Belt_13",
+          "PKM_Belt_14",
+          "PKM_Belt_15",
+          "PKM_Belt_16",
+          "PKM_Belt_17",
+          "PKM_Belt_18",
+          "PKM_Belt_19",
+          "PKM_Belt_20",
+          "PKM_Belt_Link_00",
+          "PKM_Belt_Link_01",
+          "PKM_Belt_Link_02",
+          "PKM_Belt_Link_03",
+          "PKM_Belt_Link_04",
+          "PKM_Belt_Link_05",
+          "PKM_Belt_Link_06",
+          "PKM_Belt_Link_07",
+          "PKM_Belt_Link_08",
+          "PKM_Belt_Link_09",
+          "PKM_Belt_Link_10",
+          "PKM_Belt_Link_11",
+          "PKM_Belt_Link_12",
+          "PKM_Belt_Link_13",
+          "PKM_Belt_Link_14",
+          "PKM_Belt_Link_15",
+          "PKM_Belt_Link_16",
+          "PKM_Belt_Link_17",
+          "PKM_Belt_Link_18",
+          "PKM_Belt_Link_19",
+          "PKM_EmptyLink",
+          "New_PKM_Box",
+          "New_PKM_BoxLid",
+          "New_PKM_BeltRoot",
+          "New_PKM_Belt_00",
+          "New_PKM_Belt_01",
+          "New_PKM_Belt_02",
+          "New_PKM_Belt_03",
+          "New_PKM_Belt_04",
+          "New_PKM_Belt_05",
+          "New_PKM_Belt_06",
+          "New_PKM_Belt_07",
+          "New_PKM_Belt_08",
+          "New_PKM_Belt_09",
+          "New_PKM_Belt_10",
+          "New_PKM_Belt_11",
+          "New_PKM_Belt_12",
+          "New_PKM_Belt_13",
+          "New_PKM_Belt_14",
+          "New_PKM_Belt_15",
+          "New_PKM_Belt_16",
+          "New_PKM_Belt_17",
+          "New_PKM_Belt_18",
+          "New_PKM_Belt_19",
+          "New_PKM_Belt_20",
+          "New_PKM_Belt_Link_00",
+          "New_PKM_Belt_Link_01",
+          "New_PKM_Belt_Link_02",
+          "New_PKM_Belt_Link_03",
+          "New_PKM_Belt_Link_04",
+          "New_PKM_Belt_Link_05",
+          "New_PKM_Belt_Link_06",
+          "New_PKM_Belt_Link_07",
+          "New_PKM_Belt_Link_08",
+          "New_PKM_Belt_Link_09",
+          "New_PKM_Belt_Link_10",
+          "New_PKM_Belt_Link_11",
+          "New_PKM_Belt_Link_12",
+          "New_PKM_Belt_Link_13",
+          "New_PKM_Belt_Link_14",
+          "New_PKM_Belt_Link_15",
+          "New_PKM_Belt_Link_16",
+          "New_PKM_Belt_Link_17",
+          "New_PKM_Belt_Link_18",
+          "New_PKM_Belt_Link_19",
+          "interaction",
+          "center_of_mass"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Hosts/SK_M249_V7_446d9df732d7.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltCase.M_M249_26_BeltCase",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltLink.M_M249_26_BeltLink",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltCopper.M_M249_26_BeltCopper",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltCase.M_M249_26_BeltCase",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltLink.M_M249_26_BeltLink",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_BeltCopper.M_M249_26_BeltCopper",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main",
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_RearIron.M_M249_26_RearIron",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_M249_ParkSteel.MI_UGR2_M249_ParkSteel",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_Trig_dlc_dark.MI_UGR2_Trig_dlc_dark"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R"
+        ],
+        "package_sha": "5ad6bc463ff38bd253ac1cd24474dba2695a399e04020f155352bb48e63702bf",
+        "sha": "555196e53033d0d96268aedf2ed0e4f868d2728dda5618d149515a483c461ea8",
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "slots": [
+          "FeedCase__OldBelt",
+          "FeedLink__OldBelt",
+          "FeedCopper__OldBelt",
+          "FeedCase__NewBelt",
+          "FeedLink__NewBelt",
+          "FeedCopper__NewBelt",
+          "M249_Factory_Barrel",
+          "M249_Bipod",
+          "M249_Surface__OldBox",
+          "M249_Surface__NewBox",
+          "M249_Factory_Carry",
+          "M249_Factory_Cover",
+          "M249_Factory_Foregrip",
+          "M249_Factory_Handguard",
+          "M249_Factory_Handle",
+          "M249_Factory_Muzzle",
+          "M249_Factory_RearGrip",
+          "M249_Factory_Receiver",
+          "M249_Factory_Stock",
+          "M249_Factory_Tray",
+          "M249_Factory_Trigger",
+          "Skin_UpperArm",
+          "Skin_Forearm",
+          "Skin_Hand",
+          "M249_OpticRiser",
+          "M249_Factory_RearIron",
+          "M_UGR2_TriggerGuard",
+          "M_V6_CrescentTrigger"
+        ],
+        "type": "rig",
+        "vertices": [
+          165838,
+          79044,
+          35690,
+          14451
+        ]
+      },
+      "SM_DropMag_m249_b83f04c699f6": {
+        "asset": "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_m249",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_DropMag_m249_b83f04c699f6.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main"
+        ],
+        "package_sha": "5ef51b59cbe8fa47580cd356c89c6e3af805db24956625869808662bd03e3da2",
+        "sha": "2cd1025749d892a726dce032d16bf60506c1aa79566e4cbd3bad4a62bc7761f3",
+        "slots": [
+          "M249_Surface__OldBox"
+        ],
+        "triangles": 1030,
+        "type": "mesh"
+      },
+      "SM_M249_Bipod_Base_e62b618b7ec2": {
+        "asset": "/Game/Weapons/M249/Bipod/SM_M249_Bipod_Base",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_Base_e62b618b7ec2.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main"
+        ],
+        "package_sha": "53600d2d5608202ebd4057d433d85b2c8830a185fe333a6d2469335744bea10f",
+        "sha": "e44c3f59d87fe42de2b6e6187f5a6c418bcc54747588e1834b732e8b5c658a60",
+        "slots": [
+          "M249_Bipod"
+        ],
+        "triangles": 1630,
+        "type": "mesh"
+      },
+      "SM_M249_Bipod_LegA_eb2ec2e28676": {
+        "asset": "/Game/Weapons/M249/Bipod/SM_M249_Bipod_LegA",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegA_eb2ec2e28676.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main"
+        ],
+        "package_sha": "5451f344a69bf88c4d2441c5e07dee2d4f8bcdcfb38e37ffb4dd4ac09796e5e7",
+        "sha": "7bfc42eaa51663d08246c47008528f886c630d1a15e2539bac8e515ac7aacc5e",
+        "slots": [
+          "M249_Bipod"
+        ],
+        "triangles": 276,
+        "type": "mesh"
+      },
+      "SM_M249_Bipod_LegB_54ddb29818f0": {
+        "asset": "/Game/Weapons/M249/Bipod/SM_M249_Bipod_LegB",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegB_54ddb29818f0.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249Upgrade_20261221/Materials/M_M249_26_Main.M_M249_26_Main"
+        ],
+        "package_sha": "f5b5a81a02a56d1eff5300d004219fcb7f37ffc08a2112c1cd271ccdfb832215",
+        "sha": "853aac3bfffd64093565f5450feb6604a9321c7a16905510c77b9b41c6bf3a1b",
+        "slots": [
+          "M249_Bipod"
+        ],
+        "triangles": 276,
+        "type": "mesh"
+      },
+      "SM_M249_CommonRail_82807428ad6c": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_CommonRail",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_CommonRail_82807428ad6c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96"
+        ],
+        "package_sha": "6e22bed03850db784a5099a98f456e97a274cc3839c3d77364cb9c636cc0b24d",
+        "sha": "b234d3153a500b423b4d012fd322cd1f403d5a2d5a414ea6ea4214a32c47d2e6",
+        "slots": [
+          "M249_CommonRail"
+        ],
+        "triangles": 3880,
+        "type": "mesh"
+      },
+      "SM_M249_SidePort_6577a2f86a00": {
+        "asset": "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_M249_SidePort",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_SidePort_6577a2f86a00.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_SidePort29.MI_M249_SidePort29"
+        ],
+        "package_sha": "57613176dd409c1ab9baa1149854581737348ba47e00165ec4cd245f23f6e4ba",
+        "sha": "c0465a71699d0f4a93827328624339e58480dfabb573a334a42fe4b52a3b39e8",
+        "slots": [
+          "WorldGridMaterial"
+        ],
+        "triangles": 940,
+        "type": "mesh"
+      },
+      "SM_M249_angled_04dee226530c": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_angled",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_angled_04dee226530c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_ec32fc30f66f.MI_M249_ec32fc30f66f"
+        ],
+        "package_sha": "036b18f1530cafbf7244e4ab2dd76d9ee3fe141bd863fa41a9bb97f66183a9f9",
+        "sha": "d995fd2b2eb8060f4a955e184c6788c8caf8637937875dd26ae9bdd0d3b9319d",
+        "slots": [
+          "M24913_Interface",
+          "M24913_angled_1"
+        ],
+        "triangles": 112599,
+        "type": "mesh"
+      },
+      "SM_M249_balanced_reargrip_87bea15f3c8b": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_balanced_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_balanced_reargrip_87bea15f3c8b.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_e5672fa7c1f8.MI_M249_e5672fa7c1f8"
+        ],
+        "package_sha": "d29e382d1cf664adf803878cbe486e88388d8d5726f32871718d2381533d5e71",
+        "sha": "3e16bdf635baf771265b10db3fae5a3f1f86aa913645764eaf1e51076435c12c",
+        "slots": [
+          "M24913_Interface",
+          "M24913_balanced_reargrip_1"
+        ],
+        "triangles": 49967,
+        "type": "mesh"
+      },
+      "SM_M249_barrel_a57a31bfc388": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_barrel",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_barrel_a57a31bfc388.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Surface_Static.MI_M249_Surface_Static"
+        ],
+        "package_sha": "cac4845ef1f2f465d921c6695cfa55a82120d7b861e452ddbd7b3c1a561c2d27",
+        "sha": "e4369e09f4c9c9d1ed75e42b27a8dbfea3aeb17ebddb97bdd050dce6db090b8a",
+        "slots": [
+          "M249_Surface"
+        ],
+        "triangles": 8866,
+        "type": "mesh"
+      },
+      "SM_M249_bipod_803248ef0480": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_bipod",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_bipod_803248ef0480.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Bipod_Static.MI_M249_Bipod_Static"
+        ],
+        "package_sha": "218433bb4d4c11b03e45ceb07f90b36fd0dbf9a12702b1ea313677cf518560c4",
+        "sha": "4ec45f27a9c9c25493ab4f235ac4beead435b22408e0f068cdcb7909487dbaaf",
+        "slots": [
+          "M249_Bipod"
+        ],
+        "triangles": 2182,
+        "type": "mesh"
+      },
+      "SM_M249_body_db3d500137db": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_body",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_body_db3d500137db.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Surface_Static.MI_M249_Surface_Static"
+        ],
+        "package_sha": "dfdc4d7c97184b9598242d0a1955d95a974051aaaa331c1eb335d8a24f7d16a2",
+        "sha": "fc879af95be1768fc4a3289a99d99bd6b52ac2d608510ab6abe2a1d27704865e",
+        "slots": [
+          "M249_Surface"
+        ],
+        "triangles": 7524,
+        "type": "mesh"
+      },
+      "SM_M249_box_e309de690b5c": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_box",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_box_e309de690b5c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Surface__OldBox_Static.MI_M249_Surface__OldBox_Static"
+        ],
+        "package_sha": "569b2564e8464883281c58b8bedea9ccca1b5345b992f236dc3c3a1726479264",
+        "sha": "8d8c1a277747379d139274314f0790630492c9012685cacd0c3fab74649d35a0",
+        "slots": [
+          "M249_Surface__OldBox"
+        ],
+        "triangles": 1030,
+        "type": "mesh"
+      },
+      "SM_M249_brake_0383c32224e3": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_brake_0383c32224e3.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_7ee679f6e035.MI_M249_7ee679f6e035",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2"
+        ],
+        "package_sha": "a5a53a378ed95711f9e48cceeaaab23d722b07ac8f1505f92fe07605bfd88e8b",
+        "sha": "7e6aa3e4cff13a79098078f8d792170d741bce623ab41c01608951a749e96e35",
+        "slots": [
+          "M24913_brake_0",
+          "M24913_brake_1"
+        ],
+        "triangles": 6524,
+        "type": "mesh"
+      },
+      "SM_M249_canted_f8223837907d": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_canted",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_canted_f8223837907d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_716c7d11be10.MI_M249_716c7d11be10",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_b1a4effe651a.MI_M249_b1a4effe651a"
+        ],
+        "package_sha": "8bb6a810b47426a9f610d67a2f4b424745c07a435c794c550690c76dbb41ff54",
+        "sha": "017fd12254f6c4b61add0fa6a382cd503bb21894196ff233749a6f7133e52852",
+        "slots": [
+          "M24913_Interface",
+          "M24913_canted_0",
+          "M24913_canted_1"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      },
+      "SM_M249_carry_075b4066c4e7": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_carry",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_carry_075b4066c4e7.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Carry_Static.MI_M249_Factory_Carry_Static"
+        ],
+        "package_sha": "a11028020c5ee7e531f463fee2b25f1a27128b20fa70908fc3bdb017e7f3ea10",
+        "sha": "b5404849c42d1c0118e1131c02611b9e3ab552c5a5ba3ff43fe48bd0b8753ca1",
+        "slots": [
+          "M249_Factory_Carry"
+        ],
+        "triangles": 1642,
+        "type": "mesh"
+      },
+      "SM_M249_core_stock_f33a9b380daa": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_core_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_core_stock_f33a9b380daa.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_02d084b612.MI_PKM_R01_stock_metal_02d084b612",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_rubber_78e9bced8c.MI_PKM_R01_rubber_78e9bced8c",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_b176676df9.MI_PKM_R01_stock_metal_b176676df9"
+        ],
+        "package_sha": "0f1467b26196e706245331e2f83018012b49c7cb7405958d2010e903fdcd3bbd",
+        "sha": "aa6fe9849ecc28b2b0f98dd45a8fff3583876c908c46d05ebe61aa34fb688359",
+        "slots": [
+          "M24913_Interface",
+          "M24913_core_stock_1",
+          "M24913_core_stock_2",
+          "M24913_core_stock_3"
+        ],
+        "triangles": 82795,
+        "type": "mesh"
+      },
+      "SM_M249_cover_48572a434baa": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_cover",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_cover_48572a434baa.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Surface_Static.MI_M249_Surface_Static",
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_OpticalHousing_Static.MI_M249_OpticalHousing_Static",
+          "/Game/Weapons/M249/Materials/M_M249_Glass.M_M249_Glass"
+        ],
+        "package_sha": "65afe46ee11c1b4a19a7ee61fb893d46f11174b58bab27d37a08040eb855a9ac",
+        "sha": "9b9ffc3100486290c61e2f0549e6791b87023c36aee9755b78910f2b8f37ab30",
+        "slots": [
+          "M249_Surface",
+          "M249_OpticalHousing",
+          "M249_Glass"
+        ],
+        "triangles": 5691,
+        "type": "mesh"
+      },
+      "SM_M249_eoth_holographic_ab761fcabb19": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_eoth_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_eoth_holographic_ab761fcabb19.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_40c90df977ec.MI_M249_40c90df977ec",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearGlass.M_EOTH_ClearGlass",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearReticle.M_EOTH_ClearReticle"
+        ],
+        "package_sha": "666ae615d588e9ec149a7fe59fd4c145985437c29e4481d0a3d157fbf14dcb3a",
+        "sha": "64e1715ab2a62f40900e954a137caf657f42ef277448926cc6cb9b66d507bdd5",
+        "slots": [
+          "M_HK416_Eo_tech",
+          "M_HK416_Glass",
+          "M_HK416_Eo_tech_Reticle"
+        ],
+        "triangles": 169117,
+        "type": "mesh"
+      },
+      "SM_M249_foregrip_4c387d62bddd": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_foregrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_foregrip_4c387d62bddd.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Foregrip_Static.MI_M249_Factory_Foregrip_Static"
+        ],
+        "package_sha": "f70fd5c50223cfd1e436e1779b99ea0244f6efeeeb6a5a25a5d5835b9538d68c",
+        "sha": "193645641484bcc1bd3f02b48ba0678e1a7d1531cd7b3e2791bed04c770695fb",
+        "slots": [
+          "M249_Factory_Foregrip"
+        ],
+        "triangles": 689,
+        "type": "mesh"
+      },
+      "SM_M249_handguard_6a6cb2d31272": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_handguard",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handguard_6a6cb2d31272.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Handguard_Static.MI_M249_Factory_Handguard_Static"
+        ],
+        "package_sha": "85db794dcba1aee5ed1c608b5318ab58261628e65987e5705137fe68c360235c",
+        "sha": "7b756f466d6ca2a5ffa018f8f18a69b49c64a2ed926709e00e3f25505c8c83f3",
+        "slots": [
+          "M249_Factory_Handguard"
+        ],
+        "triangles": 4170,
+        "type": "mesh"
+      },
+      "SM_M249_handle_99e1fcf05d81": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_handle",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handle_99e1fcf05d81.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Handle_Static.MI_M249_Factory_Handle_Static"
+        ],
+        "package_sha": "4a9d5fb2ce5f0e015d98f02e43e684cdf6acfdbd38d7dbc7a66436c3dd77d8c2",
+        "sha": "4947b9668a44b549b77eea81420aa57ac0f1d7800e67b58c785fb624d35cc470",
+        "slots": [
+          "M249_Factory_Handle"
+        ],
+        "triangles": 708,
+        "type": "mesh"
+      },
+      "SM_M249_holographic_65a9cb825ccf": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_holographic_65a9cb825ccf.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_fb5ee8841178.MI_M249_fb5ee8841178",
+          "/Game/Weapons/M4Holographic/M_HoloReticle.M_HoloReticle"
+        ],
+        "package_sha": "55b358b006e2230dc625122287e3b07d0b81bfba386e61c32c6dff9fb9bdb1b0",
+        "sha": "4cceaba31ae9183c2fab1893e16a0e9b47cb3627262c83516a7cc2f33fa446e2",
+        "slots": [
+          "Holosight",
+          "Red_Dot"
+        ],
+        "triangles": 8680,
+        "type": "mesh"
+      },
+      "SM_M249_kv_scope_4x_f581fe7a13d2": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_kv_scope_4x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_kv_scope_4x_f581fe7a13d2.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_953954a2ee86.MI_M249_953954a2ee86",
+          "/Game/Weapons/KVScope20261019/M_KVScope_Cable.M_KVScope_Cable",
+          "/Game/Weapons/KVScope20261019/M_KVScope_Glass.M_KVScope_Glass"
+        ],
+        "package_sha": "9f0542e5b708880efd7a65c45b55bca82da3bd70c246b8a83339135345266508",
+        "sha": "bb884fc36690d00ddf624ca69602bef76630c2bfd7f4d32a5bee7d1335c6e121",
+        "slots": [
+          "KVInhibitor_sight_scope",
+          "KVInhibitor_sight_scope_cables",
+          "att_lens_scope"
+        ],
+        "triangles": 34146,
+        "type": "mesh"
+      },
+      "SM_M249_lpvo_1_6x_ee86fe3e4abc": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_1_6x_ee86fe3e4abc.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Reticle.M_LPVO_Reticle",
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Glass.M_LPVO_Glass",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_8aba9237a3fd.MI_M249_8aba9237a3fd"
+        ],
+        "package_sha": "fb68b7575853cbd95f9755e05dd00c46d2cd661ffddc6d965ed533bd7b0e710f",
+        "sha": "4e1e6cb8cf76100b784c1a6bd056a9be4811524252f5eff08a9274e9ca40290f",
+        "slots": [
+          "LPVO_Reticle",
+          "LPVO_Glass",
+          "LPVO_Body"
+        ],
+        "triangles": 20608,
+        "type": "mesh"
+      },
+      "SM_M249_lpvo_ring_aab6def29147": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_lpvo_ring",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_ring_aab6def29147.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_640b65bed888.MI_M249_640b65bed888"
+        ],
+        "package_sha": "2062938e10baaf5dbce314bf64042d48faaefb72ed8949873d67ff7e10723b48",
+        "sha": "fa7f8a670878b976f2808bb5e2ed54db673766a4876d4fd2a0b221fba9b58a53",
+        "slots": [
+          "LPVO_Body"
+        ],
+        "triangles": 2204,
+        "type": "mesh"
+      },
+      "SM_M249_magnifier_4a6119d59fca": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_magnifier",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_magnifier_4a6119d59fca.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_OpticalHousing_Static.MI_M249_OpticalHousing_Static",
+          "/Game/Weapons/M249/Materials/M_M249_Glass.M_M249_Glass",
+          "/Game/Weapons/M249/Materials/M_M249_Reticle.M_M249_Reticle"
+        ],
+        "package_sha": "8d93dda0c812560432fec9aded725f909fd1594f35c158e4e1b02c5c7b0c6ca7",
+        "sha": "92f93a03901ea1a819448eea4beec1b577c189cd246b0d5e400dccecc49aa760",
+        "slots": [
+          "M249_OpticalHousing",
+          "M249_MagnifierGlass",
+          "M249_MagnifierReticle"
+        ],
+        "triangles": 12026,
+        "type": "mesh"
+      },
+      "SM_M249_multi_caliber_suppressor_bef3bcbe0cd8": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_multi_caliber_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_multi_caliber_suppressor_bef3bcbe0cd8.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_226bd73c2670.MI_M249_226bd73c2670",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_7cb228756800.MI_M249_7cb228756800"
+        ],
+        "package_sha": "a5d0872241deffe72183209baab6735eb596d633a2a45464417de9840e061bcb",
+        "sha": "d04c8f19e19cfb3d56d599392ad0014539489e0a0a4accca82c725f95c3f7cb9",
+        "slots": [
+          "M24913_multi_caliber_suppressor_0",
+          "M24913_multi_caliber_suppressor_1"
+        ],
+        "triangles": 36928,
+        "type": "mesh"
+      },
+      "SM_M249_muzzle_8b249b54bf7f": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_muzzle",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_muzzle_8b249b54bf7f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Muzzle_Static.MI_M249_Factory_Muzzle_Static"
+        ],
+        "package_sha": "ba40e1d5c375a87e0dea2a63ce44f11f09f977794f5466821b2353184fc09d3b",
+        "sha": "47ec7272ca4d5c10cbb5c303b3613a211de5197a60a18ba0ea95b6ceba2a8856",
+        "slots": [
+          "M249_Factory_Muzzle"
+        ],
+        "triangles": 504,
+        "type": "mesh"
+      },
+      "SM_M249_panoramic_red_dot_4b77888e7c8b": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_panoramic_red_dot_4b77888e7c8b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Glass.M_Panoramic_Glass",
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Reticle.M_Panoramic_Reticle",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_d77b9b15b87c.MI_M249_d77b9b15b87c"
+        ],
+        "package_sha": "f9518fabe497ff5bbc7babd9bdf83818dfd3075cab3c9ca6fd04f3e8bdf7c8c2",
+        "sha": "c4947d06161977f98e7abd74483eea73ccd19e44ec79199ab55ad21bc468a4f2",
+        "slots": [
+          "Panoramic_Glass",
+          "Panoramic_Reticle",
+          "Panoramic_Body"
+        ],
+        "triangles": 15894,
+        "type": "mesh"
+      },
+      "SM_M249_phantom_reargrip_ad55ce1dfc6d": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_phantom_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_phantom_reargrip_ad55ce1dfc6d.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_PBR.M_PhantomSL_PBR",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware"
+        ],
+        "package_sha": "ece99a6467080d0ba6eda1f01ac4a23ea40cd90f0875efa01cced11f01bd10f9",
+        "sha": "a1ab285929b0d1f3f83d50f887e278c56b0c93bd47dc85bc7ee38691a33b3c0d",
+        "slots": [
+          "M_PhantomSL_PBR",
+          "M_PhantomSL_Hardware"
+        ],
+        "triangles": 7370,
+        "type": "mesh"
+      },
+      "SM_M249_prism_7ed0a480c543": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_prism",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_7ed0a480c543.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_5c25dc3cbca3.MI_M249_5c25dc3cbca3",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_a271ff4f1398.MI_M249_a271ff4f1398",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_6d1490adbda6.MI_M249_6d1490adbda6"
+        ],
+        "package_sha": "3640f0f55a010b31e1f979ff468480c2a71ccc1009f5a9a657bbe26ccc9d1597",
+        "sha": "0809908388aaaa85e44fd1c0d268358cf73fa9f5074939a44927f1e06ebcf727",
+        "slots": [
+          "M24913_Interface",
+          "M24913_prism_0",
+          "M24913_prism_1",
+          "M24913_prism_2"
+        ],
+        "triangles": 16374,
+        "type": "mesh"
+      },
+      "SM_M249_prism_scope_2x_2516ef2a5a6e": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_scope_2x_2516ef2a5a6e.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Reticle.M_Scope2X_Reticle",
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Glass.M_Scope2X_Glass",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_abf390ca68c2.MI_M249_abf390ca68c2"
+        ],
+        "package_sha": "37cace4a3d0451b2b21ded7db63efd1aeca52623d9e188fcd938b0fcba70e9d5",
+        "sha": "1b47d314422e2bb1039c21307aca239681481af1bfdceb88d4bc05e50a0fff74",
+        "slots": [
+          "Scope2X_Reticle",
+          "Scope2X_Glass",
+          "Scope2X_Body"
+        ],
+        "triangles": 18040,
+        "type": "mesh"
+      },
+      "SM_M249_qr_performance_be83f3429cfb": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_qr_performance",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_qr_performance_be83f3429cfb.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_f0cf560145e7.MI_M249_f0cf560145e7",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_8c92c180873a.MI_M249_8c92c180873a",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_a02c3c138909.MI_M249_a02c3c138909",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_5b9306fe88a6.MI_M249_5b9306fe88a6"
+        ],
+        "package_sha": "b57adc46d98ea512b27aa568d36a0428850a3e373fd5d44bb2a9991883efdfb6",
+        "sha": "f8505b78ee5a0c8816bd094bfe7869a680a175a30128dce3297cb76552278bf8",
+        "slots": [
+          "M24913_Interface",
+          "M24913_qr_performance_1",
+          "M24913_qr_performance_2",
+          "M24913_qr_performance_3",
+          "M24913_qr_performance_4"
+        ],
+        "triangles": 59216,
+        "type": "mesh"
+      },
+      "SM_M249_reargrip_e4a0a433bc32": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_reargrip_e4a0a433bc32.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_RearGrip_Static.MI_M249_Factory_RearGrip_Static"
+        ],
+        "package_sha": "aed3ce90e0249f2dfffa8488eea832a1daf060ddf4c2b72acfe9a6a77497a2b2",
+        "sha": "7abfb086109382bcb66a17585e2e17541802bcece305246efdcd616df9011318",
+        "slots": [
+          "M249_Factory_RearGrip"
+        ],
+        "triangles": 932,
+        "type": "mesh"
+      },
+      "SM_M249_skeleton_c0f8fefcbe39": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_skeleton",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_skeleton_c0f8fefcbe39.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_c3f694158f69.MI_M249_c3f694158f69",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_d63de778f1f5.MI_M249_d63de778f1f5",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_03429b6032e8.MI_M249_03429b6032e8"
+        ],
+        "package_sha": "410bf3695865c21666ada84385f4175e4797cb66a2e714c2725c28950f29c47c",
+        "sha": "f479ceab59217d770bd25c1f7fa1bb979c1f2ad6160745a7fcf5b62f7e7a27b3",
+        "slots": [
+          "M24913_Interface",
+          "M24913_skeleton_1",
+          "M24913_skeleton_2",
+          "M24913_skeleton_3"
+        ],
+        "triangles": 38791,
+        "type": "mesh"
+      },
+      "SM_M249_stable_antislip_reargrip_8b3ef3613550": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_stable_antislip_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stable_antislip_reargrip_8b3ef3613550.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/MI_StableRearGrip_PBR.MI_StableRearGrip_PBR",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware"
+        ],
+        "package_sha": "934ba82f867340a6c1df313b61366fd488c274a902369371f2b159e668752cdb",
+        "sha": "a150dda59b1e2ae5878e12851b189c60a7dc7da8fd0c0d42535d7f8bdaf44f2d",
+        "slots": [
+          "M_StableRearGrip_PBR",
+          "M_StableRearGrip_Hardware"
+        ],
+        "triangles": 8800,
+        "type": "mesh"
+      },
+      "SM_M249_stock_ee345282859d": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stock_ee345282859d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Surface_Static.MI_M249_Surface_Static"
+        ],
+        "package_sha": "3aa7fa81273fb04d218c98509a33769e46d6d16937bf8a44331f10dde61374aa",
+        "sha": "f0645f58b0128b199b463fe76cf68a8d0e281244e96ee81c3f789912317bbe31",
+        "slots": [
+          "M249_Surface"
+        ],
+        "triangles": 12463,
+        "type": "mesh"
+      },
+      "SM_M249_suppressor_e0b92affa579": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_suppressor_e0b92affa579.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_58a248a35d27.MI_M249_58a248a35d27",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2"
+        ],
+        "package_sha": "281e73da31a7ff70eec4cf3c4eb3cdd6ca2b67f1facc973439e71558f8505a1b",
+        "sha": "76ac8593f4de87b0d8fd86e9fbf115ae758371629df18bec1f36d861cdedbb91",
+        "slots": [
+          "M24913_suppressor_0",
+          "M24913_suppressor_1"
+        ],
+        "triangles": 38976,
+        "type": "mesh"
+      },
+      "SM_M249_tactical_suppressor_a89ad7e4a92b": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_suppressor_a89ad7e4a92b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_c390f85ba934.MI_M249_c390f85ba934",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/M_Dry_M_TacticalSuppressor_Recess_e1100539.M_Dry_M_TacticalSuppressor_Recess_e1100539",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_e881572d70dc.MI_M249_e881572d70dc"
+        ],
+        "package_sha": "d20a0bc61a7a503df1418ff5ca3ebc2307535e58ee66c2e4248ec848a8ceb541",
+        "sha": "c9490f6cbc1f8ef8d3098558e3b11fb042dd8721c6f319ac72725b906263c041",
+        "slots": [
+          "M24913_tactical_suppressor_0",
+          "M24913_tactical_suppressor_1",
+          "M24913_tactical_suppressor_2"
+        ],
+        "triangles": 65181,
+        "type": "mesh"
+      },
+      "SM_M249_tactical_telescopic_8d270ec2a8fb": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_telescopic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_telescopic_8d270ec2a8fb.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_6fc6bebe0102.MI_M249_6fc6bebe0102",
+          "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock"
+        ],
+        "package_sha": "9e216e616b25dfb16faaa7c9bc991a53be2f774281818dd626e3aeade5552f5a",
+        "sha": "c8177cfb5ccfb27ecb20994c3b8dd6f66e45e98157560768ab9d287c94bc31ed",
+        "slots": [
+          "M24913_Interface",
+          "M24913_tactical_telescopic_4",
+          "M_VKT68S_TacticalTelescopic"
+        ],
+        "triangles": 76508,
+        "type": "mesh"
+      },
+      "SM_M249_tactical_vertical_d7176ed7e94d": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_vertical_d7176ed7e94d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_513024d8e240.MI_M249_513024d8e240",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_4a7a01bcb02c.MI_M249_4a7a01bcb02c"
+        ],
+        "package_sha": "22162d73b07cd766cb5e987355c2bcb78944a53cfa20580842292a322fcbfa10",
+        "sha": "501ae67c7624ff2bc9e7558d7274cfca55d32007c30175a04f2ceaf621cdbf2c",
+        "slots": [
+          "M24913_Interface",
+          "M24913_tactical_vertical_1",
+          "M24913_tactical_vertical_2"
+        ],
+        "triangles": 28415,
+        "type": "mesh"
+      },
+      "SM_M249_thermal_scope_60cf813e4da4": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_thermal_scope",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_scope_60cf813e4da4.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_d1a7f93db6b6.MI_M249_d1a7f93db6b6",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Copper.M_Thermal_Copper",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Objective.M_Thermal_Objective",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Titanium.M_Thermal_Titanium",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_LegendRed.M_Thermal_LegendRed",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Marking.M_Thermal_Marking",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_d1a7f93db6b6.MI_M249_d1a7f93db6b6",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Titanium.M_Thermal_Titanium",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Display.M_Thermal_Display"
+        ],
+        "package_sha": "284cfacad2a5175989d05542031839c9589d6c2a7340a72dcaac59779f6e0893",
+        "sha": "ad67096ac4d28edc37a891f9ea42b0d2d88a3991a30e979b5b479f68d2956695",
+        "slots": [
+          "Thermal_Graphite",
+          "Thermal_Copper",
+          "Thermal_Rubber",
+          "Thermal_Objective",
+          "Thermal_Titanium",
+          "Thermal_LegendRed",
+          "Thermal_Marking",
+          "Thermal_Graphite_001",
+          "Thermal_Titanium_001",
+          "Thermal_Rubber_001",
+          "Thermal_Display"
+        ],
+        "triangles": 16766,
+        "type": "mesh"
+      },
+      "SM_M249_thermal_selector_3c3dd19455b3": {
+        "asset": "/Game/Weapons/M249/CommonOptics20261108/SM_M249_thermal_selector",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_selector_3c3dd19455b3.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_d1a7f93db6b6.MI_M249_d1a7f93db6b6",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Copper.M_Thermal_Copper",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Marking.M_Thermal_Marking"
+        ],
+        "package_sha": "4fa4b177383449e976a568aff60eb4d8ca1783c9dea787feb2dfd372a1e11857",
+        "sha": "5f168731cd074793be30e3a461b4563532ff77c2387ff52d857ef2c110d2e6d7",
+        "slots": [
+          "Thermal_Graphite_002",
+          "Thermal_Copper_001",
+          "Thermal_Rubber_002",
+          "Thermal_Marking_001"
+        ],
+        "triangles": 5832,
+        "type": "mesh"
+      },
+      "SM_M249_titanium_brake_a83633fad66d": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_titanium_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_titanium_brake_a83633fad66d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_c1c68c219df1.MI_M249_c1c68c219df1",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_TitaniumTrim_3fd9bf68.MI_Dry_MI_TitaniumTrim_3fd9bf68"
+        ],
+        "package_sha": "3c0c822c6572f43aea3c0354097cf9b8f2f211423d5caa59cc62f1fdf61ff111",
+        "sha": "ce0920c9893d553b044556a04d3dc99704945f02632f7c2dd52afb04d484cde0",
+        "slots": [
+          "M24913_titanium_brake_0",
+          "M24913_titanium_brake_1",
+          "M24913_titanium_brake_2"
+        ],
+        "triangles": 31170,
+        "type": "mesh"
+      },
+      "SM_M249_tray_9e9b452a6024": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_tray",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tray_9e9b452a6024.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Tray_Static.MI_M249_Factory_Tray_Static"
+        ],
+        "package_sha": "b09880383f509dfe47236b4f4bf27a258b15ae3ee9f8e541266921ec4b1f5a98",
+        "sha": "e68f960209b7e0d5095ed04c912c67bf29807330826e38064ceb2a9259466440",
+        "slots": [
+          "M249_Factory_Tray"
+        ],
+        "triangles": 961,
+        "type": "mesh"
+      },
+      "SM_M249_trigger_d8caa3050cd8": {
+        "asset": "/Game/Weapons/M249/Assembly/SM_M249_trigger",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_trigger_d8caa3050cd8.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_Factory_Trigger_Static.MI_M249_Factory_Trigger_Static"
+        ],
+        "package_sha": "8a2b8b72998edfb5504e9b1af442e0b0542e8011759e9978a25bb78c1e5469d5",
+        "sha": "69dcb83cc371394687e252c9f18c7e4545f1073ccec0cfd351ad1e72b0c8fe38",
+        "slots": [
+          "M249_Factory_Trigger"
+        ],
+        "triangles": 148,
+        "type": "mesh"
+      },
+      "SM_M249_vertical_1d5bdda16050": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_vertical_1d5bdda16050.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_154af9fbaf96.MI_M249_154af9fbaf96",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_e6575657528f.MI_M249_e6575657528f",
+          "/Game/Weapons/M249/FinishUnified20261108/Materials/MI_M249_f9b54f852af2.MI_M249_f9b54f852af2"
+        ],
+        "package_sha": "36cba47fc9fc9b3cec5c8346a6e51a4a6cd5e0164da517b4291f1c71d63f117a",
+        "sha": "a0771acabe9aaec4d9d93d281ba9580e1ccbd45dc4c181f82200c0458477490e",
+        "slots": [
+          "M24913_Interface",
+          "M24913_vertical_0",
+          "M24913_vertical_1"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      },
+      "SM_m249_side_mag_30_4745191f3102": {
+        "asset": "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_m249_side_mag_30",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_30_4745191f3102.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_SideMagazine30_29.MI_M249_SideMagazine30_29"
+        ],
+        "package_sha": "660d397b4548d2e9364a69dff2c4f781136f58f4d0599cc98e7aa06bcd89ca47",
+        "sha": "32d149050de9c9273c0be848b78958b722586dddb8a550444b6e8864f3ec3b4a",
+        "slots": [
+          "Magazine_Light_001"
+        ],
+        "triangles": 3276,
+        "type": "mesh"
+      },
+      "SM_m249_side_mag_45_4547fd6cf9cb": {
+        "asset": "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_m249_side_mag_45",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_45_4547fd6cf9cb.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M249/Surface20261108/Materials/MI_M249_SideMagazine45_29.MI_M249_SideMagazine45_29"
+        ],
+        "package_sha": "809a6f0b5f300edbff4a70921e9593f17727e9b1f30ec109e17bed7a91bf5356",
+        "sha": "06125943b6114450e79763757dc97b929ffc6c832db3757b5976404f5cd8713a",
+        "slots": [
+          "Magazine Light_001"
+        ],
+        "triangles": 228410,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_M249_V7_446d9df732d7": [
+        "PKM_Manny_Rig",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "WPN_root",
+        "WPN_SOCKET_Magazine",
+        "WPN_Trigger",
+        "WPN_bolt",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "PKM_Cover",
+        "PKM_Tray",
+        "PKM_Box",
+        "PKM_BoxLid",
+        "PKM_Charge",
+        "PKM_Trigger",
+        "PKM_Latch",
+        "PKM_InnerCarrier",
+        "PKM_BeltRoot",
+        "PKM_Belt_00",
+        "PKM_Belt_01",
+        "PKM_Belt_02",
+        "PKM_Belt_03",
+        "PKM_Belt_04",
+        "PKM_Belt_05",
+        "PKM_Belt_06",
+        "PKM_Belt_07",
+        "PKM_Belt_08",
+        "PKM_Belt_09",
+        "PKM_Belt_10",
+        "PKM_Belt_11",
+        "PKM_Belt_12",
+        "PKM_Belt_13",
+        "PKM_Belt_14",
+        "PKM_Belt_15",
+        "PKM_Belt_16",
+        "PKM_Belt_17",
+        "PKM_Belt_18",
+        "PKM_Belt_19",
+        "PKM_Belt_20",
+        "PKM_Belt_Link_00",
+        "PKM_Belt_Link_01",
+        "PKM_Belt_Link_02",
+        "PKM_Belt_Link_03",
+        "PKM_Belt_Link_04",
+        "PKM_Belt_Link_05",
+        "PKM_Belt_Link_06",
+        "PKM_Belt_Link_07",
+        "PKM_Belt_Link_08",
+        "PKM_Belt_Link_09",
+        "PKM_Belt_Link_10",
+        "PKM_Belt_Link_11",
+        "PKM_Belt_Link_12",
+        "PKM_Belt_Link_13",
+        "PKM_Belt_Link_14",
+        "PKM_Belt_Link_15",
+        "PKM_Belt_Link_16",
+        "PKM_Belt_Link_17",
+        "PKM_Belt_Link_18",
+        "PKM_Belt_Link_19",
+        "PKM_EmptyLink",
+        "New_PKM_Box",
+        "New_PKM_BoxLid",
+        "New_PKM_BeltRoot",
+        "New_PKM_Belt_00",
+        "New_PKM_Belt_01",
+        "New_PKM_Belt_02",
+        "New_PKM_Belt_03",
+        "New_PKM_Belt_04",
+        "New_PKM_Belt_05",
+        "New_PKM_Belt_06",
+        "New_PKM_Belt_07",
+        "New_PKM_Belt_08",
+        "New_PKM_Belt_09",
+        "New_PKM_Belt_10",
+        "New_PKM_Belt_11",
+        "New_PKM_Belt_12",
+        "New_PKM_Belt_13",
+        "New_PKM_Belt_14",
+        "New_PKM_Belt_15",
+        "New_PKM_Belt_16",
+        "New_PKM_Belt_17",
+        "New_PKM_Belt_18",
+        "New_PKM_Belt_19",
+        "New_PKM_Belt_20",
+        "New_PKM_Belt_Link_00",
+        "New_PKM_Belt_Link_01",
+        "New_PKM_Belt_Link_02",
+        "New_PKM_Belt_Link_03",
+        "New_PKM_Belt_Link_04",
+        "New_PKM_Belt_Link_05",
+        "New_PKM_Belt_Link_06",
+        "New_PKM_Belt_Link_07",
+        "New_PKM_Belt_Link_08",
+        "New_PKM_Belt_Link_09",
+        "New_PKM_Belt_Link_10",
+        "New_PKM_Belt_Link_11",
+        "New_PKM_Belt_Link_12",
+        "New_PKM_Belt_Link_13",
+        "New_PKM_Belt_Link_14",
+        "New_PKM_Belt_Link_15",
+        "New_PKM_Belt_Link_16",
+        "New_PKM_Belt_Link_17",
+        "New_PKM_Belt_Link_18",
+        "New_PKM_Belt_Link_19",
+        "interaction",
+        "center_of_mass"
+      ]
+    },
+    "animations": {
+      "A_M249_MW19_ads_in_2b94e2605bd9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_ads_in",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_in_2b94e2605bd9.npz",
+        "keys": 23,
+        "package_sha": "9e08b6ae670a085fc443aa601cc397e12fb35ba8bd5b4a41675be6d76650a9ee",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "96630d5cd6620453059f2525db54352a5153e65406e55ba514471f033f15eeee"
+      },
+      "A_M249_MW19_ads_out_b7fa5145b6c9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_ads_out",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_out_b7fa5145b6c9.npz",
+        "keys": 21,
+        "package_sha": "479f073d5132c6378ff4af0699ede7ccbae18eed7b08e334dadaaf42d83e5147",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "d2aee405c9a8f0f44021b13e4962e738d8a6335d6468631147246b8a4c80d669"
+      },
+      "A_M249_MW19_aim_idle_385b948cd255": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_aim_idle",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_aim_idle_385b948cd255.npz",
+        "keys": 181,
+        "package_sha": "469fdaa52c8bf3f89adca46f49ffd8dbb526e82b3f47b333e9d4ca72493dbfb6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "347405df90ead8602e1955323cfc7b07af1d8518de039e63c389298c125dd6d2"
+      },
+      "A_M249_MW19_bipod_in_59ebf7707830": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_bipod_in",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.75,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_in_59ebf7707830.npz",
+        "keys": 46,
+        "package_sha": "f235284245e19c05d43d41aefc84e02a5bdfe5adf6c18915c75e5b8d56cb9678",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "10c21536f2ec9756bb6f269c808e2a9f49099a0c2ac05e79db4f4a6e5e2dfff2"
+      },
+      "A_M249_MW19_bipod_out_1dce71038f0a": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_bipod_out",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.5833333134651184,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_out_1dce71038f0a.npz",
+        "keys": 36,
+        "package_sha": "ed6ec532745ff8d2fee637e03dc0a354cb75a73e29a23ac9485d4e463acb77bf",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "c6752540fb36b8c1f50620a5dd30a6ff640be08af073ed07d7148749b25025b5"
+      },
+      "A_M249_MW19_draw_c30d51e8f2f1": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_draw",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 1.6333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_c30d51e8f2f1.npz",
+        "keys": 99,
+        "package_sha": "28f2b13d30034693d92d5a019391f8c174d89cba2648dedb6188d333c6e212fe",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "f29c710570683d3efa1323fa87b39c2ce2bb1c89015a2cf39f2c62f2c31d66c3"
+      },
+      "A_M249_MW19_draw_first_7183ab2eeb18": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_draw_first",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 2.433333396911621,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_first_7183ab2eeb18.npz",
+        "keys": 147,
+        "package_sha": "a981205f370bd2027e37b6814aa4ad954f3dd02760164c40e201d505e9cb2587",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "3ef46667b09b3cbdd9d98acf008a071b2de20e3e3d18304ef12a5fb13090dc3f"
+      },
+      "A_M249_MW19_fire_067ed9cb6b2b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_fire",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.9333333373069763,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_067ed9cb6b2b.npz",
+        "keys": 57,
+        "package_sha": "14a6d47ced647d4ab1a258b7b41c269968cce8b19d6e51ae36f3070b5e88b0e6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "a893d5494bb992c073e3e51c374815a62770d961bd785f4a068923a19493bea8"
+      },
+      "A_M249_MW19_fire_ads_c0582f0b3817": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_fire_ads",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 1.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_ads_c0582f0b3817.npz",
+        "keys": 61,
+        "package_sha": "51672dc5912a569e00b8171d3e212d02afbe4079c2d2bd4673035cb51cc8796d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "4c1e5a56f6f7fbb73edfb7f1a6d7d931a769fc4668b0030839bd5e98334bc604"
+      },
+      "A_M249_MW19_grip_angled_b555af0ecc35": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_angled",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_angled_b555af0ecc35.npz",
+        "keys": 2,
+        "package_sha": "1752bd577e48e8813fb0e48ba8a4027d3bcea3206bf1a85cf220b95d0e0e0cbf",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "9a35767eec3da533a6c382c965273ab131392cae7d9712486fe0ec1c9e8df869"
+      },
+      "A_M249_MW19_grip_canted_8cee0e0b40be": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_canted",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_canted_8cee0e0b40be.npz",
+        "keys": 2,
+        "package_sha": "7bf4f8cfec4fce90f2487e797ba072bb517256112a226663fa4463b468525115",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "899f03d269c14808aca15bf6765215757bb8c50f0d2d0da326ce6b06e2fd1a6f"
+      },
+      "A_M249_MW19_grip_prism_f350dc08d701": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_prism",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_prism_f350dc08d701.npz",
+        "keys": 2,
+        "package_sha": "67bab81f575c7161922c161bf70670f9ebece2b7fd16d7e232b5a38e8681cec2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "b4d763db759ef0aa6bb56c37622c5a75d902c3b161b05975f9e5e9b4cdb2a035"
+      },
+      "A_M249_MW19_grip_stability_90136c14844a": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_stability",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_stability_90136c14844a.npz",
+        "keys": 2,
+        "package_sha": "0f5890a3d9adc2b16a42b31d3a894369fcf78a172e329cb28d62fe48930dc3d4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "d2f42102b76cc7a5e3d3370e21120ca873313247628a9e522332be30c0c00012"
+      },
+      "A_M249_MW19_grip_vertical_57290133b4e9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_vertical",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_vertical_57290133b4e9.npz",
+        "keys": 2,
+        "package_sha": "67b15741f34d26e1bb6ca8ce7096547736bd5ebb84f88c2a7864387b525f4c70",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "466cdcdd231baeabc3fc8c101f86528d07ee5781adaa4853913b2d135275ef0f"
+      },
+      "A_M249_MW19_holster_b980c78b11a8": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_holster",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.8666666746139526,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_holster_b980c78b11a8.npz",
+        "keys": 53,
+        "package_sha": "bfc60731d4430b523d4a63eb665b682c032797b0c6abca301e09930c0175e9d7",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "cf963b2edd03c1b1bc60f83c626258e3d1b5fe78ce438c196bfe15b9dbfc6329"
+      },
+      "A_M249_MW19_idle_a6a7ea88243c": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_idle",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_idle_a6a7ea88243c.npz",
+        "keys": 1541,
+        "package_sha": "ca62ef7c886fa2acce42d6b26b1eb65521c0031f01236d6685fad7136aa74b50",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "ee7d07653b79d9b3744766f91d0021ecf167b88c88e3b6a1e6dd3c75d2b9da3b"
+      },
+      "A_M249_MW19_inspect_5a76c4eab506": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_inspect",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_5a76c4eab506.npz",
+        "keys": 343,
+        "package_sha": "27209af1fd7f28793677e8b435a173f5161ac9341ceb727d277667aff4de45b8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "2661275b13d3e02f0715e64aa1fbf6640133c57a2d097e95c64f947f7736ed40"
+      },
+      "A_M249_MW19_inspect_smag_0a96912b7a92": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_inspect_smag",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_smag_0a96912b7a92.npz",
+        "keys": 343,
+        "package_sha": "e6462a1a77dcd35021c28560cb29ee42219279c2e6cee24b54ca3fbc77695cc5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "694c5a50856268487fd953436cf81eb973fa1751df12d4114d5ff78f72e6ce01"
+      },
+      "A_M249_MW19_jog_loop_5b977f1a2bdc": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_jog_loop",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_loop_5b977f1a2bdc.npz",
+        "keys": 145,
+        "package_sha": "7fab55896e1c84aa1a02e9ce8623a91c28661ed7263dfdd9482420c4762bbb65",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "4b0698a897a221c420666070f4a48d1ef41948fa555126a048d30860932e6bb7"
+      },
+      "A_M249_MW19_jog_out_d51812d34487": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_jog_out",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.6000000238418579,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_out_d51812d34487.npz",
+        "keys": 37,
+        "package_sha": "bc5e4653577aa51041b39c07182aa438460a10af905e10068b4a68a4c8caaae1",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "476215b5a543520e8f12772f7f90d9557708c5ec67b7796d3b2c9f63cdddfd30"
+      },
+      "A_M249_MW19_melee_hit_01_371ff34b7951": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_melee_hit_01",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_hit_01_371ff34b7951.npz",
+        "keys": 79,
+        "package_sha": "8a692ade85a83d3a971df9b8f3828b104fae70aa5a708c6ff0c6d99d635fb34b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "66e6fcd618cb1e1c07828d64f689e91b85e80d3a51f8c46df6052134bc8d6654"
+      },
+      "A_M249_MW19_melee_miss_01_36425af843c5": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_melee_miss_01",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_miss_01_36425af843c5.npz",
+        "keys": 79,
+        "package_sha": "72604e6e26499e0f234bfaaa472eddd327627d4b47941ccee122f9febd4659c6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "66e6fcd618cb1e1c07828d64f689e91b85e80d3a51f8c46df6052134bc8d6654"
+      },
+      "A_M249_MW19_reload_93f258f7b6db": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 5.766666889190674,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_93f258f7b6db.npz",
+        "keys": 347,
+        "package_sha": "079b7408d34c2772275bd098d886542e132d0b5edfa1ca38afbafd0fab2b44e0",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "a7eaaf631ba4e08c7386936af32e40abfbad9c84b8525627443a050fc54823e0"
+      },
+      "A_M249_MW19_reload_empty_18466fdf2baf": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_empty",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 8.366666793823242,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_empty_18466fdf2baf.npz",
+        "keys": 503,
+        "package_sha": "ef4925e3261025100918eff4bf04d32707f4d4b01442a7a98511725ded91ea14",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "020301100cae6920ebb0acfdc1d8241a9c6c63a2d2e753a20186600722a862af"
+      },
+      "A_M249_MW19_reload_smag_9067492623dd": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_smag",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 2.700000047683716,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_9067492623dd.npz",
+        "keys": 163,
+        "package_sha": "bc4d4fb133751aafc15e2df3b939fc183b4805229e9949b23bcb6a7d55739b37",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "b62c1059a687c2380c7eb841fcfa8513d318c4625b453a727c5bbe409ad96b5b"
+      },
+      "A_M249_MW19_reload_smag_empty_70129d3f402d": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_smag_empty",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 3.866666555404663,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_empty_70129d3f402d.npz",
+        "keys": 233,
+        "package_sha": "3dce99e2237befc0a7181d3e5ba4b9721cd151d550fd32e433554039a716641b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "0b97c6b45fabeef0cd9437551249943057c1d187bfe7c62c6c6b988e38abeee4"
+      },
+      "A_M249_MW19_sprint_in_b9b678ecb504": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_in",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_in_b9b678ecb504.npz",
+        "keys": 21,
+        "package_sha": "2706d65318b3037a3f21b8dc292c06d417ad8fc281a37aeab7c1022ae52b2be5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "6757bc0b7bb2350262104ae1ca2cc631690e94b102b741565103810f62b69c44"
+      },
+      "A_M249_MW19_sprint_loop_22356b1e0e15": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_loop",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_loop_22356b1e0e15.npz",
+        "keys": 129,
+        "package_sha": "26f47a7b595650a60a92ca6d1e59acdeeb18a6abf8dc5f371d50822c299d35b3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "5552a075f4faa566180531fa6dac82e9d7b56bf7ec68c426e556b61a81cd87e8"
+      },
+      "A_M249_MW19_sprint_out_b4ed93bb3f84": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_out",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_out_b4ed93bb3f84.npz",
+        "keys": 21,
+        "package_sha": "a9439f8f6fa4023aadd33d080dfee1bfe2af005c4dada48a1a945d30fac58ec8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "d961eb96ecde226f34958877d4d60ff1cca7f0e6ea20f16ff3700accf4917c87"
+      },
+      "A_M249_MW19_super_sprint_in_6b5a3024f6a2": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_in",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_in_6b5a3024f6a2.npz",
+        "keys": 21,
+        "package_sha": "f1772bd744595789def56e7fe899f9c5fbfcffc24604843bd3695dad788d6ad2",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "17f8737b6440189d0d5bcf9d3586f9d817adba40df17cf080b41d2a1e3a8d3bb"
+      },
+      "A_M249_MW19_super_sprint_loop_beae22c9f85f": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_loop",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_loop_beae22c9f85f.npz",
+        "keys": 121,
+        "package_sha": "601ecf8d2a6bb5c3086ffd6576c433ffb12e74cbdd987d2f06d6de5f06ea059c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "836de771ceef856224f565cd5805e3b20acbed85515c87574691fe8d2c2f397a"
+      },
+      "A_M249_MW19_super_sprint_out_136a63c39263": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_out",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_out_136a63c39263.npz",
+        "keys": 21,
+        "package_sha": "c4f103405abe554150e2b8c7c504534ac36def56bcbb60a8bcc73300e78d4251",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "312e1352614ad38754bcb17f39488f9fd92b2ae8d1bcf525a23f7e3a53ee7fe9"
+      },
+      "A_M249_MW19_walk_loop_b27303220aa9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_walk_loop",
+        "body": "SK_M249_V7_446d9df732d7",
+        "bones": 196,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_walk_loop_b27303220aa9.npz",
+        "keys": 225,
+        "package_sha": "0dddf7e87a890d39c41b68bbf6a8c9f85187cd2baa83b37b3ba6c01b5034cd4e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M249/SK_M249_Skeleton.SK_M249_Skeleton",
+        "track_names": [],
+        "pose": "5123c96804fe1f7fb3b4022962fb1432e2121922175de8ef4be05689421e17e0"
+      }
+    },
+    "waves": {
+      "S_M249_ADS_In_9b7aafcd4457": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ADS_In",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_In_9b7aafcd4457.wav",
+        "package_sha": "bb75521bff2b2f95a6e8662399c23468992157e316bfdacd0c5f9c22e978f971",
+        "sha": "ab688478e63dbaf9c7783fb528288def82704fcbb41e402899e09465c04e9b6d"
+      },
+      "S_M249_ADS_Out_bc7c915626b8": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ADS_Out",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_Out_bc7c915626b8.wav",
+        "package_sha": "5867f1bf3bde78028a99bd4acd88a723a6a1273919fd965fa06ccce22e7d67a5",
+        "sha": "f320bb4a1da9eac33baaa87a5a1982dc332f40984477c527cd76afd0fcf35326"
+      },
+      "S_M249_BeltLift_f137df72a2b5": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_BeltLift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltLift_f137df72a2b5.wav",
+        "package_sha": "ab0d57280294b199bb899f4052d0bfe7a60ab56dc20d61a2c0b6a481ba77129d",
+        "sha": "1193809b573a00258b40fec662cb638cd1002713f79268cb54864dac1a5137bd"
+      },
+      "S_M249_BeltSeat_a621571af146": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_BeltSeat",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltSeat_a621571af146.wav",
+        "package_sha": "bb5a9d199af9658fabb3bb5424ff952ebbabddc76d1a0ea3baa8aaaf604ef8da",
+        "sha": "21ce1736afe3eb30e8c4ebdc2cc076fc1f398632bafa2370acf0fb312749a005"
+      },
+      "S_M249_BoxInsert_d3979b12064a": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_BoxInsert",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxInsert_d3979b12064a.wav",
+        "package_sha": "5dec8e45595c68ea5240eb468ff4d0df5f544ae523155823ac2e33eaeb76b786",
+        "sha": "0e1d08f87bf2f35c3eb15d8675ada8174bea8b7ca07d3094a0b3a067649d07e3"
+      },
+      "S_M249_BoxOut_5359cad95ed2": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_BoxOut",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxOut_5359cad95ed2.wav",
+        "package_sha": "a25b81e2c520dc0b41fa26c198670a1920f95817ca44b0d42d137176834616ab",
+        "sha": "35b0db2edd5feb65c836d1fef880009858e616e5f1c6d6002c1ba0779620687d"
+      },
+      "S_M249_ChargeFrontStop_10f780d5954a": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ChargeFrontStop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeFrontStop_10f780d5954a.wav",
+        "package_sha": "1c9e768620b355b7676ee57d15ec21af736418e99ef31072a2c81244d7c373f9",
+        "sha": "8f8cc03d68d08c01bc7ec6b2a483d7452a019311222b807e8e07db8fa8dd560f"
+      },
+      "S_M249_ChargePullMove_215434e08660": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ChargePullMove",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePullMove_215434e08660.wav",
+        "package_sha": "43346f6d835e9010de4ab0ec039067f8d1f612d029af63ba5828b56291a013df",
+        "sha": "f780c8f3364b8f8de128e162b7618c6bce773df04f28a162e2cbbef22ec29238"
+      },
+      "S_M249_ChargePushMove_cd632f4e0019": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ChargePushMove",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePushMove_cd632f4e0019.wav",
+        "package_sha": "fe2fb002fdd43261ab916c984327298bf114d1f42bd3e1deb6060e24e2d88766",
+        "sha": "032445065fee131769a9ff719ac82e188ccf1d6aca03e18dcbc7c7ce6863e7ba"
+      },
+      "S_M249_ChargeRearStop_b1769b537263": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_ChargeRearStop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeRearStop_b1769b537263.wav",
+        "package_sha": "cd544ad435f7a05945f4cb82cf1451ffe2f6a19adcf1b60910fb95414896e865",
+        "sha": "1c16a52851ce7a493a9e3bc8663610387fe76ece47d382cba62548a1b5f48ee0"
+      },
+      "S_M249_CoverClose_845940e00145": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_CoverClose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverClose_845940e00145.wav",
+        "package_sha": "67268d69882a119f95a6373a16044550fa585c47dd26291ba4a538b4972488a0",
+        "sha": "91a0e5565d791edff965f2618a70efa35abb0c84f30fc96ebaeea9c9df05db4a"
+      },
+      "S_M249_CoverOpen_b589a98734c9": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_CoverOpen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverOpen_b589a98734c9.wav",
+        "package_sha": "d8eeb8150828f4555fd20d1e522ae61ac65fd8559330c833472cd4b11dadac9e",
+        "sha": "ba3fea21659972ee000da5f23b03391692886471023719bd54db085e96b5a5ef"
+      },
+      "S_M249_Equip_223d13dfc5c6": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Equip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Equip_223d13dfc5c6.wav",
+        "package_sha": "525492b2dbad0b5391a71675e983cb46113523ac4083dca4e2902f5ceaf9531c",
+        "sha": "65a398ef6bd10e22c9b076f3cf9b53f3fb81a57286091ff7920eee51aa1dac84"
+      },
+      "S_M249_Fire_01_de7778553e29": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_01_de7778553e29.wav",
+        "package_sha": "622d92a29b2ce5686eac34b9d4ae11359962f59a47810af0c502fb371a08d4a6",
+        "sha": "a5ae55492eddcb129af70bc0e6631e1e6646bd5512962d1c13301e76bfbd7191"
+      },
+      "S_M249_Fire_02_0833cbe95623": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_02_0833cbe95623.wav",
+        "package_sha": "d5cb02013a366643a82e06cf86d4874604c45d7856f0be2a3557c5a64174242d",
+        "sha": "05fd79041c5e6d69c06fb987a9a0e4f11c38b0ab53d382bef982f1be5329d90d"
+      },
+      "S_M249_Fire_03_c18f6f40c175": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_03_c18f6f40c175.wav",
+        "package_sha": "4e279c2a689fde9ee6aef4a8a96469e81704ff9ce4c05bfdc2bda4a4490af0a4",
+        "sha": "84cdab8e2050f029dbe492760bf9acb895b6e264ae6a6d3444d993d997f54fbb"
+      },
+      "S_M249_Fire_04_70de7552b095": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Fire_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_04_70de7552b095.wav",
+        "package_sha": "25bc81e9e769a6f79017d5385e691135dff3a08b024f02358941d46e2e183f80",
+        "sha": "bf28f21c6ec9da555229e9468db9ee8c6c3469044c7f3027e30c0abeed4b9303"
+      },
+      "S_M249_MW19_Fire_01_b35ae2412eb6": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_01_b35ae2412eb6.wav",
+        "package_sha": "ff50ab1912dbd7333a2e408c56c6d152afd523a23b3819886a9c60acdf33ac49",
+        "sha": "415d904a6959c162f952aec939e92dc80b1d12cec8430948b9abbea7397d25e5"
+      },
+      "S_M249_MW19_Fire_02_65463c613517": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_02_65463c613517.wav",
+        "package_sha": "210dacbf172fd27128b94556997baf36ea06294a157ccd1add65ca4ea4740eb8",
+        "sha": "dc552b95f6b15f25098d3c9ddeeabb17174b5107ac98792a657a1864f5f04126"
+      },
+      "S_M249_MW19_Fire_03_1996c7a8a43b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_03_1996c7a8a43b.wav",
+        "package_sha": "df728ab738e01829be35d5020d78978509736e5f88aa93f4ebc432fb3666af31",
+        "sha": "c02412adb21fb263b59cb148afcfc0ee72137690a14e09dc3cd7d0a131bef799"
+      },
+      "S_M249_MW19_Fire_04_e37d2266ae6e": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_04_e37d2266ae6e.wav",
+        "package_sha": "b1071323a7da1dad9beff66a77beebd05cd79cdc95217a9c66cda8700b495354",
+        "sha": "b1d4e3f2a7b4b241016fce9f212793e81ab5a81f7eeffae6b1deb72effebcb89"
+      },
+      "S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav",
+        "package_sha": "0122765f16c7de020ee12ec4e8eb157e30033d7b9f6fb31615b53960aa10899c",
+        "sha": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5"
+      },
+      "S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Miss_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav",
+        "package_sha": "2629d20e44ea9c01a0f8c2f6331e616d34276f506d7c52dc332d0f4c87c5d8da",
+        "sha": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649"
+      },
+      "S_M249_MW19_Suppressed_01_f5572e83e655": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_01_f5572e83e655.wav",
+        "package_sha": "917942c7b1de5f64f3429bfa09cca69a75aa8f11eea8a93d034df06af65c49a2",
+        "sha": "2230309df870261d5bd88836e185ce5ccc07dbc97daab92e3906fd409fe3b8a5"
+      },
+      "S_M249_MW19_Suppressed_02_3345911e6949": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_02_3345911e6949.wav",
+        "package_sha": "b7ee95ed1a9bb738f4daaf14b668f6cc8cb1463735b13f0e69e97efceb865e02",
+        "sha": "f1c2ccebd8058bda61da61304b255a6fe016e034eb22beaa82e9e101ff43597e"
+      },
+      "S_M249_MW19_Suppressed_03_7dff8a89e24b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_03_7dff8a89e24b.wav",
+        "package_sha": "703221fe2b2ba5ad07858bf9912546fc980dfeab6a185bbc8f5619fb44f192e6",
+        "sha": "936161471f336035bb58f04d722691633694e40f4afc89fd4980cf779631543d"
+      },
+      "S_M249_MW19_Suppressed_04_41f5e0084f77": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_04_41f5e0084f77.wav",
+        "package_sha": "c8c33f2e3ef1a07c7acd6c119f55c87f1d5e090554544a6afb81c8e6c9bb6460",
+        "sha": "93fdcf84e17077d8bb0b2b69fe195bdb5352308626a6de560f99e9f4da580a10"
+      },
+      "S_M249_MW19_ads_down_37214a08ec09": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_down_37214a08ec09.wav",
+        "package_sha": "696796f0daf36959050d52ca6f94ca70d436cc692bd87abcc8fb4d19000773e1",
+        "sha": "fb2d77b3d521b3d9f41a527748636b68f7864025fe8c3aae63fc5843016bbef1"
+      },
+      "S_M249_MW19_ads_up_f760d0ebf14b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_up_f760d0ebf14b.wav",
+        "package_sha": "8b6d342d37ba917add37d7d0d9cf36bc3ca129b84579b80fc9aeb4f2ad210592",
+        "sha": "1d9bca43618fbe9cd8395adeb7d3348d82bbf6fd0ea6af9273ae3b6f5670d666"
+      },
+      "S_M249_MW19_drop_e0a84671bf90": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_drop_e0a84671bf90.wav",
+        "package_sha": "70d66ccdcf4e53ccf20b12a82a313916073ea2e94a6a2a5ba332948b5f58565a",
+        "sha": "9a5c5b860b17b289940db1cf54be2346da0fb7de112956689b0c869aead6e5d6"
+      },
+      "S_M249_MW19_inspect_01_69e970db9498": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_01_69e970db9498.wav",
+        "package_sha": "f21bbeda3ca9487f3f1bcd4ab231b1344f11ad4cb293b33eda932af9ab5e07a4",
+        "sha": "fd0f08ed26cac76870b78f372aeb4979b725eeb47fe9c209f13814211ad3610a"
+      },
+      "S_M249_MW19_inspect_02_1fdf741a2276": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_02_1fdf741a2276.wav",
+        "package_sha": "c5d14fa2056e55a51cbea69a60a24573ef4fb54bfc28d4411c6c5e698da2bd1d",
+        "sha": "144e1ab96bcadae6c9634d8c3ff904f8cf4850c58962df16b87bf6930ef7d2a8"
+      },
+      "S_M249_MW19_inspect_03_e85695054cf8": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_03_e85695054cf8.wav",
+        "package_sha": "0109facf0f12f77d423dcbd166e45ce1ddafc61392bc41a420004ca3d751f0ae",
+        "sha": "5c148e7a8b74dce9ae443b4b106d11909496e386dc30bc0f6ce49e254bd66570"
+      },
+      "S_M249_MW19_inspect_04_5acab5e879f4": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_04_5acab5e879f4.wav",
+        "package_sha": "c3df671452d0556a8648f71831891bae7beb1bbf912659749bbcb49a9e3de48a",
+        "sha": "5f0a0da1f936717bb961ca49918937fca6ad8f3160e70336b4acd7d8a4999e8e"
+      },
+      "S_M249_MW19_raise_e57ad848e8e5": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_e57ad848e8e5.wav",
+        "package_sha": "a91490ad1fd23e1739bfcf63edb2b53cc4314299f872e19b54f60015a98ec385",
+        "sha": "f518a7b228f1f66f2500fa4cc0721c55f7954ab5e24d90bc7d7a5f5e664f4ee1"
+      },
+      "S_M249_MW19_raise_first_charge_end_9bcc73933e4b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_end_9bcc73933e4b.wav",
+        "package_sha": "87a17db75c7428d20cfabd609a57a84bcc129395b12b5c6e9b2424d4c9bc72e3",
+        "sha": "d2981b65943928a0f066c4c8e244184b6f4c8bec5c4c526b358ed7da0d394ef7"
+      },
+      "S_M249_MW19_raise_first_charge_pull_c4694524dbad": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_pull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_pull_c4694524dbad.wav",
+        "package_sha": "9b9a643320736bf23ddd54e8c3d955aa9637abb149484ace94191cd6ceaae0f3",
+        "sha": "0711103d275991f1a4c18978f9842ddc75c0fafdb9b2174f078c392b19b710a7"
+      },
+      "S_M249_MW19_raise_first_charge_push_c41cef38f159": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_push",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_push_c41cef38f159.wav",
+        "package_sha": "b4465a7e4b106a73c214740cb1310aabc14ccaa60c109346e73ca28fd8ab4d77",
+        "sha": "48c1c12caa889a707ef1f378b6f4baba83f93f88e0a73d1543777603e9e39fbc"
+      },
+      "S_M249_MW19_raise_first_up_0daa6d5ac9f9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_up_0daa6d5ac9f9.wav",
+        "package_sha": "92b3e5f634bf39f9d32e94d9db98d65e4fa4d729b4bd16f8a5a6e6e682a1b07c",
+        "sha": "4a0c16db7e6841840a09a9170a281431dd6719fd7df34b1bd9c9e39bd8997e06"
+      },
+      "S_M249_MW19_reload_cover_close_e62caf088931": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_cover_close",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_close_e62caf088931.wav",
+        "package_sha": "843592dcb87c2fdd102b96b273665fe86abaa01d789f007b048741a6f787a0af",
+        "sha": "9d57369a26a12f83ad36d48022f3c78a3d1dd909cfbabdce3ee4e4e56e77e494"
+      },
+      "S_M249_MW19_reload_cover_open_ee7d7b9af8f6": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_cover_open",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_open_ee7d7b9af8f6.wav",
+        "package_sha": "740bc61b85552ca9d7dcf509ac78c83965b815f3661da9cf99849a38534e2dae",
+        "sha": "5ad86886df39fde13558e84b014afecd9705ce537cc011f2e8fcf003ae04b95a"
+      },
+      "S_M249_MW19_reload_down_0503dab4bfbf": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_down_0503dab4bfbf.wav",
+        "package_sha": "774fd353dfd748324c1011df0b56c9d83112d429013c481765402ea3260c9003",
+        "sha": "11f4dbe23985ec6cfd68d332cfd9f7b2403547c7f344cb245b15a3633edbbeff"
+      },
+      "S_M249_MW19_reload_empty_charge_pull_bcd7aaf925b2": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_charge_pull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_pull_bcd7aaf925b2.wav",
+        "package_sha": "cb1e5ddb6223b13948ebe31035e935ddd65c953cac8d601e1de994ed0aeb2527",
+        "sha": "8d6fdd66add2bb04c7273d6efbddee116c355ca9fc065db6dc6cadfb437a4286"
+      },
+      "S_M249_MW19_reload_empty_charge_push_f967dba88208": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_charge_push",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_push_f967dba88208.wav",
+        "package_sha": "2da14b740a3ed8d56443701a55b33651d8218c81893417a8a22da1a9a1ed4fe1",
+        "sha": "c3e1ea8021536b3c8f533db37de1a2954f624757ee678e4d0537ee8f45f7120a"
+      },
+      "S_M249_MW19_reload_empty_cover_close_c3f625a7c380": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_cover_close",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_close_c3f625a7c380.wav",
+        "package_sha": "226047776410808750072ac82dbf8f25017e2b7a04e7bedaa86e07a6f1aafe45",
+        "sha": "02217f40032e67a24a4ad74f98093ef07cef3586492579caab66c0c915d9f674"
+      },
+      "S_M249_MW19_reload_empty_cover_open_941420596ef8": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_cover_open",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_open_941420596ef8.wav",
+        "package_sha": "adf93c2459b8e42a05cfa96ff11c5db4f040f70eb9122522f512389243736537",
+        "sha": "ae4aefc644397cb6c5b2553476d270f46cb9c6c0b63acb0a5ef740e54438fb7c"
+      },
+      "S_M249_MW19_reload_empty_down_9ea37d6e91f4": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_down_9ea37d6e91f4.wav",
+        "package_sha": "e52ef351c075996b1de152ae65b161d22eba41e9abe74651eb392bbdb0013437",
+        "sha": "5181e32e5cbc8096060d64a25ec02c9bf1a31f32469c7e2ece4266c10c1d4d99"
+      },
+      "S_M249_MW19_reload_empty_end_4b885ac3d4fe": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_end_4b885ac3d4fe.wav",
+        "package_sha": "813a3428c2d35c45a665e9d0b2f00dc162d2b5aec383afec49abf918d4364612",
+        "sha": "ff998491bd1e93243b066536f3f58513806f6080077e197dabd57fbf29eafc6a"
+      },
+      "S_M249_MW19_reload_empty_load_belt_be8fd04da695": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_load_belt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_load_belt_be8fd04da695.wav",
+        "package_sha": "0762a1e66f1ca057ad8d58c1e6e58c10cda540a1dca2eb9403cbdf441de677c3",
+        "sha": "8b25244fdc57ec6f911084e70908fdfa342e248e011f71420e45d330ab3797a5"
+      },
+      "S_M249_MW19_reload_empty_magin_01_fc7ff44adb8c": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_01_fc7ff44adb8c.wav",
+        "package_sha": "5e0d10df3a55b663e8a5130f570ec8410505b12ac15c5a94d160fa80308a7cad",
+        "sha": "4cbae0e2c12e8cfe3c7e03d756052cd762deddc5a0baa545125f9fbd9d76bbff"
+      },
+      "S_M249_MW19_reload_empty_magin_02_0a7f285326b0": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_02_0a7f285326b0.wav",
+        "package_sha": "6715ec90a9314eed9c15043141b097c5f869902d3d4c62e7f4884397891bf834",
+        "sha": "74deef14a328c73fadcf3c060c2eea0629979ae783226d52b00ab9d9eeb51d5d"
+      },
+      "S_M249_MW19_reload_empty_magout_8dbbdd733f37": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magout_8dbbdd733f37.wav",
+        "package_sha": "ec25e4309b73f2412b625a9d7e8d8f49405bbd43a7edb79acf869ac0c652ffc6",
+        "sha": "6ab0181133f76a283f0dee43a0e41ce12d72caf83fe9d649b737d4ebcfca2563"
+      },
+      "S_M249_MW19_reload_empty_magup_b6c8d8e2de34": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magup",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magup_b6c8d8e2de34.wav",
+        "package_sha": "16f63ee391b050b49812bd3b5e5c3d1304d1fee6e26c0ee19c0eab7d7c8c9237",
+        "sha": "b7fd599dd84e48243bd65ba022ba13fef04873755bf423bacfdd66de242dcc99"
+      },
+      "S_M249_MW19_reload_empty_tray_cover_cbf9ddf90556": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_tray_cover",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_tray_cover_cbf9ddf90556.wav",
+        "package_sha": "ce2a61de8e10f43553d6c883ddf883f72679f0187f24d4a57a6471c56ee527d0",
+        "sha": "c93a66cc568421dc98e0bef0c22014477c05ae0647c5f4c5e532f814b1f05a06"
+      },
+      "S_M249_MW19_reload_empty_up_a6074b093cbf": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_up_a6074b093cbf.wav",
+        "package_sha": "89f3ab7d3fe49c0e39b14ddc2a7e892ec6c74f70bc0aedd6e3abc35556cf03de",
+        "sha": "27ce5581486907c985733841059cfff1677a48e49af20784dfb4a13305bd4fce"
+      },
+      "S_M249_MW19_reload_end_ccd9126e6802": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_end_ccd9126e6802.wav",
+        "package_sha": "bac5cb21de33d543a5806717738624584c69ffa1d7ef38ec7a7c868036818c1b",
+        "sha": "ddacf97c1c67d2850f1f85564350b84c4069a81f2e234eb84108c22535f3ad42"
+      },
+      "S_M249_MW19_reload_magin_01_d34baa740e2b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_01_d34baa740e2b.wav",
+        "package_sha": "f475bbdb02a74769054edf4b9715f0394bd00d0cb6f5f7c592990daf5725865b",
+        "sha": "ccf530088e9adb66697d33b12c7bf6573caa05fdff47127d7bc66003f91fa342"
+      },
+      "S_M249_MW19_reload_magin_02_bc4ff236f7b3": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_02_bc4ff236f7b3.wav",
+        "package_sha": "49b6f804c5b254414f7720f7407fda9d3ad0a755af1f527b3a15f321fce05cc1",
+        "sha": "a760240826275ef94af33168f48d812f49edf4a0b2b5454137182e3feda047eb"
+      },
+      "S_M249_MW19_reload_magin_links_e3a5cced09ce": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_links",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_links_e3a5cced09ce.wav",
+        "package_sha": "6c9c32e5dec849e2e3fa6aaabd545f7f636dc6ae661df1aaf3c3e77685d0baec",
+        "sha": "1c38b4f86242489442efb19bf2e78afb760cd781f453be901c3480847fd54995"
+      },
+      "S_M249_MW19_reload_magin_load_belt_95bff82fec11": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_load_belt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_load_belt_95bff82fec11.wav",
+        "package_sha": "f9ac7e5494f23667b648006f5e91afd6a26009ab82b70bedc99e15a8de3c34a7",
+        "sha": "0f3f22fa9db203966d3d80f389f7865303b426824f59d96ddf5e23349b790fff"
+      },
+      "S_M249_MW19_reload_magout_970cf76d88a9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magout_970cf76d88a9.wav",
+        "package_sha": "c76961107dde61315593e065cdeb49c50d705d39c5df6f553c7f2f67bf4959b5",
+        "sha": "0a6fa930bce20a4d16f71055a89af8fc8f482720be2c8ffc2a2a1c494c4b53dc"
+      },
+      "S_M249_MW19_reload_magup_09b48bcb64c9": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magup",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magup_09b48bcb64c9.wav",
+        "package_sha": "1ac22de476c7b826bb8978654575bab41895685d5af72bb89cece7da06821978",
+        "sha": "63a5366cc6d47f0380c29fdd2ce3da76265777f930c22356b565a4f51e8305d6"
+      },
+      "S_M249_MW19_reload_smag_charge_pull_42b058a6ecd3": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_charge_pull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_pull_42b058a6ecd3.wav",
+        "package_sha": "7b936f10c1e8b853373706f5be32606c2834c3ddc3412f8b4077a8ae9de691a8",
+        "sha": "8a25b9b29a05d925c4de0698e935cab01062788ff53e84167d0ce06ab95cea56"
+      },
+      "S_M249_MW19_reload_smag_charge_push_bc32f7ce611b": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_charge_push",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_push_bc32f7ce611b.wav",
+        "package_sha": "cabfeee3a15a228eae4c60c73b2379e6ada3e3fbcf86002195e31c05066d425f",
+        "sha": "b0175ed38bc6997ed9664ff0753ec4e3c534625cbf8a4749b7480fb5b85881f4"
+      },
+      "S_M249_MW19_reload_smag_end_880c4bfaf2de": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_end_880c4bfaf2de.wav",
+        "package_sha": "39ec3bea2a9ea16c90cf659930c74af5d063ca92a159b88fe2c58c8b2f96bef7",
+        "sha": "fe0e02fb75e6208df49095ceb25c709f9316f7ed2baaa7beac564773841fa49b"
+      },
+      "S_M249_MW19_reload_smag_lift_a44612ce55b0": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_lift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_lift_a44612ce55b0.wav",
+        "package_sha": "2ff29ab7779672ad6ba1c2560e070d0328ffdc24af6fc54404181d94609c4b7b",
+        "sha": "194856170b7f72511bf9523715c8d27782007c17f6973f9acc90cb936bd29da0"
+      },
+      "S_M249_MW19_reload_smag_maghit_b3148d574a2c": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_maghit",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_maghit_b3148d574a2c.wav",
+        "package_sha": "ad3794fcb63765aff9b55d5234362f93bad27bfeb0cb2e72cbc9ab5d68bebd77",
+        "sha": "de269f3bd9c5686b232238a4a8418ed709a816a18e2708ccc9bc633964a39d64"
+      },
+      "S_M249_MW19_reload_smag_magin_1355800191e3": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magin_1355800191e3.wav",
+        "package_sha": "f77e11faddc5211c23dea42aa657d1848b7aa33d74779996dbaa3c855f3770ab",
+        "sha": "01d6d6af3f3cfe1e50f9eadad26476d83ec421e4d8ee7fa44c38ede0e49b0eb5"
+      },
+      "S_M249_MW19_reload_smag_magout_c236c42645b1": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magout_c236c42645b1.wav",
+        "package_sha": "f75cffa8a870ba1c4b7e94fe15c9cb54df1289150a51294703ad9aeb54775831",
+        "sha": "12da86600380b55c8ddafb90036c2eb28a2f0f0c907c6d7ff8e943ab222d4e08"
+      },
+      "S_M249_MW19_reload_smag_magslap_5bb86ea0ff22": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magslap",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magslap_5bb86ea0ff22.wav",
+        "package_sha": "66456e9537c1f0d0217d18a9c42a7362132e913a5694ef05524f134c4b225f5e",
+        "sha": "65ae2125e7bae60fe06c6ccb898859565b2e858bd00b7dc1e66bcfb2a777caa4"
+      },
+      "S_M249_MW19_reload_smag_up_4792ccce9716": {
+        "asset": "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_up_4792ccce9716.wav",
+        "package_sha": "ef8e0732ce07a350a4ffefcf35e5d202f669f24bae7308a91efc861a15880d76",
+        "sha": "cccdaa18cbfd835e847711cefb1df77997d01226fffd6e76ec12757988248dcf"
+      },
+      "S_M249_SideMagInsert_dbbc556195d0": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_SideMagInsert",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagInsert_dbbc556195d0.wav",
+        "package_sha": "e20ef0dc5f98d3f5e7ca01eabbf4ec048ae4fd7b1c6d23914ae0a9fa00e6832c",
+        "sha": "75408fb20abb6f1f59723bcebadd2c43c15dea6e3b7437710cd90fbc310f9cbb"
+      },
+      "S_M249_SideMagOut_b2a0325cf336": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_SideMagOut",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagOut_b2a0325cf336.wav",
+        "package_sha": "e7cd4ba2a9ce9ab8fa95bd21c0d7be022c1181bc8998b5ee0b11b2956b53546e",
+        "sha": "d6ee8e9fe38ed908296a08e7b95afeee838abc4ba79f4a071c49d764a9c75291"
+      },
+      "S_M249_SideMagSeat_b88e609b5a26": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_SideMagSeat",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagSeat_b88e609b5a26.wav",
+        "package_sha": "eae489f237b9a580a21dfba56260d5f28f3dfbacc3e23ad941eca117404b34de",
+        "sha": "5a1ad7e8926f73d9e790ed89785b289a918ed2f90885c94a7c63659a34833e37"
+      },
+      "S_M249_Suppressed_01_faabc0ef5798": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Suppressed_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_01_faabc0ef5798.wav",
+        "package_sha": "a4170d9eb81b1935dbe3168dd4f02162b5b832c44ce94c22b3af7311ecb3e585",
+        "sha": "fe619837b5bc84a3c8548a40b59192efc3fd8a4e82535e370141b03b5c7f8037"
+      },
+      "S_M249_Suppressed_02_9add60e963da": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Suppressed_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_02_9add60e963da.wav",
+        "package_sha": "be2d6a5c3d4c5315e450fcbc581404313be325d713372636cfe7d9d5540e17c6",
+        "sha": "200c1b9974151edf4f42163cd4a5fdeac2ace6a7f98e91bf861ca14c96749e94"
+      },
+      "S_M249_Suppressed_03_1b612f3acada": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Suppressed_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_03_1b612f3acada.wav",
+        "package_sha": "f69d66d03ef7db64bc6c974ffab05a88898635c36616771506a87225f4b3913a",
+        "sha": "85feb322c9ede00d24a8783e1ee7d7090ad9a665db0cc76726240789331f48f4"
+      },
+      "S_M249_Suppressed_04_60fed4e97e3c": {
+        "asset": "/Game/Weapons/M249/Audio/S_M249_Suppressed_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_04_60fed4e97e3c.wav",
+        "package_sha": "73fe31b6d59de6be876e36503021c58400317ef2b8f4d2bcc0a8f4e56c5dd9e5",
+        "sha": "6e1058be61130d172cd4d857bb394bcfa652fd836bd74f24eb311d79caf2f3b2"
+      },
+      "S_M249_Suppressed_8c1df3503eb9": {
+        "asset": "/Game/Weapons/M249/CommonParts20261108/Audio/S_M249_Suppressed",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_8c1df3503eb9.wav",
+        "package_sha": "b8ec6a69df9696e407298998edca785a2224fb84fa118aab813e2acc3e7c03a5",
+        "sha": "fe619837b5bc84a3c8548a40b59192efc3fd8a4e82535e370141b03b5c7f8037"
+      }
+    },
+    "icons": {
+      "ue_m249": "FData/Content/ColdSteelData/Icons/ue_m249.png",
+      "ue_m249_bipod": "FData/Content/ColdSteelData/Icons/ue_m249_bipod.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 789,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "bb7f11a4787b3fd7b5250536807e710545e545409a48cdc7ead182d360174065"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_m249",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "右轨仅增补祝福激光和护盾"
+        ]
+      ],
+      "gun": "M249",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂弹箱",
+          "requires": [],
+          "rule": "M249SideMagazine.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "m249_side_mag_30",
+          "label": "30发侧插弹匣",
+          "requires": [],
+          "rule": "M249SideMagazine.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "m249_side_mag_45",
+          "label": "45发扩容侧插弹匣",
+          "requires": [],
+          "rule": "M249SideMagazine.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "phantom_reargrip",
+          "label": "镂空轻型握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "stable_antislip_reargrip",
+          "label": "稳固防滑后握",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "balanced_reargrip",
+          "label": "均衡后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无前握把",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "lmg_stability_foregrip",
+          "label": "机枪稳固握把",
+          "package": "/Game/Weapons/LMGStabilityGrip20261111/SM_M249_StabilityGrip",
+          "requires": [],
+          "rule": "M249Attachments.cpp",
+          "slot": "underbarrel",
+          "source": "lmg_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "true",
+          "label": "消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_suppressor",
+          "label": "战术消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "brake",
+          "label": "枪口制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "titanium_brake",
+          "label": "竞赛制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "multi_caliber_suppressor",
+          "label": "多口径消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "vex_30m_heavy",
+          "label": "重型VEX消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂机械瞄具",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "M249OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无脚架",
+          "requires": [],
+          "rule": "M249Bipod.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "m249_bipod",
+          "label": "战术双脚架",
+          "requires": [],
+          "rule": "M249Bipod.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "M249TacticalSeat.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "requires": [],
+          "rule": "M249TacticalSeat.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "requires": [],
+          "rule": "M249TacticalSeat.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "M249TacticalSeat.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "requires": [],
+          "rule": "M249TacticalSeat.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "M249TacticalSeat::Mount / right rail crown (-34,337.5,71.25) mm, -5 deg, turn 180 deg",
+          "hosts": [
+            "M249/SK_M249_V7"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "M249TacticalSeat::Mount / right rail crown (-34,337.5,71.25) mm, -5 deg, turn 180 deg",
+          "hosts": [
+            "M249/SK_M249_V7"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "M249TacticalSeat::Mount / right rail crown (-34,337.5,71.25) mm, -5 deg, turn 180 deg",
+          "hosts": [
+            "M249/SK_M249_V7"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "M249TacticalSeat::Mount / right rail crown (-34,337.5,71.25) mm, -5 deg, turn 180 deg",
+          "hosts": [
+            "M249/SK_M249_V7"
+          ],
+          "requires": [],
+          "side": 1
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/LMGStabilityGrip20261111/SM_M249_StabilityGrip": {
+        "consumers": [
+          "MG01"
+        ],
+        "sha256": "8f7882bfc55d9335c7a87799428831aaf1bf11e6327e60f043b54043f3e787dd"
+      },
+      "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "d861c89fdb60ca4cf175342dd7ff209939882b534b48ced1d6609d0a554dff0f"
+      },
+      "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "ded3d146b37cfc472c2b55baf53d3e3e6c2f903a75590d0d055945508b6c1444"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "4d8504fc6920253c71dc6f04c12fdf822cb62081966cef80ac5de0c6b8eec8d1"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1": {
+        "consumers": [
+          "MG01",
+          "MG03"
+        ],
+        "sha256": "5e74746d74e8dbf1e08b9cb7c74d4d4dcae32d96987bc0f120af9ec2317f9281"
+      }
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Hosts/SK_M249_V7_446d9df732d7.fbx": "555196e53033d0d96268aedf2ed0e4f868d2728dda5618d149515a483c461ea8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_DropMag_m249_b83f04c699f6.fbx": "2cd1025749d892a726dce032d16bf60506c1aa79566e4cbd3bad4a62bc7761f3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_Base_e62b618b7ec2.fbx": "e44c3f59d87fe42de2b6e6187f5a6c418bcc54747588e1834b732e8b5c658a60",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegA_eb2ec2e28676.fbx": "7bfc42eaa51663d08246c47008528f886c630d1a15e2539bac8e515ac7aacc5e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegB_54ddb29818f0.fbx": "853aac3bfffd64093565f5450feb6604a9321c7a16905510c77b9b41c6bf3a1b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_CommonRail_82807428ad6c.fbx": "b234d3153a500b423b4d012fd322cd1f403d5a2d5a414ea6ea4214a32c47d2e6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_SidePort_6577a2f86a00.fbx": "c0465a71699d0f4a93827328624339e58480dfabb573a334a42fe4b52a3b39e8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_angled_04dee226530c.fbx": "d995fd2b2eb8060f4a955e184c6788c8caf8637937875dd26ae9bdd0d3b9319d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_balanced_reargrip_87bea15f3c8b.fbx": "3e16bdf635baf771265b10db3fae5a3f1f86aa913645764eaf1e51076435c12c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_barrel_a57a31bfc388.fbx": "e4369e09f4c9c9d1ed75e42b27a8dbfea3aeb17ebddb97bdd050dce6db090b8a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_bipod_803248ef0480.fbx": "4ec45f27a9c9c25493ab4f235ac4beead435b22408e0f068cdcb7909487dbaaf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_body_db3d500137db.fbx": "fc879af95be1768fc4a3289a99d99bd6b52ac2d608510ab6abe2a1d27704865e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_box_e309de690b5c.fbx": "8d8c1a277747379d139274314f0790630492c9012685cacd0c3fab74649d35a0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_brake_0383c32224e3.fbx": "7e6aa3e4cff13a79098078f8d792170d741bce623ab41c01608951a749e96e35",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_canted_f8223837907d.fbx": "017fd12254f6c4b61add0fa6a382cd503bb21894196ff233749a6f7133e52852",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_carry_075b4066c4e7.fbx": "b5404849c42d1c0118e1131c02611b9e3ab552c5a5ba3ff43fe48bd0b8753ca1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_core_stock_f33a9b380daa.fbx": "aa6fe9849ecc28b2b0f98dd45a8fff3583876c908c46d05ebe61aa34fb688359",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_cover_48572a434baa.fbx": "9b9ffc3100486290c61e2f0549e6791b87023c36aee9755b78910f2b8f37ab30",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_eoth_holographic_ab761fcabb19.fbx": "64e1715ab2a62f40900e954a137caf657f42ef277448926cc6cb9b66d507bdd5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_foregrip_4c387d62bddd.fbx": "193645641484bcc1bd3f02b48ba0678e1a7d1531cd7b3e2791bed04c770695fb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handguard_6a6cb2d31272.fbx": "7b756f466d6ca2a5ffa018f8f18a69b49c64a2ed926709e00e3f25505c8c83f3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handle_99e1fcf05d81.fbx": "4947b9668a44b549b77eea81420aa57ac0f1d7800e67b58c785fb624d35cc470",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_holographic_65a9cb825ccf.fbx": "4cceaba31ae9183c2fab1893e16a0e9b47cb3627262c83516a7cc2f33fa446e2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_kv_scope_4x_f581fe7a13d2.fbx": "bb884fc36690d00ddf624ca69602bef76630c2bfd7f4d32a5bee7d1335c6e121",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_1_6x_ee86fe3e4abc.fbx": "4e1e6cb8cf76100b784c1a6bd056a9be4811524252f5eff08a9274e9ca40290f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_ring_aab6def29147.fbx": "fa7f8a670878b976f2808bb5e2ed54db673766a4876d4fd2a0b221fba9b58a53",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_magnifier_4a6119d59fca.fbx": "92f93a03901ea1a819448eea4beec1b577c189cd246b0d5e400dccecc49aa760",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_multi_caliber_suppressor_bef3bcbe0cd8.fbx": "d04c8f19e19cfb3d56d599392ad0014539489e0a0a4accca82c725f95c3f7cb9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_muzzle_8b249b54bf7f.fbx": "47ec7272ca4d5c10cbb5c303b3613a211de5197a60a18ba0ea95b6ceba2a8856",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_panoramic_red_dot_4b77888e7c8b.fbx": "c4947d06161977f98e7abd74483eea73ccd19e44ec79199ab55ad21bc468a4f2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_phantom_reargrip_ad55ce1dfc6d.fbx": "a1ab285929b0d1f3f83d50f887e278c56b0c93bd47dc85bc7ee38691a33b3c0d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_7ed0a480c543.fbx": "0809908388aaaa85e44fd1c0d268358cf73fa9f5074939a44927f1e06ebcf727",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_scope_2x_2516ef2a5a6e.fbx": "1b47d314422e2bb1039c21307aca239681481af1bfdceb88d4bc05e50a0fff74",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_qr_performance_be83f3429cfb.fbx": "f8505b78ee5a0c8816bd094bfe7869a680a175a30128dce3297cb76552278bf8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_reargrip_e4a0a433bc32.fbx": "7abfb086109382bcb66a17585e2e17541802bcece305246efdcd616df9011318",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_skeleton_c0f8fefcbe39.fbx": "f479ceab59217d770bd25c1f7fa1bb979c1f2ad6160745a7fcf5b62f7e7a27b3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stable_antislip_reargrip_8b3ef3613550.fbx": "a150dda59b1e2ae5878e12851b189c60a7dc7da8fd0c0d42535d7f8bdaf44f2d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stock_ee345282859d.fbx": "f0645f58b0128b199b463fe76cf68a8d0e281244e96ee81c3f789912317bbe31",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_suppressor_e0b92affa579.fbx": "76ac8593f4de87b0d8fd86e9fbf115ae758371629df18bec1f36d861cdedbb91",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_suppressor_a89ad7e4a92b.fbx": "c9490f6cbc1f8ef8d3098558e3b11fb042dd8721c6f319ac72725b906263c041",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_telescopic_8d270ec2a8fb.fbx": "c8177cfb5ccfb27ecb20994c3b8dd6f66e45e98157560768ab9d287c94bc31ed",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_vertical_d7176ed7e94d.fbx": "501ae67c7624ff2bc9e7558d7274cfca55d32007c30175a04f2ceaf621cdbf2c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_scope_60cf813e4da4.fbx": "ad67096ac4d28edc37a891f9ea42b0d2d88a3991a30e979b5b479f68d2956695",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_selector_3c3dd19455b3.fbx": "5f168731cd074793be30e3a461b4563532ff77c2387ff52d857ef2c110d2e6d7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_titanium_brake_a83633fad66d.fbx": "ce0920c9893d553b044556a04d3dc99704945f02632f7c2dd52afb04d484cde0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tray_9e9b452a6024.fbx": "e68f960209b7e0d5095ed04c912c67bf29807330826e38064ceb2a9259466440",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_trigger_d8caa3050cd8.fbx": "69dcb83cc371394687e252c9f18c7e4545f1073ccec0cfd351ad1e72b0c8fe38",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_vertical_1d5bdda16050.fbx": "a0771acabe9aaec4d9d93d281ba9580e1ccbd45dc4c181f82200c0458477490e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_30_4745191f3102.fbx": "32d149050de9c9273c0be848b78958b722586dddb8a550444b6e8864f3ec3b4a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_45_4547fd6cf9cb.fbx": "06125943b6114450e79763757dc97b929ffc6c832db3757b5976404f5cd8713a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_In_9b7aafcd4457.wav": "ab688478e63dbaf9c7783fb528288def82704fcbb41e402899e09465c04e9b6d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_Out_bc7c915626b8.wav": "f320bb4a1da9eac33baaa87a5a1982dc332f40984477c527cd76afd0fcf35326",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltLift_f137df72a2b5.wav": "1193809b573a00258b40fec662cb638cd1002713f79268cb54864dac1a5137bd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltSeat_a621571af146.wav": "21ce1736afe3eb30e8c4ebdc2cc076fc1f398632bafa2370acf0fb312749a005",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxInsert_d3979b12064a.wav": "0e1d08f87bf2f35c3eb15d8675ada8174bea8b7ca07d3094a0b3a067649d07e3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxOut_5359cad95ed2.wav": "35b0db2edd5feb65c836d1fef880009858e616e5f1c6d6002c1ba0779620687d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeFrontStop_10f780d5954a.wav": "8f8cc03d68d08c01bc7ec6b2a483d7452a019311222b807e8e07db8fa8dd560f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePullMove_215434e08660.wav": "f780c8f3364b8f8de128e162b7618c6bce773df04f28a162e2cbbef22ec29238",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePushMove_cd632f4e0019.wav": "032445065fee131769a9ff719ac82e188ccf1d6aca03e18dcbc7c7ce6863e7ba",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeRearStop_b1769b537263.wav": "1c16a52851ce7a493a9e3bc8663610387fe76ece47d382cba62548a1b5f48ee0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverClose_845940e00145.wav": "91a0e5565d791edff965f2618a70efa35abb0c84f30fc96ebaeea9c9df05db4a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverOpen_b589a98734c9.wav": "ba3fea21659972ee000da5f23b03391692886471023719bd54db085e96b5a5ef",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Equip_223d13dfc5c6.wav": "65a398ef6bd10e22c9b076f3cf9b53f3fb81a57286091ff7920eee51aa1dac84",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_01_de7778553e29.wav": "a5ae55492eddcb129af70bc0e6631e1e6646bd5512962d1c13301e76bfbd7191",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_02_0833cbe95623.wav": "05fd79041c5e6d69c06fb987a9a0e4f11c38b0ab53d382bef982f1be5329d90d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_03_c18f6f40c175.wav": "84cdab8e2050f029dbe492760bf9acb895b6e264ae6a6d3444d993d997f54fbb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_04_70de7552b095.wav": "bf28f21c6ec9da555229e9468db9ee8c6c3469044c7f3027e30c0abeed4b9303",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_01_b35ae2412eb6.wav": "415d904a6959c162f952aec939e92dc80b1d12cec8430948b9abbea7397d25e5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_02_65463c613517.wav": "dc552b95f6b15f25098d3c9ddeeabb17174b5107ac98792a657a1864f5f04126",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_03_1996c7a8a43b.wav": "c02412adb21fb263b59cb148afcfc0ee72137690a14e09dc3cd7d0a131bef799",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_04_e37d2266ae6e.wav": "b1d4e3f2a7b4b241016fce9f212793e81ab5a81f7eeffae6b1deb72effebcb89",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_01_f5572e83e655.wav": "2230309df870261d5bd88836e185ce5ccc07dbc97daab92e3906fd409fe3b8a5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_02_3345911e6949.wav": "f1c2ccebd8058bda61da61304b255a6fe016e034eb22beaa82e9e101ff43597e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_03_7dff8a89e24b.wav": "936161471f336035bb58f04d722691633694e40f4afc89fd4980cf779631543d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_04_41f5e0084f77.wav": "93fdcf84e17077d8bb0b2b69fe195bdb5352308626a6de560f99e9f4da580a10",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_down_37214a08ec09.wav": "fb2d77b3d521b3d9f41a527748636b68f7864025fe8c3aae63fc5843016bbef1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_up_f760d0ebf14b.wav": "1d9bca43618fbe9cd8395adeb7d3348d82bbf6fd0ea6af9273ae3b6f5670d666",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_drop_e0a84671bf90.wav": "9a5c5b860b17b289940db1cf54be2346da0fb7de112956689b0c869aead6e5d6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_01_69e970db9498.wav": "fd0f08ed26cac76870b78f372aeb4979b725eeb47fe9c209f13814211ad3610a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_02_1fdf741a2276.wav": "144e1ab96bcadae6c9634d8c3ff904f8cf4850c58962df16b87bf6930ef7d2a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_03_e85695054cf8.wav": "5c148e7a8b74dce9ae443b4b106d11909496e386dc30bc0f6ce49e254bd66570",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_04_5acab5e879f4.wav": "5f0a0da1f936717bb961ca49918937fca6ad8f3160e70336b4acd7d8a4999e8e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_e57ad848e8e5.wav": "f518a7b228f1f66f2500fa4cc0721c55f7954ab5e24d90bc7d7a5f5e664f4ee1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_end_9bcc73933e4b.wav": "d2981b65943928a0f066c4c8e244184b6f4c8bec5c4c526b358ed7da0d394ef7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_pull_c4694524dbad.wav": "0711103d275991f1a4c18978f9842ddc75c0fafdb9b2174f078c392b19b710a7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_push_c41cef38f159.wav": "48c1c12caa889a707ef1f378b6f4baba83f93f88e0a73d1543777603e9e39fbc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_up_0daa6d5ac9f9.wav": "4a0c16db7e6841840a09a9170a281431dd6719fd7df34b1bd9c9e39bd8997e06",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_close_e62caf088931.wav": "9d57369a26a12f83ad36d48022f3c78a3d1dd909cfbabdce3ee4e4e56e77e494",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_open_ee7d7b9af8f6.wav": "5ad86886df39fde13558e84b014afecd9705ce537cc011f2e8fcf003ae04b95a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_down_0503dab4bfbf.wav": "11f4dbe23985ec6cfd68d332cfd9f7b2403547c7f344cb245b15a3633edbbeff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_pull_bcd7aaf925b2.wav": "8d6fdd66add2bb04c7273d6efbddee116c355ca9fc065db6dc6cadfb437a4286",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_push_f967dba88208.wav": "c3e1ea8021536b3c8f533db37de1a2954f624757ee678e4d0537ee8f45f7120a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_close_c3f625a7c380.wav": "02217f40032e67a24a4ad74f98093ef07cef3586492579caab66c0c915d9f674",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_open_941420596ef8.wav": "ae4aefc644397cb6c5b2553476d270f46cb9c6c0b63acb0a5ef740e54438fb7c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_down_9ea37d6e91f4.wav": "5181e32e5cbc8096060d64a25ec02c9bf1a31f32469c7e2ece4266c10c1d4d99",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_end_4b885ac3d4fe.wav": "ff998491bd1e93243b066536f3f58513806f6080077e197dabd57fbf29eafc6a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_load_belt_be8fd04da695.wav": "8b25244fdc57ec6f911084e70908fdfa342e248e011f71420e45d330ab3797a5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_01_fc7ff44adb8c.wav": "4cbae0e2c12e8cfe3c7e03d756052cd762deddc5a0baa545125f9fbd9d76bbff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_02_0a7f285326b0.wav": "74deef14a328c73fadcf3c060c2eea0629979ae783226d52b00ab9d9eeb51d5d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magout_8dbbdd733f37.wav": "6ab0181133f76a283f0dee43a0e41ce12d72caf83fe9d649b737d4ebcfca2563",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magup_b6c8d8e2de34.wav": "b7fd599dd84e48243bd65ba022ba13fef04873755bf423bacfdd66de242dcc99",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_tray_cover_cbf9ddf90556.wav": "c93a66cc568421dc98e0bef0c22014477c05ae0647c5f4c5e532f814b1f05a06",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_up_a6074b093cbf.wav": "27ce5581486907c985733841059cfff1677a48e49af20784dfb4a13305bd4fce",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_end_ccd9126e6802.wav": "ddacf97c1c67d2850f1f85564350b84c4069a81f2e234eb84108c22535f3ad42",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_01_d34baa740e2b.wav": "ccf530088e9adb66697d33b12c7bf6573caa05fdff47127d7bc66003f91fa342",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_02_bc4ff236f7b3.wav": "a760240826275ef94af33168f48d812f49edf4a0b2b5454137182e3feda047eb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_links_e3a5cced09ce.wav": "1c38b4f86242489442efb19bf2e78afb760cd781f453be901c3480847fd54995",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_load_belt_95bff82fec11.wav": "0f3f22fa9db203966d3d80f389f7865303b426824f59d96ddf5e23349b790fff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magout_970cf76d88a9.wav": "0a6fa930bce20a4d16f71055a89af8fc8f482720be2c8ffc2a2a1c494c4b53dc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magup_09b48bcb64c9.wav": "63a5366cc6d47f0380c29fdd2ce3da76265777f930c22356b565a4f51e8305d6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_pull_42b058a6ecd3.wav": "8a25b9b29a05d925c4de0698e935cab01062788ff53e84167d0ce06ab95cea56",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_push_bc32f7ce611b.wav": "b0175ed38bc6997ed9664ff0753ec4e3c534625cbf8a4749b7480fb5b85881f4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_end_880c4bfaf2de.wav": "fe0e02fb75e6208df49095ceb25c709f9316f7ed2baaa7beac564773841fa49b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_lift_a44612ce55b0.wav": "194856170b7f72511bf9523715c8d27782007c17f6973f9acc90cb936bd29da0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_maghit_b3148d574a2c.wav": "de269f3bd9c5686b232238a4a8418ed709a816a18e2708ccc9bc633964a39d64",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magin_1355800191e3.wav": "01d6d6af3f3cfe1e50f9eadad26476d83ec421e4d8ee7fa44c38ede0e49b0eb5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magout_c236c42645b1.wav": "12da86600380b55c8ddafb90036c2eb28a2f0f0c907c6d7ff8e943ab222d4e08",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magslap_5bb86ea0ff22.wav": "65ae2125e7bae60fe06c6ccb898859565b2e858bd00b7dc1e66bcfb2a777caa4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_up_4792ccce9716.wav": "cccdaa18cbfd835e847711cefb1df77997d01226fffd6e76ec12757988248dcf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagInsert_dbbc556195d0.wav": "75408fb20abb6f1f59723bcebadd2c43c15dea6e3b7437710cd90fbc310f9cbb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagOut_b2a0325cf336.wav": "d6ee8e9fe38ed908296a08e7b95afeee838abc4ba79f4a071c49d764a9c75291",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagSeat_b88e609b5a26.wav": "5a1ad7e8926f73d9e790ed89785b289a918ed2f90885c94a7c63659a34833e37",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_01_faabc0ef5798.wav": "fe619837b5bc84a3c8548a40b59192efc3fd8a4e82535e370141b03b5c7f8037",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_02_9add60e963da.wav": "200c1b9974151edf4f42163cd4a5fdeac2ace6a7f98e91bf861ca14c96749e94",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_03_1b612f3acada.wav": "85feb322c9ede00d24a8783e1ee7d7090ad9a665db0cc76726240789331f48f4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_04_60fed4e97e3c.wav": "6e1058be61130d172cd4d857bb394bcfa652fd836bd74f24eb311d79caf2f3b2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_8c1df3503eb9.wav": "fe619837b5bc84a3c8548a40b59192efc3fd8a4e82535e370141b03b5c7f8037",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_in_2b94e2605bd9.npz": "9b7865bf541e92f510fe29b23a1256e58ffc10ecc3b443ec19c831acbdad45a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_out_b7fa5145b6c9.npz": "fef70af1a6f7f140a2ebcc24ad11f34613aac6561df329d13811f0e4e906cef9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_aim_idle_385b948cd255.npz": "891c5ea115c10b780803d35534eb92037d39e9212e085ae915c872567ab46aad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_in_59ebf7707830.npz": "daaa1916eb9e16213c6bcbf6712007167cfe2ea6cdc8ca9179587f900efe59be",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_out_1dce71038f0a.npz": "baed5379e66f3918bfd013a63f1296119de0986f0a80cea4538eb488014d98e2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_c30d51e8f2f1.npz": "ec0c27db6e82a3bfef196a9347b46e0983d6dc272385b2ec359671a8503bc000",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_first_7183ab2eeb18.npz": "eb7c9ab3aa8a1624e59f42690033e5e1947c98f1dfae1248f481edff7875db10",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_067ed9cb6b2b.npz": "2306581acb7bc9516a7e0fb661776695bb7832315b3f2a7fa18a7d891b0c8910",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_ads_c0582f0b3817.npz": "dc258e9c53cbda3e31a6f299d17116bc0b7ca04f3ea34c1276e234e28fe7ea41",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_angled_b555af0ecc35.npz": "515f00c769c9cfabb86ad131c2d23540a692a0d80325ff9058754574be298b64",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_canted_8cee0e0b40be.npz": "4030aa846ed5d9bd85b6475afccb1e62f34a60b02a9d85a77db076a70c7bb030",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_prism_f350dc08d701.npz": "77a08107123624f18bfd832d9cec22b65f95be6cb5de291331d2a7cb2e3cb6a2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_stability_90136c14844a.npz": "64ccf8d4a28826b6fa27eb5eed450a46f553a048fe0d0eb3599d000fc0921fbf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_vertical_57290133b4e9.npz": "2f081f406d4417a824869d662df66bac2aeecf501b5648e7e582ffc0dfa007c9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_holster_b980c78b11a8.npz": "1914fa30857ae602ed907019c552bab31305e996ec9fff7e8dc89c5ec964a0f0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_idle_a6a7ea88243c.npz": "2fedbe7ef6830f88964d1edceaf1b19e0bcd31d3470fdf363f4963f04d8c0b9b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_5a76c4eab506.npz": "a50e524139b4603ae0ad621aac32171de17faf35e6dc88e5a0dcf223e3190c34",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_smag_0a96912b7a92.npz": "6b0ad280a9ef2dc48a7bda36bd18983210ac59283309fccec488a47279487dea",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_loop_5b977f1a2bdc.npz": "ea211d5647349a71347d6099c154deb2ac6793219ac81d1f8ab4056398f57532",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_out_d51812d34487.npz": "313620df306dad7273ea7609df6ae2be995483e5736f4450e7eea65e16e2e136",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_hit_01_371ff34b7951.npz": "8a7d205331e4c71f3bde8a8510e0740db855b6faacc464c8b1426a27f00962d2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_miss_01_36425af843c5.npz": "8a7d205331e4c71f3bde8a8510e0740db855b6faacc464c8b1426a27f00962d2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_93f258f7b6db.npz": "68507baadafed4e1067fc2bf9bcb476172bc053f09274b852314c0c14136b0ad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_empty_18466fdf2baf.npz": "756e7d9a631428989f548d3cf34a7667fab5e7dfcf4390cb75dcdfe80b9ef6aa",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_9067492623dd.npz": "1553a191243333ca68effd793251c1fce7c81291108d21d8277eb6f73c1ee403",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_empty_70129d3f402d.npz": "fc46fcbe4d65ebe15d591ac8de85dafdb92e3fc6bb620b42180da56dd45b5a5f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_in_b9b678ecb504.npz": "0efe7bddf1b5a543417446842e797e92cb24bf4684d7d41bf43c5f7953b08b11",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_loop_22356b1e0e15.npz": "e1c16ee7e1042f84a9ac00ea3b0fb5170c1e980842cfb83a200ee8fd4c885a42",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_out_b4ed93bb3f84.npz": "73a33ddd8e9cf146f59ef5465d260abbde5650165e544eda9c17e2b64950736d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_in_6b5a3024f6a2.npz": "2eb09afa1e36bab6b8fa8e6991b722523297b1d74f2c79943904cf01e5e42080",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_loop_beae22c9f85f.npz": "30d850f732b8a4f4c0f4fe738471a80eeceb3f0496ae0d28c98497f3b61eef2f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_out_136a63c39263.npz": "38e0786748948e4afd493d195dd8bb3134293d94b47a133da47dbc792e219e95",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_walk_loop_b27303220aa9.npz": "7fb5cb4ae743b904ac174a91fd616bdbf3868d47c9e88fb55b7b83d7ac500ba4",
+      "FData/Content/ColdSteelData/Icons/ue_m249.png": "57963a87b4280c335048450e65faf7449674801c26d0fcbb579eae327270a42d",
+      "FData/Content/ColdSteelData/Icons/ue_m249_bipod.png": "e9c5d064b5852a7e9e785e6c385c302cb76f72634fcc3a379290aa32c83e61b1"
+    },
+    "reimport": {
+      "/Game/Weapons/M249/SK_M249_V7": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Hosts/SK_M249_V7_446d9df732d7.fbx",
+      "/Game/Weapons/DroppedMagazines_20261218/SM_DropMag_m249": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_DropMag_m249_b83f04c699f6.fbx",
+      "/Game/Weapons/M249/Bipod/SM_M249_Bipod_Base": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_Base_e62b618b7ec2.fbx",
+      "/Game/Weapons/M249/Bipod/SM_M249_Bipod_LegA": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegA_eb2ec2e28676.fbx",
+      "/Game/Weapons/M249/Bipod/SM_M249_Bipod_LegB": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_Bipod_LegB_54ddb29818f0.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_CommonRail": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_CommonRail_82807428ad6c.fbx",
+      "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_M249_SidePort": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_SidePort_6577a2f86a00.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_angled_04dee226530c.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_balanced_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_balanced_reargrip_87bea15f3c8b.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_barrel": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_barrel_a57a31bfc388.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_bipod": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_bipod_803248ef0480.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_body": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_body_db3d500137db.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_box": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_box_e309de690b5c.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_brake_0383c32224e3.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_canted_f8223837907d.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_carry": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_carry_075b4066c4e7.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_core_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_core_stock_f33a9b380daa.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_cover": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_cover_48572a434baa.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_eoth_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_eoth_holographic_ab761fcabb19.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_foregrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_foregrip_4c387d62bddd.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_handguard": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handguard_6a6cb2d31272.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_handle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_handle_99e1fcf05d81.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_holographic_65a9cb825ccf.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_kv_scope_4x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_kv_scope_4x_f581fe7a13d2.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_1_6x_ee86fe3e4abc.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_lpvo_ring": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_lpvo_ring_aab6def29147.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_magnifier": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_magnifier_4a6119d59fca.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_multi_caliber_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_multi_caliber_suppressor_bef3bcbe0cd8.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_muzzle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_muzzle_8b249b54bf7f.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_panoramic_red_dot_4b77888e7c8b.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_phantom_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_phantom_reargrip_ad55ce1dfc6d.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_7ed0a480c543.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_prism_scope_2x_2516ef2a5a6e.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_qr_performance": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_qr_performance_be83f3429cfb.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_reargrip_e4a0a433bc32.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_skeleton": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_skeleton_c0f8fefcbe39.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_stable_antislip_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stable_antislip_reargrip_8b3ef3613550.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_stock_ee345282859d.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_suppressor_e0b92affa579.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_suppressor_a89ad7e4a92b.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_telescopic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_telescopic_8d270ec2a8fb.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_tactical_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tactical_vertical_d7176ed7e94d.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_thermal_scope": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_scope_60cf813e4da4.fbx",
+      "/Game/Weapons/M249/CommonOptics20261108/SM_M249_thermal_selector": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_thermal_selector_3c3dd19455b3.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_titanium_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_titanium_brake_a83633fad66d.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_tray": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_tray_9e9b452a6024.fbx",
+      "/Game/Weapons/M249/Assembly/SM_M249_trigger": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_trigger_d8caa3050cd8.fbx",
+      "/Game/Weapons/M249/CommonParts20261108/Meshes/SM_M249_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_M249_vertical_1d5bdda16050.fbx",
+      "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_m249_side_mag_30": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_30_4745191f3102.fbx",
+      "/Game/Weapons/M249/SideMagazine20261108/Meshes/SM_m249_side_mag_45": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Parts/SM_m249_side_mag_45_4547fd6cf9cb.fbx",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_in_2b94e2605bd9.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_ads_out_b7fa5145b6c9.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_aim_idle_385b948cd255.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_bipod_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_in_59ebf7707830.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_bipod_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_bipod_out_1dce71038f0a.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_c30d51e8f2f1.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_draw_first_7183ab2eeb18.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_067ed9cb6b2b.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_fire_ads_c0582f0b3817.npz",
+      "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_angled_b555af0ecc35.npz",
+      "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_canted_8cee0e0b40be.npz",
+      "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_prism_f350dc08d701.npz",
+      "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_stability": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_stability_90136c14844a.npz",
+      "/Game/Weapons/M249_MW19_R2/Grips/A_M249_MW19_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_grip_vertical_57290133b4e9.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_holster_b980c78b11a8.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_idle_a6a7ea88243c.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_5a76c4eab506.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_inspect_smag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_inspect_smag_0a96912b7a92.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_loop_5b977f1a2bdc.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_jog_out_d51812d34487.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_hit_01_371ff34b7951.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_melee_miss_01_36425af843c5.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_93f258f7b6db.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_empty_18466fdf2baf.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_smag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_9067492623dd.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_reload_smag_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_reload_smag_empty_70129d3f402d.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_in_b9b678ecb504.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_loop_22356b1e0e15.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_sprint_out_b4ed93bb3f84.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_in_6b5a3024f6a2.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_loop_beae22c9f85f.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_super_sprint_out_136a63c39263.npz",
+      "/Game/Weapons/M249_MW19_R2/Animations/A_M249_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Channels/A_M249_MW19_walk_loop_b27303220aa9.npz",
+      "/Game/Weapons/M249/Audio/S_M249_ADS_In": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_In_9b7aafcd4457.wav",
+      "/Game/Weapons/M249/Audio/S_M249_ADS_Out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ADS_Out_bc7c915626b8.wav",
+      "/Game/Weapons/M249/Audio/S_M249_BeltLift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltLift_f137df72a2b5.wav",
+      "/Game/Weapons/M249/Audio/S_M249_BeltSeat": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BeltSeat_a621571af146.wav",
+      "/Game/Weapons/M249/Audio/S_M249_BoxInsert": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxInsert_d3979b12064a.wav",
+      "/Game/Weapons/M249/Audio/S_M249_BoxOut": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_BoxOut_5359cad95ed2.wav",
+      "/Game/Weapons/M249/Audio/S_M249_ChargeFrontStop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeFrontStop_10f780d5954a.wav",
+      "/Game/Weapons/M249/Audio/S_M249_ChargePullMove": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePullMove_215434e08660.wav",
+      "/Game/Weapons/M249/Audio/S_M249_ChargePushMove": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargePushMove_cd632f4e0019.wav",
+      "/Game/Weapons/M249/Audio/S_M249_ChargeRearStop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_ChargeRearStop_b1769b537263.wav",
+      "/Game/Weapons/M249/Audio/S_M249_CoverClose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverClose_845940e00145.wav",
+      "/Game/Weapons/M249/Audio/S_M249_CoverOpen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_CoverOpen_b589a98734c9.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Equip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Equip_223d13dfc5c6.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_01_de7778553e29.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_02_0833cbe95623.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_03_c18f6f40c175.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Fire_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Fire_04_70de7552b095.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_01_b35ae2412eb6.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_02_65463c613517.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_03_1996c7a8a43b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Fire_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Fire_04_e37d2266ae6e.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Flesh_Heavy_1dccffd33ad2.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_MW_Melee_Miss_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_MW_Melee_Miss_Heavy_421151f0a877.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_01_f5572e83e655.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_02_3345911e6949.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_03_7dff8a89e24b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_Suppressed_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_Suppressed_04_41f5e0084f77.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_down_37214a08ec09.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_ads_up_f760d0ebf14b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_drop_e0a84671bf90.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_01_69e970db9498.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_02_1fdf741a2276.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_03_e85695054cf8.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_inspect_04_5acab5e879f4.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_e57ad848e8e5.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_end_9bcc73933e4b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_pull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_pull_c4694524dbad.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_charge_push": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_charge_push_c41cef38f159.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_raise_first_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_raise_first_up_0daa6d5ac9f9.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_cover_close": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_close_e62caf088931.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_cover_open": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_cover_open_ee7d7b9af8f6.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_down_0503dab4bfbf.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_charge_pull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_pull_bcd7aaf925b2.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_charge_push": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_charge_push_f967dba88208.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_cover_close": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_close_c3f625a7c380.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_cover_open": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_cover_open_941420596ef8.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_down_9ea37d6e91f4.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_end_4b885ac3d4fe.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_load_belt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_load_belt_be8fd04da695.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_01_fc7ff44adb8c.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magin_02_0a7f285326b0.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magout_8dbbdd733f37.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_magup": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_magup_b6c8d8e2de34.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_tray_cover": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_tray_cover_cbf9ddf90556.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_empty_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_empty_up_a6074b093cbf.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_end_ccd9126e6802.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_01_d34baa740e2b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_02_bc4ff236f7b3.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_links": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_links_e3a5cced09ce.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magin_load_belt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magin_load_belt_95bff82fec11.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magout_970cf76d88a9.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_magup": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_magup_09b48bcb64c9.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_charge_pull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_pull_42b058a6ecd3.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_charge_push": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_charge_push_bc32f7ce611b.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_end_880c4bfaf2de.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_lift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_lift_a44612ce55b0.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_maghit": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_maghit_b3148d574a2c.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magin_1355800191e3.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magout_c236c42645b1.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_magslap": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_magslap_5bb86ea0ff22.wav",
+      "/Game/Weapons/M249_MW19_R2/Audio/S_M249_MW19_reload_smag_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_MW19_reload_smag_up_4792ccce9716.wav",
+      "/Game/Weapons/M249/Audio/S_M249_SideMagInsert": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagInsert_dbbc556195d0.wav",
+      "/Game/Weapons/M249/Audio/S_M249_SideMagOut": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagOut_b2a0325cf336.wav",
+      "/Game/Weapons/M249/Audio/S_M249_SideMagSeat": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_SideMagSeat_b88e609b5a26.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Suppressed_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_01_faabc0ef5798.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Suppressed_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_02_9add60e963da.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Suppressed_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_03_1b612f3acada.wav",
+      "/Game/Weapons/M249/Audio/S_M249_Suppressed_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_04_60fed4e97e3c.wav",
+      "/Game/Weapons/M249/CommonParts20261108/Audio/S_M249_Suppressed": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M249/Audio/S_M249_Suppressed_8c1df3503eb9.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip.",
+  "builder": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py"
+}

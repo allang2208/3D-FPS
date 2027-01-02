@@ -1,0 +1,42 @@
+{
+  "id": "NP-TAVERN-R01",
+  "inputs": {
+    "export_parts.py": {
+      "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/export_parts.py",
+      "sha256": "d7ee74feac14d58f32881725b64bde05a3f42d0f2c155c138c67e2beaafc1611"
+    },
+    "TavernKeeper_Rig_Clean.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/TavernKeeper_Rig_Clean.blend",
+      "sha256": "3f9b3f740c1a8345e4a6afeb1647f572e32972f24100a975bd6f051d2dde704f"
+    },
+    "rig_rebuild_report.json": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/rig_rebuild_report.json",
+      "sha256": "ca527ca3412e56141c557ef705451f126019d3e7a16110b79c15627e4dedf5c6"
+    },
+    "polish_v2_summary.json": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/polish_v2_summary.json",
+      "sha256": "d5530160571f56ade78f2445044741e7ab0840ec8a5bcc32f78f69faa877699e"
+    },
+    "A_TavernKeeper_HandsOnHips.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_HandsOnHips.blend",
+      "sha256": "b3093c00cb98dc54a604ca7f54a1f5de51a1b72fd81d3ee3fb1eb8713051dd4c"
+    },
+    "A_TavernKeeper_Idle.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_Idle.blend",
+      "sha256": "9b673671ef43dc5546ad846ca5f1831ca78d69f9459f0c5faf9264fac5ff50ef"
+    },
+    "A_TavernKeeper_ListenBard.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_ListenBard.blend",
+      "sha256": "2145b06c336f14cf0af33dfd85a9cf3a173274aa5b9cbd6937c702aa8060024c"
+    },
+    "A_TavernKeeper_WarmWelcome.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_WarmWelcome.blend",
+      "sha256": "0e74997a3a01f80417e82a737692f248c0ce988ab6660dc81928ab241650d92c"
+    },
+    "A_TavernKeeper_WipeCounter.blend": {
+      "source": "SourceAssets/VillageTavernKeeper/RigFix20261204/Masters/A_TavernKeeper_WipeCounter.blend",
+      "sha256": "93ba301d13e99507c550e2695c74b470cd7f61c89ba9ecbe28c49d4277a42f97"
+    }
+  },
+  "rebuild": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py"
+}

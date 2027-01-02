@@ -1,0 +1,47 @@
+{
+  "id": "BRN-FIRE-R01",
+  "kind": 13,
+  "title": "篝火 · 火把火焰分支",
+  "inputs": {
+    "SourceAssets/Campfire20261013/TorchFire/adapt_materials.py": "113144d699cd09e97a4619465ff7ab040a8798f584388f14c8d367f46bff54f8",
+    "SourceAssets/Campfire20261013/TorchFire/author_torch_campfire.py": "fc75e52bcf853bff8eaa4a62bd8f44b1b08be3e303a6def6d6dfb51d26c63a8d",
+    "SourceAssets/Campfire20261013/TorchFire/verify_saved_asset.py": "7be0882468bd44a207f33a8606421f5980f311e32450bce8f27349c9debe7398",
+    "SourceAssets/Campfire20261013/TorchFire/VisibilityV2/apply_visibility_fix.py": "8895ce5c4d56d82288b7fe104c1c20a0b2584e9b5946522319c478ae76a60cb0",
+    "SourceAssets/Campfire20261013/TorchFire/VisibilityV2/verify_visibility.py": "06c151a1aaed22042b266fafeed94c7e851a683ca814c3d5380d223c592ca403"
+  },
+  "packages": {
+    "Building/Campfire20261013/TorchFire/M_CampfireTorchFire.uasset": "e3d87260965949028d23d482ae23762719979e08b4a86ed55ea588f5aca7b4b4",
+    "Building/Campfire20261013/TorchFire/M_CampfireTorchSmoke.uasset": "4748941944904c386f5574991fc00c4ffb72d181d7b046121afe4da9674f05db",
+    "Building/Campfire20261013/TorchFire/NS_CampfireTorchFire.uasset": "25d102c2e79cb5828e465a161b80b53a0603530765c6bc89a02915dca5d94475"
+  },
+  "shared": {
+    "FData/Content/TorchFire/FX/NS_TorchFire_Standard.uasset": "318480e2e111b6cb48778a70d68a61af803b46f00d067a7d27f88c3a204797f2",
+    "FData/Content/TorchFire/Material/M_Smoke.uasset": "49cadf5eaab83d9f95571ced369b0395f2eed18f1a55fb8a7abda1cd094bd712",
+    "FData/Content/TorchFire/Material/M_TorchFire.uasset": "543d6ff8162d3eece4ca2698a9a86ef240b1ea0434933eaa8397c06bbb845290",
+    "Project/Tools/Skills/build_fireball_assets.py": "824f624a3e8eb95c433602594e659171c5f0c8bb2efd4204cc3821b946cad685"
+  },
+  "consumers": [
+    "Project/Source/FPSGAME/Building/ColdSteelCampfire.cpp",
+    "Project/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "Project/Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+    "Project/Source/FPSGAME/Dungeons/MimicCallerAssets.h",
+    "Project/Source/FPSGAME/Dungeons/MineCavernDungeonGenerator.cpp",
+    "Project/Source/FPSGAME/Monsters/AshenHornbearerLord.cpp",
+    "Project/Source/FPSGAME/Monsters/AshenHornbearerLord.h",
+    "Project/Source/FPSGAME/Monsters/GantryWinchJuggernautBoss.cpp",
+    "Project/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp",
+    "Project/Source/FPSGAME/WorldGeneration/HillsTavernInterior.cpp"
+  ],
+  "writers": [
+    "SourceAssets/Campfire20261013/TorchFire/adapt_materials.py",
+    "SourceAssets/Campfire20261013/TorchFire/author_torch_campfire.py",
+    "SourceAssets/Campfire20261013/TorchFire/verify_saved_asset.py",
+    "SourceAssets/Campfire20261013/TorchFire/VisibilityV2/apply_visibility_fix.py",
+    "SourceAssets/Campfire20261013/TorchFire/VisibilityV2/verify_visibility.py"
+  ],
+  "authoring": [
+    "SourceAssets/Campfire20261013/TorchFire/adapt_materials.py",
+    "SourceAssets/Campfire20261013/TorchFire/author_torch_campfire.py",
+    "SourceAssets/Campfire20261013/TorchFire/VisibilityV2/apply_visibility_fix.py"
+  ]
+}

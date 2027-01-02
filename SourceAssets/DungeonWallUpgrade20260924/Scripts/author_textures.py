@@ -4,6 +4,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image,ImageFilter
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'Authored/Textures';OUT.mkdir(parents=True,exist_ok=True)
+import runpy
+provenance,scans=runpy.run_path(str(ROOT.parent/'ProductionMasters_20261228/DungeonSources/DS-WALL-R01/scan.py'))['sources'](ROOT)
 PH=ROOT/'Sources/PolyHaven';rng=np.random.default_rng(924683)
 manifest={'stage':'authored','textures':{},'normal_convention':'DirectX, do not flip green','production_replacement':False}
 def read(p,n=None):
@@ -63,14 +65,13 @@ manifest['grain']={'tile_cm':tile,'height_range_cm':float(np.ptp(h)),'constructi
 
 # Reuse the acquired Fab scan, with clean-patch rejection and broad overlapping blends.
 # This is new source-pixel synthesis, not an enlargement of the old 1K quilt.
-provenance=json.loads((ROOT.parent/'DungeonWallDamage20260923/Sources/provenance.json').read_text())
 source=[]
 for udim in ['1003','1001']:
     parts=[]
     for chan in ['BaseColor','Normal','ORM']:
-        e=next(e for e in provenance['source_textures'] if '_'+chan+'_' in e['file'] and ('.'+udim+'.png') in e['file'])
-        with Image.open(e['file']) as im:
-            box=tuple(int(v*im.size[j%2]) for j,v in enumerate(e['crop']));im=im.crop(box).convert('RGB');a=np.asarray(im,dtype=np.float32)/255
+        image,crop=scans[chan,udim]
+        with Image.open(image) as im:
+            box=tuple(int(v*im.size[j%2]) for j,v in enumerate(crop));im=im.crop(box).convert('RGB');a=np.asarray(im,dtype=np.float32)/255
         parts.append(a)
     a=np.concatenate(parts,axis=2)
     # Remove broad capture lighting/blue cast while retaining material-scale variation.

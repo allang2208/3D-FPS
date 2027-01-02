@@ -1,0 +1,112 @@
+{
+  "id": "BRN-GATE-R01",
+  "description": "村庄门声按原左右声道均值还原，保留空间衰减、地牢铁门共用和原置信息。",
+  "inputs": {
+    "SourceAssets/VillageGateAudio/gate.mp3": "afdc6bb5ae6865c060c235aa1ce51a17b0b91d06a299f3def085bd67b77c2bb2",
+    "SourceAssets/VillageGateAudio/gate_iron.mp3": "9981e47794c6c2f2d9b695745f0f3f934c00b05a77bfa1a9636a0e66e5cef01e"
+  },
+  "bindings": {
+    "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/ATT_VillageGate": {
+      "sha256": "acf57501801ed7abde56cfb489c6dae39ad4b65b591bcf4d22d4d1f95647a8d5",
+      "bytes": 1461
+    },
+    "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageTimberGate": {
+      "sha256": "51beb873ed696e7cfb62c63b113cc8b52ac9b41b0c9bd26cb81afe532d339a5b",
+      "bytes": 199326
+    },
+    "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageIronGate": {
+      "sha256": "7226e3a20d57616c6b67c26e104eb54f56735c31f132ca705f36e81a2f69a0e2",
+      "bytes": 186813
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp": {
+      "S_VillageIronGate": [
+        592
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/DungeonRoomGate.cpp": {
+      "S_VillageIronGate": [
+        96
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/DungeonSpawnAudio.cpp": {
+      "S_VillageIronGate": [
+        20
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/DungeonSpawnAudio.h": {
+      "S_VillageIronGate": [
+        11
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/HedgeMazeProgressionSubsystem.cpp": {
+      "S_VillageIronGate": [
+        2703
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/MineCavernPortcullisGate.cpp": {
+      "S_VillageIronGate": [
+        120,
+        588
+      ]
+    },
+    "Project/Source/FPSGAME/Dungeons/MineCavernPortcullisGate.h": {
+      "S_VillageIronGate": [
+        132
+      ]
+    },
+    "Project/Source/FPSGAME/Monsters/MonsterPreloadRegistry.cpp": {
+      "S_VillageIronGate": [
+        114,
+        157,
+        264
+      ]
+    },
+    "Project/Source/FPSGAME/WorldGeneration/HighVillageDefense.cpp": {
+      "S_VillageIronGate": [
+        76
+      ]
+    },
+    "Project/Source/FPSGAME/WorldGeneration/VillageDefenseGate.cpp": {
+      "S_VillageTimberGate": [
+        24
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "audio": [
+    {
+      "mode": "gate",
+      "input": "SourceAssets/VillageGateAudio/gate.mp3",
+      "master": "SourceAssets/VillageGateAudio/gate.wav",
+      "wave": "gate.wav",
+      "package": "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageTimberGate",
+      "sha256": "516048f32a68e7e850dcf7a4ab65a3bfc2b4bae91a486f9d09bf6cbd66a9ce7c",
+      "settings": {
+        "looping": false,
+        "loading": "ForceInline",
+        "attenuation": "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/ATT_VillageGate",
+        "spatialize": true,
+        "sphere_cm": 220,
+        "falloff_cm": 3400
+      }
+    },
+    {
+      "mode": "gate",
+      "input": "SourceAssets/VillageGateAudio/gate_iron.mp3",
+      "master": "SourceAssets/VillageGateAudio/gate_iron.wav",
+      "wave": "gate_iron.wav",
+      "package": "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageIronGate",
+      "sha256": "318bbb7ead766008c4b876053629d8ad9bf93803d1c838b6578f0640bffebb20",
+      "settings": {
+        "looping": false,
+        "loading": "ForceInline",
+        "attenuation": "/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/ATT_VillageGate",
+        "spatialize": true,
+        "sphere_cm": 220,
+        "falloff_cm": 3400
+      }
+    }
+  ]
+}

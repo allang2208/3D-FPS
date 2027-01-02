@@ -1,0 +1,67 @@
+{
+  "kind": "OFFICE",
+  "sha256": "06036dd711e2a7bed75c6c34fafa0675e04c03de3920d0960c44eeea8247d5fd",
+  "blend": "D:/FPS3D/FPSGAME/SourceAssets/MedicalOfficeWing20261010/Authored/MedicalOfficeWing.blend",
+  "meshes": [
+    {
+      "name": "SM_MedicalOffice_FloorSlabs",
+      "collision_boxes": 2,
+      "triangles": 24
+    },
+    {
+      "name": "SM_MedicalOffice_Roof",
+      "collision_boxes": 2,
+      "triangles": 24
+    },
+    {
+      "name": "SM_MedicalOffice_FloorFinish",
+      "collision_boxes": 0,
+      "triangles": 9288
+    },
+    {
+      "name": "SM_MedicalOffice_Walls",
+      "collision_boxes": 34,
+      "triangles": 408
+    },
+    {
+      "name": "SM_MedicalOffice_WallFinish",
+      "collision_boxes": 0,
+      "triangles": 708
+    },
+    {
+      "name": "SM_MedicalOffice_Trim",
+      "collision_boxes": 0,
+      "triangles": 600
+    },
+    {
+      "name": "SM_MedicalOffice_Frames",
+      "collision_boxes": 27,
+      "triangles": 252
+    },
+    {
+      "name": "SM_MedicalOffice_Tiles",
+      "collision_boxes": 0,
+      "triangles": 127644
+    },
+    {
+      "name": "SM_MedicalOffice_CeilingGrid",
+      "collision_boxes": 0,
+      "triangles": 696
+    },
+    {
+      "name": "SM_MedicalOffice_Services",
+      "collision_boxes": 0,
+      "triangles": 24
+    },
+    {
+      "name": "SM_MedicalOffice_FloorWayfinding",
+      "collision_boxes": 0,
+      "triangles": 24
+    },
+    {
+      "name": "SM_MedicalOffice_Signs",
+      "collision_boxes": 0,
+      "triangles": 14332
+    }
+  ]
+}

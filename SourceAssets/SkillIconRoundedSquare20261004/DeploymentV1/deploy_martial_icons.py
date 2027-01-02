@@ -1,29 +1,37 @@
-"""Deploy the four selected faceless martial icons to their existing game paths."""
+"""Reimport only the already-approved 256 px files. Never overwrite an image or its first backup."""
 import json
-import shutil
-from pathlib import Path
+import hashlib
+from datetime import datetime, timezone
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p/'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project/'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
 import unreal
 
-root = Path(unreal.Paths.project_dir())
-author = root / "SourceAssets/SkillIconRoundedSquare20261004"
-work = author / "DeploymentV1"
-runtime = root / "Content/ColdSteelData/Skills"
-previous = work / "PreviousIcons"
-previous.mkdir(parents=True, exist_ok=True)
-icons = [
-    ("swordUppercut", "UppercutSilhouetteV5/sword_uppercut_silhouette_v5.png", "sword_uppercut_cold_steel.png"),
-    ("heavyStrike", "MartialSilhouetteFamilyV1/heavy_strike_silhouette_v1.png", "heavy_strike_cold_steel.png"),
-    ("dashAttack", "MartialSilhouetteFamilyV1/dash_attack_silhouette_v1.png", "dash_attack.png"),
-    ("whirlwind", "MartialSilhouetteFamilyV1/whirlwind_silhouette_v1.png", "whirlwind_cold_steel.png"),
-]
+root = _project
+spec = json.loads((root/'SourceAssets/ProductionMasters_20261228/WorldRoutes/WRT-ART-R01/index.json').read_bytes())
+runtime = root/'Content/ColdSteelData/Skills'
+author = root/'SourceAssets/SkillIconRoundedSquare20261004'
+skills = json.loads((runtime.parent/'skills.json').read_bytes())
+icons = []
+for item in spec['icons']:
+    name = item['name']
+    target = runtime/name
+    source = root/item['author'].split('/',1)[1]
+    digest = hashlib.sha256
+    if (target.parent != runtime or skills[item['skill']]['icon'] != 'Skills/'+name
+        or digest(target.read_bytes()).hexdigest() != item['outputSHA256']
+        or digest(source.read_bytes()).hexdigest() != spec['inputs'][item['author']]
+        or digest(target.with_suffix('.uasset').read_bytes()).hexdigest() != item['savedSHA256']):
+        raise RuntimeError('The approved icon has changed: ' + name)
+    icons.append((item['skill'], source.relative_to(author).as_posix(), name))
+work = root/'Work/WRT-ART-R01'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+work.mkdir(parents=True, exist_ok=False)
 tasks = []
 for skill, source_name, runtime_name in icons:
     target = runtime / runtime_name
-    for old_file in (target, target.with_suffix(".uasset")):
-        backup = previous / old_file.name
-        if old_file.is_file() and not backup.exists():
-            shutil.copy2(old_file, backup)
-    shutil.copy2(author / source_name, target)
     task = unreal.AssetImportTask()
     task.filename = str(target)
     task.destination_path = "/Game/ColdSteelData/Skills"
@@ -47,7 +55,7 @@ for entry, task in zip(icons, tasks):
     texture.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)
     texture.set_editor_property("never_stream", True)
     texture.set_editor_property("srgb", True)
-    texture.set_editor_property("max_texture_size", 512)
+    texture.set_editor_property("max_texture_size", 256)
     if not unreal.EditorLoadingAndSavingUtils.save_packages([texture.get_outermost()], False):
         raise RuntimeError("Could not save icon: " + asset_path)
     saved.append({

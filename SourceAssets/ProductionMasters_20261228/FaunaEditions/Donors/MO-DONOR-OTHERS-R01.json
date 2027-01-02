@@ -1,0 +1,219 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-OTHERS-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "其他怪物同源素材的共用关系",
+  "scope": "核定其余同内容组，保留跨分支取用、专用修改及现役依赖，复建共享清单和作者材料。",
+  "reason": "按源位置保留跨角色的语义差异与各自输出。动作库、基础皮肤、姿态源、原始录音和编辑场景只在取用副本中复用。",
+  "objects": {
+    "06ad0660ee27c339716b266ce3082fe058603c8aba1e6fef4dd9bc38deb6dbe4": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Head_N.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Head_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Head_N.png"
+      ]
+    },
+    "1ac21790963a5ad7772c472003772fb3feb0d3f61e8ddcccd5ea1338a5134719": {
+      "owner": "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Leather_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Leather_Normal.png",
+        "Project/SourceAssets/FacelessSecurity20261008/V01/Textures/Security_Leather_Normal.png"
+      ]
+    },
+    "2430bc84fe74e902482cf6c8ebd7b5851b8c301627f419996048e8852a0cd25b": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Body_N.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Body_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Body_N.png"
+      ]
+    },
+    "322d2628199c3434fc14f1469d9d184d52e1a16ee0e200a87c9d0c02a98fca41": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DemolisherMiner/Textures/T_DemolisherMiner_Hand_N.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DemolisherMiner/Textures/T_DemolisherMiner_Hand_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Hand_N.png"
+      ]
+    },
+    "35af8db1bc5fa90fa03c9606f022238ad2261a5845df7d66e5b84cba306b8910": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Raw/ExtractedTextures/normal.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Raw/ExtractedTextures/normal.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_N.png"
+      ]
+    },
+    "3d29d3f2ec3bfd60eb94e3861cf96da230d35d2aa115a204a1a8964e4aece0b2": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_Chest_N.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_Chest_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/V5_20261219/Textures/T_ChestSerpent_Chest_N.png"
+      ]
+    },
+    "406eb0a8dc4ab366e623b79b6e3005a4951392e1bda78ae39c1099d31147733c": {
+      "owner": "Project/SourceAssets/FatZombieMeshy20260913/sources/human-base-animations.glb",
+      "kind": "glb",
+      "targets": [
+        "Project/SourceAssets/FatZombieMeshy20260913/sources/human-base-animations.glb",
+        "Project/SourceAssets/Mutant3Meshy20260915/sources/human-base-animations.glb"
+      ]
+    },
+    "478e14da33b5f792ea4a6097e2af97c5116cb9be79458269d4f5d11a302f4033": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/AshenHornbearer/Audio/RawPool/Wind_Howling_Storm_01.wav",
+      "kind": "wave",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/AshenHornbearer/Audio/RawPool/Wind_Howling_Storm_01.wav",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Impact_V42_20261222/Raw/Wind_Howling_Storm_01.wav"
+      ]
+    },
+    "4ab262dcc4106dbc2f8fb18a7df956830c414695f4716f6aea3c58a6026a968b": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V2_20261224/Samples/geometry.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V2_20261224/Samples/geometry.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/BelltailSerpent/Motion_V3_20261224/Samples/geometry.npz"
+      ]
+    },
+    "591bba87afd27ab92d50c178030173bd82a659c6df38e395f16d7b6b432397b6": {
+      "owner": "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Coat_ORM.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Coat_ORM.png",
+        "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Trousers_ORM.png"
+      ]
+    },
+    "68c0ce5063e9f2aff45e8c6e3d47a09ca81406196370107a2b206958348d0942": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_OralFlesh_BC.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_OralFlesh_BC.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/V5_20261219/Textures/T_ChestSerpent_OralFlesh_BC.png"
+      ]
+    },
+    "8d40414adf751716138aad44cf2850c5b2852ba662f6a692f3b03a739161d75f": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ForemanZombie/BlenderMaster/SK_ForemanZombie_Master.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ForemanZombie/BlenderMaster/SK_ForemanZombie_Master.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ForemanZombie/BlenderMaster/SK_ForemanZombie_Master_R2.blend"
+      ]
+    },
+    "9be5f35a24b89b5699bd534d90ff3ec204b92d49bce7b3a1366ca8059e4e08c3": {
+      "owner": "Project/SourceAssets/Monsters/LurkerM08/BackRebuildV01_20261004/Textures/M08_ArchInterior_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/Monsters/LurkerM08/BackRebuildV01_20261004/Textures/M08_ArchInterior_BaseColor.png",
+        "Project/SourceAssets/Monsters/LurkerM08/ProductionV01_20261004/SK_LurkerM08.fbm/slot1_M08_ArchInterior_BaseColor.png",
+        "Project/SourceAssets/Monsters/LurkerM08/ProductionV01_20261004/Textures/slot1_M08_ArchInterior_BaseColor.png"
+      ]
+    },
+    "a0d64d555e0d492026b72d58bf8e16c5e86779295f9093e376dcc001915c2c95": {
+      "owner": "Project/SourceAssets/FatZombieMeshy20260913/sources/human-addon-animations.glb",
+      "kind": "glb",
+      "targets": [
+        "Project/SourceAssets/FatZombieMeshy20260913/sources/human-addon-animations.glb",
+        "Project/SourceAssets/Mutant3Meshy20260915/sources/human-addon-animations.glb"
+      ]
+    },
+    "d62948b75da4de3d5b0c26d95f8a9a98cd164ec5576ab553f5d8da49bb8d123d": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Raw/ExtractedTextures/texture_0.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Raw/ExtractedTextures/texture_0.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_BC.png"
+      ]
+    },
+    "e63921307f72bfef7dd735236e1bb6bba0c1250977349d3ac6982f4762f5e970": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_OralFlesh_N.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_OralFlesh_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/V5_20261219/Textures/T_ChestSerpent_OralFlesh_N.png"
+      ]
+    },
+    "e7c8175d5311fd2eb7909e79687b49ccbf1ac800a561d65f8236eaf02441b97f": {
+      "owner": "Project/SourceAssets/WitchMeshy20260919/Authoring/LayeredV04/Preserved/texture_urls_0_roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/WitchMeshy20260919/Authoring/LayeredV04/Preserved/texture_urls_0_roughness.png",
+        "Project/SourceAssets/WitchMeshy20260919/Meshy/body/downloads/texture_urls_0_roughness.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/routes.json": "ac68f9541bb30b3c7433fdd43adb0c2a7776c92324fa193c939722973b514c56"
+  },
+  "imports": {
+    "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Coat_ORM.png": [
+      "/Game/Monsters/FacelessResearcher/Textures/T_FRS1_Researcher_Coat_ORM"
+    ],
+    "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Leather_Normal.png": [
+      "/Game/Monsters/FacelessResearcher/Textures/T_FRS1_Researcher_Leather_Normal"
+    ],
+    "Project/SourceAssets/FacelessResearcher20261009/V01/Textures/Researcher_Trousers_ORM.png": [
+      "/Game/Monsters/FacelessResearcher/Textures/T_FRS1_Researcher_Trousers_ORM"
+    ],
+    "Project/SourceAssets/FacelessSecurity20261008/V01/Textures/Security_Leather_Normal.png": [
+      "/Game/Monsters/FacelessSecurity/Textures/T_FS1_Security_Leather_Normal"
+    ],
+    "Project/SourceAssets/Monsters/LurkerM08/ProductionV01_20261004/SK_LurkerM08.fbm/slot1_M08_ArchInterior_BaseColor.png": [
+      "/Game/Monsters/LurkerM08/Textures/T_M08_InnerArch_BaseColor"
+    ],
+    "Project/SourceAssets/Monsters/LurkerM08/ProductionV01_20261004/Textures/slot1_M08_ArchInterior_BaseColor.png": [
+      "/Game/Monsters/LurkerM08/Textures/T_M08_InnerArch_BaseColor"
+    ],
+    "Project/SourceAssets/WitchMeshy20260919/Authoring/LayeredV04/Preserved/texture_urls_0_roughness.png": [
+      "/Game/Monsters/WitchMeshy/Textures/T_Witch_Body_roughness"
+    ],
+    "Project/SourceAssets/WitchMeshy20260919/Meshy/body/downloads/texture_urls_0_roughness.png": [
+      "/Game/Monsters/WitchMeshy/Textures/T_Witch_Body_roughness"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_BC.png": [
+      "/Game/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_N.png": [
+      "/Game/Monsters/ChainWatcher/Textures/T_ChainWatcher_Body_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/Textures/T_ChestSerpent_Chest_N.png": [
+      "/Game/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Chest_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/ChestSerpentMimic/V5_20261219/Textures/T_ChestSerpent_Chest_N.png": [
+      "/Game/Monsters/MineZombies/ChestSerpent/Textures/T_ChestSerpent_Chest_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DemolisherMiner/Textures/T_DemolisherMiner_Hand_N.png": [
+      "/Game/Monsters/MineZombies/Demolisher/Textures/T_DemolisherMiner_Hand_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Body_N.png": [
+      "/Game/Monsters/MineZombies/Textures/T_LanternMiner_Body_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_LanternMiner_Head_N.png": [
+      "/Game/Monsters/MineZombies/Textures/T_LanternMiner_Head_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Body_N.png": [
+      "/Game/Monsters/MineZombies/Textures/T_MinerZombie_Body_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Hand_N.png": [
+      "/Game/Monsters/MineZombies/Textures/T_MinerZombie_Hand_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/MineZombies/BlenderMaster/Textures/T_MinerZombie_Head_N.png": [
+      "/Game/Monsters/MineZombies/Textures/T_MinerZombie_Head_N"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 17,
+  "consumer_paths": 35,
+  "matched_groups": 17,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-OTHERS-R01"
+}

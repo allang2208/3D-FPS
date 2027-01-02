@@ -1,0 +1,48 @@
+{
+  "triangles": [
+    133979,
+    53591,
+    20096,
+    7369
+  ],
+  "vertices": [
+    148215,
+    61405,
+    23498,
+    9874
+  ],
+  "thresholds": [
+    1.0,
+    0.17000000178813934,
+    0.07500000298023224,
+    0.03099999949336052
+  ],
+  "uvCount": 5,
+  "slots": [
+    [
+      "LMG20122_Interface",
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+    ],
+    [
+      "LMG20122_balanced_reargrip_1",
+      "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_3fa47f97e730.MI_RG01_balanced_3fa47f97e730"
+    ]
+  ],
+  "nanite": false,
+  "simpleCollision": 0,
+  "bounds": [
+    -1.5721445083618164,
+    -6.795594215393066,
+    -11.977912902832031,
+    1.7482075691223145,
+    1.346831202507019,
+    0.6000000238418579
+  ],
+  "saved": true,
+  "before": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+  "intermediate": "b8f09eaa1379d8e40bb328039c4425ba17409390596c347229b552d5e893698a",
+  "after": "0ef274118e732a66f4ccce069f88877eeebdcfe73b6d76cc79f93fd45de55ac6",
+  "package": "/Game/Weapons/LMG201/Accessories22/Meshes/SM_LMG201_balanced_reargrip",
+  "batch": "0639344784930377637-1c0267fac8304f52b75e2c6af0a9dcd6",
+  "runtimeTested": false
+}

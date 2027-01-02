@@ -1,0 +1,484 @@
+{
+  "id": "WRT-OUTFIT-R01",
+  "name": "装备资料 · 服装、裤装与适配",
+  "count": 79,
+  "logicalBytes": 1258350227,
+  "members": [
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/inputs.json",
+      "sha256": "7a0c09865ed1773127a41d1a8916c2f9a1f2658afcc08e1af17ca3dc8fcc7fea",
+      "bytes": 6967712
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Jason_live_mesh.json",
+      "sha256": "3c53417818f99bee519c901f799991fbdbc1a4041d9d4bef4852a386b898e5a0",
+      "bytes": 22237924
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Owner_Jason_live_mesh.json",
+      "sha256": "3301784a7fb1f4358dd01d4c22e2d2d4d210380996bd5cf2e33507db1b486537",
+      "bytes": 22480376
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/PantsHigh_live_mesh.json",
+      "sha256": "ba6c7c84f6d6f3324d0ccd8ebfe79e2edd0f6c037b644442d94cf87dafde6e3d",
+      "bytes": 15957676
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Pants_live_mesh.json",
+      "sha256": "a122f949fbdc1f79febf6dedd2240c578a8bb3cdfc85c95735a08afb7e15c497",
+      "bytes": 15945378
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Authored/ue_field_sweater/Jason.json",
+      "sha256": "b2c55e9dd045798946eb84ba74c2b6a5b59a46c3d9783539a2f62fbb6d269d38",
+      "bytes": 66555295
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Authored/ue_field_sweater/Owner_Jason.json",
+      "sha256": "938bd5af0f534852d8cfa393cf5d79136d5394b7d9c98531aaf2d9ebac8506a2",
+      "bytes": 68688112
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Authored/ue_leather_pants/LeatherPants.json",
+      "sha256": "12ce2977bb863f669e2b42a145007493c965d0f9af5d5fa542adcc3d40909b99",
+      "bytes": 20732047
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Authored/ue_leather_pants/LeatherPants_HighBootsFit.json",
+      "sha256": "34821d97ca2570b2abb0f51cf9839178b92a34b132f8cb42ce6e01cd3916d419",
+      "bytes": 20740885
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/Authored/ue_leather_pants/LeatherPants_ShortBootsFit.json",
+      "sha256": "4c642e04437fbef40265e0c2afd2f99673881a29933007b74752efb48c742d1b",
+      "bytes": 20737418
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/BeforeUpperInset/LeatherPants.json",
+      "sha256": "8c87b0ce7fb17c05297675301e0e826fc1c7a578de478cc801ac7b9c16e3317a",
+      "bytes": 20724220
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/BeforeUpperInset/LeatherPants_HighBootsFit.json",
+      "sha256": "722493e7d9bc5613b24dbd8d2f791b1b30721a801b8a17cf4378c2ca5cef51e2",
+      "bytes": 20732745
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/BeforeUpperInset/LeatherPants_ShortBootsFit.json",
+      "sha256": "d481846fed744e95be17550fe32991bfad1efad802c95a6ecc38dc3dbb0d7c6c",
+      "bytes": 20729336
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/TuckedPairV2/inputs.json",
+      "sha256": "d5ef9c01a46c145503aea50487f46ebaf4a83855c98e7df745d903097bd35390",
+      "bytes": 2876868
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/TuckedPairV2/Authored/ue_field_sweater/Jason.json",
+      "sha256": "1fc0e5b0b2c0d4a60cd16fe3b051474ea30dd772ef33dc5759f9c958023b1cdf",
+      "bytes": 58779152
+    },
+    {
+      "root": 1592,
+      "relative": "SourceAssets/RangerCrouchFit20261021/TuckedPairV2/Authored/ue_field_sweater/Owner_Jason.json",
+      "sha256": "6d02d6551e6d516ef90448d2f90065781b46d04e9e1ec8d20d4c8b698f20217f",
+      "bytes": 60344690
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/source-movement-poses.json",
+      "sha256": "e6993dd5e75c4f93dd8ba41e8fd28e06a93afe4bc75475a8ebb0cb4f04c2a2b6",
+      "bytes": 19841679
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_blue_mage_boots.json",
+      "sha256": "aada83b02bf32266b3f2346ef328a54877f0af50b7e5823025550ab4b35995bc",
+      "bytes": 42467646
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_blue_mage_pants.json",
+      "sha256": "79263253aac915ec3075cdc21b6f46c6054fa681870ba4523c8682680d1ec7fd",
+      "bytes": 36141879
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_cargo_pants.json",
+      "sha256": "c1e92dad460e116cb5544093a78b869368d2cc4cbb97e3aae20d638739c48bfd",
+      "bytes": 7076395
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_chainmail_pants.json",
+      "sha256": "f1a93d6130d780b6adbf025049a4a9ee2d57292b73f0b3e6b184670df17bb0e4",
+      "bytes": 67293399
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_jeans.json",
+      "sha256": "5a79fca92c31222b88e22a21f68ba21490b2f0ca0041993a4f5872b2cdbd7416",
+      "bytes": 11446213
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_leather_pants.json",
+      "sha256": "eda8c9a9bd6cc2e8caae0233eff792cf70bac76c952536b5c31a20083050f088",
+      "bytes": 47548296
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_smoke_grey_capri.json",
+      "sha256": "a5c1614993f62044d49c75d6ba5ab8df09103042888c129b451be7e58486a285",
+      "bytes": 39788217
+    },
+    {
+      "root": 360,
+      "relative": "SourceAssets/BlueMageSetAudit20261019/Read/ue_st6_tactical_pants.json",
+      "sha256": "6cbb46d722488bce0295c9544bf0ef4ca000b97f8832ccf508ba624a45434bef",
+      "bytes": 49705455
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/bare.json",
+      "sha256": "d44c66091bb380b191ebbb48a66c266b87083ded188235d9060c9f8c4525be5c",
+      "bytes": 7476544
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/edits.json",
+      "sha256": "4ea309de0799c4bc1efbd6aafa25b13c4bba60afb0fab3e89bc9ce5ba4bd5f53",
+      "bytes": 1721162
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt.json",
+      "sha256": "1bd5859ef08c82a73ac44d30d39d70bd12d3a3da2122c981423344a99414994b",
+      "bytes": 8849072
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater.json",
+      "sha256": "c2e979bd93aa8aec12f81a84114ef3c4d7abfe9845b8ef4019f84079b291e217",
+      "bytes": 3431712
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater_charcoal.json",
+      "sha256": "e52f2677d6e765263eb80a13406b5e79dc86ee1c04140f54c843fcdb2f2880f1",
+      "bytes": 1141191
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/ASH12/motion/ASH12.json",
+      "sha256": "578a1e0b30dbf3c88740580143db449129d704a4af39e972b191ae3f8b96abb9",
+      "bytes": 1803758
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/M16/LOD0.json",
+      "sha256": "594a12ac10b6cba0b2393dda548c7f84378d2c63095d36a8e392150fe14e0776",
+      "bytes": 9735220
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/M16/LOD1.json",
+      "sha256": "9f81b70939c4acda5639393ec6e9d30250a05963494e5486dd47b0aac04b78e6",
+      "bytes": 8383750
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/M16/LOD2.json",
+      "sha256": "755596487e0dc426d309986beb5333490fd468d190f9e0573690db45a56b5b3b",
+      "bytes": 7457857
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/M16/source.json",
+      "sha256": "604be6ad7266ca581390d4659118af3efee6c5472bfb6a09e5a8fab655d1757c",
+      "bytes": 8793835
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/NativeProbe/M16/motion/M16.json",
+      "sha256": "f410debc64ca9f91afee718dfdefffa88c04c557bcf3ad556f148c303339e75a",
+      "bytes": 12213893
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt/LOD0.json",
+      "sha256": "30848680d3beb0484afe4ae7085f2de942885160eb1d366f113ca1d4cba63261",
+      "bytes": 9707728
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt/LOD1.json",
+      "sha256": "d22e583e6f6083e1ed6515d9fc7f2eed68175796a1be75fccb6e8cd47f8f97e0",
+      "bytes": 8433742
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt/LOD2.json",
+      "sha256": "530a7065947ba4ea5281a6bf89bae0ae1492754468ce286caa109f864e83cea8",
+      "bytes": 7390260
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt/source.json",
+      "sha256": "0f09e8bd4c8660cc32ef87d66d5af8f6f5dd142979251e9052021c0c4350aab8",
+      "bytes": 8781766
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_chainmail_shirt/motion/M4.json",
+      "sha256": "4e1a0fb4677a21512021e1cd1a1c990dcb368bea63f73063f92845b1318cfeaa",
+      "bytes": 23750697
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater/LOD0.json",
+      "sha256": "f4094614dde552c9e06922218e95332fbccc8ed5788726ea4d2be3da79a7e63c",
+      "bytes": 3216543
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater/LOD1.json",
+      "sha256": "b0df5d7c982c563222c651ad5ae4343d3da1496eed938569350972e100f6f56a",
+      "bytes": 2884554
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater/LOD2.json",
+      "sha256": "d92020f215f992f8ee984749bc9d6ebdba7c98854764112ca5220610a4eb88f1",
+      "bytes": 2597742
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater/source.json",
+      "sha256": "635695ab383c770b40f20f6a457b0014b882d8c6d3289961e51e60ad838d00cc",
+      "bytes": 3228808
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater/motion/M4.json",
+      "sha256": "a59fb0162a1ef23e86d0635fcd4f887e99f1b4c8d7c27d08b66b2c9cd4766bfd",
+      "bytes": 21974070
+    },
+    {
+      "root": 829,
+      "relative": "SourceAssets/GarmentFoundation20260929/ue_field_sweater_charcoal/motion/M4.json",
+      "sha256": "fd2b06f4e804bc6402d269d8f0f3e5b4bf98f1fa31fb875cbc535f0471c8e438",
+      "bytes": 5801397
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/pickup.json",
+      "sha256": "2b044fabfd8dcd28f93711e0552f24cfde06622726a495bd031dac4b05d3b720",
+      "bytes": 11299679
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/A762_ue_st6_sleeves.json",
+      "sha256": "5e2adf31022bdba6c612cb4af4d1da3b5abaab75de99ce25b76218953d2a980f",
+      "bytes": 3363342
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/AKM_ue_st6_sleeves.json",
+      "sha256": "ad0d9fd08cc13373eb359f44899822e7ab281829a40c9b9a5582e9a387c2cc82",
+      "bytes": 3364202
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/ASH12_ue_st6_sleeves.json",
+      "sha256": "83a1de34b6a3513a21bbff538261eeca2c2cfce787fb44d03cd5174f6036de65",
+      "bytes": 3368160
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Axe_ue_st6_sleeves.json",
+      "sha256": "4ebf113e2b1df5ebd64f3ba4a5971facd36471dcb2392a848ffe201be47df182",
+      "bytes": 3364185
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Body_ue_st6_sleeves.json",
+      "sha256": "d82329fe479e2ab6537124593e0386de0522a360633acdcc6ee051cd2010dc50",
+      "bytes": 3358714
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Bow_ue_st6_sleeves.json",
+      "sha256": "639967781f5cbb132ebc16fe0c662da4fcb80d91ec50bb11fa56c53717e49e96",
+      "bytes": 3361022
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/DW715_l_ue_st6_sleeves.json",
+      "sha256": "ae2d740205fb137ae55dd0794bb9eeb5d3a463748d03a6a5127ec3d310079734",
+      "bytes": 3364190
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/DW715_r_ue_st6_sleeves.json",
+      "sha256": "05583907aeeddab25fc445adfb7bc67e3471349b889ad3cc0ade97fad2864b0e",
+      "bytes": 3364190
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/DW715_ue_st6_sleeves.json",
+      "sha256": "f8b84d5c214391606e1858fe16d242a2b376b2e75a9a57104db1f1ad16d66d2a",
+      "bytes": 3364182
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/FrostArms_ue_st6_sleeves.json",
+      "sha256": "60ffb8203cfe5f704951b15d51eeadbde549a00f68738b1dbe5e5e19b40b9599",
+      "bytes": 3363375
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/FrostSword_ue_st6_sleeves.json",
+      "sha256": "711cdb7093fc4946bcf91c87214a9e1bef6cf1fc5dd17bb300ac3643a69fc3a8",
+      "bytes": 3363376
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Jason_ue_st6_sleeves.json",
+      "sha256": "8d195f41f48e9a675b6dacdc2e9a4129da83c0c09f1c9b09ae1741f5b5db7af4",
+      "bytes": 3359037
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/LMG201_ue_st6_sleeves.json",
+      "sha256": "d7dfe366f85bbdaa5a9efb6d21527d2ea89a89992965817afc2221f4260692dd",
+      "bytes": 3363755
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/M16_ue_st6_sleeves.json",
+      "sha256": "fdb0a2003d8adb8e4cba8939f87d461973775d99afe8ace85f699a7e22b0c441",
+      "bytes": 3368816
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/M1911_l_ue_st6_sleeves.json",
+      "sha256": "a981b1b4369c97d1b14f0b6a7405373d14d391fb0b719c940508b660250d5dba",
+      "bytes": 3364190
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/M1911_r_ue_st6_sleeves.json",
+      "sha256": "ac4e9aff768eac42e8c99199d04f4821eb8cc6b29054d30ab63f887558a85190",
+      "bytes": 3364190
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/M1911_ue_st6_sleeves.json",
+      "sha256": "d82f8e2ff2bb59425857af0cd85a2e9f99cc214b43b27856b98affc8dfe5bdcf",
+      "bytes": 3364179
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/M4_ue_st6_sleeves.json",
+      "sha256": "df00d062236d2b34836fe55f73fc6d1f2b2a9ed36a713b8274471db9c766e3da",
+      "bytes": 3363520
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Pickaxe_ue_st6_sleeves.json",
+      "sha256": "55449b273f16438ffc637aedd3e3713e489a1f20009d0e896ed942c67ec5f040",
+      "bytes": 3364196
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/PKM_ue_st6_sleeves.json",
+      "sha256": "3ee18821bcab4a7854533abe1c8e4477add229748f7f71d4cf15dcf7bed0e1b9",
+      "bytes": 3363364
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/QBZ191_ue_st6_sleeves.json",
+      "sha256": "4073ab2bcd41c28036a9354f86a5061fd0289261df8b9b2fa556a83d984e5359",
+      "bytes": 3364181
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/RuneSword_ue_st6_sleeves.json",
+      "sha256": "3e73e42d7ce1ea280fe3865249ce698737b375d6de95a57aa3f98d74476c600c",
+      "bytes": 3363366
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Super90_ue_st6_sleeves.json",
+      "sha256": "0685b3b1857d3596177a8cd544c72f0b78fa65dbbb50e89339d465786f4394b6",
+      "bytes": 3372535
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/SVD_ue_st6_sleeves.json",
+      "sha256": "1d7fd3a899515232c77880e4e2935f2d9f40a5fbf570853bf3516d676b21eac5",
+      "bytes": 3364273
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Authored/Traversal_ue_st6_sleeves.json",
+      "sha256": "4b2a90ad4ebddabf787faab7a4ed8c544047fe8806a721fabde95dc86b4ef324",
+      "bytes": 3364222
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Read/Body.json",
+      "sha256": "cc896813aa06114409dc3d28d8f09fb7463a0b8194cd0094e2d7c643a072b8ff",
+      "bytes": 38609885
+    },
+    {
+      "root": 1667,
+      "relative": "SourceAssets/ST6Reset20261017/Read/Jason.json",
+      "sha256": "38265da0b54501cb32a5869411023d4b30d219b96836b785ad2e57ca524dc7d1",
+      "bytes": 27300136
+    },
+    {
+      "root": 415,
+      "relative": "SourceAssets/BrownLeatherSet20261004/Jason_LeatherBoots.json",
+      "sha256": "dc0768448cfcdb189a5363622fbfa343b89af6e4b410bc21dbf2de805b42065b",
+      "bytes": 42702872
+    },
+    {
+      "root": 415,
+      "relative": "SourceAssets/BrownLeatherSet20261004/Jason_LeatherPants.json",
+      "sha256": "b109664770b1cc5b445c848a05d20a025413bf0358cad02799dde0d7fb33afd4",
+      "bytes": 32998062
+    },
+    {
+      "root": 415,
+      "relative": "SourceAssets/BrownLeatherSet20261004/Jason_LeatherPants_HighBootsFit.json",
+      "sha256": "faebbb8ff827e021bc23d9822b40a43c6fcb2e7f689e0650458071aee980731c",
+      "bytes": 33012932
+    },
+    {
+      "root": 415,
+      "relative": "SourceAssets/BrownLeatherSet20261004/Jason_LeatherPants_ShortBootsFit.json",
+      "sha256": "558a01514c4f327266ef382fa9361552dc225d04030d2e3d44457de8b324d005",
+      "bytes": 33009585
+    }
+  ],
+  "entry": "rebuild.py",
+  "inputs": "Project-relative current SourceAssets JSON files"
+}

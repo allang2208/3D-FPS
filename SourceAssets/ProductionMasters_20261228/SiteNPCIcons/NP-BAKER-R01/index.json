@@ -1,0 +1,19 @@
+{
+  "id": "NP-BAKER-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 村庄面包师 · D:/FPS3D/FPSGAME/SourceAssets/VillageBaker",
+  "sources": [
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-BAKER-R01/role.json"
+  ],
+  "rebuild": [
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-BAKER-R01/role.json\" \"Work/NPRebuild/NP-BAKER-R01/Model\""
+  ],
+  "activeInputs": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-BAKER-R01/migration.json",
+  "instructions": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-BAKER-R01/README.md",
+  "packages": [
+    "/Game/Characters/VillageBaker/SK_VillageBaker_R1",
+    "/Game/Characters/VillageBlacksmithNPC20261118/Animations/A_Smith_StandingBreath",
+    "/Game/Characters/VillageBlacksmithNPC20261118/BodyOutfit/Materials/M_Smith_Covered",
+    "/Game/Characters/VillageBlacksmithNPC20261118/SK_Smith_Body"
+  ],
+  "retention": "头模、原生身体、成衣、帽子和装配工程分别承担生成和再编辑，原始与导出贴图按槽位保留。无被替换的制作版本。"
+}

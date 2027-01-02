@@ -1,0 +1,440 @@
+{
+  "gun": "SG02",
+  "id": "ue_725",
+  "family": "725",
+  "mount_options": {
+    "optic": [
+      "false",
+      "panoramic_red_dot",
+      "holographic",
+      "eoth_holographic",
+      "prism_scope_2x",
+      "kv_scope_4x",
+      "lpvo_1_6x",
+      "thermal_scope"
+    ],
+    "tactical": [
+      "false",
+      "flashlight",
+      "laser",
+      "blessed_laser",
+      "secondary_shield"
+    ],
+    "reload_device": [
+      "false",
+      "725_fast_load"
+    ],
+    "barrel": [
+      "false",
+      "725_short_barrel"
+    ],
+    "stock": [
+      "false",
+      "725_stockless",
+      "725_xuanyu",
+      "skeleton",
+      "core_stock",
+      "qr_performance",
+      "tactical_telescopic",
+      "legendary_adjustable_tactical_stock"
+    ],
+    "underbarrel": [
+      "false",
+      "vertical_foregrip",
+      "canted_foregrip",
+      "tactical_vertical_foregrip",
+      "prism_handstop",
+      "angled_foregrip"
+    ]
+  },
+  "excluded": [
+    "smart_marker_launcher"
+  ],
+  "option_count_without_factory": 25,
+  "grip_bone": "tag_guard_attach",
+  "grips": {
+    "vertical_foregrip": {
+      "geometry": "/Game/Weapons/OverUnder725/Foregrips/SM_725_vertical",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_vertical.fbx",
+      "pose": "vertical"
+    },
+    "tactical_vertical_foregrip": {
+      "geometry": "/Game/Weapons/OverUnder725/Foregrips/SM_725_tactical_vertical",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_tactical_vertical.fbx",
+      "pose": "vertical"
+    },
+    "canted_foregrip": {
+      "geometry": "/Game/Weapons/OverUnder725/Foregrips/SM_725_canted",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_canted.fbx",
+      "pose": "canted"
+    },
+    "angled_foregrip": {
+      "geometry": "/Game/Weapons/OverUnder725/Foregrips/SM_725_angled",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_angled.fbx",
+      "pose": "angled"
+    },
+    "prism_handstop": {
+      "geometry": "/Game/Weapons/OverUnder725/Foregrips/SM_725_prism",
+      "fbx": "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_prism.fbx",
+      "pose": "prism"
+    }
+  },
+  "devices": {
+    "1": {
+      "laser": "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_RL01",
+      "blessed_laser": "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_BL01",
+      "flashlight": "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_FL01",
+      "secondary_shield": "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01"
+    }
+  },
+  "retire": [],
+  "optic_rail": {
+    "bone": "tag_barrel_attach",
+    "offsets": {
+      "panoramic_red_dot": {
+        "cm": [
+          19.2207451,
+          -0.0001756,
+          3.5137975
+        ],
+        "bridge": "Bridge"
+      },
+      "holographic": {
+        "cm": [
+          20.847868,
+          -0.0001756,
+          3.5137975
+        ],
+        "bridge": "Bridge"
+      },
+      "eoth_holographic": {
+        "cm": [
+          19.4531918,
+          -0.0001756,
+          4.201797
+        ],
+        "bridge": "EOTH"
+      },
+      "prism_scope_2x": {
+        "cm": [
+          22.5912189,
+          -0.0001756,
+          3.5137975
+        ],
+        "bridge": "Bridge"
+      },
+      "kv_scope_4x": {
+        "cm": [
+          25.1481266,
+          -0.0001756,
+          4.5851455
+        ],
+        "bridge": "KV"
+      },
+      "lpvo_1_6x": {
+        "cm": [
+          25.7292442,
+          -0.0001756,
+          3.5137975
+        ],
+        "bridge": "Bridge"
+      },
+      "thermal_scope": {
+        "cm": [
+          22.242548,
+          -0.0001756,
+          3.5137975
+        ],
+        "bridge": "Bridge"
+      }
+    }
+  },
+  "barrels": {
+    "false": {
+      "false": "SK_725_Manny",
+      "725_stockless": "Stocks/SK_725_Carrier",
+      "725_xuanyu": "Stocks/SK_725_Carrier",
+      "skeleton": "Stocks/SK_725_Carrier",
+      "core_stock": "Stocks/SK_725_Carrier",
+      "qr_performance": "Stocks/SK_725_Carrier",
+      "tactical_telescopic": "Stocks/SK_725_Carrier",
+      "legendary_adjustable_tactical_stock": "Stocks/SK_725_Carrier"
+    },
+    "725_short_barrel": {
+      "false": "SK_725_Manny_Short",
+      "725_stockless": "Stocks/SK_725_Carrier_Short",
+      "725_xuanyu": "Stocks/SK_725_Carrier_Short",
+      "skeleton": "Stocks/SK_725_Carrier_Short",
+      "core_stock": "Stocks/SK_725_Carrier_Short",
+      "qr_performance": "Stocks/SK_725_Carrier_Short",
+      "tactical_telescopic": "Stocks/SK_725_Carrier_Short",
+      "legendary_adjustable_tactical_stock": "Stocks/SK_725_Carrier_Short"
+    }
+  },
+  "inputs": [
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/725_Forearm.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_angled.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_canted.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_prism.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_tactical_vertical.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/Meshes/SM_725_vertical.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/grip_meshes.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/Source/poses_725.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Competition_R1/saved.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Fittings_R1/AP725_Fittings.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Fittings_R1/Fittings.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Foregrips_R1/Source/models.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Foregrips_R1/Source/saved_ue.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Foregrips_R1/Source/source_poses.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Game_R1/Source/matrix.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Game_R1/Source/skeleton.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/R6/AutumnPheasant.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/R6/Rig.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/QR.json",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_QR.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_QR_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_QR_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_QR_LOD3.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_Xuanyu.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_Xuanyu_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_Xuanyu_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/SM_725_Stock_Xuanyu_LOD3.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Retopo_R1/Meshes/Xuanyu.json",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Super90/SM_KAG45M_Super90_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Super90/SM_PRX7H_Super90_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Super90/SM_HRX8M_Super90_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Game_725/SM_725_SD01.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Game_725/SM_725_SD01_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Game_725/SM_725_SD01_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Game_725/SM_725_SD01_LOD3.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Game_725/fit.json",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/SD01_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/Super90_MW22_20261222/MannyRig/ue_super90_manny_probe.json",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Super90/SM_SVF4K_Super90_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Super90/SM_VGR90S_Super90_LOD0.fbx",
+    "FData/Content/ColdSteelData/gunsmith.json",
+    "FData/Content/Weapons/OverUnder725/Fittings/Meshes/SM_725_BL01.uasset",
+    "FData/Content/Weapons/OverUnder725/Fittings/Meshes/SM_725_FL01.uasset",
+    "FData/Content/Weapons/OverUnder725/Fittings/Meshes/SM_725_RL01.uasset",
+    "FData/Content/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01.uasset",
+    "FData/Content/Weapons/OverUnder725/Foregrips/SM_725_angled.uasset",
+    "FData/Content/Weapons/OverUnder725/Foregrips/SM_725_canted.uasset",
+    "FData/Content/Weapons/OverUnder725/Foregrips/SM_725_prism.uasset",
+    "FData/Content/Weapons/OverUnder725/Foregrips/SM_725_tactical_vertical.uasset",
+    "FData/Content/Weapons/OverUnder725/Foregrips/SM_725_vertical.uasset",
+    "Source/FPSGAME/Weapons/CantedGripAssets.h",
+    "Source/FPSGAME/Weapons/GripPoseLayer.cpp",
+    "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+    "Source/FPSGAME/Weapons/KVScopeAssets.h",
+    "Source/FPSGAME/Weapons/M4HandstopVisual.cpp",
+    "Source/FPSGAME/Weapons/OverUnder725Assets.h",
+    "Source/FPSGAME/Weapons/OverUnder725Fittings.cpp",
+    "Source/FPSGAME/Weapons/OverUnder725Fittings.h",
+    "Source/FPSGAME/Weapons/OverUnder725Foregrip.cpp",
+    "Source/FPSGAME/Weapons/OverUnder725Foregrip.h",
+    "Source/FPSGAME/Weapons/OverUnder725Offsets.inl",
+    "Source/FPSGAME/Weapons/PrismHandstopAssets.h",
+    "Source/FPSGAME/Weapons/ResonanceData.inl",
+    "Source/FPSGAME/Weapons/ResonanceGripAssets.h",
+    "Source/FPSGAME/Weapons/ResonanceGripR2.inl",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/SmartMarkerLauncher.h",
+    "Source/FPSGAME/Weapons/Super90ForegripAssets.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/TacticalDeviceVariants.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeVisual.cpp",
+    "Source/FPSGAME/Weapons/VerticalGripAssets.h",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/fittings.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/rebuild.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/comp.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/models.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/publish.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/retarget.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/station.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Foregrips_R1/apg.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Foregrips_R1/coordinates.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Foregrips_R1/publish_assets.py",
+    "Tools/Weapons/AutumnPheasant_20261227/Game_R2/refine.py",
+    "Tools/Weapons/SessionCloseout_20261229/install725.py",
+    "Tools/Weapons/SessionCloseout_20261229/make725.py"
+  ],
+  "replay": "fittings.py NewFit --gun SG02",
+  "source_sha256": {
+    "Tools/Weapons/AutumnPheasant_20261227/Foregrips_R1/apg.py": "2ad493316b67247ed64ead7e33211a69ad669560e8fc13fb968ff8796e031de8",
+    "Tools/Weapons/AutumnPheasant_20261227/Foregrips_R1/coordinates.py": "6f490e885a99c17147819edeb361b1da286b563af8c467caa1fa7647882d36d6",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/station.py": "382cedc2defbfbb0191d23c80112de5240ca2b863cbda6bdd489ec8efeb1956d",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/comp.py": "ce97a1ca30f11ac48ad71894d89396377083eda007d84e3169dd8c4c5ea5ba92",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/retarget.py": "0f0be4c6b162c9ebe4ae9c5af1f7d0935eba52d81a0948b2ae724a0b77cf5941",
+    "Tools/Weapons/AutumnPheasant_20261227/Competition_R1/models.py": "cf1c9f975c103612aeb3b70837aba2b7a634bc411e55849fe28c09d516ba51e6",
+    "Tools/Weapons/AutumnPheasant_20261227/Game_R2/refine.py": "a9165490c29f43471694691a727eb8307e74278eed2294c1af521c5ff283ff60",
+    "Tools/Weapons/SessionCloseout_20261229/make725.py": "45e753178108fb0c03877852be976e9cea3919866accd211069bda7c86625ef6",
+    "FData/ArtProduction/SourceAssets/Weapons/ResonanceGrip_20261220/Model_R2/FBX_Fitted/Super90/SM_HRX8M_Super90_LOD0.fbx": "0de9361dcd1d4f144686b3ac682e049d9e5d38219ec12c1a3fa39e01cc10296d",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/vgr90s/Super90/SM_VGR90S_Super90_LOD0.fbx": "9ba0e169a58d45c16bd7a438ce031b5539d24c1cea3e319b9ee3f4afe6814082",
+    "FData/ArtProduction/SourceAssets/Weapons/VerticalGrips_20261220/Model_R2/FBX_Fitted/svf4k/Super90/SM_SVF4K_Super90_LOD0.fbx": "a56b97efd314ac711f876fb17554caf01e90d0605d1f673c876ec13efa7be2b1",
+    "FData/ArtProduction/SourceAssets/Weapons/CantedGrip_20261220/Model_R2/FBX_Fitted/Super90/SM_KAG45M_Super90_LOD0.fbx": "dd9e908ee1b85a6b03108889f5d32ff7bd424b9a829faf13304ac73f75a939f6",
+    "FData/ArtProduction/SourceAssets/Weapons/PrismHandstop_20261220/Model_R2/FBX_Fitted/Super90/SM_PRX7H_Super90_LOD0.fbx": "741303e1731ccc831a2e050c7ac15b3df97dec1d6c03caac7453fe53516ad6d0",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Foregrips_R1/Source/models.json": "4e0d276091b63d3451230055c59483222b7abbf7ce5b75237e6399f06ad7e3e9",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Foregrips_R1/Source/source_poses.json": "8fe5eaa74efe395ae41368ab540e0e53f7ee45be46873e771e291ba3bc24af15",
+    "FData/ArtProduction/SourceAssets/Weapons/Super90_MW22_20261222/MannyRig/ue_super90_manny_probe.json": "916149302f41e3c40378f1ef7fdc3fa01b2281a15bedeae73b24db7d2971841a",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Game_R1/Source/matrix.json": "797a474d448fb63f92e71ab1916044ec604cf201fa07922bea3831dc215c7a94",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Game_R1/Source/skeleton.json": "905be63ecbab149ac90c0096cd59de848c10fbf5184567848b74bd3a2571e730",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/R6/AutumnPheasant.blend": "a84ac36ed5fb57460f0599cae84fc41de148db0251b9a477ce89291c3e6e761c",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/R6/Rig.json": "cea436ef892ee1688c17ae9ef7862f4b348c80b66de2640e81f56b300e331313",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Fittings_R1/AP725_Fittings.blend": "686cb6c45a6290f62f3c2a22ac1ca283fd2844776e23771b916153250da1214d",
+    "FData/ArtProduction/SourceAssets/Weapons/AutumnPheasant_20261227/Fittings_R1/Fittings.json": "986c44ca2580cd377044f4d8ebffbd549f327fc3b485dacc5acb25cfc3695097",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/SD01_Master.blend": "fc90af071a330d0594a328491adf2ffb43202943bebbcf40577c1e7725a6c943"
+  },
+  "comparison": {
+    "metadata": true,
+    "fbx_buffers": {
+      "SM_725_SD01.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.1920928955078125e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "059389b9e03471bad3e2f9f57b877c0f2522bbdff3ec5ff0808286022d282324",
+        "rebuilt_sha256": "5f08ebaa7e54c98da7b51f8e5b17694773eb1691c7c17b95ea279630a896017d"
+      },
+      "SM_725_SD01_LOD1.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.1920928955078125e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "c554e0c8a429d77cd7da7ec665e99b95f4ac0c006bbe003edbb50785b9caeb47",
+        "rebuilt_sha256": "48b59b871209af8d8b76281cf71f1f4feb11904eaea139340c33468adc0f67b5"
+      },
+      "SM_725_SD01_LOD2.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "5368affa9c37e3d713d5a1af34136fc9d9c6e26e876c0ab3e319175c02467f94",
+        "rebuilt_sha256": "25fec21ffdbafc34d25ce94b06ea53d37a41059ee13e5b8e81d907bde7628228"
+      },
+      "SM_725_SD01_LOD3.fbx": {
+        "array_count": 11,
+        "delta": {},
+        "reference_sha256": "7ac6ec375b29186d221cedb2db0f9875281bbd5bd9fd54a01201fc5882facf33",
+        "rebuilt_sha256": "9b2b12bf4736850e1c41ba88dcaedb34b086c34b5d21c5f347c30baa670ccc53"
+      },
+      "SM_725_angled.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.7881393432617188e-07
+        },
+        "reference_sha256": "52e77292047cfb5521e364c9cd87d3b86bf40a4f5e7cbf800b4d5351135c2d19",
+        "rebuilt_sha256": "fa4f56d13738967b272ecf1bbdb0c177bf19617e1a12169c07a826d78e70868e"
+      },
+      "SM_725_canted.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "ea5f9abfa6309abaed48d497e157714ac32e06ed5a54195668c5eb4f531b3e45",
+        "rebuilt_sha256": "dbd71b3681539d78c129e7f0904cd9b3a0f56b9e19fa11dc3b69798b45c5cf1e"
+      },
+      "SM_725_prism.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "f3317c98295a7bf3cf93c04e8fac99d5ef7ec52d9346abeb9c97721beb683fed",
+        "rebuilt_sha256": "33ce72dc12aacd321baa615c4436bb5dbbb7ff409b5428cbeeb696cf829c7638"
+      },
+      "SM_725_tactical_vertical.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.7881393432617188e-07
+        },
+        "reference_sha256": "8c024e3e9c9085c40ea3dce387f09400771513127c8ac83b9f61ac915779630c",
+        "rebuilt_sha256": "d1bc18cbdedd7a7c124db7c0652fc430b0c7866fc8c952ce10c2dcfec151a404"
+      },
+      "SM_725_vertical.fbx": {
+        "array_count": 11,
+        "delta": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals0": 1.1920928955078125e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents0": 1.1920928955078125e-07
+        },
+        "reference_sha256": "cfb3541b0e4b9f44d438327635e9e7f28edf5ddff65bdfc1dad7376822e0e653",
+        "rebuilt_sha256": "d615008e59fa50737d2dc1a21625fc8fc13d305de4ac1d7a243a42d25d25a3bf"
+      }
+    },
+    "max_tangent_or_binormal_delta": 1.7881393432617188e-07,
+    "num_arrays": 99,
+    "poses_and_grip_data": {
+      "poses_725.json": "2eeea8619a2b2c9eadc505db1c573f33df3b0f3fa5ae3aa259de07fecf733e09",
+      "grip_meshes.json": "5c7c385ee27d54654deef25b39d02ff4126338bd99c20c4e181d4d93f527528a"
+    },
+    "bones": 118,
+    "SD01": {
+      "sockets": {
+        "Emitter": [
+          48.023502349853516,
+          -0.0001758221333147958,
+          -6.463717460632324
+        ],
+        "AimGuide": [
+          51.023502349853516,
+          -0.0001758221333147958,
+          -6.463717460632324
+        ]
+      },
+      "lods": [
+        {
+          "pad_to_shoe": 26,
+          "gap_mm": 0.1675,
+          "name": "SM_725_SD01",
+          "case": 28120,
+          "clamp": 14200,
+          "seam": 26,
+          "slots": [
+            "M_SD01_Graphite_4K",
+            "AP7_InlaidSteel"
+          ]
+        },
+        {
+          "pad_to_shoe": 26,
+          "gap_mm": 0.2286,
+          "name": "SM_725_SD01_LOD1",
+          "case": 12537,
+          "clamp": 7154,
+          "seam": 26,
+          "slots": [
+            "M_SD01_Graphite_4K",
+            "AP7_InlaidSteel"
+          ]
+        },
+        {
+          "pad_to_shoe": 18,
+          "gap_mm": 0.295,
+          "name": "SM_725_SD01_LOD2",
+          "case": 6054,
+          "clamp": 2954,
+          "seam": 18,
+          "slots": [
+            "M_SD01_Graphite_4K",
+            "AP7_InlaidSteel"
+          ]
+        },
+        {
+          "pad_to_shoe": 18,
+          "gap_mm": 1.5937,
+          "name": "SM_725_SD01_LOD3",
+          "case": 2253,
+          "clamp": 1116,
+          "seam": 22,
+          "slots": [
+            "M_SD01_Graphite_4K",
+            "AP7_InlaidSteel"
+          ]
+        }
+      ]
+    }
+  },
+  "runtime_tested": false
+}

@@ -1,0 +1,363 @@
+{
+  "assemblies_sha": "84838eb0a3208d4bf5ea7ba69572c105d776103ae4ec617df6a9def26440a6a4",
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py TL02 NEW_JOB",
+  "definition": "tool_pickaxe",
+  "first": "Pick03",
+  "geometry": {
+    "SM_Pickaxe_fitting_lucky_charm": {
+      "arrays": 19,
+      "delta": {},
+      "poly_corners": 18044,
+      "slots": [
+        "M_PickaxeFit_LuckyGem",
+        "M_PickaxeFit_LuckyBronze_Physics",
+        "M_PickaxeFit_CrimsonCord"
+      ],
+      "vertices": 4436
+    },
+    "SM_Pickaxe_fitting_wedge_kit": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 6752,
+      "slots": [
+        "M_PickaxeGrip_ForgedIron",
+        "M_PickaxeGrip_Bronze"
+      ],
+      "vertices": 1606
+    },
+    "SM_Pickaxe_fitting_whetstone_kit": {
+      "arrays": 11,
+      "delta": {
+        "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+        "/LayerElementNormal/Normals": 1.1920928955078125e-07,
+        "/LayerElementTangent/Tangents": 5.960464477539063e-08
+      },
+      "poly_corners": 7552,
+      "slots": [
+        "M_PickaxeFit_Whetstone",
+        "M_PickaxeGrip_Leather",
+        "M_PickaxeGrip_Bronze"
+      ],
+      "vertices": 1894
+    },
+    "SM_Pickaxe_grip_cushion_wrap": {
+      "arrays": 15,
+      "delta": {
+        "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+        "/LayerElementBinormal/Binormals#": 1.7881393432617188e-07,
+        "/LayerElementTangent/Tangents": 2.384185791015625e-07,
+        "/LayerElementTangent/Tangents#": 1.7881393432617188e-07
+      },
+      "poly_corners": 70455,
+      "slots": [
+        "ShaftWood",
+        "M_PickaxeGrip_Leather",
+        "M_PickaxeGrip_Bronze",
+        "M_PickaxeGrip_Stitch"
+      ],
+      "vertices": 17403
+    },
+    "SM_Pickaxe_grip_factory": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 65104,
+      "slots": [
+        "Wood",
+        "ShaftWood"
+      ],
+      "vertices": 14994
+    },
+    "SM_Pickaxe_grip_firm_hands": {
+      "arrays": 15,
+      "delta": {
+        "/LayerElementBinormal/Binormals": 0.00012187659740447998,
+        "/LayerElementBinormal/Binormals#": 1.7881393432617188e-07,
+        "/LayerElementTangent/Tangents": 0.00015366077423095703,
+        "/LayerElementTangent/Tangents#": 1.7881393432617188e-07
+      },
+      "poly_corners": 69792,
+      "slots": [
+        "ShaftWood",
+        "M_PickaxeGrip_Braided",
+        "M_PickaxeGrip_ForgedIron"
+      ],
+      "vertices": 17286
+    },
+    "SM_Pickaxe_grip_quick_hands": {
+      "arrays": 15,
+      "delta": {
+        "/LayerElementBinormal/Binormals": 0.00039824843406677246,
+        "/LayerElementBinormal/Binormals#": 2.384185791015625e-07,
+        "/LayerElementTangent/Tangents": 0.0003845095634460449,
+        "/LayerElementTangent/Tangents#": 1.7881393432617188e-07
+      },
+      "poly_corners": 78720,
+      "slots": [
+        "ShaftWood",
+        "M_PickaxeGrip_Linen",
+        "M_PickaxeGrip_Leather",
+        "M_PickaxeGrip_OchreBand"
+      ],
+      "vertices": 19636
+    },
+    "SM_Pickaxe_head_factory": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 24664,
+      "slots": [
+        "Metal",
+        "Wood"
+      ],
+      "vertices": 5560
+    },
+    "SM_Pickaxe_shaft_ash_haft": {
+      "arrays": 15,
+      "delta": {},
+      "poly_corners": 19416,
+      "slots": [
+        "M_PickaxeShaft_Ash",
+        "M_PickaxeGrip_Bronze"
+      ],
+      "vertices": 4806
+    },
+    "SM_Pickaxe_shaft_factory": {
+      "arrays": 11,
+      "delta": {},
+      "poly_corners": 7850,
+      "slots": [
+        "Wood"
+      ],
+      "vertices": 1953
+    },
+    "SM_Pickaxe_shaft_ironbound_haft": {
+      "arrays": 15,
+      "delta": {},
+      "poly_corners": 22944,
+      "slots": [
+        "M_PickaxeShaft_Ironwood",
+        "M_PickaxeGrip_ForgedIron"
+      ],
+      "vertices": 5590
+    },
+    "SM_Pickaxe_shaft_long_haft": {
+      "arrays": 15,
+      "delta": {},
+      "poly_corners": 33984,
+      "slots": [
+        "M_PickaxeShaft_Walnut",
+        "M_PickaxeGrip_ForgedIron",
+        "M_PickaxeGrip_Bronze"
+      ],
+      "vertices": 8382
+    }
+  },
+  "id": "TL02",
+  "input_manifest": "bd7ff3d7284fa274f41508fd2a701c10ea706a6944b6b862034b719ec7fe115d",
+  "job": "LiveATL02",
+  "live_fbx": [
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_lucky_charm.fbx",
+      "sha": "f5df9b84cd9bb6ae4bdfbd5748ac0bcc39075e445b7c9d93189f323e23ca1dc0"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_wedge_kit.fbx",
+      "sha": "6065902e35993bbb691b82101f57a784da81c09ae535497326269a5de643bb15"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_whetstone_kit.fbx",
+      "sha": "d022bf0a0bbdc9f8fd705dc8a5e62c3d040575bfdb47fa21ddc019f7a0c079f9"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_cushion_wrap.fbx",
+      "sha": "ded4f0930e1f117949f778abf03ceecdc94d6a84a09801ebed9cc0304e3332d5"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_factory.fbx",
+      "sha": "3b3016bc3f68070ec7423eae24ac125d94f9ce951262fa41ffdca7f6e9306928"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_firm_hands.fbx",
+      "sha": "7755c7df70cc28a2aa4118785acbf1e230402ee44b71e322a36cd8e451fb8857"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_quick_hands.fbx",
+      "sha": "e525644be3b2c4942ca27528122d6f8fbe2735bf9db1946cd0624f916ab78f33"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_head_factory.fbx",
+      "sha": "1bbd48db67cdcd6e7cdd98fe087fccd078682af3e0b9fdc85c40ef9ec7bce95e"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_ash_haft.fbx",
+      "sha": "2e00875719ee6c7b8c799bfa51348716c8059811e8b4c6802d5637c3aea6f05a"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_factory.fbx",
+      "sha": "fe8342418276c8db6ca0de5028e4af32989054aecf07f579e63dc9e33c49d39d"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_ironbound_haft.fbx",
+      "sha": "adc4c67caa7f93d4b02d4d220cd497f4c87c1d5fdac06b1a490b14d75d1796c1"
+    },
+    {
+      "path": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_long_haft.fbx",
+      "sha": "0231a482ac6a05bf626c6a36b02b5d8b13a90fa37bacdb77c9a4800db4514ca2"
+    },
+    {
+      "path": "SourceAssets/ToolEnhance20260925/Export/RusticPickaxe_World.fbx",
+      "sha": "919e0d9d0d78ce7a5efa925cc61259b462ee6eae7864ed2afa4f471b1162624b"
+    }
+  ],
+  "live_source_hashes": {
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_CrimsonCord_BaseColor.png": "7a0edbcf562012e6fb8d1b57d4b11f0fbd5b1ae8cc2a8c5c71a69c19503f605e",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_CrimsonCord_Normal.png": "a3ba0471663c0842d05dea883b3f2e0f9b62565fe60c12ad77a53ccc0e1d4971",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_CrimsonCord_ORM.png": "c0a94b064e12a9930d6ad5cbef4d2eb1de3a8307c9daf35d3e6acaf8c08a41ca",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_LuckyGem_BaseColor.png": "8e117e5b6b9392d5fc321c44bb2eac811602855530765c458206edf26c1218d4",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_LuckyGem_Normal.png": "1a76bc222f153b0ffe4d024d05290b5b5babebd1b51ef6b18bd203d45714e35f",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_LuckyGem_ORM.png": "ff6d842fc946cc7da257c102984a95508c862953d68376e246efdc31f46fb17f",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_Whetstone_BaseColor.png": "bbb9d8edf7fd81fee74752217ca8fd4e2d2adb2a1169821b5226316546a8c642",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_Whetstone_Normal.png": "ca9ccb7cf45a7c2e3e74c195ab0fde04bd08b0a165ae94f9076c39893c815fe4",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeFit_Whetstone_ORM.png": "bd77c17a25c0d0c384fd740fafc22c1d1697d95297edd4d7a73d2bccd4fcf2fa",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_BaseColor.png": "5ba7ff7bb6e248cf472065c78faf35d0ae6923243b68bc3b1e7ec673f309c14e",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_Normal.png": "b78a54657cfb7f925153cfaeb66e15db13c22a30b4347629b18ac1d067bbd473",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_ORM.png": "d0c9883b4fc3bc6994d7857d5035b0de5ed298204eef16274500f75bc435425f",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_BaseColor.png": "880771d6fb8a7c6869f07f02d0bdf7d64f40ca3024a6dde27bcd0296729322c7",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_Normal.png": "687a097f4202bfa5ba75e0a2bd5eafc96faca3531bed834e949be8ff983ba2d4",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_ORM.png": "243213672bd41d30b6361e77f6c9e5e18bf211e26411b114bc495498b15995d4",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_BaseColor.png": "caf84c19051aa613d25d7d8262e32cb89b21ec3cc6776f67d57fd52e3f7c9ea3",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_Normal.png": "20a55356ef7332671912e6087bc7afc0ec2044812921bdd6ce76c461fd931fd1",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_ORM.png": "5f759293fc074ced65967e7991d0d2a0c3fde3a1e00197b1c24a1ef14449fedc",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_BaseColor.png": "2a161e43928d54d363ea8a732b7133c412efec67a34baf7b923f36edd4bb3245",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_Normal.png": "af56396eca4cf35601afd42ab34a48b8516320a86e38ee4a4cb5b4afd4fa3970",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_ORM.png": "0eb6a7c9d8b002090ca13b156ad3e4377dd388de9732a3825f4ae56838c93137",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_BaseColor.png": "115bc5015daa2abc9099def46de49ee9dafa237b62d2ef20d8bdbb933b6c909b",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_Normal.png": "e0d4a58276e5fb46f115ce8608140f5c07c8726431811af2441a3bd71a9e79fe",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_ORM.png": "6a9b56ff395132e798d109c514207952eb7ec77c2c27f4b355be27d8e7688c80",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_BaseColor.png": "05342f791b60630244fe65cf6e9da8d3082067ca853ef3051844abba01869181",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_Normal.png": "f98e1e660babbff7a4bb0f77ca9a63c090c5fc54fc907d0aa47096f82d79055e",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_ORM.png": "c19a23c6f0186d71f155d4cf534b82184e217c8cd3ff1da0badb0a00280e706c",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_BaseColor.png": "1e0c875c6fe85fc655bed1775e618b356624f24953f5d7fc4b0b1a14bcd27a66",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_Normal.png": "aa607339399880c3f5c793cefff19b1b1170f93d2c43a59a78bc4c23f58636d2",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_ORM.png": "6af3d803d6357e61bd32ca19677ac53b4f5f804876c89c2a6a1e1aebe4100354",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_BaseColor.png": "8e94fd271cc2b1d50bc821a7555bb18740e7d70f940a818382a6b8d8bf471d44",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_Normal.png": "101042a8bafb6a7291d5eab2e1afd3cb5374a77c1d24a09dff6558efb98dbfe8",
+    "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_ORM.png": "02444ce0fa4e3c5504e54ba6010219670b7fbac049529b92547c2cdb69afafad",
+    "SourceAssets/RusticPickaxe20260919/Textures/BaseColor.jpg": "9156ef447396480cee8d4215ce862cecf099e437087682dfc31e6dd24c35af12",
+    "SourceAssets/RusticPickaxe20260919/Textures/MetallicRoughness.jpg": "7fa78a285b19ae600595145193db7b2f2006ea56f8c5d60bd916f94cdfac9056",
+    "SourceAssets/RusticPickaxe20260919/Textures/Normal.jpg": "06e5d53220e5be7f60772b800bf2e8b451cc0a48195f4cb3740922f39f69c7d3",
+    "SourceAssets/ToolEnhance20260925/Export/RusticPickaxe_World.fbx": "919e0d9d0d78ce7a5efa925cc61259b462ee6eae7864ed2afa4f471b1162624b",
+    "Tools/Production/PickaxeMods/author_pickaxe_fittings_blender.py": "c8a3db7c53a97b25eacb3f047bfe41942e35e55207910b0793244d5d87369ceb",
+    "Tools/Production/PickaxeMods/author_pickaxe_grips_blender.py": "a96e2f9d9d7149112a0167d5d9566ae462f97abcfad41f39152d7a2a60deaf6e",
+    "Tools/Production/PickaxeMods/author_pickaxe_shafts_blender.py": "d3fa4feebed9637c50c8f44aba11d657f9ce69f2bda90ab2621cb92fe245942f",
+    "tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba"
+  },
+  "reads": {
+    "denied": [],
+    "loaded": [
+      {
+        "images": [
+          "SourceAssets/RusticPickaxe20260919/Textures/BaseColor.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/MetallicRoughness.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/Normal.jpg",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_ORM.png"
+        ],
+        "scene": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/PickaxeMods_Master.blend"
+      },
+      {
+        "images": [
+          "SourceAssets/RusticPickaxe20260919/Textures/BaseColor.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/MetallicRoughness.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/Normal.jpg",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_ORM.png"
+        ],
+        "scene": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/PickaxeMods_Master.blend"
+      },
+      {
+        "images": [
+          "SourceAssets/RusticPickaxe20260919/Textures/BaseColor.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/MetallicRoughness.jpg",
+          "SourceAssets/RusticPickaxe20260919/Textures/Normal.jpg",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Braided_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Bronze_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_ForgedIron_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Leather_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeGrip_Linen_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ash_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Ironwood_ORM.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_BaseColor.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_Normal.png",
+          "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Textures/T_PickaxeShaft_Walnut_ORM.png"
+        ],
+        "scene": "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/PickaxeMods_Master.blend"
+      }
+    ],
+    "paths": [
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_lucky_charm.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_wedge_kit.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_fitting_whetstone_kit.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_cushion_wrap.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_factory.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_firm_hands.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_grip_quick_hands.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_head_factory.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_ash_haft.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_factory.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_ironbound_haft.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/Export/SM_Pickaxe_shaft_long_haft.fbx",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/exports_manifest.json",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/fitting_exports_manifest.json",
+      "FData/ArtProduction/SourceAssets/Items/PickaxeMods20261220/shaft_exports_manifest.json",
+      "SourceAssets/ToolEnhance20260925/Export/RusticPickaxe_World.fbx",
+      "Tools/Production/PickaxeMods/author_pickaxe_fittings_blender.py",
+      "Tools/Production/PickaxeMods/author_pickaxe_grips_blender.py",
+      "Tools/Production/PickaxeMods/author_pickaxe_shafts_blender.py",
+      "local_profile/extensions/.cache/compat.dat",
+      "reads.json",
+      "scripts.json"
+    ]
+  },
+  "role": "Author rebuild, no game publication",
+  "runtime_tested": false
+}

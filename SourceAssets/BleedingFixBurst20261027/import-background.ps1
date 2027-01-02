@@ -1,13 +1,12 @@
-$ErrorActionPreference='Stop'
-$bleedProject='D:\FPS3D\FPSGAME\FPSGAME.uproject'
-$bleedEditors=@(Get-CimInstance Win32_Process -Filter "Name = 'UnrealEditor.exe' OR Name = 'UnrealEditor-Cmd.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.Replace('/','\').Contains($bleedProject) })
-if ($bleedEditors.Count) { throw 'Project editor is running; use its existing authoring bridge.' }
-$bleedPreviousSDK=$env:UE_SKIP_UBT_SDK_SETUP
+param([string]$EngineRoot='E:/Program Files (x86)/UE_5.8',[ValidateSet('author_materials.py')][string]$Script='author_materials.py',[switch]$Publish)
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+if (-not $Publish) { throw 'Publication requires explicit -Publish. For offline recovery use SourceAssets/ProductionMasters_20261228/Branches69/BRN-BLEED-R01/rebuild.py.' }
+$before = $env:FPSGAME_AUTHOR_EDITION
 try {
-    $env:UE_SKIP_UBT_SDK_SETUP='1'
-    & 'E:\Program Files (x86)\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe' $bleedProject -run=pythonscript "-script=$PSScriptRoot\author_materials.py" -unattended -nosplash -nullrhi -nosound -NoLiveCoding "-abslog=$PSScriptRoot\import-commandlet.log" *> (Join-Path $PSScriptRoot 'import-console.log')
-    $bleedExit=$LASTEXITCODE
+    $env:FPSGAME_AUTHOR_EDITION = 'BRN-BLEED-R01'
+    & (Join-Path $root 'Tools/Build/Invoke-UEPython.ps1') -ScriptPath (Join-Path $PSScriptRoot $Script) -EngineRoot $EngineRoot -Options @('-AllowCommandletRendering','-d3d12','-RenderOffscreen')
+    if ($LASTEXITCODE -ne 0) { throw 'Queued authoring failed. Inspect its receipt before continuing.' }
 } finally {
-    if ($null -eq $bleedPreviousSDK) { Remove-Item Env:UE_SKIP_UBT_SDK_SETUP -ErrorAction SilentlyContinue } else { $env:UE_SKIP_UBT_SDK_SETUP=$bleedPreviousSDK }
+    $env:FPSGAME_AUTHOR_EDITION = $before
 }
-exit $bleedExit

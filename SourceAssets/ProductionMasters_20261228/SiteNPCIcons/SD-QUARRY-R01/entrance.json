@@ -1,0 +1,10 @@
+{
+  "inputs": {
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/QuarryCavern/build_cavern_entrance_v2_blender.py": "a42e77665673894153c8117daa5cf27db6e2ba4ae185160525bb14293e51e1ae",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageStable/PropsR43/props_geom.py": "5bd50004b8367069f841bb56e471ccbb80022defd042dc08874e18918d2c345f",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/build_quarry_camp_arch.py": "f5a6bae8e52b58ba4ddefe375bdf5c90749bc76a12675679bac07cdd7d3a0df6",
+    "D:/FPS3D/FPSGAME/Tools/WorldGeneration/ForestVillage/build_lumber_mill_arch.py": "47a52e444d68bda4724ded7fc0b56e024e10446e1c0698bccc3812d5fa663b9a",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/QuarryFloorUpgrade-R60/Terrain/region.i16": "36e625244bf89765fb72618a6385505e03920c6712a321c887b0112c1c97f32f"
+  },
+  "entry": "Tools/WorldGeneration/QuarryCavern/build_cavern_entrance_v2_blender.py"
+}

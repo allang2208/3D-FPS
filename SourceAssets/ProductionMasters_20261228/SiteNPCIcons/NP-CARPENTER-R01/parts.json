@@ -1,0 +1,10 @@
+{
+  "id": "NP-CARPENTER-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/VillageCarpenterNPC/Outfit/workwear.json.gz",
+      "sha256": "6420ca5aa1f763204abcdbf41adcb928a430bea3e41931f548621b600c8f36e5"
+    }
+  ],
+  "builder": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/geometry.py"
+}

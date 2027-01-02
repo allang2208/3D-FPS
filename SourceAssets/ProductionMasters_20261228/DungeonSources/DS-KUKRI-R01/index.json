@@ -1,0 +1,23 @@
+{
+  "clips": [
+    {
+      "folder": "SourceAssets/KukriMeshyUppercut20261025",
+      "sampler": "f3b69a9e364be89baf2a66be2e58d688aa98b3d831b0915fe13dda94e4d55039",
+      "reference": "d5d4b7bbc701911293ec1123467ab353962ffe378672f8c896149de41c091f0d",
+      "glb": "Meshy_Gray_Mannequin_All_Animations.glb",
+      "sha256": "9ccf015178135e78474f29798b700af64d0805f4cadb6331a42ee19a5b23b71d",
+      "clip": "Charged_Upward_Slash",
+      "count": 381
+    },
+    {
+      "folder": "SourceAssets/KukriMeshyWhirlwind20261025",
+      "sampler": "f4258d40060fb7ed9404fad06ec19428c10152c9d36897ed87809b37b38effe1",
+      "reference": "18b0989138f2a240ab331bdff4b70a20e09955cb5f71089862610165ea00222d",
+      "glb": "Meshy_Gray_Mannequin_All_Animations.glb",
+      "sha256": "c37de264fd1e1641c8b447fe104368fbe00a416679c217395d204380c0f4a52e",
+      "clip": "Axe_Spin_Attack",
+      "count": 301
+    }
+  ],
+  "description": "Archived Meshy source sampling, no animation publication"
+}

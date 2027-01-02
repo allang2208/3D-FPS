@@ -3,7 +3,7 @@ from pathlib import Path
 from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'Authored'; TEX=OUT/'Textures'; PRE=ROOT/'Previews'; PRE.mkdir(exist_ok=True)
-bpy.ops.wm.open_mainfile(filepath=str(ROOT.parent/'BaselineV2/Authored/GodSpaceCore_Starfield_Editable.blend'))
+bpy.ops.wm.open_mainfile(filepath=str(ROOT.parent/'Authored/GodSpaceCore_Starfield_Editable.blend'))
 s=bpy.context.scene
 C=Vector((0,28.6,5))
 def material(name):
@@ -26,7 +26,7 @@ def setup_math(nodes,links):
   return n.outputs['Value' if op in ['DOT_PRODUCT','LENGTH','DISTANCE'] else 'Vector']
  return val,mathn,vec
 def image(nodes,links,name,coords=None,color='sRGB'):
- n=node(nodes,'ShaderNodeTexImage',name);n.image=bpy.data.images.load(str(((ROOT.parent/'BaselineV2/Authored/Textures') if name!='T_CoreNebula_Detail.png' else TEX)/name),check_existing=False);n.image.colorspace_settings.name=color;n.interpolation='Linear';n.extension='REPEAT'
+ n=node(nodes,'ShaderNodeTexImage',name);n.image=bpy.data.images.load(str(((ROOT.parent/'Authored/Textures') if name!='T_CoreNebula_Detail.png' else TEX)/name),check_existing=False);n.image.colorspace_settings.name=color;n.interpolation='Linear';n.extension='REPEAT'
  if coords is not None:links.new(coords,n.inputs['Vector'])
  return n.outputs['Color']
 def combine(nodes,links,vals):

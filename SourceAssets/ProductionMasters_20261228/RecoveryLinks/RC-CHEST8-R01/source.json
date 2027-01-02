@@ -1,0 +1,54 @@
+{
+  "id": "RC-CHEST8-R01",
+  "version": "RitualV8",
+  "entry": "SourceAssets/ChestRitual20260909/build.py",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/RecoveryLinks/RC-CHEST8-R01/rebuild.py",
+  "inputs": [
+    {
+      "kind": "edit",
+      "path": "SourceAssets/ChestRitual20260909/warehouse_chest_ritual_v8.blend",
+      "sha256": "90298c267f8f355b9a220713d4ac81e52b2748893c9cd28c72f82d3368eda778"
+    },
+    {
+      "kind": "tool",
+      "path": "Tools/AssetHygiene/SourceConsolidation/RecoveryLinks/RC-CHEST8-R01/export_v8.py",
+      "sha256": "8a278ce2a0e150b05f44c67720d6bbb95b1379e32b053b68b03541e2e0b81216"
+    },
+    {
+      "kind": "tool",
+      "path": "SourceAssets/ChestRitual20260909/prepare_chest.py",
+      "sha256": "a4f68d4f1c099db4399ece309863706e7265f92b1e5456b83be5cb6e48a790de"
+    }
+  ],
+  "outputs": {
+    "warehouse_chest_ritual_v8.glb": "2224bd5dce8f0a5b6cb8bb608dbaeea85c6070b4dae23d2f795cdba065faa812",
+    "warehouse_chest_rigid.glb": "ddff365fa734a5cf7dff5d086dd0a13c2685c3b6a0e0c74e780e5a0ef8849a8e"
+  },
+  "contract": {
+    "source": "warehouse_chest_ritual_v8.glb",
+    "sha256": "2224bd5dce8f0a5b6cb8bb608dbaeea85c6070b4dae23d2f795cdba065faa812",
+    "vertices": 75601,
+    "joints": 5,
+    "animations": [
+      {
+        "name": "Open",
+        "channels": 2,
+        "duration": 0.8999999761581421
+      },
+      {
+        "name": "Close",
+        "channels": 2,
+        "duration": 0.699999988079071
+      }
+    ],
+    "contract": "Source animation channels and hierarchy retained verbatim; rigid weighting only. Open 0.9 s; Close 0.7 s; no looping."
+  },
+  "target": "Content/ColdSteelData/warehouse_assets.json",
+  "referenceReports": [
+    "SourceAssets/ChestRitual20260909/import_report.json",
+    "SourceAssets/ChestRitual20260909/asset_inspection.json",
+    "SourceAssets/ChestRitual20260909/validation.json",
+    "SourceAssets/ChestRitual20260909/source_contract.json",
+    "SourceAssets/ChestRitual20260909/geometry_report.json"
+  ]
+}

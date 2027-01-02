@@ -1,0 +1,1182 @@
+{
+  "batch": "SceneRetirement-20270101-1310",
+  "task": "SC-QUARRY-R01",
+  "object": "采石场旧发布副本",
+  "scope": "采石场 R1 批次副本。仅退役 Release 目录，保留当前双态、主题、共用素材与发布记录。从正式包和主题重建可恢复的发布集。",
+  "branch": "QUARRY",
+  "recipe": "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/MILL/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/MILL/MILL.json": "cb3e4ce368910c645a3aadc8679c9ca818a9f3130f73ea3fdb16975ed28d48fb",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/MILL/QUARRY.json": "c81389768b23b03dc1e5dae02648185f829c546c95383d70613f442b36487029",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/MILL/README.md": "09064b071186e5fad046c89dc4880cf37d3450d4ff2e26efa7c8730447aae0dc",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/MILL/branch.py": "e47506a408b9888ca11f75cc3dbf775628f3eb628cd67d4fcce575fca0ee57ce",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/storage.py": "24161a46107d07bc4df4b3ee08298a9c9bf4ad651ce5a22fed2337c515914a9a",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SceneRetirement/settle.py": "d31a30f4d288a6ae12d53b6981ab8dc174565b86ad2950d0b71da395359b72af",
+    "Project/Tools/AssetHygiene/SourceConsolidation/Round8/r8.py": "ec57cf8bcff332d8e193e7e5bb4d8a2535dff66118358d2c681e1a85f22f2c34"
+  },
+  "inputs": {
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_CarryStone_Walk.uasset": "44a58f1803b0641c36dc8a5c6d40b5c902e7db7f32d5de07ae1212a2b250f196",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_ChiselStone_Loop.uasset": "58c5a00546528897f9ec8ad45745a017a74f40ea05f55ad87604263b1e4a400e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_PickaxeMine_Loop.uasset": "8fa27d70f72aa827dfc88a619e0a7c477bbb90213758b0055073a18c193245b9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackA.uasset": "4189f753dcc2b1a05fe963864d64342411b401bfe02581c8192642d0c7bc8ae2",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackB.uasset": "1ceab9c977ea9f50d70c2188f1f87c216cb703c0e007bae1ddd1fbb4f5166c6a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePanel.uasset": "09a7fef3c9e273e3508af0817a195a5f0a556208b679b54125758f077ba039d3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePost.uasset": "c9dce74bec7a4cca6ab08a6c2aae15e5fcaa5004102e53a571a1132da82c9fcc",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampGateArch.uasset": "4c7fe14ff97d8bce7e78b2be8ef0f59523309056033083cf8a1ffd048cac4118",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CarvedWorkpieces.uasset": "049813a2f2852e969920212dd1ee79928a16b1e0c77aebdf586df88787f82e5e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ChiselStation.uasset": "faecdd7e68122f60fc993d474fb4a9c445c1727f274c431266d021e177ad1d82",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CliffScaffold.uasset": "983d6c1095851adc7efa8491b7a1ca28b0c6f5a12f329b2b68b442e218ffabe1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_GravelScreen.uasset": "4a7c20e765b9ce91317b8c805a7ea4572084771759eb0fa095d6055018befe75",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HeavyDerrick.uasset": "be136abce1c1667fd440d559145e3d8f976d0b131607a8a9279070dd0774899d",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HorseTrough.uasset": "d3065246ca49f2242b3927517d98233a6c2e4d4faa99e27c8bc2d39aae6d01fe",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_LoadingPlatform.uasset": "4094552925eb07f61205968e9b21e4a0f2cba8171203445d7325887cd7895f9c",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MasonWorkshop.uasset": "822a2ca4961748bcac1c2ce004925768172653655bb0d7dfcf4f71c87e43c7cc",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MiningRockSeam.uasset": "ab35bb10f4499975a1539ee715427e0de438f7f41f19f8765a032eb923305f88",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_L.uasset": "05f141ce755ecdbc56d4aacd5228c046a0d235893f10446d8c5e69016462299b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_R.uasset": "a17e358a152b42a4acb15e0c588defc91bde29b9e76a8d728434bfed2ad1fa7e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterA.uasset": "8d2b75fe41c5a637fa29603dccecfe7134bc82fd7d6eb7ae914203d2284e7f5a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterB.uasset": "623bdf59fb55092a172f1133a0282095f8d6eeb42b1af512bb1aafef5d817ac0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TallyBooth.uasset": "7b8d54d4b208f0feb3e6a1124e7384f130647d7d3ded6bf7a54236dbe9b5b2e1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TimberSkidway.uasset": "2b2503b80c0d5fb6a7a34ccabf15560b83ece9de8dbc8fbf99bf3e024907a6ba",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WallToolRack.uasset": "89d1702b43999cb2ba5a57107979df26e78962ee26d52b1ad5a53055e5722705",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkerShelter.uasset": "259582b31acb7c16ce6b77a2e7b5b24c57c2223e3c21c9058efce608538065c0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_L.uasset": "0e8f3be71517a95e03e7cf874660613ea001034b10c0175d9b5e86f35190bcca",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_R.uasset": "4a8423e1e9de471f2ccee1419f960fffddaa954e1857fdb3a6959b17c851aa9b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/L_ForestQuarry.umap": "dc032d3e07481e1ea407299eadca052da27e3a8cdc0226f09364febbe7a6cc5b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/MI_ForestQuarryWorkGround.uasset": "8a54329205bcb9d3ef292e019d15c9cc05cbebc3d2868b210a651b3e27ff4b61",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_bedded_shelf_S0.uasset": "5af48cd0768534f6714fc3ac31c622c3ecaebfd1c0038da02dc651f4b2fb17b9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_bedded_shelf_S1.uasset": "de92311918f85a042654bd6e609adabc0bf8a5e2d775998835c9d0f2abb78959",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_fallen_wedge_S0.uasset": "ea4579229652799e6b8f47f4f6751e87679c1199823d33c0708242882d4f8aaf",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_fallen_wedge_S1.uasset": "f6810221790c150ee341b15e0fc7a11b1fdd1f67fb8b4f909cf4f623ea600666",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_hist_slab.uasset": "cff5dfde7fe9c61468d61fbc2adee734a85dec166b098243e62fbaa8f05efcc2",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_key_block_S0.uasset": "2ababf61ee1ece11b994297eaad5610144f95e3bee557f1ecb189ec08fa6b620",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_key_block_S1.uasset": "4782ef9b954d80b44556a7db81e02a39c12f3f6e17f0ea375abadc973909db9c",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_lime_rocks.uasset": "676c5f83c9b0a7d05712bfe0605d00958444994020d04eda4a28f7f16585ccc0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_lime_rubble.uasset": "63a16eb5bcd00255e3eae56809e5382b683426cb23a81ff5d95743aaa6ee913a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_slab_a.uasset": "fa760c31a6c6c4f01153300421527b64b6d1e36841875a494471622ff9da3850",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_slab_b.uasset": "0aeb0ea3e08242a8039357708d70cd56f0384637d926bcda559ed299c72b3379",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_slip_plate_S0.uasset": "b042a363b642aec8db6a6d8898dc77a7c2a573511589a0e2c10ce10e5141f933",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_slip_plate_S1.uasset": "138ba159b5a14b88ec5711a3dcca5ddae1e630c80429e4c3bbc386ef45885c73",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_split_spur_S0.uasset": "f266bffd860184cf330d505658ffde340e4e1df7f93305d194fd17ed00f0b5ab",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_split_spur_S1.uasset": "cb5096710ec38e2ec34829f80d4cae425a3077bbcfe621f610753b213cce7448",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_stone_step.uasset": "8446ec8bddd73c497d94544b1865d58e2118217f12c1fe11c9c44cda572d1719",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloorRock_wall_block.uasset": "45705049109a2b8a07fbf4a73ed57917e900606883d525947921b27897d5bf4a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Curb_curb_flint.uasset": "7b3513429c23e474128f419b2eb9a2f7358625833501a26cd3c8d76254d5502b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Curb_curb_grey.uasset": "d0378f769efbe5101ef67e5d2ee7bbff8b694b08cf40a5c77e6d449f33e8679a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Curb_curb_moss_a.uasset": "ce5153fa1993a294edf28ac03fde27945e9d6234abb3fdbaa8205ad7bc71c1b4",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Curb_curb_moss_b.uasset": "2e9f42db00812e444d9cd27cdaf2c4fcb1edecc2634baa8bb411425b04875dd3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Gravel_gravel_01.uasset": "8152b180eceff270631713e232a130b4bb93c438eb2608a5af2a527cf8168c23",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Gravel_gravel_03.uasset": "b191f242715d686eaccd771ed631e2e45e86afd785fa7454df6f9669bc29b16a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Gravel_gravel_05.uasset": "1282d59319e4a268fe128357e0ee9d89b6fea3d761c7a3de7aee8952c2975076",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/MI_QuarryFloor_Gravel_gravel_07.uasset": "b245bc7da7a3aaca947d2d49a02a543cf07c92b1daa9ede2b6b362c72870b4c5",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/FloorDressing/M_QuarryFloorEmbeddedRock.uasset": "46f2f52644e22e67f52c5af1d2be5091a6d64c61b7faa4ee2caef690738e6077",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_B.uasset": "71343abc2e38f02c0c997894aa32e26595dc5e02edc3e3a91ffbff73d7519b51",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_N.uasset": "dcb49af599741fb5eb2bedb5a2beef4632c0ef883fe8e9ed767a5ebee0192f45",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_ORM.uasset": "2c465e7181dbbf5e4729e314402c872778c7c5f57863c3fecd18f7d1f68f9d11",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_DarkWood.uasset": "4c77345f8f97d84e1dc925eb40955e715f55905a4b38dfc2314e584c74fd90a8",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Flagstone.uasset": "a3e065764cc281ce3ab145fe67cbe821cf38a38faf45c5fb32dc6cdafb77376a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Footing.uasset": "69fbeda81cf79cc77affb887e65caf5c01f8296c7cf4ffccaa9d78f3a6f7b897",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_FreshLime.uasset": "b3f7dbb909e9a699aedbdc7b469a29c65396a2c1e5fb2782786b8957f8717be4",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Lime.uasset": "5694c0bacf2f2856e2dbec4476ae37de68a0590ee46308870571ebc38df67bc3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_LimeStone.uasset": "fc7baa103cdc202f17255293017c0b835ac20fc092abd743bbe205922fd30a8f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Oak.uasset": "26d5fde075b014cff8f77782e20970d6a0c24d0d9f6e5ae067e4948a4ec98b81",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_OiledOak.uasset": "60ee2b1dacc0ea705e075fc1c463d60c2b1235ab670ee9166076426ca1c489b1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Sawn.uasset": "84f47f271b17f371ea8e5523c7a4f5e01a087eefe0b0d14eb5a5dd10908a94e5",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Slate.uasset": "e71c1ed1d013b79938bfb4d812a8fa0b744948028f4f707d5bced06f24db4f27",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Stone.uasset": "425085aad7dd117833d874324e0dd84b6a0002e751e3213f5a3b5c3e12d26ef1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_WeatheredBed.uasset": "77d1d4883b3654d40258bdbae7c34d48d4ecc1b6b8142b6f4a6e5d43e2ffcd71",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_MudTreadDecal.uasset": "09c47afc28bb2f8255101da3de3b8e6f2d424843006627d9cce675f17e1f2932",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_DarkWood.uasset": "3269136d82662acb6bd37c7a88cf73dc867d7ee0bfc847bcdac0bac1e7f3e478",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Flagstone.uasset": "931987de0e9143e114f2ae13d7d1d95b853acd977280868865bcfb98178eccf9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Footing.uasset": "988d06140f740851c5f83ef09ca1264cc00c9fa78dff8afc2d6003c50b477d29",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_FreshLime.uasset": "ee50fb49d3acd9b2c596ef6095460a7988e2063adf510d29c75c5eaa8a369040",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Lime.uasset": "5b253309aa7a5391524b8e405df0a790e7873b7ac313445d9013fdb08e735aaa",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_LimeStone.uasset": "0710a4475cdd3d850c54c6702cb6d5cd916f5de7b251df9dae3fc88dc7624566",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Oak.uasset": "9c067de4afcc3309e294be572def0e1b6cd184cc69a642e4d95b0d861239513c",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_OiledOak.uasset": "05348c00bd4ba3aee1f56d462743f083bd589d9ed31e4dba3e873ed198b6c0df",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Sawn.uasset": "bfa215d6ee044ec2e686ffbcaa0abe31866420d57a901bb6eaf1bfa9abb9a252",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Slate.uasset": "7274481285b579b39220a3e1344268ee23f82a8a86ee20710e7440c7bb3395eb",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Stone.uasset": "16f8996996bd3f1cc923265e98590f27fe544d15ec083d568d142c81b6e397c8",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_WeatheredBed.uasset": "dd60c72a0f44df9352ee880f469e0bf18ea425111fe34da6994257ef4c263639",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_SootGrimeDecal.uasset": "a76bd2e3f8f992e1079cc6b609395ca667f147dcf8cec38579c614c9443c749e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_Res_Bark.uasset": "9a74b61099ab999ace81fd685c6dcaa6f03604c6dc776ad1638f5dfc05a7ba05",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_StoneDustDecal.uasset": "f54303132e109d0c3c0cb6cd92f0546d7099755608a9a47d115e639c3ea1c0ec",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_DarkWood.uasset": "0dc4faf35c8680465e9d3a5740ce5645f5a85e626300018cd01e5828048a550f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Flagstone.uasset": "11df708383cc74bcb6331a376e3e90c5bc3fc227d7ffd8cda9c9826aa39e554a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Footing.uasset": "45f8aff57c88f1b7437a0f8f7739687c11baf6c115aef346efb1dcd91e9268c6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_FreshLime.uasset": "d852180ba37513815c5676e34bb09ec98b0c4d8b218d8de0696ac9ed725027f3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Lime.uasset": "16293a1d89a1369ef2b91f8a3f478f57f94c996925f494eaee04d67b2e6e24d6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_LimeStone.uasset": "5a224acc2449901c5fa840fcf57195ea08ec5038d3b44b6ce3e891f2a45c27b9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Oak.uasset": "33a916ae939f35a20f2e0098877710f8b52a41e36483d180ba6933ba52bfdf67",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_OiledOak.uasset": "cede91467100a380ad9423095623b7e08a1ff470d66e2f0c6164aba2233a86fc",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Sawn.uasset": "70e2ff9d15ea15f4e7b24082d88243e596e919adc3480badd11aa93b109bd53f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Slate.uasset": "6f3cccaf14b6fff5104bb3468ff892bc0cc2be08d97ca29313a617ad92a02b3f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Stone.uasset": "6fb53c8a9022cb41bd1609f0a4bf42ea65bd22163cce934f2a5007967f692316",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_WeatheredBed.uasset": "8aa3e300cb6237bd6d79e106df5a9f2cfe363e3dc5e4f1f9ad4e2cfc1a58cd38",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QuarryPropScan.uasset": "8c70a852aad1d900269fbf9739279f3000cdf3532b38c3000e14b7c8460e446f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/MI_quarry_double_pulley_vcejeaq.uasset": "5e422411003f7395f87f31b3c1e3c89217da6aa108a99a057465f8962d29db84",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_B.uasset": "e25bc1a8ddf6ce6cada103138fb357f5f2345dfb6056f5d35f78c87c48b1f095",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_N.uasset": "3fb1db990ffc15d4c1045c380cc18979e519432933fd4b62d679ad3aae03543a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_ORM.uasset": "cd959e81ca5a5ce03ca3ce492787cfc56f6b9fb89a85533a0128f6fac0edaa9e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/vcejeaq_tier_2/StaticMeshes/SM_vcejeaq_tier_2.uasset": "6bfcd36e441f9ba6d532c12010097f2f1d77cb767e90b8e7beae203e6ea3bab0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/MI_quarry_historic_slab_xf3kahf.uasset": "0ebe5d35d1b0a2094b116d46dcb2c694af741b77da2fa71fa366b8be925bc66e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/SM_xf3kahf_tier_2/StaticMeshes/SM_SM_xf3kahf_tier_2.uasset": "e5e85055caf3f3fb098fb3ad612f8cc8eba465b313da90b3d4e63353b6f4c39a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_B.uasset": "78370e02aed4e49da4e803364e781fe92b4fbc66118a9ad2a62988324727d83e",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_N.uasset": "d0895713072463c6efc8d4b9aea378834a0db93ab4d5cbb78a0e25dd01be9e6b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_ORM.uasset": "619a0993d2a266bf215592d42a3e31b633395c986656955a2bd7202f088199b6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/MI_quarry_iron_hammer_ubilcc2iw.uasset": "a75399b5f56852625766bc267be903abd9f30cbc727c49b810f296ed98497a90",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/SM_ubilcc2iw_tier_2/StaticMeshes/SM_SM_ubilcc2iw_tier_2.uasset": "7366537c037a00da40c800b1ed8aa111f559ddcf251ae51014340582360fb06b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_B.uasset": "1f925b3f76be2d96bfa0f1075faff920ce86889fc66dd8cbe8ce88ec089a7165",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_N.uasset": "57593ec9c5e6aadc3e66ab398fa5d653ba725a53941a6ec683896d0f3e47d516",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_ORM.uasset": "5672d4b72ad5b551b31c90e48c2e37d413516da4f37e92a89aed3f769ccc52d0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/MI_quarry_iron_shovel_xjwjcgrbw.uasset": "e8e8e944cf01f92063b1792dcf72be0ea00aae43b4094ee3fed7c820e909e75b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/SM_xjwjcgrbw_tier_2/StaticMeshes/SM_SM_xjwjcgrbw_tier_2.uasset": "93036150063380c7ef20856c8ada8c8f7998894e4fb71f09f759ab7d2d7315ec",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_B.uasset": "7e0accf86f32ce7433707fac75c3ee54b0dc2886aec7231549249c2b65bec7ec",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_N.uasset": "49d0daedc6b601e68e13941c4ea9a6f144a6832b0990c87492481922ca04a551",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_ORM.uasset": "6c3f8d15a3e6f96023e2138402c7d64a7a83d68a2b51e4dd7226f129c971038f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/MI_quarry_limestone_rocks_ubqwdheda.uasset": "54af5549564978ebecd002666a1d4dce10e232c782d9d5445cfaae48c0aa8955",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_B.uasset": "ac9ad44f312f74dcb13aea43d52145ef1506dd6ddb075ebca5f8ae1bccce70fe",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_N.uasset": "a88353eb70226e71774b026c84970cdb36fed8d4f5c488c5d63a5ce315c875f1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_ORM.uasset": "be545eb18a3d2d0835feedf24abb63e542d00c2d9ec5955b1dac56dfe03e88f9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/ubqwdheda_tier_2/StaticMeshes/SM_ubqwdheda_tier_2.uasset": "8f7c635faee025cb52edae5e8567fb4fb43465eb51335aa0861f3d71b5863d73",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/MI_quarry_limestone_rubble_ubxbejwda.uasset": "0a32ef9dc90ebd038c33ff2a970831ea64d405295390694d4cd2a4e3b161ae5f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_B.uasset": "0c131eb5b0be679f7bdd1e80cfa4cdc0ab1ed449f8eae979d75f97031ffb6c3c",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_N.uasset": "025dacd1880d8d8889828600958d55da84fc7deb033a6cc066d93298252524f3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_ORM.uasset": "4b9f97cd8b398aa7dd8bc3f80ebabd6f48c4627d6b14cd846f728b301b17d595",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/ubxbejwda_tier_2/StaticMeshes/SM_ubxbejwda_tier_2.uasset": "5e4637d26c766303d13ef74b3bdbb8f5660f5bebf5518832acb64cb8f2fa89f6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/MI_quarry_limestone_slab_a_ub3rcjzda.uasset": "76264f22cd977fc9136dd12a38759e455dee909a90cca4ef2723b2f3e0ebeb47",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_B.uasset": "c5d4327b5bab19c2d3d798350fd24b6c93f7c0234c3b2d6c502411e8d15589ab",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_N.uasset": "18f12f8a525fb732b23ec9f73e854f613c1a42165010523ab5fd4fc0d6b6026f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_ORM.uasset": "ae9de5f2c7ff1a14688b789d2f5e9458cd5529defe7b6812c6b9582e33aa3020",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/ub3rcjzda_tier_2/StaticMeshes/SM_ub3rcjzda_tier_2.uasset": "c1b89448b350fb041fe17f144af972d7ceb3442ac8e247e13d76cf0f96d2dbbc",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/MI_quarry_limestone_slab_b_ubvtce1da.uasset": "e120a963c5ac763001bb762e1715a2b3da2156bc05d3dd3808e9bcb95b34050b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_B.uasset": "75fb5edb9faef6b2225501798bd4c5730aa95389df0354a2983566d2add11542",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_N.uasset": "70412d7dcb611f5fd5baaac355cc06eaa69feb59c059eacf3d5f37babd05304d",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_ORM.uasset": "359eedf28b98432b2daa97cff7af29ee78ef446ab19fbed069e84c1836ac7223",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/ubvtce1da_tier_2/StaticMeshes/SM_ubvtce1da_tier_2.uasset": "7cfa33cfa348e8b258c79fe3a18633ba3c77625fd5c6dd4904e948ec9d906ff5",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/MI_quarry_mason_mallet_tlsnaaviw.uasset": "83d60bc1675b1ea4cff2c92a0cb688e051bb864ebe37272ab8a25ab561e2c8a9",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/SM_tlsnaaviw_tier_2/StaticMeshes/SM_SM_tlsnaaviw_tier_2.uasset": "81ddf83c9c97fcc8a20aa1c7ce03008716b44239d36bc2d427f73ed8f515eb98",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_B.uasset": "dd371cce0c12ee9469daf9b8e649d092c5c82b60e9090d10f7e40613c413f39b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_N.uasset": "1c1dd8323141b28c6796e8da82d4a38236524736c6aa7f5f0e2a739d06a49700",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_ORM.uasset": "77119efe8aa201add00232e4c658f7578724316b321861a4054f379e5eceb926",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/MI_quarry_prybar_xh2kcdc.uasset": "b4db43733639c3d78bcaac6f273282b64e7c254ddbf99cbd39662a78e4e731e4",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/SM_xh2kcdc_tier_2/StaticMeshes/SM_SM_xh2kcdc_tier_2.uasset": "da01e3ac1cfcf55b5ff94d42c41553a52dd714184ec3e09711cd93c44d42d54f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_B.uasset": "46ce2e669076a8723e2b4e60dcfb2b464472cad0efba1be6c6f50f7e194f154d",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_N.uasset": "616b2aa4d776a11c00393dffed5243c2cf69e00935f4974a7f1169c9eca0f1ef",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_ORM.uasset": "7391fbf3caa1baf107bf2a335fe19780f716ccabf96d8baf3398296d6d9e32b6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/MI_quarry_rope_coil_vhnmee2s.uasset": "c60b2818a951150461625decec937d95a6cf118b39223291b398ff049d09a894",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_B.uasset": "71b32b55ed990968345c9af21a161ed4c6e68ecdfe8705507999981ad3bce864",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_N.uasset": "9279d59fa59200dd1b64c81971e847b91e6c05635a62d20472bc2f817bcbbc30",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_ORM.uasset": "eb36bf656aa7f3a1e7d710f8d2981a38c66a92c2a9e627fda19f7b9eb8f8e010",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/vhnmee2s_tier_2/StaticMeshes/SM_vhnmee2s_tier_2.uasset": "9e18edf778011d21bdd0c9fb23801d4a82fe4d8604d933b485b91c851f8d438a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/MI_quarry_stone_step_xjvkccl.uasset": "fda8df62ba1d255e47827d5c6f5504b8e505282ebc2b62508af5c225b1eaaa90",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/SM_xjvkccl_tier_2/StaticMeshes/SM_SM_xjvkccl_tier_2.uasset": "a459e641aa2c6f42c9abf58baa0bd1b8cf4df9f108154c150d2601656a90ea24",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_B.uasset": "6eee919bb7b1cb51006cbf144f76df43ccb4adfedcad8f81174a67966b16266a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_N.uasset": "85151df288f5ad91c2f11eaf5ef6438a2ba8db3775e6ecb0c5fad8da636d4bac",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_ORM.uasset": "4146d01bad994ca9c57ff17ade00a5b4eeb2d547a849fa77fc310f37bffaa2f1",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/MI_quarry_wall_block_xjxhfcs.uasset": "37a2e8bb34cbea01d63eb137aaebc25be2442f47e7bb5105e57a259ad42bc6d0",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/SM_xjxhfcs_tier_2/StaticMeshes/SM_SM_xjxhfcs_tier_2.uasset": "4d8e0e2c978d9f154176a2439d18e4fa3ef11b70f631cd6610ca69c2b578ef5d",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_B.uasset": "3730066a50b5e4d6cbe8d9bcc7029a788dd33037fd94b4586d00738440cd21c6",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_N.uasset": "4ca6201791ce051d84ca5001622cb071946f12ef42b5a201d72e063a575ab6ff",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_ORM.uasset": "fbcf65cc787aeacfe2228c579f65197d086a384658032c476a82d56a88f10739",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/MI_quarry_wheelbarrow_xkskddt.uasset": "1bf4e272a25f0eb9c7c695a537b99e2905498d3687c7c601b1b4ac9a7db8d502",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_000.uasset": "81cc611d1e8e91a1b0a4ab9960affaf4d93fc4b5602d8a6a1fd73fb80fe90260",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_001.uasset": "fe82dafdc36f3c524c6d662bf32d625a7edcff1e596dfbe9ea11ad8d3c455ff4",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_B.uasset": "002f155ea118b1449db66556d05a5b8113758e49e973016a304ec39b2ef599c3",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_N.uasset": "55337cf738903a5f0359704f3db82c156868583a3186281804eb27a326df8cf5",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_ORM.uasset": "ee9e836ac7fa1ee8ec35e1198337a8f7f3f5121cdc4eaa436973967a61cf48ee",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/MI_quarry_wood_bucket_ubupeirfa.uasset": "a91c5e5beb73d40da78405dcf2e6ad4ece7a200a2ae5e762a4c88faad43e2813",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_B.uasset": "caef1bfe2d72253717ad842007f389eed4baa1a6dc89285283a15999ad8350a8",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_N.uasset": "8fd1eb8880d6cd718496081a758ea3cf1da53505ad27bd668d90c61718f4595f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_ORM.uasset": "c571fef77f1913436982caf7edc44a46032d43dbcb619ada7b732a7a04f31919",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/ubupeirfa_tier_2/StaticMeshes/SM_ubupeirfa_tier_2.uasset": "fb752ae2aa0e0fb35c8974819c9603a6542ad3a257dc9c28b934b2a8752b3fab",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampFencePanel_Ruined.uasset": "7f000cf804914b5b8919ee8098f7076a612b344f833ea4fb703a642dea547760",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampGateArch_Ruined.uasset": "53756e19458f47d4d774bddda980aea0f2b98d058d9659764946bcbdf5dd031b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CliffScaffold_Ruined.uasset": "1a6519dca2ddb8d8d23f974a5ac510dcb167801a12a004b8a60971e157bdd47b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_HeavyDerrick_Ruined.uasset": "ab8db92f46a34630a51b3089bf419ab430c9d5b1f353d7fdd9a86a9e9b7f207b",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_MasonWorkshop_Ruined.uasset": "7027418c3c6624ad4c8a41dc1068ab799c0064edf9311cbd834b64177fb1be4f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileA.uasset": "bf1de1d736770d6f3be691c862b0e845a19f0a4191775af67491e14d3737a5e4",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileB.uasset": "eb3f609a968ebbd9493bf836ec02d50f579c21c8bea7312b31035a4745af004d",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_WorkerShelter_Ruined.uasset": "fc8f4f11ce1f97a7962d19b4408ece48d320d3f4102512e31355203f13a7a922",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.uasset": "d668a2c7e6a955473312e9c2dfebc51bde97ce7f16b400367c69c130aa5b71a7",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.uasset": "a4200b2fc57d4d6725cf9bebbe8b3bf71a9224fecc204d97c91983cbee4c650f",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.uasset": "22c94581de51ab7d3f689ba619f6442ede6e7d46c6baf300bf081a5181b00c76",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.uasset": "87e0362ee3743037c708c774ca87244772c83e3a5650265d92fd6b71d9e1319a",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.uasset": "f5a228cc0cd5c633c2b8f90b4d436902ba956ed0a1cf09ca6e232d38de30893c",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/WorkersR2/ATT_QRY_MasonTap.uasset": "89a4f56c03e377edb0e759419b853de48f581348e17a1b040ae40d543907ab81",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/WorkersR2/A_WF2_Bench_ChiselStone.uasset": "814e481545646506a674211bce967cd1eba43325b900a1853c511b696f506532",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SM_QRY_MasonBench.uasset": "5e659732458f19ee0274443c1aa8f1afe595c7dd0854e306aabb52bce14725b7",
+    "FData/Content/ForestPathStudy/VillageRegion/Quarry/WorkersR2/SW_QRY_MasonTap.uasset": "4781ba3fb081a905a2b6dccfb4c33a1062a5a8cf306918389c381ed8812f11d0"
+  },
+  "result": "a1ead64c8e67d7f2ddaea9d65ff44d3224279d652defc7b19fb7d9298987d4d9",
+  "retirement": {
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/L_ForestQuarry.umap": {
+      "from_sha": "38c4dd6dc74b56f45c099409846f557dac06c29992bbcfbbf92745f7deb56255",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/L_ForestQuarry.umap",
+      "to_sha": "dc032d3e07481e1ea407299eadca052da27e3a8cdc0226f09364febbe7a6cc5b",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_CarryStone_Walk.uasset": {
+      "from_sha": "44a58f1803b0641c36dc8a5c6d40b5c902e7db7f32d5de07ae1212a2b250f196",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_CarryStone_Walk.uasset",
+      "to_sha": "44a58f1803b0641c36dc8a5c6d40b5c902e7db7f32d5de07ae1212a2b250f196",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_ChiselStone_Loop.uasset": {
+      "from_sha": "58c5a00546528897f9ec8ad45745a017a74f40ea05f55ad87604263b1e4a400e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_ChiselStone_Loop.uasset",
+      "to_sha": "58c5a00546528897f9ec8ad45745a017a74f40ea05f55ad87604263b1e4a400e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_PickaxeMine_Loop.uasset": {
+      "from_sha": "8fa27d70f72aa827dfc88a619e0a7c477bbb90213758b0055073a18c193245b9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Animations/A_QRY_PickaxeMine_Loop.uasset",
+      "to_sha": "8fa27d70f72aa827dfc88a619e0a7c477bbb90213758b0055073a18c193245b9",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackA.uasset": {
+      "from_sha": "4189f753dcc2b1a05fe963864d64342411b401bfe02581c8192642d0c7bc8ae2",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackA.uasset",
+      "to_sha": "4189f753dcc2b1a05fe963864d64342411b401bfe02581c8192642d0c7bc8ae2",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackB.uasset": {
+      "from_sha": "1ceab9c977ea9f50d70c2188f1f87c216cb703c0e007bae1ddd1fbb4f5166c6a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_AshlarStackB.uasset",
+      "to_sha": "1ceab9c977ea9f50d70c2188f1f87c216cb703c0e007bae1ddd1fbb4f5166c6a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePanel.uasset": {
+      "from_sha": "09a7fef3c9e273e3508af0817a195a5f0a556208b679b54125758f077ba039d3",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePanel.uasset",
+      "to_sha": "09a7fef3c9e273e3508af0817a195a5f0a556208b679b54125758f077ba039d3",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePost.uasset": {
+      "from_sha": "c9dce74bec7a4cca6ab08a6c2aae15e5fcaa5004102e53a571a1132da82c9fcc",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampFencePost.uasset",
+      "to_sha": "c9dce74bec7a4cca6ab08a6c2aae15e5fcaa5004102e53a571a1132da82c9fcc",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampGateArch.uasset": {
+      "from_sha": "4c7fe14ff97d8bce7e78b2be8ef0f59523309056033083cf8a1ffd048cac4118",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CampGateArch.uasset",
+      "to_sha": "4c7fe14ff97d8bce7e78b2be8ef0f59523309056033083cf8a1ffd048cac4118",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CarvedWorkpieces.uasset": {
+      "from_sha": "049813a2f2852e969920212dd1ee79928a16b1e0c77aebdf586df88787f82e5e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CarvedWorkpieces.uasset",
+      "to_sha": "049813a2f2852e969920212dd1ee79928a16b1e0c77aebdf586df88787f82e5e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ChiselStation.uasset": {
+      "from_sha": "faecdd7e68122f60fc993d474fb4a9c445c1727f274c431266d021e177ad1d82",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ChiselStation.uasset",
+      "to_sha": "faecdd7e68122f60fc993d474fb4a9c445c1727f274c431266d021e177ad1d82",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CliffScaffold.uasset": {
+      "from_sha": "74035512189002cc3159b50e99b34aefedf6f46d3410d005f89bf63077a91e88",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_CliffScaffold.uasset",
+      "to_sha": "983d6c1095851adc7efa8491b7a1ca28b0c6f5a12f329b2b68b442e218ffabe1",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_GravelScreen.uasset": {
+      "from_sha": "4a7c20e765b9ce91317b8c805a7ea4572084771759eb0fa095d6055018befe75",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_GravelScreen.uasset",
+      "to_sha": "4a7c20e765b9ce91317b8c805a7ea4572084771759eb0fa095d6055018befe75",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HeavyDerrick.uasset": {
+      "from_sha": "cfbadd7d7edc4f389a3d73df1a29c27adf8e0977fbdcf256e9759e37fe00976b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HeavyDerrick.uasset",
+      "to_sha": "be136abce1c1667fd440d559145e3d8f976d0b131607a8a9279070dd0774899d",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HorseTrough.uasset": {
+      "from_sha": "d3065246ca49f2242b3927517d98233a6c2e4d4faa99e27c8bc2d39aae6d01fe",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_HorseTrough.uasset",
+      "to_sha": "d3065246ca49f2242b3927517d98233a6c2e4d4faa99e27c8bc2d39aae6d01fe",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_LoadingPlatform.uasset": {
+      "from_sha": "4094552925eb07f61205968e9b21e4a0f2cba8171203445d7325887cd7895f9c",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_LoadingPlatform.uasset",
+      "to_sha": "4094552925eb07f61205968e9b21e4a0f2cba8171203445d7325887cd7895f9c",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MasonWorkshop.uasset": {
+      "from_sha": "822a2ca4961748bcac1c2ce004925768172653655bb0d7dfcf4f71c87e43c7cc",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MasonWorkshop.uasset",
+      "to_sha": "822a2ca4961748bcac1c2ce004925768172653655bb0d7dfcf4f71c87e43c7cc",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MiningRockSeam.uasset": {
+      "from_sha": "ab35bb10f4499975a1539ee715427e0de438f7f41f19f8765a032eb923305f88",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_MiningRockSeam.uasset",
+      "to_sha": "ab35bb10f4499975a1539ee715427e0de438f7f41f19f8765a032eb923305f88",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_L.uasset": {
+      "from_sha": "420dfdfd5a419b55e6d6cda5b2145ef6aa1849d626b54753755bed33c600b27a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_L.uasset",
+      "to_sha": "05f141ce755ecdbc56d4aacd5228c046a0d235893f10446d8c5e69016462299b",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_R.uasset": {
+      "from_sha": "322e14a13bd63f2c3d8a04c5e709da1a179d9ba1509637254d4158463540a953",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_ShelterDoor_R.uasset",
+      "to_sha": "a17e358a152b42a4acb15e0c588defc91bde29b9e76a8d728434bfed2ad1fa7e",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterA.uasset": {
+      "from_sha": "8d2b75fe41c5a637fa29603dccecfe7134bc82fd7d6eb7ae914203d2284e7f5a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterA.uasset",
+      "to_sha": "8d2b75fe41c5a637fa29603dccecfe7134bc82fd7d6eb7ae914203d2284e7f5a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterB.uasset": {
+      "from_sha": "623bdf59fb55092a172f1133a0282095f8d6eeb42b1af512bb1aafef5d817ac0",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_StoneChipsScatterB.uasset",
+      "to_sha": "623bdf59fb55092a172f1133a0282095f8d6eeb42b1af512bb1aafef5d817ac0",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TallyBooth.uasset": {
+      "from_sha": "7b8d54d4b208f0feb3e6a1124e7384f130647d7d3ded6bf7a54236dbe9b5b2e1",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TallyBooth.uasset",
+      "to_sha": "7b8d54d4b208f0feb3e6a1124e7384f130647d7d3ded6bf7a54236dbe9b5b2e1",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TimberSkidway.uasset": {
+      "from_sha": "2b2503b80c0d5fb6a7a34ccabf15560b83ece9de8dbc8fbf99bf3e024907a6ba",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_TimberSkidway.uasset",
+      "to_sha": "2b2503b80c0d5fb6a7a34ccabf15560b83ece9de8dbc8fbf99bf3e024907a6ba",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WallToolRack.uasset": {
+      "from_sha": "89d1702b43999cb2ba5a57107979df26e78962ee26d52b1ad5a53055e5722705",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WallToolRack.uasset",
+      "to_sha": "89d1702b43999cb2ba5a57107979df26e78962ee26d52b1ad5a53055e5722705",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkerShelter.uasset": {
+      "from_sha": "f2b79df5ca191e857b13d9a0796e58375e9796e34729e53b63137dfaa3b424b9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkerShelter.uasset",
+      "to_sha": "259582b31acb7c16ce6b77a2e7b5b24c57c2223e3c21c9058efce608538065c0",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_L.uasset": {
+      "from_sha": "0289cdfc1b09a7b669af087acad470ebc182193ddcaba91ae020eda3029bb23a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_L.uasset",
+      "to_sha": "0e8f3be71517a95e03e7cf874660613ea001034b10c0175d9b5e86f35190bcca",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_R.uasset": {
+      "from_sha": "ed69d9c2099b8fedf8f1d35befa2b791afc0b8520a58c7c4d9d2c1ab8e3e03f6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Arch/SM_QRY_WorkshopDoor_R.uasset",
+      "to_sha": "4a8423e1e9de471f2ccee1419f960fffddaa954e1857fdb3a6959b17c851aa9b",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_DarkWood.uasset": {
+      "from_sha": "4c77345f8f97d84e1dc925eb40955e715f55905a4b38dfc2314e584c74fd90a8",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_DarkWood.uasset",
+      "to_sha": "4c77345f8f97d84e1dc925eb40955e715f55905a4b38dfc2314e584c74fd90a8",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Flagstone.uasset": {
+      "from_sha": "a3e065764cc281ce3ab145fe67cbe821cf38a38faf45c5fb32dc6cdafb77376a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Flagstone.uasset",
+      "to_sha": "a3e065764cc281ce3ab145fe67cbe821cf38a38faf45c5fb32dc6cdafb77376a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Footing.uasset": {
+      "from_sha": "69fbeda81cf79cc77affb887e65caf5c01f8296c7cf4ffccaa9d78f3a6f7b897",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Footing.uasset",
+      "to_sha": "69fbeda81cf79cc77affb887e65caf5c01f8296c7cf4ffccaa9d78f3a6f7b897",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_FreshLime.uasset": {
+      "from_sha": "b3f7dbb909e9a699aedbdc7b469a29c65396a2c1e5fb2782786b8957f8717be4",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_FreshLime.uasset",
+      "to_sha": "b3f7dbb909e9a699aedbdc7b469a29c65396a2c1e5fb2782786b8957f8717be4",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Lime.uasset": {
+      "from_sha": "5694c0bacf2f2856e2dbec4476ae37de68a0590ee46308870571ebc38df67bc3",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Lime.uasset",
+      "to_sha": "5694c0bacf2f2856e2dbec4476ae37de68a0590ee46308870571ebc38df67bc3",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_LimeStone.uasset": {
+      "from_sha": "fc7baa103cdc202f17255293017c0b835ac20fc092abd743bbe205922fd30a8f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_LimeStone.uasset",
+      "to_sha": "fc7baa103cdc202f17255293017c0b835ac20fc092abd743bbe205922fd30a8f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Oak.uasset": {
+      "from_sha": "26d5fde075b014cff8f77782e20970d6a0c24d0d9f6e5ae067e4948a4ec98b81",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Oak.uasset",
+      "to_sha": "26d5fde075b014cff8f77782e20970d6a0c24d0d9f6e5ae067e4948a4ec98b81",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_OiledOak.uasset": {
+      "from_sha": "60ee2b1dacc0ea705e075fc1c463d60c2b1235ab670ee9166076426ca1c489b1",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_OiledOak.uasset",
+      "to_sha": "60ee2b1dacc0ea705e075fc1c463d60c2b1235ab670ee9166076426ca1c489b1",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Sawn.uasset": {
+      "from_sha": "84f47f271b17f371ea8e5523c7a4f5e01a087eefe0b0d14eb5a5dd10908a94e5",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Sawn.uasset",
+      "to_sha": "84f47f271b17f371ea8e5523c7a4f5e01a087eefe0b0d14eb5a5dd10908a94e5",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Slate.uasset": {
+      "from_sha": "e71c1ed1d013b79938bfb4d812a8fa0b744948028f4f707d5bced06f24db4f27",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Slate.uasset",
+      "to_sha": "e71c1ed1d013b79938bfb4d812a8fa0b744948028f4f707d5bced06f24db4f27",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Stone.uasset": {
+      "from_sha": "425085aad7dd117833d874324e0dd84b6a0002e751e3213f5a3b5c3e12d26ef1",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_Stone.uasset",
+      "to_sha": "425085aad7dd117833d874324e0dd84b6a0002e751e3213f5a3b5c3e12d26ef1",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_WeatheredBed.uasset": {
+      "from_sha": "77d1d4883b3654d40258bdbae7c34d48d4ecc1b6b8142b6f4a6e5d43e2ffcd71",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Arch_WeatheredBed.uasset",
+      "to_sha": "77d1d4883b3654d40258bdbae7c34d48d4ecc1b6b8142b6f4a6e5d43e2ffcd71",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_MudTreadDecal.uasset": {
+      "from_sha": "09c47afc28bb2f8255101da3de3b8e6f2d424843006627d9cce675f17e1f2932",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_MudTreadDecal.uasset",
+      "to_sha": "09c47afc28bb2f8255101da3de3b8e6f2d424843006627d9cce675f17e1f2932",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_DarkWood.uasset": {
+      "from_sha": "3269136d82662acb6bd37c7a88cf73dc867d7ee0bfc847bcdac0bac1e7f3e478",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_DarkWood.uasset",
+      "to_sha": "3269136d82662acb6bd37c7a88cf73dc867d7ee0bfc847bcdac0bac1e7f3e478",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Flagstone.uasset": {
+      "from_sha": "931987de0e9143e114f2ae13d7d1d95b853acd977280868865bcfb98178eccf9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Flagstone.uasset",
+      "to_sha": "931987de0e9143e114f2ae13d7d1d95b853acd977280868865bcfb98178eccf9",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Footing.uasset": {
+      "from_sha": "988d06140f740851c5f83ef09ca1264cc00c9fa78dff8afc2d6003c50b477d29",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Footing.uasset",
+      "to_sha": "988d06140f740851c5f83ef09ca1264cc00c9fa78dff8afc2d6003c50b477d29",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_FreshLime.uasset": {
+      "from_sha": "ee50fb49d3acd9b2c596ef6095460a7988e2063adf510d29c75c5eaa8a369040",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_FreshLime.uasset",
+      "to_sha": "ee50fb49d3acd9b2c596ef6095460a7988e2063adf510d29c75c5eaa8a369040",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Lime.uasset": {
+      "from_sha": "5b253309aa7a5391524b8e405df0a790e7873b7ac313445d9013fdb08e735aaa",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Lime.uasset",
+      "to_sha": "5b253309aa7a5391524b8e405df0a790e7873b7ac313445d9013fdb08e735aaa",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_LimeStone.uasset": {
+      "from_sha": "0710a4475cdd3d850c54c6702cb6d5cd916f5de7b251df9dae3fc88dc7624566",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_LimeStone.uasset",
+      "to_sha": "0710a4475cdd3d850c54c6702cb6d5cd916f5de7b251df9dae3fc88dc7624566",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Oak.uasset": {
+      "from_sha": "9c067de4afcc3309e294be572def0e1b6cd184cc69a642e4d95b0d861239513c",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Oak.uasset",
+      "to_sha": "9c067de4afcc3309e294be572def0e1b6cd184cc69a642e4d95b0d861239513c",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_OiledOak.uasset": {
+      "from_sha": "05348c00bd4ba3aee1f56d462743f083bd589d9ed31e4dba3e873ed198b6c0df",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_OiledOak.uasset",
+      "to_sha": "05348c00bd4ba3aee1f56d462743f083bd589d9ed31e4dba3e873ed198b6c0df",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Sawn.uasset": {
+      "from_sha": "bfa215d6ee044ec2e686ffbcaa0abe31866420d57a901bb6eaf1bfa9abb9a252",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Sawn.uasset",
+      "to_sha": "bfa215d6ee044ec2e686ffbcaa0abe31866420d57a901bb6eaf1bfa9abb9a252",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Slate.uasset": {
+      "from_sha": "7274481285b579b39220a3e1344268ee23f82a8a86ee20710e7440c7bb3395eb",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Slate.uasset",
+      "to_sha": "7274481285b579b39220a3e1344268ee23f82a8a86ee20710e7440c7bb3395eb",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Stone.uasset": {
+      "from_sha": "16f8996996bd3f1cc923265e98590f27fe544d15ec083d568d142c81b6e397c8",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_Stone.uasset",
+      "to_sha": "16f8996996bd3f1cc923265e98590f27fe544d15ec083d568d142c81b6e397c8",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_WeatheredBed.uasset": {
+      "from_sha": "dd60c72a0f44df9352ee880f469e0bf18ea425111fe34da6994257ef4c263639",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_Ruined_WeatheredBed.uasset",
+      "to_sha": "dd60c72a0f44df9352ee880f469e0bf18ea425111fe34da6994257ef4c263639",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_SootGrimeDecal.uasset": {
+      "from_sha": "a76bd2e3f8f992e1079cc6b609395ca667f147dcf8cec38579c614c9443c749e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/MI_QRY_SootGrimeDecal.uasset",
+      "to_sha": "a76bd2e3f8f992e1079cc6b609395ca667f147dcf8cec38579c614c9443c749e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_Res_Bark.uasset": {
+      "from_sha": "9a74b61099ab999ace81fd685c6dcaa6f03604c6dc776ad1638f5dfc05a7ba05",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_Res_Bark.uasset",
+      "to_sha": "9a74b61099ab999ace81fd685c6dcaa6f03604c6dc776ad1638f5dfc05a7ba05",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_StoneDustDecal.uasset": {
+      "from_sha": "f54303132e109d0c3c0cb6cd92f0546d7099755608a9a47d115e639c3ea1c0ec",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_StoneDustDecal.uasset",
+      "to_sha": "f54303132e109d0c3c0cb6cd92f0546d7099755608a9a47d115e639c3ea1c0ec",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_DarkWood.uasset": {
+      "from_sha": "0dc4faf35c8680465e9d3a5740ce5645f5a85e626300018cd01e5828048a550f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_DarkWood.uasset",
+      "to_sha": "0dc4faf35c8680465e9d3a5740ce5645f5a85e626300018cd01e5828048a550f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Flagstone.uasset": {
+      "from_sha": "11df708383cc74bcb6331a376e3e90c5bc3fc227d7ffd8cda9c9826aa39e554a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Flagstone.uasset",
+      "to_sha": "11df708383cc74bcb6331a376e3e90c5bc3fc227d7ffd8cda9c9826aa39e554a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Footing.uasset": {
+      "from_sha": "45f8aff57c88f1b7437a0f8f7739687c11baf6c115aef346efb1dcd91e9268c6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Footing.uasset",
+      "to_sha": "45f8aff57c88f1b7437a0f8f7739687c11baf6c115aef346efb1dcd91e9268c6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_FreshLime.uasset": {
+      "from_sha": "d852180ba37513815c5676e34bb09ec98b0c4d8b218d8de0696ac9ed725027f3",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_FreshLime.uasset",
+      "to_sha": "d852180ba37513815c5676e34bb09ec98b0c4d8b218d8de0696ac9ed725027f3",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Lime.uasset": {
+      "from_sha": "16293a1d89a1369ef2b91f8a3f478f57f94c996925f494eaee04d67b2e6e24d6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Lime.uasset",
+      "to_sha": "16293a1d89a1369ef2b91f8a3f478f57f94c996925f494eaee04d67b2e6e24d6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_LimeStone.uasset": {
+      "from_sha": "5a224acc2449901c5fa840fcf57195ea08ec5038d3b44b6ce3e891f2a45c27b9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_LimeStone.uasset",
+      "to_sha": "5a224acc2449901c5fa840fcf57195ea08ec5038d3b44b6ce3e891f2a45c27b9",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Oak.uasset": {
+      "from_sha": "33a916ae939f35a20f2e0098877710f8b52a41e36483d180ba6933ba52bfdf67",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Oak.uasset",
+      "to_sha": "33a916ae939f35a20f2e0098877710f8b52a41e36483d180ba6933ba52bfdf67",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_OiledOak.uasset": {
+      "from_sha": "cede91467100a380ad9423095623b7e08a1ff470d66e2f0c6164aba2233a86fc",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_OiledOak.uasset",
+      "to_sha": "cede91467100a380ad9423095623b7e08a1ff470d66e2f0c6164aba2233a86fc",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Sawn.uasset": {
+      "from_sha": "70e2ff9d15ea15f4e7b24082d88243e596e919adc3480badd11aa93b109bd53f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Sawn.uasset",
+      "to_sha": "70e2ff9d15ea15f4e7b24082d88243e596e919adc3480badd11aa93b109bd53f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Slate.uasset": {
+      "from_sha": "6f3cccaf14b6fff5104bb3468ff892bc0cc2be08d97ca29313a617ad92a02b3f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Slate.uasset",
+      "to_sha": "6f3cccaf14b6fff5104bb3468ff892bc0cc2be08d97ca29313a617ad92a02b3f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Stone.uasset": {
+      "from_sha": "6fb53c8a9022cb41bd1609f0a4bf42ea65bd22163cce934f2a5007967f692316",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_Stone.uasset",
+      "to_sha": "6fb53c8a9022cb41bd1609f0a4bf42ea65bd22163cce934f2a5007967f692316",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_WeatheredBed.uasset": {
+      "from_sha": "8aa3e300cb6237bd6d79e106df5a9f2cfe363e3dc5e4f1f9ad4e2cfc1a58cd38",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QRY_W_WeatheredBed.uasset",
+      "to_sha": "8aa3e300cb6237bd6d79e106df5a9f2cfe363e3dc5e4f1f9ad4e2cfc1a58cd38",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QuarryPropScan.uasset": {
+      "from_sha": "8c70a852aad1d900269fbf9739279f3000cdf3532b38c3000e14b7c8460e446f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/M_QuarryPropScan.uasset",
+      "to_sha": "8c70a852aad1d900269fbf9739279f3000cdf3532b38c3000e14b7c8460e446f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_B.uasset": {
+      "from_sha": "71343abc2e38f02c0c997894aa32e26595dc5e02edc3e3a91ffbff73d7519b51",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_B.uasset",
+      "to_sha": "71343abc2e38f02c0c997894aa32e26595dc5e02edc3e3a91ffbff73d7519b51",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_N.uasset": {
+      "from_sha": "dcb49af599741fb5eb2bedb5a2beef4632c0ef883fe8e9ed767a5ebee0192f45",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_N.uasset",
+      "to_sha": "dcb49af599741fb5eb2bedb5a2beef4632c0ef883fe8e9ed767a5ebee0192f45",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_ORM.uasset": {
+      "from_sha": "2c465e7181dbbf5e4729e314402c872778c7c5f57863c3fecd18f7d1f68f9d11",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Materials/GravelTex/T_QRY_Gravel_ORM.uasset",
+      "to_sha": "2c465e7181dbbf5e4729e314402c872778c7c5f57863c3fecd18f7d1f68f9d11",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/MI_quarry_double_pulley_vcejeaq.uasset": {
+      "from_sha": "5e422411003f7395f87f31b3c1e3c89217da6aa108a99a057465f8962d29db84",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/MI_quarry_double_pulley_vcejeaq.uasset",
+      "to_sha": "5e422411003f7395f87f31b3c1e3c89217da6aa108a99a057465f8962d29db84",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_B.uasset": {
+      "from_sha": "e25bc1a8ddf6ce6cada103138fb357f5f2345dfb6056f5d35f78c87c48b1f095",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_B.uasset",
+      "to_sha": "e25bc1a8ddf6ce6cada103138fb357f5f2345dfb6056f5d35f78c87c48b1f095",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_N.uasset": {
+      "from_sha": "3fb1db990ffc15d4c1045c380cc18979e519432933fd4b62d679ad3aae03543a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_N.uasset",
+      "to_sha": "3fb1db990ffc15d4c1045c380cc18979e519432933fd4b62d679ad3aae03543a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_ORM.uasset": {
+      "from_sha": "cd959e81ca5a5ce03ca3ce492787cfc56f6b9fb89a85533a0128f6fac0edaa9e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/T_vcejeaq_ORM.uasset",
+      "to_sha": "cd959e81ca5a5ce03ca3ce492787cfc56f6b9fb89a85533a0128f6fac0edaa9e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/vcejeaq_tier_2/StaticMeshes/SM_vcejeaq_tier_2.uasset": {
+      "from_sha": "6bfcd36e441f9ba6d532c12010097f2f1d77cb767e90b8e7beae203e6ea3bab0",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_double_pulley_vcejeaq/vcejeaq_tier_2/StaticMeshes/SM_vcejeaq_tier_2.uasset",
+      "to_sha": "6bfcd36e441f9ba6d532c12010097f2f1d77cb767e90b8e7beae203e6ea3bab0",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/MI_quarry_historic_slab_xf3kahf.uasset": {
+      "from_sha": "0ebe5d35d1b0a2094b116d46dcb2c694af741b77da2fa71fa366b8be925bc66e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/MI_quarry_historic_slab_xf3kahf.uasset",
+      "to_sha": "0ebe5d35d1b0a2094b116d46dcb2c694af741b77da2fa71fa366b8be925bc66e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_B.uasset": {
+      "from_sha": "78370e02aed4e49da4e803364e781fe92b4fbc66118a9ad2a62988324727d83e",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_B.uasset",
+      "to_sha": "78370e02aed4e49da4e803364e781fe92b4fbc66118a9ad2a62988324727d83e",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_N.uasset": {
+      "from_sha": "d0895713072463c6efc8d4b9aea378834a0db93ab4d5cbb78a0e25dd01be9e6b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_N.uasset",
+      "to_sha": "d0895713072463c6efc8d4b9aea378834a0db93ab4d5cbb78a0e25dd01be9e6b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_ORM.uasset": {
+      "from_sha": "619a0993d2a266bf215592d42a3e31b633395c986656955a2bd7202f088199b6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/T_xf3kahf_ORM.uasset",
+      "to_sha": "619a0993d2a266bf215592d42a3e31b633395c986656955a2bd7202f088199b6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/SM_xf3kahf_tier_2/StaticMeshes/SM_SM_xf3kahf_tier_2.uasset": {
+      "from_sha": "e5e85055caf3f3fb098fb3ad612f8cc8eba465b313da90b3d4e63353b6f4c39a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_historic_slab_xf3kahf/SM_xf3kahf_tier_2/StaticMeshes/SM_SM_xf3kahf_tier_2.uasset",
+      "to_sha": "e5e85055caf3f3fb098fb3ad612f8cc8eba465b313da90b3d4e63353b6f4c39a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/MI_quarry_iron_hammer_ubilcc2iw.uasset": {
+      "from_sha": "a75399b5f56852625766bc267be903abd9f30cbc727c49b810f296ed98497a90",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/MI_quarry_iron_hammer_ubilcc2iw.uasset",
+      "to_sha": "a75399b5f56852625766bc267be903abd9f30cbc727c49b810f296ed98497a90",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_B.uasset": {
+      "from_sha": "1f925b3f76be2d96bfa0f1075faff920ce86889fc66dd8cbe8ce88ec089a7165",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_B.uasset",
+      "to_sha": "1f925b3f76be2d96bfa0f1075faff920ce86889fc66dd8cbe8ce88ec089a7165",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_N.uasset": {
+      "from_sha": "57593ec9c5e6aadc3e66ab398fa5d653ba725a53941a6ec683896d0f3e47d516",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_N.uasset",
+      "to_sha": "57593ec9c5e6aadc3e66ab398fa5d653ba725a53941a6ec683896d0f3e47d516",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_ORM.uasset": {
+      "from_sha": "5672d4b72ad5b551b31c90e48c2e37d413516da4f37e92a89aed3f769ccc52d0",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/T_ubilcc2iw_ORM.uasset",
+      "to_sha": "5672d4b72ad5b551b31c90e48c2e37d413516da4f37e92a89aed3f769ccc52d0",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/SM_ubilcc2iw_tier_2/StaticMeshes/SM_SM_ubilcc2iw_tier_2.uasset": {
+      "from_sha": "7366537c037a00da40c800b1ed8aa111f559ddcf251ae51014340582360fb06b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_hammer_ubilcc2iw/SM_ubilcc2iw_tier_2/StaticMeshes/SM_SM_ubilcc2iw_tier_2.uasset",
+      "to_sha": "7366537c037a00da40c800b1ed8aa111f559ddcf251ae51014340582360fb06b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/MI_quarry_iron_shovel_xjwjcgrbw.uasset": {
+      "from_sha": "e8e8e944cf01f92063b1792dcf72be0ea00aae43b4094ee3fed7c820e909e75b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/MI_quarry_iron_shovel_xjwjcgrbw.uasset",
+      "to_sha": "e8e8e944cf01f92063b1792dcf72be0ea00aae43b4094ee3fed7c820e909e75b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_B.uasset": {
+      "from_sha": "7e0accf86f32ce7433707fac75c3ee54b0dc2886aec7231549249c2b65bec7ec",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_B.uasset",
+      "to_sha": "7e0accf86f32ce7433707fac75c3ee54b0dc2886aec7231549249c2b65bec7ec",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_N.uasset": {
+      "from_sha": "49d0daedc6b601e68e13941c4ea9a6f144a6832b0990c87492481922ca04a551",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_N.uasset",
+      "to_sha": "49d0daedc6b601e68e13941c4ea9a6f144a6832b0990c87492481922ca04a551",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_ORM.uasset": {
+      "from_sha": "6c3f8d15a3e6f96023e2138402c7d64a7a83d68a2b51e4dd7226f129c971038f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/T_xjwjcgrbw_ORM.uasset",
+      "to_sha": "6c3f8d15a3e6f96023e2138402c7d64a7a83d68a2b51e4dd7226f129c971038f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/SM_xjwjcgrbw_tier_2/StaticMeshes/SM_SM_xjwjcgrbw_tier_2.uasset": {
+      "from_sha": "93036150063380c7ef20856c8ada8c8f7998894e4fb71f09f759ab7d2d7315ec",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_iron_shovel_xjwjcgrbw/SM_xjwjcgrbw_tier_2/StaticMeshes/SM_SM_xjwjcgrbw_tier_2.uasset",
+      "to_sha": "93036150063380c7ef20856c8ada8c8f7998894e4fb71f09f759ab7d2d7315ec",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/MI_quarry_limestone_rocks_ubqwdheda.uasset": {
+      "from_sha": "54af5549564978ebecd002666a1d4dce10e232c782d9d5445cfaae48c0aa8955",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/MI_quarry_limestone_rocks_ubqwdheda.uasset",
+      "to_sha": "54af5549564978ebecd002666a1d4dce10e232c782d9d5445cfaae48c0aa8955",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_B.uasset": {
+      "from_sha": "ac9ad44f312f74dcb13aea43d52145ef1506dd6ddb075ebca5f8ae1bccce70fe",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_B.uasset",
+      "to_sha": "ac9ad44f312f74dcb13aea43d52145ef1506dd6ddb075ebca5f8ae1bccce70fe",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_N.uasset": {
+      "from_sha": "a88353eb70226e71774b026c84970cdb36fed8d4f5c488c5d63a5ce315c875f1",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_N.uasset",
+      "to_sha": "a88353eb70226e71774b026c84970cdb36fed8d4f5c488c5d63a5ce315c875f1",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_ORM.uasset": {
+      "from_sha": "be545eb18a3d2d0835feedf24abb63e542d00c2d9ec5955b1dac56dfe03e88f9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/T_ubqwdheda_ORM.uasset",
+      "to_sha": "be545eb18a3d2d0835feedf24abb63e542d00c2d9ec5955b1dac56dfe03e88f9",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/ubqwdheda_tier_2/StaticMeshes/SM_ubqwdheda_tier_2.uasset": {
+      "from_sha": "8f7c635faee025cb52edae5e8567fb4fb43465eb51335aa0861f3d71b5863d73",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rocks_ubqwdheda/ubqwdheda_tier_2/StaticMeshes/SM_ubqwdheda_tier_2.uasset",
+      "to_sha": "8f7c635faee025cb52edae5e8567fb4fb43465eb51335aa0861f3d71b5863d73",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/MI_quarry_limestone_rubble_ubxbejwda.uasset": {
+      "from_sha": "0a32ef9dc90ebd038c33ff2a970831ea64d405295390694d4cd2a4e3b161ae5f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/MI_quarry_limestone_rubble_ubxbejwda.uasset",
+      "to_sha": "0a32ef9dc90ebd038c33ff2a970831ea64d405295390694d4cd2a4e3b161ae5f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_B.uasset": {
+      "from_sha": "0c131eb5b0be679f7bdd1e80cfa4cdc0ab1ed449f8eae979d75f97031ffb6c3c",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_B.uasset",
+      "to_sha": "0c131eb5b0be679f7bdd1e80cfa4cdc0ab1ed449f8eae979d75f97031ffb6c3c",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_N.uasset": {
+      "from_sha": "025dacd1880d8d8889828600958d55da84fc7deb033a6cc066d93298252524f3",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_N.uasset",
+      "to_sha": "025dacd1880d8d8889828600958d55da84fc7deb033a6cc066d93298252524f3",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_ORM.uasset": {
+      "from_sha": "4b9f97cd8b398aa7dd8bc3f80ebabd6f48c4627d6b14cd846f728b301b17d595",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/T_ubxbejwda_ORM.uasset",
+      "to_sha": "4b9f97cd8b398aa7dd8bc3f80ebabd6f48c4627d6b14cd846f728b301b17d595",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/ubxbejwda_tier_2/StaticMeshes/SM_ubxbejwda_tier_2.uasset": {
+      "from_sha": "5e4637d26c766303d13ef74b3bdbb8f5660f5bebf5518832acb64cb8f2fa89f6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_rubble_ubxbejwda/ubxbejwda_tier_2/StaticMeshes/SM_ubxbejwda_tier_2.uasset",
+      "to_sha": "5e4637d26c766303d13ef74b3bdbb8f5660f5bebf5518832acb64cb8f2fa89f6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/MI_quarry_limestone_slab_a_ub3rcjzda.uasset": {
+      "from_sha": "76264f22cd977fc9136dd12a38759e455dee909a90cca4ef2723b2f3e0ebeb47",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/MI_quarry_limestone_slab_a_ub3rcjzda.uasset",
+      "to_sha": "76264f22cd977fc9136dd12a38759e455dee909a90cca4ef2723b2f3e0ebeb47",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_B.uasset": {
+      "from_sha": "c5d4327b5bab19c2d3d798350fd24b6c93f7c0234c3b2d6c502411e8d15589ab",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_B.uasset",
+      "to_sha": "c5d4327b5bab19c2d3d798350fd24b6c93f7c0234c3b2d6c502411e8d15589ab",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_N.uasset": {
+      "from_sha": "18f12f8a525fb732b23ec9f73e854f613c1a42165010523ab5fd4fc0d6b6026f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_N.uasset",
+      "to_sha": "18f12f8a525fb732b23ec9f73e854f613c1a42165010523ab5fd4fc0d6b6026f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_ORM.uasset": {
+      "from_sha": "ae9de5f2c7ff1a14688b789d2f5e9458cd5529defe7b6812c6b9582e33aa3020",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/T_ub3rcjzda_ORM.uasset",
+      "to_sha": "ae9de5f2c7ff1a14688b789d2f5e9458cd5529defe7b6812c6b9582e33aa3020",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/ub3rcjzda_tier_2/StaticMeshes/SM_ub3rcjzda_tier_2.uasset": {
+      "from_sha": "c1b89448b350fb041fe17f144af972d7ceb3442ac8e247e13d76cf0f96d2dbbc",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_a_ub3rcjzda/ub3rcjzda_tier_2/StaticMeshes/SM_ub3rcjzda_tier_2.uasset",
+      "to_sha": "c1b89448b350fb041fe17f144af972d7ceb3442ac8e247e13d76cf0f96d2dbbc",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/MI_quarry_limestone_slab_b_ubvtce1da.uasset": {
+      "from_sha": "e120a963c5ac763001bb762e1715a2b3da2156bc05d3dd3808e9bcb95b34050b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/MI_quarry_limestone_slab_b_ubvtce1da.uasset",
+      "to_sha": "e120a963c5ac763001bb762e1715a2b3da2156bc05d3dd3808e9bcb95b34050b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_B.uasset": {
+      "from_sha": "75fb5edb9faef6b2225501798bd4c5730aa95389df0354a2983566d2add11542",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_B.uasset",
+      "to_sha": "75fb5edb9faef6b2225501798bd4c5730aa95389df0354a2983566d2add11542",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_N.uasset": {
+      "from_sha": "70412d7dcb611f5fd5baaac355cc06eaa69feb59c059eacf3d5f37babd05304d",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_N.uasset",
+      "to_sha": "70412d7dcb611f5fd5baaac355cc06eaa69feb59c059eacf3d5f37babd05304d",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_ORM.uasset": {
+      "from_sha": "359eedf28b98432b2daa97cff7af29ee78ef446ab19fbed069e84c1836ac7223",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/T_ubvtce1da_ORM.uasset",
+      "to_sha": "359eedf28b98432b2daa97cff7af29ee78ef446ab19fbed069e84c1836ac7223",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/ubvtce1da_tier_2/StaticMeshes/SM_ubvtce1da_tier_2.uasset": {
+      "from_sha": "7cfa33cfa348e8b258c79fe3a18633ba3c77625fd5c6dd4904e948ec9d906ff5",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_limestone_slab_b_ubvtce1da/ubvtce1da_tier_2/StaticMeshes/SM_ubvtce1da_tier_2.uasset",
+      "to_sha": "7cfa33cfa348e8b258c79fe3a18633ba3c77625fd5c6dd4904e948ec9d906ff5",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/MI_quarry_mason_mallet_tlsnaaviw.uasset": {
+      "from_sha": "83d60bc1675b1ea4cff2c92a0cb688e051bb864ebe37272ab8a25ab561e2c8a9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/MI_quarry_mason_mallet_tlsnaaviw.uasset",
+      "to_sha": "83d60bc1675b1ea4cff2c92a0cb688e051bb864ebe37272ab8a25ab561e2c8a9",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_B.uasset": {
+      "from_sha": "dd371cce0c12ee9469daf9b8e649d092c5c82b60e9090d10f7e40613c413f39b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_B.uasset",
+      "to_sha": "dd371cce0c12ee9469daf9b8e649d092c5c82b60e9090d10f7e40613c413f39b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_N.uasset": {
+      "from_sha": "1c1dd8323141b28c6796e8da82d4a38236524736c6aa7f5f0e2a739d06a49700",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_N.uasset",
+      "to_sha": "1c1dd8323141b28c6796e8da82d4a38236524736c6aa7f5f0e2a739d06a49700",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_ORM.uasset": {
+      "from_sha": "77119efe8aa201add00232e4c658f7578724316b321861a4054f379e5eceb926",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/T_tlsnaaviw_ORM.uasset",
+      "to_sha": "77119efe8aa201add00232e4c658f7578724316b321861a4054f379e5eceb926",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/SM_tlsnaaviw_tier_2/StaticMeshes/SM_SM_tlsnaaviw_tier_2.uasset": {
+      "from_sha": "81ddf83c9c97fcc8a20aa1c7ce03008716b44239d36bc2d427f73ed8f515eb98",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_mason_mallet_tlsnaaviw/SM_tlsnaaviw_tier_2/StaticMeshes/SM_SM_tlsnaaviw_tier_2.uasset",
+      "to_sha": "81ddf83c9c97fcc8a20aa1c7ce03008716b44239d36bc2d427f73ed8f515eb98",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/MI_quarry_prybar_xh2kcdc.uasset": {
+      "from_sha": "b4db43733639c3d78bcaac6f273282b64e7c254ddbf99cbd39662a78e4e731e4",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/MI_quarry_prybar_xh2kcdc.uasset",
+      "to_sha": "b4db43733639c3d78bcaac6f273282b64e7c254ddbf99cbd39662a78e4e731e4",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_B.uasset": {
+      "from_sha": "46ce2e669076a8723e2b4e60dcfb2b464472cad0efba1be6c6f50f7e194f154d",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_B.uasset",
+      "to_sha": "46ce2e669076a8723e2b4e60dcfb2b464472cad0efba1be6c6f50f7e194f154d",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_N.uasset": {
+      "from_sha": "616b2aa4d776a11c00393dffed5243c2cf69e00935f4974a7f1169c9eca0f1ef",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_N.uasset",
+      "to_sha": "616b2aa4d776a11c00393dffed5243c2cf69e00935f4974a7f1169c9eca0f1ef",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_ORM.uasset": {
+      "from_sha": "7391fbf3caa1baf107bf2a335fe19780f716ccabf96d8baf3398296d6d9e32b6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/T_xh2kcdc_ORM.uasset",
+      "to_sha": "7391fbf3caa1baf107bf2a335fe19780f716ccabf96d8baf3398296d6d9e32b6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/SM_xh2kcdc_tier_2/StaticMeshes/SM_SM_xh2kcdc_tier_2.uasset": {
+      "from_sha": "da01e3ac1cfcf55b5ff94d42c41553a52dd714184ec3e09711cd93c44d42d54f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_prybar_xh2kcdc/SM_xh2kcdc_tier_2/StaticMeshes/SM_SM_xh2kcdc_tier_2.uasset",
+      "to_sha": "da01e3ac1cfcf55b5ff94d42c41553a52dd714184ec3e09711cd93c44d42d54f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/MI_quarry_rope_coil_vhnmee2s.uasset": {
+      "from_sha": "c60b2818a951150461625decec937d95a6cf118b39223291b398ff049d09a894",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/MI_quarry_rope_coil_vhnmee2s.uasset",
+      "to_sha": "c60b2818a951150461625decec937d95a6cf118b39223291b398ff049d09a894",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_B.uasset": {
+      "from_sha": "71b32b55ed990968345c9af21a161ed4c6e68ecdfe8705507999981ad3bce864",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_B.uasset",
+      "to_sha": "71b32b55ed990968345c9af21a161ed4c6e68ecdfe8705507999981ad3bce864",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_N.uasset": {
+      "from_sha": "9279d59fa59200dd1b64c81971e847b91e6c05635a62d20472bc2f817bcbbc30",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_N.uasset",
+      "to_sha": "9279d59fa59200dd1b64c81971e847b91e6c05635a62d20472bc2f817bcbbc30",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_ORM.uasset": {
+      "from_sha": "eb36bf656aa7f3a1e7d710f8d2981a38c66a92c2a9e627fda19f7b9eb8f8e010",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/T_vhnmee2s_ORM.uasset",
+      "to_sha": "eb36bf656aa7f3a1e7d710f8d2981a38c66a92c2a9e627fda19f7b9eb8f8e010",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/vhnmee2s_tier_2/StaticMeshes/SM_vhnmee2s_tier_2.uasset": {
+      "from_sha": "9e18edf778011d21bdd0c9fb23801d4a82fe4d8604d933b485b91c851f8d438a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_rope_coil_vhnmee2s/vhnmee2s_tier_2/StaticMeshes/SM_vhnmee2s_tier_2.uasset",
+      "to_sha": "9e18edf778011d21bdd0c9fb23801d4a82fe4d8604d933b485b91c851f8d438a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/MI_quarry_stone_step_xjvkccl.uasset": {
+      "from_sha": "fda8df62ba1d255e47827d5c6f5504b8e505282ebc2b62508af5c225b1eaaa90",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/MI_quarry_stone_step_xjvkccl.uasset",
+      "to_sha": "fda8df62ba1d255e47827d5c6f5504b8e505282ebc2b62508af5c225b1eaaa90",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_B.uasset": {
+      "from_sha": "6eee919bb7b1cb51006cbf144f76df43ccb4adfedcad8f81174a67966b16266a",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_B.uasset",
+      "to_sha": "6eee919bb7b1cb51006cbf144f76df43ccb4adfedcad8f81174a67966b16266a",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_N.uasset": {
+      "from_sha": "85151df288f5ad91c2f11eaf5ef6438a2ba8db3775e6ecb0c5fad8da636d4bac",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_N.uasset",
+      "to_sha": "85151df288f5ad91c2f11eaf5ef6438a2ba8db3775e6ecb0c5fad8da636d4bac",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_ORM.uasset": {
+      "from_sha": "4146d01bad994ca9c57ff17ade00a5b4eeb2d547a849fa77fc310f37bffaa2f1",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/T_xjvkccl_ORM.uasset",
+      "to_sha": "4146d01bad994ca9c57ff17ade00a5b4eeb2d547a849fa77fc310f37bffaa2f1",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/SM_xjvkccl_tier_2/StaticMeshes/SM_SM_xjvkccl_tier_2.uasset": {
+      "from_sha": "a459e641aa2c6f42c9abf58baa0bd1b8cf4df9f108154c150d2601656a90ea24",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_stone_step_xjvkccl/SM_xjvkccl_tier_2/StaticMeshes/SM_SM_xjvkccl_tier_2.uasset",
+      "to_sha": "a459e641aa2c6f42c9abf58baa0bd1b8cf4df9f108154c150d2601656a90ea24",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/MI_quarry_wall_block_xjxhfcs.uasset": {
+      "from_sha": "37a2e8bb34cbea01d63eb137aaebc25be2442f47e7bb5105e57a259ad42bc6d0",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/MI_quarry_wall_block_xjxhfcs.uasset",
+      "to_sha": "37a2e8bb34cbea01d63eb137aaebc25be2442f47e7bb5105e57a259ad42bc6d0",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_B.uasset": {
+      "from_sha": "3730066a50b5e4d6cbe8d9bcc7029a788dd33037fd94b4586d00738440cd21c6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_B.uasset",
+      "to_sha": "3730066a50b5e4d6cbe8d9bcc7029a788dd33037fd94b4586d00738440cd21c6",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_N.uasset": {
+      "from_sha": "4ca6201791ce051d84ca5001622cb071946f12ef42b5a201d72e063a575ab6ff",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_N.uasset",
+      "to_sha": "4ca6201791ce051d84ca5001622cb071946f12ef42b5a201d72e063a575ab6ff",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_ORM.uasset": {
+      "from_sha": "fbcf65cc787aeacfe2228c579f65197d086a384658032c476a82d56a88f10739",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/T_xjxhfcs_ORM.uasset",
+      "to_sha": "fbcf65cc787aeacfe2228c579f65197d086a384658032c476a82d56a88f10739",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/SM_xjxhfcs_tier_2/StaticMeshes/SM_SM_xjxhfcs_tier_2.uasset": {
+      "from_sha": "4d8e0e2c978d9f154176a2439d18e4fa3ef11b70f631cd6610ca69c2b578ef5d",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wall_block_xjxhfcs/SM_xjxhfcs_tier_2/StaticMeshes/SM_SM_xjxhfcs_tier_2.uasset",
+      "to_sha": "4d8e0e2c978d9f154176a2439d18e4fa3ef11b70f631cd6610ca69c2b578ef5d",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/MI_quarry_wheelbarrow_xkskddt.uasset": {
+      "from_sha": "1bf4e272a25f0eb9c7c695a537b99e2905498d3687c7c601b1b4ac9a7db8d502",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/MI_quarry_wheelbarrow_xkskddt.uasset",
+      "to_sha": "1bf4e272a25f0eb9c7c695a537b99e2905498d3687c7c601b1b4ac9a7db8d502",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_B.uasset": {
+      "from_sha": "002f155ea118b1449db66556d05a5b8113758e49e973016a304ec39b2ef599c3",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_B.uasset",
+      "to_sha": "002f155ea118b1449db66556d05a5b8113758e49e973016a304ec39b2ef599c3",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_N.uasset": {
+      "from_sha": "55337cf738903a5f0359704f3db82c156868583a3186281804eb27a326df8cf5",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_N.uasset",
+      "to_sha": "55337cf738903a5f0359704f3db82c156868583a3186281804eb27a326df8cf5",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_ORM.uasset": {
+      "from_sha": "ee9e836ac7fa1ee8ec35e1198337a8f7f3f5121cdc4eaa436973967a61cf48ee",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/T_xkskddt_ORM.uasset",
+      "to_sha": "ee9e836ac7fa1ee8ec35e1198337a8f7f3f5121cdc4eaa436973967a61cf48ee",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_000.uasset": {
+      "from_sha": "81cc611d1e8e91a1b0a4ab9960affaf4d93fc4b5602d8a6a1fd73fb80fe90260",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_000.uasset",
+      "to_sha": "81cc611d1e8e91a1b0a4ab9960affaf4d93fc4b5602d8a6a1fd73fb80fe90260",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_001.uasset": {
+      "from_sha": "fe82dafdc36f3c524c6d662bf32d625a7edcff1e596dfbe9ea11ad8d3c455ff4",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wheelbarrow_xkskddt/SM_xkskddt_tier_2/StaticMeshes/xkskddt_LOD0_TIER2_001.uasset",
+      "to_sha": "fe82dafdc36f3c524c6d662bf32d625a7edcff1e596dfbe9ea11ad8d3c455ff4",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/MI_quarry_wood_bucket_ubupeirfa.uasset": {
+      "from_sha": "a91c5e5beb73d40da78405dcf2e6ad4ece7a200a2ae5e762a4c88faad43e2813",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/MI_quarry_wood_bucket_ubupeirfa.uasset",
+      "to_sha": "a91c5e5beb73d40da78405dcf2e6ad4ece7a200a2ae5e762a4c88faad43e2813",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_B.uasset": {
+      "from_sha": "caef1bfe2d72253717ad842007f389eed4baa1a6dc89285283a15999ad8350a8",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_B.uasset",
+      "to_sha": "caef1bfe2d72253717ad842007f389eed4baa1a6dc89285283a15999ad8350a8",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_N.uasset": {
+      "from_sha": "8fd1eb8880d6cd718496081a758ea3cf1da53505ad27bd668d90c61718f4595f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_N.uasset",
+      "to_sha": "8fd1eb8880d6cd718496081a758ea3cf1da53505ad27bd668d90c61718f4595f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_ORM.uasset": {
+      "from_sha": "c571fef77f1913436982caf7edc44a46032d43dbcb619ada7b732a7a04f31919",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/T_ubupeirfa_ORM.uasset",
+      "to_sha": "c571fef77f1913436982caf7edc44a46032d43dbcb619ada7b732a7a04f31919",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/ubupeirfa_tier_2/StaticMeshes/SM_ubupeirfa_tier_2.uasset": {
+      "from_sha": "fb752ae2aa0e0fb35c8974819c9603a6542ad3a257dc9c28b934b2a8752b3fab",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Props/quarry_wood_bucket_ubupeirfa/ubupeirfa_tier_2/StaticMeshes/SM_ubupeirfa_tier_2.uasset",
+      "to_sha": "fb752ae2aa0e0fb35c8974819c9603a6542ad3a257dc9c28b934b2a8752b3fab",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampFencePanel_Ruined.uasset": {
+      "from_sha": "7f000cf804914b5b8919ee8098f7076a612b344f833ea4fb703a642dea547760",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampFencePanel_Ruined.uasset",
+      "to_sha": "7f000cf804914b5b8919ee8098f7076a612b344f833ea4fb703a642dea547760",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampGateArch_Ruined.uasset": {
+      "from_sha": "53756e19458f47d4d774bddda980aea0f2b98d058d9659764946bcbdf5dd031b",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CampGateArch_Ruined.uasset",
+      "to_sha": "53756e19458f47d4d774bddda980aea0f2b98d058d9659764946bcbdf5dd031b",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CliffScaffold_Ruined.uasset": {
+      "from_sha": "b6f0ae2c5888de392225009b7dcb6a14d386c23f7408afd63515c00480d5cc4d",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_CliffScaffold_Ruined.uasset",
+      "to_sha": "1a6519dca2ddb8d8d23f974a5ac510dcb167801a12a004b8a60971e157bdd47b",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_HeavyDerrick_Ruined.uasset": {
+      "from_sha": "fe56755aeb277263b710b4700d664424de06b9b2f1f231b845b12c9ca42c0576",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_HeavyDerrick_Ruined.uasset",
+      "to_sha": "ab8db92f46a34630a51b3089bf419ab430c9d5b1f353d7fdd9a86a9e9b7f207b",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_MasonWorkshop_Ruined.uasset": {
+      "from_sha": "8ea191524609581ba40e5ee5f6fb25d0fb191109220ce3cb325ea7cfc66a59a9",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_MasonWorkshop_Ruined.uasset",
+      "to_sha": "7027418c3c6624ad4c8a41dc1068ab799c0064edf9311cbd834b64177fb1be4f",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileA.uasset": {
+      "from_sha": "bf1de1d736770d6f3be691c862b0e845a19f0a4191775af67491e14d3737a5e4",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileA.uasset",
+      "to_sha": "bf1de1d736770d6f3be691c862b0e845a19f0a4191775af67491e14d3737a5e4",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileB.uasset": {
+      "from_sha": "eb3f609a968ebbd9493bf836ec02d50f579c21c8bea7312b31035a4745af004d",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_StoneRubblePileB.uasset",
+      "to_sha": "eb3f609a968ebbd9493bf836ec02d50f579c21c8bea7312b31035a4745af004d",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_WorkerShelter_Ruined.uasset": {
+      "from_sha": "1a3eecf7e84c16536877ab47e15fe119e7004080f8068c475e3751ef9dba1971",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Ruined/SM_QRY_WorkerShelter_Ruined.uasset",
+      "to_sha": "fc8f4f11ce1f97a7962d19b4408ece48d320d3f4102512e31355203f13a7a922",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.uasset": {
+      "from_sha": "d668a2c7e6a955473312e9c2dfebc51bde97ce7f16b400367c69c130aa5b71a7",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_CarriedStoneBlock.uasset",
+      "to_sha": "d668a2c7e6a955473312e9c2dfebc51bde97ce7f16b400367c69c130aa5b71a7",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.uasset": {
+      "from_sha": "a4200b2fc57d4d6725cf9bebbe8b3bf71a9224fecc204d97c91983cbee4c650f",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonChisel.uasset",
+      "to_sha": "a4200b2fc57d4d6725cf9bebbe8b3bf71a9224fecc204d97c91983cbee4c650f",
+      "status": "same"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.uasset": {
+      "from_sha": "c1c29c064f55924fa348e34a815ab41bb23bcee588b24468ae50b1594188dda6",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_MasonHammer.uasset",
+      "to_sha": "22c94581de51ab7d3f689ba619f6442ede6e7d46c6baf300bf081a5181b00c76",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.uasset": {
+      "from_sha": "02a2d56d5222f1246c7ee4dc99dac6d07d1fc60e3b95ea82943c094311f76d0c",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_Chassis.uasset",
+      "to_sha": "87e0362ee3743037c708c774ca87244772c83e3a5650265d92fd6b71d9e1319a",
+      "status": "superseded"
+    },
+    "FData/ArtProduction/HillsForestPath/QuarryCamp-R1/Release/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.uasset": {
+      "from_sha": "bdc8286916bff942f1cde8df62b4300195a2759b19af555a42a6931131de1f79",
+      "use": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/Quarry/Transport/SM_QRY_StoneWagon_StoneLoad.uasset",
+      "to_sha": "f5a228cc0cd5c633c2b8f90b4d436902ba956ed0a1cf09ca6e232d38de30893c",
+      "status": "superseded"
+    }
+  },
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SceneRetirement/checkout.py QUARRY NEW_LABEL",
+  "runtime": false
+}

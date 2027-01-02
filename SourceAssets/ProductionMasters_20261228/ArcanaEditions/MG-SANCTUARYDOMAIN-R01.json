@@ -1,0 +1,21 @@
+{
+  "id": "MG-SANCTUARYDOMAIN-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "圣辉领域魔法制作源",
+  "scope": "sanctuaryDomain · 圣光系 · 8 个专精节点。复用现役表、脚本、图标、表现和音效，逐技能生成制作入口及公共挂接关系。保留 ArcaneV3、金色法阵、多层粒子和来源图。",
+  "base": "ArcanaRetirement-20270101-1345 / SANCTUARYDOMAIN",
+  "group": "Magic",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/README.md": "89221a66167fe778e0721db44995d204006f38ea7e47ac48abd720eabdf1e00b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py": "1f5a7f3a995a36d2368a0aff9270e789068d063798313d080c4037cd80c481d1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/craft.py": "ae9648ec7879c43d7aa18244f8a917b3d77b9d5f64d5cf95624f1d114f25dc05",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/sources.json": "c15941365d969057e37335a37f27fd6547ea15ee429b58acac1c8fd97d41766b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "9f75f731a452c4e83ccb51e6a15bf46b29050fa5e8847fe5ce3324890fb7c46a",
+  "inputs": "6ce326ae012d55097932ecf738c7079759539562828ee2c275e78d54ed9013ac",
+  "records": 56,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MG-SANCTUARYDOMAIN-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set."
+}

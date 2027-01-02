@@ -1,0 +1,548 @@
+{
+  "id": "ENV-FOREST-R01",
+  "dataRoot": "F:/FPSGAMEData",
+  "packages": {
+    "WorldGeneration/TemperateHills/Atmosphere20261110/MPC_ForestWind.uasset": {
+      "sha256": "4005b9e8b9bdcffb2683aa566ab507fb0100545ec46834cbbeca61f16f7e5e3a",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Atmosphere20261110/DA_ForestDynamicWind.uasset": {
+      "sha256": "ff044d6884dfed54961a0452d2319bcd232910cf87d3289c2c71bd852cba46a1",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/PCG_BlackPoplar.uasset": {
+      "sha256": "9b54f1df7c71e188ab0db7c3322d55e4b72f336863675cbd873d66b73082b96e",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/PCG_HillsShrubs.uasset": {
+      "sha256": "595d926d3f7c255acd0127ceb64bf1535cb0d5c40c86e68f488456875711c5b1",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/Atmosphere20261110/M_ForestShrubWind.uasset": {
+      "sha256": "93ccea9a2f5809bf89adcd788f53d678c34bd594fc708e5a8ffa34f37f16bd92",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json",
+        "SourceAssets/TemperateShrubWindFix20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Common_Hazel_Bark_01.uasset": {
+      "sha256": "baea417a78168540c11f5631295bfacfc6df83696109f4c9cda6d2bc2ffcdec3",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json",
+        "SourceAssets/TemperateShrubWindFix20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Common_Hazel_Foliage_01.uasset": {
+      "sha256": "303bd9b2e9ac15be00089d7748d40c22d73e1a86b8452dd5ddee7a76783055bc",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json",
+        "SourceAssets/TemperateShrubWindFix20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/MI_ValleyLowFog.uasset": {
+      "sha256": "98c4c7ba3be4d54f6eccb9006e33e3b2b5eb783c9654c0069902657b120dbf52",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/DA_TemperateHillsStreaming.uasset": {
+      "sha256": "76717c1838a8569510e4bd40346227f711b66f41f0368b803e8f37ebca6c95c2",
+      "receipts": [
+        "SourceAssets/TemperateForestAtmosphere20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json",
+        "SourceAssets/TemperateSpeciesCuration20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_ForestFloor_BaseColor.uasset": {
+      "sha256": "0495d974c149af24ea41b97dafb55c7081c05e218ac09389d2a0ec0fb9f32865",
+      "receipts": [
+        "SourceAssets/TemperateForestComposition20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_ForestFloor_Normal.uasset": {
+      "sha256": "3a38022410577c44569684bbaf4083141e85e9c4680be010452c2e1564a3b3f4",
+      "receipts": [
+        "SourceAssets/TemperateForestComposition20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_ForestFloor_ARH.uasset": {
+      "sha256": "c1d50ad30340ba437a5953daab2fb141d1c74494d800610a86f69f2c139a561b",
+      "receipts": [
+        "SourceAssets/TemperateForestComposition20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/M_TemperateGround.uasset": {
+      "sha256": "8de1b4e580bc4fdbeec871f45c3855bd3d9d4551f040ae98bfeceb713c2d2f05",
+      "receipts": [
+        "SourceAssets/TemperateForestComposition20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/PebbleShore/M_PebbleShoreGround.uasset": {
+      "sha256": "2d9293520bf45d1fb1ad49e63f706c8dcc04992459b523eb1f0f41e1197c5d13",
+      "receipts": [
+        "SourceAssets/TemperateForestComposition20261110/Receipts/assets.json",
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/M_ForestPCG.uasset": {
+      "sha256": "d68f65acbb473cf7060ef364f466743a50c0dea698564eb7568c73d3131d5c2c",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_European_Beech_Bark_01_C.uasset": {
+      "sha256": "a1ee508aa072e6cfa57dc7ded7cc18f6a8ad665746fb761d3bc5d98c89513a9e",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_European_Beech_Bark_01_NAH.uasset": {
+      "sha256": "62cab4ee973f7eecf0def521b43fc2a5e40f8edc644e332145a33efe2d5c9f11",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_European_Beech_Bark_01.uasset": {
+      "sha256": "a9552d8895f99d8109d368fa8af42f3583e24a889b83bc49aa4f4a578e2dc7fd",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_European_Beech_Foliage_01_CA.uasset": {
+      "sha256": "8e115d77a92ac453cdf9d59c3270da8f54f9aab49f97e30a0b4372c0910df130",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_European_Beech_Foliage_01_NT.uasset": {
+      "sha256": "01b9e248bc0f7cf80e9467b4bf23ee6f355b2703c02fc289ea459ea2972db3a2",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_European_Beech_Foliage_01.uasset": {
+      "sha256": "463eb594ae7b7b93e5771eddcf481723fb9c38a8699bb235254897aaa9abc669",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Common_Hazel_Bark_01_C.uasset": {
+      "sha256": "09ba0092f443c1457ee3a8fbc4c2bead18a05621521ce27ed69b784c4c1755ea",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Common_Hazel_Bark_01_NAH.uasset": {
+      "sha256": "3ef9e248e96dd865f3035e4fec5ddeb19392bcd4087cb6247ebd02dae8912e29",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Common_Hazel_Foliage_01_CA.uasset": {
+      "sha256": "0f34b1b9f9fc6c0f9978b5c3f29b93dbdce58181958df2bd2751705ed4a96a4f",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Common_Hazel_Foliage_01_NT.uasset": {
+      "sha256": "64c08b6dbdca189bc317b0d59a24f6a3eb5b60f4565e3b6ea1427487ed8c441f",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_A.uasset": {
+      "sha256": "0049113df224d8ce1792310937408f052cadb8b69ff8be4b4ea0e1ac6b905a8e",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_B.uasset": {
+      "sha256": "e2f83790207d17862038f6b724d744503a2c6d1fbd08c63a24196b7ab08485d3",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_C.uasset": {
+      "sha256": "4f3049691ec65009beb0846ba45efb57ad51c63cb91fcbd893fc7848b8c43e3b",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_D.uasset": {
+      "sha256": "2160755bdb4970053b0900cbb5d5da8d359618dbfd4a48b0ff1a48f5c06adc55",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_A.uasset": {
+      "sha256": "2197420cd618e0b7427069ca3b6715db4c1e70d4437cc68dcd7f4fb4b0a1c59b",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_B.uasset": {
+      "sha256": "d02b6d88ad3eae8fd8381e848b4de5ee1db3e0483849fb4559584ab1ce71beab",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_C.uasset": {
+      "sha256": "64ed10ae01335b523b02d1f23f8068cd58b7c63ed7ca091cb165a0e3d326d0bc",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_D.uasset": {
+      "sha256": "ae7f778b71ac5e7a91f84a8487a24dcc545f3d349df3d68980f598ddac874639",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Up_B.uasset": {
+      "sha256": "461c87c5766a742129c7f8fe7f51bcd414135f3f6c2430ebec0c0438d658441a",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_A.uasset": {
+      "sha256": "d844d126c7ee9558262b5e002e057b88aac12b85236ce7800f8b52776c57ac6b",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Up_A.uasset": {
+      "sha256": "a192efcbbcaadeedeb566496f315c148e6bcbee33637f4ad561711c7d8413730",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Dead_A.uasset": {
+      "sha256": "712b46116f4231d4109b4301fac2e9e0aedb19a5540a16d323b90dcc0852674d",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Nut_A.uasset": {
+      "sha256": "44eeb28f405bc18021b14bdcf24fb6123db507fe98af22f71326f5ad897092bb",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_B.uasset": {
+      "sha256": "38a3bbf7ecc3117d5536546d8b932140b06ec9c529f55cf97210fde69c4d24b6",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_C.uasset": {
+      "sha256": "66220f7d67ffaa2de65f0f91121627abf7cb307a2b23cfe4575fe5bdde8c3f77",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Dead_B.uasset": {
+      "sha256": "7bf3e4a19f30b9211641d5331aaf0a72424e84e1647a659e633da9a18295b3dd",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_CH_Branch_Bent_A.uasset": {
+      "sha256": "e378704d7eef703ce8bb182d1fe7f112e4f4dcddf047b48b8587345ab76f7365",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_A.uasset": {
+      "sha256": "21c443d3f94f348d93f1528e834568d38ad3dfb4972a1b2a6dc12efc48980b63",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_B.uasset": {
+      "sha256": "dc5b411d992d10613eeeefb4d2c8bcd5eca781b81cd0c004018b6cdf25b39c75",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_C.uasset": {
+      "sha256": "72eb7306373e3d87f931d69766d95b38a9b5c3416aaafc753bcdcc6a918ce28f",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_020.uasset": {
+      "sha256": "dc46c144f2606843b2dadeedcf5ec60870636a14c253243d8bf48212fdadbe97",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_010.uasset": {
+      "sha256": "88a26ec68be9c7c5b40257b22060c719ec5d7d881e95ae7665791bac9d2d1052",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_004.uasset": {
+      "sha256": "a42baaba888535d30c4e580e69d4e2a6fe835e39bd0252e1bd33c5d7d5f2579a",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_009.uasset": {
+      "sha256": "1ea369c99497fcca8c82241575801b2c316db81721dc07cc85cc97a942746f81",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_000.uasset": {
+      "sha256": "351c9996b4d0bfb591cc51e4a552100621a819d82a14d236cc8a0a91d6ae3edc",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_011.uasset": {
+      "sha256": "2d60106cea85f71b15274ad78e1c22d148af0bdd6eba342743a86acccc13a669",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_013.uasset": {
+      "sha256": "07f08be21a384a701b05b3ee0cfbafe2e1f0fa4007cde4f263058ba6921a98e7",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_002.uasset": {
+      "sha256": "72ce0779e1e431a6e8cf1eb9c88917efd1eae273fcdc05939f26e4c809c9f1aa",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_005.uasset": {
+      "sha256": "72931ac37c6857075fff0f538192c5f502688258d5088ae7f4752e2ab50ec54d",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_018.uasset": {
+      "sha256": "825ab56c5c90d3cde27b3f38cd640195cb1bc826a0638ca7548adebd924dc782",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_019.uasset": {
+      "sha256": "430bef90503f647ee27200bea362b96c01587987a7cb7c93a13176feaf7c36c4",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Hazel_BrLeaf_012.uasset": {
+      "sha256": "3f5148da985781ad6bb7a7436a58cfcb8404e7bee95ea9415bcaa501b5fb0469",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_D.uasset": {
+      "sha256": "db30b98429f0d3008d1067e5ea684a60aadb57da337c9201574acb460299dbd1",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Beech_BeechBranch02.uasset": {
+      "sha256": "b9b65dc7e372be4a93a2b5e489da28f9600b6f47ffeb465aef8aa7754509e3d3",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Beech_BeechBranch01.uasset": {
+      "sha256": "30aec8be0495336eefef030220c665c90038e2f9e3b8e702edefab4854b2cc58",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Part_Beech_BeechBranch03.uasset": {
+      "sha256": "fd4c05cc301f41508f564da8c6c7be75c59468f8791102f2197ef076149b89f6",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_BeechBackdrop_A.uasset": {
+      "sha256": "83d349c917bfa2295058f71afe763eca248746e9b3ef3d7ccc3ebd337804d8dc",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_BeechBackdrop_B.uasset": {
+      "sha256": "52bf47e0354bfc52d6438992e50c69293e032049e827b5479f566627ac474a5e",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/assets.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Bracken_Fern_01_CA.uasset": {
+      "sha256": "b788046dee3ef4fea933c6e7375dfe3cba091fbddb182cde016f247638aa2a64",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Textures/T_Bracken_Fern_01_NT.uasset": {
+      "sha256": "c93e555d6803127d8539355d0ad0204fa2cb99402d8da3755b5399aa4edf54dc",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Bracken_Fern_01.uasset": {
+      "sha256": "aa40c5bd690bec6abeaeb807c8fdd653cba2bea28a782df9762030d39b30c872",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_A.uasset": {
+      "sha256": "81bdc407618aec7bd86a695310929dceb2b1188976dbf5e48e01f9216b4f3ec2",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_B.uasset": {
+      "sha256": "90764a6a090eb2b45f4465c779e0fae00e32ceb651ecc809243cba2c5a1e925a",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_C.uasset": {
+      "sha256": "dd1c6b9608f0b6ab2f2c4ee0027c3e330cc5bd599cd7b279d2337567f6cc881d",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    },
+    "WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_D.uasset": {
+      "sha256": "73ef9032d053d6ee6899b32bc5aa0da8404851fc931adb6155f962ff300c8417",
+      "receipts": [
+        "SourceAssets/TemperateForestSpecies20261110/Receipts/ferns.json"
+      ]
+    }
+  },
+  "cullingEndpoints": {
+    "meshes": {
+      "/Game/WorldGeneration/TemperateHills/SK_BlackPoplarPCG_A": "0ccc0f2a0964f3c228c76cf68e6f44905d01a07816cf2eb0a802b853cf21cb07",
+      "/Game/WorldGeneration/TemperateHills/SK_BlackPoplarPCG_B": "875c4eae98fa00486177402c37c7f4489ad4947e7ad019e6bd9a0696afd6ee3c",
+      "/Game/WorldGeneration/TemperateHills/SK_BlackPoplarPCG_C": "7ffc7c4cb6a107350580882ebe82e093aa88e6cf15f1a2849fa624bdf707c820",
+      "/Game/WorldGeneration/TemperateHills/SK_BlackPoplarPCG_D": "acbfad5bbdec3c0be1a5f954119878cd73b88fc57f6b8dfb6e7d00a6ebbb9a89",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_A": "0049113df224d8ce1792310937408f052cadb8b69ff8be4b4ea0e1ac6b905a8e",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_B": "e2f83790207d17862038f6b724d744503a2c6d1fbd08c63a24196b7ab08485d3",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_C": "4f3049691ec65009beb0846ba45efb57ad51c63cb91fcbd893fc7848b8c43e3b",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_Beech_D": "2160755bdb4970053b0900cbb5d5da8d359618dbfd4a48b0ff1a48f5c06adc55",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_A": "2197420cd618e0b7427069ca3b6715db4c1e70d4437cc68dcd7f4fb4b0a1c59b",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_B": "d02b6d88ad3eae8fd8381e848b4de5ee1db3e0483849fb4559584ab1ce71beab",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_C": "64ed10ae01335b523b02d1f23f8068cd58b7c63ed7ca091cb165a0e3d326d0bc",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BeechSapling_D": "ae7f778b71ac5e7a91f84a8487a24dcc545f3d349df3d68980f598ddac874639",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_A": "81bdc407618aec7bd86a695310929dceb2b1188976dbf5e48e01f9216b4f3ec2",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_B": "90764a6a090eb2b45f4465c779e0fae00e32ceb651ecc809243cba2c5a1e925a",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_C": "dd1c6b9608f0b6ab2f2c4ee0027c3e330cc5bd599cd7b279d2337567f6cc881d",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SK_BrackenFern_D": "73ef9032d053d6ee6899b32bc5aa0da8404851fc931adb6155f962ff300c8417",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_A": "21c443d3f94f348d93f1528e834568d38ad3dfb4972a1b2a6dc12efc48980b63",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_B": "dc5b411d992d10613eeeefb4d2c8bcd5eca781b81cd0c004018b6cdf25b39c75",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_C": "72eb7306373e3d87f931d69766d95b38a9b5c3416aaafc753bcdcc6a918ce28f",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Meshes/SM_Hazel_D": "db30b98429f0d3008d1067e5ea684a60aadb57da337c9201574acb460299dbd1",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_lowGrass_01_02_SM": "4ba1ef735e0b0e92525a146cf3c06636833db29e13203364c6f48de5b9ba7d6b",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_lowGrass_02_02_SM": "871906ae5d1dbfffe657f71748c0cc35ea6f3cd421aeedc1c4d370e09ec1330d",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_lowGrass_04_03_SM": "99c00e3a7b2b5a6588e525a335cdbc04344773b4b82b0b7e97ec3137e277750e",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_lowGrass_08_02_SM": "8a75211aa0f41857d22601634c915a13e1e8d64736105129d56e724915269213",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_lowGrass_09_02_SM": "b99961a919656c214888cedd0372595def969455621e52788eb903c91f525b2f",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_01_08_mesh": "8c66488d96299a1f31a6d7a25986733a042afd2463a43fb9a8f792adb79c60ff",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_03_08_mesh": "d415d3af306a7e81a7c66110f8d774771cf0f8c0e2ae5ca6545bd3d2de080aee",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_05_03_mesh": "df55d614fbcb2a5047d77a5228c849c21814271de4f8fc2fc82677e33f6ef366",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_07_01_mesh": "ccae3426b722e487debd5bc19c9b61e897ecebecf800fb750605f11b26c0404e",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_09_02_mesh": "70bcf17087ae40f04effb3b1f7bd4781d7bccbe4ada3442d546ad5cdc7ff1373",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_11_02_mesh": "f45fd9ec2932eb515a2314df4b73fb39fc14b0e825bde6c90a7fb7f4ff50872e",
+      "/Game/WorldGeneration/TemperateHills/Grass/SM_Meadow_grass_12_05_mesh": "8d82daa048a48bc7ca1f65aa126c3dcb09f813e73ce5bf36b665ccf4950f0c3b",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_01_01": "ea5aa0fb6f34286ec59b159724c3e219e0b749925f23605f48d483e21a929a72",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_02_01": "99ab744658fa504cca7fe439e6cec3af32372670c79c30db35c6448b2f3b74a5",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_03_01": "19bc17b066c5cf30a23f347a74658c37c6e8cfef55a3b0dfb29ab9862f5cad8e",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_04_01": "ffb404ae80da782b5abc98801a1db6fb758d58293edb5087e203f01c85430050",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_05_01": "b0f1227508bee0eb318c096d99813c07c8b116bea21f2176faf94a8969736893",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_06_01": "0485d6af26e2ae745935740e58f6a229b3a5ce130b05e4b58ebd85e9d44ef438",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_07_01": "e6cf39c46690e1f4cdc19c5309975e92ff644f92b0c58344c9e8e4a5f96db1bb",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_08_01": "dc2fac9f59c4e4a160499bdfd5971d76cf1ffdc804b5a6cd04800f699a27f7f7",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_09_01": "c522fc667a0009e393a5a3679832f07442d4fa95362c1163efab92c7557e8909",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_10_01": "0dbcd95a8acab818c7829c9c3f1b9d7d01c3de20164f6933e7c6b73824034855",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_11_01": "6deaf4b3380475c557dba78a9c3d548f2943a6648e04902f469aaad6e3c36542",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_12_01": "d972a9cbadff259ce802111f86b631ce644468a8eec26808d16ed02038c6cb1b",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_13_01": "61b205d45c444aea145971c6b8d19f60a74512fc25696c06da1792241d6eab43",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_14_01": "62e641b72d0aa3e95e8f548dcb60b014e5b55f21a3fbc53b07c8e9616142b9cb",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_15_01": "a075b464c80bd614e208eeb24a920971d979edb38f61301a26748a53ca67b2cc",
+      "/Game/PN_FoliageCollection/Meshes/flowerMesh/flower_16_01": "066e7592d4875d121ebcced1de4ba4a184b2672ed73ff2e0523aa292e842426d"
+    },
+    "materials": {
+      "/Game/WorldGeneration/TemperateHills/MI_BlackPoplarPCG_Bark": "fc412e5c5981330d82a38af9ad70cb8528adc140fd975ac55712d9f1fd36cb15",
+      "/Game/WorldGeneration/TemperateHills/M_BlackPoplarPCG": "11a11e2efe5c743c6684af9f7840feab1efe8f808b3f15ed47331e707973e1e7",
+      "/Game/WorldGeneration/TemperateHills/MI_BlackPoplarPCG_Foliage": "c565ec9d5029ca4fbbd912eff7c7ed526ea33cde9d06d28486c35014a627c415",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_European_Beech_Bark_01": "a9552d8895f99d8109d368fa8af42f3583e24a889b83bc49aa4f4a578e2dc7fd",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/M_ForestPCG": "d68f65acbb473cf7060ef364f466743a50c0dea698564eb7568c73d3131d5c2c",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_European_Beech_Foliage_01": "463eb594ae7b7b93e5771eddcf481723fb9c38a8699bb235254897aaa9abc669",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Bracken_Fern_01": "aa40c5bd690bec6abeaeb807c8fdd653cba2bea28a782df9762030d39b30c872",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Common_Hazel_Bark_01": "baea417a78168540c11f5631295bfacfc6df83696109f4c9cda6d2bc2ffcdec3",
+      "/Game/WorldGeneration/TemperateHills/Atmosphere20261110/M_ForestShrubWind": "93ccea9a2f5809bf89adcd788f53d678c34bd594fc708e5a8ffa34f37f16bd92",
+      "/Game/WorldGeneration/TemperateHills/ForestSpecies20261110/Materials/MI_Common_Hazel_Foliage_01": "303bd9b2e9ac15be00089d7748d40c22d73e1a86b8452dd5ddee7a76783055bc",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_lowGrass_01_02_Mat": "5dc0f4069ef5646c85f2f9b17be3ad06d81bc940f103837479c6e39a3d2e417f",
+      "/Game/WorldGeneration/TemperateHills/Grass/M_TemperateMeadow": "c39840b83089ee04e3f0f14a737ca7f25fb083dbdab262c0b60424abddbfa01f",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_lowGrass_02_02_Mat": "7c7fdf8eb42bd4854e85cf73734d5074c897503a7c0b8fee77e84481c8bb8af3",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_lowGrass_04_03_Mat": "cd590a981725bb9644fb7f54e9cf75c11a219cea2bd70ab665b9715a94e22f41",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_lowGrass_08_02_Mat": "480b8565d44ce21991ac5377fdc6054a93dc41be66f53a7f6aace2fdf35f37ff",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_lowGrass_09_02_Mat": "d7cd9bbca9f4dc23efdc182037af9e56f9296495ef2410011ef44d1492be2529",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_01_08_Mat": "e207fecc5e0bad7fd7dea8a5b7b704e32c44c5a71e9c2575853655d3baf78345",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_03_08_Mat": "cda566e5d8def431fd3337f2ef211fd9bae59b12e9edd1f4a2cc7cc845c2968f",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_05_03_Mat": "0062645524d99b1b0d3fd18cdffb9c53daf251aedbc8bff4f151636553032fe2",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_07_01_Mat": "54ac87c35611a75204ffa77e1318015d4c078e18b13fa4b8b8930a350c26c5c9",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_09_02_Mat": "8665363895502e500a457c51bc5210abef1fe277a84b7ca133c276784b0a42eb",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_11_02_Mat": "dbe9e81f65285589e31462abca37cd0402fa31b6be4ff890eb23cfcd560047ce",
+      "/Game/WorldGeneration/TemperateHills/Grass/MI_Meadow_grass_12_05_Mat": "202de10965437fa095983a9469513eb8ba7fc4bb9451878277606a8feff5bdfd",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_01_01_Mat": "8a63b23729143b678c3dccf7b22273c38eb0da7b214b6ec1f832378ead750021",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/MA_Flowers": "f9a33ffaed6a49b8b053c9e209c05ca829df9f2e2341a24f4c6c243302b85b7f",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_02_01_Mat": "d23695d204afa9d0bd32b651c77512f87204586da976a62dab1dd23bb64aa3d9",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_03_01_Mat": "7519ccb652eb085a656c8385745b45c3bb177a4432ccdb0498da64a4d253a839",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_04_01_Mat": "68877b5a8899d64d530a158200116979d3162827fd8cf1a4b18394ca53dd62c6",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_05_01_Mat": "0d0fddfd95f6bccff712661719db357d718c7d87af106f566a5ba1e7a88cd1d1",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_06_01_Mat": "a60aa00f2aec0ab7e8768ccb93cd0c1a81bdb13070dd2b2cc91c9fe9839eadef",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_07_01_Mat": "310b8104525fe87f6e3271da18fff8f8dee93ff20c9129df1b9ce3048d27d4c8",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_08_01_Mat": "54cba3edd541c92cf69fe82f192dc4335bf675784b9ceb0a9796d298acbb2647",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_09_01_Mat": "6513736f8efad5effb4dfcc9b4d271ae6220ce8f30e9c9bb1bf3059b78c59c53",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_10_01_Mat": "95b36fa1e58f81885e866a5cb977d889948a59853a2273580e9ac783d964961c",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_11_01_Mat": "ea06c248411299e48467f2af53bfdde54d7a066403363b468eff586db630aa6b",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_12_01_Mat": "11ded63c1c4227f7585829d5e7cbb5939d8b339a2a15c0b8408fa99e73bfeb53",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_13_01_Mat": "57f2bae5f1a09c3ed9a3199c5c7acdab95d863c4523738490bb4503a33fbb259",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_14_01_Mat": "3b77abfbcde7cd2428eb175307625a43e9db1d9baa6b79bfc31216540505da16",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_15_01_Mat": "483076b83c81492ab954ec2106e405dd3924231853be66d751e663653e22873c",
+      "/Game/PN_FoliageCollection/Materials/flowerMaterials/FlowerMaterials/flower_16_01_Mat": "8c6bc2b450d7ee84acd00cd3780797ff5b6cc871a46010f809cad227ba9454ee"
+    },
+    "graphs": {
+      "/Game/WorldGeneration/TemperateHills/PCG_BlackPoplar": "9b54f1df7c71e188ab0db7c3322d55e4b72f336863675cbd873d66b73082b96e",
+      "/Game/WorldGeneration/TemperateHills/PCG_HillsRocks": "c7a40c438931f743a05676e38f38f8e2141a8909a1915c5f46772c83a858d08a",
+      "/Game/WorldGeneration/TemperateHills/PCG_HillsShrubs": "595d926d3f7c255acd0127ceb64bf1535cb0d5c40c86e68f488456875711c5b1",
+      "/Game/WorldGeneration/TemperateHills/PCG_HillsGrass": "8fd89762a33e69a94016aa979dcdd5cb64a064af85757fec9aa423cfa60599ac"
+    }
+  },
+  "helpers": {
+    "SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+    "FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f"
+  },
+  "reference": "6091862a6549cacc4766f52fe356e99c86ca463749e976ea1911ce6c2ae8fb6a"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "MG-ICON-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "魔法旧图标退役与定稿复建",
+  "scope": "只处理 11 种有前版的魔法共 18 个 Previous 文件。用 Selected 定稿重建 256 像素图，对照归一化回执及当前导入包，保留同目录其他技能与武器图标。",
+  "base": "ArcanaRetirement-20270101-1345 / ICON",
+  "group": "Magic",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/README.md": "89221a66167fe778e0721db44995d204006f38ea7e47ac48abd720eabdf1e00b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/branch.py": "1f5a7f3a995a36d2368a0aff9270e789068d063798313d080c4037cd80c481d1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/craft.py": "ae9648ec7879c43d7aa18244f8a917b3d77b9d5f64d5cf95624f1d114f25dc05",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Magic/sources.json": "c15941365d969057e37335a37f27fd6547ea15ee429b58acac1c8fd97d41766b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "563ea14233032a7e1d92c9debbbb31d1e0a9369402d804f17775837fa1b9dd26",
+  "inputs": "828d66562d85fd236be5d4fc37412bf7a587b0357a229104776490fd8120037a",
+  "records": 41,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MG-ICON-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set."
+}

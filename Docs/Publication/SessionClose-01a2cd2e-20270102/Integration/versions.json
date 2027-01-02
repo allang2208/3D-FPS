@@ -1,0 +1,33 @@
+[
+  {
+    "patch": "leaf-vault-vfx.patch",
+    "file": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "sha256Before": "8569d7989065e0c61eb860029c88e92e56805af2bbe491fa70086afa6c0575c3",
+    "sha256After": "49d4bef3a25adf8298cf27214acf3cf6defa710f89903a0d1e89baa4c46f73fb",
+    "sha256BeforeLF": "f29f79a0549d1d7977efd8b3de457ca7755c7f3ac6eabfa72d153941cbf0eb2a",
+    "sha256AfterLF": "4d1499727d5da35c8a970183d218d6776a62a9c3d950f31ee1b3bf7a5ad5cd7d"
+  },
+  {
+    "patch": "vault-authority.patch",
+    "file": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.h",
+    "sha256Before": "f8bee94e56123a82b9e5a67584532df6960472ac9552ad423604686006c938d4",
+    "sha256After": "5ce912f1db9f5275c6fd0dc58c9d0b00074e802d1c0e53485a9c7492bba6548d",
+    "sha256BeforeLF": "f8bee94e56123a82b9e5a67584532df6960472ac9552ad423604686006c938d4",
+    "sha256AfterLF": "5ce912f1db9f5275c6fd0dc58c9d0b00074e802d1c0e53485a9c7492bba6548d"
+  },
+  {
+    "patch": "vault-authority.patch",
+    "file": "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "sha256Before": "974b57674668aaa7b55afef4d833766ccf30f06defeca5fbece1dd18c6eccb97",
+    "sha256After": "874e0f0c3a530080922784fbfc69fa51f8d878e75c279da3f105f868db1e1c00",
+    "sha256BeforeLF": "457803b1a1e4a3a394ddf8e02d38a3eb52e31bd8b96a2dd4c40f65d84815fe9b",
+    "sha256AfterLF": "709b1a397b5d508de5a31a5521ccf8a4f869a621d9cc6abcf00be50fc37d057f"
+  },
+  {
+    "patch": "arm-c2662.patch",
+    "file": "Source/FPSGAME/Characters/FPSArmJointCorrectiveComponent.cpp",
+    "sha256Before": "66c0b4108267e24cc50a7a220f9c392ca23886c9ccd28a93f7399083308fbc79",
+    "sha256After": "1a6b81a997e55c723762c30d612ed96a075b5085e03db267f4e32a6d20923087",
+    "line": 55
+  }
+]

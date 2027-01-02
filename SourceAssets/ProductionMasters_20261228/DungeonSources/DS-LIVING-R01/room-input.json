@@ -1,0 +1,3251 @@
+{
+  "modules": [
+    {
+      "id": "StaffDormitory",
+      "cells": [
+        {
+          "min": [
+            -1414,
+            -1014,
+            -35.0
+          ],
+          "max": [
+            1414,
+            1014,
+            480.0
+          ]
+        },
+        {
+          "min": [
+            -1600,
+            -214,
+            -35.0
+          ],
+          "max": [
+            -1400,
+            214,
+            370.0
+          ]
+        },
+        {
+          "min": [
+            1400,
+            -214,
+            -35.0
+          ],
+          "max": [
+            1600,
+            214,
+            370.0
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            -950.0,
+            550.0,
+            320.15000009536743
+          ],
+          "role": "path",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -50.0,
+            550.0,
+            320.15000009536743
+          ],
+          "role": "key",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            900.0,
+            550.0,
+            320.15000009536743
+          ],
+          "role": "path",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -950.0,
+            -550.0,
+            320.15000009536743
+          ],
+          "role": "path",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -50.0,
+            -550.0,
+            320.15000009536743
+          ],
+          "role": "key",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            900.0,
+            -550.0,
+            320.15000009536743
+          ],
+          "role": "path",
+          "intensity": 169.0,
+          "color": [
+            0.9495,
+            0.8,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -1000.0,
+            0.0,
+            413.15000009536743
+          ],
+          "role": "path",
+          "intensity": 204.0,
+          "color": [
+            0.8095,
+            0.8435,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.0,
+            413.15000009536743
+          ],
+          "role": "path",
+          "intensity": 204.0,
+          "color": [
+            0.8095,
+            0.8435,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            1000.0,
+            0.0,
+            413.15000009536743
+          ],
+          "role": "path",
+          "intensity": 204.0,
+          "color": [
+            0.8095,
+            0.8435,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            -1500.0,
+            0.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 54.6,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        },
+        {
+          "position": [
+            1500.0,
+            0.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 54.6,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        }
+      ],
+      "runtime_actors": [
+        {
+          "saturation": 0.9,
+          "type": "post_process"
+        },
+        {
+          "id": "Atmosphere.StaffDormitory.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Staff"
+        },
+        {
+          "id": "Atmosphere.StaffDormitory.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.StaffDormitory.Line0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Line"
+        },
+        {
+          "id": "Atmosphere.StaffDormitory.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.StaffDormitory.Wear2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Realism.StaffDormitory.JointLeak0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakDry"
+        },
+        {
+          "id": "Realism.StaffDormitory.JointLeak1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakFaint"
+        },
+        {
+          "id": "Realism.StaffDormitory.ConcreteSpall0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Realism.StaffDormitory.JointLeak2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakDry"
+        },
+        {
+          "id": "Realism.StaffDormitory.ConcreteSpall1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Completion.StaffDormitory.Mount0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        },
+        {
+          "id": "Completion.StaffDormitory.FloorContact0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Floors",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Dry.MI_Architecture_Staff_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_Dormitory_FloorFinish_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_WornNavyCarpet.MI_WornNavyCarpet"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Roof",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Walls",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Dry.MI_Architecture_Staff_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/IntactTilesV4/Meshes/SM_Staff_Dormitory_Tiles_V4",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Frames",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Paving",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Services",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_BedroomCeilings",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Dormitory_Signs_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Dormitory_Beams",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy0_V4",
+          "position": [
+            -1074.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy3_V4",
+          "position": [
+            -826.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy2_V4",
+          "position": [
+            -174.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy1_V4",
+          "position": [
+            74.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy1_V4",
+          "position": [
+            776.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy0_V4",
+          "position": [
+            1024.0,
+            852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy3_V4",
+          "position": [
+            -1074.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy2_V4",
+          "position": [
+            -826.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy2_V4",
+          "position": [
+            -174.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy1_V4",
+          "position": [
+            74.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy0_V4",
+          "position": [
+            776.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BunkBedMessy3_V4",
+          "position": [
+            1024.0,
+            -852.9999999999999,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Noticeboard_V6",
+          "position": [
+            -250.0,
+            -178.7,
+            120.0
+          ],
+          "materials": [
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_WaterDispenser_V5",
+          "position": [
+            1180.0,
+            165.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -950.0,
+            550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -50.0,
+            550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            900.0,
+            550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -950.0,
+            -550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -50.0,
+            -550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            900.0,
+            -550.0,
+            328.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -1000,
+            0,
+            421.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            0,
+            0,
+            421.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1000,
+            0,
+            421.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -1500,
+            0,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1500,
+            0,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_StaffDormitory_CarpetEdges_V4",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_WornNavyCarpet.MI_WornNavyCarpet",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            -552.5,
+            748.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            -635.5,
+            748.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            -447.49999999999994,
+            730.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            -364.49999999999994,
+            730.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            1347.5000000000002,
+            748.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            1264.5000000000002,
+            748.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            -1347.5000000000002,
+            -730.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            -1264.5000000000002,
+            -730.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            347.5,
+            -748.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            264.5,
+            -748.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Desk",
+          "position": [
+            452.50000000000006,
+            -730.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            535.5,
+            -730.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            1190.0,
+            -864.0,
+            7.62939453125e-06
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            1190.0,
+            -937.0,
+            3.0000076293945312
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentCompactBody",
+          "position": [
+            -1210.0,
+            -864.0,
+            340.00000381469727
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentCompactLeaf",
+          "position": [
+            -1268.5,
+            -864.0,
+            208.00000381469727
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            364.095,
+            493.575,
+            2.788
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            349.114,
+            528.897,
+            3.088
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentService",
+          "position": [
+            415.5,
+            -360.0,
+            135.0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentFilterTray",
+          "position": [
+            472.0,
+            -305.0,
+            0.05
+          ]
+        }
+      ],
+      "side_sockets": []
+    },
+    {
+      "id": "StaffChangingShowers",
+      "cells": [
+        {
+          "min": [
+            -1214,
+            -1114,
+            -35.0
+          ],
+          "max": [
+            1214,
+            1114,
+            490.00000000000006
+          ]
+        },
+        {
+          "min": [
+            -1400,
+            -214,
+            -35.0
+          ],
+          "max": [
+            -1200,
+            214,
+            370.0
+          ]
+        },
+        {
+          "min": [
+            1200,
+            -214,
+            -35.0
+          ],
+          "max": [
+            1400,
+            214,
+            370.0
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            -800.0,
+            0.0,
+            423.1500000953675
+          ],
+          "role": "path",
+          "intensity": 144.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            0.0,
+            0.0,
+            423.1500000953675
+          ],
+          "role": "path",
+          "intensity": 144.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            800.0,
+            0.0,
+            423.1500000953675
+          ],
+          "role": "path",
+          "intensity": 144.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            -700.0,
+            -600.0,
+            423.1500000953675
+          ],
+          "role": "key",
+          "intensity": 252.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            500.0,
+            -600.0,
+            423.1500000953675
+          ],
+          "role": "path",
+          "intensity": 252.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            -700.0,
+            500.0,
+            423.1500000953675
+          ],
+          "role": "key",
+          "intensity": 252.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            500.0,
+            500.0,
+            423.1500000953675
+          ],
+          "role": "path",
+          "intensity": 252.0,
+          "color": [
+            0.7605,
+            0.826,
+            0.8235
+          ]
+        },
+        {
+          "position": [
+            -1300.0,
+            0.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 52.0,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        },
+        {
+          "position": [
+            1300.0,
+            0.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 52.0,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        }
+      ],
+      "runtime_actors": [
+        {
+          "saturation": 0.9,
+          "type": "post_process"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Staff"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Line0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Line"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Water1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Water"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Water2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Water"
+        },
+        {
+          "id": "Atmosphere.StaffChangingShowers.Wear2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Realism.StaffChangingShowers.JointLeak0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakDamp"
+        },
+        {
+          "id": "Realism.StaffChangingShowers.JointLeak1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakFaint"
+        },
+        {
+          "id": "Realism.StaffChangingShowers.ConcreteSpall0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Realism.StaffChangingShowers.JointLeak2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakDamp"
+        },
+        {
+          "id": "Realism.StaffChangingShowers.ConcreteSpall1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_DamageAged"
+        },
+        {
+          "id": "Completion.StaffChangingShowers.Mount0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRoomFinish20261108/Materials/MI_RepairContact"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ChangingShowers_Floors_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Damp.MI_Architecture_Staff_Damp",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ChangingShowers_FloorFinish_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_CeramicFloor_Detailed.MI_CeramicFloor_Detailed",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Roof",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Walls",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Damp.MI_Architecture_Staff_Damp"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/IntactTilesV4/Meshes/SM_Staff_ChangingShowers_Tiles_V4",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Frames",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Paving",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Damp"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Services",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_ShowerHardware",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_WetThresholds",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_ChangingShowers_Signs_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ChangingShowers_WetGrout_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingShowers_Beams",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Damp"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            -750.0,
+            -580.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            -750.0,
+            -815.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            0,
+            -580.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            0,
+            -815.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            750.0,
+            -580.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_ChangingBench",
+          "position": [
+            750.0,
+            -815.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            -980.0000000000001,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            -980.0000000000001,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            -590.0,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            -590.0,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            -200.0,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            -200.0,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            190.0,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            190.0,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            580.0,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            580.0,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ShowerFittings_V3",
+          "position": [
+            969.9999999999999,
+            1080.4,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_FloorDrain_V3",
+          "position": [
+            969.9999999999999,
+            800.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeInner.MI_Aged_MI_PipeInner",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_WashBasin_V4",
+          "position": [
+            -540.0,
+            -220.7,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4",
+          "position": [
+            -540.0,
+            -204.0,
+            131.5
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_WashBasin_V4",
+          "position": [
+            -240.0,
+            -220.7,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4",
+          "position": [
+            -240.0,
+            -204.0,
+            131.5
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_WashBasin_V4",
+          "position": [
+            240.0,
+            -220.7,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4",
+          "position": [
+            240.0,
+            -204.0,
+            131.5
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_WashBasin_V4",
+          "position": [
+            540.0,
+            -220.7,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4",
+          "position": [
+            540.0,
+            -204.0,
+            131.5
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_LaundryBasket_V5",
+          "position": [
+            1100,
+            -320.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_TowelRack_V3",
+          "position": [
+            -1174.4,
+            -650.0,
+            75.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Noticeboard_V6",
+          "position": [
+            -200,
+            -158.7,
+            114.99999999999999
+          ],
+          "materials": [
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -800,
+            0,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            0,
+            0,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            800,
+            0,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -700,
+            -600,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            500,
+            -600,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -700,
+            500,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            500,
+            500,
+            431.00000000000006
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -1300,
+            0,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1300,
+            0,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_ChangingShowers_WaterServices_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            -530.0,
+            -964.0,
+            0.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            -603.0,
+            -964.0,
+            3.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentBody",
+          "position": [
+            190.0,
+            -964.0,
+            460.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentLeaf",
+          "position": [
+            112.0,
+            -964.0,
+            284.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            -875.032,
+            213.806,
+            2.248
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            -914.175,
+            211.174,
+            2.759
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityRealism20261108/Meshes/SM_ConcreteRubble",
+          "position": [
+            -867.2,
+            242.771,
+            2.582
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/FacilityCompletion20261109/Meshes/SM_VentService",
+          "position": [
+            -379.49993896484375,
+            900.0,
+            135.0
+          ]
+        }
+      ],
+      "side_sockets": []
+    },
+    {
+      "id": "StaffRecreation",
+      "cells": [
+        {
+          "min": [
+            -1514,
+            -814,
+            -35.0
+          ],
+          "max": [
+            1514,
+            1214,
+            580.0
+          ]
+        },
+        {
+          "min": [
+            -1514,
+            -1214,
+            -35.0
+          ],
+          "max": [
+            914,
+            -786,
+            580.0
+          ]
+        },
+        {
+          "min": [
+            -1700,
+            386,
+            -35.0
+          ],
+          "max": [
+            -1500,
+            814,
+            370.0
+          ]
+        },
+        {
+          "min": [
+            1500,
+            386,
+            -35.0
+          ],
+          "max": [
+            1700,
+            814,
+            370.0
+          ]
+        },
+        {
+          "min": [
+            886,
+            -1214,
+            0
+          ],
+          "max": [
+            1514,
+            -786,
+            550
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "position": [
+            -800.0,
+            600.0,
+            513.1500000953674
+          ],
+          "role": "path",
+          "intensity": 252.0,
+          "color": [
+            0.785,
+            0.84,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            200.0,
+            600.0,
+            513.1500000953674
+          ],
+          "role": "path",
+          "intensity": 252.0,
+          "color": [
+            0.785,
+            0.84,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            1100.0,
+            600.0,
+            513.1500000953674
+          ],
+          "role": "path",
+          "intensity": 252.0,
+          "color": [
+            0.785,
+            0.84,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            -600.0,
+            0.0,
+            513.1500000953674
+          ],
+          "role": "key",
+          "intensity": 396.0,
+          "color": [
+            0.785,
+            0.84,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            300.0,
+            0.0,
+            513.1500000953674
+          ],
+          "role": "path",
+          "intensity": 396.0,
+          "color": [
+            0.785,
+            0.84,
+            0.8305
+          ]
+        },
+        {
+          "position": [
+            1100.0,
+            -400.0,
+            513.1500000953674
+          ],
+          "role": "key",
+          "intensity": 273.0,
+          "color": [
+            0.9425,
+            0.7965,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -900.0,
+            -800.0,
+            373.15000009536743
+          ],
+          "role": "path",
+          "intensity": 273.0,
+          "color": [
+            0.9425,
+            0.7965,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            300.0,
+            -900.0,
+            333.1500000953674
+          ],
+          "role": "path",
+          "intensity": 273.0,
+          "color": [
+            0.9425,
+            0.7965,
+            0.584
+          ]
+        },
+        {
+          "position": [
+            -1600.0,
+            600.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 57.2,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        },
+        {
+          "position": [
+            1600.0,
+            600.0,
+            309.15000009536743
+          ],
+          "role": "path",
+          "intensity": 57.2,
+          "color": [
+            0.9425,
+            0.7965,
+            0.5875
+          ]
+        },
+        {
+          "position": [
+            1220.0,
+            -1010.0,
+            328.65000009536743
+          ],
+          "role": "fill",
+          "intensity": 94.6,
+          "color": [
+            0.8095,
+            0.8505,
+            0.82
+          ]
+        }
+      ],
+      "runtime_actors": [
+        {
+          "saturation": 0.9,
+          "type": "post_process"
+        },
+        {
+          "id": "Atmosphere.StaffRecreation.Port0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Staff"
+        },
+        {
+          "id": "Atmosphere.StaffRecreation.Port1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Arrow"
+        },
+        {
+          "id": "Atmosphere.StaffRecreation.Line0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Line"
+        },
+        {
+          "id": "Atmosphere.StaffRecreation.Wear1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Atmosphere.StaffRecreation.Wear2",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityAtmosphere20261107/Materials/MI_Scuff"
+        },
+        {
+          "id": "Realism.StaffRecreation.JointLeak0",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakDry"
+        },
+        {
+          "id": "Realism.StaffRecreation.JointLeak1",
+          "type": "decal",
+          "material": "/Game/Dungeons/FacilityRealism20261108/Materials/MI_LeakFaint"
+        }
+      ],
+      "parts": [
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Floors",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Dry.MI_Architecture_Staff_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RefinementV3/Meshes/SM_Staff_Recreation_FloorFinish_V3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_WornNavyCarpet.MI_WornNavyCarpet"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Roof",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Ceiling"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Recreation_Walls_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/MI_Architecture_Staff_Dry.MI_Architecture_Staff_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Recreation_Tiles_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Recreation_Frames_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Paving",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Services",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeEnamel.MI_Aged_MI_PipeEnamel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Platforms",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_PlatformFinish",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Nosing",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_LoungeCanopy",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Columns",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_LoungeTrim",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_Beams",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Recreation_DiningCanopy",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Recreation_Signs_V6",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_TableTennis",
+          "position": [
+            270.0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BilliardTable_V4",
+          "position": [
+            -880.0000000000001,
+            25.0,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Sofa",
+          "position": [
+            -1070.0,
+            -724.0,
+            45.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Sofa",
+          "position": [
+            -680.0,
+            -724.0,
+            45.0
+          ],
+          "materials": []
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_CoffeeTable",
+          "position": [
+            -869.9999999999999,
+            -903.9999999999999,
+            45.0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Television_V4",
+          "position": [
+            -869.9999999999999,
+            -1174.0,
+            112.00000000000001
+          ],
+          "materials": [
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_Noticeboard_V6",
+          "position": [
+            409.99999999999994,
+            -1181.0,
+            125.0
+          ],
+          "materials": [
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_WaterDispenser_V5",
+          "position": [
+            1465.0,
+            -165.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_CueRack_V4",
+          "position": [
+            -1476.2,
+            110.00000000000001,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_DiningTable",
+          "position": [
+            800,
+            -300,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_DiningTable",
+          "position": [
+            1200,
+            -300,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_DiningTable",
+          "position": [
+            200,
+            -800,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_DiningTable",
+          "position": [
+            600,
+            -800,
+            0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -800,
+            600,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            200,
+            600,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1100,
+            600,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -600,
+            0,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            300,
+            0,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1100,
+            -400,
+            521.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -900,
+            -800,
+            381.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            300,
+            -900,
+            340.99999999999994
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            -1600,
+            600,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1600,
+            600,
+            317.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            ""
+          ],
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_BilliardTable_V4",
+          "position": [
+            -409.99999999999994,
+            25.0,
+            0
+          ]
+        },
+        {
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_CueRack_V4",
+          "position": [
+            -1476.2,
+            -135.0,
+            0
+          ]
+        },
+        {
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_CueRack_V4",
+          "position": [
+            -1476.2,
+            -380.0,
+            0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_StaffRecreation_CarpetEdges_V4",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_WornNavyCarpet.MI_WornNavyCarpet",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_KitchenCounterTop_V5",
+          "position": [
+            1060.0,
+            1147.0,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_TableTennisPaddle_V5",
+          "position": [
+            186.0,
+            30.0,
+            75.8
+          ],
+          "materials": [
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_PaddleBlack_V5_2e31c9b.MI_M_Staff_PaddleBlack_V5_2e31c9b",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_TableTennisPaddle_V5",
+          "position": [
+            352.0,
+            -27.0,
+            75.8
+          ],
+          "materials": [
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_PaddleBlack_V5_2e31c9b.MI_M_Staff_PaddleBlack_V5_2e31c9b",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/CoffeePolishV7/Meshes/SM_Staff_CoffeeMachine_V7",
+          "position": [
+            952.0,
+            1143.0,
+            96.0
+          ],
+          "materials": [
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_ElectricKettle_V6",
+          "position": [
+            1082.0,
+            1137.0,
+            96.0
+          ],
+          "materials": [
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/RoomDetailsV5/Meshes/SM_Staff_Toilet_V5",
+          "position": [
+            1375.0,
+            -1144.0,
+            0.3
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_WashBasin_V4",
+          "position": [
+            1030.0,
+            -1158.7,
+            0.3
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_Room_YellowPaint.MI_Aged_MI_Room_YellowPaint",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/ScenePolishV4/Meshes/SM_Staff_Mirror_V4",
+          "position": [
+            1030.0,
+            -1175.3999999999999,
+            132.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_LampFixture",
+          "position": [
+            1220.0,
+            -1010.0,
+            336.5
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "/Game/Dungeons/FacilityCompletion20261109/Materials/M_Diffuser_M_Staff_LampGlass_b908724.M_Diffuser_M_Staff_LampGlass_b908724",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_BathroomInterior_V6",
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Concrete_Dry",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_Ceramic_1d67a6d.MI_M_Staff_Ceramic_1d67a6d",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PipeCutSteel.MI_Aged_MI_PipeCutSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "",
+            "",
+            "",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_OlivePaint_d2e784d.MI_M_Staff_OlivePaint_d2e784d"
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/WallInsetV6/Meshes/SM_Staff_KettlePower_V6",
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_FreshPlastic_V5_3d8966f.MI_M_Staff_FreshPlastic_V5_3d8966f"
+          ],
+          "position": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            742.3034624671915,
+            -202.1921898218188,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            755.6798496457945,
+            -393.45539947012156,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            847.0739362986902,
+            -218.80382107682092,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            862.2273435843845,
+            -371.31507141558006,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            1150.4235974049527,
+            -183.75594988529534,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            1155.0418003943123,
+            -371.2578616220774,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            1254.5332811339877,
+            -206.95199498170663,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            1265.1976559435652,
+            -381.636796683377,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            149.5387806325779,
+            -690.1180954979394,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            143.1931711383013,
+            -886.9227098009359,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            261.5658626230674,
+            -721.8004000133551,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            248.1506309202649,
+            -892.5420800662541,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            535.311519904876,
+            -701.0107672300921,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            536.1498680418449,
+            -884.1103209717206,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            653.5952412485914,
+            -726.7862061027364,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/StaffLiving20261002/Meshes/SM_Staff_Chair",
+          "position": [
+            655.6376146657366,
+            -872.875071140674,
+            0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_PaintedSteel.MI_Aged_MI_PaintedSteel",
+            ""
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchBody",
+          "position": [
+            -1310.0,
+            976.0,
+            3.814697265625e-06
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_HatchLeaf",
+          "position": [
+            -1383.0,
+            976.0,
+            3.0000038146972656
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentBody",
+          "position": [
+            -710.0,
+            976.0,
+            550.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4"
+          ]
+        },
+        {
+          "mesh": "/Game/Dungeons/SpawnEntries20261009/Meshes/SM_Entry_VentLeaf",
+          "position": [
+            -788.0,
+            976.0,
+            374.0
+          ],
+          "materials": [
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Staff_KettleRubber_V6_0443fe4.MI_M_Staff_KettleRubber_V6_0443fe4",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_Aged_MI_BareSteel.MI_Aged_MI_BareSteel",
+            "/Game/Dungeons/FacilitySurfaceUpgrade20261108/Materials/MI_M_Reception_Teal_787d4d9.MI_M_Reception_Teal_787d4d9"
+          ]
+        }
+      ],
+      "side_sockets": []
+    }
+  ],
+  "facility_flow": {
+    "layout_bank": {}
+  }
+}

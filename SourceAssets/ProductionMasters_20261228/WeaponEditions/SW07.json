@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW07",
+  "definition": "ue_zhanmadao",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW07.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW07/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "0176ff470826ac9fa7038a9599afce6ba9314fed34d91e4f7b3cc5d18b87ef3e",
+  "result": "2904927113de07f9b90036ac706d3a65ae1143b0038e87e1db211a77f5ae9d1f",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW07",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW07/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW07"
+}

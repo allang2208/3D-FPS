@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW04",
+  "definition": "ue_highland_claymore",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW04.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW04/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "3bb079edd201e955613d1835e74f33b4551803ec096306d2179ad8f898af2d82",
+  "result": "9ead9422499aeaf338ff5c21c41830517a1e5787c1c26843f085b058276ec064",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW04",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW04/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW04"
+}

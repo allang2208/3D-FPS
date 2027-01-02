@@ -1,9 +1,16 @@
 """Retarget the locally licensed Mesh2Motion Dizzy take onto Jason, offline."""
 import json
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
 import unreal as u
 
-ROOT=Path('D:/FPS3D/FPSGAME');OUT=ROOT/'SourceAssets/PlayerStun20261006'
+ROOT=_project;OUT=ROOT/'SourceAssets/PlayerStun20261006'
 OUT.mkdir(parents=True,exist_ok=True)
 DEST='/Game/Characters/JasonPlayer20261003/Stun20261006'
 lib=u.EditorAssetLibrary;assets=u.AssetToolsHelpers.get_asset_tools()

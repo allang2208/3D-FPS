@@ -1,0 +1,185 @@
+{
+  "id": "FW-TIMBER-R01",
+  "jobs": [
+    {
+      "name": "Sections",
+      "tool": "export_sections.py",
+      "delivery": "Delivery",
+      "inputs": {
+        "MatchedTreeSections.blend": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/FellingCut/MatchedTreeSections.blend",
+          "sha256": "b8049aacad270c723cc88bb305a1a3fb904b9239ec1c432e05ec0af469db80de"
+        },
+        "export_sections.py": {
+          "host": "Project",
+          "source": "SourceAssets/ProductionMasters_20261228/FieldWorks/FW-TIMBER-R01/export_sections.py",
+          "sha256": "10f74cd3f969d0f9cd6880dcee9fa8509c6d5756d18df5c4a46f84c572cdf6ac"
+        }
+      }
+    },
+    {
+      "name": "Static",
+      "tool": "blender_bisect_tree.py",
+      "delivery": "Delivery",
+      "inputs": {
+        "Export/sources.json": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/sources.json",
+          "sha256": "d8a4de7ff8495434421696130e3ede35537289633efa8cca2ad770f5f98135c5"
+        },
+        "Export/SourceTree_EnglishOak_A.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_EnglishOak_A.fbx",
+          "sha256": "b0e4dda34cfe7935abb1b7e0907371477ed0dbb2916a2823a44ac9d16fdc7b01"
+        },
+        "Export/SourceTree_EnglishOak_B.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_EnglishOak_B.fbx",
+          "sha256": "b990d2186d483db6bfa32cdbd837f184e214582fc20ba6902c627b034b3619cf"
+        },
+        "Export/SourceTree_FieldAlder.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_FieldAlder.fbx",
+          "sha256": "390c78cf4dd469df0357af35c443630a98641b79b7d740f4ffa8fd36a991d018"
+        },
+        "Export/SourceTree_GoatWillow_A.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_GoatWillow_A.fbx",
+          "sha256": "3da752fab6c410f7c7485431f08aea2c3b2742b009c8e94c9d18677f2a729d5a"
+        },
+        "Export/SourceTree_Hornbeam_04.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_Hornbeam_04.fbx",
+          "sha256": "b4de5a46b8e73d6a67a3efc633bf7dc256af9e82026cc1dc667fa08fd9f757c6"
+        },
+        "Export/SourceTree_Hornbeam_05.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_Hornbeam_05.fbx",
+          "sha256": "612cf7ddffc008fcbe57c869de2ca49b00c3cc0f80992b7e4898141c33622c71"
+        },
+        "Export/SourceTree_PondWillow_B.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_PondWillow_B.fbx",
+          "sha256": "a84466ba7bec3c803629c107c7d9b7239374b22b5580b5a54566612e4562989a"
+        },
+        "Export/SourceTree_SilverBirch_A.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_SilverBirch_A.fbx",
+          "sha256": "78e5972c751ff467d0588f62a30507b6cd22aa2bfd4bd1a864f347aad8eac594"
+        },
+        "Export/SourceTree_SilverBirch_B.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/TreeTruncation20261203/Export/SourceTree_SilverBirch_B.fbx",
+          "sha256": "ec6573e6086fe2686c090184dfac248da29f932d5f97e8dbbba89d63d045cf5d"
+        },
+        "static_trees_manifest.json": {
+          "host": "Project",
+          "source": "Tools/HarvestTimber/static_trees_manifest.json",
+          "sha256": "4b5998a8424eaf190cd031fea82dbbdec58ff3835f5ee74e535d9db9ae498bbe"
+        },
+        "blender_bisect_tree.py": {
+          "host": "Project",
+          "source": "Tools/HarvestTimber/blender_bisect_tree.py",
+          "sha256": "b663793e61d3a8882605462e58338f5d2b2941e5d9fe27c7fc93f14dd6622b9e"
+        }
+      },
+      "species": [
+        "Hornbeam_04",
+        "Hornbeam_05",
+        "EnglishOak_A",
+        "EnglishOak_B",
+        "FieldAlder",
+        "SilverBirch_A",
+        "SilverBirch_B",
+        "GoatWillow_A",
+        "PondWillow_B"
+      ]
+    },
+    {
+      "name": "Strip",
+      "tool": "blender_bisect_tree.py",
+      "delivery": "Delivery",
+      "inputs": {
+        "Export/sources.json": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/ForestStrip-R2/Export/sources.json",
+          "sha256": "5f1ed2fc6240a4c27eb722da84e04d648d91667666c283d65fc22e1d2b725e37"
+        },
+        "Export/SourceTree_StripMaple01.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/ForestStrip-R2/Export/SourceTree_StripMaple01.fbx",
+          "sha256": "6948800308d598f59b0f7a7134601368da6388a12c304761e4e2c6352d317519"
+        },
+        "Export/SourceTree_StripMaple03.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/ForestStrip-R2/Export/SourceTree_StripMaple03.fbx",
+          "sha256": "e992f71bc09f103e5bf61e33df91daaf5cbe945d95a5de6043d22b659d275ec0"
+        },
+        "Export/SourceTree_StripPoplar01.fbx": {
+          "host": "FData",
+          "source": "ArtProduction/SourceAssets/WorldGeneration/HillsForestPath/ForestStrip-R2/Export/SourceTree_StripPoplar01.fbx",
+          "sha256": "47196b9a02a6b4d1f45a0822295a85cdf42e076a960e1d0fddb0b59adde4e726"
+        },
+        "static_trees_manifest.json": {
+          "host": "Project",
+          "source": "Tools/HarvestTimber/static_trees_manifest.json",
+          "sha256": "4b5998a8424eaf190cd031fea82dbbdec58ff3835f5ee74e535d9db9ae498bbe"
+        },
+        "blender_bisect_tree.py": {
+          "host": "Project",
+          "source": "Tools/HarvestTimber/blender_bisect_tree.py",
+          "sha256": "b663793e61d3a8882605462e58338f5d2b2941e5d9fe27c7fc93f14dd6622b9e"
+        }
+      },
+      "species": [
+        "StripMaple01",
+        "StripMaple03",
+        "StripPoplar01"
+      ]
+    },
+    {
+      "name": "Solid",
+      "tool": "export_solid.py",
+      "delivery": "SolidRepair/Delivery",
+      "inputs": {
+        "repair_solid_logs.py": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/repair_solid_logs.py",
+          "sha256": "9724b03d4d46f555a8deeb3ac808d637b646c433b6b2fd6210b6021105e9eb37"
+        },
+        "HarvestTimber_Editable.blend": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/HarvestTimber_Editable.blend",
+          "sha256": "c52090d9e0b9dbcd3d1ec5e51a138f4e274900811b33f19d51b81ad24109d8b4"
+        },
+        "Delivery/T_Poplar_BaseColor.png": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/Delivery/T_Poplar_BaseColor.png",
+          "sha256": "19bed32a77bb15d54e5ec2aa6ce0ba8f8f6339a1250c08fd48debfc949a1c1d0"
+        },
+        "Delivery/T_Poplar_ORM.png": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/Delivery/T_Poplar_ORM.png",
+          "sha256": "aa8367a68295c3f8850209c9bb536d8c726313cdb503bbb5daf4fdcc52ce411b"
+        },
+        "cut_surface_reference.png": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/cut_surface_reference.png",
+          "sha256": "1559ce43c8bc0bbf5199c3f960f5cc67fb3e6545f3aed10c64e253ab1abb4e08"
+        },
+        "Approved/SolidTimber_Editable.blend": {
+          "host": "Project",
+          "source": "SourceAssets/HarvestTimber20260913/SolidRepair/SolidTimber_Editable.blend",
+          "sha256": "084390fee173d035878dcdf31c11994fd7ed32e1c7b70f3893400e515f1e2c39"
+        },
+        "export_solid.py": {
+          "host": "Project",
+          "source": "SourceAssets/ProductionMasters_20261228/FieldWorks/FW-TIMBER-R01/export_solid.py",
+          "sha256": "dc7ecea6bb69e624932066777f80368366c5a3ca2f571e7feef15e70fac93a79"
+        }
+      }
+    }
+  ],
+  "role": "Approved editable inputs for felling sections. Do not import over current packages."
+}

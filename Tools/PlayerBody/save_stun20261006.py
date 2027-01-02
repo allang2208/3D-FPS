@@ -1,11 +1,24 @@
 """Save the Jason Dizzy loop and publish its runtime reference, without playback."""
 import json
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
 import unreal as u
 
-ROOT=Path('D:/FPS3D/FPSGAME');OUT=ROOT/'SourceAssets/PlayerStun20261006'
+ROOT=_project;OUT=ROOT/'SourceAssets/PlayerStun20261006'
 data=json.loads((OUT/'authored.json').read_text())
 dest='/Game/Characters/JasonPlayer20261003/Stun20261006/Animations';name='J_M2M_Dizzy_Loop'
+path=ROOT/'Content/ColdSteelData/player_body.json'
+before=path.read_bytes()
+cfg=json.loads(before)
+ref=dest+'/'+name+'.'+name
+if cfg['clips'].get('Reaction.Stun.Loop',ref)!=ref:
+    raise RuntimeError('Newer stun mapping is in use. Do not reinstall this take.')
 lib=u.EditorAssetLibrary
 if lib.does_asset_exist(dest+'/'+name):raise RuntimeError('Refusing to overwrite saved stun loop')
 mesh=u.load_asset(data['mesh']);factory=u.AnimSequenceFactory()
@@ -29,7 +42,8 @@ lib.set_metadata_tag(clip,'AuthoringScript','SourceAssets/PlayerStun20261006/aut
 if not lib.save_loaded_asset(clip,False):raise RuntimeError('Cannot save Jason Dizzy')
 receipt=dict(asset=clip.get_path_name(),duration=clip.get_play_length(),keys=len(frames),provenance=data['provenance'])
 (OUT/'assets-saved.json').write_text(json.dumps(receipt,indent=2))
-path=ROOT/'Content/ColdSteelData/player_body.json';cfg=json.loads(path.read_text(encoding='utf-8-sig'))
+_sys.path.insert(0,str(ROOT/'Tools/PlayerBody'))
+from config_transaction import commit
 cfg['clips']['Reaction.Stun.Loop']=clip.get_path_name()
-path.write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+commit(path,before,cfg,owned_paths=[('clips','Reaction.Stun.Loop')],producer=__file__)
 print('STUN_ASSET_SAVED '+clip.get_path_name())

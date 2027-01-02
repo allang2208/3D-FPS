@@ -1,0 +1,682 @@
+{
+  "id": "VM-DEFENSE-R01",
+  "packages": {
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighPortalGalleryEast.uasset": {
+      "sha": "57021887228061bdb6d21b75e90b336242b707e2b7f48d47609ae47c42b62c56",
+      "contract": "b491bb9b1354d411f06f482df3ef140352d7c297a74f5a4a6a4ec390d6d68c26"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighPortalGalleryWest.uasset": {
+      "sha": "927c7885dd30afb85d22283164eb04561617c78a03a48e5b6c42efc8bff57b0a",
+      "contract": "3884a2b8e7bb3eb2f12bde5abaeefa5731e0eb20064980acd9b71ef3ca5f7cf0"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWall.uasset": {
+      "sha": "1c58127acdd5f3e7b84547b01b40dcf51cbe0146709c75a745b4e693c1d751c9",
+      "contract": "169b1f4b42d1fe0cb194df7d3088fca87a4e5bd6e8f3e5853b12e4425a0f991b"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallCorner.uasset": {
+      "sha": "f6b4a575d2f101a11dae6140a3ccbec44bebaf05dab85dfbcda2625527fac948",
+      "contract": "c655c48d4aaf16f0b0ca5cc776ef66ef2d816f9361fe4ee6722bd1594496d773"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_00.uasset": {
+      "sha": "6d4c20e6d894432cdb3f60bf7984b11582dfc66afd6b41f5abce5a8fc7630fca",
+      "contract": "a8817cf09b8b16bd5ada0579cfc8b186a64c81c1d596cd336220a49a2872ad4d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_01.uasset": {
+      "sha": "6a37f1bd86380e4df99b5575f181e3383ce6eb0dde35b03ebf39d02900fc1efe",
+      "contract": "7ab1e6e3c53e40a76a78a52634c3e72273aadc0be67d70ef43207912de2ccdb7"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_02.uasset": {
+      "sha": "704c7be9a64c932024613bc60f762f73844b84f8b6ab1a021311186f117ae0c4",
+      "contract": "416c27e06f48b3f5168f31eb52e93fcd2c8d41113ae779c9337c139d990cf419"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_03.uasset": {
+      "sha": "8914c1cf6c8e8189a2629ac4af2ba5841a6c1dd1d7d49b777b9ccba9b11fb791",
+      "contract": "2209d4c7e614a5fe24473ce369731384e5454cb7321410fd6f4c7a975d311b00"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_04.uasset": {
+      "sha": "66d8bbe59bb2558bb67d8240f52b673cf9e8499caa872ff8d741d05d833ec920",
+      "contract": "933c3f05db095396cbaa8ea4c2e13f55edce8c99853707c64a8e2cc36e1c7354"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_05.uasset": {
+      "sha": "e08aa1520fa9ca06c9ec4abd4a662c81c5ee5e108c308478af9ac39836562441",
+      "contract": "722e2bc4124e210b4c2eedf5f3ad2ce8cd662f945ab2c8ee8a41c07f248a3481"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_06.uasset": {
+      "sha": "bb1e13588f465d1ea5a86f88c2cc660e27d2a19cbfc79df2982d13e74c022f9c",
+      "contract": "0733ad9bb116ff216126c9fa346b1ccc571e3422959b11964d304d4e2c39b5b5"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_07.uasset": {
+      "sha": "04449aa047d21375b07777c08635d60b8d7ba13606aeb0cedb02373ae2d410d4",
+      "contract": "2228ceb787e458a016467bcb40df4d3f439a66ce1ebe22b20fdc42a7e9ce275c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_HighWallShard_08.uasset": {
+      "sha": "514c6568d7d680994205b19bb4e91268ad6ee0f0473cd6a262d78f4ce468f54b",
+      "contract": "dd5ca99337f703a19488cca5a4db6acfb6d04a02b4ea1ed71c91a4a8903898f7"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallPierRepaired.uasset": {
+      "sha": "a984565af6628320c9df40f5715f8893dcf9224b1dfcb7981b8c67df46b42d0b",
+      "contract": "b7897699006c470628ff4a43090fdb06ff8c22da3dbeb5700a6197557b69812f"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallPierRuined.uasset": {
+      "sha": "fad0f46c607d783bacaa9cb2adb2ec9908c4c9696145c56839d688d684e33c92",
+      "contract": "21663a5c967ad8f4cd3032fe2b49e944e064185d84968ad2dfeb568100c8b45b"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRepairedA.uasset": {
+      "sha": "20483f4fd40dee2cdf65c346188f616a66cae65da6c5a0303332a49a9fe99a5c",
+      "contract": "07b6f72324c50df11d0f13efadcb0e763300c59992df6d570fbc33fa1aed4c2d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRepairedB.uasset": {
+      "sha": "af563495b901deb8088847f85f5f81874cf8316a5a74d112d5093202a2bcafdf",
+      "contract": "ff3fd768039283caef6f4c3b9690dece9e55482452a311b78c8fa5cab8f75e2f"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRuinedA.uasset": {
+      "sha": "3058d16fc8d32450b96af37eeb16a6d2f3c3d5475b9d6583214e44514c0b4ee0",
+      "contract": "3ae608a6f44c50aaf65e09bc3898563124d9b50a01f176e5768d3883489f2e73"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRuinedB.uasset": {
+      "sha": "2d22228f9824a41556fd89c6667d9f928d04000c86f4120f92065945d18c8b44",
+      "contract": "72c3b08eecd9778081cc5d3dd15ceeb54eac73814b0b937223154edbfcdfca5c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRuinedC.uasset": {
+      "sha": "12556b1ec97b06e15bfcab5c9aa54cbc5af1daebb49e531eaefa897d133392e8",
+      "contract": "1d8adfbab7a69af7f9f6ad28661843c0e5d780fe6aba6f9e02a4ad102e3373eb"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SM_VillageWallRuinedD.uasset": {
+      "sha": "43d22be24f8f1ba5220c23a51c4184172f4f217f489ab9db74385c54e5cb9b4b",
+      "contract": "c253277891e7ef6a699837d619badb44c53f24163130742203c28eac051a9ce2"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_GateReleaseHandle.uasset": {
+      "sha": "04fe76fd83cf69a440e31e3c591295a3ab340d7e451330dafb61dcde0c3b36dd",
+      "contract": "bf623edbd5462e7a26770cd17ee6a2c332990c5474c0c752e13a896aa4f9fb4a"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_GateWroughtGrilleEast.uasset": {
+      "sha": "a89c7eb16f31feeec59e1f008044d740647c90e3534241e626bb0b8bdfbefe92",
+      "contract": "497212e72b82b4c09a8adae9aa3bd31b4e97e0b00579688a9f933ca86af1b094"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_GateWroughtGrilleWest.uasset": {
+      "sha": "7db2bcbd2044646636a31ff54794e215a0494c175e9503ca9e9e0666289794cb",
+      "contract": "7aba45a9fa634493c96e6bb7d68826f7a2b48247f6c7bb71c7a56a45ae17a47d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_HighPortalGalleryEast.uasset": {
+      "sha": "ea1064c994e15bb2ce7a370b028c2bb62b4ff0ae9f9a446351b55fee19b7990a",
+      "contract": "b8a3255c7e98846d4945d70abdb8f82c8d5174418a845127bbe957f6c61c011e"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_HighPortalGalleryWest.uasset": {
+      "sha": "5cf435a40170f942140d147f762214e2cdcdfa38d9d63846c0e2cf4948b1ddde",
+      "contract": "520996e318dd3e5d7d6dbd305923c14d0f16af60aa1272c35a37b592deefe85e"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/ChapelGatehouse/SquareKeep/SM_HighWatchtower.uasset": {
+      "sha": "7ace4a608b200f35841ab08d00278ebff25c32682614bf33f4f9f59255e4052a",
+      "contract": "bf0d4fb2850cad22b5ce003d53fc53e0ef919e1e1c8e028d3d9d0ec562f51e8d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_00.uasset": {
+      "sha": "a50fbc51e50db67d964fb398233937de40ef1e1f1182ee169660da6e8b16cbeb",
+      "contract": "de3d899af0fdc08a9f7707fa04c605ced94a0505109836b4dd1d197871d090d2"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_01.uasset": {
+      "sha": "7d072d128d99431c32aeb16134ed9d1dea12f42d4446c4fb56be7591c9fdfdb3",
+      "contract": "badd8e12bf9d4d4b11eda6d36bd8c0d473c3717f56f71a37768bcb0d5ac94390"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_02.uasset": {
+      "sha": "40b41fdf6876d40ede282c20355489fa7af0f280a7aa20c78c5f8ceee3b04c6c",
+      "contract": "7095a69aae81de7c974ecd4191fa9cbb50a1b9477ebd384002d4290060dcaace"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_03.uasset": {
+      "sha": "4fcc4e615dfe43339b9b464f5489e1d4bbe588062b5d8dfff5c9decd7cc439e5",
+      "contract": "88a55fa88611e96fc8a689263601f0e49e9901288b6be7c5e151e45f0e2cd832"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_04.uasset": {
+      "sha": "c819089caf61ff7b4cce24713477205ffc6c71d958d51ccd1214f67fa678239e",
+      "contract": "a9ebcf3edbf47e00f23e727c948ec75e0e1a16dbeddf3bf097496661e6578d03"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_05.uasset": {
+      "sha": "9c03d236395b14daa4ed728f01c4f39caee39033e49acae7c649efba5d1f01df",
+      "contract": "0b68a09ebe226331226835404bc16fd40ed8c32b27424353385ec477922050ff"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_06.uasset": {
+      "sha": "ccae084fe660069d83af103d780bee9f27985d9445d8b2d37a8e90afebdb5e7b",
+      "contract": "935db2b9d02a2935eb3920d09bc8291caa5e8f9b961e9fc26ea8222b671b90ad"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_07.uasset": {
+      "sha": "f8feb510b1fbc8f2f13f239edeb5441af006ac8e2b91fbe66755bf33939113f1",
+      "contract": "7e0594f09a3d1758b7064576cf765522eec59efd14c6cd9d5277419582ca49db"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_HighWallShard_08.uasset": {
+      "sha": "54c80938b1fadc70f89c4d40c75581bdb8f5577653b63487658b29639c0c85fc",
+      "contract": "672570bd675e808b5e7571ec2e951f4fa64395bb2db253f19e33d68d5b957fa0"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_00.uasset": {
+      "sha": "f96c8b5156f769951ed961816c1aea97b101fd4f0b278f28c60ad6da0a8fc373",
+      "contract": "2a9c2a0688722d3ac4ac3b7058401586a9ea9acda954d47084b257760141133c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_01.uasset": {
+      "sha": "be670ec7b827f6aaf2991f3e3d6760ee083e813244f49993e4b2f3aff68f693b",
+      "contract": "24b9eedbefc7d70dcd364eb59989b2e8473f3d543452c09d5c42bff9d907a339"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_02.uasset": {
+      "sha": "ed588e7cf6db0ec04c0a7695743dd692e13f491a0470266f28a01fc432e5298b",
+      "contract": "9173d92132815e6ecd67d44532734bb1373b18d0e34f8a54fbb20bdfbe842809"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_03.uasset": {
+      "sha": "0e6bde395f7ecb552a4480c516a03fa11e619979fcc77b50aa2d2e9b0810d7f6",
+      "contract": "a2b5b7670168a347836fc3ea817ee5aa0cfd3eb38fdc78e554e1048d5300c84f"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_04.uasset": {
+      "sha": "c4dfaeed555cfeed757537725daf077adb21e3925b75ddb2c8aeca12b6793f10",
+      "contract": "761e7bf8f938f4c5c1ac6e8a3972b19dd505593d16509cb0c91d5babf50b101a"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_05.uasset": {
+      "sha": "1767802e5f1f9151e4279509892b1c0e35f78055f4e59da71c919b01d0f96138",
+      "contract": "e393c08fd3882578224c0257291f542310c89e3c5773debe98a51792ff126c7d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_06.uasset": {
+      "sha": "368e064c5f3c7a862c8dd355da30f8fd6b8cd1a1f26d74b2bffe990b412119c8",
+      "contract": "e8846311302c8112b6d026ace0403adea362ef61a80044d71f848ddfc179ac1f"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_07.uasset": {
+      "sha": "e5dc92ae2ebafce352ce123a020420c4130d81b1284b5cb7fae6dc3d31c96f9c",
+      "contract": "66bf1e87a8c1495521a587523ec3cdd7e7af5e32c2a688748d427f4e68b1abd7"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_08.uasset": {
+      "sha": "1d014cbc77ffda4e05782785712b33bce555258d2ee25c5a5f811e1ca52d1a48",
+      "contract": "839f8505efd2c54ae625ef8792b58677c4ceb6d6b2dc666c5af62b26b2a14181"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_09.uasset": {
+      "sha": "b6cb24c9d3ab97199ce769654b5de13d09c00b88fda1acf2177341fd049bf45b",
+      "contract": "a1076f3b9a46e2527ef99418a16e5576a0284cc5cdd5256593b69acd3dfa757b"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_10.uasset": {
+      "sha": "2057bdfd8bdb00abb6ff309c280ece3a042de0643dfaed427c411e9a22d5d463",
+      "contract": "c944d65a05a24c21914b462e5113be0580128d380aba7a5d4d1dab5a3c4a68c6"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_11.uasset": {
+      "sha": "8b5377f019b7851884c0f9ceaa53f1149d18c7513f9cb1809d49bee2321c69a8",
+      "contract": "7df47df04586b215b1cd5dc0cf8c1ac9d1fb8e3e253af5d0487ca47b3504cb44"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_12.uasset": {
+      "sha": "0d812385c4389a7d26019b53a900143031f92ab54c3334db13e88c2703a4229b",
+      "contract": "55894a5fadad7433f92445b0e911988ed8181d7393875daf19f819cd7a2ba768"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_13.uasset": {
+      "sha": "83553259e7791bbd374a5ee9365a70afd77e4372aa9eca64f48d8cb0c2f9b579",
+      "contract": "a27bf4050e758ea2507b0efb75693e94af5ed971cae19091091adc4087e513c5"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_14.uasset": {
+      "sha": "16237738281b28656b493325652683b7569190efc21b0e1b8bec19bed0fdaf7b",
+      "contract": "2f496c3d4917d962af0c31039d2bbf61bffb253664f5ce5008f60c5131759714"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_15.uasset": {
+      "sha": "356a8b9b24286290a73f461ec893ddd3ae926a92971f86fa3b64681a307c299e",
+      "contract": "48a07185335758ffd6a7be43f86e7949f334755e3f32706da10530331b85f171"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_16.uasset": {
+      "sha": "bb4fa2ff2ad64212e52e72a4ceb54fe654e943e33d1d3a9a0400ac98ccd8802e",
+      "contract": "91335c12c02edfa60c26637e2a8053cdedd4532edff06dcc38bd0f0cceda3fd0"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Fracture/SM_StairShard_17.uasset": {
+      "sha": "c9d612c86602583af87b5e416083450e4835d26dddc59d1041545c0574f5fd6e",
+      "contract": "b4a6425822a95ce762b4d9720c2bd51f1f63134abf3ffb9581787cced0bb844a"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Hoist/SM_HoistBearing.uasset": {
+      "sha": "11c92bd89c7a06617a42526089b2b51fd1697ce28d28e54ef8faff468bca75b0",
+      "contract": "76ad01cfea06865f51f08337e95861765fe754a6ee88417b6d63416dd8aab943"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Hoist/SM_HoistLink.uasset": {
+      "sha": "c4b7c673feb555b695a08c7838c5cd7d69360d747bb706516ea723c18f479bed",
+      "contract": "6ec5681daaa83dc7f03d88facb2a3c89ce1bcd2ad2c4d969c69d7f6599c35c60"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Hoist/SM_HoistSheave.uasset": {
+      "sha": "2d4f6f31b3b5ab7657ad03cec79b2d6887514491282ebd6532d38bd366b2afdf",
+      "contract": "35ebc8d28cb63e475449d0e09fb06a91017965057d182b3c932620ec397d74b5"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Hoist/SM_HoistWeight.uasset": {
+      "sha": "eb9bb8d8cc3f31998278becf2696d026a2bb4909ecc7e704a2daee5c95d020f3",
+      "contract": "494f6e3a0759983d7355dd318e8bf66dd1f416cc8f77f7aa70f8623ef1adcf6c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/SM_LightningSpireBase.uasset": {
+      "sha": "7ed15b69d44527a0c2a5ee5e3e7666606c6702d420384c00b7787fad97bb0be2",
+      "contract": "f1b988c07fd4ad46576e6ce9cd833031cae5e2eaad1864c60e72137bb0f58ea8"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/SM_LightningSpireCrystal.uasset": {
+      "sha": "bc2bef0ab9b931ef20b33798589083a0099860d1cf42a75b1a556c4260efefff",
+      "contract": "a5a0fbbe690c526d9926f5956ebf36d99d9b8e8c9419e3f06e890476549aec62"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/SM_LightningSpireMast.uasset": {
+      "sha": "b4450f8144142a06d6693653c411e0003a5ec9e55a62ccbe4bdd9b4faeaa7e19",
+      "contract": "2c132b506335745d0c3c8c7ccd769d878012abd93deb5ce552c67c9a4575c171"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/SM_LightningSpirePreview.uasset": {
+      "sha": "3310866c00f646073b081ac708c59f3705e81ebcd138f3029a094d53b020f59d",
+      "contract": "9b902573283b9e7b1709176272812965cc0f61887b2e0b89ddabc4f35ffc8633"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/LightningSpire/SM_LightningSpireRings.uasset": {
+      "sha": "a609b8180112c805487db372e6e7debcc145f25473a50e9b5df07fec506c34c4",
+      "contract": "ea047931e2f47fea6cbc23cc5bf6d6c5cfbd690a54ed557f869658820660a4f4"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/PlacementPreview/SM_StairEntrances.uasset": {
+      "sha": "a853bad6bdddbd709264103bf214fec0567a4df3a050f9faf75280e5776a3b76",
+      "contract": "b1d24e6c2c6ab08d9bf2685575b1de2932cdcb7821c449f7bef7a25360424ca5"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/PlacementPreview/SM_StoneGateEntrances.uasset": {
+      "sha": "b2f8970ff3b447ab05d6f477c5cdceb096af8b649a85a0a7fe002abc033d3096",
+      "contract": "66cb1fabf703acc93887d4386523a2f82e673f9973f197759765571a7334a341"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/PlacementPreview/SM_TowerEntrances.uasset": {
+      "sha": "31249524a1e386a79b0dfc9159e4885aec55f5904f8b3c377bdc407bbc34ee25",
+      "contract": "ecb8583f2ed7f3374e74fac1283df063076398de53e6ac7e059da9eb0dcc3e85"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/PlacementPreview/SM_WoodGateExterior.uasset": {
+      "sha": "4c36cc61c1312cd489bd5370bba71d49ab031c688a2e65d8181c70bac2d1eeeb",
+      "contract": "fab8c804477856651349733525e3ef81183f65672b72cc939c823bc8d1951bd8"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Base.uasset": {
+      "sha": "79fa6b353084e31928c997eccb2c32b7cb47f9b6c3c0fac88c7dc537ba56fa02",
+      "contract": "6dc02c66b805683194f818b7b3e5596c6f58b8905095b231addcf4edc9bd1c55"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Head.uasset": {
+      "sha": "108a86d1bc6b3f026dc613bd146371a83aecc430ff3c6a131fe9c4aefce83372",
+      "contract": "3098ed736d539eb12180c0e31b2874a15fd5112279eb2229154a30fc8cc73a6e"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Preview.uasset": {
+      "sha": "f6c3958f40fd0353cb4ccdb6f963686ef46d683c9c89dcd8ba1243a37357d38d",
+      "contract": "9f8de14fc642f19763b04e91b4213750a64454dae6026d07a2e7b06aca79d6d8"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/Searchlight12/SM_SL12_Yoke.uasset": {
+      "sha": "b69a1aa844f132bbc67cf5e7d450280dc74988cdfd05209cf62276e0fa885b14",
+      "contract": "88f04fb129a7a6a312470f7263ce84c83b975b5712e6d2d940f18d580465816c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaBase.uasset": {
+      "sha": "33b82027735e09bc3a9958a03f0612d8287733e1c44fabd778f3ca6eb3338110",
+      "contract": "5b6078b75d97ac6c8c486dc29794f298f9308c0e77dcefa3e27d7ad4a6b16193"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaBolt.uasset": {
+      "sha": "5c9178af62c5177024c13fbac6a8040128da61e992404b3c61231e0ca1a926b2",
+      "contract": "77ca03b80a7b25cf580b2bb0f8f5a0bb718fc59e3154aebd3ca8b73c6853fbd7"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaLimbL.uasset": {
+      "sha": "cd495155210cb172603fee88e405b2fe54aa13118c096bf3477c26cf54d0c726",
+      "contract": "142b82c4551c33f65dc519f25d64ecfc11eced231745160e68b98385f42e83a8"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaLimbR.uasset": {
+      "sha": "0208fdc3abc2bc2d3e4fcc2725283ce36bca3ffc258bb2ea753752829f5b7fe2",
+      "contract": "b91a6fc498c7863437bfeba9615276a9a78fcd7230bf9d317b59d494358252db"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaPreview.uasset": {
+      "sha": "297c17bf57c44813d3c302a4d2fe3b9b8c3f54f0367f7c7c4fad6a3ed1669824",
+      "contract": "23da7964902aa87f058573920e7cb4cb877e0807186807e3a11211344b589218"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaStock.uasset": {
+      "sha": "c2814dd992796a7ab1874724d4efb04da387f26207c30a6601dcc7e14890096d",
+      "contract": "78c67453e6b181f316db68bf0cc6e8b086ac4fd47b353e6cdf54458292c94b47"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaStringL.uasset": {
+      "sha": "00e4db523e375581193424d694e90026d923f02adc0938e7575a8374566c2208",
+      "contract": "70e8c02582c805f6b703e025d207755d50e92654d73b42c01c7979aa8cfa2670"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaStringR.uasset": {
+      "sha": "f4eba165aeb1e0a450b44632c4d9900058345390591a4dedc207825961256d10",
+      "contract": "d8e37f5007374d8f87727154616699b4f39a57f9ee990970c5f187a0bd9e022d"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_BallistaWindlass.uasset": {
+      "sha": "520db61ca0c6533924e0e77b3bae5d3b67c20baf97441f59a8d47490d7dccf80",
+      "contract": "04c8d01c566fccc94db31cb2a21846d1f2423b0582885fe0eb4dce10cfcb8be4"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetArm.uasset": {
+      "sha": "0c2b793973083a77676b320ef9084a91076ed235dba15f4a11f79add6d3fd174",
+      "contract": "f46f46c99d2ea619c04d43d9baef2fdc6e5202065ef3665ee61230f27b73833a"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetBase.uasset": {
+      "sha": "baadd76b0d56ff8e51c3a396c9737a53dcc2852c3b4b1290bc2bc18db794543e",
+      "contract": "d1e161357b10c738416baefe1f1c8fb9403d9e0b26a4ec5260870a7c6d6bb2b8"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetPreview.uasset": {
+      "sha": "05e500af9c5b43734299a56952fad8033439e4a0950caf0a5dbfc2048134ff63",
+      "contract": "ca59fb129a62b20baea2c7045c561ff850fd2b16c73b6f1baf191e618367b987"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetSling.uasset": {
+      "sha": "e877fd054129d37418c05a81e51bea1944ecf78c409eb9c1d88c9dc30c08ed42",
+      "contract": "8d090a068da3c66126d64af14b2b2fd36fc2c1d92a2ed468c42f06aa958c7ae1"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetStone.uasset": {
+      "sha": "5940510269a1ecb5447099ec53b4c8d94abd2574963b6074cedf7df6a52e7fad",
+      "contract": "043a15bc1a81d83fb77420fdd3ddf2d5169ce6dea5e3b21149e2e0eabc41016a"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SiegeEngines/SM_TrebuchetWeight.uasset": {
+      "sha": "90951059a00ec80bb73c6b177e67a286362b716f971e4869232057c258bfdac2",
+      "contract": "b5115dda6710a2975e338c7809627a20c69bd328a3b805b78d09f1d2312c593e"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_HighPortalEast.uasset": {
+      "sha": "fd6ec167392c6f05581709f5b85e3911b64800dbd234444f2542a6d376db0873",
+      "contract": "66e78b8d5ca0c7c28f5d62a1ae3f2a9fffc384a77d8c5a5bb24d40ee4867fffc"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_HighPortalGalleryEast.uasset": {
+      "sha": "f0ca2ca537f8378fa7f3492ec9f5dd970e65242a50b80fdd22024027463df50f",
+      "contract": "fdbe2bafbbf4f59a6d9c3a0f152f762d42097794c88b7119c4d60a80dc022e08"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_HighPortalGalleryWest.uasset": {
+      "sha": "8291ee7baa2e31ac34ba57298373ea345efb9e28354799606bd5eb613a8abb50",
+      "contract": "aa96b7b45fb8dcf65e7e0193a1aa1c1f98be0f084f95c8d975a92b788c4dcb72"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_HighPortalWest.uasset": {
+      "sha": "d2131dcb7d6b7761d478c3d22c3f6be413819d2ce4d76313b2fa0c365527674e",
+      "contract": "580c56d4887011a796558b0a2b0ef7d5eb55941df429a4f699621f7b2ba25ebb"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_HighWall.uasset": {
+      "sha": "2350e4f63461c032325871353c015a1f0b209b55defb50346abe26f3016ecb72",
+      "contract": "8a96825ff8ae81964ce84379e82befcdcb7173ba3aa59c93a2d315094952ea7c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_IronGrilleEast.uasset": {
+      "sha": "5ddc29f2eb062c931a1e8c3a7928807270c4a530bbd9b187421ee555617341e4",
+      "contract": "6506b2e7d5a06d8b50f95c5b4eb3ad0d1b2285a9a1010551cc12a030a8c9a5e0"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_IronGrilleWest.uasset": {
+      "sha": "92a8d08fa190fe34cee0f97307c4997b4454302e117c325c90cbc1a3819c1ed1",
+      "contract": "704992bf8bec93a1b4f859e5363afbb9c3a34f70f60026428bc5ab523c7cd168"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SM_WallAccessStairs.uasset": {
+      "sha": "fde837b609c28c42b61f8aafb612e19e4676dd9122801d5fc67d65e145e87682",
+      "contract": "ceb45ce51e1419d94d37877deca4ed3410dfcd1468f933c0b8229bc31762976e"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SmartTurret/SM_SmartTurretBase.uasset": {
+      "sha": "0bebf0e72017156260040b74e22cfec76b12a044aaef211f51a3cf58750282d8",
+      "contract": "b514136e50f6a569f17cea3cca43afb8eadeb8039a4fd28f4e8c35bb629e4634"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SmartTurret/SM_SmartTurretCradle.uasset": {
+      "sha": "18f6c84cb26bda11c08bf8a0f12c83583994949778875f53e3bf278e605a378a",
+      "contract": "4095e14a83ff94fcae411acd8d99e0cb14bde4075bf8cd16c6476fa28b4793ce"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SmartTurret/SM_SmartTurretPreview.uasset": {
+      "sha": "c82e075af3c1b4dd271949ab4815bd829d2075d572a624b46b3bd6dbb92dbeeb",
+      "contract": "1b06a78ad83a5598f1fb595119f93abefb8a71ff4b6d45461c46895738804bf0"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SmartTurret/SM_SmartTurretSlide.uasset": {
+      "sha": "005fe57e6662951c9e9b677d0e8829c304decc8662b428964fb5a87b69acf3d8",
+      "contract": "4e848a271a18b7fc7b23c785bb544379ef899c5064cb39d2cf6bb912c328282c"
+    },
+    "WorldGeneration/TemperateHills/HighVillageDefense/SmartTurret/SM_SmartTurretYaw.uasset": {
+      "sha": "e2a3c58273e26699aa87499d4dc87e72f8ec6b46ce6e5acd805cb91c850a90c6",
+      "contract": "a3cd630b89ec51d29847f98afce8cd2c9cd0fa5cbc25983aa2e45201e185b3f0"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateHingeMount.uasset": {
+      "sha": "66bb5515b74ecddcd51e3609b991eb6392695339e696e759289355d17fb2f848",
+      "contract": "ab1a680cfae6bdbfe40beb3482d0ec29d566fdaf28f29c5e220fcd255d9617ef"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateHingeMountRight.uasset": {
+      "sha": "0eb7bf987a304b3723e857efbd64596460981abe37c8adeec94ef87b1c2b3cb1",
+      "contract": "c2785ad8fcae074b287d194ee56c68eb9f1127bea18de3594cbc572b7952a752"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateNarrow.uasset": {
+      "sha": "c061b2ccd715ec9b8b3960baa1703156968fa8297ef5dace5ba96b73f275e3be",
+      "contract": "06232cbafa000cc1bce31038fe1eedacffc80acbee3d27ccd47e50fc124d4c4e"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateNarrowRight.uasset": {
+      "sha": "6b92d2190ed25f6c5f61e39505afd47c940aff4610ea194a05ac59ff781fe9b9",
+      "contract": "2dfe0030cf790df5f92a25e5456d7062e61efef4b505cd29761dd3f1fa4a1d92"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateWide.uasset": {
+      "sha": "337ce3965714c2656652a84103c3c79498e65ed47b1b73874275ee20e18a2514",
+      "contract": "a1a74710f45945d5b665f8a4ec240b9ae0e35cbea5a6896569f0efe0461a01d6"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_GateWideRight.uasset": {
+      "sha": "e380112182d49de43873dffe189921dad7dba1f6259bbea53475f26280bde890",
+      "contract": "a7c5e5daa7d7967d1774ca9bdaaa85c6ad303cf275a1280851f0a58db74b479c"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_StoneChunkA.uasset": {
+      "sha": "12e12d4cc22d2b716799e58af885b328042a7818421598c6f662afae0219e363",
+      "contract": "2bd9bb5f9ef504e22387eef2cb07d8eaf16b43a8a8de36600ed7ebf881b930de"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_StoneChunkB.uasset": {
+      "sha": "3aa7e0dfc315f23e85e74ea30f3d895ba50528d408809cf6d1f9a70b8f764fc9",
+      "contract": "e7b4f56a13765963caf3f21a6f1de3e54820a4be095b80c0cca86f3153afb09d"
+    },
+    "WorldGeneration/TemperateHills/VillageDefenses/SM_WoodShard.uasset": {
+      "sha": "0d3091db87e00cb10b546989f4a9c49333925fd24b1a2168d479d6dbb0eb5948",
+      "contract": "cb95c6e2df8c828d9a6709cd9b25b15b62776fa52655447f47eb86648981a6d4"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_Bakery_AbandonedHouseMasonry.uasset": {
+      "sha": "bb4d31d27b5b3cc8b8f6f40ff3ecbd6c2bb90fdb2d5b503397555e7d52753d09",
+      "contract": "2faa0c7b0984437acfe795099fdb7129a7c61388daa4f1733b2d48503cde0b5d"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_ChapelYardPier.uasset": {
+      "sha": "6da216529089e876883707fdc6a5462d07e15e9890f1c7df7abc5684d6cc0ea2",
+      "contract": "ff707d70fca2bbba249a321c34a18fd9bfab346bd361efb7224b8d795ef0b6da"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_ChapelYardWallA.uasset": {
+      "sha": "305d1b3a9fe73ec8ebcc6a57ff8066868b336263790606dda7918f2321c8019f",
+      "contract": "e2843d9693b17e3cae33a2984228f0f9372140238458b460198425dc8269bc58"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_ChapelYardWallB.uasset": {
+      "sha": "83e075a4dcce38fd28028f2efbf6732d64adb6e4b5748b1734431901986a316f",
+      "contract": "ab2e58b51e581581b2fc9a5ee2cb7c0646eca863f15c367dac94e79796e3549a"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighPortalGalleryEast.uasset": {
+      "sha": "381c53dee663437b75a3ce3219be12f80d38077e9e60b961c24af51c1cf6a894",
+      "contract": "b22e2ff96c2f306ac734aba7ad332a3e7dc1e96ae25cc25935a144830b7ee4ac"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighPortalGalleryWest.uasset": {
+      "sha": "59d284abed50a0ab9b5e3534b39002de44fc019993792ae573f0385ffce8d5c6",
+      "contract": "b3b3b44a0ee2fd418c35dcf78279c14a0523d7f9ffdc360db0c6aed75a31a85b"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWall.uasset": {
+      "sha": "5df3011d5000a27d0f0d3571d4a47cb046f5afa13a3835ced2318fa7788643f6",
+      "contract": "605901da86360c17b68628f923f3ed32ca8ccd01b0c5f8780a629017fa23e03a"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_00.uasset": {
+      "sha": "03f0d3700e7759a6e4b234265d567d1bc893936d9a53433da932d9fbbf44b7da",
+      "contract": "e2dda6c2385b41b3319f635c7a3b55bf7621eba96f44ac69df5bcc17ce163ade"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_01.uasset": {
+      "sha": "c5a4ac7fc6ca6e1cbfe89690f76dab68d688b179af88e732148dff1dc86de368",
+      "contract": "e3251774180189eb702612fb760b7f1014e4c4049eea8f0d8a11276d6b80f50c"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_02.uasset": {
+      "sha": "e2fbd2531a7e219d0323954e69b40c34e866228ddc0cb2e3bc22ae204e2a84b8",
+      "contract": "b6a356a7031653bd94f6c73cbee55ed6e092a7444cdeb6197cb46b232babe177"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_03.uasset": {
+      "sha": "8272e26c48980934a139a1182bb119256fc694e11575f1e7756b390384381559",
+      "contract": "1b1a1e0ebd6ba6a4afd865e165964c92048ea2cf8634357140bb19954e75cb23"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_04.uasset": {
+      "sha": "5e6b65aa6def2bea58fe1679f3779e20cb80898833d57a4a401ae8338a5e88a9",
+      "contract": "049c13d7b32d19016df074ae3f9ef9ccc28e28a8faf5ffc1f33799612475c3b0"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_05.uasset": {
+      "sha": "58e9343f38812330e6fba2227a7743cbcd0dd837642f3f63aa44f7b41c316bae",
+      "contract": "1bb0248c94f401dd10b24b8a3ee695e1783bc15ca2e8d1292dfcc6d2c5144ee3"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_06.uasset": {
+      "sha": "e14fd4c618ac5f9aa58106742fdea7d61798c9fad1617cb46ff9da0159d78fc5",
+      "contract": "7f7352103d5f7c1b8dc9766b905c8f88e13ee4b50245f1ced28755dbb0024eeb"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_07.uasset": {
+      "sha": "c92e04bd984f641433e718adfd4261921f46cb78d8b7a2eccbc7eb2dcd69c27e",
+      "contract": "825b63f13f3840de15afd8e7ad6c606827df2fcf10860bb91a5edf2413ae14bd"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_HighWallShard_08.uasset": {
+      "sha": "001abc11a1581ccc8fd74fff6017554e962d49b4b1008318dd14f60489f50750",
+      "contract": "356a0067a30bf33481b89415c79b1c3e7feab1be8d94ae191942516e6affe21c"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_StoneChunkA.uasset": {
+      "sha": "74b30440d100a526f5f1d27c6650609766b1b0d0c48988a98d12eba138e51e57",
+      "contract": "e33bdf2741bb17fe1b590d8a6bdf078b66d195f4a95b21bb375ea548599b47b1"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_StoneChunkB.uasset": {
+      "sha": "85354206b29f166bd3fad483888a89f4b021bb06309079005f3b6db478b9ad50",
+      "contract": "942db4f452a8fa797e29207f8cab44f88713ed558e79983237ab61d0c65568cf"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallPierRepaired.uasset": {
+      "sha": "04871b5993667f5828bc1a82b978a59ac186d015fbf9772834d228bfe56ec022",
+      "contract": "10c12ae0b83824e5f8d5d56f2a9b3783564bd8f3eb5e9577525dabc31d49a8c7"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallPierRuined.uasset": {
+      "sha": "1df37dcb38194dd98aff2620e1d9d039ff0bdb6d7037e8930b6f1a32148bafcf",
+      "contract": "421515ab6c954207fff3bec093ab6ac6aa2f8aa658fe27ca003a9a0b76b99b4b"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRepairedA.uasset": {
+      "sha": "9e1f0473b9d62fe7a70d5ec856838b76fefb6ac673eb644dbd324ed1065bf979",
+      "contract": "6c4fe229b5ce6ad19acca1256de7f8ab0728ebafd716b7a9995138363c94cc87"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRepairedB.uasset": {
+      "sha": "912d26628f62262f399bf987b89e52bcb6f34b6237fd19a9ba6ce0563b2a846e",
+      "contract": "9720eee752fed54fad537ac8f22e11afe667558a12548aec12d388c5114239ca"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRubbleA.uasset": {
+      "sha": "8cc23fbc2ee3d78821a637c7d6a272be870ed73693b7f98a1f5388bf3215fb2f",
+      "contract": "6e8e86cc6acdf0217515031faaf7fbeb9d5014a0cf1da68304b807eb9cc28df2"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRubbleB.uasset": {
+      "sha": "04e066b73599c53675926f94c942c2b01fafe70f918a5bcdc1f5fce5963cb9a1",
+      "contract": "f6d462455c367979d37ccb212680f095a2309189643fdca4806a4864da49b5c1"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRuinedA.uasset": {
+      "sha": "888222e7858db08bfdd5b4039db613566b0579bf10255304602ef9f3e7640862",
+      "contract": "e8c408835f60a465b92c29074b4bae5ad4df2ba8ef78cbf4135d21ef09a9c306"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRuinedB.uasset": {
+      "sha": "f68c8dc86e5f3921c494cb201746780d0a3d93d3589b8b9ac88a497665514b9b",
+      "contract": "ff35fc02e85a21cec3f347172e469979be7c547ce8856cca6574aba255467688"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRuinedC.uasset": {
+      "sha": "8fb7882b61dbcb0c7d609913f35c21d0f9e8e2d06e6df9e6e425cd5e8e1d42f5",
+      "contract": "43d02d8408391fda1ac5e115bd8b56007a8e95f51991ec84e651bb551e993571"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/ReliefMeshes/SM_VillageWallRuinedD.uasset": {
+      "sha": "19cbc26af77a133ee3ed3498124819d7fb1c40ecf3d94d7cec97220d618a2961",
+      "contract": "3797c76c9036645f5724e52259ead5bedaac34f89a4ce1411816d1de18fd9b46"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_ChapelYardPier.uasset": {
+      "sha": "2e8b415fba57871a4f853c69f458bd1e8c0c2a2534ba3281082aff21eab618ba",
+      "contract": "d221c3463a7e5a519b355a61630dbff60ab9eb2dd163f78a8f655208d8d2e9b7"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_ChapelYardWallA.uasset": {
+      "sha": "04779cddebdb0bdc34f90140464d5938ba8560d74b32d15a840a63d8ca3c8472",
+      "contract": "bf3c5d443c79fee973fe6c9121731a4ff93a4ab1c60efa90081bfc6b640e726c"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_ChapelYardWallB.uasset": {
+      "sha": "5d125265c159d69999286618297e8d9905239105194b1e7d2aa65f052795e58a",
+      "contract": "b0fee778d972252a810221390f4c1b3be1f554ec6d107c830a6675fdf8be2d3c"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighPortalGalleryEast.uasset": {
+      "sha": "358fc5c73a1fe2b86b5cc52eaf8664f1786d1d85b50f7e1df866e15da513cad0",
+      "contract": "85868a5d8775c563386763b071fe2d52eb6d8bc2474f183704ea5f5a4dced2ee"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighPortalGalleryWest.uasset": {
+      "sha": "62de2112a57207b982adbc4ee6a6d4f815accb5f89a16a4aa72682f9bd2cc218",
+      "contract": "ecc7d29add81f74b851fb31167e9457f7c6bd594660b94dbbc67ef68dd19cd52"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWall.uasset": {
+      "sha": "281beecadd3905a1634712b92c0e25406fe91076af8c8e3add85f01c36c03fe7",
+      "contract": "31f38cd0e9c5f0df5695fbb7706997fa61ad456df69be2e8590db24bcb291b89"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_00.uasset": {
+      "sha": "91d19dd6c2eb01566b0a3dd064f2d446fbe64bb6a9eb1ce32c3df84311125d3f",
+      "contract": "69db0ace2acb7cc63b4eb063a7bf3a7618265fdf1cb5e90b599c4164ada7b19b"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_01.uasset": {
+      "sha": "ca8bd5d2d368c39d9c417bf8d1e0d4f9702c76888597fa0a0ef264b615b80c27",
+      "contract": "dd46c956f61ff441012326f5e70f1d9fac3dca867e7ec23648ffa988be6c9a62"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_02.uasset": {
+      "sha": "51cd0fc6faa771add983af5db68b1ace7ec99448aa8941773cda5165eabc24a0",
+      "contract": "d15d7d4857bb86b820dc9e86e22cab1176acd60b1c49feeb0ecb4be79a1ef02f"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_03.uasset": {
+      "sha": "377c784710e68384805f26cdea244ce7f9095ab5da5873228eebde8dffd4409d",
+      "contract": "88b70ad25c9af27e615f14eab45b3e99fe23ce1be50d36aef0151ea92b473251"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_04.uasset": {
+      "sha": "b6654900bb000c4052803ae5fedbd817db7696e5d1d267779178acdad4e08560",
+      "contract": "d659bf7b0d567a07d5e1e9ddf2705c7eda8e58c917dfe1cf320992bdd52c6e3e"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_05.uasset": {
+      "sha": "83c8b57293455c6b2c25d4101a739f2ac3301ea9babc08e1ddddac57bf70de91",
+      "contract": "6e29d0c56d7044bfbff9b808a3be0c7371bff038f73e5d1403d69ae2cd8bbbdc"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_06.uasset": {
+      "sha": "cb0cd7475137278c599e65e7b76380a6e0ea3731f03f4c3edaf1018caf4a71ec",
+      "contract": "b66bf1a400d2553b437922ee3dcb51fe9c9c91e26fc85de27724275615305712"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_07.uasset": {
+      "sha": "101e72225a7add4ff667a52789ff5029442052d154c229df7db5449a217cbf69",
+      "contract": "9310c6ce68a9055f4e75d33f27980c029f25a038af5533be7dd13f5b66015a02"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_HighWallShard_08.uasset": {
+      "sha": "969ee0880cfdd9de6212bbd896606e81d31859701f120941506aadca05a0aaa7",
+      "contract": "7d2f12d16552ad012e849db07bb5bb08859701eca12befa3d896f929d5366e5e"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_StoneChunkA.uasset": {
+      "sha": "a15a1192deb3080d30f9294d10a9be424f76541a6a564878f258ce43e3cacde3",
+      "contract": "b57d83b7a7f7333279f554f79c9944822f693b65d5bd1c37378c873143cf1dd4"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_StoneChunkB.uasset": {
+      "sha": "ed47335d22eeff8823615d2472ca19a6e5752711ddf27c44e8e236e9c62c273b",
+      "contract": "4ce19831071ff26f8741ed41eed72f77d0c9fd9c20a62a44367d63982de57ba6"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallPierRepaired.uasset": {
+      "sha": "a1d84921b0a92d9414bfe64d80ac24ae8bf0d3a16a8c69a284e020c613716818",
+      "contract": "ba7ff4d0f124332e322a4fedbbe792e8d5dc3ed16c751ae5eac303d2437e5405"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallPierRuined.uasset": {
+      "sha": "78d7fefdfb30649992b3507b399071269ee16c7f348c06a01f0eada4c2ce6f42",
+      "contract": "8aea663d1f6f70bfd74d24c109e9efb488c8277b97fab94129139829c1f8c02e"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRepairedA.uasset": {
+      "sha": "31f8bb686f451cac2a4b618cb3155cb1d4291fdbb6a903e1b109cf25bb25c53f",
+      "contract": "a1fc808a7d16b8cd18194532a8ea850bcd93d06bde0acc06ca9d6924e7a236bb"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRepairedB.uasset": {
+      "sha": "4de6f0abead0bbc3da2873012f6f6a9e4f5f3c7a7622a4fbb91ad36edc8ac63c",
+      "contract": "86ee2e7136c038c4b76af9a6c38f643f0b2d80441f094642a8b97e9dd28066be"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRubbleA.uasset": {
+      "sha": "30b59a8c65058e563f6694de3d70b0da4d7d66c956e049dbeeed7a8feddc76e7",
+      "contract": "db84a24536c592fffeda3c41a989976b3c09b378b23315ae0c471cda6dd74fcc"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRubbleB.uasset": {
+      "sha": "867cc12f295408c7f4bcda2a1f0d385afcae920673c673d8f35bd011ff22a022",
+      "contract": "53c54ef2b297de147efe03b1218c9ddc026d5f500053b45f5a8d2863b9d3b984"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRuinedA.uasset": {
+      "sha": "73630d8a8d852ecd3936380e6d3d704ef1564b2d9e8126cecd4021492c060ab6",
+      "contract": "395f59de57c7aca6f9a2e112b5410f7fb454b45e6e17b7a991bae747ee7eb87b"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRuinedB.uasset": {
+      "sha": "e7de324ae9e899d5c9328487a49a239d2316ae2b407bbe5a067740fdc853d68e",
+      "contract": "24441d15092f19a910f8b351abb288f9d918be307ff0848be893ba2cace22707"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRuinedC.uasset": {
+      "sha": "4d37d8e82ebad0e7ea538d10278d8cdcb79566b25e010b6e3c63db15a18db765",
+      "contract": "7e9cf7c60d75e071861fe0bfe70f698dadfe201756b77efdf3699c25b7766f39"
+    },
+    "WorldGeneration/TemperateHills/VillageMasonry/SM_VillageWallRuinedD.uasset": {
+      "sha": "1168db5570f7af83175666eb71b89fe3e8bdd97e1e3858b08a927e8b02c1eacc",
+      "contract": "fe931332fa960608133a105322bbe9da4dcb76a705f3293cd6d8ec631a3f5922"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthBay.uasset": {
+      "sha": "3d360e1445f897365b734cad17a8ff90b91abb8a60a67b9d8737757e34cb3f04",
+      "contract": "4960981b9e9d78cccaa797b3fafa588f662c7f3f64213ec69e61c99cf90a39b2"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthCorner.uasset": {
+      "sha": "d52df4d4318d3158ec1c4f5e3b1393a10c9550ccfb6668eed98d628c542e711b",
+      "contract": "fc5c5da785f2c5b0db3b8124e48ffdb7d3c6780f00f404ffe7e41c60d1023b83"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthHighCorner.uasset": {
+      "sha": "e3b99543e229da01edbaf53ca9687df0e75002830df80beebac05142b95cabe8",
+      "contract": "543deb97f013fd95c6f3494b27e5442ce6d63b6e0f825e035f4019170470d922"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthHighWall.uasset": {
+      "sha": "e6827a2e516e523e4b0be5b845440575a27ebeaee0657b28ea1a2416f8c26c9f",
+      "contract": "df6eb3bf6695ed52601517faf7e6a4b0d9a745e4e92ff30004f83c64ada65201"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthLowWall.uasset": {
+      "sha": "dff4621d47b443fc6dfc573ba85bef5da0ff5b05bb75e0e4735f6851a77744f8",
+      "contract": "7db40d69ff6d6ee21a9b1ceb098bc9f628106e70c4edb713a5b56b893091634a"
+    },
+    "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthPier.uasset": {
+      "sha": "cdf5238109244c311201516170b9ce5a87a81d8987b6fb6b7146d9b4056de82a",
+      "contract": "e318a203f12f44aa42708f4e0f63877a2e68d6aa1560dc4074998d39cc45e342"
+    }
+  },
+  "excludedLinks": []
+}

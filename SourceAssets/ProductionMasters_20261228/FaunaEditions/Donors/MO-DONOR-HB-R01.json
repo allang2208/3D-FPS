@@ -1,0 +1,424 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-HB-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "手脑制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "雕刻、表面修订与早期动作分支直接写出独立 FBX 贴图。保留可写导出目标以及原有多链接材料。",
+  "objects": {
+    "096a16fa3e31e630d5462fb52e170237589db993e81e5e614ec01a089ef20c05": {
+      "owner": "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_AttackArm_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_CrownHands_Roughness.png"
+      ]
+    },
+    "183cdb2acc50dffbdc2b085635f6a733774f829ba2d7fc01a5cef29213192019": {
+      "owner": "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_CrownHands_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_CrownHands_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_CrownHands_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_CrownHands_0_BaseColor.png"
+      ]
+    },
+    "1eb2cda169de7f2a0ee06ea9aa0a5864b3f64efb8d0462dc8899a43d54197e08": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_2_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_2_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_2_BaseColor.png"
+      ]
+    },
+    "219483041dee998988520971c6310956c1138231232dbc4389bf789d80b054b3": {
+      "owner": "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_Body_Roughness.png"
+      ]
+    },
+    "3d43233e413478749fbd3df27fde341032c1aa5f964542ee7714fdb90b6bd8e1": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_2_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_2_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_2_Roughness.png"
+      ]
+    },
+    "566581cfbb33cd24e228b5db676956bca8b32e2def72fee76e5a043caeb87f12": {
+      "owner": "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_0_Roughness.png"
+      ]
+    },
+    "651149ad61d1c23a10f3eb4ead69514963af56f36f603c365eda3cd31bf4ede5": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_AttackArm_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_AttackArm_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_AttackArm_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_AttackArm_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_AttackArm_0_Roughness.png"
+      ]
+    },
+    "71fe2553c59f5c05f12d8771041a19b25c87b41ee7dab30402b209bb55e24fd9": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_1_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_1_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_1_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_1_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_1_BaseColor.png"
+      ]
+    },
+    "83c67472822fdde653b4b3a8f61bd35503f1abefbc83aa9bd42d7807c8c25c68": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/textures/Sculpt_Final_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/Sculpt_Final_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/Sculpt_Final_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/textures/Sculpt_Final_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/Sculpt_Final_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/Sculpt_Final_BaseColor.png"
+      ]
+    },
+    "8a8db56ea8f20e06bce6ecdf9075fc443bc3cc2fb77103d9129a1ecffaee9e55": {
+      "owner": "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_CrownHands_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_CrownHands_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_CrownHands_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_CrownHands_0_Roughness.png"
+      ]
+    },
+    "91ee8de9f138c45dc070bb22627c1e591d483cf2642586b541dd6a777425b463": {
+      "owner": "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_AttackArm_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_AttackArm_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_AttackArm_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_AttackArm_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_AttackArm_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_AttackArm_0_BaseColor.png"
+      ]
+    },
+    "9c893a231978f5b3841a60fda2eb072e2b210d0ab6cb8b320c5670d20c27bdc5": {
+      "owner": "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png",
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_AttackArm_Normal_DirectX.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_CrownHands_Normal_DirectX.png"
+      ]
+    },
+    "a2b94c82f40faea345cc9b60dab83f0e8d02be17b8b7c09d3033731005fd00c8": {
+      "owner": "Project/SourceAssets/HandBrain20260910/material_v03/textures/HandBrain_OralTeeth_0_Normal_DirectX.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/material_v03/textures/HandBrain_OralTeeth_0_Normal_DirectX.png",
+        "Project/SourceAssets/HandBrain20260910/material_v04/textures/HandBrain_OralTeeth_0_Normal_DirectX.png"
+      ]
+    },
+    "a789083d91f5b6977509902ee355a106a85e1bc37cb582e8ecfa5b82799cce0b": {
+      "owner": "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Howl.fbm/HandBrain_AttackArm_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Howl.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Howl.fbm/HandBrain_CrownHands_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Slam.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Slam.fbm/HandBrain_CrownHands_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Death.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Death.fbm/HandBrain_CrownHands_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Idle.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Idle.fbm/HandBrain_CrownHands_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Move.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Move.fbm/HandBrain_CrownHands_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/SK_HandBrain.fbm/HandBrain_AttackArm_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/SK_HandBrain.fbm/HandBrain_CrownHands_BaseColor.png"
+      ]
+    },
+    "aa4d1d14431ef0e000eef1159bdd41518ec754b0082db25a8ec1370ec6d4679d": {
+      "owner": "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_1_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_1_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_1_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_1_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_1_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_1_Roughness.png"
+      ]
+    },
+    "ae36db21334150b9105b5d58f83c7c7efe476b992808bc7404c3a1d5a82e952f": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_OralTeeth_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_OralTeeth_0_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_OralTeeth_0_BaseColor.png"
+      ]
+    },
+    "c6ecefcad42376bcdc389562fd448dc11885188184c15df83615998db9d74cb5": {
+      "owner": "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_OralTeeth_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_OralTeeth_0_Roughness.png",
+        "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_OralTeeth_0_Roughness.png"
+      ]
+    },
+    "ee9ddcddf2de68bd6c28b6dc3bc477a34b463ce94c8563e23fa89c417bb098a1": {
+      "owner": "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Howl.fbm/HandBrain_Body_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Howl.fbm/HandBrain_Body_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Attack_Slam.fbm/HandBrain_Body_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Death.fbm/HandBrain_Body_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Idle.fbm/HandBrain_Body_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/A_HandBrain_Move.fbm/HandBrain_Body_BaseColor.png",
+        "Project/SourceAssets/HandBrain20260910/ue_export/SK_HandBrain.fbm/HandBrain_Body_BaseColor.png"
+      ]
+    },
+    "f5830cb571612e104333883c48d6ed7160cb42505c98e6ac1201c1ffb4272d52": {
+      "owner": "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png",
+        "Project/SourceAssets/HandBrain20260910/hunyuan_v01/delivery/textures/HandBrain_Body_Normal_DirectX.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/HandBrain/export_sculpt.py": "fdad6cc44935975c6b4b1f30ae64ee78a25ef3ecc9552f1410db21f7d70dff97",
+    "Project/Tools/HandBrain/export_surface_v07.py": "8e62aee11d1585846db1b2b7cfa776a1e1c4805470d9bb8f626cf2892dc20f74",
+    "Project/Tools/HandBrain/prepare_export.py": "a1b03e44390e459edc8d4fac5930fff2f62be3f5cf86d31cb696bab4ce6d0235"
+  },
+  "imports": {
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Normal_DirectX.png": [
+      "/Game/Monsters/HandBrain/Textures/T_3_Normal_DirectX"
+    ],
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_AttackArm_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/Textures/T_3_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Normal_DirectX.png": [
+      "/Game/Monsters/HandBrain/Textures/T_0_Normal_DirectX"
+    ],
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/Textures/T_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Normal_DirectX.png": [
+      "/Game/Monsters/HandBrain/Textures/T_4_Normal_DirectX"
+    ],
+    "Project/SourceAssets/HandBrain20260910/howl_rebuild_v02/delivery/textures/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/Textures/T_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/material_v03/textures/HandBrain_OralTeeth_0_Normal_DirectX.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Normal_DirectX"
+    ],
+    "Project/SourceAssets/HandBrain20260910/material_v04/textures/HandBrain_OralTeeth_0_Normal_DirectX.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Normal_DirectX"
+    ],
+    "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_AttackArm_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_Body_1_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/realism_v05/textures/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_AttackArm_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_AttackArm_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_1_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_1_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_Body_2_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_CrownHands_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_BaseColor",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/HandBrain_OralTeeth_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Roughness",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/A_HandBrain_Howl_Sculpt.fbm/Sculpt_Final_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_AttackArm_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_AttackArm_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_1_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_1_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_2_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_Body_2_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_CrownHands_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_OralTeeth_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_BaseColor",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/HandBrain_OralTeeth_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Roughness",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/SK_HandBrain_Sculpt.fbm/Sculpt_Final_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/sculpt_v06/textures/Sculpt_Final_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_AttackArm_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_AttackArm_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_1_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_1_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_2_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_Body_2_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_CrownHands_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_OralTeeth_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_BaseColor",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/HandBrain_OralTeeth_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Roughness",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/A_HandBrain_Howl_Surface.fbm/Sculpt_Final_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_AttackArm_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_AttackArm_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_3_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_1_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_1_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_1_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_2_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_Body_2_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_2_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_CrownHands_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_CrownHands_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_4_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_OralTeeth_0_BaseColor.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_BaseColor",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_BaseColor"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/HandBrain_OralTeeth_0_Roughness.png": [
+      "/Game/Monsters/HandBrain/RefinedV04/Textures/T_Refined_5_Roughness",
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_5_Roughness"
+    ],
+    "Project/SourceAssets/HandBrain20260910/surface_v07/SK_HandBrain_Surface.fbm/Sculpt_Final_BaseColor.png": [
+      "/Game/Monsters/HandBrain/SurfaceV07/Textures/T_Refined_0_BaseColor"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 19,
+  "consumer_paths": 86,
+  "matched_groups": 11,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-HB-R01"
+}

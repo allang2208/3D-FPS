@@ -1,0 +1,56 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-PRIEST-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "黑暗大祭司表面源与分支",
+  "scope": "核定独立材质和服装输入、可复用原图，独立取件复建，不处理 C17 裙边的原包。",
+  "reason": "红袍与天鹅绒的法线和 ORM 当前字节相同，保留各材质的独立区域与修订。未涉及 C17 裙边原包。",
+  "objects": {
+    "ed1b35e24c20d464c55f7d85e2946058f9928bd607571e2a7624b5a2ad5b023d": {
+      "owner": "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_Normal.tga",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_Normal.tga",
+        "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Velvet_Normal.tga"
+      ]
+    },
+    "f0d2c508c698e4150ed3616c65da261820ba20a41b4423415ab73cf64bf57594": {
+      "owner": "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_ORM.tga",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_ORM.tga",
+        "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Velvet_ORM.tga"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/routes.json": "ac68f9541bb30b3c7433fdd43adb0c2a7776c92324fa193c939722973b514c56"
+  },
+  "imports": {
+    "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_Normal.tga": [
+      "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Claret_Normal"
+    ],
+    "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Claret_ORM.tga": [
+      "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Claret_ORM"
+    ],
+    "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Velvet_Normal.tga": [
+      "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Velvet_Normal"
+    ],
+    "Project/SourceAssets/DarkHighPriest/C05/Maps/T_DHP_Velvet_ORM.tga": [
+      "/Game/Monsters/DarkHighPriest/Textures/T_DHP_Velvet_ORM"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 2,
+  "consumer_paths": 4,
+  "matched_groups": 2,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-PRIEST-R01"
+}

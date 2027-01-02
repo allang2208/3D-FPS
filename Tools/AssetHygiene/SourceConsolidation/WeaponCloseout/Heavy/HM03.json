@@ -1,0 +1,1638 @@
+{
+  "bound_packages": {
+    "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/SM_ThunderGodHammer_ConicalSeat_V1": "45cb5526b16e9cc9b4677c9b6313011413a6450eafcca040e9557b0ab04e0d24",
+    "/Game/Weapons/ThunderGodHammer20261028/CoilGripV1/Meshes/SM_ThunderGodHammer_grip_coil": "44c1a335bb847960fed710a90acb97c53ea9ff38196fa31c79690052535447e3",
+    "/Game/Weapons/ThunderGodHammer20261028/CommonSeatsStructuralV7/Meshes/SM_ThunderGodHammer_head_mount_laminated_damper_V7": "5116c7cf16f159415e8836aee7c86971e5f328e0bb53fbf8a427b76d976a067e",
+    "/Game/Weapons/ThunderGodHammer20261028/CommonSeatsStructuralV7/Meshes/SM_ThunderGodHammer_head_mount_reinforced_block_V7": "be79d18d0e8b1c80bafbd0c0a5386a4d87f12b21085a603285d93beabaf81b52",
+    "/Game/Weapons/ThunderGodHammer20261028/GuanLeiClosedCrownV12/MeshyV13/Meshes/SM_ThunderGodHammer_head_mount_guan_lei_seat_V13": "c7cbe0ec7b408699cbeb028661621934f850cd4d5ad95ae6162e09b89061aa80",
+    "/Game/Weapons/ThunderGodHammer20261028/JiLeiInlaidLightningV14/MeshyV15/Meshes/SM_ThunderGodHammer_head_mount_ji_lei_seat_V15": "a14820c508398003ee166dd8ffcfb274dbff526ee8b628ce97a852e5791c26b7",
+    "/Game/Weapons/ThunderGodHammer20261028/LightSeatWindowFixV8/Meshes/SM_ThunderGodHammer_head_mount_ribbed_light_V8": "bc469352e95d98a530f200eedd82efcb725d7186a761fbbf72a324f054d6f7fc",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_bias_speed_wrap": "87a86362b5a86e0fc08a9d65b46b38d7d4f4ed2f6b4df40d7c9c70def98c6db1",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_diamond_power_wrap": "b916ab3360ff85a387b2f4ea1bed562682d5f3f7692c0664ec49e8ca9c2f868c",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_factory": "a42316e27b3cb232faa8f74dece8d7b9395fed7bec616f275153923dcd1024a8",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_layered_cushion_wrap": "6f947d8f0fc82b369798466f10b0a45e9cefb14f3e4e538808d97a55274c5616",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_factory": "8bdcdfac5914552cf7a1423cc1c06c0d0fd51d4b62c3d1db31cde28e63de20cb",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_flanged_breaker": "982e8af758a42d4bf72f81e34f797618db0b27e7e0c6cf40a46ff3b5d63a2b48",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_heavy_forged": "1065df5999cf2e924c9ebe1f3abfea2031b34942a1167b6e64fca0ee2e0e4483",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_light_drum": "625d7c0bd6f1b594d7c00695b46ac110ca1294b5b96d4632f034ad113014d39f",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_pointed_hammer": "760b3445203ee6ea0c19ccf54488828be43a87cf6944973f4b578b8876eb047c",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_head_mount_factory": "eadd2745d9ba705e469172bacc0d89a1bf362347fbbc03d9c8db41d0f2a4777f",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_neck_factory": "3f576a601123490122549c4b9e023edc007d42dd6647373a6cb2f0f21a6eaeef",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_caged_agility": "569ceeb4684511364d784131710d19ed529bc6255cd0bd2fde05f4541b776d94",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_factory": "47d05971bd8364693be897373cb2ced1e992659f004ca062d1d40bbb0f2f958f",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_no_pommel": "25550e8b1654b796766c395dd40fddd74b7c4297923ecc309792abd7f0937a56",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_octagonal_impact": "f0f6c490346e7143d99dccdd135511493393b7b0082bb4a8d745a32fb1b389f4",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_twin_disc_balance": "42dad5c0c38a7ebc6d37bce1f50b54f48c7a479618bcdaa08a6e0dc23be352ac",
+    "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_shaft_factory": "f91ec5b328e15798aa30cad638396bf71e8fad138f0e0df257da05f333bfe7d3",
+    "/Game/Weapons/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/Meshes/SM_ThunderGodHammer_pommel_lei_xi_v2": "0ace8b67f92694544249fe9cb0f2f9130a93545269a438a2ac71a312787e0f17",
+    "/Game/Weapons/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/Meshes/SM_ThunderGodHammer_pommel_zhen_ting_v2": "d7b48dc2f68bf6db683b3bcd85da67d243f21e29c4bd8465be215299c507f00e",
+    "/Game/Weapons/ThunderGodHammer20261028/StaticFieldGripV3Game/Meshes/SM_ThunderGodHammer_grip_static_field_V3Game": "cdc2d23ef8e789825b22af790c69142cc3089d0ff1ea9d9028ba72a69154238a"
+  },
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py HM03 NEW_JOB",
+  "fit": {
+    "components": {
+      "grip": {
+        "bias_speed_wrap": {
+          "appearance": "灰褐织带 · 连续螺旋搭接 · 窄边收口",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_bias_speed_wrap.SM_ThunderGodHammer_grip_bias_speed_wrap",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_bias_speed_wrap_V1"
+        },
+        "coil_grip": {
+          "appearance": "分段绝缘握持 · 铜线圈 · 蓝白导光槽",
+          "design_reference": "CoilGripV1/Design/Coil_ThreeViews.png",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.50000011920929
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/CoilGripV1/Meshes/SM_ThunderGodHammer_grip_coil.SM_ThunderGodHammer_grip_coil",
+          "model_revision": "CoilGripV1",
+          "source_mesh": "SM_ThunderGodHammer_grip_factory"
+        },
+        "diamond_power_wrap": {
+          "appearance": "黑褐编革 · 菱纹交叠 · 金属收口",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_diamond_power_wrap.SM_ThunderGodHammer_grip_diamond_power_wrap",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_diamond_power_wrap_V1"
+        },
+        "factory": {
+          "appearance": "原装 · 握持包覆",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.50000011920929
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_factory.SM_ThunderGodHammer_grip_factory"
+        },
+        "layered_cushion_wrap": {
+          "appearance": "棕色皮革 · 分节软垫 · 侧面缝线",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_grip_layered_cushion_wrap.SM_ThunderGodHammer_grip_layered_cushion_wrap",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-grips.json",
+          "source_mesh": "SM_CommonHammerGrip_layered_cushion_wrap_V1"
+        },
+        "static_field_grip": {
+          "appearance": "深棕缝合皮革 · 银纹 · 编结环印",
+          "design_reference": "StaticFieldGripV3Game/StaticField_Editable.blend",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            40.50000011920929
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/StaticFieldGripV3Game/Meshes/SM_ThunderGodHammer_grip_static_field_V3Game.SM_ThunderGodHammer_grip_static_field_V3Game",
+          "model_revision": "StaticFieldGripV3Game",
+          "source_mesh": "SM_ThunderGodHammer_grip_factory"
+        }
+      },
+      "hammer_heads": {
+        "factory": {
+          "appearance": "原装 · 双侧锤头",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000085830688
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_factory.SM_ThunderGodHammer_hammer_heads_factory"
+        },
+        "flanged_breaker": {
+          "appearance": "八道纵向棱翼 · 收边端面 · 成对棱锤",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_flanged_breaker.SM_ThunderGodHammer_hammer_heads_flanged_breaker",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_flanged_breaker_DesignV2"
+        },
+        "heavy_forged": {
+          "appearance": "宽方锤面 · 阶梯锤肩 · 成对锻钢头",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_heavy_forged.SM_ThunderGodHammer_hammer_heads_heavy_forged",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_heavy_forged_DesignV2"
+        },
+        "light_drum": {
+          "appearance": "紧凑鼓形 · 环槽束腰 · 内凹端面",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_light_drum.SM_ThunderGodHammer_hammer_heads_light_drum",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_light_drum_DesignV2"
+        },
+        "pointed_hammer": {
+          "appearance": "双侧直尖 · 纵向棱槽 · 锻钢收肩",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            91.60000000000001
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_hammer_heads_pointed_hammer.SM_ThunderGodHammer_hammer_heads_pointed_hammer",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-heads.json",
+          "source_mesh": "SM_CommonHammerHeads_pointed_hammer_V1"
+        }
+      },
+      "head_mount": {
+        "conical_seat": {
+          "appearance": "切面钢锥 · 凹刻折纹 · 阶梯承力肩",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "materials": {
+            "M_ConicalSeat_ThunderGod_Surface": "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/M_ConicalSeat_ThunderGod_Surface.M_ConicalSeat_ThunderGod_Surface"
+          },
+          "mesh": "/Game/Weapons/CommonHammerSeats20261107/ConicalSeatV1/SM_ThunderGodHammer_ConicalSeat_V1.SM_ThunderGodHammer_ConicalSeat_V1",
+          "model_revision": "ConicalSeatV1_20261107",
+          "shared_option_library": "common-hammer-seats.json"
+        },
+        "factory": {
+          "appearance": "原装 · 中央锤座",
+          "location_cm": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_head_mount_factory.SM_ThunderGodHammer_head_mount_factory"
+        },
+        "guan_lei_seat": {
+          "appearance": "三结圆徽 · 圆弧闭冠 · 回环导雷纹",
+          "design_reference": "GuanLeiMeshyV13/GuanLei_V13_Editable.blend",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/GuanLeiClosedCrownV12/MeshyV13/Meshes/SM_ThunderGodHammer_head_mount_guan_lei_seat_V13.SM_ThunderGodHammer_head_mount_guan_lei_seat_V13",
+          "model_revision": "GuanLeiMeshyV13",
+          "source_mesh": "SM_ThunderGodHammer_head_mount_factory"
+        },
+        "ji_lei_seat": {
+          "appearance": "三结圆徽 · 聚雷折肩 · 蓝色导雷纹",
+          "design_reference": "JiLeiMeshyV15/JiLei_V15_Editable.blend",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/JiLeiInlaidLightningV14/MeshyV15/Meshes/SM_ThunderGodHammer_head_mount_ji_lei_seat_V15.SM_ThunderGodHammer_head_mount_ji_lei_seat_V15",
+          "model_revision": "JiLeiMeshyV15",
+          "source_mesh": "SM_ThunderGodHammer_head_mount_factory"
+        },
+        "laminated_damper": {
+          "appearance": "三结圆徽 · 三阶锻钢层 · 内嵌缓冲",
+          "design_reference": "CommonSeatsStructuralV7_20261102/CommonSeats_Structural_Concept.png",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/CommonSeatsStructuralV7/Meshes/SM_ThunderGodHammer_head_mount_laminated_damper_V7.SM_ThunderGodHammer_head_mount_laminated_damper_V7",
+          "model_revision": "CommonSeatsStructuralV7",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_ThunderGodHammer_head_mount_factory"
+        },
+        "reinforced_block": {
+          "appearance": "三结圆徽 · 双阶厚壁锻肩",
+          "design_reference": "CommonSeatsStructuralV7_20261102/CommonSeats_Structural_Concept.png",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/CommonSeatsStructuralV7/Meshes/SM_ThunderGodHammer_head_mount_reinforced_block_V7.SM_ThunderGodHammer_head_mount_reinforced_block_V7",
+          "model_revision": "CommonSeatsStructuralV7",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_ThunderGodHammer_head_mount_factory"
+        },
+        "ribbed_light": {
+          "appearance": "三结圆徽 · 贯穿减重窗 · 承力锻肋",
+          "design_reference": "CommonSeatsStructuralV7_20261102/CommonSeats_Structural_Concept.png",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/LightSeatWindowFixV8/Meshes/SM_ThunderGodHammer_head_mount_ribbed_light_V8.SM_ThunderGodHammer_head_mount_ribbed_light_V8",
+          "model_revision": "LightSeatWindowFixV8",
+          "shared_option_library": "common-hammer-seats.json",
+          "source_mesh": "SM_ThunderGodHammer_head_mount_factory"
+        }
+      },
+      "neck": {
+        "factory": {
+          "appearance": "原装 · 锤颈套箍",
+          "location_cm": [
+            0.0,
+            -0.0,
+            84.20000076293945
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_neck_factory.SM_ThunderGodHammer_neck_factory"
+        }
+      },
+      "pommel": {
+        "caged_agility": {
+          "appearance": "六肋镂笼 · 贯通窗口 · 内凹紧固件",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_caged_agility.SM_ThunderGodHammer_pommel_caged_agility",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_caged_agility_V1"
+        },
+        "factory": {
+          "appearance": "原装 · 柄尾配重",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.500000089406967
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_factory.SM_ThunderGodHammer_pommel_factory"
+        },
+        "lei_xi_pommel": {
+          "appearance": "编纹接颈 · 菱形雷核 · 嵌银回流",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            -8.500000089406967
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/Meshes/SM_ThunderGodHammer_pommel_lei_xi_v2.SM_ThunderGodHammer_pommel_lei_xi_v2",
+          "model_revision": "PommelClosedRefineV2/LeiXi"
+        },
+        "no_pommel": {
+          "appearance": "无配重坠体 · 轻薄平整收口",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_no_pommel.SM_ThunderGodHammer_pommel_no_pommel",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_NoWeightCap_V1"
+        },
+        "octagonal_impact": {
+          "appearance": "八棱锻钢 · 宽倒角 · 齐平锁盖",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_octagonal_impact.SM_ThunderGodHammer_pommel_octagonal_impact",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_octagonal_impact_V1"
+        },
+        "twin_disc_balance": {
+          "appearance": "双盘配重 · 刚性短芯 · 同心车纹",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0.0,
+            -0.0,
+            -8.5
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_pommel_twin_disc_balance.SM_ThunderGodHammer_pommel_twin_disc_balance",
+          "model_revision": "ThunderGodHostSectionFitV1",
+          "shared_option_library": "common-hammer-pommels.json",
+          "source_mesh": "SM_CommonHammerPommel_twin_disc_balance_V1"
+        },
+        "zhen_ting_pommel": {
+          "appearance": "编纹接颈 · 三阶锻肩 · 三重折雷印",
+          "interface": "thunder_god_hammer_modular_v1",
+          "location_cm": [
+            0,
+            0,
+            -8.500000089406967
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/Meshes/SM_ThunderGodHammer_pommel_zhen_ting_v2.SM_ThunderGodHammer_pommel_zhen_ting_v2",
+          "model_revision": "PommelClosedRefineV2/ZhenTing"
+        }
+      },
+      "shaft": {
+        "factory": {
+          "appearance": "原装 · 木柄雕花护套",
+          "location_cm": [
+            0.0,
+            -0.0,
+            77.99999713897705
+          ],
+          "mesh": "/Game/Weapons/ThunderGodHammer20261028/ModulesV1/SM_ThunderGodHammer_shaft_factory.SM_ThunderGodHammer_shaft_factory"
+        }
+      }
+    },
+    "drive": "WPN_root",
+    "excluded": [
+      [
+        "blade_material",
+        "frost_crystal",
+        "excluded_options"
+      ],
+      [
+        "blade_material",
+        "time_sand_gold",
+        "excluded_options"
+      ],
+      [
+        "blade_material",
+        "red_magic_crystal",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "high_energy_magic_crystal",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "blackthorn_steel",
+        "weapons"
+      ],
+      [
+        "blade_material",
+        "whitehart_mithril",
+        "weapons"
+      ],
+      [
+        "head_mount",
+        "ancient_breaking_seal_seat",
+        "excluded_options"
+      ],
+      [
+        "head_mount",
+        "storm_drive_seat",
+        "excluded_options"
+      ],
+      [
+        "rune",
+        "spirit_burst_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "golden_glow_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "silver_glow_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "wild_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "auspicious_cloud_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "mountain_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "zhenmo_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "jingang_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "beiwei_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "highland_oath_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "chixiao_rune",
+        "IsWarhammerRune"
+      ],
+      [
+        "rune",
+        "zhufeng_rune",
+        "IsWarhammerRune"
+      ]
+    ],
+    "hand": "/Game/Weapons/SteelWarhammer20261014/SprintDragV1/SK_Warhammer_BareArmsSprintV1.SK_Warhammer_BareArmsSprintV1",
+    "head_seat_pairs": [
+      [
+        "factory",
+        "factory"
+      ],
+      [
+        "factory",
+        "heavy_forged"
+      ],
+      [
+        "factory",
+        "flanged_breaker"
+      ],
+      [
+        "factory",
+        "light_drum"
+      ],
+      [
+        "factory",
+        "pointed_hammer"
+      ],
+      [
+        "reinforced_block",
+        "factory"
+      ],
+      [
+        "reinforced_block",
+        "heavy_forged"
+      ],
+      [
+        "reinforced_block",
+        "flanged_breaker"
+      ],
+      [
+        "reinforced_block",
+        "light_drum"
+      ],
+      [
+        "reinforced_block",
+        "pointed_hammer"
+      ],
+      [
+        "ribbed_light",
+        "factory"
+      ],
+      [
+        "ribbed_light",
+        "heavy_forged"
+      ],
+      [
+        "ribbed_light",
+        "flanged_breaker"
+      ],
+      [
+        "ribbed_light",
+        "light_drum"
+      ],
+      [
+        "ribbed_light",
+        "pointed_hammer"
+      ],
+      [
+        "laminated_damper",
+        "factory"
+      ],
+      [
+        "laminated_damper",
+        "heavy_forged"
+      ],
+      [
+        "laminated_damper",
+        "flanged_breaker"
+      ],
+      [
+        "laminated_damper",
+        "light_drum"
+      ],
+      [
+        "laminated_damper",
+        "pointed_hammer"
+      ],
+      [
+        "guan_lei_seat",
+        "factory"
+      ],
+      [
+        "guan_lei_seat",
+        "heavy_forged"
+      ],
+      [
+        "guan_lei_seat",
+        "flanged_breaker"
+      ],
+      [
+        "guan_lei_seat",
+        "light_drum"
+      ],
+      [
+        "guan_lei_seat",
+        "pointed_hammer"
+      ],
+      [
+        "ji_lei_seat",
+        "factory"
+      ],
+      [
+        "ji_lei_seat",
+        "heavy_forged"
+      ],
+      [
+        "ji_lei_seat",
+        "flanged_breaker"
+      ],
+      [
+        "ji_lei_seat",
+        "light_drum"
+      ],
+      [
+        "ji_lei_seat",
+        "pointed_hammer"
+      ],
+      [
+        "conical_seat",
+        "factory"
+      ],
+      [
+        "conical_seat",
+        "heavy_forged"
+      ],
+      [
+        "conical_seat",
+        "flanged_breaker"
+      ],
+      [
+        "conical_seat",
+        "light_drum"
+      ],
+      [
+        "conical_seat",
+        "pointed_hammer"
+      ]
+    ],
+    "mount": {
+      "location_cm": [
+        2.340870872418089e-08,
+        2.9104042001995044e-08,
+        -4.4859800020166056e-08
+      ],
+      "rotation_xyzw": [
+        -1.0325357424885687e-07,
+        1.4323398885712768e-07,
+        6.75819938650594e-08,
+        0.999999999999982
+      ],
+      "scale": [
+        0.009999999526628238,
+        0.010000003102907606,
+        0.010000000718721076
+      ]
+    },
+    "physical_count": 1470,
+    "placements_sha256": "11d5c37a9664df9965f98fd0eae5e6a84c1c744b9d174ee3d78251b9ddb3d5b0",
+    "root": "head_mount",
+    "rune_surfaces": {
+      "conduction_rune": {
+        "appearance": "导魔回路 · 蓝色流光"
+      },
+      "erosion_rune": {
+        "appearance": "侵蚀裂纹 · 紫色渐隐"
+      },
+      "factory": {
+        "appearance": "保留原生雷纹 · 不附加符文"
+      },
+      "haste_rune": {
+        "appearance": "疾风折纹 · 黄色流光"
+      },
+      "resonance_rune": {
+        "appearance": "共鸣环印 · 青绿呼吸微光"
+      },
+      "strength_rune": {
+        "appearance": "中轴重印 · 赤红微光"
+      }
+    },
+    "slots": {
+      "blade_material": {
+        "damascus_steel": "大马士革钢",
+        "dark_iron": "玄铁",
+        "folded_steel": "折叠纹钢",
+        "meteoric_iron": "陨铁",
+        "mithril": "秘银"
+      },
+      "grip": {
+        "bias_speed_wrap": "斜纹速握包覆",
+        "coil_grip": "线圈",
+        "diamond_power_wrap": "菱编蓄力包覆",
+        "layered_cushion_wrap": "叠革缓震包覆",
+        "static_field_grip": "静电场"
+      },
+      "hammer_heads": {
+        "flanged_breaker": "破韧棱锤",
+        "heavy_forged": "重铸方锤",
+        "light_drum": "轻量鼓锤",
+        "pointed_hammer": "双棱尖头锤"
+      },
+      "head_mount": {
+        "conical_seat": "锥形锤座",
+        "guan_lei_seat": "贯雷锤座",
+        "ji_lei_seat": "疾雷锤座",
+        "laminated_damper": "叠片缓冲座",
+        "reinforced_block": "厚壁重铸座",
+        "ribbed_light": "镂肋轻型座"
+      },
+      "pommel": {
+        "caged_agility": "镂笼灵巧配重",
+        "lei_xi_pommel": "雷息配重",
+        "no_pommel": "无配重",
+        "octagonal_impact": "八棱镇击配重",
+        "twin_disc_balance": "双盘平衡配重",
+        "zhen_ting_pommel": "震霆配重"
+      },
+      "rune": {
+        "conduction_rune": "导魔符文",
+        "erosion_rune": "侵蚀符文",
+        "haste_rune": "急速符文",
+        "hui_xiang_rune": "回响符文",
+        "lei_ming_rune": "雷鸣符文",
+        "resonance_rune": "共鸣符文",
+        "strength_rune": "力量符文"
+      }
+    },
+    "weapon": "ue_thunder_god_hammer"
+  },
+  "geometry": {
+    "cuts": {
+      "left": [
+        0,
+        -0.0654452141
+      ],
+      "neck": [
+        2,
+        0.842
+      ],
+      "right": [
+        0,
+        0.0645547859
+      ],
+      "shaft": [
+        2,
+        0.78
+      ],
+      "tail": [
+        2,
+        -0.085
+      ],
+      "wrap": [
+        2,
+        0.405
+      ]
+    },
+    "geometry": {
+      "grip": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          40.50000011920929
+        ],
+        "triangles": 58280
+      },
+      "hammer_heads": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.799730282276869e-06,
+          "/LayerElementNormal/Normals": 0.0003356457164045423,
+          "/LayerElementTangent/Tangents": 0.0003356455417815596
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          91.60000085830688
+        ],
+        "triangles": 98162
+      },
+      "head_mount": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.0221396223641932e-05,
+          "/LayerElementNormal/Normals": 0.00033562704629730433,
+          "/LayerElementTangent/Tangents": 0.0003356295346748084
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          0.0
+        ],
+        "triangles": 132666
+      },
+      "neck": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 0.00032925233244895935,
+          "/LayerElementNormal/Normals": 0.0003356225788593292,
+          "/LayerElementTangent/Tangents": 0.00033557682763785124
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          84.20000076293945
+        ],
+        "triangles": 29488
+      },
+      "pommel": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+          "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          -8.500000089406967
+        ],
+        "triangles": 59596
+      },
+      "shaft": {
+        "arrays": 11,
+        "delta": {
+          "/LayerElementBinormal/Binormals": 1.0298972483724356e-06,
+          "/LayerElementNormal/Normals": 0.00014383306552190334,
+          "/LayerElementTangent/Tangents": 0.00014382942754309624
+        },
+        "location_cm": [
+          0.0,
+          -0.0,
+          77.99999713897705
+        ],
+        "triangles": 24730
+      }
+    },
+    "interface": "thunder_god_hammer_modular_v1",
+    "segments": {
+      "grip": {
+        "tail": 155,
+        "wrap": 118
+      },
+      "hammer_heads": {
+        "left": 679,
+        "right": 626
+      },
+      "head_mount": {
+        "left": 679,
+        "neck": 499,
+        "right": 627
+      },
+      "neck": {
+        "neck": 499,
+        "shaft": 498
+      },
+      "pommel": {
+        "tail": 155
+      },
+      "shaft": {
+        "shaft": 498,
+        "wrap": 118
+      }
+    }
+  },
+  "id": "HM03",
+  "inputs": [
+    "FData/ArtProduction/SourceAssets/Weapons/TwoHandedMeleeCombatFix_20261225/ue5_import_receipt.json",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/leap_v3_author_summary.json",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/ue5_import_receipt.json",
+    "FData/Content/ColdSteelData/common-hammer-grips.json",
+    "FData/Content/ColdSteelData/common-hammer-heads.json",
+    "FData/Content/ColdSteelData/common-hammer-pommels.json",
+    "FData/Content/ColdSteelData/common-hammer-seats.json",
+    "FData/Content/ColdSteelData/items.json",
+    "FData/Content/ColdSteelData/melee-gunsmith.json",
+    "FData/Content/ColdSteelData/thunder-god-hammer-gunsmith.json",
+    "FData/Content/ColdSteelData/thunder-god-hammer-modules.json",
+    "Source/FPSGAME/Production/ConicalHammerSeat.h",
+    "Source/FPSGAME/Production/ProductionBluntCombo.h",
+    "Source/FPSGAME/Production/ProductionBluntHeavy.cpp",
+    "Source/FPSGAME/Production/ProductionBluntQuickCombat.cpp",
+    "Source/FPSGAME/Production/ProductionLeapStrike.cpp",
+    "Source/FPSGAME/Production/ProductionThunderCall.cpp",
+    "Source/FPSGAME/Production/ProductionThunderThrow.cpp",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp",
+    "Source/FPSGAME/Production/ThunderHammerCall.cpp",
+    "Source/FPSGAME/Production/ThunderHammerCall.h",
+    "Source/FPSGAME/Production/ThunderHammerCallIntent.h",
+    "Source/FPSGAME/Production/ThunderHammerCatchFrames.h",
+    "Source/FPSGAME/Production/ThunderHammerCoil.cpp",
+    "Source/FPSGAME/Production/ThunderHammerCoil.h",
+    "Source/FPSGAME/Production/ThunderHammerConductiveGripAudit.cpp",
+    "Source/FPSGAME/Production/ThunderHammerFX.cpp",
+    "Source/FPSGAME/Production/ThunderHammerFX.h",
+    "Source/FPSGAME/Production/ThunderHammerGroundContacts.h",
+    "Source/FPSGAME/Production/ThunderHammerIntentAudit.cpp",
+    "Source/FPSGAME/Production/ThunderHammerLifecycle.cpp",
+    "Source/FPSGAME/Production/ThunderHammerPommel.cpp",
+    "Source/FPSGAME/Production/ThunderHammerPommel.h",
+    "Source/FPSGAME/Production/ThunderHammerRecall.cpp",
+    "Source/FPSGAME/Production/ThunderHammerRecallAudio.cpp",
+    "Source/FPSGAME/Production/ThunderHammerRecallAudio.h",
+    "Source/FPSGAME/Production/ThunderHammerRecallAuditCommandlet.cpp",
+    "Source/FPSGAME/Production/ThunderHammerRecallAuditCommandlet.h",
+    "Source/FPSGAME/Production/ThunderHammerRunes.cpp",
+    "Source/FPSGAME/Production/ThunderHammerRunes.h",
+    "Source/FPSGAME/Production/ThunderHammerStaticField.cpp",
+    "Source/FPSGAME/Production/ThunderHammerStaticField.h",
+    "Source/FPSGAME/Production/ThunderHammerThrow.cpp",
+    "Source/FPSGAME/Production/ThunderHammerThrow.h",
+    "Source/FPSGAME/Production/ThunderHammerThrowLaunch.h",
+    "Source/FPSGAME/Production/ThunderHammerThrown.cpp",
+    "Source/FPSGAME/Production/ThunderHammerThrown.h",
+    "Source/FPSGAME/Production/ThunderHammerTuning.h",
+    "Source/FPSGAME/Production/ThunderHammerZhenTing.cpp",
+    "Source/FPSGAME/Production/ThunderHammerZhenTing.h",
+    "Source/FPSGAME/Production/ThunderHammerZhenTingAudit.cpp",
+    "Source/FPSGAME/Production/WarhammerHeadMarker.h",
+    "Source/FPSGAME/Production/WarhammerHeavyMotion.h",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp",
+    "Source/FPSGAME/Weapons/PojunGrip.h",
+    "Source/FPSGAME/Weapons/WarhammerGunsmith.cpp",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_AncientSeal_TargetMark.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_RuneboundWarhammer_AncientSeal_V1.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_SteelWarhammer_AncientSeal_V1.fbx",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/README.md",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_audio.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_icon_input.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_model.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/build_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_assets.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/production_receipt.json",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/publish.py",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/published.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_RuneboundWarhammer_StormDrive_V3.fbx",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_SteelWarhammer_StormDrive_V3.fbx",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/README.md",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/design_rune.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_assets.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_receipt.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/prepare_pipeline.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/publish.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/published.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/render_detail.py",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_receipt.json",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_rune.py",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/README.md",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/delivery.json",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_assets.py",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_receipt.json",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/publish.py",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_Design.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_DesignDraft.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/ThorSeats_StructuralV7_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/GuanLeiMeshyV13/GuanLei_V13_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/JiLeiMeshyV15/JiLei_V15_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/LightSeat_WindowFixV8_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_Modular_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_SharedParts_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/LeiXiPommelV2_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/ZhenTingPommelV2_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Design.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend.rebuild",
+    "SourceAssets/ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend",
+    "SourceAssets/ProductionMasters_20261228/Textures/01/0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/070df528111f07d5baacd45c0a67af7c71fb04a218e8da553a14162cb69b0259.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/08/08e433b1542dd5da063a989b8906d71abfaf9ef2d7a16fec13d3adf161f3fcf4.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/0c/0c2810d07314cb15520c791939b88df54748a833a2a68cafafa46791a721f552.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/10/107733a880e27765c4df12738ff4b0d0c71babb4d2bcd49843fce73ec63ca335.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/11/11e5fed18a896a4082f42f43f86ccd6a2c4dee4e8db377ea74c966f917b7dc58.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/16/16c67bdfe0e0a07a525b25eeca444d42b59af5eacc1f1fa58777f7e75742c58c.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/1d/1d726f30b83c857bebe2a58c722e83f6eb4e61ae844522c4e2acea14c2184f60.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/1f/1fb8c132476766457a68de46da3e6008b4f97010bd814157dd142cc9814729c4.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/29/29a9cf1027156af502f135bfcaa40a19e94193d96b5d287c75e14366668a39a5.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/2b/2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/2e/2e3b4b56ec966a64b1b9bb9266e45760df96f8aed339ce283af0fca9772aadf9.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/33/33f1d25c4260d280b5b0bebd0d4124088a0065a7100cac67033fa6309ec20c3b.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/39/39653cfeaeca29602dcb1a13ce9e9498e98dbb6bb8641ecd2095ecd06db54492.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/3b/3ba08fe41ac0ab5c36f2294b07ae99d692a3fdbe46dc6813cedaebf523303680.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/45/4570850c0f34db9641f10a58db919e9b8199913ecf1daf951a6bea730d932593.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/4c/4c31a0da81e32af2bf6088aad401b90e02c51d71817ca66f14d0bdc90b33ffe1.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/51/51a9f4808ec684e78b40dc45d9cc78bcc10808d1a487dc19dad856eeaec8fca9.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/59/5952c1587e6d95d434a61f8c09960695c4c3796c2435caac972cef9d46382736.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/5b/5b5df57a55f125ad2693d6b38343859c38f517c2c86096321b2a866f3d2276b6.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/5c/5c2cdf2fdcd0193ea93929606605a99644c13f4cc66a2ca0353da8e014926fbc.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6060b44a9560cbef93314e063bf7113312f9ae8731f8ebdbc271fc1ffa0d7cb5.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/62/62b496807d075517b9305c8c6e5da223256cd6ffc8b6b7a80d1f169ecafd197c.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/63/63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/64/64ed49970cbdcffd0fb11a8cfd5428c10dfdea9ecb1ac22cc06b45eeec935041.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/65/653da9492d4e4d052cf62cfa439a092eb74e2ad0e7d33ffa9cd0032ffb8668f5.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/68/68b0d6cc6b6ee5c2d9b71d808bcf666beda84470449fb65918425e1fec9100e9.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/69/690cbce46f1dc30834fa184c725c753bbaac68e8c76053871a177f1daf2b6b8f.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/6a/6a9eaec48ebf83fd1210d535f0b3392e89054200c9fa6302375270bb85c59d0c.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/70/7029036177b32ed51ab29cb459c022943f93714e6dabc27011201d59b1c4538e.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/71/71e6f5f4aa2f6c0cffd4a2b3ab6628219fb863aaf6a7f342f44f75ce957a4e29.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/72/726dee83494f8d936d63fb6441c6684a1ce77f76bf0636fe19ab3188a72d40e4.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/75/75067f4f37792cd71874a3dff594b931b66db231416d9f98b0fdf69e3b506e2b.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/7c/7c5a69c3fb2f998a57eb449818fa44ddcf745c39523502431875eef434aeec49.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/7e/7eec5a277bd331fced5bca8686a94c524b6ea788109ac9a299627f0970caeb4f.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/7f/7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/80/80b8e2bb4b49b8fdf87c5a263a7b44de3cea445641430619610ae6dbfa43e513.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/80/80c40b4528e76c42ff6fa5de8576823a43453a4e66d872bad6dc4a6ff9067d90.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/897bcbd31b60034ffed55c135ee71eec6ecb658719e7bf5bb1170c8f4a41905a.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/92/92cd9f4dbc338509aab07422623bb71f94779d766aac09f3e00227e8190c922b.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/94/94c77cd13bb4e98eb967ae46fa83f15bd0f16cfb2a475ce5bd6f6e06082ec20d.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/9521a8483e5cf9d29a8ea21a1e51e76e15d1ed7c740223982b47b2a6145e25cb.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/a0/a055fbe7a0edde03f68df135a77173e26597fce9af5bcdf4d78acfc278ffdb5d.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/a0/a0959f19bdc470f7b8320eaf1c8a4626d2b815790b22005123079b21f8291152.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/a4/a4da4943619baaeb1ef09ad2117137d4f7490910a0d9f60834c8e557bb56ab90.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/a5/a555fafd686f1c5be6a321f9b050e27064da495142c90d22760c97eaf014aece.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/af/afa97457c02d023cf433493378513d32d7bbd6203246ce56fa78324016941cf3.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b0/b089f10e4e9166ca472ef9059ec9c32d1741991e0a51bf13708d4b3919871ac7.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b400dd785bb32773768ceb5f1d495149e7651a93997c92e75558b14584b99d4d.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b40a24045e6133c29d602d90aa0d23b358b0547a12dd098f9dc31d35dd5da023.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b4235b1e29c48fecee4f29f14a480b777ae7182d994c91e9b8463309063c1238.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b4a3e323e207508c84110505615049a1a48161b11b6fae1e3f305cc5dbd8e34d.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/b7/b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/be/bebfb70ba629cee21a7157f63c7627b2c0f9cbdaaf5622086c00393c5dfc67b9.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/c0/c0b2a673e54633a6c078d53cd43b4b8f559d4cc635e965897618609e67d93e8f.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/c3/c393e062869ad2c73bff821daba83c291cfb78a1b0fd932b34b1c43b97abd19a.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/c4/c41c6664c7b0196e50a51b65aad4122a8425cbe40683c91325477ab0e51588d3.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/c6/c6fa30a814ca1633c25e9b3997f5b3addb0b9d39665a71fad72c35d2a675a068.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/c8/c8fece8b60865453bd8bf7562a567f284f0812843f10bbc2ba1c74899a76c84e.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/cd/cd5f979952ba8da9fc2f21baf18e8ee7709ed4983d327970c6f571512c285b12.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d0/d0736a5bbbfe838697fb85bb5090a3a13da2f735466ef585b340b4697491a202.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d2/d21cf036f8a4b1dca902a5ac6c05df2852e9ffaae33846826372622344b6484a.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d6/d62998b7e71df1528f6098551ce3d2467b3cf9fee8f4ec7ce0cc27e662567b41.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d7/d7533ba93972badfa8d3456424d0e1c0da030ae20eff7227a366eed5feeb426e.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/d9/d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db0a1ef9dc217c88ca41c9753ac673a0d893fab0800f30eca7cf00364600373f.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/dbf2ff8a0ea37e20f45c7bc68b283b2f2d44602d20c13f9708a07489dddc76e8.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/dd/ddba41c53993a74ca0fc82224da36fceeb819ec6317cdad096f619adc76191dd.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/e1/e150ab33e268153ca45f51cd9b8318e902260a615b096a5d95116a817ad506e7.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/e4/e42d993b6ee465d60881c05d52d961999a8bce123d19c939178a7a9ac88c51fe.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/ed/ed2355047fa9d5c25101ce6a323f6afb89ac2d745ef764e21085477175976bf1.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/ed/ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27.jpg",
+    "SourceAssets/ProductionMasters_20261228/Textures/f1/f1f718134ec4c3b8c2dd87227ad3112a9209f88505e6a6a81dcb8a773b5052e2.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/f2/f2e5e1c72d2627a9fbeadf33b852c6bc6261b704a8f3ffca32b16b106193d706.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/f4/f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/f6/f63c453e48e2062550187cfa45cbdd27820b61cf64e08ad08a629b7cd08eade6.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/f6/f6f4cb2ccd24b7dad742fc8929511008ece7d516950b730f7d261c98feb8622a.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/fa/fa5ae6a7617e8e61fea80659c76f8297adc26613e056f7431165d58b97bf48f7.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/fb/fb9ce75e27fa0596616caa202c3e2650e3ba9106bdb03e7845fd53cd9a4ae287.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/fd/fd94f1e81d5f0ebd4c2275235bc1c00bc822eeaf3c6da4c93b7ad6a35a165b9f.png",
+    "SourceAssets/ProductionMasters_20261228/Textures/fe/fee838157be84bba604f642c0f19005841208795eae67af9b1a6d74ae9519ccd.png",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_Design.blend",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_DesignDraft.blend",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Export/SM_ThunderGodHammer_grip_coil.fbx",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/README.md",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/author.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/build_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/design_sheet.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/finalize.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/make_textures.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/material_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/prepare_pipeline.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/publication_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/publish.py",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/runtime_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/texture_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_laminated_damper_V7.fbx",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_reinforced_block_V7.fbx",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_ribbed_light_V7.fbx",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/README.md",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/ThorSeats_StructuralV7_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/author.py",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/model_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/publication_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/publish.py",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/read_source.py",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAME-20261101-142323-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAME-20261101-144130-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-141111-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-142323-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-144130-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/README.md",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/author_contacts.py",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/contacts.json",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/delivery.json",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/Export/SM_ThunderGodHammer_head_mount_guan_lei_seat_V13.fbx",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/GuanLei_V13_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/README.md",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/author.py",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/bootstrap.py",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/intake.py",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/read_geometry.py",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/render_icon.py",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/Export/SM_ThunderGodHammer_head_mount_ji_lei_seat_V15.fbx",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/JiLei_V15_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/README.md",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/author.py",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/intake.py",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/read_geometry.py",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/render_icon.py",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/README.md",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/author_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/author_relief.py",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/build-20261030-105152-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/import_all.py",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/rune_emission.hlsl",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/rune_normal.hlsl",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/Export/SM_ThunderGodHammer_head_mount_ribbed_light_V8.fbx",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/LightSeat_WindowFixV8_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/README.md",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/author.py",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/model_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/publication_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/publish.py",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/read_geometry.py",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_bias_speed_wrap.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_diamond_power_wrap.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_layered_cushion_wrap.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_flanged_breaker.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_heavy_forged.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_light_drum.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_pointed_hammer.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_ancient_breaking_seal_seat.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_laminated_damper.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_reinforced_block.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_ribbed_light.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_storm_drive_seat.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_neck_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_caged_agility.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_no_pommel.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_octagonal_impact.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_twin_disc_balance.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_shaft_factory.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_Modular_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_SharedParts_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/adapted_exports.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_adapted.py",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_factory.py",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_icons.py",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/catalog_base.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/exports.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/icon_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/interfaces.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/shaft_runes.hlsl",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/shared_interfaces.json",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/workbench.json",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/LeiXiPommelV2_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/ZhenTingPommelV2_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/build-20261030-183609-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/closed_body.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/collar_profile.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/collar_refine.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/delivery.json",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/diagnose_sources.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/export_model.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/finalize_delivery.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/import_all.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/mesh_helpers.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/ornaments.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/prepare_imports.py",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/prepare_models.py",
+    "SourceAssets/ThunderGodHammer20261028/README.md",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/Export/A_ThunderHammer_Catch_V2.fbx",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/Export/A_ThunderHammer_RecallReady_V2.fbx",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/author_recall.py",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/build-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/Export/SM_ThunderGodHammer_grip_static_field_V3Game.fbx",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/README.md",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Design.blend",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/author.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/bake_leather.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/bake_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/finalize.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/material_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/prepare.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/prepare_import.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/publication_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/publish.py",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/runtime_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/surface.py",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/Export/A_ThunderHammer_ThrowRelease.fbx",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/README.md",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/author_motion.py",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/import_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/native-read-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/read_assets.py",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/render_review.py",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/review-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/review_motion.py",
+    "SourceAssets/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend",
+    "SourceAssets/ThunderGodHammer20261028/animation_manifest.json",
+    "SourceAssets/ThunderGodHammer20261028/author.py",
+    "SourceAssets/ThunderGodHammer20261028/author_icon.py",
+    "SourceAssets/ThunderGodHammer20261028/build-editor-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/build-game-receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/delivery.json",
+    "SourceAssets/ThunderGodHammer20261028/icon_import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/import_base.py",
+    "SourceAssets/ThunderGodHammer20261028/import_icon.py",
+    "SourceAssets/ThunderGodHammer20261028/import_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/publication_receipt.json",
+    "SourceAssets/ThunderGodHammer20261028/record_delivery.py",
+    "SourceAssets/ThunderGodHammer20261028/register.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM03.caps.json",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/caps.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/author_leap_v3.py",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/import_leap_v3_ue5.py"
+  ],
+  "job": "Thunder03",
+  "retire": [],
+  "runtime_tested": false,
+  "sha256": {
+    "FData/ArtProduction/SourceAssets/Weapons/TwoHandedMeleeCombatFix_20261225/ue5_import_receipt.json": "39fd89882dc4862811ee87375fb977f7e13fd2f9a14700a56a9e01f1407ee48f",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/leap_v3_author_summary.json": "f5874257a9f25a363fd096e61aa7a381599cb375643381b20eb03093bfa2f377",
+    "FData/ArtProduction/SourceAssets/Weapons/WarhammerLeapStrikeV3_20261225/ue5_import_receipt.json": "9c4ea0af2c5a94cb15341e79b5e5436f80236e8c89376c1f1bc3d05be578c9cd",
+    "FData/Content/ColdSteelData/common-hammer-grips.json": "8d3fc85e778fe9178e396bf9a2f5e9a4203c8f048e80834b6506f7f08db6c4c0",
+    "FData/Content/ColdSteelData/common-hammer-heads.json": "50cea0b2c8ce423643b3c542fc76f4276986c2dcb972de7a2acbbacfcc9feeb4",
+    "FData/Content/ColdSteelData/common-hammer-pommels.json": "04303422c08904d2a188c1d6192b943c38e2f52833f701c56fe2fb5df7144017",
+    "FData/Content/ColdSteelData/common-hammer-seats.json": "330ccc92e1532a956d6acb2aff87d527d078d26e1213017e4b0b8a918f4243d8",
+    "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+    "FData/Content/ColdSteelData/melee-gunsmith.json": "c002532a56acdf84cffeb8c5890bde75c2de3d5136f84f43b26002171358c216",
+    "FData/Content/ColdSteelData/thunder-god-hammer-gunsmith.json": "08cd4df3c9bdca091e0a15ea231aa08425f314fc2da5922d32efb3cf4945d0c3",
+    "FData/Content/ColdSteelData/thunder-god-hammer-modules.json": "1af6d30357b339c55452503d38be86e16e93b6cee0e1bfd9e7d0a1026e5ca016",
+    "Source/FPSGAME/Production/ConicalHammerSeat.h": "db41623d41bfe08cf42cf836f1f7923825133b19036a3250d7ce273cc5c691d0",
+    "Source/FPSGAME/Production/ProductionBluntCombo.h": "6cf42c2afd5574f283ac4888ceec2bc68ebe46235d77bd4c2c2660aaf4e320d6",
+    "Source/FPSGAME/Production/ProductionBluntHeavy.cpp": "cbdaea380f69f336d8ca720cd2d87b11cfc60921570d65260305269781eb1f65",
+    "Source/FPSGAME/Production/ProductionBluntQuickCombat.cpp": "b123f50d6b9f0fa54195eeba7b5cffad7e6652e5b7dbaa2212638febadbf4f1a",
+    "Source/FPSGAME/Production/ProductionLeapStrike.cpp": "ceab1840605ca0385b8232f4133b50af8d515cfc7e9ba3504b473f9ebcf605e8",
+    "Source/FPSGAME/Production/ProductionThunderCall.cpp": "0ab5502ad5985f74442acbb7b1df6a66a09055842b73cac01f49828afd4336f8",
+    "Source/FPSGAME/Production/ProductionThunderThrow.cpp": "d1d2ae1d4b9889a9ef7dd6357a74cd9be5b3e982e7dbf75b4863dd462f8ecd4f",
+    "Source/FPSGAME/Production/ProductionToolEquipment.cpp": "a07dbc17bd1793ef5fc732a24d8bae372d0ceaa216774fdc5fe5056ad7f17b5e",
+    "Source/FPSGAME/Production/ProductionToolMotion.cpp": "13492e9e5d9c233aca299e1213afc0ed75a38208472a6cedaee13498effb4b01",
+    "Source/FPSGAME/Production/ThunderHammerCall.cpp": "99a38c883515a0088f5a033717db67f0b3db00af0b4d5a4fb215c31105e4836c",
+    "Source/FPSGAME/Production/ThunderHammerCall.h": "016095858ad70e059a5e90e6eeca0aa7888e38824bd4fb4276db06aa89625da7",
+    "Source/FPSGAME/Production/ThunderHammerCallIntent.h": "4c9ea8997eecc468f88738cf61e8583844cfc4141093166bc9faabb0adefbcdb",
+    "Source/FPSGAME/Production/ThunderHammerCatchFrames.h": "813b67306f9f1146bd6bbdb42a14a209245178e2d9c1b5813c8c0a0ad5544a6d",
+    "Source/FPSGAME/Production/ThunderHammerCoil.cpp": "b0f636c004aad5f5e8e4eca83512884123628c62c72510088a23a5fe3eb61ba9",
+    "Source/FPSGAME/Production/ThunderHammerCoil.h": "b6de5b41029b992e55db4ef0180fa37b1316df4c6d94c819b278d9f442741bb2",
+    "Source/FPSGAME/Production/ThunderHammerConductiveGripAudit.cpp": "f134d1d857c38b9f9c0da3560ae24bedb0c77161ed50c71a13ed511c61de27e1",
+    "Source/FPSGAME/Production/ThunderHammerFX.cpp": "03817b772f39fb2acda19bf8964cb7b8b43a51730622f9d3df2a880eeb0b6555",
+    "Source/FPSGAME/Production/ThunderHammerFX.h": "4dde4f13d779b3464b6050ea18059f5b4d49f1e39e9d4834b78c880b311af53d",
+    "Source/FPSGAME/Production/ThunderHammerGroundContacts.h": "89211ad7c1425af3ca82d9b8328e2c3ef05e57fa80f52f5e5b07e6745ae53cca",
+    "Source/FPSGAME/Production/ThunderHammerIntentAudit.cpp": "4150237f733a7fd372d8c18f10a67140dc259414d7072de73a90739f853b3cb5",
+    "Source/FPSGAME/Production/ThunderHammerLifecycle.cpp": "d4b4ec4fa523967925aba16eb2608f26cb0720296216240013a622947139c7bd",
+    "Source/FPSGAME/Production/ThunderHammerPommel.cpp": "b13b0c655a985075e541dde9cb0b33ee2053008a38a2f32508154060d7dcf1cf",
+    "Source/FPSGAME/Production/ThunderHammerPommel.h": "f007074bc65b476665098a343ba09df56b2e7e3f4b904b0e109b371e798a2ea4",
+    "Source/FPSGAME/Production/ThunderHammerRecall.cpp": "6cdbc860be56f3924e195126df66be1b8d63e57c0a60f6dde6effd036da36cce",
+    "Source/FPSGAME/Production/ThunderHammerRecallAudio.cpp": "b63a4d9dcefd908c44a393f415eff76f7f27ac337e298120e6acc65cf5bfbf5f",
+    "Source/FPSGAME/Production/ThunderHammerRecallAudio.h": "d8b7511ef2a1e413831dab83d4ffbef20b2c87f61aff5e1e6b614b60bf59aa1d",
+    "Source/FPSGAME/Production/ThunderHammerRecallAuditCommandlet.cpp": "ab660f3d431b0d97aa0ec931da21282617cfa740cabf7502506d5126a76514de",
+    "Source/FPSGAME/Production/ThunderHammerRecallAuditCommandlet.h": "d63e2881979d6f20c9d43b99343802f25f8d712a0e06ca74519fa9c8816a7a56",
+    "Source/FPSGAME/Production/ThunderHammerRunes.cpp": "3e5ad49d8236a354f6557568f693b3b2cbc0008859d640c30a741ba47ff35b83",
+    "Source/FPSGAME/Production/ThunderHammerRunes.h": "2287e6b5cc4bc0712a0e95a0faaced76d27241feeed5dc02ba35a6e0b46b9da7",
+    "Source/FPSGAME/Production/ThunderHammerStaticField.cpp": "4b85a86783fc595fafa3b1d62f04f87ba9da6f345813fb3d1c8e69254d99deec",
+    "Source/FPSGAME/Production/ThunderHammerStaticField.h": "1f94b3251164490a69b37e75f8abedeb47b4257fd7b2becb56203b492279f149",
+    "Source/FPSGAME/Production/ThunderHammerThrow.cpp": "86d13fbb4949f2ae3f1a4d9edb91a104447dd3bf05a7ef399c9dd17392443e74",
+    "Source/FPSGAME/Production/ThunderHammerThrow.h": "e0cbd580bdc2715cdd28c7ddb05723c7b2b0873091150d01dcd6a06e7fff9008",
+    "Source/FPSGAME/Production/ThunderHammerThrowLaunch.h": "d2da6bd0d093f7676e3f657b6eaa85bdd522f06dc518d168349dd5f119ba87c5",
+    "Source/FPSGAME/Production/ThunderHammerThrown.cpp": "45f853c1d619b260ec43479ede1136cae5b93fe14c466bf6ca9502ae4115bb73",
+    "Source/FPSGAME/Production/ThunderHammerThrown.h": "026efbe65cfc5d037e73c2d00820231fa68e3145952b793523229b20a6f75706",
+    "Source/FPSGAME/Production/ThunderHammerTuning.h": "ef25509df006c290fed3d891c7ce59df89dfca43fbcb957d5e80f6eea5d7ba4b",
+    "Source/FPSGAME/Production/ThunderHammerZhenTing.cpp": "e65802a853d8623c82618fa0b035907cfd6700c6cc4f05c98689498c5d58b152",
+    "Source/FPSGAME/Production/ThunderHammerZhenTing.h": "5a33c13b29e19d7426c915b61fa9527620098326c4ef17ed8b7b098b14c9a42a",
+    "Source/FPSGAME/Production/ThunderHammerZhenTingAudit.cpp": "10b52492c6863774594abff857c9332b8df47e8a3cb232894a6c2ce207ea584b",
+    "Source/FPSGAME/Production/WarhammerHeadMarker.h": "5fd1929ace2da613ae940b987dbcb7593ec3aabdc0ac4433901e92c4390d21a2",
+    "Source/FPSGAME/Production/WarhammerHeavyMotion.h": "715d0b9ffa338f04d2e7afa8b6b8f69e430c4f2ea1f672c37b45439a658f959c",
+    "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+    "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+    "Source/FPSGAME/Weapons/FrostSwordRunes.h": "1647efbd84691354fc452996e92694390d46889e6cc6ca0d7dd58d23955812d1",
+    "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+    "Source/FPSGAME/Weapons/PojunGrip.cpp": "f8ac4944c246f58a5b38f1bfe31271b807fdaa0a7bbf437ac23a8b08da82280b",
+    "Source/FPSGAME/Weapons/PojunGrip.h": "406e02587a6465aafadbbe8475a9373afe7325606addf72ec037d24212b1c216",
+    "Source/FPSGAME/Weapons/WarhammerGunsmith.cpp": "8ec90f4e1d6000678b0a2cddd00e374dac2f14577989df97eb09916b3ad74208",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_AncientSeal_TargetMark.fbx": "1a5bedf149aa08c46d73cdca5404fd58cdc091a38a92111b87943712c8798501",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_RuneboundWarhammer_AncientSeal_V1.fbx": "afb64b9d38f6169ac6cfd756a044ecfe7422ea9b23f2e17b1f826cfac040fbe5",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/Export/SM_SteelWarhammer_AncientSeal_V1.fbx": "4dcad718bb9cf5530f6872f8a374eaa26b08d33fe8e886c5afd045359f228c65",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/README.md": "dcc249bc4a7db6c8404b381c3fadbcc6a47b589b71ed2d6385c7df32324dd500",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_audio.py": "d1f871864ed7668f448c48c9027512a84c56b9a44eb7d429ed51ad0ca4304ddc",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_icon_input.py": "3a3433c83610b49ec12e7cb2fe9958f064ecca5fd36b53e399062ac1e577e480",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/author_model.py": "6a7f279151ac8840e4e816170ebff0aae61e2cbff69b8cf931e893871d4ac308",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/build_receipt.json": "0e207fae2b545ecc06c7c8349034a30845063f2a08eca31934ae8d60bd1c6aa0",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_assets.py": "d6a6fdc13efb939ac61f51c6129d2d0b1aa6010806b329a20d422855642dcfc6",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/import_receipt.json": "e26b94db71ebd60ae7fe20d4396a57cd1ea9424e77cd037a3256757742c5602b",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/production_receipt.json": "1a08b39b561c5cabc98a1ccf6db54fba085c6adba31b13131058db6c0ffcfd5e",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/publish.py": "76ef1068fd86b1ac9f0cb2a1aef73b7541811e1c23764119cf20cb61e0a48d0a",
+    "SourceAssets/CommonHammerSeats20261024/AncientSealBuildV1/published.json": "4180206cdb1c17e0b6c6dd640e35c77a99647ea05539e57961793e9184bfa5a6",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_RuneboundWarhammer_StormDrive_V3.fbx": "758adc94c2d6f003ae0699e8d2d74b924af6ac9a1c01ce3eacc1554df216808c",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/Export/SM_SteelWarhammer_StormDrive_V3.fbx": "05a4b5ac9437f6424548e934f2b994f15fdaf924826636aa44e6f4d86a12a6ff",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/README.md": "a5d939a1fa6dfde267579485a019587788bf9cecd006f0ce2bf25b722e7e7173",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/design_rune.py": "b3db3cf93ba94c5c36cb5b426a4124bb6eb41689a312ac3e58018590d3eda67d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_assets.py": "12377947e9d8d2120a1d63e126360146fe0a035bfdf6342b10470ed78b8baa78",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/import_receipt.json": "e4ed0a8fc79c610966fbf3ff87d335b9574ece751c2da98f8949a7a66e28c12a",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/prepare_pipeline.py": "df5a0c319860fa37b833391cc0b490f049928bfa92d04c3e0d3eefecba73ba58",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/publish.py": "c75e2f7ecb82d9f5feefc46bfc68e11c91df43bbd5d20bfc84b5641cc6bc2b5d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/published.json": "3e5d7aa034f04de4eb1a589d81f1b6560e9469a9b1777469e14af7c51cf32d8d",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/render_detail.py": "76686438a23adc0e2073a0af5066ba6bdee772d6b4e66322aedfb84b11877b31",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_receipt.json": "d6255d9fe1f8d7c7ba1657f071e2b117d10eb09169ced598555f1f8507d0d651",
+    "SourceAssets/CommonHammerSeats20261025/StormDriveRuneV3/repair_rune.py": "124a18772296edc556cb79d805b25f08d5da17aa4a0b9b7aad0f7ec363af1860",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/README.md": "a90fe83fbcb12f15cfe44871d4a6934f3cf32b219000ea411483d24948b7e415",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/delivery.json": "ee01d0479cd25c122fd440a920e367cc799d1474e927eed58ee661128ffdc797",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_assets.py": "2f2dd6946e34d91f1a38520973b45656da3ef384cdbd69d5c577a8bc08002125",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/import_receipt.json": "c87f1f486f04d89d7779f6ea66c6952e1934403e628778da5f2bc5049f8c6593",
+    "SourceAssets/ConicalHammerSeat20261107/IntegrationV1/publish.py": "095016359cbcf16b13b22af1edd0c2bc99b9d856731f6d01dc4029aa03856e42",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/Manny/RIG_UE5_Manny.blend": "757789f47e5aaadd7ca1ebfd666413740f5ad78213840d755e98fbf86dc765ad",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_D.TGA": "28b08048999540f719892578a640ff95f8d304fd0e69d323bebbf4b56e61ee88",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_MSR_MSK.TGA": "4a01dcca6e4e335877d43a70ed176ccf9673548fe27e50e2d34cc70aff57025d",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_01_N.TGA": "d3237c04231fb06302faa8d04739c2f4f81326e077313ec8e9624cd15339fa67",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_D.TGA": "3774c31d9149f6597b533c241eff75c7286186fd85b7074d41a72abca17a1f84",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_MSR_MSK.TGA": "4c501e6dd421d13b84cc91d650326d784e37319c7489e51229143b7a24e9c235",
+    "SourceAssets/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Textures/Manny/T_Manny_02_N.TGA": "aa6e4457e2e0e4a487553d86cf13426ee8b3af8529f5b766ba7dc71b4c2a9f23",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_Design.blend.rebuild": "7978d13c08e0e66bcb775d4ec9492192ba465707dc35b845524c755f8c8085de",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_DesignDraft.blend.rebuild": "6906d1c7cbbda80f68c621c350942893aec951cd219b0a518ffedb52f5ba5408",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CoilGripV1/Coil_Editable.blend.rebuild": "9a93e2dc36e09333ced234b8ad2b72525339be8bf8eb3622cdd8c1e28a0f5fc1",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/ThorSeats_StructuralV7_Editable.blend.rebuild": "e7e9f0450245fa41ff570602c04b908788b56a9d6cd19de5684ebda4d067abb3",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/GuanLeiMeshyV13/GuanLei_V13_Editable.blend.rebuild": "d3b16243c5c2c17ee38ead9764b6acab107d4f37cdfc297c7d24dd74b0e10160",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/JiLeiMeshyV15/JiLei_V15_Editable.blend.rebuild": "3aa4961b2644a019519706e8de3cb0e048b52a507554ed45e4e0bb1abb486c3e",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/LightSeat_WindowFixV8_Editable.blend.rebuild": "1dbe6f7698cb4752abb6551d16604e38650819e6c997ff3b346b9eeb18c7ab95",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_Modular_Editable.blend.rebuild": "3486cd123114ccb3726694208a96a5ac9a7cb598a3a9e35de577fdc5b2c6ad0e",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_SharedParts_Editable.blend.rebuild": "e4e23f2a904bb01e599e6c427cc661c1b546e86c13c3e83311513a8ae6b17ae0",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/LeiXiPommelV2_Editable.blend.rebuild": "9f5104b322caa83541d9bb58fa861c90c5a9c1822c611cceb6e269f4eead7c3b",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/ZhenTingPommelV2_Editable.blend.rebuild": "b4e3fb9da4ecef53915b4a0e95700f6463548479414d1942f0eeb2916cb17124",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Design.blend.rebuild": "586bc98f50920e76dc6a3ea4eceece4106dda7df8678831dbb813fb42f38fe38",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Editable.blend.rebuild": "1bde3326bba1de2b37c7bfed9fe8a34964028c7d71aabd6dde10f7ced3a16b80",
+    "SourceAssets/ProductionMasters_20261228/Recipes/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend.rebuild": "c704dc6c363e80f26eaee87ff66894ae785978e8d16b8e208ecc278c7f6e1750",
+    "SourceAssets/ProductionMasters_20261228/Shared/M4Infima/Original/Blender_Source_Files_FreeFpsTemplate/Rigs/AssaultRifle/RIG_AssaultRifle.blend": "aa58623cf340082708211408ca8e05d7e0609d77db8eb292431b0c19ad4488ae",
+    "SourceAssets/ProductionMasters_20261228/Textures/01/0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68.jpg": "0157a0c4ba5a75337aab5126a0054e33e9bd2f40c274e6f95c70378083978d68",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/070df528111f07d5baacd45c0a67af7c71fb04a218e8da553a14162cb69b0259.png": "070df528111f07d5baacd45c0a67af7c71fb04a218e8da553a14162cb69b0259",
+    "SourceAssets/ProductionMasters_20261228/Textures/07/076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c.png": "076af5ae28d99825cd9c29395c4b8edf3af46827d9d4c2d6e54c673c1f26c95c",
+    "SourceAssets/ProductionMasters_20261228/Textures/08/08e433b1542dd5da063a989b8906d71abfaf9ef2d7a16fec13d3adf161f3fcf4.png": "08e433b1542dd5da063a989b8906d71abfaf9ef2d7a16fec13d3adf161f3fcf4",
+    "SourceAssets/ProductionMasters_20261228/Textures/0c/0c2810d07314cb15520c791939b88df54748a833a2a68cafafa46791a721f552.png": "0c2810d07314cb15520c791939b88df54748a833a2a68cafafa46791a721f552",
+    "SourceAssets/ProductionMasters_20261228/Textures/10/107733a880e27765c4df12738ff4b0d0c71babb4d2bcd49843fce73ec63ca335.png": "107733a880e27765c4df12738ff4b0d0c71babb4d2bcd49843fce73ec63ca335",
+    "SourceAssets/ProductionMasters_20261228/Textures/11/11e5fed18a896a4082f42f43f86ccd6a2c4dee4e8db377ea74c966f917b7dc58.png": "11e5fed18a896a4082f42f43f86ccd6a2c4dee4e8db377ea74c966f917b7dc58",
+    "SourceAssets/ProductionMasters_20261228/Textures/16/16c67bdfe0e0a07a525b25eeca444d42b59af5eacc1f1fa58777f7e75742c58c.png": "16c67bdfe0e0a07a525b25eeca444d42b59af5eacc1f1fa58777f7e75742c58c",
+    "SourceAssets/ProductionMasters_20261228/Textures/1d/1d726f30b83c857bebe2a58c722e83f6eb4e61ae844522c4e2acea14c2184f60.png": "1d726f30b83c857bebe2a58c722e83f6eb4e61ae844522c4e2acea14c2184f60",
+    "SourceAssets/ProductionMasters_20261228/Textures/1f/1fb8c132476766457a68de46da3e6008b4f97010bd814157dd142cc9814729c4.png": "1fb8c132476766457a68de46da3e6008b4f97010bd814157dd142cc9814729c4",
+    "SourceAssets/ProductionMasters_20261228/Textures/29/29a9cf1027156af502f135bfcaa40a19e94193d96b5d287c75e14366668a39a5.png": "29a9cf1027156af502f135bfcaa40a19e94193d96b5d287c75e14366668a39a5",
+    "SourceAssets/ProductionMasters_20261228/Textures/2b/2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28.png": "2bae6beb62afe4ec80984e302584fac227910b0a273db8efe76177acc0e9ac28",
+    "SourceAssets/ProductionMasters_20261228/Textures/2e/2e3b4b56ec966a64b1b9bb9266e45760df96f8aed339ce283af0fca9772aadf9.png": "2e3b4b56ec966a64b1b9bb9266e45760df96f8aed339ce283af0fca9772aadf9",
+    "SourceAssets/ProductionMasters_20261228/Textures/33/33f1d25c4260d280b5b0bebd0d4124088a0065a7100cac67033fa6309ec20c3b.png": "33f1d25c4260d280b5b0bebd0d4124088a0065a7100cac67033fa6309ec20c3b",
+    "SourceAssets/ProductionMasters_20261228/Textures/39/39653cfeaeca29602dcb1a13ce9e9498e98dbb6bb8641ecd2095ecd06db54492.png": "39653cfeaeca29602dcb1a13ce9e9498e98dbb6bb8641ecd2095ecd06db54492",
+    "SourceAssets/ProductionMasters_20261228/Textures/3b/3ba08fe41ac0ab5c36f2294b07ae99d692a3fdbe46dc6813cedaebf523303680.png": "3ba08fe41ac0ab5c36f2294b07ae99d692a3fdbe46dc6813cedaebf523303680",
+    "SourceAssets/ProductionMasters_20261228/Textures/45/4570850c0f34db9641f10a58db919e9b8199913ecf1daf951a6bea730d932593.png": "4570850c0f34db9641f10a58db919e9b8199913ecf1daf951a6bea730d932593",
+    "SourceAssets/ProductionMasters_20261228/Textures/4c/4c31a0da81e32af2bf6088aad401b90e02c51d71817ca66f14d0bdc90b33ffe1.png": "4c31a0da81e32af2bf6088aad401b90e02c51d71817ca66f14d0bdc90b33ffe1",
+    "SourceAssets/ProductionMasters_20261228/Textures/51/51a9f4808ec684e78b40dc45d9cc78bcc10808d1a487dc19dad856eeaec8fca9.png": "51a9f4808ec684e78b40dc45d9cc78bcc10808d1a487dc19dad856eeaec8fca9",
+    "SourceAssets/ProductionMasters_20261228/Textures/59/5952c1587e6d95d434a61f8c09960695c4c3796c2435caac972cef9d46382736.png": "5952c1587e6d95d434a61f8c09960695c4c3796c2435caac972cef9d46382736",
+    "SourceAssets/ProductionMasters_20261228/Textures/5b/5b5df57a55f125ad2693d6b38343859c38f517c2c86096321b2a866f3d2276b6.png": "5b5df57a55f125ad2693d6b38343859c38f517c2c86096321b2a866f3d2276b6",
+    "SourceAssets/ProductionMasters_20261228/Textures/5c/5c2cdf2fdcd0193ea93929606605a99644c13f4cc66a2ca0353da8e014926fbc.png": "5c2cdf2fdcd0193ea93929606605a99644c13f4cc66a2ca0353da8e014926fbc",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7.png": "6053ddec0ff447a152bcc043222b87ee775abe754d49218752dfbc29a5e408b7",
+    "SourceAssets/ProductionMasters_20261228/Textures/60/6060b44a9560cbef93314e063bf7113312f9ae8731f8ebdbc271fc1ffa0d7cb5.png": "6060b44a9560cbef93314e063bf7113312f9ae8731f8ebdbc271fc1ffa0d7cb5",
+    "SourceAssets/ProductionMasters_20261228/Textures/62/62b496807d075517b9305c8c6e5da223256cd6ffc8b6b7a80d1f169ecafd197c.png": "62b496807d075517b9305c8c6e5da223256cd6ffc8b6b7a80d1f169ecafd197c",
+    "SourceAssets/ProductionMasters_20261228/Textures/63/63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2.png": "63a928e2411082f79b6931a45a2b547bfbe010312599fe438eafbfa2022f44b2",
+    "SourceAssets/ProductionMasters_20261228/Textures/64/64ed49970cbdcffd0fb11a8cfd5428c10dfdea9ecb1ac22cc06b45eeec935041.png": "64ed49970cbdcffd0fb11a8cfd5428c10dfdea9ecb1ac22cc06b45eeec935041",
+    "SourceAssets/ProductionMasters_20261228/Textures/65/653da9492d4e4d052cf62cfa439a092eb74e2ad0e7d33ffa9cd0032ffb8668f5.png": "653da9492d4e4d052cf62cfa439a092eb74e2ad0e7d33ffa9cd0032ffb8668f5",
+    "SourceAssets/ProductionMasters_20261228/Textures/68/68b0d6cc6b6ee5c2d9b71d808bcf666beda84470449fb65918425e1fec9100e9.png": "68b0d6cc6b6ee5c2d9b71d808bcf666beda84470449fb65918425e1fec9100e9",
+    "SourceAssets/ProductionMasters_20261228/Textures/69/690cbce46f1dc30834fa184c725c753bbaac68e8c76053871a177f1daf2b6b8f.png": "690cbce46f1dc30834fa184c725c753bbaac68e8c76053871a177f1daf2b6b8f",
+    "SourceAssets/ProductionMasters_20261228/Textures/6a/6a9eaec48ebf83fd1210d535f0b3392e89054200c9fa6302375270bb85c59d0c.png": "6a9eaec48ebf83fd1210d535f0b3392e89054200c9fa6302375270bb85c59d0c",
+    "SourceAssets/ProductionMasters_20261228/Textures/70/7029036177b32ed51ab29cb459c022943f93714e6dabc27011201d59b1c4538e.png": "7029036177b32ed51ab29cb459c022943f93714e6dabc27011201d59b1c4538e",
+    "SourceAssets/ProductionMasters_20261228/Textures/71/71e6f5f4aa2f6c0cffd4a2b3ab6628219fb863aaf6a7f342f44f75ce957a4e29.png": "71e6f5f4aa2f6c0cffd4a2b3ab6628219fb863aaf6a7f342f44f75ce957a4e29",
+    "SourceAssets/ProductionMasters_20261228/Textures/72/726dee83494f8d936d63fb6441c6684a1ce77f76bf0636fe19ab3188a72d40e4.png": "726dee83494f8d936d63fb6441c6684a1ce77f76bf0636fe19ab3188a72d40e4",
+    "SourceAssets/ProductionMasters_20261228/Textures/75/75067f4f37792cd71874a3dff594b931b66db231416d9f98b0fdf69e3b506e2b.png": "75067f4f37792cd71874a3dff594b931b66db231416d9f98b0fdf69e3b506e2b",
+    "SourceAssets/ProductionMasters_20261228/Textures/7c/7c5a69c3fb2f998a57eb449818fa44ddcf745c39523502431875eef434aeec49.png": "7c5a69c3fb2f998a57eb449818fa44ddcf745c39523502431875eef434aeec49",
+    "SourceAssets/ProductionMasters_20261228/Textures/7e/7eec5a277bd331fced5bca8686a94c524b6ea788109ac9a299627f0970caeb4f.png": "7eec5a277bd331fced5bca8686a94c524b6ea788109ac9a299627f0970caeb4f",
+    "SourceAssets/ProductionMasters_20261228/Textures/7f/7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15.jpg": "7f4f45fcb0e300b944c2a32dfa7ee6b6fe6df482a51f5af04c79e40945445c15",
+    "SourceAssets/ProductionMasters_20261228/Textures/80/80b8e2bb4b49b8fdf87c5a263a7b44de3cea445641430619610ae6dbfa43e513.png": "80b8e2bb4b49b8fdf87c5a263a7b44de3cea445641430619610ae6dbfa43e513",
+    "SourceAssets/ProductionMasters_20261228/Textures/80/80c40b4528e76c42ff6fa5de8576823a43453a4e66d872bad6dc4a6ff9067d90.png": "80c40b4528e76c42ff6fa5de8576823a43453a4e66d872bad6dc4a6ff9067d90",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/897bcbd31b60034ffed55c135ee71eec6ecb658719e7bf5bb1170c8f4a41905a.png": "897bcbd31b60034ffed55c135ee71eec6ecb658719e7bf5bb1170c8f4a41905a",
+    "SourceAssets/ProductionMasters_20261228/Textures/89/89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122.png": "89cbd6441cf6acae85233a7d24988ae9fe0e1ae8f851cf2d503ea2c5d5ce8122",
+    "SourceAssets/ProductionMasters_20261228/Textures/90/9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644.png": "9046a0f3dfd9edc4bb81ced180bdc402ce101876f02ffd7066c74e50a714e644",
+    "SourceAssets/ProductionMasters_20261228/Textures/92/92cd9f4dbc338509aab07422623bb71f94779d766aac09f3e00227e8190c922b.png": "92cd9f4dbc338509aab07422623bb71f94779d766aac09f3e00227e8190c922b",
+    "SourceAssets/ProductionMasters_20261228/Textures/94/94c77cd13bb4e98eb967ae46fa83f15bd0f16cfb2a475ce5bd6f6e06082ec20d.png": "94c77cd13bb4e98eb967ae46fa83f15bd0f16cfb2a475ce5bd6f6e06082ec20d",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc.png": "951a5e32795fcf3c6d47b4f4ee1036ab123c7396e141213d23f99961463621bc",
+    "SourceAssets/ProductionMasters_20261228/Textures/95/9521a8483e5cf9d29a8ea21a1e51e76e15d1ed7c740223982b47b2a6145e25cb.png": "9521a8483e5cf9d29a8ea21a1e51e76e15d1ed7c740223982b47b2a6145e25cb",
+    "SourceAssets/ProductionMasters_20261228/Textures/9d/9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1.jpg": "9d3a72a5a9e34ad9cff802a6a861349ceb8a0847ef99662b9089b48f1e2822d1",
+    "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b.png": "9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b",
+    "SourceAssets/ProductionMasters_20261228/Textures/a0/a055fbe7a0edde03f68df135a77173e26597fce9af5bcdf4d78acfc278ffdb5d.png": "a055fbe7a0edde03f68df135a77173e26597fce9af5bcdf4d78acfc278ffdb5d",
+    "SourceAssets/ProductionMasters_20261228/Textures/a0/a0959f19bdc470f7b8320eaf1c8a4626d2b815790b22005123079b21f8291152.png": "a0959f19bdc470f7b8320eaf1c8a4626d2b815790b22005123079b21f8291152",
+    "SourceAssets/ProductionMasters_20261228/Textures/a4/a4da4943619baaeb1ef09ad2117137d4f7490910a0d9f60834c8e557bb56ab90.png": "a4da4943619baaeb1ef09ad2117137d4f7490910a0d9f60834c8e557bb56ab90",
+    "SourceAssets/ProductionMasters_20261228/Textures/a5/a555fafd686f1c5be6a321f9b050e27064da495142c90d22760c97eaf014aece.png": "a555fafd686f1c5be6a321f9b050e27064da495142c90d22760c97eaf014aece",
+    "SourceAssets/ProductionMasters_20261228/Textures/af/afa97457c02d023cf433493378513d32d7bbd6203246ce56fa78324016941cf3.png": "afa97457c02d023cf433493378513d32d7bbd6203246ce56fa78324016941cf3",
+    "SourceAssets/ProductionMasters_20261228/Textures/b0/b089f10e4e9166ca472ef9059ec9c32d1741991e0a51bf13708d4b3919871ac7.png": "b089f10e4e9166ca472ef9059ec9c32d1741991e0a51bf13708d4b3919871ac7",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b400dd785bb32773768ceb5f1d495149e7651a93997c92e75558b14584b99d4d.png": "b400dd785bb32773768ceb5f1d495149e7651a93997c92e75558b14584b99d4d",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b40a24045e6133c29d602d90aa0d23b358b0547a12dd098f9dc31d35dd5da023.png": "b40a24045e6133c29d602d90aa0d23b358b0547a12dd098f9dc31d35dd5da023",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b4235b1e29c48fecee4f29f14a480b777ae7182d994c91e9b8463309063c1238.png": "b4235b1e29c48fecee4f29f14a480b777ae7182d994c91e9b8463309063c1238",
+    "SourceAssets/ProductionMasters_20261228/Textures/b4/b4a3e323e207508c84110505615049a1a48161b11b6fae1e3f305cc5dbd8e34d.png": "b4a3e323e207508c84110505615049a1a48161b11b6fae1e3f305cc5dbd8e34d",
+    "SourceAssets/ProductionMasters_20261228/Textures/b7/b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8.png": "b73bfb4c66505d8a2a8cd70c47a3aa360fa6729990d3c69d6aa1545b4bb93eb8",
+    "SourceAssets/ProductionMasters_20261228/Textures/be/bebfb70ba629cee21a7157f63c7627b2c0f9cbdaaf5622086c00393c5dfc67b9.png": "bebfb70ba629cee21a7157f63c7627b2c0f9cbdaaf5622086c00393c5dfc67b9",
+    "SourceAssets/ProductionMasters_20261228/Textures/c0/c0b2a673e54633a6c078d53cd43b4b8f559d4cc635e965897618609e67d93e8f.png": "c0b2a673e54633a6c078d53cd43b4b8f559d4cc635e965897618609e67d93e8f",
+    "SourceAssets/ProductionMasters_20261228/Textures/c3/c393e062869ad2c73bff821daba83c291cfb78a1b0fd932b34b1c43b97abd19a.png": "c393e062869ad2c73bff821daba83c291cfb78a1b0fd932b34b1c43b97abd19a",
+    "SourceAssets/ProductionMasters_20261228/Textures/c4/c41c6664c7b0196e50a51b65aad4122a8425cbe40683c91325477ab0e51588d3.png": "c41c6664c7b0196e50a51b65aad4122a8425cbe40683c91325477ab0e51588d3",
+    "SourceAssets/ProductionMasters_20261228/Textures/c6/c6fa30a814ca1633c25e9b3997f5b3addb0b9d39665a71fad72c35d2a675a068.png": "c6fa30a814ca1633c25e9b3997f5b3addb0b9d39665a71fad72c35d2a675a068",
+    "SourceAssets/ProductionMasters_20261228/Textures/c8/c8fece8b60865453bd8bf7562a567f284f0812843f10bbc2ba1c74899a76c84e.png": "c8fece8b60865453bd8bf7562a567f284f0812843f10bbc2ba1c74899a76c84e",
+    "SourceAssets/ProductionMasters_20261228/Textures/cd/cd5f979952ba8da9fc2f21baf18e8ee7709ed4983d327970c6f571512c285b12.png": "cd5f979952ba8da9fc2f21baf18e8ee7709ed4983d327970c6f571512c285b12",
+    "SourceAssets/ProductionMasters_20261228/Textures/d0/d0736a5bbbfe838697fb85bb5090a3a13da2f735466ef585b340b4697491a202.png": "d0736a5bbbfe838697fb85bb5090a3a13da2f735466ef585b340b4697491a202",
+    "SourceAssets/ProductionMasters_20261228/Textures/d2/d21cf036f8a4b1dca902a5ac6c05df2852e9ffaae33846826372622344b6484a.png": "d21cf036f8a4b1dca902a5ac6c05df2852e9ffaae33846826372622344b6484a",
+    "SourceAssets/ProductionMasters_20261228/Textures/d6/d62998b7e71df1528f6098551ce3d2467b3cf9fee8f4ec7ce0cc27e662567b41.png": "d62998b7e71df1528f6098551ce3d2467b3cf9fee8f4ec7ce0cc27e662567b41",
+    "SourceAssets/ProductionMasters_20261228/Textures/d7/d7533ba93972badfa8d3456424d0e1c0da030ae20eff7227a366eed5feeb426e.png": "d7533ba93972badfa8d3456424d0e1c0da030ae20eff7227a366eed5feeb426e",
+    "SourceAssets/ProductionMasters_20261228/Textures/d9/d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49.png": "d9e016e657a9ed33820ded9d3e03c75213762324700830167511f8cfac6d5c49",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db0a1ef9dc217c88ca41c9753ac673a0d893fab0800f30eca7cf00364600373f.png": "db0a1ef9dc217c88ca41c9753ac673a0d893fab0800f30eca7cf00364600373f",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d.jpg": "db416b11f9106059c91e25f6e5e908e4b76e64bd1e306ea5f75efca829c25d8d",
+    "SourceAssets/ProductionMasters_20261228/Textures/db/dbf2ff8a0ea37e20f45c7bc68b283b2f2d44602d20c13f9708a07489dddc76e8.png": "dbf2ff8a0ea37e20f45c7bc68b283b2f2d44602d20c13f9708a07489dddc76e8",
+    "SourceAssets/ProductionMasters_20261228/Textures/dd/ddba41c53993a74ca0fc82224da36fceeb819ec6317cdad096f619adc76191dd.png": "ddba41c53993a74ca0fc82224da36fceeb819ec6317cdad096f619adc76191dd",
+    "SourceAssets/ProductionMasters_20261228/Textures/e1/e150ab33e268153ca45f51cd9b8318e902260a615b096a5d95116a817ad506e7.png": "e150ab33e268153ca45f51cd9b8318e902260a615b096a5d95116a817ad506e7",
+    "SourceAssets/ProductionMasters_20261228/Textures/e4/e42d993b6ee465d60881c05d52d961999a8bce123d19c939178a7a9ac88c51fe.png": "e42d993b6ee465d60881c05d52d961999a8bce123d19c939178a7a9ac88c51fe",
+    "SourceAssets/ProductionMasters_20261228/Textures/e8/e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98.jpg": "e8baf62976957d73336618fc6cd54eb35be380f8712234d4e4959fe1286d6c98",
+    "SourceAssets/ProductionMasters_20261228/Textures/ed/ed2355047fa9d5c25101ce6a323f6afb89ac2d745ef764e21085477175976bf1.png": "ed2355047fa9d5c25101ce6a323f6afb89ac2d745ef764e21085477175976bf1",
+    "SourceAssets/ProductionMasters_20261228/Textures/ed/ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27.jpg": "ede60224dec62a496fc3ecf7d164c86106645bef9465d956a63208ccbdc16a27",
+    "SourceAssets/ProductionMasters_20261228/Textures/f1/f1f718134ec4c3b8c2dd87227ad3112a9209f88505e6a6a81dcb8a773b5052e2.png": "f1f718134ec4c3b8c2dd87227ad3112a9209f88505e6a6a81dcb8a773b5052e2",
+    "SourceAssets/ProductionMasters_20261228/Textures/f2/f2e5e1c72d2627a9fbeadf33b852c6bc6261b704a8f3ffca32b16b106193d706.png": "f2e5e1c72d2627a9fbeadf33b852c6bc6261b704a8f3ffca32b16b106193d706",
+    "SourceAssets/ProductionMasters_20261228/Textures/f4/f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a.png": "f4a0553b3ce96d305bed21ed6929452775a01a80869f2f59e8d31d843c02710a",
+    "SourceAssets/ProductionMasters_20261228/Textures/f6/f63c453e48e2062550187cfa45cbdd27820b61cf64e08ad08a629b7cd08eade6.png": "f63c453e48e2062550187cfa45cbdd27820b61cf64e08ad08a629b7cd08eade6",
+    "SourceAssets/ProductionMasters_20261228/Textures/f6/f6f4cb2ccd24b7dad742fc8929511008ece7d516950b730f7d261c98feb8622a.png": "f6f4cb2ccd24b7dad742fc8929511008ece7d516950b730f7d261c98feb8622a",
+    "SourceAssets/ProductionMasters_20261228/Textures/fa/fa5ae6a7617e8e61fea80659c76f8297adc26613e056f7431165d58b97bf48f7.png": "fa5ae6a7617e8e61fea80659c76f8297adc26613e056f7431165d58b97bf48f7",
+    "SourceAssets/ProductionMasters_20261228/Textures/fb/fb9ce75e27fa0596616caa202c3e2650e3ba9106bdb03e7845fd53cd9a4ae287.png": "fb9ce75e27fa0596616caa202c3e2650e3ba9106bdb03e7845fd53cd9a4ae287",
+    "SourceAssets/ProductionMasters_20261228/Textures/fd/fd94f1e81d5f0ebd4c2275235bc1c00bc822eeaf3c6da4c93b7ad6a35a165b9f.png": "fd94f1e81d5f0ebd4c2275235bc1c00bc822eeaf3c6da4c93b7ad6a35a165b9f",
+    "SourceAssets/ProductionMasters_20261228/Textures/fe/fee838157be84bba604f642c0f19005841208795eae67af9b1a6d74ae9519ccd.png": "fee838157be84bba604f642c0f19005841208795eae67af9b1a6d74ae9519ccd",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_Design.blend": "05e68e43b15339d717ec34ebe4733b40b6b600f6c2b48109a28b42437d1775dc",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_DesignDraft.blend": "ecfe8c046111ccee1d0fe9a31ac8f3101914e2bb718a3bc4c1421e3ad3efe006",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Coil_Editable.blend": "1b3b5a8e3827f82f2f212d193b5ce487a6cade6de796f4719cf2b6e24cd18551",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/Export/SM_ThunderGodHammer_grip_coil.fbx": "019432f243408a2c00bed184b64c76215db01f453d5434b10839ffca0f4f1afa",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/README.md": "3bc7855107592a4e5341c7f27c5ae8815c3ac9504eb49309f1cfbf70d3f913c6",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/author.py": "13bd71d3a4274d9cd84b30695bfe1bfdb5ff6b3b215943a4304a308a68966c16",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/build_receipt.json": "bc0b48f6ecbf89b112e7d6531d132e12854cd6433e0868ff58455d2fb772d1c1",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/design_sheet.py": "e4c9dc5619acd80ac9089de4b795b02eec7bb20af3ced69e6b7bf0ff56a3cedf",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/finalize.py": "4b907286331c56997104a958f551bd6606b5cc42bf632cecc9c04659215a3d43",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/import_assets.py": "6981d90205e1972d5f2f23610152eedf28f128bfa230fe4bd62ddabc0b3dfe15",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/import_receipt.json": "e10fae03d7e4eb15cce44ba3bdac695ec1462df507513ff2c67ad55e7e9c9382",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/make_textures.py": "7ad619c985bdfa5dfeeeebbe2495fc71a9bf532ffcc8e613b0e124690f57a320",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/material_manifest.json": "7ae51f811be8c018955a923da0a2a2a6c00dc2b92403e5ab2ffacd8faace8d28",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/prepare_pipeline.py": "b61186a7db8a197c13fe735e25ad08d634840605a5d66a25327e58ba5d7f4e8f",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/publication_receipt.json": "5fd4acd4439f71922116b441d49703053f2c9489f4a555462e0ab8db193ea7a5",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/publish.py": "4fa5989c79410191d4736d81a35d5fe3c50d9a43c88bb2da1f5084c96f82a2ba",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/runtime_manifest.json": "dae1def9bbf800aa175865735ffe7c6098b44276ebec9ce5b24f8c9a2c1b7414",
+    "SourceAssets/ThunderGodHammer20261028/CoilGripV1/texture_manifest.json": "5ff96e7dfa2cea054c45ee9e54b8d41c082c760a933318d8d287faaa842ba62b",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_laminated_damper_V7.fbx": "dc19085a354e88d392250e16329150d2bacc7f5a0b347b4a56b51c4f13f7f4c0",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_reinforced_block_V7.fbx": "c14b6a8dec5e91c61c97836eac54f03861511767178d85559c079170e6bc1cb3",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/Export/SM_ThunderGodHammer_head_mount_ribbed_light_V7.fbx": "8e8abe2d97c818af1b625cdfc569dd796eed91961a35502fe60c80ee9a01daa4",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/README.md": "74947ac6eba095d0903eaeadf85cbe4e7f3452b8d9048f01c52dec44b232b00b",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/ThorSeats_StructuralV7_Editable.blend": "a9764c45fbcbd7b1cd14dde1688617ea1efe495debe8dfd49616af5080f0a007",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/author.py": "926fea824e941f6b328b7db0c695f3262cc60380f56438e7a51d77cfe88a81bd",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/import_assets.py": "b1798143e6f8e4776f2dfae065fc17573f89fe828a41604d33e7ef7e7828e9b6",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/import_receipt.json": "d9fa194cfa1f5c603097d6b5af0e73334a95d6b9d55cc37856e13486f5ca0184",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/model_manifest.json": "cbe9fc5b1e6edb6d707caf3e62c49aa193572ad6a0a053eb4165831251b203a0",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/publication_receipt.json": "1070ee0f6cc054904ab383cfa81a40450b2cda33de3b3cafd0b4debcdf5fb796",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/publish.py": "26ad533c2c122186032bf17b7d769adea9670159d9a2526cc762aa5f5dc10aad",
+    "SourceAssets/ThunderGodHammer20261028/CommonSeatsStructuralV7_20261102/read_source.py": "d6f0509d3b735c13ea4382ab57f37d0f7c9acea7fe44f370c573ca34e7b08a76",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAME-20261101-142323-receipt.json": "4b51e725b1f6e0bb905e6a4b31caa4cbec5f548b7122fd4cde2c0f4a500b7252",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAME-20261101-144130-receipt.json": "e4e68d2fae6492ee85587fda6b803c6bddd87be3c7949f4cc1ef5cfe39f959e3",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-141111-receipt.json": "ac51a85eac56a044dcbfd1944be239d18573a889625a34c520de100ddc2fd70c",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-142323-receipt.json": "509d61d5f4b474586dc33a22d44a16e7711aa06573ed7b412d36b81e04485efc",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/FPSGAMEEditor-20261101-144130-receipt.json": "ef81d62619d5245bb6f5a61db33fd46651aeccb7c1fffdc4d0f76fc0abc87d43",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/README.md": "8189d81d605f16d987521a34edc7e91dd3aa8ff70f7758d5583950fff688e842",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/author_contacts.py": "a6a69431b5fccb35bc6238e67946e5b7ca49d5b12882fb066f0b311ff7a7dc1f",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/contacts.json": "b6312c33f3502d3b549c7f32c723d5dcecc4199f08969ad781c53228b97a1cba",
+    "SourceAssets/ThunderGodHammer20261028/GroundEmbed20261101/delivery.json": "2187b98e45eacf3b992a356d53437075391691271b003b04a75040f983bbfa3d",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/Export/SM_ThunderGodHammer_head_mount_guan_lei_seat_V13.fbx": "439bdec895b04adcee10649b5931f7a081644f7f641767948b7f50faf8539a12",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/GuanLei_V13_Editable.blend": "b9ba2cf5b3beee6bb27cf05ddf649af8b315dc16f88c2be0d28fd3023da8d7d5",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/README.md": "66b3e99d97b1540604cf476e1e589da50966236b1a9eec7c4719c11a32355329",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/author.py": "aaafb129da9dedeba5dfa5eed32657f62091848c710e85d03748c0c45413e9da",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/bootstrap.py": "e7d5014f3d2458c579260d0180ab8b876477fa1ed98de1e5e8b371010766d227",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/intake.py": "c4d7c96452fcce634fbed03de2eeabb684fe4c0cc0850db0e8f06bba0ab8e416",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/read_geometry.py": "a35edfbe8ac4a3bf92aeb7e5a11245a85a7a566157c80ca02e15a6aebe1a2dbf",
+    "SourceAssets/ThunderGodHammer20261028/GuanLeiMeshyV13/render_icon.py": "7266aa01e28f97c1eae09c3b96c53e64dbbd26d9fbf96a8416143d637d5628a1",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/Export/SM_ThunderGodHammer_head_mount_ji_lei_seat_V15.fbx": "42afb30f023bbce605151b00d181eb752d427883957edc83002eb1e1761cf7ce",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/JiLei_V15_Editable.blend": "1e6fed81f722ddc499e339d11808f850ce44bf890c7a2e7d71afdc1673f6a983",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/README.md": "8020d31593e48381c811ed5a3f343a90a75b75e47835d5374e541d3d0468135d",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/author.py": "af200dfd4982355303334d32fa7c92c9e9f8e6a8cc81ad069aa2ef38588c8d54",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/intake.py": "fe26e2e88577c95956b448eee1c8bb514b2d4167e95a260edf2f9618eac4ca67",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/read_geometry.py": "2d4922b816c5b1cf789fbfe83d9153e013a30af07498d42856820ee52d4c4366",
+    "SourceAssets/ThunderGodHammer20261028/JiLeiMeshyV15/render_icon.py": "99fb252614bd5d0926cc6b89cd2b2bd2deb279cf3df1afe8dc7bc0876735343f",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/README.md": "0730ecb3b48ebfb2ffca12cee3dff3ff6ef0266358855f356d7fabab5a3bce47",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/author_manifest.json": "0f269b0dcc419650360586427d1fd108468690671400e965aae3500877da361c",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/author_relief.py": "3957baf2af9d0e2599f5eeded7485334934cb4a22dc6bf0a83231c9a8be0c8df",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/build-20261030-105152-receipt.json": "a27279793be9ca7f9617b68662ed72be0f5c3cd8311fb1a9a7c676bb890caed1",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/import_all.py": "11921483974e62b09fa16889d9ff82f2c532ebf15686af270ecd9a18de3c28bc",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/import_receipt.json": "f9a0e0e3f3d03d0b1bee37a86480125361c1dc7ab84c9eb5065ce9de923d595f",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/rune_emission.hlsl": "892e6c4c9abc27475f839faa8a6af9c8f81de60f289f17fa45022800af10359f",
+    "SourceAssets/ThunderGodHammer20261028/LeiMingRefineV2/rune_normal.hlsl": "5425b8af283c173cf2678f954478d98d58c89aa0e8e273c04e34654e7c274b73",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/Export/SM_ThunderGodHammer_head_mount_ribbed_light_V8.fbx": "2d1deea72a6d9f61b404af495d95b49dd75a26b23dd512e84c0bf946212f16a5",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/LightSeat_WindowFixV8_Editable.blend": "b54e178c2517322f350f766c75c77f13a5aa986556d2c4b460e6f13e0e58004c",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/README.md": "042358630201ddcbf8c8a32eb6c1071c3a6ba19443dcadec081a0ac6a86fe176",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/author.py": "31358beb77a45691ec8aeaf9876fe4072330d2e2651d45a3afafc635c11f6c43",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/import_assets.py": "b91d82c4a9edc165b2e156be8512d312433ca9d8fa8fc6077d7cff27a7c37080",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/import_receipt.json": "09eb51c15e36e04e1d998613e25f45e4cde85923867aac0538a550e3eea3221f",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/model_manifest.json": "f89d92fc3d1dc18e9703adbe5524cdf22f07ebdf1ed59b22108d774114dc1191",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/publication_receipt.json": "bbb107598ed8bb481edcad0fba54eb7e6afdf875bb50ef65b01941e963daa5ec",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/publish.py": "c9b761e71c3398ed1d100d65335ef8a9bc6d80c6582547f3dba6a011bbeec900",
+    "SourceAssets/ThunderGodHammer20261028/LightSeatWindowFixV8_20261102/read_geometry.py": "fbf840f1824e26eecb09e8f57458d05f9f99c9ddba1123dd9fb1e6a9cbe834a5",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_bias_speed_wrap.fbx": "6a486c4a8008b528facd59fff8b0c08377de53e86f9b13d7cde9382e5b1a5539",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_diamond_power_wrap.fbx": "9839fe93704dc7c4229f9eced0a34c85cf0cd6f1e031d3f2f9d4c85b8eb9f720",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_factory.fbx": "f21abcd99469b6571001bc2d758fcbac0cce3467fbbc4d3905e7784a60a895c3",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_grip_layered_cushion_wrap.fbx": "6505385b4140c14df28873897dbf37fa0474e71315011b94a7b12f1b1f58faf7",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_factory.fbx": "b89184b176e0d3deddda45349bfa7cc7a2e8318ad0209c19186bbdc4758e4aef",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_flanged_breaker.fbx": "724c89dc0334075d3e04aee4b110ebd92391d20709bff7030dffb88d3dadc1ed",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_heavy_forged.fbx": "8567a484af3ed5716af8af49057ee0ff9ac922ce174cbe6d38374a62b30b68dd",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_light_drum.fbx": "1be4c914714df7c7ceb8b88c804f063b0e8a9a071421c93355b2569bc08bd159",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_hammer_heads_pointed_hammer.fbx": "f803e56fb7e702ddfd4c2a8dcca6b9bd00d0ad67b51f90e8436c26d791b487ba",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_ancient_breaking_seal_seat.fbx": "93f468a2203e221141c5f5dfb9f5c512a9d3896e26d2994f35bd88f49567cf6c",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_factory.fbx": "58341a29e889985d91be797a74085d38d682443c2b7b79966cc571effeab7f0c",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_laminated_damper.fbx": "95838f9e7e884a6391c8f379e5096d58bf9cbf1b5a4bef63b1a31020109504d9",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_reinforced_block.fbx": "a0ac92fe028dca053d377636e4e0bae691f45d4ffeab22cc3800373b6032fe11",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_ribbed_light.fbx": "9278d9967c14bdf69cacb974c4ae95e4907dd4e2aa845c78aafca04b3b3a6389",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_head_mount_storm_drive_seat.fbx": "2e18133c1ba9e36bd4b0c0e079ff7df766c969b92cddbb1abab057d9ba8522ec",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_neck_factory.fbx": "52faa4091433bd86d5b2d84243c163102740f66dc7c59f17041d927d5c12c338",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_caged_agility.fbx": "c74a2f7eb52ae8169a3b82af5bcb63f6351d77f9a08cf301dbc309960582759b",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_factory.fbx": "2858c3eaf5d32228edb15b6796094f21badb72de72b0db38ea811d744c47e945",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_no_pommel.fbx": "d6138a20b1cf7a098a049167c4f3054450362a020ca1618b49a403bc5e9c0f44",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_octagonal_impact.fbx": "c4eb91e0d63f758836d95f740c9b2ace531cdaaf589815336c8f3b154afae1a7",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_pommel_twin_disc_balance.fbx": "e2eb85a0c2f1a1d524ca5634dcc7b1b5ef7ed24b35a1790712d10b8b87025960",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/Export/SM_ThunderGodHammer_shaft_factory.fbx": "743531b64f26e27802c82a04d59090ac92b5e9708fee7f16a3b49c096f474fa4",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_Modular_Editable.blend": "5a7bb7581d8d53bbc419bed0124ff3ff3faea1e705e5d4b108fd38ae11bf46b7",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/ThunderGodHammer_SharedParts_Editable.blend": "9672b3de267cc6205c1cd39d150b2137333987271458a35cb86db0d6fbf1eb33",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/adapted_exports.json": "12374f8c8037627793686f30b3000fbce25a72955f77e83400d9cd7caf59562b",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_adapted.py": "8d97dccfe4c5a611409a0a2b9459e60e1e3d8cb5b0278371803e0eae21767b58",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_factory.py": "8c69af06095de53ea8176757f006bd322ec2d998588bc14fc303f60399d02b14",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/author_icons.py": "61b1373bd46d30e1c93ca20ca538bfa65df0f329330e7840ce2b05190938c738",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/catalog_base.json": "f22404bef47e2083294350761f77a62b29c2ad03c75f23b727d095be021d5193",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/exports.json": "07ce00563468b51709e2a9b5e3de82c0b92cbad84e4f195b7039074b23a19de6",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/icon_receipt.json": "2b4ef5ff712cdf3c8a1702606804e206c38f9af0f656c8e6b168a88a7fce4b2a",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/import_assets.py": "1bb29cf8567101032f5f297411f1717243dbadbf0c91d740939d4d206af7eb63",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/import_receipt.json": "dc0ac3d05018a952c11b5afac5e2c0928c0a0431ad8b88bd762b977283146007",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/interfaces.json": "ba1595d57efae8db7ce6d61d3d833fa3bbf0ac39d646ba4b92a46673da18d7ad",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/shaft_runes.hlsl": "294b5e3a89fec47b7b14e365d5f3c3d9a2c7132449ab31b79a76645197897578",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/shared_interfaces.json": "29ef578d042878141ecccdeb1fb48b28ce0ee9f32c05cad5140f6839f967275e",
+    "SourceAssets/ThunderGodHammer20261028/ModulesV1/workbench.json": "283f02d9d2a81b78c8d79365c3e385e6d2093bfe7c3ccafe376a0d151e51fa7b",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/LeiXi/LeiXiPommelV2_Editable.blend": "13f354fa255fe0628be9c6db07f8d33c970e23c2854754d917a26a7d7bf53045",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/ZhenTing/ZhenTingPommelV2_Editable.blend": "320eac22eb1e859b92bbc4f36438b4db7ed8bbab61d0a7e4ccdad793e1ad675f",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/build-20261030-183609-receipt.json": "cd3c62eacd55cef75c9d35a48e0ea6ea499d2713f2478426d06d5081ffcbfca1",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/closed_body.py": "4f4f6ff0b08b1aada78d7b536df85037fcbd46f04e829a88af5d6fde93c5adfb",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/collar_profile.py": "faef0b9067454c738ae0e44ac067300dbea6e86f6aebe970b143e12a8864da5e",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/collar_refine.py": "780607120962544d997414955ffb1ee6a9d43f032193d3900773abdd49b163d7",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/delivery.json": "5c51899bea5c8fc69e68d83d9c07bc787ea3bc96144645b80fd5d505fd8aa5fa",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/diagnose_sources.py": "937d98b328e79f3e02fbc58b132a5201e6d6cf2e444fe6a6c029c98e87dbe899",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/export_model.py": "61a10431b7293ed9219639ce024eb87d64c1338a97563a8ecabca70d4d49c729",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/finalize_delivery.py": "32dc7c705eef78da1704aa61f217ed135407d38d2ae0c8ed3893514512c8781c",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/import_all.py": "52bc7c972400d9c53492f50d033904b151ee50de0bb566f3f768f8b523d0cc38",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/import_receipt.json": "4ad5aa0daf8e1fe650074844e71dc83a7d17dfd72aea918cc163061ea1a88c39",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/mesh_helpers.py": "fc0e2ba7fc9e76e39704592bb497261a28744a031c9804a93444836ca1f1ef2d",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/ornaments.py": "23efa6e2f40091e81b2de8e387f8dc1a36e1aff081210dafc4ef04bad051de15",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/prepare_imports.py": "fa98cb3c83246c6cb956bbf5b6960738f7fdf4cc005032d4bf4e105d374a7fcc",
+    "SourceAssets/ThunderGodHammer20261028/PommelClosedRefineV2/prepare_models.py": "1e5d6a50f1920216508da37d275d2231ea2a39f925f14dda1cc1b14598578c94",
+    "SourceAssets/ThunderGodHammer20261028/README.md": "d178c8dada1d27aa9bd771da3f8061427d419f31a14b383bfd02e47a1ab670b7",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/Export/A_ThunderHammer_Catch_V2.fbx": "b8112c2413765312ac6fd7a20eb599b90b5267c313e5762c85899458c23bc08d",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/Export/A_ThunderHammer_RecallReady_V2.fbx": "f90dfc8b563b38e8a1d9036d6e636cb796009a9e606bda69852c1cfa497982c5",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/author_recall.py": "7e4f76b446ed0153337ba5307c8d9ed6b281c9524d259c61b545f2c67c8a5e63",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/build-receipt.json": "866aeb5ad719d9789d3620497dfe62c921a5e5633f2fa1b2ddb05cbfcd0c73ff",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/import_assets.py": "925c2f9bc73791fdde56491aa134e06f534e1531b334685e59ce1fb47e1a377a",
+    "SourceAssets/ThunderGodHammer20261028/RecallCatchV2/import_receipt.json": "8c99225852a976faefdf6713a989d3dbd5f6f0d86d079d3b8f2acb7c65388245",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/Export/SM_ThunderGodHammer_grip_static_field_V3Game.fbx": "d228c060ea7c67a44584a370127f6562f157fdb73329069b815fae960f811318",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/README.md": "58d166431fe21fa852196240590d5c9741d79c846dd1ab11b8a68879bbc90884",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Design.blend": "20b49a3c3860b4a0243430a85c5bfa45be81dddb6256d41cbcaee847c3d243eb",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/StaticField_Editable.blend": "2d432aaa22afca74aaf3fa1571aad6a0e983bcda1211b26052ccdd23b010554b",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/author.py": "fbf91867e6e503a1ed1c10d2ca52cf1578cd6d62ec251ae08dfc46bdf9c5abeb",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/bake_leather.py": "faa1012ea35acfe67c012be74e78ef0abedc781e8cd36c9cadee718192f57569",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/bake_receipt.json": "4c2a501a670f5cd41a35675f51964df9ecee096b17adf7d153168e1ace50bca0",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/finalize.py": "1d279d05e78a2506fdf66bbfb7e9f4c2c3d7812431854ca473cd01c8f9b75f14",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/import_assets.py": "cf74399a2204d586f3ff24b83ba3da02d2c51c27970faa6d17c35fe301337470",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/import_receipt.json": "7d97fad98d1246188ae301c2f71c11e5a9bf2213f7f08dba0355d53dbd2fc69c",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/material_manifest.json": "46384d01820ac71b6def078c0aea494ee6192d5da29a8909e042102d2e0d099b",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/prepare.py": "78c1ee0523c08e26a0aef52c571681ebc33e3919cad4fa1d0700e233797d43fe",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/prepare_import.py": "5d6e6dbb8b49b38fc0ffcb9dbb263d23222ea8b895e7de57ca09dfea189bee44",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/publication_receipt.json": "ffe9de6afb836acafff4df943451779f5a7271eb9ee6b258fda17d6ae0523df9",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/publish.py": "1a5c6823f6abaa9cc84618b5517c05da08bbe1fad7df63fed6caf93d3774c735",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/runtime_manifest.json": "00c052aabc8e0333a7dae95446ab1e2141bc88e4dd4494f8e2ca4af83e970131",
+    "SourceAssets/ThunderGodHammer20261028/StaticFieldGripV3Game/surface.py": "fec880da2c82686f780ea470264212875abadb051f8154663e1fa064fb0ab1a0",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/Export/A_ThunderHammer_ThrowRelease.fbx": "a7526165a5d617e2115f2cca5d36f45604f26d6a32a2dd6c0845c1e169e662f8",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/README.md": "28d897865c15bb130381ce690e8f56b224307e94fc06c936fd7a397319a4fc4f",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/author_motion.py": "4ebbfa4e391c94cb22b3908594d2a01542c4d3b88d969c7c5182a4280d70422d",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/import_assets.py": "c1cc1b7b32480b71ea4a8c150cb6832fa6b07013c6d1aa6660bbbd2a273d181f",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/import_receipt.json": "44a1e7c995d35dc5eb638f1aa44a5c6fd40293de63847f6b777f57769c9cd031",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/native-read-receipt.json": "421c95a22430ca8e6378f0fe75692237c2022528d6635263f1a2b92ae8cf2009",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/read_assets.py": "85f396065b890dbb9d57c66ea9a1f2616b1c3d9077c58be236fec04b1431a530",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/render_review.py": "9965f91c24bb818418f22a4b06df5c3f235af3cc67b42a9b5fab2dc3fc30e78e",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/review-receipt.json": "abe4e8dbc2f121eda2fd503e4b3891eb2dadea61a9a45245729e422608062d56",
+    "SourceAssets/ThunderGodHammer20261028/ThrowFollowThroughV7/review_motion.py": "b43cfb6249b82ae62198cc2d951e8791a0d9543d4a506eef5997e46e4d8dd13f",
+    "SourceAssets/ThunderGodHammer20261028/ThunderGodHammer_Editable.blend": "aec8640ea64f7c982eafd62f04d37810282ca1c0b0a5b5c9f09e8605eab6363a",
+    "SourceAssets/ThunderGodHammer20261028/animation_manifest.json": "5ffae37d12c44f8bff1a3b6be1e4cf3e43d1f61d254e014b247a846ea0e470ab",
+    "SourceAssets/ThunderGodHammer20261028/author.py": "0ca5143507ed6d88f5824fd935a9252612d83bbb20670989e80b81c6db558de4",
+    "SourceAssets/ThunderGodHammer20261028/author_icon.py": "e3c172755d312baf0451eaab156bb79b2626df2d5b52da9f3540e47760db0fc6",
+    "SourceAssets/ThunderGodHammer20261028/build-editor-receipt.json": "51c4c2f29f3727c42f1dc711b6248b03cd2ce489539931659a4b99872cf82d39",
+    "SourceAssets/ThunderGodHammer20261028/build-game-receipt.json": "d81161c531735596c49b61a59625b128078d6c592aae64f872df9c71e18ea871",
+    "SourceAssets/ThunderGodHammer20261028/delivery.json": "92579ff6da5d7adba28f2645a82028c4a3af380107465f88bded152370f512b8",
+    "SourceAssets/ThunderGodHammer20261028/icon_import_receipt.json": "9ca7b105eabdb0ad50345cb0f5861baee45041824c878c876bc17b717360d603",
+    "SourceAssets/ThunderGodHammer20261028/import_base.py": "4f08b5cec01b6c31709b4db94ac76fb11682afab93163b66192ebf2f01c408c1",
+    "SourceAssets/ThunderGodHammer20261028/import_icon.py": "de98b492f44f6af42e3db8f47eca0e6f8b4eb8f286c4a54a9d28391eec762826",
+    "SourceAssets/ThunderGodHammer20261028/import_receipt.json": "bb108e7ea2cfff54aea147b232311babcfe7a11cdb8ddc38718ecac75662485e",
+    "SourceAssets/ThunderGodHammer20261028/publication_receipt.json": "3ab414770d4657029618640d9248bd179eff4385c274e5084d22af602616eb49",
+    "SourceAssets/ThunderGodHammer20261028/record_delivery.py": "25026d356439905e8cfe1535c13685f7565d39548246f40916cf84ede1c3b80c",
+    "SourceAssets/ThunderGodHammer20261028/register.py": "f08378611b31b436bfdeced7a58a02ea31f503ba9a16c199b6fb7558ad05c83d",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SVDReload/motion_file.py": "46c692de8ec5f5843e58153fbc9ee9e76654853d5f4a9ff62b10cc933c4d8d24",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM03.caps.json": "265344680431e8288146c874dd5a59a64c572185b9b0321b2dbd2717fc90c483",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/assembly.py": "d05ee49e460d9434580ee17dc0bd674b66fc8017d14015f9b372d5d377dbab34",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/caps.py": "1d361de46619023f2dda1163eb5feaefb0c5fa9d342c243b6cc75c8e69595827",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/factory.py": "3c57b9ee4d18cfad3d3f33e7f5c9df290f10d7f0e826f3e7ce63f1dc6d02420d",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/host.py": "4cd8c8a158b32971f7b685f038aece11e235bb567df990cd0ba1d7c39c09fbed",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/rebuild.py": "3b618350f6f4bfbf64552c7d87cd121ebb7b0b56ed6604013b4cf4b01a848da8",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/records.py": "a199f2d5f5c638c1205b1e7b15dc66a0c5b5d2f6530e0207e8303b4b23539b1c",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/slam.py": "778cfa78739a6e2ac3f036ba82bba1d5c63dd1af74e3ced2c5230cc00a8c5524",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tool_driver.py": "bd29011a49a56cc1391212d4d4827fda1cf44f7ac7d60397035f86a00140a5ba",
+    "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/tools.py": "7cd5fc04fd057121de3e862204e7e18af998922719b39c726f114703e729c191",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/author_leap_v3.py": "147be8a50073cb8a66dfbcf8deb8e1aae8051711c4efff0fd94fe7a6a385ad6c",
+    "Tools/Weapons/WarhammerLeapStrikeV3_20261225/import_leap_v3_ue5.py": "710787648bbebcc2f1cd7b814d2dbf03e095bd8a56be22c5ae792fffa2d48269"
+  }
+}

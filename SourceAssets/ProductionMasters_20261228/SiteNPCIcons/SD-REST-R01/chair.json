@@ -1,0 +1,45 @@
+{
+  "inputs": {
+    "SourceAssets/FurnitureRest20261022/ChairReuse20261024/authored.json": {
+      "sha256": "6d6fc0a02a3119c91866a64fbabab391843aee4cbceecc3990009ffb9fce8a8e",
+      "bytes": 109025980
+    },
+    "Tools/FurnitureRest/armrest_exit.py": {
+      "sha256": "ee28258145cfa985593c95b2cc3cfd68acbc150c5c6e0a1953318264bb69f5da",
+      "bytes": 8749
+    },
+    "Tools/FurnitureRest/refine.py": {
+      "sha256": "355d9e883b98e78886c97ab1fc106818ed4208595b1253b87f686e925db331ed",
+      "bytes": 10960
+    },
+    "Tools/FurnitureRest/hanging_entry.py": {
+      "sha256": "09b6f1c0fe1353187ead0f5a4582cf28e28fe046a07d67abdef9e9cbc9febe3c",
+      "bytes": 5053
+    },
+    "SourceAssets/PlayerDeath20261006/authoring-input.json": {
+      "sha256": "011a49902b495281e5df8180281349099a193516f17061861fe45e98a1e50261",
+      "bytes": 2114536
+    },
+    "Content/ColdSteelData/player_body.json": {
+      "sha256": "f007ada3a18572701f21509d64e3da2ce81992faef8f3a965f7e2da643349686",
+      "bytes": 2387788
+    },
+    "Content/ColdSteelData/furniture_rest.json": {
+      "sha256": "7411671b2062d96a534c3f6b8c602558dbbc85d03365d99ca3f500d5074b4a37",
+      "bytes": 652875
+    }
+  },
+  "master": "SourceAssets/FurnitureRest20261022/ChairReuse20261024/authored.json",
+  "entry": "Tools/FurnitureRest/armrest_exit.py",
+  "author": "SourceAssets/FurnitureRest20261022/ArmrestExit20261024/authored.json",
+  "retiredSubset": "SourceAssets/FurnitureRest20261022/ArmrestExit20261024/previous_authored.json",
+  "exactSubsets": [
+    "Rest.Chair50.Enter",
+    "Rest.Chair50.Idle",
+    "Rest.Chair50.Exit",
+    "Rest.Chair52.Enter",
+    "Rest.Chair52.Idle",
+    "Rest.Chair52.Exit"
+  ],
+  "recovery": "The previous six-clip snapshot contains the full chair donor fields used by armrest_exit.py. Restore in an empty directory. For standalone regeneration copy the snapshot to the master path in this workspace only. Keep all other project branches unchanged."
+}

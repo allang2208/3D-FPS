@@ -1,0 +1,232 @@
+{
+  "id": "BRN-METAL-R01",
+  "description": "从现行选项、正式材质与供体提取离线恢复输入，不执行旧注册和增量修改。使用 Pillow 重新编码纹理并保留原画。材质代码以包内可提取的着色片段为依据，未重建 UE 包。 首版脚本写入已被后续材质覆盖。沿用 SharedDamascusZhanmadaoV3_20261122 与 MeteoricIron20261101V2 的现役步骤，保留斩马刀流纹场、陨铁晶体场及共用材质。",
+  "inputs": {
+    "SourceAssets/DamascusBladeMaterial20261031/damascus_steel.png": "85552776678f87d01637ae2b73b0ef894a309a164700883dbd994e86ec284b0e",
+    "SourceAssets/MeteoricIronBladeMaterial20261031/meteoric_iron.png": "a93d071446464aba459787a891ab721fe1c980e179a57c2239cd262fc6575357",
+    "SourceAssets/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2.png": "f115dca8689122c3438d16fe7fe03f83f09401fb17e73a6f6e24a9e5cc0d943a",
+    "SourceAssets/ZhanmadaoDamascus20261111/Textures/Damascus_Flow_Field.png": "493b1938422377fd8ca28fb429e305005e04c6906dedb02d97bb07331d91e4bf",
+    "SourceAssets/SharedTwoHandMaterials20261101/common-recipes.json": "3bb0329c91753768d2e381390672952f2e9da5167aa3da5b9c17379a4e5de2e0",
+    "SourceAssets/SharedTwoHandMaterials20261101/damascus-v3-surfaces.json": "308646cac7d920d9c59df447529401ff4bfa18c9a4e17887dbd0de860435bacd",
+    "SourceAssets/SharedTwoHandMaterials20261101/damascus-v3-reference.json": "bd33e709f510e51ab22f7697d6591463ab20dceeb0645c0d24bcea7a8627fa2f",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8.hlsl": "385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34.hlsl": "5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18.hlsl": "cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef.hlsl": "86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d.hlsl": "4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2.hlsl": "b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816.hlsl": "43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd.hlsl": "cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786.hlsl": "18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc.hlsl": "38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a.hlsl": "75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de.hlsl": "c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d.hlsl": "ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933.hlsl": "c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0.hlsl": "9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/556a5695f8b327fc19604cf06ec8782c63dbff923b043945eadfd8203fcf93f7.hlsl": "556a5695f8b327fc19604cf06ec8782c63dbff923b043945eadfd8203fcf93f7",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b5b1cdfb01e19a20157e257c8b8378d58b35bfaeb3e2105ae7c5b595387941b1.hlsl": "b5b1cdfb01e19a20157e257c8b8378d58b35bfaeb3e2105ae7c5b595387941b1",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/options.json": "ea83256883da37d1f7e0229300b9565da33d923f8990c2603ae9d8be368120ba"
+  },
+  "bindings": {
+    "/Game/ColdSteelData/AttachmentIcons20260913/blade_material_damascus_steel": {
+      "sha256": "27572c46f35021dc389de9bed952f2fbba5e3f5f30673c039e5295b6f9cebf0c",
+      "bytes": 2400388
+    },
+    "/Game/Weapons/AzureRunesword20260913/M_AzureRunesword": {
+      "sha256": "71347b43e9bc6cba60b808711b9bfc85d8bbfc02e54340cda9e5ddabca9a4c6c",
+      "bytes": 59376
+    },
+    "/Game/Weapons/AzureRunesword20260913/NativeRuneGold20260922/M_AzureRunesword_NativeGold": {
+      "sha256": "9e543fedca92ea86d7c7ab4ef5868dfeb8fd096504cadc83cdbf451a82fd4a9f",
+      "bytes": 79886
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/blade_material_meteoric_iron": {
+      "sha256": "339a5b13721a4039dc3ce7d441b81cf35e0233500af3ad1909e0b11de7f1e453",
+      "bytes": 2380397
+    },
+    "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2": {
+      "sha256": "472bd1b1201633056049f838f23abb1ca84a201c8602329db2dfffc75946d993",
+      "bytes": 1444389
+    },
+    "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field": {
+      "sha256": "7f29f67a1b9f9d028a6d08a8853d47f1473e7de825d2f7a79bfbd31a9235e9f6",
+      "bytes": 14605418
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Characters/FPSBodyRuneVisual.cpp": {
+      "M_AzureRunesword": [
+        21,
+        52
+      ],
+      "M_AzureRunesword_NativeGold": [
+        21,
+        52
+      ]
+    },
+    "Project/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h": {
+      "M_AzureRunesword": [
+        117
+      ]
+    },
+    "Project/Source/FPSGAME/Development/SwordFinishWireAudit.cpp": {
+      "damascus_steel": [
+        36
+      ],
+      "meteoric_iron": [
+        40
+      ]
+    },
+    "Project/Source/FPSGAME/Monsters/BlueCrystalKnight.cpp": {
+      "damascus_steel": [
+        1465
+      ]
+    },
+    "Project/Source/FPSGAME/UI/ColdSteelShopCatalog.cpp": {
+      "damascus_steel": [
+        14
+      ],
+      "meteoric_iron": [
+        15
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/GunsmithModificationTier.cpp": {
+      "damascus_steel": [
+        137
+      ],
+      "meteoric_iron": [
+        137
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/MeleeRuneVisual.cpp": {
+      "M_AzureRunesword": [
+        23,
+        67
+      ],
+      "M_AzureRunesword_NativeGold": [
+        23
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/ModularSwordVisual.cpp": {
+      "damascus_steel": [
+        481,
+        519
+      ],
+      "meteoric_iron": [
+        519
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/SharedTwoHandFinishAudit.cpp": {
+      "damascus_steel": [
+        47,
+        92
+      ],
+      "meteoric_iron": [
+        47
+      ],
+      "M_AzureRunesword": [
+        60
+      ],
+      "M_AzureRunesword_NativeGold": [
+        60
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/SwordBladeFinishAuditCommandlet.cpp": {
+      "damascus_steel": [
+        42
+      ],
+      "meteoric_iron": [
+        42
+      ]
+    },
+    "FData/Content/ColdSteelData/items.json": {
+      "damascus_steel": [
+        12952,
+        12953,
+        12961
+      ],
+      "meteoric_iron": [
+        13042,
+        13043,
+        13051
+      ],
+      "M_AzureRunesword": [
+        3316
+      ]
+    },
+    "FData/Content/ColdSteelData/melee-gunsmith.json": {
+      "damascus_steel": [
+        455
+      ],
+      "meteoric_iron": [
+        492
+      ]
+    },
+    "FData/Content/ColdSteelData/rune-sword-modules.json": {
+      "damascus_steel": [
+        279
+      ],
+      "meteoric_iron": [
+        283
+      ]
+    },
+    "FData/Content/ColdSteelData/whirlwind-temporal-materials.json": {
+      "M_AzureRunesword": [
+        3
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "art": {
+    "damascus_steel.png": "SourceAssets/DamascusBladeMaterial20261031/damascus_steel.png",
+    "meteoric_iron.png": "SourceAssets/MeteoricIronBladeMaterial20261031/meteoric_iron.png",
+    "T_MeteoricCrystalFieldV2.png": "SourceAssets/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2.png",
+    "Damascus_Flow_Field.png": "SourceAssets/ZhanmadaoDamascus20261111/Textures/Damascus_Flow_Field.png",
+    "385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/385d8619d2cd5a59b77848d6e0f8c36d60ff6228879c1aec3ebb5624121684c8.hlsl",
+    "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+    "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+    "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+    "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+    "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+    "5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/5e8be0593ee4828a04ffa8a933a64ad185b6180f0e175bb38cb0582b7e91de34.hlsl",
+    "cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/cc249607ce369efe1f7a9f8bc3adab24d6083f359af5d2907c1535b19f033a18.hlsl",
+    "86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/86438d7be47e0ba092535133eaf7f0684883caab4ae34a6b49eed4482ea6caef.hlsl",
+    "4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/4d99cc51281225563a3f2d127122cc584c9d3e3e7408916d439301c0ae110d5d.hlsl",
+    "b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b9a94fd96850eeabdba1d65ec52b8fd6615c2474ab2d5b898163c49352c18af2.hlsl",
+    "43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/43d61012b58ff591835a4b50596d498a22196fc34fb148ad74989f20d8fa9816.hlsl",
+    "cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/cf9b33d43bdc0d005e854f4564badf9c970efee573561f30d0ecd25adeb328dd.hlsl",
+    "18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/18467c68290f0280b099987972c4220970bf11f9340de51543c0ec6caa95a786.hlsl",
+    "38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/38db9aabeb35c6f5b3732988f6c4bc9e98c99b2091981273aa47a85f28991abc.hlsl",
+    "75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/75898613da2d3ac6e2086e77c047e82da8acdfe2fa8016eeb8e522c6681a0e8a.hlsl",
+    "c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/c01553fbdb9cca95bfb6d2dd17bb9f511ebc18089dc4af9ff373d1d3ee6cb0de.hlsl",
+    "ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/ba23f5858ef2043653c60855051557f67bccb5fdba6409ab0f06f952ae86f48d.hlsl",
+    "c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/c3b2777d04e595b431aca745b87f7c5358569976d90785db471085cb0d3fe933.hlsl",
+    "9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/9a99ffa464c62904040b96db21134e39b1fab68a18c50fd0cb8aa578baa93bf0.hlsl",
+    "556a5695f8b327fc19604cf06ec8782c63dbff923b043945eadfd8203fcf93f7.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/556a5695f8b327fc19604cf06ec8782c63dbff923b043945eadfd8203fcf93f7.hlsl",
+    "b5b1cdfb01e19a20157e257c8b8378d58b35bfaeb3e2105ae7c5b595387941b1.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/Graphs/b5b1cdfb01e19a20157e257c8b8378d58b35bfaeb3e2105ae7c5b595387941b1.hlsl"
+  },
+  "sourceReads": {
+    "FData/Content/ColdSteelData/melee-gunsmith.json": "c002532a56acdf84cffeb8c5890bde75c2de3d5136f84f43b26002171358c216",
+    "FData/Content/ColdSteelData/rune-sword-modules.json": "c4d634aaf6e755e4aad0489af118323b19682693018ca01e9ac5d5fa4e794e38"
+  },
+  "history": {
+    "DamascusBladeMaterial20261031": [
+      "SourceAssets/DamascusBladeMaterial20261031/catalog-receipt.json",
+      "SourceAssets/DamascusBladeMaterial20261031/icon-receipt.json",
+      "SourceAssets/DamascusBladeMaterial20261031/material-receipt.json"
+    ],
+    "MeteoricIronBladeMaterial20261031": [
+      "SourceAssets/MeteoricIronBladeMaterial20261031/catalog-receipt.json",
+      "SourceAssets/MeteoricIronBladeMaterial20261031/icon-receipt.json",
+      "SourceAssets/MeteoricIronBladeMaterial20261031/material-receipt.json"
+    ]
+  },
+  "branches": {},
+  "materials": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-METAL-R01/options.json"
+}

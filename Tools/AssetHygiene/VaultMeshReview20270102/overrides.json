@@ -1,0 +1,739 @@
+{
+  "source": "__ExternalActors__/GameMaps/L_Dungeon_Randomized/8/N2/KZ839Z5RGFD4Y0908097LH.uasset",
+  "sha256": "2d70b2bb51d6e3e588872dbf14566e3ce588bbe7c8e103acb1054b41b88d3bf6",
+  "meshes": [
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant2",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant2",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant2",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant2",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant0",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant1",
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant2",
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2",
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2"
+  ],
+  "modules": 72,
+  "uses": {
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant0": [
+      {
+        "room": "B9_MED_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_MED_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant1": [
+      {
+        "room": "B9_MED_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_MED_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_MED_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_MED_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant2": [
+      {
+        "room": "B9_MED_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_MED_5",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal"
+        ],
+        "slots": 5,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant0": [
+      {
+        "room": "B9_CFS_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_CFS_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_CFS_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant1": [
+      {
+        "room": "B9_CFS_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_CFS_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_CFS_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_CFS_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant0": [
+      {
+        "room": "B9_ASH_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_ASH_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant1": [
+      {
+        "room": "B9_ASH_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_ASH_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_ASH_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_ASH_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel"
+        ],
+        "slots": 5,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant2": [
+      {
+        "room": "B9_ASH_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_ASH_5",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant0": [
+      {
+        "room": "B9_DOR_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_DOR_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 7,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant1": [
+      {
+        "room": "B9_DOR_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_DOR_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_DOR_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_DOR_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant2": [
+      {
+        "room": "B9_DOR_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_DOR_5",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant0": [
+      {
+        "room": "B9_BIO_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_BIO_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_BIO_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant1": [
+      {
+        "room": "B9_BIO_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_BIO_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_BIO_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant2": [
+      {
+        "room": "B9_BIO_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_LampCool"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_BIO_5",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_LampCool"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant0": [
+      {
+        "room": "B9_PWR_1",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_PWR_2",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      },
+      {
+        "room": "B9_PWR_4",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+          "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber"
+        ],
+        "slots": 7,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant1": [
+      {
+        "room": "B9_PWR_1",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_PWR_3",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      },
+      {
+        "room": "B9_PWR_5",
+        "id": "Blackout.Bay1",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel"
+        ],
+        "slots": 5,
+        "covered": true
+      }
+    ],
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant2": [
+      {
+        "room": "B9_PWR_2",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      },
+      {
+        "room": "B9_PWR_5",
+        "id": "Blackout.Bay0",
+        "materials": [
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+          "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+          "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+          "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber"
+        ],
+        "slots": 6,
+        "covered": true
+      }
+    ],
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2": [],
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2": []
+  },
+  "materials": [
+    "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_LampCool",
+    "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_SignalAmber",
+    "/Game/Dungeons/FacilityFreightToneR8/Materials/MI_R8F_WetFloorOchre",
+    "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_FurnaceHoodSteel",
+    "/Game/Dungeons/FacilityIncineratorToneR8/Materials/MI_R8I_SafetyAmber",
+    "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_BrushedStainless",
+    "/Game/Dungeons/FacilityMedicalToneR8/Materials/MI_R8M_ClinicalSteelTeal",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_DarkCastIron",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_EmergencyRed",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_MachinedSteel",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_PipeEnamelTeal",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_RubberCable",
+    "/Game/Dungeons/FacilityPowerToneR8/Materials/MI_R8P_TurbineSlateEnamel",
+    "/Game/Dungeons/FacilityStaffLivingToneR6/Materials/MI_R8S_PipeEnamel"
+  ]
+}

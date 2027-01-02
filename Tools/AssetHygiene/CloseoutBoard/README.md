@@ -2,6 +2,12 @@
 
 先读[近期工作流](../../../Docs/Production/CloseoutWorkflow.md)。主表固定为[唯一制作源收束台账](../../../Docs/Production/outputs/01a2c531-56c9-7e02-be13-bb10765ae3aa/FPSGAME_唯一制作源收束台账.xlsx)，不要另建待办 Excel。用户只需说明工作范围，由执行会话准备下列文件和命令。示例不构成开工指令。
 
+## 只读核表
+
+物品 ID 和带连字符的项目编号按完整标识匹配。型号末尾的数字不能再接数字，避免 M24 命中 M249。普通词和目录仍可局部匹配，命中行须回看原始回执及使用角色。
+
+每次开工或接续都先查正式 Excel，汇报前再按同一对象回读。用下文的随附 Python 执行 `python -B -X utf8 Tools/AssetHygiene/CloseoutBoard/lookup.py ue_m24 LG-SR03 BeforePublish`，按任务替换关键词。无关键词时只显示版本和未结任务。多词任意匹配，按工作表和行号定位。默认列出全部命中，`--limit 20` 只限制显示。工具只读，不申请锁、不写表、不改资产。查到后回到原行及其证据，按[核表步骤](../../../Docs/Production/CloseoutWorkflow.md#开工和汇报前先核表)判断能否列为新候选。
+
 ## 每次操作
 
 在 `FPSGAME` 工程根执行。采用本会话表格技能提供的 Codex 随附运行库，将其 `dependencies` 目录作为下方 `$Deps`。Python 必须与 Node 配套。首次启用使用桌面版 `26-1221-1159-0`。若旧缓存运行库导致历史步枪公式重算结果变化，停止发布并换用随附桌面版本，禁止修改历史公式或放宽比对。

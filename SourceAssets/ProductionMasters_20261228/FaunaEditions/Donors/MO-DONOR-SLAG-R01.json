@@ -1,0 +1,94 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-SLAG-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "百目炉渣制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "两档嵌入 FBX 使用同名金属度和粗糙度。底色、法线原有多链接不变。仅静态遮罩共用。",
+  "objects": {
+    "12218e9715f6da474d1dae55bbc069c90ca48472f69298a067925a312835d019": {
+      "owner": "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Metallic.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Metallic.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Metallic.png"
+      ]
+    },
+    "7793d141f4770c84cf0b6c4c789734928a4a1c4b31ebdf310ea50701f2a3fa73": {
+      "owner": "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_BaseColor.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_BaseColor.png"
+      ]
+    },
+    "a7ec8597e968cc833d9e07aa8b46342dd2ca26448dfc9666f2e01e688c77416e": {
+      "owner": "Project/SourceAssets/HundredEyedSlagMeshy20260930/AuthoringV1/Textures/T_HundredEyedSlag_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/AuthoringV1/Textures/T_HundredEyedSlag_Roughness.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Roughness.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/Textures/T_HundredEyedSlag_Roughness.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/Meshy/body/downloads/texture_urls_0_roughness.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Roughness.png"
+      ]
+    },
+    "b887a5ee818a3623faa65e8ecd969cbed26597a9de37579101c7c75c5676d0b2": {
+      "owner": "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Normal.png",
+        "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Normal.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/AuthoringV1/export_delivery.py": "09b764a4da38ed81eafeca109f81b8fd1455801fe01912f395bb1133d72e8907",
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/author_polish.py": "3ffa1d7735a49450e6effc7ea2370822af734e026a8833ce43db8965268884ad"
+  },
+  "imports": {
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/AuthoringV1/Textures/T_HundredEyedSlag_Roughness.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Roughness"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_BaseColor.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_BaseColor"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Metallic.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Metallic"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Normal.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Normal"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/SK_HundredEyedSlag_V1.fbm/T_HundredEyedSlag_Roughness.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Roughness"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/DeliveryV1/Textures/T_HundredEyedSlag_Roughness.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Roughness"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_BaseColor.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_BaseColor"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Metallic.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Metallic"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Normal.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Normal"
+    ],
+    "Project/SourceAssets/HundredEyedSlagMeshy20260930/PolishV2/Delivery/SK_HundredEyedSlag_V2.fbm/T_HundredEyedSlag_Roughness.png": [
+      "/Game/Monsters/HundredEyedSlag/V1/Textures/T_HundredEyedSlag_Roughness"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 4,
+  "consumer_paths": 11,
+  "matched_groups": 1,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-SLAG-R01"
+}

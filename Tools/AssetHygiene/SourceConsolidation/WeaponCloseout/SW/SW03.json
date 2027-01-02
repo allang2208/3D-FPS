@@ -1,0 +1,5216 @@
+{
+ "anchor_cases": {
+  "1b5e994adfde85e5acc786e423e1ae635f75eeb1589fd094029fb0f2a4d2a325": {
+   "hand_fit": {
+    "digits": {
+     "thumb_01_l": [
+      3.046317463822602e-07,
+      0.058557894120004395,
+      -0.26753106482019595,
+      0.9617682165637986
+     ],
+     "thumb_01_r": [
+      1.0958568927660143e-06,
+      -0.03139815945339378,
+      -0.36818883475337666,
+      0.9292207151934835
+     ],
+     "thumb_02_r": [
+      4.533656994589984e-06,
+      -0.21368300379227453,
+      0.4021602431431643,
+      0.8902846245469971
+     ]
+    },
+    "finger_rotation_matrices": {
+     "thumb_01_l": [
+      [
+       0.8499962091445923,
+       0.5146057605743408,
+       0.11263807862997055
+      ],
+      [
+       -0.514605700969696,
+       0.856854259967804,
+       -0.031332697719335556
+      ],
+      [
+       -0.11263840645551682,
+       -0.03133152425289154,
+       0.9931419491767883
+      ]
+     ],
+     "thumb_01_r": [
+      [
+       0.7269023060798645,
+       0.6842573285102844,
+       -0.05835244804620743
+      ],
+      [
+       -0.684257447719574,
+       0.7288739681243896,
+       0.023118866607546806
+      ],
+      [
+       0.058350831270217896,
+       0.023122938349843025,
+       0.9980283379554749
+      ]
+     ],
+     "thumb_02_r": [
+      [
+       0.585213303565979,
+       -0.7160763144493103,
+       -0.3804738521575928
+      ],
+      [
+       0.7160724401473999,
+       0.6765341758728027,
+       -0.17187775671482086
+      ],
+      [
+       0.38048112392425537,
+       -0.17186160385608673,
+       0.9086791276931763
+      ]
+     ]
+    },
+    "left_offset_cm": [
+     0,
+     0,
+     -1.6
+    ],
+    "left_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "right_offset_cm": [
+     0,
+     0,
+     -2.65
+    ],
+    "right_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "idle_hand_fit": {
+    "digits": {},
+    "finger_rotation_matrices": {},
+    "left_offset_cm": [
+     0,
+     0,
+     0
+    ],
+    "left_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "right_offset_cm": [
+     0,
+     0,
+     0
+    ],
+    "right_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  },
+  "8f990b8f44742b9c30b385a9170dab7f7f15bc1407ff874587bfe3693dc5d3b0": {
+   "hand_fit": {
+    "digits": {
+     "thumb_01_l": [
+      3.046317463822602e-07,
+      0.058557894120004395,
+      -0.26753106482019595,
+      0.9617682165637986
+     ],
+     "thumb_01_r": [
+      1.0958568927660143e-06,
+      -0.03139815945339378,
+      -0.36818883475337666,
+      0.9292207151934835
+     ],
+     "thumb_02_r": [
+      4.533656994589984e-06,
+      -0.21368300379227453,
+      0.4021602431431643,
+      0.8902846245469971
+     ]
+    },
+    "finger_rotation_matrices": {
+     "thumb_01_l": [
+      [
+       0.8499962091445923,
+       0.5146057605743408,
+       0.11263807862997055
+      ],
+      [
+       -0.514605700969696,
+       0.856854259967804,
+       -0.031332697719335556
+      ],
+      [
+       -0.11263840645551682,
+       -0.03133152425289154,
+       0.9931419491767883
+      ]
+     ],
+     "thumb_01_r": [
+      [
+       0.7269023060798645,
+       0.6842573285102844,
+       -0.05835244804620743
+      ],
+      [
+       -0.684257447719574,
+       0.7288739681243896,
+       0.023118866607546806
+      ],
+      [
+       0.058350831270217896,
+       0.023122938349843025,
+       0.9980283379554749
+      ]
+     ],
+     "thumb_02_r": [
+      [
+       0.585213303565979,
+       -0.7160763144493103,
+       -0.3804738521575928
+      ],
+      [
+       0.7160724401473999,
+       0.6765341758728027,
+       -0.17187775671482086
+      ],
+      [
+       0.38048112392425537,
+       -0.17186160385608673,
+       0.9086791276931763
+      ]
+     ]
+    },
+    "left_offset_cm": [
+     1,
+     1,
+     -1.95
+    ],
+    "left_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "right_offset_cm": [
+     0,
+     0,
+     -2.65
+    ],
+    "right_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   },
+   "idle_hand_fit": {
+    "digits": {},
+    "finger_rotation_matrices": {},
+    "left_offset_cm": [
+     0,
+     0,
+     0
+    ],
+    "left_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "right_offset_cm": [
+     0,
+     0,
+     0
+    ],
+    "right_rotation_matrix": [
+     [
+      1.0,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ]
+   }
+  }
+ },
+ "authoring_scope": "Weapon-local source geometry, standard and long grips, Pojun for SW07, modular seat and hand controls, extracted standard V5 pose with per-host IK targets. Current UE poses, LOD and materials remain in their own original packages.",
+ "blades": {
+  "executioner_blade": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/SM_ForgedSteelGreatsword_ExecutionerBlade.SM_ForgedSteelGreatsword_ExecutionerBlade",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.00316,
+    -0.00128,
+    104.9548
+   ]
+  },
+  "extended_edge": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_extended_edge_V2.SM_ForgedSteelGreatsword_Blade_extended_edge_V2",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    99.14492680000187
+   ]
+  },
+  "factory": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Blade_V1.SM_ForgedSteelGreatsword_Blade_V1",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ]
+  },
+  "feather_edge": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_feather_edge_V2.SM_ForgedSteelGreatsword_Blade_feather_edge_V2",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.012102144537493587,
+    -0.017006699228659272,
+    86.69518232345581
+   ]
+  },
+  "heavy_spine": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_heavy_spine_V2.SM_ForgedSteelGreatsword_Blade_heavy_spine_V2",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.01785066319280304,
+    -0.032705190824344754,
+    86.69518232345581
+   ]
+  },
+  "hollow_blade": {
+   "base": [
+    -0.0015616416931152344,
+    0.310270581394434,
+    3.6968857049942017
+   ],
+   "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/HollowBlade/SM_ForgedSteelGreatsword_HollowBlade.SM_ForgedSteelGreatsword_HollowBlade",
+   "tip": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ],
+   "visual": [
+    0.015127680671866983,
+    -0.02180346054956317,
+    86.69518232345581
+   ]
+  }
+ },
+ "catalog_source": "FData/Content/ColdSteelData/forged-steel-greatsword-modules.json",
+ "code": "SW03",
+ "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/rebuild.py NEW_LABEL SW03",
+ "grips": {
+  "factory": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/AzureRunesword20260913",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.SM_ForgedSteelGreatsword_Grip_FactoryLeather",
+   "pommel_offset_cm": [
+    0,
+    0,
+    0
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  },
+  "iron_spine_power_grip": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/AzureRunesword20260913",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_iron_spine_power_grip_V2.SM_ForgedSteelGreatsword_Grip_iron_spine_power_grip_V2",
+   "pommel_offset_cm": [
+    0,
+    0,
+    -0.0
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  },
+  "lockweave_guard_grip": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/AzureRunesword20260913",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_lockweave_guard_grip_V2.SM_ForgedSteelGreatsword_Grip_lockweave_guard_grip_V2",
+   "pommel_offset_cm": [
+    0,
+    0,
+    -0.0
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  },
+  "long_twohand": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/FrostCrystalSword20260915/Grips20260919/LongGripAnimations",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.SM_ForgedSteelGreatsword_Grip_long_twohand_V2",
+   "pommel_offset_cm": [
+    0,
+    0,
+    -2.8000000000000003
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -5.49262679783169e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -8.471218393424351e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.2630000710487366
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -26.299999237060547
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -5.49262679783169e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -8.471218393424351e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.2630000710487366
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -26.299999237060547
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.49262679783169e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -8.471218393424351e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2630000710487366
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -26.299999237060547
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.49262679783169e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -8.471218393424351e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2630000710487366
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -26.299999237060547
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -5.257144408687964e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -6.92017110281995e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.2550000846385956
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -25.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  },
+  "shock_wrap": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/AzureRunesword20260913",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_shock_wrap_V2.SM_ForgedSteelGreatsword_Grip_shock_wrap_V2",
+   "pommel_offset_cm": [
+    0,
+    0,
+    -0.0
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  },
+  "swift_grip": {
+   "bone_mount": [
+    [
+     0.009999998845160007,
+     -5.931110602652723e-10,
+     2.9435309745196037e-09,
+     2.248859232167888e-08
+    ],
+    [
+     5.93110283109155e-10,
+     0.010000002570450306,
+     1.9388102234785265e-09,
+     4.251948837463715e-08
+    ],
+    [
+     -2.943530308385789e-09,
+     -1.9388102234785265e-09,
+     0.010000000707805157,
+     -4.767004924133289e-08
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "branch": "/Game/Weapons/AzureRunesword20260913",
+   "grip": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_swift_grip_V2.SM_ForgedSteelGreatsword_Grip_swift_grip_V2",
+   "pommel_offset_cm": [
+    0,
+    0,
+    -0.0
+   ],
+   "strike_contacts_cm": {},
+   "tails": {
+    "ballast_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor.SM_RunePommel_Meteor"
+     }
+    },
+    "ballast_magic_orb": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.008999998681247234,
+        -5.337999486876299e-10,
+        2.649177766045341e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.337992270426639e-10,
+        0.009000002406537533,
+        1.7449292011306738e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.649177099911526e-09,
+        -1.7449292011306738e-09,
+        0.009000000543892384,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        0.8999999761581421,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.8999999761581421,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        0.8999999761581421,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar.SM_RunePommel_Swiftstar"
+     }
+    },
+    "factory": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1"
+     }
+    },
+    "fishtail_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.SM_ForgedSteelGreatsword_FishtailPommel"
+     }
+    },
+    "pommel_hardened": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened.M_SixPommel_RuneSilver_pommel_hardened",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened.SM_FrostPommel_ballast_hardened"
+     }
+    },
+    "pommel_runic": {
+     "adapter": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {},
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2"
+     },
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.668438435828648e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -3.0425510999521066e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.23500005900859833
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -23.5
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_FrostPommel_Bronze": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic.M_SixPommel_RuneSilver_pommel_runic",
+       "M_FrostPommel_Collar": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar.M_SixPommel_RuneSilver_Collar",
+       "M_FrostPommel_InlayBorder": "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder.M_SixPommel_RuneSilver_InlayBorder"
+      },
+      "mesh": "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune.SM_FrostPommel_ballast_rune"
+     }
+    },
+    "ring_chain_pommel": {
+     "pommel": {
+      "bone": [
+       [
+        0.009999998845160007,
+        -5.931110602652723e-10,
+        2.9435309745196037e-09,
+        -4.4329560466849216e-08
+       ],
+       [
+        5.93110283109155e-10,
+        0.010000002570450306,
+        1.9388102234785265e-09,
+        -1.491503809347705e-09
+       ],
+       [
+        -2.943530308385789e-09,
+        -1.9388102234785265e-09,
+        0.010000000707805157,
+        -0.22700007259845734
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "local": [
+       [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+       ],
+       [
+        0.0,
+        0.0,
+        1.0,
+        -22.700000762939453
+       ],
+       [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+       ]
+      ],
+      "materials": {
+       "M_RingChain_Links": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links.M_RingChain_Links",
+       "M_RingChain_Socket": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket.M_RingChain_Socket"
+      },
+      "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.SM_ForgedSteelGreatsword_RingChainPommel"
+     }
+    }
+   }
+  }
+ },
+ "guards": {
+  "bastion_guard": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat"
+  },
+  "eagle_talon_guard": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/EagleTalonGuard/V1/SM_ForgedSteelGreatsword_EagleTalonGuard_ExecutionerSeat.SM_ForgedSteelGreatsword_EagleTalonGuard_ExecutionerSeat"
+  },
+  "factory": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_factory_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_factory_ExecutionerSeat"
+  },
+  "light_guard": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat"
+  },
+  "raven_quill_guard": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/RavenQuillGuard/NestedV4/SM_ForgedSteelGreatsword_RavenQuillGuard_ExecutionerSeat.SM_ForgedSteelGreatsword_RavenQuillGuard_ExecutionerSeat"
+  },
+  "riposte_guard": {
+   "executioner_blade": "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat.SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat"
+  }
+ },
+ "id": "ue_forged_steel_greatsword",
+ "idle_command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/idle.py NEW_IDLE_LABEL",
+ "inputs": [
+  "Docs/Weapons/sword-grip-layout-20261229.md",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/EagleTalonGuard.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/SM_ForgedSteelGreatsword_EagleTalonGuard.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/SM_ForgedSteelGreatsword_EagleTalonGuard_ExecutionerSeat.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/exports.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/gameplay_assets.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/EagleTalonGuard/V1/import_receipt.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_iron_spine_power_grip_V2.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_lockweave_guard_grip_V2.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_shock_wrap_V2.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_swift_grip_V2.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ForgedSteelGreatsword_CommonGrips_Editable.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/FactoryGrip.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/import_receipt.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/grip_exports.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/import_receipt.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/RavenQuillGuard/NestedV4/RavenQuillGuard.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/RavenQuillGuard/NestedV4/SM_ForgedSteelGreatsword_RavenQuillGuard.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/RavenQuillGuard/NestedV4/SM_ForgedSteelGreatsword_RavenQuillGuard_ExecutionerSeat.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/RavenQuillGuard/NestedV4/exports.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/RavenQuillGuard/NestedV4/import_receipt.json",
+  "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/ForgedSteelGreatsword_KuboldIdle_V5.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/all7_bareskinv9_digit_report.json",
+  "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/ue5_cold_verify_report.json",
+  "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/ue_import_receipt_v5.json",
+  "FData/Content/ColdSteelData/forged-steel-greatsword-modules.json",
+  "FData/Content/ColdSteelData/frost-sword-modules.json",
+  "FData/Content/ColdSteelData/highland-claymore-modules.json",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/melee-gunsmith.json",
+  "FData/Content/ColdSteelData/rune-sword-modules.json",
+  "FData/Content/ColdSteelData/shared-sword-pommels.json",
+  "FData/Content/ColdSteelData/tang-dao-modules.json",
+  "FData/Content/ColdSteelData/xuanchi-zhenyue-modules.json",
+  "FData/Content/ColdSteelData/zhanmadao-modules.json",
+  "Source/FPSGAME/Characters/FPSBodyHighlandMotion.h",
+  "Source/FPSGAME/Characters/FPSBodyMeleeTiming.h",
+  "Source/FPSGAME/Characters/FPSBodySwordMotion.h",
+  "Source/FPSGAME/Characters/FPSBodySwordPose.inl",
+  "Source/FPSGAME/Characters/FPSPlayerBodyGrip.cpp",
+  "Source/FPSGAME/Weapons/FrostSwordRunes.h",
+  "Source/FPSGAME/Weapons/GunsmithSystem.cpp",
+  "Source/FPSGAME/Weapons/MeleeGunsmith.cpp",
+  "Source/FPSGAME/Weapons/MeleeRuneVisual.cpp",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+  "Source/FPSGAME/Weapons/PojunGrip.cpp",
+  "Source/FPSGAME/Weapons/PojunGrip.h",
+  "Source/FPSGAME/Weapons/RuneSwordActions.cpp",
+  "Source/FPSGAME/Weapons/RuneSwordChainSlash.cpp",
+  "Source/FPSGAME/Weapons/RuneSwordInspectFeel.h",
+  "Source/FPSGAME/Weapons/RuneSwordMeshComponent.cpp",
+  "Source/FPSGAME/Weapons/RuneSwordPresentation.cpp",
+  "Source/FPSGAME/Weapons/RuneSwordWhirlwindFeel.h",
+  "Source/FPSGAME/Weapons/SwordGripClearance.cpp",
+  "Source/FPSGAME/Weapons/SwordGripClearance.h",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Blade_extended_edge_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Blade_feather_edge_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Blade_heavy_spine_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Grip_iron_spine_power_grip_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Grip_lockweave_guard_grip_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Grip_shock_wrap_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Grip_swift_grip_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Guard_bastion_guard_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Guard_light_guard_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/Export/SM_ForgedSteelGreatsword_Guard_riposte_guard_V2.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/ForgedSteelGreatsword_CommonGrips_Editable.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/ForgedSteelGreatsword_CommonVariants_Editable.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/author_grips.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/author_variants.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/blade_materials.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/exclusive_cards.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/grip_exports.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/guard_surface_defaults.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_legendary_blade.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_surface.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/publish_catalog.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/variant_exports.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/author_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/author_surfaces.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/import_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/install_gameplay.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/talon_profile.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/ExecutionerBlade.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/ExecutionerGuardSeats.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_factory_ExecutionerSeat.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/author_guards.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/exports.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/SM_ForgedSteelGreatsword_ExecutionerBlade.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/author_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/exports.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/FishtailPommel.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/author_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/candidate.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_factory_grip.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_reference_leather.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_textures.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/install_reference_leather.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GuardSeatFinish/guard_surface.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/GuardSeatFinish/seat_profile.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Blade_V1.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Guard_V1.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Pommel_V1.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/ForgedSteelGreatsword_Fitted_Editable.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/ForgedSteelGreatsword_Modular_Editable.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/Original/Meshy_AI_Silver_Longsword_1120084541_texture.glb",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/author_modules.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/exports.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/fit_manifest.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/prepare_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/HollowBlade.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/SM_ForgedSteelGreatsword_HollowBlade.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/author_hollow_blade.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/设计稿.md",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/author_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/author_textures.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/charge_relief.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/install_assets.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/install_charge.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/relief_profile.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/RingChainPommel.blend",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel.fbx",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/author_model.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/author_textures.py",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/dynamics.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/import_receipt.json",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/install_assets.py",
+  "SourceAssets/GreatswordThrust3P20261209/README.md",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/IdleV5.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/assemble.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/idle.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/idle_calibration.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/pose_product.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/sword_sources.py",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/README.md",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/author_all_v5_ue_clips.py",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/import_v5_sword_idle_ue5.py",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/solve_all7_idle_digits.py",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/extract_ue_tracks.py",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/fix_sword_combat_clips.py",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/import_2h_combat_fix_ue5.py"
+ ],
+ "interface": "forged_steel_greatsword_hilt_v1",
+ "long_grip_profile": "/Game/Weapons/AnimationProfiles20261001/Melee/DA_Sword_LongGrip",
+ "package_sha256": {
+  "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Meteor": "8f1f63b3ad719ebdb07d797a8e60f60d5ca28b16de1aba3f52770ff4871eb21d",
+  "/Game/Weapons/AzureRunesword20260913/Pommels20260920/Models/SM_RunePommel_Swiftstar": "7a661cd415f4e7177d2567974ecf07921e6ab44a4b8dde0137ba020e79888fb8",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Materials/M_TangDaoBladeRuneSurface_ForgedSteel_V1": "dadf217eab8c164644517133b10a4df73aa3e8cc8871b3785c4191dcf13f9ab2",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_frost_hilt_v1_V2": "05f3ff870acca218f2c8fad9e450f381a2e2904ff0cfabdc5f1f1b355a367b36",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Adapter_shared_sword_pommel_v1_V2": "d8a411d695b7f1348f61a94dd5742cacdd3129e0b8dd665059c202000f2fd59e",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_extended_edge_V2": "dfc0eb23d412e28da3fa1c733ba34e27275063f142f88ccc70dc75e056a6dda3",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_feather_edge_V2": "0bf3314251fede5bacb4bc67d7b987c1198700a4ad0b7193ced669dfe8222ed0",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Blade_heavy_spine_V2": "2b67f682838dcdb1f9f3dba5ecdd2f03e0780e1b0cc7c051b23b04c51641504d",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Guard_bastion_guard_V2": "7e7ba4a32be53c1be535f15c905b08c414e2bd29363ee439134be1aaa4d7ee79",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Guard_light_guard_V2": "ac5566ae4112defb5b46aa641afe6af3915ea3ebb60ab7731e7f17b15be22b71",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/CommonMods/Meshes/SM_ForgedSteelGreatsword_Guard_riposte_guard_V2": "0379f1a865a7e442893a2c76d3331700a7ee79ebad3345d41e56d6328573cdb0",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/EagleTalonGuard/GuardCharge/M_EagleTalon_GuardCharge": "a50069d91670a0bfa3c3fbafd611d913ff40da47de67d66a2ef588a9dcd15686",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/EagleTalonGuard/V1/SM_ForgedSteelGreatsword_EagleTalonGuard": "b03e693816f50fb99d0bf02546d2ee4e95de3c8dcdad64dce94b492a0a390d8b",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/EagleTalonGuard/V1/SM_ForgedSteelGreatsword_EagleTalonGuard_ExecutionerSeat": "5cded38a0cbec2dc7c08dd12e287b97adba9a31a1937e3d57e9227972a0afa83",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_bastion_guard_ExecutionerSeat": "1fd867f37d5239075f7069920c6ad0938b84eea4716203a28b695629226121ae",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_factory_ExecutionerSeat": "578cc321fb272f81f999763fff4533f139a1457800abded2e0fad037d91c2740",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_light_guard_ExecutionerSeat": "1ef9bfa2cc3c248b736259ac56b77eebdcc68482d6c6d07f0f319c4c4b51fc78",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/SM_ForgedSteelGreatsword_Guard_riposte_guard_ExecutionerSeat": "9aed31b8464d099e74f75050afe49b421bf77e17c7f67caf6cb6eedc83f23c36",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/ExecutionerBlade/SM_ForgedSteelGreatsword_ExecutionerBlade": "2609fa1947669be4d0331dda9def0034eaa60d6b16b45edc293c1007ef8aa25d",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/FishtailPommel/SM_ForgedSteelGreatsword_FishtailPommel": "01f5c5ee7cfb4613fd6656d286fd9c14e90942f727a986d2acdef0bb0197ef95",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/M_ForgedGrip_Steel": "a4b89295171a28384282560e20379a4e28137265c955e40348f5a192fb7ba72e",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/M_ForgedGrip_Textile": "bf9918e7e4660961a6d953b346f3ac53256c1dea46cc6bc5a87f007fb1c05f6d",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/M_ForgedGrip_Leather": "868ba3d2699938cf71cd9307c165ba66ecd3805d2c4b344646f37a29a0d8daed",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather": "d2eb38b30e35da388bc827f1172d15df7e646b932d01a43ab089b02177fece8f",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_iron_spine_power_grip_V2": "27f25ddd23803ed65a77362cc5591915e73c8aea5e7d3dc1941a667482f6a213",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_lockweave_guard_grip_V2": "86608b278d23b7a1f5d5a080da26dd625502b5c293c1e27b670d0773f5195097",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_long_twohand_V2": "6148dff6173a2cffdc6536f043ecfa9a78619e2f32e878b07fdc4d4f712ec1dd",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_shock_wrap_V2": "9835a3eb8cba4abbb00ebdf11253d6be2ffec2537b719e616543427bdd3a3986",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_swift_grip_V2": "91fc6fed13d9faa9ff6e0920a29d66d99ef22d6041bdcf2092fa138a7d970205",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/HollowBlade/SM_ForgedSteelGreatsword_HollowBlade": "aeb24fb144718e95b070e98bdd8c090ac255bfd2d419ab6ed3b1025e16ac19ae",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RavenQuillGuard/NestedV4/SM_ForgedSteelGreatsword_RavenQuillGuard": "3e1654585588933e726ae4dda3bad25447ff481eb4fff72154e00f9b437ee72d",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RavenQuillGuard/NestedV4/SM_ForgedSteelGreatsword_RavenQuillGuard_ExecutionerSeat": "a225fde102809578c8b89d4ad52600c362e13a433349e912ec46c9b1d53e7e48",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RavenQuillGuard/SprintCharge/M_RavenQuill_ForgedMetal": "0b9f5dc5d1766cfe6de36f3c37cdfb01bf735dc2e687a33e473fd31e2b1b235c",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RavenQuillGuard/SprintCharge/M_TangDaoBladeRuneSurface_ForgedSteel_V1": "96bd1d0cad06126e12c7e4e72b25df8df4f498e63bd3d2a6831fc2bfb60b805e",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Links": "a67920d4b9958af8051bcc72c9a4b2a6b73e9adddf2a5abca7ea6b5622a01bbf",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/M_RingChain_Socket": "16b9554a4f0b53f05c6e708942811090523ef27c5a073943424afae9425ae02c",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/RingChainPommel/SM_ForgedSteelGreatsword_RingChainPommel": "2c1bdddf71d14a1e62f7d0f4b0e0f370bbb808130b50cc4744ca2bcc6681ed92",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Materials/M_ForgedSteelGreatsword_Surface_V1": "5774dc9867296dcb04e00b487ec3ed8a0c280dc2866d7b1db556086bc82430e1",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Blade_V1": "56a8760e1269e21c122c285d7c12e5b913e9cab148d5169d5da9efbc35ccd7fc",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Guard_V1": "55d2b89a5063d941981ebe0925911378512735092a880573efa20c8a5af32e5a",
+  "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1": "050752a121bf7ab845799bc7d8ffc1fc44e8eeadeeae49d693e5a3a31ab0345a",
+  "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_hardened/SM_FrostPommel_ballast_hardened": "5091572e95c2ae5db57628c77ec3baae6af490a67bd6713b2dc59963cacccdd3",
+  "/Game/Weapons/FrostCrystalSword20260915/PommelsRepair20260915/ballast_rune/SM_FrostPommel_ballast_rune": "89391246a9f40aa812fc01e7332739c269c04f883029d1f85e00828c3e1971bf",
+  "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_Collar": "94299d4c718a7d32e8c116a8cb0f9693aad2de007f95ced65f91bd54f58d0f37",
+  "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_InlayBorder": "773e89fd3aa7df10f45e58c85287c31a44a4ae9aca191e40f9180231a75be569",
+  "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_hardened": "ff33d91509deb6406e8e2444a9918ab840c0b58daf296253f70447e6b50551f0",
+  "/Game/Weapons/SixSharedSwordPommels20260920/Materials/M_SixPommel_RuneSilver_pommel_runic": "ddd24fdfd0ae4c0783c246bd6744e7e0d8ec20334acaa7a0e921e75d02efc434"
+ },
+ "pose_reference": {
+  "SW03_LongGrip": {
+   "digits": 0,
+   "frames": 601,
+   "max_error_cm": 1.5468505833865498e-06,
+   "offset_m": [
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     -0.028
+    ]
+   ],
+   "reference": [
+    [
+     -0.06254103779792786,
+     -0.051115021109580994,
+     -0.1229199692606926
+    ],
+    [
+     -0.00447680801153183,
+     0.07277889549732208,
+     -0.2310752421617508
+    ]
+   ],
+   "targets": "50c0cce8fcfc136bb571e71698d106351aa26bfe75f2ebbf88c8e5233270e562"
+  },
+  "SW03_Standard": {
+   "digits": 0,
+   "frames": 601,
+   "max_error_cm": 0.0,
+   "offset_m": [
+    [
+     0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.0,
+     -0.0,
+     0.0
+    ]
+   ],
+   "reference": [
+    [
+     -0.06254103779792786,
+     -0.051115021109580994,
+     -0.1229199692606926
+    ],
+    [
+     -0.00447680801153183,
+     0.07277889549732208,
+     -0.2310752421617508
+    ]
+   ],
+   "targets": "49189827c685173f592abcac1b01ad3c6dd779e8c57fe31efe91f204f2c63aa5"
+  }
+ },
+ "recipe": {
+  "code": "SW03",
+  "gunsmith": "FData/Content/ColdSteelData/melee-gunsmith.json",
+  "hashes": {
+   "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.fbx": "10dde8b14b69dbd041002be9ae49c3fcb32bacfca01b80a9afdc279254f146de",
+   "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.fbx": "4b5802837d04ac627f063eafef84cc05002049a609f29e76922edb9a6c2ec528",
+   "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/all7_bareskinv9_digit_report.json": "6870060a675a243dd27002fe6a6b00eca2e815eb32643bd899e5703c81e246a1",
+   "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/ue_import_receipt_v5.json": "35d28c80373bbd2e47934593a6b5b7e6d42a805c636c2ad6f6600818978d9c37",
+   "FData/Content/ColdSteelData/forged-steel-greatsword-modules.json": "8ab3b0963a036e5dbdd05b5e843af25bdf75a3b1a9c410418c51b75ea8cf1de4",
+   "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+   "FData/Content/ColdSteelData/melee-gunsmith.json": "c002532a56acdf84cffeb8c5890bde75c2de3d5136f84f43b26002171358c216",
+   "FData/Content/ColdSteelData/shared-sword-pommels.json": "8db29572fe7c977c8108cb8f973236faead9d80add99be4440f299d116c3a479",
+   "Source/FPSGAME/Weapons/MeleeGunsmith.cpp": "c8445e524d2643af399f9601b85b02be79a44b74786fcd059fe9f6a00ffe3900",
+   "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+   "Source/FPSGAME/Weapons/PojunGrip.cpp": "f8ac4944c246f58a5b38f1bfe31271b807fdaa0a7bbf437ac23a8b08da82280b",
+   "Source/FPSGAME/Weapons/PojunGrip.h": "406e02587a6465aafadbbe8475a9373afe7325606addf72ec037d24212b1c216",
+   "Source/FPSGAME/Weapons/RuneSwordMeshComponent.cpp": "33d368476072872dc7ff0f03247108bd891b33da7cdd1226dc631f4db873460f",
+   "Source/FPSGAME/Weapons/SwordGripClearance.cpp": "601f39b801501309853d8656f5f6b07f4ccb7216fbe0ded691d72e1f453e50b8",
+   "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Blade_V1.fbx": "c4f4c5af4f4bf612dab630a5c59ce9c9020d9f7456c6fb0ca74163f696dd0588",
+   "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Guard_V1.fbx": "4a59465f3774aea52cef78c59d5b6100062556439d4e4988180ebea92e37683e",
+   "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Pommel_V1.fbx": "854b6250920f010ddf9766f9aa410847ee4890c44e19767dd46a0df5ebabba97",
+   "assemble.py": "d1041918a8145a2d9e206428c7e416570059b50b7e933ce449d31e9eb47511e2",
+   "mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "idle_report": "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/all7_bareskinv9_digit_report.json",
+  "import_report": "FData/ArtProduction/SourceAssets/Weapons/SwordIdleUpgrade_20261224/V5_Master/ue_import_receipt_v5.json",
+  "items": "FData/Content/ColdSteelData/items.json",
+  "modules": "FData/Content/ColdSteelData/forged-steel-greatsword-modules.json",
+  "name": "锻钢双手剑",
+  "parts": {
+   "blade_1": {
+    "choice": "factory",
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Blade_V1.SM_ForgedSteelGreatsword_Blade_V1",
+    "slot": "blade_1",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Blade_V1.fbx",
+    "units_cm": 100
+   },
+   "grip": {
+    "choice": "factory",
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.SM_ForgedSteelGreatsword_Grip_FactoryLeather",
+    "slot": "grip",
+    "source": "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.fbx",
+    "units_cm": 100
+   },
+   "guard": {
+    "choice": "factory",
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Guard_V1.SM_ForgedSteelGreatsword_Guard_V1",
+    "slot": "guard",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Guard_V1.fbx",
+    "units_cm": 100
+   },
+   "long_twohand": {
+    "choice": "long_twohand",
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.SM_ForgedSteelGreatsword_Grip_long_twohand_V2",
+    "slot": "grip",
+    "source": "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.fbx",
+    "units_cm": 100
+   },
+   "pommel": {
+    "choice": "factory",
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1",
+    "slot": "pommel",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Pommel_V1.fbx",
+    "units_cm": 100
+   }
+  },
+  "shared": "FData/Content/ColdSteelData/shared-sword-pommels.json",
+  "weapon": "ue_forged_steel_greatsword"
+ },
+ "reconstructed": {
+  "assembly": {
+   "LongGrip": {
+    "grip": "long_twohand",
+    "tail_profile_error_cm": 1.3113021850585938e-06,
+    "z_cm": {
+     "blade_1": [
+      3.6968857049942017,
+      86.69518232345581
+     ],
+     "grip": [
+      -25.500001311302185,
+      -4.99999962747097
+     ],
+     "guard": [
+      -5.000000447034836,
+      3.6968860775232315
+     ],
+     "pommel": [
+      -32.475024938583374,
+      -25.5
+     ]
+    }
+   },
+   "Standard": {
+    "grip": "factory",
+    "tail_profile_error_cm": 8.344650268554688e-07,
+    "z_cm": {
+     "blade_1": [
+      3.6968857049942017,
+      86.69518232345581
+     ],
+     "grip": [
+      -22.70000159740448,
+      -4.99999962747097
+     ],
+     "guard": [
+      -5.000000447034836,
+      3.6968860775232315
+     ],
+     "pommel": [
+      -29.675025701522827,
+      -22.700000762939453
+     ]
+    }
+   }
+  },
+  "assembly_sha256": "ee35ea32a1b360eac0d42f7d36d43257dbe4dc907c8ec28754b2229a5eb472b4",
+  "branch_count": 2,
+  "catalog": {
+   "blade_1": [
+    "factory",
+    "extended_edge",
+    "heavy_spine",
+    "feather_edge",
+    "hollow_blade",
+    "executioner_blade"
+   ],
+   "blade_2": [
+    "factory",
+    "strength_rune",
+    "haste_rune",
+    "resonance_rune",
+    "erosion_rune",
+    "conduction_rune"
+   ],
+   "blade_material": [
+    "factory",
+    "folded_steel",
+    "dark_iron",
+    "mithril",
+    "damascus_steel",
+    "meteoric_iron"
+   ],
+   "grip": [
+    "factory",
+    "shock_wrap",
+    "swift_grip",
+    "long_twohand",
+    "iron_spine_power_grip",
+    "lockweave_guard_grip"
+   ],
+   "guard": [
+    "factory",
+    "bastion_guard",
+    "riposte_guard",
+    "light_guard",
+    "raven_quill_guard",
+    "eagle_talon_guard"
+   ],
+   "pommel": [
+    "factory",
+    "pommel_hardened",
+    "pommel_runic",
+    "ballast_hardened",
+    "ballast_magic_orb",
+    "ring_chain_pommel",
+    "fishtail_pommel"
+   ]
+  },
+  "digits": 0,
+  "excluded": 38,
+  "geometry": {
+   "blade_1": {
+    "colors": 0,
+    "faces": 4608,
+    "materials": [
+     "M_ForgedSteelGreatsword_Surface_V1"
+    ],
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Blade_V1.SM_ForgedSteelGreatsword_Blade_V1",
+    "positions_z_cm": [
+     3.6968857049942017,
+     86.69518232345581
+    ],
+    "sha256": "a9c4d5327b79cb8d564b1b3deb203e1ec0059760fc215cff49506a977ce7ed4f",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Blade_V1.fbx",
+    "triangles": 4608,
+    "uv": 1,
+    "vertices": 2306
+   },
+   "grip": {
+    "colors": 0,
+    "faces": 28836,
+    "materials": [
+     "M_ForgedSteelGreatsword_Surface_V1",
+     "M_SharedGrip_Leather"
+    ],
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.SM_ForgedSteelGreatsword_Grip_FactoryLeather",
+    "positions_z_cm": [
+     -17.70000159740448,
+     3.725290298461914e-07
+    ],
+    "sha256": "b068040acb48e063245bb6d57d01dbaa2933dbfb92a9fd1f1b4f4de8cdfd56bb",
+    "source": "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_FactoryLeather.fbx",
+    "triangles": 28836,
+    "uv": 1,
+    "vertices": 14420
+   },
+   "guard": {
+    "colors": 0,
+    "faces": 19344,
+    "materials": [
+     "M_ForgedSteelGreatsword_Surface_V1"
+    ],
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Guard_V1.SM_ForgedSteelGreatsword_Guard_V1",
+    "positions_z_cm": [
+     -5.000000447034836,
+     3.6968860775232315
+    ],
+    "sha256": "f8fc2bbf38dac353571b006fabdbcf8a98f5cde62fa5d1d30e70b7ee91623009",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Guard_V1.fbx",
+    "triangles": 19344,
+    "uv": 1,
+    "vertices": 9674
+   },
+   "long_twohand": {
+    "colors": 0,
+    "faces": 37340,
+    "materials": [
+     "M_ForgedSteelGreatsword_Surface_V1",
+     "M_SharedGrip_Leather",
+     "M_SharedGrip_Steel",
+     "M_SharedGrip_Textile"
+    ],
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/GripFinish/ReferenceLeather/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.SM_ForgedSteelGreatsword_Grip_long_twohand_V2",
+    "positions_z_cm": [
+     -20.500001311302185,
+     3.725290298461914e-07
+    ],
+    "sha256": "10d46683e55dc1be3252fe8db35bb8a1bfb522a2e7527db11e45e9c1f3d4c67d",
+    "source": "FData/ArtProduction/SourceAssets/Weapons/ForgedSteelGreatsword/GripFinish/Export/SM_ForgedSteelGreatsword_Grip_long_twohand_V2.fbx",
+    "triangles": 37340,
+    "uv": 1,
+    "vertices": 18672
+   },
+   "pommel": {
+    "colors": 0,
+    "faces": 10110,
+    "materials": [
+     "M_ForgedSteelGreatsword_Surface_V1"
+    ],
+    "mesh": "/Game/Weapons/ForgedSteelGreatsword20261120/V1/Meshes/SM_ForgedSteelGreatsword_Pommel_V1.SM_ForgedSteelGreatsword_Pommel_V1",
+    "positions_z_cm": [
+     -6.975024938583374,
+     0.0
+    ],
+    "sha256": "9407540b04e0e4de5f2781043c7097bde96b04fdf77a33e0e1f75a37160dfda4",
+    "source": "SourceAssets/ForgedSteelGreatsword20261120/Integration/Export/SM_ForgedSteelGreatsword_Pommel_V1.fbx",
+    "triangles": 10110,
+    "uv": 1,
+    "vertices": 5057
+   }
+  },
+  "geometry_sha256": "27c60bed63a38f618d26f4f2588ee274e59e6f6ecdbacec717a5ad89d31f7afe",
+  "idle_offsets": [
+   [
+    0.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "mount_cases": 216,
+  "poses": 2,
+  "tail_cases": 42,
+  "unique_meshes": 5,
+  "weapon": "ue_forged_steel_greatsword"
+ },
+ "retire": [],
+ "runtime_tested": false,
+ "shared_owner": "SW01",
+ "slots": {
+  "blade_1": [
+   "factory",
+   "extended_edge",
+   "heavy_spine",
+   "feather_edge",
+   "hollow_blade",
+   "executioner_blade"
+  ],
+  "blade_2": [
+   "factory",
+   "strength_rune",
+   "haste_rune",
+   "resonance_rune",
+   "erosion_rune",
+   "conduction_rune"
+  ],
+  "blade_material": [
+   "factory",
+   "folded_steel",
+   "dark_iron",
+   "mithril",
+   "damascus_steel",
+   "meteoric_iron"
+  ],
+  "grip": [
+   "factory",
+   "shock_wrap",
+   "swift_grip",
+   "long_twohand",
+   "iron_spine_power_grip",
+   "lockweave_guard_grip"
+  ],
+  "guard": [
+   "factory",
+   "bastion_guard",
+   "riposte_guard",
+   "light_guard",
+   "raven_quill_guard",
+   "eagle_talon_guard"
+  ],
+  "pommel": [
+   "factory",
+   "pommel_hardened",
+   "pommel_runic",
+   "ballast_hardened",
+   "ballast_magic_orb",
+   "ring_chain_pommel",
+   "fishtail_pommel"
+  ]
+ },
+ "title": "锻钢双手剑",
+ "tools": {
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/author_grips.py": "643865fc9f4b30fdd044c711ab75c8521460f4fce6f5ad79eb1bc5ea0d5d18a1",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/author_variants.py": "ee46ac3e165f14ee95867265aa861d9f6632f362aa658f7de8c84beae61dfe66",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/guard_surface_defaults.py": "4c0490cf1c835a39724fbd3ca4dfe9c6f277759ab4b229db31ab38e25b55600d",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_assets.py": "380926228a7b531c61d0fdccc829b85b96b4de0bafd363cdd3cbbb2cba678190",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_legendary_blade.py": "c4bfae4ee7d531b3143170b25fa3740d18b79ab9d798053342c228f5dd7c0795",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/install_surface.py": "1f1368fcf6ec0eb280dfc331b64b33528eb7d9c12fa19320f251aa7ba274dead",
+  "SourceAssets/ForgedSteelGreatsword20261120/CommonMods/publish_catalog.py": "c3372df7df9b89e0f97164bc7f9e25efb73928d1291b11298936cb93b1f28f35",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/author_model.py": "e4489951e0854ca173035812b6959af330f18812db97c87f49726c69c3b5c707",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/author_surfaces.py": "19dc267fad35d64d7ff89d76a358a1c03a4cd3b54e14c270172f852d9e30deb5",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/import_model.py": "073e131464f0bdb5239799b5c9059400b49f49510641e531f3723d4a5e3eaf6a",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/install_gameplay.py": "b28af59a2161830963a5a763eca05d2091d38224c954df22dea245e40d2bdeeb",
+  "SourceAssets/ForgedSteelGreatsword20261120/EagleTalonGuard/talon_profile.py": "79ccc288e806a61993cc7e9d1cb742288d63a904c4ff6119c246dd2828fe958d",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/author_guards.py": "9c93b191d74987d3d68e067a988bd66c14fb0e0065cf8938e12bb857ba3ce5bb",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/GuardSeats/install_assets.py": "d4dcdb5494b172b6f52042ca016fbf837899106d3ce16baf70e7535cec602aa1",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/author_model.py": "de64f8e8a735c5e1d6c36e145685c14d090476274cb9bb2e8657795a8d936168",
+  "SourceAssets/ForgedSteelGreatsword20261120/ExecutionerBlade/install_assets.py": "2bad93daf9e167585e6252fe862a45b15dd2bd041cb58a5fd1bfc62a498b6c2c",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/author_model.py": "e439303e477054f3d845caa1b9c6b5f4bb50c748c526d2b732cbc321425f726e",
+  "SourceAssets/ForgedSteelGreatsword20261120/FishtailPommel/install_assets.py": "ebbf2c72e39ba8d0532f3edc914795ca35886f4a45809142146ffb2919c19561",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_factory_grip.py": "39538b5f1fe62910eeb5a21f6241b2b46048cd6116ee150d91205568a4b4ed39",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_reference_leather.py": "c09eb2b708ce7347d456e97328b0e2a3d1d05f21949a82507005bdf9f2305bb3",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/author_textures.py": "251fdb4c08d7ee071d7deaa289090e9b79c798a57d052393426bc48ed1fc7083",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/install_assets.py": "b64c234f3e2f8eded5c5862317c5a604057670943827284cb81faf17cd66cb1e",
+  "SourceAssets/ForgedSteelGreatsword20261120/GripFinish/install_reference_leather.py": "d23791673210cc49bb29ef92577870dae6460fe376b584e79d629454a92c147c",
+  "SourceAssets/ForgedSteelGreatsword20261120/GuardSeatFinish/guard_surface.py": "d5b5d10df19e22ac18f8413a61d0e622596b917bc9c30cee33fa1c3b6b3ff60f",
+  "SourceAssets/ForgedSteelGreatsword20261120/GuardSeatFinish/seat_profile.py": "20c9a219ee5bec43e1b9cc50cf6334c8cb5d083f57191c7fe669509838abf619",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/author_modules.py": "7b92c769079889556ec032b533f00de05741265e0468f079eda7ea3ae7e59e70",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/install_assets.py": "19b834aea60f6273ca419f8a707afda25142dfc33aec9a52ac854b12f55e65b6",
+  "SourceAssets/ForgedSteelGreatsword20261120/Integration/prepare_model.py": "da56f6272c47027dda2072285f9b413fb0d1ae922d4f681cf572f2bf48e2a0e9",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/author_hollow_blade.py": "90bc1115eb87d18944868cc827e6022104fd9a4b7aa60cf0cc71a4fbfe83a761",
+  "SourceAssets/ForgedSteelGreatsword20261120/LegendaryBladeLiebo/install_assets.py": "8fcb8b353e797039719c6b25175c43c2d7c5cf8eacc82add7c44cfea26ef2e9d",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/author_model.py": "5efa5ceebbc57e5be83c4b6278c96b8e579dc73fce3d14d8bbc7c78d5bd61562",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/author_textures.py": "f69fb30da754d591b14cb653abbcc573f8e0467229ad735e2734f9098339fb19",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/charge_relief.py": "798c01579603c83e76b70c99b05d7f379c298a050fcbe249db5a8c311e32da3f",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/install_assets.py": "9c1b10a78ed09e537a5ca6bba8e3c335cf7b8486c4428c9ace9d6c5b308cd619",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/install_charge.py": "ab4ee60979aedddcc3c49163ff6feef58411757298a54592539f5cc375e022a1",
+  "SourceAssets/ForgedSteelGreatsword20261120/RavenQuillGuard/relief_profile.py": "b843b2841ed9f2dc2ec0f25799fbed3048deb32b491b3d7e4f58759189c07a52",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/author_model.py": "b453a244c52eb609d9fba2c4c0d158ddde824c6ab8aa91b1fedafec6d406e94d",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/author_textures.py": "c4d6d35ad58f48b269cb9fe5e49a95b1180555fd3b3a430dcfff67d125a48922",
+  "SourceAssets/ForgedSteelGreatsword20261120/RingChainPommel/install_assets.py": "1c001a6ff2994a47a0cbbf96bf62f9a8cb66036e5fa4326d836497887cb43613",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/assemble.py": "d1041918a8145a2d9e206428c7e416570059b50b7e933ce449d31e9eb47511e2",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/idle.py": "ff173fe0151e5cb81d3a7cd8c02b06ae6476f31accd09b45ebfbb6fa2c3adf10",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/pose_product.py": "c31d096f7b6a12bf642b1eea8965cf025cee308cab3e1d769c0c3aee4ba00e22",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/rebuild.py": "e3c8a949a701ea875b78b7ec959888e532775e9b1db4050d50d0387e9aac991c",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/sword_sources.py": "9440f3ac2a854b367177fbf8e8ef413071d75da7ebb453b1d86a575124b4e68b",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/author_all_v5_ue_clips.py": "6d614ed89c7b204010aab65ebb3e21325b17bd38c54046f99f51c02dd1fbd9b4",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/import_v5_sword_idle_ue5.py": "ff7dd674e1396888e137f22d4911f7fcd44392e81af5044f33490e975e54cf38",
+  "Tools/Weapons/SwordIdleUpgrade_20261224/solve_all7_idle_digits.py": "23c9d2449620052eddbbc3b4ddd53f2a0d30ec768acc49e766f74d1ef074a981",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/extract_ue_tracks.py": "09eb366b257ae5f900ec5db13ebe7f4235d86f4fc3b7004f8e4ea37a3eb3fdf4",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/fix_sword_combat_clips.py": "73b720e994fa85f42180f05320ae19710e55fe8b2e82bd7bed30e053f880f6cd",
+  "Tools/Weapons/TwoHandedMeleeCombatFix_20261225/import_2h_combat_fix_ue5.py": "3876caedece628fcab32f6ecdcd02b5502f84d02e51062d4305f5c54009dc1e4"
+ },
+ "weapon": "ue_forged_steel_greatsword"
+}

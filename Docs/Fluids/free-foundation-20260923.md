@@ -35,8 +35,8 @@ SVT 蓝图将 Blender 米制坐标缩放为 UE 厘米。VDB 导入通道来自�
 
 ## 可编辑源与重建
 
-- `SourceAssets/FluidFoundation20260923/Fire/Mantaflow_fire.blend`：烟火制作源、OpenVDB 缓存与 bake-manifest。
-- `SourceAssets/FluidFoundation20260923/Liquid/Mantaflow_liquid.blend`：液滴制作源、液体缓存、`LiquidDrop.abc` 与 bake-manifest。
+- [现役入口 ENV-FLUID-R01](../../SourceAssets/ProductionMasters_20261228/NatureSources/ENV-FLUID-R01/index.json) 记录烟火与液滴母版、序列及独立取用工具。烟火的 72 帧原始 OpenVDB 无损保存在同目录的 `Fire.vdb.xz`，帧序及摘要见 `fire.json`。
+- `SourceAssets/FluidFoundation20260923/Fire/Mantaflow_fire.blend` 和 `Liquid/Mantaflow_liquid.blend` 保留制作参数，液滴重导继续使用同一份 `Liquid/LiquidDrop.abc`。各自的 bake-manifest 保留历史绝对路径，重导时由入口重定址。
 - `Tools/Fluids/bake_mantaflow_foundation.py`：后台建立并实际烘焙源文件，可指定 fire/liquid、分辨率与帧数。
 - `Tools/Fluids/author_foundation_ue.py`：在专属 UEAuthoring 工程导入缓存、制作材质/蓝图并保存；不会打开关卡或运行游戏。
 - `Tools/Fluids/publish_foundation.py`：只投递本任务清单里的新资产；遇到不同的现有包停止，不覆盖已加载资产。
@@ -47,14 +47,22 @@ SVT 蓝图将 Blender 米制坐标缩放为 UE 厘米。VDB 导入通道来自�
 & 'E:\Program Files\Blender Foundation\Blender 5.1\blender.exe' --background --threads 4 --python 'D:\FPS3D\FPSGAME\Tools\Fluids\bake_mantaflow_foundation.py' -- --kind fire --output 'D:\FPS3D\FPSGAME\SourceAssets\FluidFoundation20260923\FireRevision2' --resolution 96 --frames 96
 ```
 
-`author_foundation_ue.py` 当前读取第一版 Fire/Liquid 路径；制作新版本时显式更新源路径和目标资产目录。保存着旧版资产的现有编辑器中不能用另一个 commandlet 强行覆盖同名资产。后续原位修改应通过现有 MCP 桥的批次互斥完成。
+从项目根按需取回一套独立导入输入，输出必须是 Work 下未使用的新目录。仅取单支可加 `--kind fire` 或 `--kind liquid`。
+
+```powershell
+python -B -X utf8 SourceAssets/ProductionMasters_20261228/NatureSources/ENV-FLUID-R01/rebuild.py Work/FluidSource-R01
+```
+
+`author_foundation_ue.py` 只允许排队的专属 UEAuthoring 宿主，按需将 72 帧展开到项目 Work/FluidImports 下的独立目录。液滴直接复用现有 Alembic。新保存及投递回执写入 UEAuthoring/Saved/FoundationAuthoring。原始交付清单继续作为核对基线。不得通过另一个 commandlet 覆写已加载资产。涉及 UE 的工作遵循[队列要求](../../Tools/Build/README.md)。
+
+[接触交互凭据](../../Tools/AssetHygiene/SourceConsolidation/NatureSources/ENV-FLUID-R01/README.md) 区分历史批次与现在共用的蒸汽、水花、魔法和毒池。旧五项一键制作仅限队列内无联接的私有宿主。
 
 ## 来源与付费边界
 
 - Niagara 与 Water 的母版来自本机 Epic UE 5.8 安装，按 Unreal Engine 授权使用；未公开再分发这些原始资源。
 - Blender 烟火、液滴的几何、模拟设置和生成脚本为本任务原创，没有引入第三方付费缓存。
 - 采购费用为零。ZibraVDB 是可选的后续压缩后端，本阶段使用原生 SVT；未安装 ZibraVDB、GDS 或 FluidNinja，也没有代替用户领取授权、提交营收声明或购买订阅。
-- 原始 `.vdb` 序列保留，未来取得 ZibraVDB 授权后可用于它的压缩管线，无需重做 Mantaflow 模拟。
+- 原始 `.vdb` 序列可从本地无损源复取。其余辅助缓存保留在原归档，重导无需访问归档。
 
 ## 交付范围
 

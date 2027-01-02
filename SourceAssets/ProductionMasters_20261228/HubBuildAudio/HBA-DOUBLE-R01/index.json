@@ -1,0 +1,73 @@
+{
+  "id": "HBA-DOUBLE-R01",
+  "reader": {
+    "SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "Props/DoubleDoor20260918/SM_DoubleDoorFrame_200.uasset",
+    "Props/DoubleDoor20260918/SM_DoubleDoorLeaf_200.uasset"
+  ],
+  "packages": {
+    "Props/DoubleDoor20260918/SM_DoubleDoorFrame_200.uasset": "3c2639f5abc1f955d3b7ffb5125f037d667652a27d1911d21458aef8d2fa868f",
+    "Props/DoubleDoor20260918/SM_DoubleDoorLeaf_200.uasset": "cae34311928c4358fcff3872c5b194f84b8083548d902c5a280d64c96a8adc87",
+    "Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset": "bb6111d68dcb9823e15deab1decabaa3f1798f9a2187e26f4d7ecfee48485717"
+  },
+  "ids": [
+    "double_door_wood",
+    "double_door_stone",
+    "double_door_marble"
+  ],
+  "palette": "Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset",
+  "bindings": [
+    {
+      "id": "double_door_wood",
+      "preview": "/Game/Props/DoubleDoor20260918/SM_DoubleDoorFrame_200.SM_DoubleDoorFrame_200",
+      "actor": "/Script/FPSGAME.ColdSteelDoubleDoor",
+      "surface": "/Game/Building/Voxels/Rounded/M_Voxel_Wood.M_Voxel_Wood",
+      "cells": [
+        2,
+        10,
+        12
+      ],
+      "group": "wood"
+    },
+    {
+      "id": "double_door_stone",
+      "preview": "/Game/Props/DoubleDoor20260918/SM_DoubleDoorFrame_200.SM_DoubleDoorFrame_200",
+      "actor": "/Script/FPSGAME.ColdSteelDoubleDoor",
+      "surface": "/Game/Building/Voxels/Rounded/M_Voxel_Stone.M_Voxel_Stone",
+      "cells": [
+        2,
+        10,
+        12
+      ],
+      "group": "stone"
+    },
+    {
+      "id": "double_door_marble",
+      "preview": "/Game/Props/DoubleDoor20260918/SM_DoubleDoorFrame_200.SM_DoubleDoorFrame_200",
+      "actor": "/Script/FPSGAME.ColdSteelDoubleDoor",
+      "surface": "/Game/Props/RomanColumn20260915/M_RomanStone_V2.M_RomanStone_V2",
+      "cells": [
+        2,
+        10,
+        12
+      ],
+      "group": "marble"
+    }
+  ],
+  "scripts": [
+    "Project/SourceAssets/DoubleDoor20260918/build_double_door_meshes_20260918.py",
+    "Project/SourceAssets/DoubleDoor20260918/register_double_door_prefabs_20260918.py"
+  ],
+  "consumers": {
+    "ColdSteelDoubleDoor.cpp": [
+      "SM_DoubleDoorFrame_200",
+      "SM_DoubleDoorLeaf_200"
+    ]
+  }
+}

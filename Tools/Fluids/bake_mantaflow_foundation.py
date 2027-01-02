@@ -34,8 +34,10 @@ def main():
     parser.add_argument('--resolution', type=int, default=64)
     parser.add_argument('--frames', type=int, default=72)
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
-    out = Path(args.output).resolve()
-    out.mkdir(parents=True, exist_ok=True)
+    out = Path(args.output).absolute()
+    if out.resolve() != out or out.exists():
+        raise RuntimeError('Bake to a new unlinked directory. Never overwrite existing fluid inputs.')
+    out.mkdir(parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.system = 'METRIC'

@@ -1,0 +1,25 @@
+{
+  "id": "SD-QUARRY-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 白崖采石场地牢 · D:/FPS3D/FPSGAME/SourceAssets/QuarryCavernDungeon20261128",
+  "scope": "地表、矿道、入口与地牢构件，排除既往采石场归档、怪物和音频。逐分支登记现役输入、消费者与恢复方式，隔离复建并从正式入口复取。仅双盘核对后的退役件可清退。",
+  "locations": [
+    "D:/FPS3D/FPSGAME/SourceAssets/QuarryCavernDungeon20261128",
+    "F:/FPSGAMEData/ArtProduction/QuarryCavern",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern"
+  ],
+  "recipes": [
+    "entrance.json",
+    "layout.json",
+    "recipe.json",
+    "surface.json"
+  ],
+  "entries": [
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/reproduce.py QUARRY official Work/SD-QUARRY-R01-Author",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/surface.py QUARRY official Work/SD-QUARRY-R01-Geometry",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/layout_build.py QUARRY official Work/SD-QUARRY-R01-Layout",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-QUARRY-R01/entrance.py official Work/SD-QUARRY-R01-Entrance"
+  ],
+  "producer": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-QUARRY-R01/README.md",
+  "reuse": "R2 概念稿与后续入口独立，R8 营地、R9 分叉、R10 至 R12 矿道及各主题、过渡房间、宝库和通用事件仍按各自入口取用。SC-QUARRY 历史清退不重复计数，独立地图存档不判为可删。宝库 3 个碎石输入已按 MD5 定位到 ExportsV2，另 1 个石块取 HillsRainforestUnderfoot。83 条其他导入指纹变化，71 条顶点数和位置近似吻合，12 件形状不一致，其中 8 件是主题地图直接调用的矿道构件。保留生产包及外部文件，重导前逐项确认。",
+  "evidence": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-QUARRY-R01/stage-official.json"
+}

@@ -1,0 +1,182 @@
+{
+  "id": "VM-DEEP-R01",
+  "packages": {
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_BossArena_Shell.uasset": {
+      "sha": "eee1f2b6afd7656a72d6e678f15baf4d71f88682708fac7478ced8c33d809cda",
+      "contract": "7702a5186aead18571629fbbe71d7f87cdd471e9aede6ff24b67a9a7f5c25af2"
+    },
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_Corridor02.uasset": {
+      "sha": "0bc8caca2648f51e7969bedc6923495963a7a2e4f868147ca659c8d02bf120c9",
+      "contract": "21e0554398619d8fb6328b4c02f02e6294fb781a09c65d8007d760b429c272d6"
+    },
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_DescentCorridor.uasset": {
+      "sha": "75a5eb724738cd18f158d81c54d5a5e3b3cfc5d2191345173181e9455dc64407",
+      "contract": "e0dfcb0f9856d5ff78c63fb94cb94ebec1d63d54213731ef21e5c67b524fbfce"
+    },
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_Room01_Shell.uasset": {
+      "sha": "0af886d3de3e8baa0cdd5a1aabbbe245272328a8172378ed53169287f62037e0",
+      "contract": "2dd34ea083294e8c046aa11329bd3f81e2dc52bf2455bbef5ff7ea4db8ab470a"
+    },
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_SentinelPortalFrame.uasset": {
+      "sha": "8df657ff21b75f22d026efcad9b39a5d9bdc78df08b5811b11eb332021b58e3d",
+      "contract": "84985e8e5aeb929963710f75408f8d94cd0aee70920ab5bf87fb56dbe91ba814"
+    },
+    "Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_TreasureVault_Shell.uasset": {
+      "sha": "3495d8213be238f5e0024de5f4b3a0c6482652ae2ba682a27b265762e4581a86",
+      "contract": "3fa887a0ae93d65d4ab18e5b15ee36318087f8a8778d029a06e2b206d31d69a3"
+    },
+    "Dungeons/HedgeMaze/MeshesV6/SM_HM_V6_VistaParapet.uasset": {
+      "sha": "6fb97f4d70807d74b4514d4c96688e27ff10712d2234125c546bf95e9409f1ff",
+      "contract": "9727208cb0ff4c3a4515c04b4598df54af85d7455251c18587413bab4784c65f"
+    },
+    "Dungeons/HedgeMaze/MeshesV7/SM_HM_V7_Core_wall_courtyard.uasset": {
+      "sha": "2a7647949700c7637892f6a247698d9e95c2312f22133dcec8c4d6739c1cda68",
+      "contract": "9a712fca3e58fe7902389582ab49c5881710245ff9b2c4e352cc368a668bf886"
+    },
+    "Dungeons/HedgeMaze/MeshesV7/SM_HM_V7_Core_wall_t1_side_780.uasset": {
+      "sha": "7446194f91139e89cc7350a68284a75ee0356f5ea4f410cb6f7948eee07c6f10",
+      "contract": "6a17a9e90dc0a4d6a412a77ed06e6f9a0c0ecbcacde4afd89f0e583b7ebe590e"
+    },
+    "Dungeons/HedgeMaze/MeshesV7/SM_HM_V7_Core_wall_vista_back.uasset": {
+      "sha": "f0fb14c9334bb86e4abb00f0a55c38736f072066c23c0519125c765a3609d3d4",
+      "contract": "edb53e6e7d52a54d66508d336a3da07371bbaeaf7e4c9d9ab8c96266f1e497f4"
+    },
+    "Dungeons/HedgeMaze/MeshesV7/SM_HM_V7_Core_wall_vista_cheek.uasset": {
+      "sha": "314955661de67f01eeeab83f8288c875c4fdc0b4183d6641594c2eb51ced8b3f",
+      "contract": "b27aa1402ced8b1f5fde3fa886e99b23f84bebd18672aa5e0d86e98e20bf761c"
+    },
+    "Dungeons/HedgeMaze/MeshesV7/SM_HM_V7_Core_wall_vista_lintel.uasset": {
+      "sha": "0206d99f86af70187cf86aa3d35bb6e6f6e80c48f8b35f17592b864e4eaf942c",
+      "contract": "9d09ac1e2ba98c7bfc509da5e2d22f810b611fe0d960ed4dc0a7a437ad58f173"
+    },
+    "Dungeons/HedgeMaze/PlanA24/Meshes/SM_HM_A24_Nursery_A.uasset": {
+      "sha": "b8237f374b90c24323ef2e9594db4ddc81aa0f11b71dcaf7ae91ebb004a13a1c",
+      "contract": "12ac2b1d4e3946de7e3bd5ab28e1fe8ac54ab086a0263f6b75198acb0506edf3"
+    },
+    "Dungeons/HedgeMaze/PlanA24/Meshes/SM_HM_A24_Nursery_B.uasset": {
+      "sha": "78f914b3923ca637bddfbed5a32911f9ac93eed8914b9575fcc536f435ded34b",
+      "contract": "af3ccbfb7ba61a728c99121de51e521ba48b844c7621f1b356ce73ea383575e1"
+    },
+    "Dungeons/HedgeMaze/PlanA24/Meshes/SM_HM_A24_Nursery_C.uasset": {
+      "sha": "e0e277a4116648c43bd9094a505035775a21aba0a31d6dbdd1f0c4aad3cda757",
+      "contract": "55e8ad42a6cdaa4121b05a81b73badc12a4326cbd96d50df13c0dbfd3011fc22"
+    },
+    "Dungeons/HedgeMaze/PlanA40/Meshes/SM_HM_A40_Bowl.uasset": {
+      "sha": "cb7ec13204cbb27672aa702486356d0f13af0b437d4ecb470551e8b97e2fa0ab",
+      "contract": "5d7f7c9034270983a8796cef8e6cec77fe9a65a445260e283b4e8d87860afd85"
+    },
+    "Dungeons/HedgeMaze/PlanA40/Meshes/SM_HM_A40_Pool.uasset": {
+      "sha": "2c4ce07e20563e022138493e410ed5f12db8f069ae2222516a0d791ee3ece721",
+      "contract": "f870f923e90d106bb88164199f7b7d825e5b6c56472fc6303ea1fdc20a235d33"
+    },
+    "Dungeons/HedgeMaze/PlanA41/Meshes/SM_HM_A41_Autumn.uasset": {
+      "sha": "96a040afb531f584ae65b64da5d5140f33f70e8b27ab3130b268ad765424f035",
+      "contract": "9769c8a6e3956940d2b42cea5e927e44ca52ef838609be7634effa24d776b02f"
+    },
+    "Dungeons/HedgeMaze/PlanA41/Meshes/SM_HM_A41_Steps.uasset": {
+      "sha": "54eed9a61497645f121550ef940a6d71a3c325c40e7417ea2cd89a5583c5e0e1",
+      "contract": "fbd9f65c001e194141cf15bbc7c8ed2610949295c7125e7a27cdabb6ca5ccaa6"
+    },
+    "Dungeons/HedgeMaze/PlanA46/Meshes/SM_HM_A46_Closed.uasset": {
+      "sha": "2767933732f730b1a31771c67dbaf1c8e02460ffaf50ce07f46106ee2cb41ddb",
+      "contract": "6e37dd622e2216cbbd7c861eedaad3e654b67e6eb1b62028543be33657c85bea"
+    },
+    "Dungeons/HedgeMaze/PlanA46/Meshes/SM_HM_A46_Open.uasset": {
+      "sha": "0168219b45c045e714e086aa5289489a0ba8c12952a7f8837af79a079989405b",
+      "contract": "ea5e2a6000c7bfcb482b40fa11dd477138a178f5f8fc708ffb367758a52af038"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body0.uasset": {
+      "sha": "667031cb85d7312a04e350e150b3390549a09373e7fcb3e9f6b58d3bf791f472",
+      "contract": "e4fcfb3c82fae02239101d6fc8ff016511d72fd5ae20addba48f2f41a34146a3"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body1.uasset": {
+      "sha": "7f9196c13922e02a9e7304bd5602dc532df6251ccf0cb39097dd877b69138fd1",
+      "contract": "6f8f53b49f4db4dee4624ae79e3573a5ac8ad606f46563979cf30644c05788db"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body2.uasset": {
+      "sha": "f5425d87214cbea1db57f572d95292a9f6f4886db857803e4ab674f411bd5c3d",
+      "contract": "1966ac7ccb0fe54a562a00ffac729c3eef1c72c788871f3234c5727e5b349f1f"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body3.uasset": {
+      "sha": "94513d047c9eec7e67258ecd433899e6d7fb311fb82283c2874d39c7ac350dc2",
+      "contract": "7d888aaed74c96290c3b5d5dfa88c8272c32f6e89b4b43a23888e5445d751215"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body4.uasset": {
+      "sha": "0a08eaeb33514d41dd6c426158e2ea16a65f989da4282a6b8e6297f518a00cc1",
+      "contract": "a7e5fce0259d909c3fd6b1a837f840258f588d0608eb424a1da27de9682d34de"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body5.uasset": {
+      "sha": "e1c70c2cc0a91483d1d0ea19d0500825fa3ee946191a0bec636647e6f8fb833e",
+      "contract": "c1f66482998314d35e16fa4e8ef8b04896a0ca95c79df439d129629088401746"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body6.uasset": {
+      "sha": "87db8609bbdb7d06939bbc876c8e2c29d4ba0ac3bda55b909cb6f5b3ad77989b",
+      "contract": "d91ba6fb9cfc8cd67070919db17729dfec89b54a972886d609c94d2b165e2d3f"
+    },
+    "Dungeons/HedgeMaze/PlanA49/Meshes/SM_HM_A49_Body7.uasset": {
+      "sha": "164eff4513dec28f697db53600123625b12d29e45192682c3336ac7d51ee31ea",
+      "contract": "5cc16c99102344c788916059660a8d24a9897a3d7242eacc44a8e59dee62fc6c"
+    },
+    "Dungeons/HedgeMaze/PlanA52/Meshes/SM_HM_A52_Boundary.uasset": {
+      "sha": "f56a1613f73fc3d3db25070f0645ae109e2e9efc9b2fff4c6d82380989da54ae",
+      "contract": "8fae648737f44c8dfe83bb43ab59bb1d7e8bb8d45ae5844686c2c1daefdb5af0"
+    },
+    "Dungeons/HedgeMaze/PlanA52/Meshes/SM_HM_A52_CampThroat.uasset": {
+      "sha": "9d1fb01073eb2923b4befa70c50488229aa6ced78cb86d3479105797b04b3015",
+      "contract": "bd36828d0da27cae54c6025cfe59f79776d4de36edb5dbcad210381086fcdbfe"
+    },
+    "Dungeons/HedgeMaze/PlanA52/Meshes/SM_HM_A52_Dock.uasset": {
+      "sha": "c1017bc1aa8719713283189200d2bcb68a0e76272f99ac8b78cafab8447eb99a",
+      "contract": "305b6985dc0b7bb61f466656c4099a3eece64083b61bdbf5c81677753f39325b"
+    },
+    "Dungeons/HedgeMaze/PlanA52/Meshes/SM_HM_A52_ExitThroat.uasset": {
+      "sha": "bb7e8687950fdf014dbc508429b312ef2494bd6b2982403268f13be935d4246c",
+      "contract": "6cd10b62c8a046c63d5e8a8a91877278f55718ca9a84ae728ec803fc7b522cac"
+    },
+    "Dungeons/HedgeMaze/PlanA53/Meshes/SM_HM_A53_SentinelReturn.uasset": {
+      "sha": "d3ddefdcfce9aa96c82e2f691fea923c9f8c6b3ca108d3ada1c2139b7ba0ced1",
+      "contract": "b399102b340bd9109519c77b3c74fd3fa90929670615ade2d9d8bcd5332d86cc"
+    },
+    "Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_KarstMineralSpring_Water.uasset": {
+      "sha": "017b3bf5c9d11355854c31e6babeaa83ec8b0d193e9ae9cb257b68324fc0286b",
+      "contract": "889c536c6aa8859f447477cb1e2fbe1797007d416e0faac88a70c768ce89d287"
+    },
+    "Dungeons/UniversalEvents/MineEvents/Meshes/SM_DungeonEvent_ResonantStalactite_Water.uasset": {
+      "sha": "77f30c52592d8c88e0cf9714a056a966b86c61e5d30a1a91f73ee838cdff8fae",
+      "contract": "855a549da5f6392f789590dc3790f02214fd21d02bd9a56e7f126946dcbcdc6f"
+    },
+    "Fluids/ClearwaterV2/SM_CW2_Outflow.uasset": {
+      "sha": "db45037fc58cff9f9348fa506bd5865079cb55c901a749bee23fb473581bc957",
+      "contract": "de22b93a02a89493d74586f4a931523a1d1198a9bf94e672379cb4c94f236955"
+    },
+    "ForestPathStudy/VillageRegion/QuarryCavern/R12_MineBossArena/Meshes/SM_CAV_R12_MoatWater.uasset": {
+      "sha": "6e47cdd8e2711c4b4efe9a4ac30e47b93fd38af2b02f6779ade05f32de1bc3e9",
+      "contract": "078dce8b6004e2b74d168fd169e37811c86d674ddd59e181f8b38aa61e6f9108"
+    },
+    "ForestPathStudy/VillageRegion/QuarryCavern/ThemeRooms/Meshes/SM_CAV_TH_T2_PuddleWater.uasset": {
+      "sha": "30ab8bf70e0eb0bd59a6f6ec6bcde05609bde57f7ba6a4f08fabd6a7fde488b8",
+      "contract": "b00d119e9cc17744d1b0b49cfab87919f45308d320ba5035ebbf65010b9baaa4"
+    },
+    "ForestPathStudy/VillageRegion/QuarryCavern/ThemeRooms/Meshes/SM_CAV_TH_T4_TailraceWater.uasset": {
+      "sha": "cbe77bd057c093c2084d2d7ea8073b0514bc2dca8c8d56867efb30b14303a898",
+      "contract": "b123f474827936853d84467723a761e9feece728b76aaf18234b0a0f44b92aa4"
+    },
+    "ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_T_M3_Water.uasset": {
+      "sha": "d80fc4a312372b0d9ac3c0670b7a897fdc9beae55e9f9545f73661235d84538d",
+      "contract": "1132182d9a900b94d8b9164071fa799c6a064bc5c4c5c9b87fde4a4e8040a1bf"
+    },
+    "ForestPathStudy/VillageRegion/QuarryCavern/TransitionRooms/Meshes/SM_CAV_TUN_T06_Water.uasset": {
+      "sha": "03d3150d7549872257786127f8b8fc4b0961c0f9f0673917c89044653034702f",
+      "contract": "f664ddac774cd4ade1c7aaffb224ce546870a884c06a0ea5d58c745438e34d88"
+    },
+    "GameMaps/Design/L_HedgeMaze_Subject.umap": {
+      "sha": "f7b58ba2c01fc3cbf410b34b70b70841109a6ed916179ebbf0976b413ea9ec56",
+      "contract": "0c79faf68fc609d38ccb1b7ac9a4c2b49772e31943d008c10915d4fbe2fa1c25"
+    },
+    "GameMaps/Design/L_QuarryCavern_Subject.umap": {
+      "sha": "4d1454abc638a423d6b67ff235932d32a263ee867bac6a3d9c78fcb01edf5394",
+      "contract": "bb45eb66abd854646caac2608e59972cce62ebe4d2d5dab82d3d7fdb228ad180"
+    }
+  },
+  "excludedLinks": []
+}

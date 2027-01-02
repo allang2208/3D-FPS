@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "SW05",
+  "definition": "ue_tang_dao",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/SW/SW05.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW05/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "4f5d0fb8189193cd8409a9b8db4846335df99c102bc8957111c9593dc49c5651",
+  "result": "6548beab5568267f33557b7419174636956cce8adf45e508de0abc9d9a25a590",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME SW05",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/SW05/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME SW05"
+}

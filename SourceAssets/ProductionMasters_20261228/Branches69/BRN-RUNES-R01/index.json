@@ -1,0 +1,453 @@
+{
+  "id": "BRN-RUNES-R01",
+  "description": "从现行选项、正式材质与供体提取离线恢复输入，不执行旧注册和增量修改。使用 Pillow 重新编码纹理并保留原画。材质代码以包内可提取的着色片段为依据，未重建 UE 包。 力量和急速均沿用现有倍率及代价。镇魔沿用 BladeTalismanV4、金刚沿用刀身翻转及 HUD 后续版本。共用贴图、作者源与商店规则不作清退。",
+  "inputs": {
+    "SourceAssets/HasteRune20261009/blade_2_haste_rune.png": "26dd5c37a48809f2ff6532c8ce24d6bfd4d1a46e13655732f4fd49d650d91ff7",
+    "SourceAssets/HasteRune20261009/haste_rune_mask.svg": "49c439f0857c4db39653427ad60305c8f7b00a85482b4d9e20d28abac1a4c317",
+    "SourceAssets/HasteRune20261009/T_Mask_haste_rune.png": "741ddca5b38e2cc7745d6d044b87314ef67e3c4903e50ef72a3f46528c2e742b",
+    "SourceAssets/JingangRune20261006/Artwork/ApprovedConcept.png": "271a8d5f17191c2894f444a305866e3742f32d06560c1d5c6ddcd6852a9812d3",
+    "SourceAssets/JingangRune20261006/Artwork/Jingang_Blade_Mask.png": "8b89745ffb9e20f888641bd5ea4b38e3c084668c5229e24b42675a0567db814c",
+    "SourceAssets/JingangRune20261006/Artwork/Jingang_Hud_Atlas.png": "288c0132ab8bc2545b77310fcb652c6d8f7c97027c776de83d45095adb884796",
+    "SourceAssets/JingangRune20261006/Artwork/Jingang_Icon.png": "a582bdc55e7a48824ef37664bd730fde0ec9b6ecec885ada768e818610049629",
+    "SourceAssets/JingangRune20261006/jingang_emission.hlsl": "84e86c2f675d944761b0469aa523b7c32b2a103a005c25c633d9fe54697b18bd",
+    "SourceAssets/JingangRune20261006/sutra_hud.hlsl": "1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61",
+    "SourceAssets/StrengthRune20261015/blade_2_strength_rune.png": "c963c5da6c202fe1d85582f009d1d2856e72cdc1bf0a3ef35a148e047ded035f",
+    "SourceAssets/StrengthRune20261015/strength_rune_mask.svg": "dc32388718b8d12bc399c61ed153d5ef6715b9180769b8a7b1d3cd03d0a22730",
+    "SourceAssets/StrengthRune20261015/StrengthRune_CoreReference.png": "1a8982162a9d1d1d022f4d93acf4fc55adc61b603ad642eacef7cf28359f695e",
+    "SourceAssets/StrengthRune20261015/StrengthRune_Design.png": "c324bf32f2505d871b586d77ef523efc49a3aba73d92b364c1b238268e6f062f",
+    "SourceAssets/StrengthRune20261015/T_Mask_strength_rune.png": "088c55e32ffeda3f10c4413b545e5e627e821c014be8f479f7eff6499df73b7e",
+    "SourceAssets/ZhenmoRune20261005/Artwork/Zhenmo_Bagua_Field.png": "2065d49266702de4650742655c360e298183588dad45e9ecd4077a3e00a4e785",
+    "SourceAssets/ZhenmoRune20261005/Artwork/Zhenmo_Bagua_Field.svg": "f2769468f875b0884f4957a04318710e90356be82ebe0ec0f233979d3ce5eca4",
+    "SourceAssets/ZhenmoRune20261005/BladeTalismanV4/Zhenmo_Blade_Talisman_V4_Concept.png": "1086832c6a570e87f1b3d3502d498b4b252211f32e061169659efa9c20119442",
+    "SourceAssets/ZhenmoRune20261005/SoftGroundV3/ground_opacity.hlsl": "80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2",
+    "SourceAssets/ZhenmoRune20261005/zhenmo_emission.hlsl": "b2a4076982aa4aede0230e0d95ab462c1adb2b354918af17356a922652193be7",
+    "SourceAssets/ZhenmoRune20261005/zhenmo_rune_icon.png": "2b163a49fee1c46fe48fd6a0497f168945ba0c17fa7cded7d705c85879e8ee59",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61.hlsl": "1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a.hlsl": "c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e.hlsl": "720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab.hlsl": "ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48.hlsl": "a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1.hlsl": "c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a.hlsl": "a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d.hlsl": "f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810.hlsl": "9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef.hlsl": "f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101.hlsl": "6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f597a5de523c0eeaa8c41d4c06f7ebb058a749e9794850bb9b0a27fdbd25f170.hlsl": "f597a5de523c0eeaa8c41d4c06f7ebb058a749e9794850bb9b0a27fdbd25f170",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275.hlsl": "3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/0b0573f7ed1043575e20ebf9958c7ad2994fbfef52bd5e37a90511a753b01f5e.hlsl": "0b0573f7ed1043575e20ebf9958c7ad2994fbfef52bd5e37a90511a753b01f5e",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2.hlsl": "80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/d25b42148ea2dcb5b4cb9b4c5df0dad15d72ab3aba70f9e38d9d5744245068af.hlsl": "d25b42148ea2dcb5b4cb9b4c5df0dad15d72ab3aba70f9e38d9d5744245068af",
+    "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/options.json": "a8cd59cf0545fa43546e09213a8913963e1105dd4fce7e723a6f8b67c0290fe8"
+  },
+  "bindings": {
+    "/Game/ColdSteelData/AttachmentIcons20260913/blade_2_haste_rune": {
+      "sha256": "51925c0b9cb7fb98bbbdfe42c822cf1485d109d7b2029784bd04255f416d35e7",
+      "bytes": 2607699
+    },
+    "/Game/Weapons/MeleeRunes20260915/SurfaceV2/T_Mask_haste_rune": {
+      "sha256": "4a666eaa9fec497411ec9edc95efc2485f588ca139c8d0b9157b58e7e0da9cfd",
+      "bytes": 49183
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang": {
+      "sha256": "2b45d9b6a1fc58755dcbe1c15b47baadaf18577430247f194de7ff6bfb423a43",
+      "bytes": 94313
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang_Whirlwind": {
+      "sha256": "37dc205f8df96ca03a6858fe52ea8ba21acbece64b1c8a72935fff565ee4aa68",
+      "bytes": 87153
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_JingangSutraHud": {
+      "sha256": "b43ab313cb2e96f1b7544eb067e7c58285d0491b49c59beb771496e00c249ba7",
+      "bytes": 14822
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Textures/T_JingangHudAtlas": {
+      "sha256": "4ad30752000d4a8dde0a1c8ea76a5bba3c5808c1bb764560bac8cc9c5bc7fdc1",
+      "bytes": 948784
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Textures/T_Mask_jingang_rune": {
+      "sha256": "fb3d88a36d37f7b39d0cfad617a61dd1f941b2f71c851fece97418b9db95ceac",
+      "bytes": 589167
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_XuanChiBladeRuneSurface_Zhenmo": {
+      "sha256": "515cde3dcae5714596953afc0988c029654cbba6ab343255c91ba88084c6d429",
+      "bytes": 64989
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/blade_2_jingang_rune": {
+      "sha256": "1abf62a9b92f2c7bf8484c69fabe92604cc1277b2640651b0af80e9e7f16cfac",
+      "bytes": 2763881
+    },
+    "/Game/Weapons/MeleeRunes20260915/SurfaceV2/T_Mask_strength_rune": {
+      "sha256": "21bc41b3bc74f8902bd242667700f844984dd81c6209051bbe1ef3c53c6bf3bb",
+      "bytes": 34243
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/blade_2_strength_rune": {
+      "sha256": "c339bd10c76448fe79473ec154de479ba7c50b0c8a3a7d3086f4a763ad9d7d6e",
+      "bytes": 2449385
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Textures/T_Mask_zhenmo_rune": {
+      "sha256": "886aa44d6d636074b85d8f50461c377cdb0ef421aeb4e35dc5e691eb22673c4b",
+      "bytes": 1050633
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Whirlwind": {
+      "sha256": "7aa7b794be6c2382093aa73c01bc8c7aac8f6feb846d8b6cc1b1769f367defed",
+      "bytes": 65807
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Particles/M_ZhenmoGoldMote": {
+      "sha256": "0f13c31c49aaac9aa83a29b709e97da1eb30bce903d631d23977efa8d4eb2cb9",
+      "bytes": 15063
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/SoftGroundV3/M_ZhenmoSoftGround": {
+      "sha256": "7c7f8091649adbd31d864456e6aef4e72c3fa154dbc016a7c54da3789b99853a",
+      "bytes": 23450
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Particles/NS_ZhenmoRisingGold": {
+      "sha256": "d3a01980dcccf97d8cb72a19889b4176963f9f94818baacb5659a5026c5d0089",
+      "bytes": 644020
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Textures/T_ZhenmoBaguaField": {
+      "sha256": "da9f9886875b4950142736308b5e9c26556fff429f50c0840982b2f87cbe6194",
+      "bytes": 244718
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_ZhenmoBaguaField": {
+      "sha256": "2abf7b7790e34b96516d05442a1524a39b195ea351a5e7d9cccada545771cf41",
+      "bytes": 18656
+    },
+    "/Game/Weapons/XuanChiZhenYue20261004/RuneGuard20261005/Materials/M_XuanChiBladeRuneSurface": {
+      "sha256": "cd34f3bb990a723c863a9ab77aff2ff84b730886ee748793d214d4ff1440fd19",
+      "bytes": 54629
+    },
+    "/Game/ColdSteelData/AttachmentIcons20260913/ue_xuanchi_zhenyue_blade_2_zhenmo_rune": {
+      "sha256": "b2a1fc3807946c9542db5147d984b665859c19bc772234c898e56e9146bc601c",
+      "bytes": 2848194
+    },
+    "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2": {
+      "sha256": "472bd1b1201633056049f838f23abb1ca84a201c8602329db2dfffc75946d993",
+      "bytes": 1444389
+    },
+    "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune": {
+      "sha256": "61586cbcbc0086bcc4ae461ba4e3b11019f08955a5750ef1b7e8c13ce9ab9a99",
+      "bytes": 136380
+    },
+    "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field": {
+      "sha256": "7f29f67a1b9f9d028a6d08a8853d47f1473e7de825d2f7a79bfbd31a9235e9f6",
+      "bytes": 14605418
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Characters/FPSBodyRuneVisual.cpp": {
+      "M_XuanChiBladeRuneSurface": [
+        21
+      ]
+    },
+    "Project/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h": {
+      "jingang_rune": [
+        377
+      ],
+      "zhenmo_rune": [
+        384
+      ],
+      "M_JingangSutraHud": [
+        376
+      ],
+      "M_ZhenmoSoftGround": [
+        383
+      ]
+    },
+    "Project/Source/FPSGAME/Production/WarhammerModificationAuditCommandlet.cpp": {
+      "strength_rune": [
+        285,
+        288,
+        301,
+        315,
+        325
+      ]
+    },
+    "Project/Source/FPSGAME/UI/ArtisanStageReviewCommandlet.cpp": {
+      "strength_rune": [
+        404,
+        1006,
+        1009,
+        1019
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/FrostSwordRunes.h": {
+      "haste_rune": [
+        30
+      ],
+      "jingang_rune": [
+        39,
+        55
+      ],
+      "strength_rune": [
+        30
+      ],
+      "zhenmo_rune": [
+        56,
+        57
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/GunsmithModificationTier.cpp": {
+      "jingang_rune": [
+        226
+      ],
+      "zhenmo_rune": [
+        226
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/HighlandNetworkAudit.cpp": {
+      "haste_rune": [
+        292,
+        305
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/JingangRuneComponent.cpp": {
+      "M_JingangSutraHud": [
+        23
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/MeleeRuneVisual.cpp": {
+      "haste_rune": [
+        37,
+        111
+      ],
+      "strength_rune": [
+        38,
+        111
+      ],
+      "M_XuanChiBladeRuneSurface": [
+        30
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/ModularSwordVisual.cpp": {
+      "haste_rune": [
+        857
+      ],
+      "strength_rune": [
+        856
+      ],
+      "M_XuanChiBladeRuneSurface": [
+        782
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/SharedTwoHandFinishAudit.cpp": {
+      "M_XuanChiBladeRuneSurface": [
+        66
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/SwordBladeFinishAuditCommandlet.cpp": {
+      "haste_rune": [
+        41
+      ],
+      "strength_rune": [
+        41
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/XuanChiRuneAudit.cpp": {
+      "jingang_rune": [
+        29,
+        42
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/ZhenmoRuneComponent.cpp": {
+      "M_ZhenmoSoftGround": [
+        26
+      ]
+    },
+    "Project/Source/FPSGAME/Weapons/ZhenmoRuneVisualAudit.cpp": {
+      "zhenmo_rune": [
+        52
+      ],
+      "M_ZhenmoSoftGround": [
+        42
+      ]
+    },
+    "FData/Content/ColdSteelData/items.json": {
+      "jingang_rune": [
+        10905,
+        10906,
+        10914
+      ],
+      "zhenmo_rune": [
+        10950,
+        10951,
+        10959
+      ]
+    },
+    "FData/Content/ColdSteelData/melee-gunsmith.json": {
+      "haste_rune": [
+        690
+      ],
+      "jingang_rune": [
+        939
+      ],
+      "strength_rune": [
+        668
+      ],
+      "zhenmo_rune": [
+        913
+      ]
+    },
+    "FData/Content/ColdSteelData/runebound-warhammer-modules.json": {
+      "haste_rune": [
+        490
+      ],
+      "strength_rune": [
+        502
+      ]
+    },
+    "FData/Content/ColdSteelData/thunder-god-hammer-modules.json": {
+      "haste_rune": [
+        379
+      ],
+      "strength_rune": [
+        391
+      ]
+    },
+    "FData/Content/ColdSteelData/warhammer-modules.json": {
+      "haste_rune": [
+        316
+      ],
+      "strength_rune": [
+        328
+      ]
+    },
+    "FData/Content/ColdSteelData/whirlwind-temporal-materials.json": {
+      "M_XuanChiBladeRuneSurface_Zhenmo_Jingang": [
+        67
+      ],
+      "M_XuanChiBladeRuneSurface_Zhenmo_Jingang_Whirlwind": [
+        67
+      ],
+      "M_XuanChiBladeRuneSurface": [
+        64,
+        66,
+        67
+      ],
+      "M_XuanChiBladeRuneSurface_Zhenmo": [
+        66,
+        67
+      ],
+      "M_XuanChiBladeRuneSurface_Zhenmo_Whirlwind": [
+        66
+      ]
+    },
+    "FData/Content/ColdSteelData/xuanchi-zhenyue-modules.json": {
+      "jingang_rune": [
+        458
+      ],
+      "zhenmo_rune": [
+        457
+      ],
+      "M_XuanChiBladeRuneSurface_Zhenmo_Jingang": [
+        299,
+        327,
+        355,
+        383
+      ],
+      "M_XuanChiBladeRuneSurface": [
+        299,
+        327,
+        355,
+        383
+      ],
+      "M_XuanChiBladeRuneSurface_Zhenmo": [
+        299,
+        327,
+        355,
+        383
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "art": {
+    "blade_2_haste_rune.png": "SourceAssets/HasteRune20261009/blade_2_haste_rune.png",
+    "haste_rune_mask.svg": "SourceAssets/HasteRune20261009/haste_rune_mask.svg",
+    "T_Mask_haste_rune.png": "SourceAssets/HasteRune20261009/T_Mask_haste_rune.png",
+    "ApprovedConcept.png": "SourceAssets/JingangRune20261006/Artwork/ApprovedConcept.png",
+    "Jingang_Blade_Mask.png": "SourceAssets/JingangRune20261006/Artwork/Jingang_Blade_Mask.png",
+    "Jingang_Hud_Atlas.png": "SourceAssets/JingangRune20261006/Artwork/Jingang_Hud_Atlas.png",
+    "Jingang_Icon.png": "SourceAssets/JingangRune20261006/Artwork/Jingang_Icon.png",
+    "jingang_emission.hlsl": "SourceAssets/JingangRune20261006/jingang_emission.hlsl",
+    "sutra_hud.hlsl": "SourceAssets/JingangRune20261006/sutra_hud.hlsl",
+    "blade_2_strength_rune.png": "SourceAssets/StrengthRune20261015/blade_2_strength_rune.png",
+    "strength_rune_mask.svg": "SourceAssets/StrengthRune20261015/strength_rune_mask.svg",
+    "StrengthRune_CoreReference.png": "SourceAssets/StrengthRune20261015/StrengthRune_CoreReference.png",
+    "StrengthRune_Design.png": "SourceAssets/StrengthRune20261015/StrengthRune_Design.png",
+    "T_Mask_strength_rune.png": "SourceAssets/StrengthRune20261015/T_Mask_strength_rune.png",
+    "Zhenmo_Bagua_Field.png": "SourceAssets/ZhenmoRune20261005/Artwork/Zhenmo_Bagua_Field.png",
+    "Zhenmo_Bagua_Field.svg": "SourceAssets/ZhenmoRune20261005/Artwork/Zhenmo_Bagua_Field.svg",
+    "Zhenmo_Blade_Talisman_V4_Concept.png": "SourceAssets/ZhenmoRune20261005/BladeTalismanV4/Zhenmo_Blade_Talisman_V4_Concept.png",
+    "ground_opacity.hlsl": "SourceAssets/ZhenmoRune20261005/SoftGroundV3/ground_opacity.hlsl",
+    "zhenmo_emission.hlsl": "SourceAssets/ZhenmoRune20261005/zhenmo_emission.hlsl",
+    "zhenmo_rune_icon.png": "SourceAssets/ZhenmoRune20261005/zhenmo_rune_icon.png",
+    "1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61.hlsl",
+    "c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a.hlsl",
+    "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+    "720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e.hlsl",
+    "ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab.hlsl",
+    "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+    "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+    "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+    "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+    "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+    "a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48.hlsl",
+    "c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1.hlsl",
+    "a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a.hlsl",
+    "f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d.hlsl",
+    "9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810.hlsl",
+    "f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef.hlsl",
+    "6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101.hlsl",
+    "f597a5de523c0eeaa8c41d4c06f7ebb058a749e9794850bb9b0a27fdbd25f170.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/f597a5de523c0eeaa8c41d4c06f7ebb058a749e9794850bb9b0a27fdbd25f170.hlsl",
+    "3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275.hlsl",
+    "0b0573f7ed1043575e20ebf9958c7ad2994fbfef52bd5e37a90511a753b01f5e.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/0b0573f7ed1043575e20ebf9958c7ad2994fbfef52bd5e37a90511a753b01f5e.hlsl",
+    "80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2.hlsl",
+    "d25b42148ea2dcb5b4cb9b4c5df0dad15d72ab3aba70f9e38d9d5744245068af.hlsl": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/Graphs/d25b42148ea2dcb5b4cb9b4c5df0dad15d72ab3aba70f9e38d9d5744245068af.hlsl"
+  },
+  "sourceReads": {
+    "FData/Content/ColdSteelData/melee-gunsmith.json": "c002532a56acdf84cffeb8c5890bde75c2de3d5136f84f43b26002171358c216",
+    "FData/Content/ColdSteelData/warhammer-modules.json": "662f680e5df14bbdb2e090bea0734b1b508c8489a3165c3593898638bb1641bd",
+    "FData/Content/ColdSteelData/status_effects.json": "312431741d59b64c03b03d0a19d3a1e2de883122c1d07136f0d61df3cde292f3",
+    "FData/Content/ColdSteelData/xuanchi-zhenyue-modules.json": "4657ec82da8ddbad9257bf47413096d09177aebaacf34bca7c9db4c994aeb108"
+  },
+  "history": {
+    "HasteRune20261009": [
+      "SourceAssets/HasteRune20261009/catalog_receipt.json",
+      "SourceAssets/HasteRune20261009/import_receipt.json"
+    ],
+    "JingangRune20261006": [
+      "SourceAssets/JingangRune20261006/BladeTextFlip20261006/install-receipt.json",
+      "SourceAssets/JingangRune20261006/delivery.json",
+      "SourceAssets/JingangRune20261006/FlamesV2/install-receipt.json",
+      "SourceAssets/JingangRune20261006/import_receipt.json"
+    ],
+    "StrengthRune20261015": [
+      "SourceAssets/StrengthRune20261015/catalog_receipt.json",
+      "SourceAssets/StrengthRune20261015/delivery.json",
+      "SourceAssets/StrengthRune20261015/import_receipt.json"
+    ],
+    "ZhenmoRune20261005": [
+      "SourceAssets/ZhenmoRune20261005/BladeTalismanV4/asset_receipt.json",
+      "SourceAssets/ZhenmoRune20261005/GroundVisibility20261007/asset_receipt.json",
+      "SourceAssets/ZhenmoRune20261005/import_receipt.json",
+      "SourceAssets/ZhenmoRune20261005/RisingMotes/asset_receipt.json",
+      "SourceAssets/ZhenmoRune20261005/SoftGroundV3/asset_receipt.json"
+    ]
+  },
+  "historicalStats": {
+    "haste_rune": {
+      "attack_speed_mult": 1.1
+    },
+    "strength_rune": {
+      "physical_damage_mult": 1.1
+    }
+  },
+  "branches": {},
+  "materials": "SourceAssets/ProductionMasters_20261228/Branches69/BRN-RUNES-R01/options.json"
+}

@@ -1,0 +1,14 @@
+{
+  "region": {
+    "path": "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/ForestVillageRegion.h",
+    "sha256": "6002a41fcfb6f4e68b1f52d2c8ebd61a593e26c99196aac997e1982779aa3033"
+  },
+  "upgrade": {
+    "path": "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/VillageOutpostUpgrades.h",
+    "sha256": "ddd022e1d5e58981b6bcd925d323780bf57d450129862124ea13d726dba7b2a4"
+  },
+  "repair": {
+    "path": "D:/FPS3D/FPSGAME/Source/FPSGAME/WorldGeneration/VillageOutpostRepairs.h",
+    "sha256": "0611d0e05a22c3bf26699500d840ef02233ada274790842dd3727e26f5d9a71d"
+  }
+}

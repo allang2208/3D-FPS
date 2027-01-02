@@ -1,14 +1,10 @@
-from pathlib import Path
-import unreal
-root = Path(unreal.Paths.project_dir())
-task = unreal.AssetImportTask()
-task.filename = str(root / 'SourceAssets/PlayerHitFeedback20260914/S_Player_MonsterHit.wav')
-task.destination_path = '/Game/Audio/PlayerHitFeedback20260914'
-task.destination_name = 'S_Player_MonsterHit'
-task.automated = True
-task.replace_existing = True
-task.save = True
-unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks([task])
-if not task.imported_object_paths:
-    raise RuntimeError('Player hit feedback import failed')
-unreal.log('PLAYER_HIT_FEEDBACK_IMPORTED')
+"""Retired publisher. Offline export to a new directory only."""
+def export_inputs():
+    from pathlib import Path
+    import sys, runpy
+    if "unreal" in sys.modules or len(sys.argv)!=2 or sys.argv[1].startswith("-"):
+        raise RuntimeError("Use system Python with a new output directory. No in-place publishing.")
+    project=Path(__file__).resolve().parents[2]
+    runpy.run_path(str(project / "SourceAssets/ProductionMasters_20261228/Branches69/BRN-FEEDBACK-R01/rebuild.py"),run_name="__main__")
+if __name__=="__main__":
+    export_inputs()

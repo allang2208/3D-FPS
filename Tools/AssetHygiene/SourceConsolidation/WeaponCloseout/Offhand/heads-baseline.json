@@ -1,0 +1,99 @@
+{
+ "SwiftCrescent": {
+  "source": "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/SwiftCrescent_Editable.blend",
+  "sha": "40a254f3ca7efdead2017f7e07864076c3c5906356d1a4f5f53ddacb2839b25e",
+  "data": {
+   "v": 18383,
+   "tris": 36762,
+   "xyz": "4e941664def9a0b978f0bbac05464fe6b81560c6bf487386bab48b6e93a43828",
+   "uv": {
+    "UVMap": "9ed07aea1f4f080b6b0e35bf4d83e7b0a03efc254cd7e55ca5dcdee711b6c56f"
+   },
+   "bounds": [
+    [
+     -0.060486890375614166,
+     -0.007863801904022694,
+     0.11500000208616257
+    ],
+    [
+     0.12307029962539673,
+     0.00913620088249445,
+     0.3138335049152374
+    ]
+   ]
+  }
+ },
+ "HeavyCleaver": {
+  "source": "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/HeavyCleaver_Editable.blend",
+  "sha": "f74bc8d0671b03757aaef6f39d58430453985e3b05705d64cf64a5552bfb5562",
+  "data": {
+   "v": 21477,
+   "tris": 42950,
+   "xyz": "6b3b938c6e17f3a1874abde60d7b8a0ad1e250a2ff907df122b0327be36ed84e",
+   "uv": {
+    "UVMap": "38eb3a90b7272463bba661a4d2043955ad63abe190d8f73f64caf46175caccf9"
+   },
+   "bounds": [
+    [
+     -0.04399999976158142,
+     -0.011363799683749676,
+     0.11500000208616257
+    ],
+    [
+     0.17985188961029053,
+     0.012636199593544006,
+     0.3149999678134918
+    ]
+   ]
+  }
+ },
+ "FoldedArc": {
+  "source": "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/FoldedArc_Editable.blend",
+  "sha": "e84a693d7c0e1e926822fe7ea07fd905b8b68fcf461296e6e2bea908f4206abd",
+  "data": {
+   "v": 19853,
+   "tris": 39702,
+   "xyz": "e1f24051a63196f12778f296d781cdc49b8df1339114857f520a5f30bb313c93",
+   "uv": {
+    "UVMap": "6454123beadd1874909ad2acb538f82cde238ace5441718b9fdf6c24fdd1c9f6"
+   },
+   "bounds": [
+    [
+     -0.03599995747208595,
+     -0.008363800123333931,
+     0.11500000208616257
+    ],
+    [
+     0.16885937750339508,
+     0.009636202827095985,
+     0.31499984860420227
+    ]
+   ]
+  }
+ },
+ "Ghost": {
+  "source": "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/GhostScythe_V5_Sculpt_Editable.blend",
+  "sha": "32ac655c665e0d50a62e820d31d176343940d6271e730b5d749b5c630285bf08",
+  "data": {
+   "v": 28792,
+   "tris": 57580,
+   "xyz": "e36b49c643981fc1675545f3b0ad47e2feec3924a8005414fe2e08374f0f206d",
+   "uv": {
+    "SourceUV": "2385c13394223bf3c4d162e0d4de0a431a7baa94273f51ad8708f1d94353de91",
+    "UVMap": "2385c13394223bf3c4d162e0d4de0a431a7baa94273f51ad8708f1d94353de91"
+   },
+   "bounds": [
+    [
+     -0.016131369397044182,
+     -0.0070447763428092,
+     0.11500000208616257
+    ],
+    [
+     0.16399997472763062,
+     0.007799440063536167,
+     0.26374074816703796
+    ]
+   ]
+  }
+ }
+}

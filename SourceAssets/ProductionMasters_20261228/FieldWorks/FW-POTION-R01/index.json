@@ -1,0 +1,82 @@
+{
+  "id": "FW-POTION-R01",
+  "inputs": {
+    "Thermometer.blend": {
+      "relative": "SourceAssets/PotionWorkbenchDesign20261015/ThermometerV9/Authored/PotionWorkbench_Thermometer.blend",
+      "sha256": "a11adaf9206a996f497ffe392a42209741c990126d16d44aa4b59adf7580e5a5"
+    },
+    "Buildable.blend": {
+      "relative": "SourceAssets/PotionWorkbenchDesign20261015/IntegrationV1/Authored/PotionWorkbench_Buildable.blend",
+      "sha256": "64c09409e35e6995d2d8e7ec483e004a24830723172820c114133428c2cc5f7e"
+    },
+    "R2.py": {
+      "relative": "Tools/AlchemyWorkbench/author_workbench_meshes_r2.py",
+      "sha256": "5444efdd6b8f90661d75c60195c260ce1eefec2e8ed730090d4b6687662342c2"
+    },
+    "R3.py": {
+      "relative": "Tools/AlchemyWorkbench/author_centrifuge_parts_r3.py",
+      "sha256": "2d8e85af8fd3442dd62ba2e3122baf3128619dbf00d7aab894ad01c8cada6ea3"
+    },
+    "V3/Scripts/author_models.py": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/Scripts/author_models.py",
+      "sha256": "75ddee07865fc8033a7cc285b911be6fe2db33e2954ae87602ca4013ab15544e"
+    },
+    "V3/Scripts/geometry.py": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/Scripts/geometry.py",
+      "sha256": "53174375f39468e20bd3a79e4bad466f77746be8ec833d40a6d26dc3a7183928"
+    },
+    "V3/texture_manifest.json": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/texture_manifest.json",
+      "sha256": "6c5b9c748af1898ab355321519dbef897f0844042caaba2b89a921646b5bc425"
+    },
+    "V4/Scripts/author_models.py": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/Scripts/author_models.py",
+      "sha256": "253c482eaf532d12a00a3a541f3e5418fa2f49bb42f21e68d81071d6788ac6d4"
+    },
+    "V4/Scripts/geometry.py": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/Scripts/geometry.py",
+      "sha256": "53174375f39468e20bd3a79e4bad466f77746be8ec833d40a6d26dc3a7183928"
+    },
+    "V4/texture_manifest.json": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/texture_manifest.json",
+      "sha256": "d8ea7d8fbbc868aca7ccf4d6098a062560f3fe54fb9a3a526afb9c2fe6c2198a"
+    },
+    "V3/Textures/T_Alchemy_BaseColor.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/Textures/T_Alchemy_BaseColor.png",
+      "sha256": "b9564405c79b39ba124c032584e0221ab3e704c23c0ab090124aaca901c86329"
+    },
+    "V3/Textures/T_Alchemy_Normal.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/Textures/T_Alchemy_Normal.png",
+      "sha256": "ccb6f386642c8d8237b2ba2cd47aceefff1955e680d66cf2fb0de69e33d0f9ec"
+    },
+    "V3/Textures/T_Alchemy_ORM.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/Textures/T_Alchemy_ORM.png",
+      "sha256": "6300fe5428bad0ac3786d09a439b8bae27e659fd643c4253dea2b150eea1a0e9"
+    },
+    "V4/Textures/T_Alchemy_BaseColor.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/Textures/T_Alchemy_BaseColor.png",
+      "sha256": "b2dfecbc492166fd7942b99e405887a5a0b7c3a21220c693aaa2aebcc4023677"
+    },
+    "V4/Textures/T_Alchemy_Normal.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/Textures/T_Alchemy_Normal.png",
+      "sha256": "0543706ca9cc91678e8f6b1c6da45f853cc319f45e983ac7fe252cff2ec40bad"
+    },
+    "V4/Textures/T_Alchemy_ORM.png": {
+      "relative": "SourceAssets/AlchemyMaterials20261015/VisualRefineV4/Textures/T_Alchemy_ORM.png",
+      "sha256": "b2033df6cf9fe491452244b303c145bef29e05f115697b974876ba2fdcb44229"
+    }
+  },
+  "ingredients": {
+    "V3": [
+      "BaseFluid",
+      "RedRoot",
+      "Silverleaf"
+    ],
+    "V4": [
+      "Catalyst",
+      "Stabilizer",
+      "BlueFungus"
+    ]
+  },
+  "approval": "Buildable R2.1, body and centrifuge R3, three V3 and three V4 ingredients"
+}

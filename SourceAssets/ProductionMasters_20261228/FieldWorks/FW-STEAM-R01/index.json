@@ -1,0 +1,488 @@
+{
+  "id": "FW-STEAM-R01",
+  "models": [
+    {
+      "name": "SM_SW_BoilerHouse_Ruined",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_BoilerHouse_Ruined.uasset",
+      "packageHash": "1adc2bd0a64b2f6c552bce5ea76d8c544b5aa48dab4c989d74a14dbce98f3539",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_BoilerHouse_Ruined.fbx",
+      "sha256": "9245cca384cae1b219be32bcbe2e40b3a9fd70039bdfeb6730b2f1d1cea674e9",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_BoilerHouse_Ruined.fbx",
+          "194e34565a29d42c4e7906da7becf59f"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "7f614862170ffcc48080a678a811b34da33f79f17a21b52c013f71a2213f2cab"
+    },
+    {
+      "name": "SM_SW_InteriorForgeKit_Ruined",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_InteriorForgeKit_Ruined.uasset",
+      "packageHash": "87ea6700e7ce09a99b6785f3f2a864df3c6c46b6ec6f9dd5cb341d1f1b1af166",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_InteriorForgeKit_Ruined.fbx",
+      "sha256": "2019dfe29ca8f1f7e10c06a135e77d9fc39f98348d2bd8e5183bfea0566347d0",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_InteriorForgeKit_Ruined.fbx",
+          "b0a96390c5eb26af86e9911d814737b6"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "f313794ce309e8b56e2562177e0334ad09d8bf9f92c584baa8badc56a96d550b"
+    },
+    {
+      "name": "SM_SW_LoadingPorch_Ruined",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_LoadingPorch_Ruined.uasset",
+      "packageHash": "79eddddff69c839e4b0d7a3409a362f6156d341527b641a99a7158887c2b3910",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_LoadingPorch_Ruined.fbx",
+      "sha256": "278a06afe261a4de3874b69a293b80a1517a86f7d9168f84bbd07bda5ca1978d",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_LoadingPorch_Ruined.fbx",
+          "d9f6694305fed9476d6471733bb2111c"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "5de222d838744e4e1df939a9548a0c5b1afe5c1c46d046929dc18056110e2c0c"
+    },
+    {
+      "name": "SM_SW_MainWorkshopHall_Ruined",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_MainWorkshopHall_Ruined.uasset",
+      "packageHash": "cdeb994f0da256f46e24c871672221b5335336d3772aad35eaf95cfd151c58e1",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_MainWorkshopHall_Ruined.fbx",
+      "sha256": "94508b845d1c8590ebbcb5effeaaf115f7bf8ee3382186e70a5aaec88e7ed6c5",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_MainWorkshopHall_Ruined.fbx",
+          "1af8f14a622233b61ba788b8a6f3b4c5"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "8f88073ef4684950e5820d6ba9dcbca1cf51e9bb90988bed6fe356b1d4325570"
+    },
+    {
+      "name": "SM_SW_RuinedFoliageAndDebris",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_RuinedFoliageAndDebris.uasset",
+      "packageHash": "44e4dd8f68a0758cf8b8a2a5feb06b58c0928ea95539e90b98d35006cd07330e",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_RuinedFoliageAndDebris.fbx",
+      "sha256": "0ea18ddd682d555440e47854c7ae624eaa729dd078ec7397543bbb196eec9af8",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_RuinedFoliageAndDebris.fbx",
+          "8aa215f131b7c731c6ae9da3ca5573c0"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "ecf55d026e390e3b1015a7e7f28bb688167a955b89d53227c212c06f165283dc"
+    },
+    {
+      "name": "SM_SW_YardStructuresKit_Ruined",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_YardStructuresKit_Ruined.uasset",
+      "packageHash": "58639444f9046583e31edcdca5083a25c6658bdd26a0cb81ce2605fd7c4f477d",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_YardStructuresKit_Ruined.fbx",
+      "sha256": "082ffa06a05e687af6b2e0accd2bf44a465b6f5551320c07785ac78b01f9d87d",
+      "group": "steam",
+      "role": "ruined",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/Ruined/SM_SW_YardStructuresKit_Ruined.fbx",
+          "319ae1c0f180166b61dab3284914c333"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "9b5b8f0f0427752bcd408c7ee04157db32d6f462e9c578c9009a7eb92f595666"
+    },
+    {
+      "name": "SM_SW_AnvilOnOakStump",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_AnvilOnOakStump.uasset",
+      "packageHash": "97381ea5e34bfbe0b7286a29d5fab1cd45e4fd72d2b46c20c0d7ef908a8c1013",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_AnvilOnOakStump.fbx",
+      "sha256": "7f9fc177fb1250fd8ff47b92269eb8894a999a05395f263189191c7829f79a9a",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_AnvilOnOakStump.fbx",
+          "bdd35295e05903bccc964c15ab456275"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "f0067eb52d51cf0fb8372b8e39ee5da51d672a94f6904da2b7ac4207d643695b"
+    },
+    {
+      "name": "SM_SW_BeltMetalLathe",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_BeltMetalLathe.uasset",
+      "packageHash": "a8bc7b5b59afc645c6946bbbba4162042e85dbf62d44666432caef48d321f859",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_BeltMetalLathe.fbx",
+      "sha256": "3425d63e4b12ab69ff57319cfeb558b59f6b303cc3f0feadd690cee9952cfbd6",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_BeltMetalLathe.fbx",
+          "d84725cde33a590e2ba540fbae059db3"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "6a8183a239bd6a3e952037fd53fd5daea4682dab773c03c961d16c4a7460cd37"
+    },
+    {
+      "name": "SM_SW_BoilerHouse",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_BoilerHouse.uasset",
+      "packageHash": "96fc7327eb84b38d39a2a6073eb299de17116703a941f7b288830c68755e4bfc",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_BoilerHouse.fbx",
+      "sha256": "55b4821e7f4a6e8ff4c057285885681e6d3054e4f381a660de0d374ec417b9ca",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_BoilerHouse.fbx",
+          "4ef1629a4abcc34dcc2de7d70f5d800f"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "79507c96040d449931d5c8eb5ad27a4807232b2bdf93b2ebb19448fc53688990"
+    },
+    {
+      "name": "SM_SW_CoalSlagMound",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_CoalSlagMound.uasset",
+      "packageHash": "fc60ac8764745d8faddbec5225320cae2ec71aa7b3cb5d76e09472a92af99770",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_CoalSlagMound.fbx",
+      "sha256": "abdffc300a5979eaa621d309b5e40380779c427c1ac917257c656e8afe8c816e",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_CoalSlagMound.fbx",
+          "93d0f0d6dfef9407c2dd40b898b9788b"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "9b68aa9fa7294a39733f49d8668a48f0b69ba592938fbff4e00c926d0487cee8"
+    },
+    {
+      "name": "SM_SW_CollapsedBrickRubble",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_CollapsedBrickRubble.uasset",
+      "packageHash": "00aedeef14a271bf7621161ffe08dfe145e2fa73e2ba1669f59abd111a11dd2c",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_CollapsedBrickRubble.fbx",
+      "sha256": "5f2e75fb85c12610f83b2b987445200f07fa1c2ad3e85b3947c72e991787b05f",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_CollapsedBrickRubble.fbx",
+          "50b5374e02c48e007d56d85d6ad3f296"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "b5ca4b8351de4e628faa58c4d403ff08087ac7215d8b99ec9d0204ea49312b32"
+    },
+    {
+      "name": "SM_SW_InteriorForgeKit",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_InteriorForgeKit.uasset",
+      "packageHash": "e07993bb5220adc185fd48ad94a5e53c50d1ab70ce409664173181109d16dd87",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_InteriorForgeKit.fbx",
+      "sha256": "e7359bb8731832d436cb15df51990e914af2aa0d92a00d2b18370e0234cc90d6",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_InteriorForgeKit.fbx",
+          "3cca39c16eca1f5ee44ce5baa802a560"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "eb623629e3ea4a9f8d98846d11fec78384d9c7520bc0e10652a0b78556bb5d40"
+    },
+    {
+      "name": "SM_SW_LoadingPorch",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_LoadingPorch.uasset",
+      "packageHash": "0f4d3a42a180627d07a686f761f1b8952073ac913bae1410906460be3b5f1e13",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_LoadingPorch.fbx",
+      "sha256": "49211329262bea93a659ca97517fc1be2665d7e554ef77f34f41a774d5637fef",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_LoadingPorch.fbx",
+          "06049b76f32e283fe9e29dcfce64dc61"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "c9cc84a35755aac4893da30ae99073abc7836fa64cc7091774edb49d6c6075f3"
+    },
+    {
+      "name": "SM_SW_MainWorkshopHall",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_MainWorkshopHall.uasset",
+      "packageHash": "f93b2fb383a40489cf94da565e309a11c07113b9bf95d7f0abcdd799455bc8c8",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_MainWorkshopHall.fbx",
+      "sha256": "c90a3013bb0002cc617a7d5df22c0d6a12fedd57aa33c36b09ae32035c23fc9f",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_MainWorkshopHall.fbx",
+          "fbf7748697c6924210a69f9d5d445bac"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "7b1d9029b950ca0be6b7671d687073ea251dc86cd64fdf1089f984f79916b954"
+    },
+    {
+      "name": "SM_SW_MeshyPressureGauge",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_MeshyPressureGauge.uasset",
+      "packageHash": "dbfacf9b411d29af568714bcd2b9fdcc3808b1e1028eecef054d616e8bd297c5",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_MeshyPressureGauge.fbx",
+      "sha256": "ec6c859f2dec0e1b53d90e7ec59df6f025597eb9a70dfa37ac8cb7414f58361b",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_MeshyPressureGauge.fbx",
+          "e73d750430f94c7bc4f473f8ba9fa15f"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "05f1e0d3f99079755bdd7b86b69ef79c1d34116ed057fc8fa1e1ab6ba1b2d032"
+    },
+    {
+      "name": "SM_SW_OilBarrelPallet",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_OilBarrelPallet.uasset",
+      "packageHash": "fcc7b8124541a4a804f8704365b7ceb99677a43e14a0ca497e1fd5e3698ba63d",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_OilBarrelPallet.fbx",
+      "sha256": "23fb8d355e07fd00e9a14ca3004801c87501063b9f44bf30fc2ba83987045dc9",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_OilBarrelPallet.fbx",
+          "57c1688bed8b8f88a00750eb1d948b30"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "ddd10fe8a847fb13b598389c48b7b2de0b0e7010b13e0b25e1b9da75237c2f36"
+    },
+    {
+      "name": "SM_SW_OpenToolSupplyCrate",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_OpenToolSupplyCrate.uasset",
+      "packageHash": "7f6c70d8a29ef5d1e5881e69cb63d38ac04f4a074e90523995e1efd11cf0ef68",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_OpenToolSupplyCrate.fbx",
+      "sha256": "9c1c837b0d40cc9c5d42f1b765bb9a19ea559c146be6bf0f73a19bfc418ac072",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_OpenToolSupplyCrate.fbx",
+          "70a86b4fe69852e338227c6b21af8d39"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "a59287e580a864c66e73519057ca7f4e991e643a8742777ebcf5136cba99697d"
+    },
+    {
+      "name": "SM_SW_ScrapIronBin",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_ScrapIronBin.uasset",
+      "packageHash": "6a3420fc015f165b5aaa12316307305127a5ac735fcae6794bea6b5a4aefa9c3",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_ScrapIronBin.fbx",
+      "sha256": "4aa592a61954eb00ddea5261a87c83dcbe96721097e16af7dd33f57baeb11664",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_ScrapIronBin.fbx",
+          "07ff17ac02b88fecfc05cb2f72f895a9"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "8fd739742ae03fd41ed7a0f6974311f599ca1397c7e0444e71d6267d3ee49388"
+    },
+    {
+      "name": "SM_SW_ScrapMachineryPile",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_ScrapMachineryPile.uasset",
+      "packageHash": "98ed59d464cf00148d4b82c4f9422638f91f4ed7b2e59d7ac83c3d7b28ee477a",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_ScrapMachineryPile.fbx",
+      "sha256": "3ff61b506bdbd7a70fcb5cb3491016d1470ea8866ae82ba4a4dc50a59813ac9b",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_ScrapMachineryPile.fbx",
+          "79f30e007b8061f2888a1db904ed48b5"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "234a4ea2f26619c4ff4fc84adedd10b50a7c5f75671b17d8a1e17df8cdb1b78e"
+    },
+    {
+      "name": "SM_SW_SteamBoiler",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_SteamBoiler.uasset",
+      "packageHash": "ae21475310c16368b829a1aa547845438ed781d2be3ed84fdd2b9baab03bd276",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamBoiler.fbx",
+      "sha256": "cfde45589fe788a3de9f90e967df05a308f5ce757d5f2f88ba480ed146739795",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamBoiler.fbx",
+          "52229f955e1c727f398fce26cabfc3b5"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "4652079b0f5e6f7b166fbe8564f505f6fdd5d82e7ab2d4ae5a1dbb43a715c496"
+    },
+    {
+      "name": "SM_SW_SteamDropHammer",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_SteamDropHammer.uasset",
+      "packageHash": "0c91a05e028a21dbdf5cefe0477974f801cd92249824cdda403dab4acccb688e",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamDropHammer.fbx",
+      "sha256": "3790ba65c7fd9c1319c8de9c5972d0149ef670bed5b182a350421d6cbb8c8a44",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamDropHammer.fbx",
+          "8d6830cc16679f9a4d36f502918c0586"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "d07343ce42493ae5f5e0073239dbe50d8a46ec66dfd30a2c27f2990f78201206"
+    },
+    {
+      "name": "SM_SW_SteamPipeValvePile",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_SteamPipeValvePile.uasset",
+      "packageHash": "808e00d022aa63a5cb8ceffa14cac4b69235adefd2a21ac6a13cfeaeeef3e86e",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamPipeValvePile.fbx",
+      "sha256": "f785b7c655ca0486690bc93b5dcbe2d97e92f1fc26d2d244e9c77a3d032154ec",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_SteamPipeValvePile.fbx",
+          "7a8bcc19ed28e4f2ef14d05123e1a436"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "a7055f445bfed9fc2a41d7bae853ec37194f94cdb8c17eb18438a9a7df9bd815"
+    },
+    {
+      "name": "SM_SW_StoneMilestone",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_StoneMilestone.uasset",
+      "packageHash": "52e1ba1248d68555d43e17dfb74b713f9dee164f224e83ff17f03f55f761a7e5",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_StoneMilestone.fbx",
+      "sha256": "6da366b01468d439842c6c3e43db2e3bd222bbd25bea4966128b19e701f404c5",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_StoneMilestone.fbx",
+          "5047ee4083d27bc62b48fcbae4fc5c5f"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "57361f3fcc466d28ad55c1e34231d731efa6e39e6dad75b3dc2d42d412a9bb7b"
+    },
+    {
+      "name": "SM_SW_YardStructuresKit",
+      "package": "F:/FPSGAMEData/Content/ForestPathStudy/VillageRegion/SteamWorkshop/Meshes/SM_SW_YardStructuresKit.uasset",
+      "packageHash": "19557aa50ccb47bd94928dc0400bf89d5167758a1d9dc7bfdd095cc45bfa090e",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_YardStructuresKit.fbx",
+      "sha256": "0631652e0db7a805f840e183fcd69dead43a3c46510d395d19d9fc2989653bf8",
+      "group": "steam",
+      "role": "standard",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Export/SM_SW_YardStructuresKit.fbx",
+          "031d9182dbe01e609fee6bb95c7e644a"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "f6388a3cdd1dfaa1ccf8777b1a56a85220fe8db47ac10c531f626e458b810812"
+    }
+  ],
+  "textures": [],
+  "codec": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py",
+  "tool": "Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py"
+}

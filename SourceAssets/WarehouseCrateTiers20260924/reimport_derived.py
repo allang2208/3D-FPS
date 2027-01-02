@@ -1,21 +1,20 @@
-"""Re-import the five tier crates FROM the chest geometry + refresh their palette footprints.
-
-    python Tools/AssetPipeline/ue_python_exec.py --script SourceAssets/WarehouseCrateTiers20260924/reimport_derived.py
-
-Runs INSIDE the live editor (remote execution): the palette + SM_* assets are loaded there,
-so an external commandlet write would silently fail (workflow §6). Textures/materials are
-unchanged (slot names Crate_* are identical); only the mesh geometry changed and with it
-the per-entry footprint (now 8x6x7 = 160x120x140 cm) and pivot_z (ground offset).
-Delete-then-fresh-import per the revised-mesh rule (never replace_existing on revised meshes).
+"""Queue-only recovery of missing V2 meshes and their existing approved palette rows.
+No package deletion, in-place replacement, legacy ID creation or map editing.
 """
 import json, math, re
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p/'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project/'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+from datetime import datetime, timezone
+_audit = _project/'Work/WRT-CRATES-R01'/datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u
 
-try:
-    HERE = Path(__file__).parent
-except NameError:
-    HERE = Path('D:/FPS3D/FPSGAME/SourceAssets/WarehouseCrateTiers20260924')
+HERE = Path(__file__).resolve().parent
 ROOT = '/Game/Props/WarehouseCrateTiers20260924'
 PALETTE = '/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette'
 MESHES = {  # palette id -> (old v1 asset name, new derived asset name, source fbx)
@@ -28,7 +27,7 @@ MESHES = {  # palette id -> (old v1 asset name, new derived asset name, source f
 E = u.EditorAssetLibrary
 AT = u.AssetToolsHelpers.get_asset_tools()
 subsystem = u.get_editor_subsystem(u.StaticMeshEditorSubsystem) or u.new_object(u.StaticMeshEditorSubsystem)
-uasset_dir = Path('D:/FPS3D/FPSGAME/Content/Props/WarehouseCrateTiers20260924')
+uasset_dir = _project/'Content/Props/WarehouseCrateTiers20260924'
 materials = {name: u.load_asset(ROOT + '/Materials/M_' + name) for name in
              ('Crate_Wood', 'Crate_WoodDark', 'Crate_Stone', 'Crate_Iron', 'Crate_IronDark',
               'Crate_Gold', 'Crate_Silver', 'Crate_Gem')}
@@ -49,7 +48,7 @@ def import_one(pid, new_name, fbx):
         # collision hazard); verify magnitude and reuse it.
         ext = existing.get_bounds().box_extent
         size_cm = [round(ext.x * 2, 1), round(ext.y * 2, 1), round(ext.z * 2, 1)]
-        if not (140.0 < size_cm[0] < 165.0):
+        if any(abs(actual-expected)>0.5 for actual, expected in zip(size_cm, [151.2,119.6,123.3])):
             raise RuntimeError('Existing %s has wrong size %s; fix manually' % (new_name, size_cm))
         receipts.append({'id': pid, 'asset': new_name, 'size_cm': size_cm,
                          'triangles': existing.get_num_triangles(0), 'reused': True,
@@ -57,7 +56,7 @@ def import_one(pid, new_name, fbx):
                                    for s in existing.get_editor_property('static_materials')]})
         return
     if E.does_asset_exist(ROOT + '/' + new_name):
-        E.delete_asset(ROOT + '/' + new_name)
+        raise RuntimeError('Unresolved package. Refuse overwrite: ' + new_name)
     options = u.FbxImportUI()
     options.automated_import_should_detect_type = False
     options.import_materials = False; options.import_textures = False; options.import_animations = False
@@ -97,6 +96,27 @@ def import_one(pid, new_name, fbx):
                      'slots': [str(s.get_editor_property('material_slot_name'))
                                for s in mesh.get_editor_property('static_materials')]})
 
+import hashlib
+_master = _project/'SourceAssets/ProductionMasters_20261228/WorldRoutes/WRT-CRATES-R01'
+_routing = json.loads((_master/'fbx-source.json').read_bytes())
+for _file, _expected in _routing.items():
+    if hashlib.sha256((HERE/'Authored'/_file).read_bytes()).hexdigest() != _expected:
+        raise RuntimeError('FBX authoring drift. Reconcile first: '+_file)
+_shared = u.load_asset(PALETTE)
+if not _shared:
+    raise RuntimeError('Building palette unavailable')
+_approved = [e for e in _shared.get_editor_property('components') if str(e.get_editor_property('id')) in MESHES]
+for _pid, (_, _name, _) in MESHES.items():
+    _matches = [e for e in _approved if str(e.get_editor_property('id'))==_pid]
+    if len(_matches)!=1:
+        raise RuntimeError('Missing or ambiguous shared row: '+_pid)
+    _row = _matches[0]
+    _mesh = _row.get_editor_property('mesh')
+    _fp = _row.get_editor_property('footprint')
+    _pivot = _row.get_editor_property('pivot_offset_cm')
+    if ((_mesh and _mesh.get_path_name().split('.')[0]!=ROOT+'/'+_name)
+            or [_fp.x,_fp.y,_fp.z]!=[8,6,7] or abs(_pivot.z+8.35)>.01):
+        raise RuntimeError('Building revision differs. Preserve shared palette: '+_pid)
 flag = 'Interchange.FeatureFlags.Import.FBX'
 previous_flag = u.SystemLibrary.get_console_variable_int_value(flag)
 try:
@@ -118,19 +138,27 @@ for position, entry in enumerate(components):
     r = by_index[pid]
     size = r['size_cm']
     cells = [max(1, math.ceil((v - 0.01) / 20.0)) for v in size]
-    entry.set_editor_property('mesh', u.load_asset(ROOT + '/' + r['asset']))
+    if cells!=[8,6,7]:
+        raise RuntimeError('Unexpected grid: '+pid)
+    desired = u.load_asset(ROOT + '/' + r['asset'])
+    if not desired:
+        raise RuntimeError('Cannot resolve the approved mesh: '+pid)
+    if entry.get_editor_property('mesh') == desired:
+        continue
+    entry.set_editor_property('mesh', desired)
     entry.set_editor_property('footprint', u.IntVector(cells[0], cells[1], cells[2]))
     entry.set_editor_property('pivot_offset_cm', u.Vector(0.0, 0.0, -(cells[2] * 20.0 - size[2]) / 2.0))
     components[position] = entry
     palette_touch.append({'id': pid, 'mesh': r['asset'], 'footprint': cells,
                           'pivot_z': round(-(cells[2] * 20.0 - size[2]) / 2.0, 3)})
-palette.modify(); palette.set_editor_property('components', components)
-if not u.EditorLoadingAndSavingUtils.save_packages([u.load_package(PALETTE)], False):
-    raise RuntimeError('Palette save failed')
-saved.append(PALETTE)
+if palette_touch:
+    palette.modify()
+    palette.set_editor_property('components', components)
+    if not u.EditorLoadingAndSavingUtils.save_packages([u.load_package(PALETTE)], False):
+        raise RuntimeError('Palette save failed')
+    saved.append(PALETTE)
 
-# disk verification: the NEW .uasset files must exist; old v1 ghosts stay on disk (held by the
-# running editor) and get trashed by the follow-up step / next editor session
+# Require physical files for the five approved mesh packages.
 missing = [r['asset'] for r in receipts if not (uasset_dir / (r['asset'] + '.uasset')).exists()]
 if missing:
     raise RuntimeError('New .uasset files missing on disk: %s' % missing)
@@ -151,5 +179,5 @@ for pid in by_index:
 
 out = {'meshes': receipts, 'palette_updated': palette_touch, 'palette_verified': verified,
        'saved': saved, 'runtime_tested': False}
-(HERE / 'reimport_receipt.json').write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
+(_audit / 'reimport_receipt.json').write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding='utf-8')
 print('DERIVED_REIMPORT_DONE ' + json.dumps({'cells': [t['footprint'] for t in palette_touch]}, ensure_ascii=False), flush=True)

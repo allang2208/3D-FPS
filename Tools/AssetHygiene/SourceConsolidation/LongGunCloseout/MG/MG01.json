@@ -1,0 +1,735 @@
+{
+  "id": "MG01",
+  "inputs": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py",
+    "Tools/Weapons/M249TacticalSeat_20261227/Game_R1/rail.py",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/seat.json",
+    "SourceAssets/M249Orpind20261107/Repair12/author_optics.py",
+    "SourceAssets/M249Orpind20261107/Repair12/current_assets.json",
+    "SourceAssets/M24CommonOptics20261028/interfaces.json",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_BaseColor_4K.png",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_ORM_4K.png",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_NormalGL_4K.png",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/M249Attachments.h",
+    "Source/FPSGAME/Weapons/M249WeaponAssets.h",
+    "Source/FPSGAME/Weapons/M249MW19Assets.h",
+    "Source/FPSGAME/Weapons/M249SideMagazine.h",
+    "Source/FPSGAME/Weapons/M249OpticVisual.cpp",
+    "Source/FPSGAME/Weapons/M249TacticalSeat.cpp",
+    "Source/FPSGAME/Weapons/M249OpticAssets.h",
+    "SourceAssets/M249Orpind20261107/Repair12/optic_recipe.json",
+    "Source/FPSGAME/Weapons/M249OpticCoordinates.h",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/rail.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD3.fbx",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py"
+  ],
+  "retire": [],
+  "author": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py",
+    "Tools/Weapons/M249TacticalSeat_20261227/Game_R1/rail.py",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/seat.json",
+    "SourceAssets/M249Orpind20261107/Repair12/author_optics.py",
+    "SourceAssets/M249Orpind20261107/Repair12/current_assets.json",
+    "SourceAssets/M24CommonOptics20261028/interfaces.json",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_BaseColor_4K.png",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_ORM_4K.png",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_NormalGL_4K.png",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/M249Attachments.h",
+    "Source/FPSGAME/Weapons/M249WeaponAssets.h",
+    "Source/FPSGAME/Weapons/M249MW19Assets.h",
+    "Source/FPSGAME/Weapons/M249SideMagazine.h",
+    "Source/FPSGAME/Weapons/M249OpticVisual.cpp",
+    "Source/FPSGAME/Weapons/M249TacticalSeat.cpp",
+    "Source/FPSGAME/Weapons/M249OpticAssets.h"
+  ],
+  "reference_only": [
+    "SourceAssets/M249Orpind20261107/Repair12/optic_recipe.json",
+    "Source/FPSGAME/Weapons/M249OpticCoordinates.h",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/rail.json",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD0.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD1.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD2.fbx",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD3.fbx"
+  ],
+  "sha256": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py": "581619d5016950164ab439b6080e019d4a5bbbab9fdbcd416f6556bb914ba0c0",
+    "Tools/Weapons/M249TacticalSeat_20261227/Game_R1/rail.py": "b2afe22677108d2761d9cb68cfbbfa638c4966d061763ad3af4c3e9e1f34df20",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/seat.json": "655bb4f9e5a045559a03ad27bee28e1f4a910ad24e3ad289a32916fc97cd4d2e",
+    "SourceAssets/M249Orpind20261107/Repair12/author_optics.py": "8cdfb5737cd7d1d8378f65a85dd0608770f284eed0698667c41c5ef80bf6c7cd",
+    "SourceAssets/M249Orpind20261107/Repair12/current_assets.json": "2dbd01f69efc1bfe7b05d78922e96f0ee1b7059803d77c5d9e388224761d0cc5",
+    "SourceAssets/M24CommonOptics20261028/interfaces.json": "1c30bc386c3da45c93c26221ee9c6b5d8f233c29dd3e4e6ccf566fa2529b146a",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_BaseColor_4K.png": "f245c028e66c20f8fa577d74dd6f14688682cbfe5863ee3ff252efcb6b43e3cb",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_ORM_4K.png": "cd44dfd4daa85e1fe6d5496199e8783521f2e7c9a8119a325c6d16b311ae0728",
+    "FData/ArtProduction/SourceAssets/Weapons/SecondaryShield_20261227/Model_R2/Textures/T_SD01_Seat_NormalGL_4K.png": "a2a93e4700bacc52c18a6ad6a8f434452b495be9523e9fb82c1d4cf344b7f4de",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp": "49cda41c8a50572a7e83c7b25de68822bf91a9da1dc9c3cb8a42a44136325e18",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h": "752836086351af5dcb556209c4205e1803547056b03c57202a31506b50e4eebb",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp": "2df5f137e975cb21cb7110f11360307aeaf384ef910fb7e88370e0ec113502f0",
+    "Source/FPSGAME/Weapons/RailLockAssets.h": "f2ac40f923076832f30d241ea2572344176b02352702aa56a8961c3631bde03c",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp": "e5d1ce7ad08fed3ba6a725d15a693aecb5bd3f08aa4796d1ba199c5a4293b957",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h": "6950639c43a42e45169319eacaae86638c34df735f2d38189469afc7d4a4b80b",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h": "26cc8be60879fb27f7ee567723b054cbfa320860bce4532eba2434528f68dd29",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h": "a7215b2b31b80e7a442c6b1756826dc09b8360bfe93bd395c497aedc2da3c626",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h": "b13326c956321bb5e39ae79e61b73a473b6ec9f05722e769bc65facc121e5fa4",
+    "Source/FPSGAME/Weapons/SecondaryShield.h": "b32061b42bfb0b4e1f082d3cc4fdb0d1a29fbbdb08c2bca68132ece9fdd3942f",
+    "Source/FPSGAME/Weapons/M249Attachments.h": "55f25734e0516037daa203db7bd75a7c801dad4fc75b08af97c468346a7d1cf4",
+    "Source/FPSGAME/Weapons/M249WeaponAssets.h": "b08b76e869814f20f45d5121c724302ba38dc477965ae8c70183a8e30c04cd9c",
+    "Source/FPSGAME/Weapons/M249MW19Assets.h": "617a67701285732b146a2919038248666e94c1152d459e33e6af83dcbfdb1deb",
+    "Source/FPSGAME/Weapons/M249SideMagazine.h": "8f8e5ec9d6a26641d84172711b8b966a8004aec48f0694b235bc7c047f09421f",
+    "Source/FPSGAME/Weapons/M249OpticVisual.cpp": "dc2d4dfa10c56104b850ae91288173b1aecc833242a2f58051174c2ecd5a4dd8",
+    "Source/FPSGAME/Weapons/M249TacticalSeat.cpp": "7695e9c1667517046270348ecf33042437ecbfab5e93509c6a24485bc16cba02",
+    "Source/FPSGAME/Weapons/M249OpticAssets.h": "8da891de3df4074e41184819bff56c18e663a9aa528f27fea5d0ffdcafc1e295",
+    "SourceAssets/M249Orpind20261107/Repair12/optic_recipe.json": "ba0e2a7a1670573ce040e819a63ed2cc1ed26ed7a061a546d873eb0fd01de2b0",
+    "Source/FPSGAME/Weapons/M249OpticCoordinates.h": "f950c7cfc4172ec6a6795d8405431b47852195294b0d7558a2998a94c4c5adf9",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/rail.json": "9752fc5373c5f74ea594f1702d39942abb8e91b8d3499da01a0504b816e4ee5c",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD0.fbx": "2f5496e8bff8059a041b75e0f65df2f9e3340d74c7dc8a96e542472394c1ee22",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD1.fbx": "1169c161b0dad4b4cb72af4108780889108eaa6b57633993f9b3a00b570074a1",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD2.fbx": "9bf415e9a275c0ea366d76369c12ed51a9127e956cc790fdde61a7c837832dbe",
+    "FData/ArtProduction/SourceAssets/Weapons/M249TacticalSeat_20261227/Game_R1/SM_M249_R3_RightRail_LOD3.fbx": "44d93343c4eae10e59d914941e5557052a04ca271f544b5056bca0d58c9c2f10",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py": "e769c1f424d51e96dfc7154da839cb12b6d51323d6350d66219f0a195469ed53",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py": "11367f12ce2035bca41fb51fdbfc4fd29617c1cfefb98799b170dcc878bd9cd6"
+  },
+  "command": "python -I -B Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py MG01 NEW_JOB",
+  "result": {
+    "gun": "MG01",
+    "fit": {
+      "family": "ue_m249",
+      "host": "WPN_root",
+      "convention": "column vectors, double precision, row-major [R*S | T]",
+      "direct_UGR2_local_cm": [
+        [
+          0.9961947638646719,
+          -0.0,
+          -0.08715499095640362,
+          0.06
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          2.75
+        ],
+        [
+          0.08715499095640362,
+          0.0,
+          0.9961947638646719,
+          1.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_asset_cm_to_root": [
+        [
+          0.009961946936107248,
+          -0.0,
+          -0.0008715579396594282,
+          -0.002183248670266869
+        ],
+        [
+          0.0,
+          0.009999999999999998,
+          -0.0,
+          -0.04397999999999996
+        ],
+        [
+          0.0008715579396594282,
+          0.0,
+          0.009961946936107248,
+          0.03642833821688518
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_upright_hinge_cm": [
+        0.18,
+        42.1,
+        2.25
+      ],
+      "bipod_root_hinge": [
+        -0.00016785491573440827,
+        0.42099999999999993,
+        0.022571261035380003
+      ],
+      "motion_bank": "/Game/Weapons/M249_MW19_R2",
+      "clips": [
+        "draw_first",
+        "idle",
+        "ads_in",
+        "aim_idle",
+        "fire_ads",
+        "ads_out",
+        "fire",
+        "reload",
+        "reload_empty",
+        "reload_smag",
+        "reload_smag_empty",
+        "inspect",
+        "inspect_smag",
+        "draw",
+        "holster",
+        "walk_loop",
+        "jog_loop",
+        "jog_out",
+        "sprint_in",
+        "sprint_loop",
+        "sprint_out",
+        "super_sprint_in",
+        "super_sprint_loop",
+        "super_sprint_out",
+        "bipod_in",
+        "bipod_out",
+        "melee_miss_01",
+        "melee_hit_01"
+      ],
+      "box_clock": {
+        "reload": {
+          "profile": "M249Box",
+          "samples": 457,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              0.94
+            ],
+            [
+              1.66,
+              1.5604,
+              0.94
+            ],
+            [
+              1.74,
+              1.602,
+              0.1
+            ],
+            [
+              2.92,
+              1.72,
+              0.1
+            ],
+            [
+              3.07,
+              1.78675,
+              0.79
+            ],
+            [
+              4.184,
+              2.66681,
+              0.79
+            ],
+            [
+              4.344,
+              2.80361,
+              0.92
+            ],
+            [
+              5.174,
+              3.56721,
+              0.92
+            ],
+            [
+              6.302,
+              4.61625,
+              0.94
+            ],
+            [
+              7.6,
+              5.766667,
+              0.8326
+            ]
+          ]
+        },
+        "reload_empty": {
+          "profile": "M249BoxEmpty",
+          "samples": 577,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              1.0
+            ],
+            [
+              4.027,
+              4.027,
+              1.0
+            ],
+            [
+              4.122,
+              4.07982,
+              0.112
+            ],
+            [
+              5.227,
+              4.20358,
+              0.112
+            ],
+            [
+              5.387,
+              4.28214,
+              0.87
+            ],
+            [
+              6.519,
+              5.26698,
+              0.87
+            ],
+            [
+              6.679,
+              5.41658,
+              1.0
+            ],
+            [
+              7.362,
+              6.09958,
+              1.0
+            ],
+            [
+              8.468,
+              7.21664,
+              1.02
+            ],
+            [
+              9.6,
+              8.366667,
+              1.0118
+            ]
+          ]
+        }
+      },
+      "right_rail": [
+        [
+          0.009961946980917456,
+          -0.0,
+          -0.0008715574274765818,
+          -0.040080466405890004
+        ],
+        [
+          0.0,
+          0.010000000000000002,
+          -0.0,
+          0.3375000000000001
+        ],
+        [
+          0.0008715574274765818,
+          0.0,
+          0.009961946980917456,
+          0.06801557698561651
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "right_devices": {
+        "SD": [
+          [
+            -0.009961946980917456,
+            0.0,
+            0.000871557427476583,
+            -0.012760217786746618
+          ],
+          [
+            0.0,
+            0.010000000000000002,
+            0.0,
+            0.05064999999999998
+          ],
+          [
+            -0.000871557427476583,
+            0.0,
+            -0.009961946980917456,
+            0.14067117001286059
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "BL": [
+          [
+            -0.009961946980917456,
+            0.0,
+            0.000871557427476583,
+            -0.012760217786746618
+          ],
+          [
+            0.0,
+            0.010000000000000002,
+            0.0,
+            0.05064999999999998
+          ],
+          [
+            -0.000871557427476583,
+            0.0,
+            -0.009961946980917456,
+            0.14067117001286059
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "RL": [
+          [
+            -0.009961946980917456,
+            0.0,
+            0.000871557427476583,
+            -0.012212310702796157
+          ],
+          [
+            0.0,
+            0.010000000000000002,
+            0.0,
+            0.04545999999999998
+          ],
+          [
+            -0.000871557427476583,
+            0.0,
+            -0.009961946980917456,
+            0.14071910567137177
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "FL": [
+          [
+            -0.009961946980917456,
+            0.0,
+            0.000871557427476583,
+            -0.0210293914876921
+          ],
+          [
+            0.0,
+            0.010000000000000002,
+            0.0,
+            0.03047000000000003
+          ],
+          [
+            -0.000871557427476583,
+            0.0,
+            -0.009961946980917456,
+            0.13192518291565472
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "optic_bone": "PKM_Cover",
+      "optic_calibration": "SourceAssets/M249Orpind20261107/Repair12/optic_recipe.json",
+      "rail_enabled_for": "kv_scope_4x",
+      "lpvo_cover_local_delta": [
+        "-0.0001088870",
+        "-0.0000177276",
+        "0.0012451224"
+      ],
+      "eoth_axis_from": "thermal_scope",
+      "optic_local": {
+        "holographic": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.010977262244002993
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.15579388958011742
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.03698741319781962
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "panoramic_red_dot": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.010910392835550793
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.1696507746943987
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.03622315179569557
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prism_scope_2x": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.011019279758859288
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.16966850226059935
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.037468274100869524
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "lpvo_1_6x": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.0111554046
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.1476862264
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.0390242419
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "eoth_holographic": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.011128166682167769
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.16968622982679993
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.038713396406043474
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "kv_scope_4x": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.01171656027190341
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.1477775865131643
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.04544105932258646
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "thermal_scope": [
+          [
+            -1.2379604299963747e-05,
+            -0.009961979112194286,
+            -0.0008710954895435075,
+            -0.011128166682167769
+          ],
+          [
+            0.009998996084345202,
+            -2.453089983755865e-08,
+            -0.0001418205125735362,
+            -0.16968622982679993
+          ],
+          [
+            0.0001412791867740674,
+            -0.0008711833490298318,
+            0.00996097843262006,
+            0.038713396406043474
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "fbx_arrays": {
+      "SM_M249_R3_RightRail_LOD0.fbx": {
+        "count": 11,
+        "max_abs": 0.0,
+        "nonzero": {}
+      },
+      "SM_M249_R3_RightRail_LOD1.fbx": {
+        "count": 11,
+        "max_abs": 0.0,
+        "nonzero": {}
+      },
+      "SM_M249_R3_RightRail_LOD2.fbx": {
+        "count": 11,
+        "max_abs": 0.0,
+        "nonzero": {}
+      },
+      "SM_M249_R3_RightRail_LOD3.fbx": {
+        "count": 11,
+        "max_abs": 0.0,
+        "nonzero": {}
+      }
+    },
+    "rail": {
+      "origin_mm": [
+        -34.0,
+        337.5,
+        71.25
+      ],
+      "device_mm": [
+        -34.001,
+        337.5,
+        71.25
+      ],
+      "devices": {
+        "SD": [
+          33.549639,
+          286.85,
+          69.998
+        ],
+        "BL": [
+          33.549639,
+          286.85,
+          69.998
+        ],
+        "RL": [
+          34.099639,
+          292.04,
+          69.998
+        ],
+        "FL": [
+          24.549669,
+          307.03,
+          62.006
+        ]
+      },
+      "lods": [
+        {
+          "file": "SM_M249_R3_RightRail_LOD0.fbx",
+          "triangles": 6384
+        },
+        {
+          "file": "SM_M249_R3_RightRail_LOD1.fbx",
+          "triangles": 3312
+        },
+        {
+          "file": "SM_M249_R3_RightRail_LOD2.fbx",
+          "triangles": 1920
+        },
+        {
+          "file": "SM_M249_R3_RightRail_LOD3.fbx",
+          "triangles": 576
+        }
+      ]
+    },
+    "optic_mounts": 7
+  },
+  "scope": "Offline author inputs only, no UE changes or visual acceptance."
+}

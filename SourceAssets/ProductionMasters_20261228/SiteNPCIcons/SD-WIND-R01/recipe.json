@@ -1,0 +1,202 @@
+{
+  "branch": "WIND",
+  "inputs": {
+    "Tools/WorldGeneration/VillageWindmill/export_game_meshes.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageWindmill/export_game_meshes.py",
+      "sha256": "d5937e7b667b74ea1a7a2296be7e66c0adfe1ad2f2f75d73a0a7c29a57e372b5"
+    },
+    "Tools/WorldGeneration/VillageWindmill/machine_fit.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageWindmill/machine_fit.py",
+      "sha256": "f7ab69c52184fbb82514b39245a03c54366e15b9c504326f3a683ebe0906f8fe"
+    },
+    "Tools/WorldGeneration/VillageWindmill/walk_fit.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageWindmill/walk_fit.py",
+      "sha256": "4d64c820c167545a4f681681b0348db73db94feb121b3977bfce6625c009a292"
+    },
+    "Tools/WorldGeneration/VillageWindmill/hoist_fit.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/VillageWindmill/hoist_fit.py",
+      "sha256": "5c716999694cc02e3bbf345cec3afdd7c82415bc3dc9effc10473c00eb3112da"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/catalog.json": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/catalog.json",
+      "sha256": "c68022986eaf6bdb13881a4d609b5fbee136d241a281acae8678de68d90d92e3"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Author/building.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/Author/building.py",
+      "sha256": "d8934a014dd886ed58b76764828be97ed7f74f5b97b1106b1fefee49605491b9"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Author/millkit.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/Author/millkit.py",
+      "sha256": "e2c482c5b273441546821ac661dde779e7019c587ffc0096bc932df56a3a8c09"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Author/drive.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/Author/drive.py",
+      "sha256": "e4ef1d957a327775d5bc53e11307b24167105315cbc3f530da1e4fce3e0ae235"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Author/exterior.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/Author/exterior.py",
+      "sha256": "c26ab410362e69f42c514fcae2103abdfbaff0ed0c1e8dc4ca62683e390a7539"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Author/milling.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill/ComponentsR2/Author/milling.py",
+      "sha256": "21ec0d13bd48fcd6249315d9d80ebc70be227e3f27b2e26bb7cb9b1020b0b498"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A01.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A01.blend",
+      "sha256": "23b521344c41b354736620054e97e6086dab96fcd1e321d0348ba96adb78b601"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Meshy/A01/downloads/model_urls_glb.glb": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Meshy/A01/downloads/model_urls_glb.glb",
+      "sha256": "226d0799bfa2f742a60937d3f75ac14db9f0843425c0137c665ff45f55996233"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A02.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A02.blend",
+      "sha256": "8555bb877951f201c22c2757acb390cd7408e931ce646d5cf2de75a44d24b750"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A03.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A03.blend",
+      "sha256": "f31afaca6ce4ced2cec069d8013a3cba11463ed19c2af36c098591afc755c66a"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A04.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A04.blend",
+      "sha256": "5e2182be11a006e03112f56284326afb77903a76bad84d5672dfdcca24bf5a6d"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A05.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A05.blend",
+      "sha256": "e06c182495e3a556bf53f14ea9c1a5dc7db9bb7c9683e9d42b48d81fea143a66"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A06.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A06.blend",
+      "sha256": "4fbee5d1fa46525028d17897bf168a07473749871e909fbf4639eb52d1678a87"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/A07.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/A07.blend",
+      "sha256": "e15466c11de8538c8acceab51ff31743b0723f2c8a1e9d54de1c06bbf0d088e3"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B01.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B01.blend",
+      "sha256": "7171d89b5c01ba8a913005192cdedf62b87d359528b13ebaa6e2fc3f316d5d07"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B02.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B02.blend",
+      "sha256": "88c08d4ec93c3a7ac5c26d93265c8d628374efaf09e02fb22daccdd75707f530"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Meshy/B02/downloads/model_urls_glb.glb": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Meshy/B02/downloads/model_urls_glb.glb",
+      "sha256": "29d68e25e7fd4293442de5de9c320531e38ccca72b311b6f60911fc824287931"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B03.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B03.blend",
+      "sha256": "8f1045e24e638d8002d65d6abe5deef366091e98545c2747d8b69a229ed6884f"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B04.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B04.blend",
+      "sha256": "3c926d15b2969388fc802e9ae971a754bf15d44cae5b42fb9e5cdafa088d74ba"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B05.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B05.blend",
+      "sha256": "68e48606bddf12775b6af9952b156a95580d3154c2235207cca283affcb324a4"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B06.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B06.blend",
+      "sha256": "f75c950aae8eff99b8e9c1d742e4dd5b266a75522d16bdc9c1476b335fef7bda"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B07.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B07.blend",
+      "sha256": "79c7d2219a6e646478ab27763aa34ffd81a231f5c71017a90e243ef5c3a49962"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B08.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B08.blend",
+      "sha256": "1cfa5629aa65c0ed7db84a5eebff223a0ca98a0b1cc52f528e89115dc770062d"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/B09.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/B09.blend",
+      "sha256": "fe337b0dc74a748ea26ef0ba6634ef3adfd44eb64578f45630463e45a99720ee"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C01.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C01.blend",
+      "sha256": "8e7936e8d0d642335e05054c85485a037cc5ff70c100638cf58fc447a8ef8d87"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C02.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C02.blend",
+      "sha256": "18c274e1c84cd895697a8e9bdb8dfd9b72bf59c95f223534335e0c083a2f557d"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C03.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C03.blend",
+      "sha256": "cf433506afbd41f9787b43ab67e02ec24e087292697170addd9f58d97c7c778a"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C04.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C04.blend",
+      "sha256": "5e73321772784a8843ad667cb16e3b1ccc7e1bcc28dfff828045a7e6e7d80de2"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C05.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C05.blend",
+      "sha256": "eaa65835316ed0780765871d224e5f9834a9cacd90ce461db602aed3dded3a31"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C06.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C06.blend",
+      "sha256": "1f83cb3cebc6c171c98b83443fe296249fcb3aace9686e4fb92d9c866daffaf9"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Meshy/C06/downloads/model_urls_glb.glb": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Meshy/C06/downloads/model_urls_glb.glb",
+      "sha256": "b970f984345285407eb6bc2f6994d2d1c48dc17e294591c379cf97facae06be7"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C07.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C07.blend",
+      "sha256": "de0515eff537eb57f912940b84b6523fe508c1c2284a39955b2097997d16225f"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C08.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C08.blend",
+      "sha256": "0f7cc44cf5c198e4aabd4fbf86bf6fc36b5db97ec15021ed14476e98d437c304"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Meshy/C08/downloads/model_urls_glb.glb": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Meshy/C08/downloads/model_urls_glb.glb",
+      "sha256": "a459d3a79a86e750c3e92ce744b657c62036137212cf8e2c6dd77db10c568cd4"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C09.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C09.blend",
+      "sha256": "cfbf124c9833f4e5f361c9731c7487a584104b145719c97d649d6e9b41c3e270"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C10.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C10.blend",
+      "sha256": "504c7fb6c0cacc5b41321056d325d7a67028243d4c4834ac4edf08066b5a8bf1"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/C11.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/C11.blend",
+      "sha256": "902e91beea090364de51feb8efda09f7451c4bed486beda40296655c350c3f4c"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D01.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D01.blend",
+      "sha256": "d3ae208c6627d6ed437426b302fd425e4fefa936be8c495d49a070bdf838936e"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D02.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D02.blend",
+      "sha256": "73e048f57466d74f03a934b9b7ba2cfb291e65b7a43a78d28315650abf5e6006"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D03.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D03.blend",
+      "sha256": "625bb70580c46e261049f9e0f342795d8d1216ab73885b4c51a467515c2d9c22"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D04.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D04.blend",
+      "sha256": "4a6fe63d2095f7c7d34920c0dc8ca3af605a2327661935db57d9a834cbeed73c"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Meshy/D04/downloads/model_urls_glb.glb": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Meshy/D04/downloads/model_urls_glb.glb",
+      "sha256": "7ba22320e0dfc3d89dd28fc32187bcdc2b8a988383555028037f1f17237f3135"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D05.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D05.blend",
+      "sha256": "dc565fe85f4dfb733e32de52c69ec8553e96bf9ff66ac9e401db6e4d2377ce00"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D06.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D06.blend",
+      "sha256": "b6086f4239da2e393e40aab72f7f8a40eb1ca26f7260bf2ffd8caed893bd5bce"
+    },
+    "SourceAssets/HillsVillageWindmill/ComponentsR2/Masters/D07.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill/ComponentsR2/Masters/D07.blend",
+      "sha256": "5d8e9747d5a8bb09a6cef6219235e8ff2333851c51b486154892b636aa3c5852"
+    }
+  },
+  "entry": "Tools/WorldGeneration/VillageWindmill/export_game_meshes.py"
+}

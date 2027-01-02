@@ -1,0 +1,127 @@
+diff --git a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+--- a/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
++++ b/Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp
+@@ -463,6 +463,8 @@
+ 	TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TreasureVault/Meshes/SM_CAV_TreasureVault_DebrisChunk_02.SM_CAV_TreasureVault_DebrisChunk_02"),
+ 	TEXT("/Game/ForestPathStudy/VillageRegion/QuarryCavern/TreasureVault/Meshes/SM_CAV_TreasureVault_DebrisChunk_03.SM_CAV_TreasureVault_DebrisChunk_03"),
+ };
++constexpr TCHAR TreasureVaultFireImpactPath[] =
++	TEXT("/Game/Skills/Fireball/ImpactRealistic20260914/NS_FireballImpactRealistic.NS_FireballImpactRealistic");
+ constexpr TCHAR TreasureVaultRockShatterSfxPath[] =
+ 	TEXT("/Game/Monsters/MineZombies/BlueCrystalResearcher/Audio/S_CrystalResearcher_ResonancePulse.S_CrystalResearcher_ResonancePulse");
+ constexpr double TreasureVaultMineStrBaseRatePct = DungeonCheckTierHardBasePct;
+@@ -581,6 +583,10 @@
+ 	TEXT("/Game/Dungeons/HedgeMaze/BriarGallowsAltar/Meshes/SM_HM_BGA_MithrilCasket_Lid.SM_HM_BGA_MithrilCasket_Lid");
+ constexpr TCHAR BriarBloodPoolMeshPath[] =
+ 	TEXT("/Game/Dungeons/HedgeMaze/BriarGallowsAltar/Meshes/SM_HM_BGA_BloodPool.SM_HM_BGA_BloodPool");
++constexpr TCHAR BriarDirtBurstPath[] =
++	TEXT("/Game/NiagaraExamples/FX_Explosions/NS_Dirt_Explosion_Small.NS_Dirt_Explosion_Small");
++constexpr TCHAR BriarBlackMistPath[] =
++	TEXT("/Game/Monsters/HundredEyedSlag/BlackMistV17/NS_SlagBlackMist.NS_SlagBlackMist");
+ constexpr TCHAR BriarIronGateSfxPath[] =
+ 	TEXT("/Game/WorldGeneration/TemperateHills/VillageDefenses/GateAudio/S_VillageIronGate.S_VillageIronGate");
+ // Exact Blender V2 -> UE 5.8 local anchors (relative to SM_HM_BGA_PlinthGallows; front faces +Y_local, rotated -90 Yaw to face Actor +X)
+@@ -5402,8 +5408,8 @@
+ 			BriarBurstNiagaraComps.Add(NC);
+ 		}
+ 	};
+-	SpawnTrackedNiagara(TEXT("/Game/NiagaraExamples/FX_Explosions/NS_Dirt_Explosion_Small.NS_Dirt_Explosion_Small"), WorldOrigin, FVector(0.55f), TEXT("BriarBoneDirtBurst"));
+-	SpawnTrackedNiagara(TEXT("/Game/Monsters/HundredEyedSlag/BlackMistV17/NS_SlagBlackMist.NS_SlagBlackMist"), WorldOrigin + FVector(0.f, 0.f, 6.f), FVector(0.46f), TEXT("BriarSoulAshMist"));
++	SpawnTrackedNiagara(BriarDirtBurstPath, WorldOrigin, FVector(0.55f), TEXT("BriarBoneDirtBurst"));
++	SpawnTrackedNiagara(BriarBlackMistPath, WorldOrigin + FVector(0.f, 0.f, 6.f), FVector(0.46f), TEXT("BriarSoulAshMist"));
+ 
+ 	// Subtle nearby concussion camera shake for local players witnessing the skeleton explode
+ 	constexpr float ShatterShakeRange = 950.f;
+@@ -9402,34 +9408,43 @@
+ 		return;
+ 	}
+ 	const FVector HollowWorld = GetActorLocation() + FVector(0.f, 0.f, 52.f);
++	const auto SpawnBurst = [World, HollowWorld](const TCHAR* Path, float Scale)
++	{
++		if (UNiagaraSystem* System = LoadObject<UNiagaraSystem>(nullptr, Path))
++		{
++			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, System, HollowWorld, FRotator::ZeroRotator, FVector(Scale), true, true);
++		}
++	};
++	const auto SpawnMist = [World, HollowWorld](float Scale)
++	{
++		UNiagaraSystem* Mist = LoadObject<UNiagaraSystem>(nullptr, BriarBlackMistPath);
++		if (!Mist) return;
++		// SlagRollingSoot loops and sizes its sprites from User.Radius. Limit emission to the leaf burst.
++		if (UNiagaraComponent* FX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
++			World, Mist, HollowWorld, FRotator::ZeroRotator, FVector(Scale), true, false, ENCPoolMethod::None))
++		{
++			FX->SetVariableFloat(TEXT("User.Radius"), 80.f);
++			FX->Activate(true);
++			FTimerHandle StopSmoke;
++			World->GetTimerManager().SetTimer(StopSmoke, FTimerDelegate::CreateWeakLambda(FX, [FX]()
++			{
++				FX->Deactivate();
++			}), 0.75f, false);
++		}
++	};
+ 	if (ActionKind == 1)
+ 	{
+-		if (UNiagaraSystem* DustSys = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, TEXT("/Game/VFX/Impact/NS_Dirt_Explosion_Small.NS_Dirt_Explosion_Small"))))
+-		{
+-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, DustSys, HollowWorld, FRotator::ZeroRotator, FVector(1.35f), true, true);
+-		}
++		SpawnBurst(BriarDirtBurstPath, 1.35f);
+ 	}
+ 	else if (ActionKind == 2)
+ 	{
+-		if (UNiagaraSystem* SmokeSys = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, TEXT("/Game/VFX/Impact/NS_SlagBlackMist.NS_SlagBlackMist"))))
+-		{
+-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, SmokeSys, HollowWorld, FRotator::ZeroRotator, FVector(1.45f), true, true);
+-		}
+-		if (UNiagaraSystem* SparkSys = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, TEXT("/Game/VFX/Impact/NS_Spark_Burst.NS_Spark_Burst"))))
+-		{
+-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, SparkSys, HollowWorld, FRotator::ZeroRotator, FVector(1.6f), true, true);
+-		}
++		SpawnMist(1.45f);
++		SpawnBurst(ThrowableAssets::NiagaraSparkBurst, 1.6f);
+ 	}
+ 	else if (ActionKind == 3)
+ 	{
+-		if (UNiagaraSystem* MistSys = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, TEXT("/Game/VFX/Impact/NS_SlagBlackMist.NS_SlagBlackMist"))))
+-		{
+-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, MistSys, HollowWorld, FRotator::ZeroRotator, FVector(1.55f), true, true);
+-		}
+-		if (UNiagaraSystem* DustSys = Cast<UNiagaraSystem>(StaticLoadObject(UNiagaraSystem::StaticClass(), nullptr, TEXT("/Game/VFX/Impact/NS_Dirt_Explosion_Small.NS_Dirt_Explosion_Small"))))
+-		{
+-			UNiagaraFunctionLibrary::SpawnSystemAtLocation(World, DustSys, HollowWorld, FRotator::ZeroRotator, FVector(1.5f), true, true);
+-		}
++		SpawnMist(1.55f);
++		SpawnBurst(BriarDirtBurstPath, 1.5f);
+ 	}
+ }
+ 
+@@ -9946,9 +9961,25 @@
+ 	// Fiery magic burst or limestone shatter audio & tactile camera shake!
+ 	if (bFireMagic)
+ 	{
+-		if (UParticleSystem* FirePS = LoadObject<UParticleSystem>(nullptr, TEXT("/Game/Skills/Fireball/P_FireballImpact.P_FireballImpact")))
+-		{
+-			UGameplayStatics::SpawnEmitterAtLocation(World, FirePS, WallCenter - Fwd * 24.f, FRotator::ZeroRotator, FVector(2.2f), true, EPSCPoolMethod::AutoRelease);
++		if (UNiagaraSystem* FireImpact = LoadObject<UNiagaraSystem>(nullptr, TreasureVaultFireImpactPath))
++		{
++			// Keep the vault's 2.2x burst with the same Niagara calibration as FPSFireballProjectile.
++			constexpr float BurstScale = 2.2f;
++			constexpr float CombustionScale = 0.765f;
++			const FRotator Rotation = FRotationMatrix::MakeFromZ(-Fwd).Rotator();
++			if (UNiagaraComponent* FX = UNiagaraFunctionLibrary::SpawnSystemAtLocation(
++				World, FireImpact, WallCenter - Fwd * 24.f, Rotation, FVector(BurstScale * CombustionScale),
++				true, false, ENCPoolMethod::AutoRelease))
++			{
++				FX->SetVariableFloat(TEXT("User.SurfaceHit"), 1.f);
++				FX->SetVariableVec3(TEXT("User.LocalUp"), Rotation.UnrotateVector(FVector::UpVector));
++				FX->SetVariableFloat(TEXT("User.ImpactGrowth"), BurstScale - 1.f);
++				if (UFluidPresentationSubsystem* Budget = World->GetSubsystem<UFluidPresentationSubsystem>())
++				{
++					Budget->ConfigureSmoke(FX, 9, false);
++				}
++				FX->Activate(true);
++			}
+ 		}
+ 	}
+ 	if (USoundBase* ShatterSfx = LoadObject<USoundBase>(nullptr, TreasureVaultRockShatterSfxPath))

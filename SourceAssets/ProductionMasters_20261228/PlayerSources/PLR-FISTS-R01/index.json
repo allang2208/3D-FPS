@@ -1,0 +1,29 @@
+{
+  "id": "PLR-FISTS-R01",
+  "inputs": {
+    "SourceAssets/ApprenticeStaff20260927/RightCarryV14/full-pose.json": "e88ef8bd5dca35730c6b85d5dbf0546c83b9f36900e87bda371f26a089133e46",
+    "SourceAssets/ApprenticeStaff20260927/LeftGaitV16/left-gait.json": "b94490a61cd725faaf5a1c1e8d72dc78e1b2ac7b8f3b934baf7720df6bee4438",
+    "SourceAssets/ModularOutfit20260924/OriginalShapeBareM4/BareUpperArmsV6/M4_bare_shape.json": "f5e915ddac05c38ba2b5e09362104068ce66a5b8bd60c951c6ffd8015cfa562f",
+    "SourceAssets/StaffQuickCombat20261001/FixV2/fit_v7_fist.py": "2477d55a22e3e38f7234aedf9c75b095c6c2541394d6000bb91b22e3c13b4ae9",
+    "SourceAssets/StaffQuickCombat20261001/FixV2/fist-profile-v2.json": "c28dc26cc61c3c1656d30ac16efed62e1291584746c725fe035582f495716bd1",
+    "SourceAssets/StaffQuickCombat20261001/full-pose.json": "3c24b1013f5255cb7a1c7986dc1918c722ca2b4836a7ef925ca024466619304e",
+    "SourceAssets/UnarmedIdle20261001/author_idle.py": "9551e252f75fb41404676793aa3c05d6257194e9d2680a17a5486c8307368c0b",
+    "SourceAssets/UnarmedLocomotion20261001/author_locomotion.py": "b2c2b47899d2124d68368a22d03f29a8ca56249aa1a8632ff3b6934ba38d273f",
+    "SourceAssets/UnarmedPunch20261002/author_punch.py": "5b41c5f4b7d5a523d6f5722e4ab31cd7566574738da2a1fd822607fb55eefd16"
+  },
+  "authors": [
+    "SourceAssets/UnarmedIdle20261001/author_idle.py",
+    "SourceAssets/UnarmedLocomotion20261001/author_locomotion.py",
+    "SourceAssets/UnarmedPunch20261002/author_punch.py"
+  ],
+  "outputs": {
+    "Source/FPSGAME/Weapons/Unarmed/UnarmedAuthoredIdle20261001.h": "8884aacb2b1b6d7a66629f32afefb6be94c92cae9a02a5c0b542c14ee73f86a7",
+    "Source/FPSGAME/Weapons/Unarmed/UnarmedAuthoredLocomotion20261001.h": "c059da6fb0eb0068e38abd83650c074b0bc3191acfb039a96935d0bf386f0298",
+    "Source/FPSGAME/Weapons/Unarmed/UnarmedAuthoredPunch20261002.h": "264e8e450f0e306f20bbb65c4f04f0629ca9b2149765740c9211d62f82bdc168",
+    "SourceAssets/UnarmedIdle20261001/full-pose.json": "e9d007ecf6461732bbabc3a8f7ad1af99a1a0901b3a1591ae8284c319bcb51b5",
+    "SourceAssets/UnarmedLocomotion20261001/full-pose.json": "cb7bf0b23c0be62eb059a7646ed84a8baa340005b2078a0fc365e288ce7995b2",
+    "SourceAssets/UnarmedPunch20261002/full-pose.json": "264bed7d7516c55b146a4c9b54cd75b37d56059b1086aacd95f0fc16a365321c",
+    "SourceAssets/UnarmedLocomotion20261001/authored-parameters.json": "a92d5d6dd6fad53b639bada12ab32326e0a4dc417624ccfea548cb3374b08653",
+    "SourceAssets/UnarmedPunch20261002/authored-parameters.json": "765e1d4e6053dc8f95d5db306c7fecf340ce92f019a653307889e03d0ab166c0"
+  }
+}

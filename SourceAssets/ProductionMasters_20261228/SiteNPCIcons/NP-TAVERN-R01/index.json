@@ -1,0 +1,21 @@
+{
+  "id": "NP-TAVERN-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 酒馆老板 · D:/FPS3D/FPSGAME/SourceAssets/VillageTavernKeeper",
+  "sources": [
+    "SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-TAVERN-R01/role.json"
+  ],
+  "rebuild": [
+    "python -B -X utf8 \"Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/reexport.py\" \"SourceAssets/ProductionMasters_20261228/SiteNPCIcons/NP-TAVERN-R01/role.json\" \"Work/NPRebuild/NP-TAVERN-R01/Model\""
+  ],
+  "activeInputs": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-TAVERN-R01/migration.json",
+  "instructions": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-TAVERN-R01/README.md",
+  "packages": [
+    "/Game/Characters/VillageTavernKeeper/A_TavernKeeper_HandsOnHips",
+    "/Game/Characters/VillageTavernKeeper/A_TavernKeeper_Idle",
+    "/Game/Characters/VillageTavernKeeper/A_TavernKeeper_ListenBard",
+    "/Game/Characters/VillageTavernKeeper/A_TavernKeeper_WarmWelcome",
+    "/Game/Characters/VillageTavernKeeper/A_TavernKeeper_WipeCounter",
+    "/Game/Characters/VillageTavernKeeper/SK_TavernKeeper"
+  ],
+  "retention": "裁缝 R4 仍从旧动作组的 WarmWelcome 和 ListenBard 提取动捕。旧整套动作使用同一体态源、摘要与批量导入配方，保留为成套供体。RigFix 仍使用旧身体、原动作输入。缓存与旧宿主不属于本次制作源。无可独立退役的整套版本。"
+}

@@ -11,7 +11,9 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT.parents[2]/'Saved/DealerInfernalV2/PythonPackages'))
+import os
+if os.getenv('FPSGAME_FONTTOOLS'):
+    sys.path.append(os.environ['FPSGAME_FONTTOOLS'])
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 

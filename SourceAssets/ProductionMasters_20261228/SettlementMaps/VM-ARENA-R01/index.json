@@ -1,0 +1,102 @@
+{
+  "id": "VM-ARENA-R01",
+  "packages": {
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Ceilings.uasset": {
+      "sha": "5140e6aee9188f92cf2205fde57a72744e785b9615d3491dd51a9bcaa6c493cf",
+      "contract": "23e54dee802ce0d012d5a30736f559db1c38bcf4369439479b0fc236b645fb5f"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Columns.uasset": {
+      "sha": "8f4be22fbcdb3d573fe7064d2980201a1e356652558f14ecf6e3d56518455e76",
+      "contract": "68f93a3b4cf35093e143c57c74d38f47b4b1db76a7c70b6c9a1e0b014c4a3547"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_ControlConsoles.uasset": {
+      "sha": "7cfaf2090da8cb05bef1bea86a52f66a8bcd1506556cfd3e97365c6becd65500",
+      "contract": "d8a9d2fdfbd82d94ab6eb563f6699480d9d59dafd7c192131591899e0f5026c9"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Drainage.uasset": {
+      "sha": "7136ac2dddc55b4dc2103e07d7ad9b4532735acae5350e741d7b95858c7161d3",
+      "contract": "dd7d9a8798bd6b00b41b5699a3d20ae8e95665c07ccab5eb93a4295593c35fbd"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_DropLandings.uasset": {
+      "sha": "13b9e5816f2ebca9d667927beaf9cf34e2c2dfb2a0f91052ed3e28769a5b5d9f",
+      "contract": "c9e52b63909b86e2d58c0152a527a4d6be1ae58777964237f71cd7341e966631"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Fixtures.uasset": {
+      "sha": "6759204f86f1eac95f89be97f37c7acb4a46ddc05030bf854836b1ededa93218",
+      "contract": "ed9a4bee1666582208900d95a3a30497f8dcaa8b9f7277823ac44c8ddf15ff4a"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_FloorDetails.uasset": {
+      "sha": "053638307078d33fd8e8925f495c1c3ef2b67a701570028fbf38f97df3ddc218",
+      "contract": "4327e041261b9e24d68d8b18f14d015cf3f6351d569fcca9d0866ac30aa1f29d"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Floors.uasset": {
+      "sha": "9b9bc8a6267ef17e7185fa96008dc5d4ed6674b9b74c2b7c69735c9b65a51a1a",
+      "contract": "25d1ad4a6967d31cad3694c1c54b89da83635b5a63b29933f6cd368d8a0ce970"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Frames.uasset": {
+      "sha": "41766380dbcb84d94366c4a0410a8083dd6e391f5029bdfdb2fa1a95e7edfae3",
+      "contract": "7e6cd95652cfb093cfecc7a467581b0599188e2bd5d5f0e770abc6b936c7b8fe"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_GalleryDeck.uasset": {
+      "sha": "c6d86cb7460f1768e19f003dd7e81b6be41baaa3022119dff47b7de6b002160e",
+      "contract": "c64a82bce0d569aeab4b73981bad08893be0d7b54c69a1e938e96470dff75714"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_GalleryFrames.uasset": {
+      "sha": "5fd251c968980c88fe0dc553fd598b9cfd0bdf78c5be0f909732e79c90c8a7fd",
+      "contract": "2a593a6c5b7d3f4c3ad9a43fe54e27aff3919558738174a9c68fb05b3f1fe6c5"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_GalleryRails.uasset": {
+      "sha": "0648ad780dbca75f7c0596f4ca7293da7d14e09f1705f83bdae8792049f73b34",
+      "contract": "5b0a3a5f6c82e8ce8c85cc2be8c088960a54b1e534c719c8c162df5c8d482c1d"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Gantry.uasset": {
+      "sha": "7e4fd7823d0082384bacb32d7e6542a8ef26281b49098149bc29646807896f9b",
+      "contract": "f007c426ea4e4df02e10f3f564fd07dd9e87faebac441f8c9d4fe9a7ee9ba397"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_MachineBases.uasset": {
+      "sha": "3a992b1663bd37e4b3dd9f2c1f7c2648380c8bff6badacd57e5aa9a22d76afa6",
+      "contract": "aab3a48e224e29bf04e0dc976be476fb7dca254efefd80b8e23ceecfcc53ac8a"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_MainRotor.uasset": {
+      "sha": "8b9f056d75b26f4f6a19132376ee2d21027f7b4e15beccea5731042dcb27e32c",
+      "contract": "e44e7e12126e21e595279a7e8cb608b40776c83b331bd32bc25b43643ef57e42"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_PumpShieldEast.uasset": {
+      "sha": "0d090a08b69e282bcd2b6c98601555f6d03ca4c4d85118e605bd136646bab10c",
+      "contract": "9a291d66fdca98978c63426cab5c5ffc0aa6442f1f3906a7485aef7e6a302fe5"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_PumpShieldWest.uasset": {
+      "sha": "209a070350755bd1dac7d9a7aff4fcb0774eca9de3f3ba3057c8f5214cb3a9b8",
+      "contract": "d81c0477e4e7c8edece2c6c2eb7288950fdf4a48376341b9ca3a4158a74ac515"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_RoofTrusses.uasset": {
+      "sha": "5e975f3121eccd7e8fb3ef309483b98ce7c47567c0fd066bf91ad333d7e1f74d",
+      "contract": "908197ebc359d9f56243de27e60e43e4c19a473142a5fe78d6706040701af837"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Services.uasset": {
+      "sha": "3fe397ad3a529953a9b87d06ccbcb25901f03f142e92cbbc842825c30dddac7d",
+      "contract": "9cc65d96c47e9909553c948cb768ab24c56b17f897c0aaddb15c85592d8abcee"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Shell.uasset": {
+      "sha": "e7cdfb3e90e5cd8a4e83a8fc81c44e6a4206f27e415377e0c41977a3d38b6623",
+      "contract": "8e7395b7d76b126257e317e5e5b347ee993cbb49d1675dc593220cec858b5505"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_StairEast.uasset": {
+      "sha": "2609d03575b9820def799bc9c268357d386150bf8c48a0dc8c6bd343512df402",
+      "contract": "7ce99634dd460bad536cb6232fa9e5f3739780adb18085adde17cfa99cacee40"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_StairWest.uasset": {
+      "sha": "564b047033d395f7fb62968fedf4df1273a8708f9cff714c04369c7d89798515",
+      "contract": "6ae224f22243b1e974621dbc10503ef86ddd41d6e34e4bd150a2eea5a8df9486"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_Tiles.uasset": {
+      "sha": "5ad98c278e4e8abe3207b44cd680f2a565cd45a00fa6f0dd3bb422d48a2738f0",
+      "contract": "ee9f5a43016f4bf0c93ce1f3a1f00c3d55900e660837e78d0fdc04ce0b97d0f2"
+    },
+    "Dungeons/HeQueArena20261022/Meshes/SM_RS_BossPumpHall_WallServices.uasset": {
+      "sha": "59fc71a4fe65448085484689c08b2c81b9ea76b2043ba2870227380e2d278633",
+      "contract": "7d30b598eea1c31df07e77e52dab42477c1ca372f91f754b656110fb2b7f59a7"
+    }
+  },
+  "excludedLinks": []
+}

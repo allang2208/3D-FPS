@@ -1,0 +1,25 @@
+{
+  "root": "SourceAssets/DungeonStatueSet20260922",
+  "sources": {
+    "Config/statues.json": "30c19c7404d11fea8759acf8852fca5576f631a63d14ca000f165d8109dda44a",
+    "Scripts/prepare_statues.py": "2d33f8ee3172487b86432e6288c800080b83c1c49a4d9acfa1953f40d97fe7ad",
+    "Source/baroque/source/Barockstatue2_C/Barockstatue2_C.mtl": "7b66137621d566cc0f2b389373a8fd965094b7fb73de13a21c68c7e2aba37a15",
+    "Source/baroque/source/Barockstatue2_C/Barockstatue2_C.obj": "ddb599eb31123b68dc6980f31735f8112bada936c246d20682fb9d33b794000e",
+    "Source/baroque/source/Barockstatue2_C/Barockstatue2_C_Barockstatue2_O_Material_u1_v1.png": "9fda9ae2ded142d5ecbd69ce3d43a927e91ffe4def43fb85d4e301a413bf2fb5",
+    "Source/flora/source/Flora_C/Flora_C.mtl": "bfc643226a0408897e1545b15e4172194ad70a634eb416a84be99cc15070dc90",
+    "Source/flora/source/Flora_C/Flora_C.obj": "1678f289267653ccaf2dd42abbae6e2c6fcc1172c4b17a006d12559f1e8a8a09",
+    "Source/flora/source/Flora_C/Flora_C_Flora_O_Material_u1_v1.png": "302d8fd239d3e33dc40322c99a97718e613a52e20c1fc9366eeb2940f5171cab",
+    "Source/magnamater/source/Magna_Mata_C/Magna_Mata_C.mtl": "6e455500bbb25cfb688238f8b457d130067047b9cfed5a067dd8d0d78c7d6771",
+    "Source/magnamater/source/Magna_Mata_C/Magna_Mata_C.obj": "4fa5ad8edbd8af97e58a7c8c7001387345d4adb2199f23b6286aab5607f79428",
+    "Source/magnamater/source/Magna_Mata_C/Magna_Mata_C_Magna_Mata_O_Material_u1_v1.png": "c2c7aba0f336936fd740de88906ce103c9137e9bc19140668f397a8c5d1a741d",
+    "Source/muse/source/Muse_C/Muse_C.mtl": "9a81c1c86732c179358c2b7999841c218844dc19c26c093fdac4b646f96fe3ec",
+    "Source/muse/source/Muse_C/Muse_C.obj": "778a83c7c32015cc1649bb54f3acefc6bfeb5dbf34e20bd230ffad9c126333a8",
+    "Source/muse/source/Muse_C/Muse_C_Muse_O_Material_u1_v1.png": "40462c56693fca5a966885add2ca3eb205465c2cb07b1ee94e7bedf32b502fde",
+    "Source/venus/source/Venus_C/Venus_C.mtl": "36d04365af13cf228fb4b5589d3c6525cd6b936d48cad30f3288b1cc3a6ca549",
+    "Source/venus/source/Venus_C/Venus_C.obj": "e9a77a13f415710b10932f7be760d0381fa951b4fff505b7cbaf9efb3d87b9a6",
+    "Source/venus/source/Venus_C/Venus_C_Venus_O_Material_u1_v1.png": "c17ec9212db70dc771dab6f09d4a59bac6a8ef7447485988db9abe70d4657bb9"
+  },
+  "blender": "E:/Program Files/Blender Foundation/Blender 5.1/blender.exe",
+  "baseline": "Receipts/prepare.json",
+  "catalog": "Content/ColdSteelData/shrines.json"
+}

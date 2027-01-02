@@ -1,0 +1,50 @@
+{
+  "first": [
+    "/Game/Weapons/WeaponSurface/Master/M_WeaponSurface.M_WeaponSurface",
+    "/Game/Weapons/Super90/RearGrips20261012/Materials/M_Super90RearGripSurface.M_Super90RearGripSurface"
+  ],
+  "index": "/Game/Weather/WeaponWetIndex20261017/DA_WeaponWetIndex",
+  "direct": {
+    "/Game/Weapons/ExtMagContinuity20260919/Materials/M_M4_Continuous.M_M4_Continuous": "/Game/Weapons/ExtMagContinuity20260919/Materials/M_M4Wet_Continuous.M_M4Wet_Continuous",
+    "/Game/Weapons/ExtMagContinuity20260919/Materials/M_AKM_Continuous_Graph.M_AKM_Continuous_Graph": "/Game/Weapons/ExtMagContinuity20260919/Materials/M_AKMWet_Continuous_Graph.M_AKMWet_Continuous_Graph",
+    "/Game/Weapons/ASH12/ExtendedMagazine20260919/Materials/M_ASH12_Continuous_Graph.M_ASH12_Continuous_Graph": "/Game/Weapons/ASH12/ExtendedMagazine20260919/Materials/M_ASH12Wet_Continuous_Graph.M_ASH12Wet_Continuous_Graph"
+  },
+  "authorOnly": {
+    "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock": "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock_Wet.M_VKT68S_Stock_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal.M_PKM26_ReceiverMetal": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal_Wet.M_PKM26_ReceiverMetal_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_WoodBakelite.M_PKM26_WoodBakelite": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_WoodBakelite_Wet.M_PKM26_WoodBakelite_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_AmmoBox4BO.M_PKM26_AmmoBox4BO": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_AmmoBox4BO_Wet.M_PKM26_AmmoBox4BO_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_Bipod.M_PKM26_Bipod": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_Bipod_Wet.M_PKM26_Bipod_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CaseLacquer.M_PKM26_CaseLacquer": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CaseLacquer_Wet.M_PKM26_CaseLacquer_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CopperJacket.M_PKM26_CopperJacket": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CopperJacket_Wet.M_PKM26_CopperJacket_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltLink.M_PKM26_BeltLink": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltLink_Wet.M_PKM26_BeltLink_Wet",
+    "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltRim.M_PKM26_BeltRim": "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltRim_Wet.M_PKM26_BeltRim_Wet",
+    "/Game/Weapons/PSO1Refined_20261223/Materials/M_PSO1_Refined_Shell.M_PSO1_Refined_Shell": "/Game/Weapons/PSO1Refined_20261223/Materials/M_PSO1_Refined_Shell_Wet.M_PSO1_Refined_Shell_Wet",
+    "/Game/Weapons/PSO1Refined_20261223/Materials/M_PSO1_Refined_Ocular.M_PSO1_Refined_Ocular": "/Game/Weapons/PSO1Refined_20261223/Materials/M_PSO1_Refined_Ocular_Wet.M_PSO1_Refined_Ocular_Wet"
+  },
+  "routeDigest": "924136b95a24372196eb8de03804a5b60f39ea209ad1d66923affde19977dbda",
+  "planDigest": "be5ffa5a0a95ec4b736ff1600ac908677059c0d0b1c25029d9aeae8f82cfaa34",
+  "presets": {
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_AnodizedAluminum": 2.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_BluedSteel": 1.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_PolishedSteel": 1.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanSatinSteel": 1.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanAnodized": 2.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanPolishedSteel": 1.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_Polymer": 3.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_Rubber": 4.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_Bakelite": 3.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_MattePolymer": 3.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_MatteCoated": 2.0,
+    "/Game/Weapons/WeaponSurface/Presets/MI_WS_CleanPolymer": 3.0
+  },
+  "shaderBindings": {
+    "/Game/Weather/NaturalV2/M_ScreenEdgeRain": "SourceAssets/WeatherNatural20260912/ScreenEdgeRain.hlsl",
+    "/Game/Weather/RainVisibility/M_ReadableRain": "SourceAssets/RainVisibility20260912/RainStreak.hlsl",
+    "/Game/Weather/RainVisibility/M_SparsePuddles": "SourceAssets/RainVisibility20260912/RunoffR1.ush",
+    "dynamic_beads": "SourceAssets/WeatherUpgrade20261017/RainBeadsV2.hlsl",
+    "dynamic_film": "SourceAssets/WeatherUpgrade20261017/RainFilmV2.hlsl",
+    "NaturalV2_weapon_beads": "SourceAssets/WeatherNatural20260912/WeaponBeads.hlsl"
+  },
+  "nativeWeapon": "Tools/Weapons/WeaponWetnessCoverage_20261227/step1_inject_weapon_wetness_ue5.py"
+}

@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "HM02",
+  "definition": "ue_runebound_warhammer",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Heavy/HM02.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/HM02/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "2f6503d7ed5a275d9b0dd6f2d32e9a83fbe2efb4e968deccf1c6d750432dfa97",
+  "result": "2a2da1429af3e675ee432a41bfdbf7d288e0f4963c768aa7968df47b9022fd1b",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME HM02",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/HM02/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME HM02"
+}

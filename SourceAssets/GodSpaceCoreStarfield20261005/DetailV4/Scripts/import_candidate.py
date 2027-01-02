@@ -1,7 +1,22 @@
 """Build isolated candidate packages. Never save the production map or shared materials."""
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
+from datetime import datetime as _Date, timezone as _Zone
+_audit = _project / 'Work/HBA-CORE-R01' / _Date.now(_Zone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u,json,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
+# Geometry and material packages retain V4 names. Sphere code is the V5 same-pin patch.
+_shader = (ROOT / 'Shaders/Starfield.hlsl').read_bytes()
+_sphere = ROOT / 'EnginePatches/V5SphereOnly20261005/sphere_only_apply_receipt.json'
+if hashlib.sha256(_shader).hexdigest() != json.loads(_sphere.read_bytes())['hlsl_sha256']:
+    raise RuntimeError('Sphere code differs from the approved V5 receipt')
 OUT=ROOT/'Authored';DEST='/Game/Props/GodSpaceCoreStarfield20261005/DetailV4';A=u.AssetToolsHelpers.get_asset_tools();E=u.EditorAssetLibrary;L=u.MaterialEditingLibrary
 assert not u.get_editor_subsystem(u.UnrealEditorSubsystem).get_game_world()
 assert '-CoreDetailV4Authoring' in u.SystemLibrary.get_command_line(),'Use only a dedicated, conflict-free authoring session; never an existing foreign editor'
@@ -57,9 +72,13 @@ def compile_save(m):
     assert not errors,errors
     E.set_metadata_tag(m,'CoreStarfieldMaterialComplete','V1');save(m)
 star,new=start('M_CoreStarfield_V4')
+if not new:
+    _nodes = [node for node in L.get_material_expressions(star) if isinstance(node, u.MaterialExpressionCustom)]
+    if not any(node.get_editor_property('code').replace('\r\n', '\n').strip() == _shader.decode('utf8').replace('\r\n', '\n').strip() for node in _nodes):
+        raise RuntimeError('Existing material has a different shader. Preserve it and reconcile before authoring.')
 if new:
     star.set_editor_property('shading_model',u.MaterialShadingModel.MSM_UNLIT)
-    custom=node(star,u.MaterialExpressionCustom,code=(ROOT/'Shaders/Starfield.hlsl').read_text(),output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,description='Seam-safe opaque interior starfield')
+    custom=node(star,u.MaterialExpressionCustom,code=_shader.decode('utf-8'),output_type=u.CustomMaterialOutputType.CMOT_FLOAT3,description='Seam-safe opaque interior starfield')
     names=['Tex','Stars','Detail','P','C','V','Strength','StarStrength','Depth','Rim','DetailStrength'];inputs=[]
     for name in names:
         item=u.CustomInput();item.set_editor_property('input_name',name);inputs.append(item)
@@ -121,4 +140,4 @@ if not mesh or E.get_metadata_tag(mesh,'CoreStarfieldSource')!=sig:
     mesh.set_editor_property('positive_bounds_extension',u.Vector(*[max(0,getattr(ohi,k)-getattr(high,k)) for k in ['x','y','z']]))
     E.set_metadata_tag(mesh,'CoreStarfieldSource',sig);save(mesh)
 receipt.update(candidate_mesh=mesh.get_path_name(),bounds=str(mesh.get_bounds()),materials={k:v.get_path_name() for k,v in materials.items()},texture_sizes={k:[t.blueprint_get_size_x(),t.blueprint_get_size_y()] for k,t in textures.items()},production_mesh_modified=False,source_sha256=sig)
-(ROOT/'Receipts').mkdir(exist_ok=True);(ROOT/'Receipts/candidate_import.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt))
+(ROOT/'Receipts').mkdir(exist_ok=True);(_audit/'candidate_import.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt))

@@ -1,0 +1,838 @@
+{
+  "id": "WRT-MAIL-R01",
+  "name": "装备资料 · 锁子甲与内衬",
+  "count": 138,
+  "logicalBytes": 1511321370,
+  "members": [
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/A762.json",
+      "sha256": "42bf55148c33d0d87d9545a886f508bb2b25ef6240d48f677058a95899b6c9a8",
+      "bytes": 29621237
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/AKM.json",
+      "sha256": "91dd15ddd871a79b29582179d6e52ce453aad3cec5e3c4131f3939f15bcd2581",
+      "bytes": 29622811
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/ASH12.json",
+      "sha256": "82bbe5e0ba3da0bd3b4b7587112f5a1b21937ded9ffda7f1784be8bf2ea33530",
+      "bytes": 29643844
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/Axe.json",
+      "sha256": "7dba47ac98dca2ed2cd505ed821fb31d5ff66b4006437e612876aef0df7d388b",
+      "bytes": 29621260
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/Body.json",
+      "sha256": "b3f8b545b3d4f1a64a59d3e1a15252a99ba527fcb34df1e5d366468b29346b37",
+      "bytes": 25944579
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/Bow.json",
+      "sha256": "6118725af2aecaa2de32f46a15d060facb63ba665f8e20447f939c28dccebd76",
+      "bytes": 29585616
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/DW715.json",
+      "sha256": "42add8a8a88c8edd9a5a7c7fbdb2bc21cd1f27f4e7a01458568c9a3f5e80baae",
+      "bytes": 29636709
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/DW715_l.json",
+      "sha256": "464bf2f0af539482ac9e7119304497cdc3855e4a1e1b6f365754fe1398f87a16",
+      "bytes": 14825169
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/DW715_r.json",
+      "sha256": "7f00aef147092a5b456d7d082d8d1a77882fdd88935e5dfe160f8d536d495044",
+      "bytes": 14819306
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/FrostArms.json",
+      "sha256": "67e3748f29fb0d60bc80acccd1044f92f14779f13aba9d83b40e212559305912",
+      "bytes": 29622473
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/FrostSword.json",
+      "sha256": "5b495f6a7cec1bb01a39c97f459398b5f25999699937fadcf0ce997d47cbcdc0",
+      "bytes": 29622480
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/M16.json",
+      "sha256": "341d666bc64f214b963d3fcc5bd701c25985e3c70927f0a2fc16cf6d7a82b601",
+      "bytes": 29652500
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/M1911.json",
+      "sha256": "63cea19c651fce913d74516cf99c559ab50b7b4cbaad8f3521f0f29ac35db5c7",
+      "bytes": 29627554
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/M1911_l.json",
+      "sha256": "9ca1cf596c604358b74d75b92304d78d5cc30884cbd6c9edfdd205a674e9a6e6",
+      "bytes": 14816014
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/M1911_r.json",
+      "sha256": "512091ec7ef6f7f1bf4c440b7cabae9546340bfaf75d30aeebcf41eaa9f0359f",
+      "bytes": 14810151
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/M4.json",
+      "sha256": "11723658264b969d61b3dec2db78106e632bbcd0f7f4ee1ef3de01dbc4a3968c",
+      "bytes": 29623539
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/Pickaxe.json",
+      "sha256": "56bebcb73590907f0ea7c477c73ee824d2ce07f9e93e11e3bf141bde7dc9b9a8",
+      "bytes": 29621297
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/PKM.json",
+      "sha256": "1896ef2467364bb85d3b9678aaea3c62e56585d5b5c5d28b685cfa9fb38a3d39",
+      "bytes": 29707774
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/QBZ191.json",
+      "sha256": "dde77f9fae7a4295df2e7174d9b8a4a80aa78e0a304b0341b449dc999657ae5f",
+      "bytes": 29622842
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/RuneSword.json",
+      "sha256": "f125f3b67d02cb8a0702421fb244202fdb71c3b1ec8da02bbda2151d6069e6a3",
+      "bytes": 29622473
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/SVD.json",
+      "sha256": "c09c3df91214431f00ada4f5104fa447320311ae8b31d3c3fa8cb8453d269b1e",
+      "bytes": 29621677
+    },
+    {
+      "root": 440,
+      "relative": "SourceAssets/ChainmailInterlace20260929/Authored/Traversal.json",
+      "sha256": "b05cd5de3325fd40f5a85b6e11c6f223c5561b1878063ff5ffd7e31e1b8bd0ab",
+      "bytes": 29622853
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_edits.json",
+      "sha256": "9f0ae9ce138982e28b7f5b8d7a21131355e3046d46abf17d08bdde4c4bd496d6",
+      "bytes": 4115752
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_fitted.json",
+      "sha256": "ea74b7ec2c05849f9c6325b660bf1edb1ee5afd6fdf4b42d390e84cfcaf00f1f",
+      "bytes": 5494407
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_poses.json",
+      "sha256": "449b3bff9a2dda97dedc68ca60ea4e7222f88222e414d003692159a113cedbcf",
+      "bytes": 9759261
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_saved.json",
+      "sha256": "6e75baa5497daf27594f731ce8e1dd729d50289b58ff7e96404fcdfdf520654e",
+      "bytes": 5492886
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_shirt.json",
+      "sha256": "ee0a617a14b0a0b52cd2f283935cc8548d36773360491e7388a3d694be7103b7",
+      "bytes": 5632519
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/A762_skin.json",
+      "sha256": "985e74c88a9449726711feb4cf9a02bf11f58f10eb0030a83fe35d83e9c78afd",
+      "bytes": 4348477
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_edits.json",
+      "sha256": "9f977db2bc46a65acb854743c0f786743ab7e97f668db4dae1d33d74a11a51b0",
+      "bytes": 4115453
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_fitted.json",
+      "sha256": "5513c956ddbe3e9eed875dfe2e28fda2eaa27d319a42573d80a3695f8d0c5c04",
+      "bytes": 5494171
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_poses.json",
+      "sha256": "e7e7aca3ca12a497ef4ae9180f07ffa7553e3b207bfb1a53b668106fc1b46f72",
+      "bytes": 22460410
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_saved.json",
+      "sha256": "8a16161a08c0633bb48b366825b3370e4f65e47e19898daafba8dfeb0f416231",
+      "bytes": 5493005
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_shirt.json",
+      "sha256": "a1b8f9545e6f5c4b9ef9353852d12ec4efdb5ec72f45df6ddf889c09b996b695",
+      "bytes": 5632582
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/AKM_skin.json",
+      "sha256": "119c55c43e1f05d0dec26d5587fd2f583c8ffd7675f9155afb213d3644a3d05f",
+      "bytes": 4348581
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_edits.json",
+      "sha256": "9505cb56505484b01039eee78cd4866d64be42427ba79587dc197ebb28b1887e",
+      "bytes": 5578541
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_fitted.json",
+      "sha256": "d932359bd5a0250f11562863ec59ae4ed2b1f2c32ed6e5ce2326ba26ca344516",
+      "bytes": 5575862
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_poses.json",
+      "sha256": "578e450d6ef0c0c298e3de44161f77c9ab5c34363c998229a223bedc02d75869",
+      "bytes": 3710079
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_saved.json",
+      "sha256": "224d52427de99ceff27b4c55fefa86509874f8097295223a59ac746b72e3a8b9",
+      "bytes": 5567731
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_shirt.json",
+      "sha256": "f2cb986407e741cbfccedb5a88a8193948db446b1bdbbe1d545d9a0005b34d88",
+      "bytes": 5638499
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/ASH12_skin.json",
+      "sha256": "fd656065d34382790b3550f2f13d7bf37d60ee26cd5385f4af2943c854dc3864",
+      "bytes": 4348114
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_edits.json",
+      "sha256": "9f977db2bc46a65acb854743c0f786743ab7e97f668db4dae1d33d74a11a51b0",
+      "bytes": 4115453
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_fitted.json",
+      "sha256": "b5740996ea616235aba9cdfac4c223d422650ee4467f9a3a0aefdd127455911c",
+      "bytes": 5499584
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_edits.json",
+      "sha256": "3576f1e3f898f7cbb12dd929432114d7c4e800a596ea0fe5d2a399020c3e6134",
+      "bytes": 2051387
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_fitted.json",
+      "sha256": "f226a7ebc31d7b2f90101fa2ae62fbefdf675c5cdc3f842486e22abc13729fb0",
+      "bytes": 2735859
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_poses.json",
+      "sha256": "14a0bffdc75c4a57f4452076cff86c351a73c8b47cc4bae7dd92777240946baa",
+      "bytes": 6581429
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_saved.json",
+      "sha256": "23ba0c89d024ec5d254f36951482134681678df22bf7129657e59501110e0380",
+      "bytes": 2735312
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_shirt.json",
+      "sha256": "3c858214aaa92298783aed1cfe2872a249560a3075137f5b9c00e5fa17ca9943",
+      "bytes": 2806072
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_l_skin.json",
+      "sha256": "56cbd253d1e09221fac33fbed0d3fb11d2c977a86c9c51cc218ad74dfcd135ee",
+      "bytes": 2165853
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_poses.json",
+      "sha256": "def37351f43573de3d11e1688aa2d4d74b5ba1d7603102576f4b87eb7de8134a",
+      "bytes": 12444049
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_edits.json",
+      "sha256": "0c9896cec819b20612bdc3a7d2a20a729937d4781730fdfc323aa2389f6dbb5d",
+      "bytes": 2053328
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_fitted.json",
+      "sha256": "16247e6ae32b3004340040f0ffed03b9e10708dfc6c7e0713f2097136462b9e6",
+      "bytes": 2728100
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_poses.json",
+      "sha256": "3f8de28b86b0ee2e2941b628c14d3830eb8981428e86846b8cf64a9f0ab179f7",
+      "bytes": 6581773
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_saved.json",
+      "sha256": "1bf6fe7ab2d2801b7e5b96596fcbcb128ee731fc6b573b9d7f2ab105ed4d53bb",
+      "bytes": 2727482
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_shirt.json",
+      "sha256": "92130047c2a981c9b4270df42cb802fe1c9ac899cd1ce2819a26f54b4c74dc9b",
+      "bytes": 2796298
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_r_skin.json",
+      "sha256": "db3d0529a26b356916ed423ae042d7b48f975ebd5bdee80697c557b61ee6d05b",
+      "bytes": 2155811
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_saved.json",
+      "sha256": "98ed7b8666c19c74d98893ebdbc03992d48fa7a3f8707b1bd31310ee6067be71",
+      "bytes": 5498418
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_shirt.json",
+      "sha256": "43411ee600695ab4ba21ef2057d74d905686682c10887f0c3a48f937d12ec9ab",
+      "bytes": 5637995
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/DW715_skin.json",
+      "sha256": "522d8cf79f5e3bf9841ab7316a24ed15c1b64d3cd20e44e72543294887e2ff72",
+      "bytes": 4353994
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_edits.json",
+      "sha256": "5017e2f5851226dffc344ff5059d86e964613252631c31c2b7d47888507ee2fa",
+      "bytes": 3257654
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_fitted.json",
+      "sha256": "fb6a3c7c2b28deb911739c368f62aefedcdeaeba6e6b72cb38226e2241e1f355",
+      "bytes": 4910136
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_poses.json",
+      "sha256": "6ac06c0ee5d7ed272c2cf98a183f21da779cf65625d842e02e1249bc9bb806e8",
+      "bytes": 12627724
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_saved.json",
+      "sha256": "b51aa00a45902342a824970cd11b9abcb6bd2793ec0cbfb7c95b06c3d3f48f3e",
+      "bytes": 4908726
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_shirt.json",
+      "sha256": "b9a8a291bd8313ea1afe27f65ff83e46749f173234caadc5db950f20a58c5a21",
+      "bytes": 4610925
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/LMG201_skin.json",
+      "sha256": "e19ba7f6afd9ea3a9812b92c1c654a5e76498d703b8b2dd25d84559eb1897054",
+      "bytes": 4208009
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_edits.json",
+      "sha256": "7502c2b4161fd7a0047c73876174efdd645b20f9933d828f7e6f99b73de7535f",
+      "bytes": 5506144
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_fitted.json",
+      "sha256": "759a7761f2ebc0cc7de7899182e0217100e08ad808f08bb290b1e4c22671fb37",
+      "bytes": 5505142
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_poses.json",
+      "sha256": "1310077e1de07b40aa9757bb109b78a181a9bfbf7db4d109d2d5a5b4e40bab7c",
+      "bytes": 6303712
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_saved.json",
+      "sha256": "2cab9c7095fadf7c97609cd3d3153112a44ef93da00b32b1f52137dd68c92c22",
+      "bytes": 5503967
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_shirt.json",
+      "sha256": "65f382b07dfa4cd75ab1aed2237bdeeab16ed0ba1e9f8f58dd52f01bb046e5de",
+      "bytes": 5643089
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M16_skin.json",
+      "sha256": "4b1885e7d50de063e24a255468000a06c9b4645f809f14510a203f7c08b09782",
+      "bytes": 4350339
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_edits.json",
+      "sha256": "9f977db2bc46a65acb854743c0f786743ab7e97f668db4dae1d33d74a11a51b0",
+      "bytes": 4115453
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_fitted.json",
+      "sha256": "fba6fe3afeec3724ebaf505f46d07b88b30bc58473fdc2d671d72fb240423da0",
+      "bytes": 5495914
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_l_edits.json",
+      "sha256": "3576f1e3f898f7cbb12dd929432114d7c4e800a596ea0fe5d2a399020c3e6134",
+      "bytes": 2051387
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_l_fitted.json",
+      "sha256": "afc20b1d2a2beb872b29108bb3b5d077b49e881c48310e588b88858bb499fbcb",
+      "bytes": 2732189
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_l_saved.json",
+      "sha256": "3bf64ed4dbdfcb68624fce1bf2f4e66d0585878297f929369e86499fdbabd6cb",
+      "bytes": 2731642
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_l_shirt.json",
+      "sha256": "5022a52742eaf0a26a2831cf0a6a04416c117db236a13601657dcba671cfdf45",
+      "bytes": 2802402
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_l_skin.json",
+      "sha256": "f0431314162eeaeaf4b04a57c26c3d3f14377b541e3c5435a291ab50ba98b9eb",
+      "bytes": 2162183
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_r_edits.json",
+      "sha256": "0c9896cec819b20612bdc3a7d2a20a729937d4781730fdfc323aa2389f6dbb5d",
+      "bytes": 2053328
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_r_fitted.json",
+      "sha256": "babf4776aebcba1432aff1d81c2a5369401950f221ea8dce9e79bba38df393b8",
+      "bytes": 2724430
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_r_saved.json",
+      "sha256": "e929e26e7e56cbef429be5aea23632b1d258ec0ccf841744aa7e8f3e591c290f",
+      "bytes": 2723812
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_r_shirt.json",
+      "sha256": "7b0e806aa756769d8e5dd2d89d92166a8dd1a971cc088c82409328f704a72fe3",
+      "bytes": 2792628
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_r_skin.json",
+      "sha256": "d8511461d2ab6fb6815d9fc6548d1b6c4ff7f2128e42671784ab0335cf2fe656",
+      "bytes": 2152141
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_saved.json",
+      "sha256": "a14be0990805e895d3e50f0712e4a5a69ea448065a0bee5942fed30f411b8bed",
+      "bytes": 5494748
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_shirt.json",
+      "sha256": "8082e7be6cfd81b7062ba762c24acb20db8970a24566a03a1661f5571d1f77ef",
+      "bytes": 5634325
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M1911_skin.json",
+      "sha256": "b2854e554de497b04acb0b8f633b8af810038c8ff903e6553dad909b7a57449b",
+      "bytes": 4350324
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_edits.json",
+      "sha256": "4a4d87b38f6631e767a7f58cef3786974e1c469dc8e81670534fc6459c006eb2",
+      "bytes": 4115462
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_fitted.json",
+      "sha256": "6e153d214ce006dbc1a808eabfe0f139cc852ddc65c7347644c2ee02f9f04290",
+      "bytes": 5494155
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_poses.json",
+      "sha256": "8634370d46507eba051cb42c7a98a994cd80a88d4f8accfcbc36e1c83a4dc04d",
+      "bytes": 11594878
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_saved.json",
+      "sha256": "0e6e7817d9186424736e125343b177e780b7b20a05bd5a20f7094fbfae97c7e5",
+      "bytes": 5492980
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_shirt.json",
+      "sha256": "8198e6f92fe01ecaf24b1e3a9338d26ec1abd4ab77009b0a3528866501ed2bf9",
+      "bytes": 5632557
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/M4_skin.json",
+      "sha256": "bb5e323f910ac8fbd3c0bbf907f18b3977382eb4cd60aaaf0597d0e2461f0f7c",
+      "bytes": 4348578
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_edits.json",
+      "sha256": "65493d26eee88ea2ac6c844953faa9338a603d00969d7488cd223cf8a685e1e8",
+      "bytes": 3519232
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_fitted.json",
+      "sha256": "17fe21ec25784bf46a89ca2137860e1e76e5d433e936fd6d6302890127cb7df9",
+      "bytes": 4933173
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_poses.json",
+      "sha256": "2e7e64a89bf0c1043085591fb3c149ec3d36c8ee9b68b39bb0101b11df10db65",
+      "bytes": 8199753
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_saved.json",
+      "sha256": "5ce82d42040561c5f4a503ff82715e451348a936005cbb3dcaf8da2d31016a85",
+      "bytes": 4931631
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_shirt.json",
+      "sha256": "9a83eafad295f737755148f94aacad5b52370c4a96d3f06db649d4137413139c",
+      "bytes": 5667805
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/PKM_skin.json",
+      "sha256": "e19ba7f6afd9ea3a9812b92c1c654a5e76498d703b8b2dd25d84559eb1897054",
+      "bytes": 4208009
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_edits.json",
+      "sha256": "9f977db2bc46a65acb854743c0f786743ab7e97f668db4dae1d33d74a11a51b0",
+      "bytes": 4115453
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_fitted.json",
+      "sha256": "ef1303a433530e1db1a01f0840189094c18d756a102ec238a7e233fe27fd8873",
+      "bytes": 5494171
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_poses.json",
+      "sha256": "8b290ae836dd8eefe04a8a946b5abc3517ea1509f653b097a1c6ba10d967d300",
+      "bytes": 6305262
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_saved.json",
+      "sha256": "4f8e3009b1ac36190b9acf54e6c1bbdecadda05b8290d85befba6d6a22b8b140",
+      "bytes": 5493005
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_shirt.json",
+      "sha256": "9c0443c026617e437ca7852b300c373f5cc02854faa608f6b18087131c01ab93",
+      "bytes": 5632582
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/QBZ191_skin.json",
+      "sha256": "2cceab0e1cfc446032c754d41b7862b63985c6b8dd87a64746817898d2318a73",
+      "bytes": 4348581
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_edits.json",
+      "sha256": "b2cf1b996986660edf241d196157eea40cf41429048aae68c800f0e51d0bce00",
+      "bytes": 4115811
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_fitted.json",
+      "sha256": "8d6b9e8d6a46ce1b3eccb37e38bad11a65a35d52caeb9c49e9123c82aec697e5",
+      "bytes": 5494556
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_poses.json",
+      "sha256": "ad92eaafc548b71c54ef2af37c9a8ab584a7ec09679329f34621bbbde94d57de",
+      "bytes": 4879871
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_saved.json",
+      "sha256": "e7a1c7d5d6f8e813167107ee62d8d627bfb2957eb0c58f308d0b0ded72086902",
+      "bytes": 5492923
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_shirt.json",
+      "sha256": "6a843d2cfe3a23ff7a42e3566d66e0345061a88fe4c6d656eca3eb6eae93a982",
+      "bytes": 5632609
+    },
+    {
+      "root": 444,
+      "relative": "SourceAssets/ChainmailReloadFit20260929/SVD_skin.json",
+      "sha256": "d792ed8caa6383e97e255f058839489978ca2c8a61a698561a85abe2334d0c58",
+      "bytes": 4348535
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/A762.json",
+      "sha256": "b24a52dd4bfb89a4d0889d614a475092724de1792fb44513e5ba5beb0b2ba2c5",
+      "bytes": 16043121
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/AKM.json",
+      "sha256": "9c52ef811862c926f8d5ee7cc80ad782cd35dfbfb82cdd723e37c58a1a79f9a5",
+      "bytes": 16043846
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/ASH12.json",
+      "sha256": "f461d8dcf80370a355bfdf502ddb0419794dd229069594c4c72d313663d0a9b2",
+      "bytes": 16065159
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/Axe.json",
+      "sha256": "333577a641e88793aa4c183aea6d2c5fd5bed61c4c28b0eb427fc968722afdb3",
+      "bytes": 16043144
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/Bow.json",
+      "sha256": "ac1f6df9660162c94d453a416607bbfd0bb4ad48de874b83da1e30175983ebca",
+      "bytes": 16016220
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/DW715.json",
+      "sha256": "b22be2f16ce5dae703362918fe16d017ff2cc1fbf963f1fb2bfc8f006727ef04",
+      "bytes": 16051432
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/DW715_l.json",
+      "sha256": "4829c9565cc884668e35b61460f9fd8f5b13b64f746dd437144dd55eb76c857e",
+      "bytes": 8016292
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/DW715_r.json",
+      "sha256": "e642cd6a492aa571f86b3aee7f71f540f71396ebb57d57ee750f94c7555b829d",
+      "bytes": 8009897
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/FrostArms.json",
+      "sha256": "29a53918d4b6d76f7aa084d1f38f920d2ef5d0a4fa576d52231a9854c3c0b2d1",
+      "bytes": 16043831
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/FrostSword.json",
+      "sha256": "e5377f106f60921eb0b051f017deb744ac17afd611eedd9dfab3fecdfb1d0aee",
+      "bytes": 16043838
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/M16.json",
+      "sha256": "bbf15d72d78838ea86e9859476fe7ebb4412d3bc87bba02072e8127532aaa3d6",
+      "bytes": 16071219
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/M1911.json",
+      "sha256": "c57df07c974214b883e20303b5528af1afafd4093f4bbde21d0d262c146ad7d8",
+      "bytes": 16046485
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/M1911_l.json",
+      "sha256": "36b37df2c4af21494972d864d72c5377235631037ca28dbf743349587380160f",
+      "bytes": 8011345
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/M1911_r.json",
+      "sha256": "ab33669a846553428a40fc051757dc07f1276fd97b65972cb720e357b244e9b3",
+      "bytes": 8004950
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/M4.json",
+      "sha256": "52f2ba34767cdab7c91a441dd9daacb285741d7d398820964f40d0cd406d0b7f",
+      "bytes": 16045000
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/Pickaxe.json",
+      "sha256": "0320efac82e440842096ac2804f98637b47b5069f7863e3a1a7a01e8251f49f2",
+      "bytes": 16043181
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/PKM.json",
+      "sha256": "f09219649fab5178f8f9248af85d32c3eac2684d155438247f62c5ff200793b6",
+      "bytes": 16090471
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/QBZ191.json",
+      "sha256": "f844a5ce7ff7338dfdab4d2a16d712d556e7fed5d7a003218d20bc3c4600ca6c",
+      "bytes": 16043877
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/RuneSword.json",
+      "sha256": "a8fd14bacb109f0fb7c304f883f8c1f4236ad73d57da117ef5c5243e3c607f61",
+      "bytes": 16043831
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/SVD.json",
+      "sha256": "5fbb2999072b0e7d4d2ec779236832e9b4bd0903329f509e9c1ee840dd04fd47",
+      "bytes": 16043850
+    },
+    {
+      "root": 439,
+      "relative": "SourceAssets/ChainmailInsetBinding20260929/Authored/Traversal.json",
+      "sha256": "dee0a50fb955fbd94f694ef28a8aeb467be9f7092975de7c5d078aa1e8bdcb32",
+      "bytes": 16043888
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Authored/ue_chainmail_shirt/Body.json",
+      "sha256": "8dc299311174aeb70ffcaa1f60071d0c9fc34720f467e1d44752b1ac8bcce0d6",
+      "bytes": 14321815
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Authored/ue_chainmail_shirt/Jason.json",
+      "sha256": "b7ae188c8167c158682459f5aec92c83c9539f56398af7b4f146623fed59c6fb",
+      "bytes": 16333989
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Authored/ue_chainmail_shirt/Owner_Jason.json",
+      "sha256": "60788fd9edd6ddd1619cddca0a0124366e7ab3d9f0331d8c8b40a729bcf104b8",
+      "bytes": 16878681
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Display/ue_chainmail_shirt-display.json",
+      "sha256": "019d51136f94aea3acfbd4ee77ad797fbb79748261562d615ff0bb292fd8b618",
+      "bytes": 12311794
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Sources/Body.json",
+      "sha256": "faf7711dbe82dce17b630aa654af5f5a3567070649972b5ef3cbdfa353389fb0",
+      "bytes": 14267582
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Sources/Jason.json",
+      "sha256": "11edac7fc36c95ff110fbf99c85a797e56ad5660396c848b81448f69c9773fc5",
+      "bytes": 16396229
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Sources/NativeSkin_Jason.json",
+      "sha256": "2c5bdfdd6acd2681013d59237db58b68da8d3f8ec4135d0c523006845952dfd0",
+      "bytes": 72471753
+    },
+    {
+      "root": 447,
+      "relative": "SourceAssets/ChainmailTorsoRepair20261021/Sources/Owner_Jason.json",
+      "sha256": "2eff4187b4347d59ae8fb8365be2da21c9a7b130180fae1a7be172ab27fcbc76",
+      "bytes": 19241920
+    }
+  ],
+  "entry": "rebuild.py",
+  "inputs": "Project-relative current SourceAssets JSON files"
+}

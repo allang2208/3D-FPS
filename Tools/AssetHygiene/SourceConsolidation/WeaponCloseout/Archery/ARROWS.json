@@ -1,0 +1,196 @@
+{
+ "id": "ARROWS",
+ "weapon": [
+  "arrow_wood",
+  "arrow_broadhead",
+  "arrow_poison",
+  "arrow_serrated"
+ ],
+ "inputs": [
+  "Source/FPSGAME/Weapons/Bow/AuroraBeamVisual.cpp",
+  "Source/FPSGAME/Weapons/Bow/AuroraBeamVisual.h",
+  "Source/FPSGAME/Weapons/Bow/BowActions.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArrow.h",
+  "Source/FPSGAME/Weapons/Bow/BowArrowFlame.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowAssembly.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowAssembly.h",
+  "Source/FPSGAME/Weapons/Bow/BowCadenceComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowCadenceComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowCastHandPose.h",
+  "Source/FPSGAME/Weapons/Bow/BowDamageTuning.h",
+  "Source/FPSGAME/Weapons/Bow/BowElementalArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowEquipment.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowFlightWire.inl",
+  "Source/FPSGAME/Weapons/Bow/BowGunsmith.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowIlluminationArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMagicArrowRain.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoVisual.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowPartComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowPartComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowPartReceipt.h",
+  "Source/FPSGAME/Weapons/Bow/BowPresentation.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowQuickCombatMotion.h",
+  "Source/FPSGAME/Weapons/Bow/BowRelease.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeOptics.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeOptics.h",
+  "Source/FPSGAME/Weapons/Bow/BowScopeReticle.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeReticle.h",
+  "Source/FPSGAME/Weapons/Bow/BowSightCapture.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowSparrowWireAudit.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowStats.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowStats.h",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponPrivate.h",
+  "Source/FPSGAME/Weapons/Bow/CadenceString.h",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowAura.cpp",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowMark.cpp",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowMark.h",
+  "Source/FPSGAME/Weapons/Bow/FrontierBowApexAssets.h",
+  "Source/FPSGAME/Weapons/Bow/FrontierBowApexCamera.inl",
+  "Source/FPSGAME/Weapons/Bow/MountainEchoString.h",
+  "Source/FPSGAME/Weapons/Bow/PeakwatchCoverageAudit.inl",
+  "SourceAssets/BowArrowVariants20260927/Bow_ArrowIcons.blend",
+  "SourceAssets/BowArrowVariants20260927/Bow_ArrowVariants.blend",
+  "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_ArmorPiercing.fbx",
+  "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Poison.fbx",
+  "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Serrated.fbx",
+  "SourceAssets/BowArrowVariants20260927/author_arrows.py",
+  "SourceAssets/BowArrowVariants20260927/authoring.json",
+  "SourceAssets/BowArrowVariants20260927/import_assets.py",
+  "SourceAssets/BowArrowVariants20260927/import_receipt.json",
+  "SourceAssets/BowArrowVariants20260927/materials.json",
+  "SourceAssets/BowArrowVariants20260927/update_catalog.py",
+  "SourceAssets/DarkBow20260925/ArmsV2/WoodArrow_Editable.blend",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/finish.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/register.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/worker.py",
+  "Tools/Bow/ArrowRecovery20260927/compile_existing_editor.py",
+  "Tools/Bow/ArrowRecovery20260927/read_recovery_state.py",
+  "Tools/Bow/add_arrow_ammo_types.py",
+  "Tools/Bow/check_bow_consistency.py"
+ ],
+ "controls": {
+  "SourceAssets/BowArrowVariants20260927/author_arrows.py": {
+   "source": "SourceAssets/BowArrowVariants20260927/author_arrows.py",
+   "sha": "bbcf0783c79822a77d5b756e4e97a194d05417050c23dae7c467bf242dc59ba5"
+  },
+  "Bow_ArrowVariants.blend": {
+   "source": "SourceAssets/BowArrowVariants20260927/Bow_ArrowVariants.blend",
+   "sha": "b54664934303f441beeed730854f52f1cff8ef4338e93260b11cb7d2d94af0d6"
+  },
+  "SourceAssets/DarkBow20260925/ArmsV2/WoodArrow_Editable.blend": {
+   "source": "SourceAssets/DarkBow20260925/ArmsV2/WoodArrow_Editable.blend",
+   "sha": "4b17f5c093d840d39b6c932e614671b6321d7ffd4776c97ee675394f18f993a4"
+  }
+ },
+ "products": {
+  "controls": {
+   "SourceAssets/BowArrowVariants20260927/author_arrows.py": {
+    "source": "SourceAssets/BowArrowVariants20260927/author_arrows.py",
+    "sha": "bbcf0783c79822a77d5b756e4e97a194d05417050c23dae7c467bf242dc59ba5"
+   },
+   "Bow_ArrowVariants.blend": {
+    "source": "SourceAssets/BowArrowVariants20260927/Bow_ArrowVariants.blend",
+    "sha": "b54664934303f441beeed730854f52f1cff8ef4338e93260b11cb7d2d94af0d6"
+   },
+   "SourceAssets/DarkBow20260925/ArmsV2/WoodArrow_Editable.blend": {
+    "source": "SourceAssets/DarkBow20260925/ArmsV2/WoodArrow_Editable.blend",
+    "sha": "4b17f5c093d840d39b6c932e614671b6321d7ffd4776c97ee675394f18f993a4"
+   }
+  },
+  "files": {
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_ArmorPiercing.fbx": {
+    "mask": [
+     "ArrowWood",
+     "ArrowNock",
+     "ArrowSteel",
+     "ArrowFeather",
+     "ArrowSteelForged",
+     "ArrowBindingSteel",
+     "ArrowSteelEdge"
+    ],
+    "arrays": 9,
+    "different": {},
+    "vertices": 2584,
+    "indices": 10096
+   },
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Poison.fbx": {
+    "mask": [
+     "ArrowWood",
+     "ArrowNock",
+     "ArrowSteel",
+     "ArrowFeather",
+     "ArrowSteelForged",
+     "ArrowBindingPoison",
+     "ArrowSteelEdge",
+     "ArrowVenomCoat"
+    ],
+    "arrays": 9,
+    "different": {},
+    "vertices": 3730,
+    "indices": 14750
+   },
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Serrated.fbx": {
+    "mask": [
+     "ArrowWood",
+     "ArrowNock",
+     "ArrowSteel",
+     "ArrowFeather",
+     "ArrowSteelForged",
+     "ArrowBindingSerrated",
+     "ArrowSteelEdge"
+    ],
+    "arrays": 9,
+    "different": {},
+    "vertices": 2840,
+    "indices": 11080
+   }
+  },
+  "details": {
+   "authoring.json": {
+    "equal": true,
+    "keys": [
+     "length_cm",
+     "shaft_radius_cm",
+     "nock_cm",
+     "tip_cm",
+     "forward",
+     "units",
+     "variants",
+     "runtime_tested"
+    ]
+   },
+   "materials.json": {
+    "equal": true,
+    "keys": [
+     "ArrowSteelForged",
+     "ArrowSteelEdge",
+     "ArrowBindingSteel",
+     "ArrowBindingPoison",
+     "ArrowBindingSerrated",
+     "ArrowVenomCoat"
+    ]
+   }
+  },
+  "refs": {
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_ArmorPiercing.fbx": "4204064d4e64ab9bda6bd0ef6e9919191de771fd67763e8d46a103f4950fc19d",
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Poison.fbx": "4718c375e98ad8fb1e7ee6ba9ac8ce5819a1db340b1eb60231d1ec99670db7e3",
+   "SourceAssets/BowArrowVariants20260927/Export/SM_Arrow_Serrated.fbx": "2c09894923fbbebedd03b4aa05a28c6e99c886c428989c206740711aa23279d3",
+   "SourceAssets/BowArrowVariants20260927/authoring.json": "3f246adf6ed27533b44af18b16503a12ddf54216b60f0c19c9c08df0dd57669c",
+   "SourceAssets/BowArrowVariants20260927/materials.json": "e07f84fa6814bdec303e51304be2d2102da226df94a89d68c30174d74c89a2e7"
+  }
+ },
+ "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/rebuild.py NAME ARROWS",
+ "gameplay_tested": false
+}

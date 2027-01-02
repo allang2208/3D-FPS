@@ -1,0 +1,2575 @@
+{
+  "group": "SG03",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_m870",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/SG03.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SG/SG03.md",
+  "focus": "泵动护木、扳机、弹管与装填器",
+  "author_sha": "faefab27ef7749204aa65c5eb460a0a27d78e181984507dac7eb9d55193409dc",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/Round19/products19.py": "0e41810b70db2179b7b8afcd385b88baef4234380713be3668214a7cd1db8c55",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "M870",
+    "rigs": {
+      "SK_M870_MW19_Manny_941c35185879": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "interaction",
+          "center_of_mass",
+          "WPN_root",
+          "WPN_bolt",
+          "WPN_Load",
+          "WPN_Trigger",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "WPN_SOCKET_Magazine",
+          "WPN_Shell"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_MW19_Manny_941c35185879.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/Super90/Cransh20261006/Materials/M_S90_12gauge.M_S90_12gauge",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface",
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface",
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R",
+          "JC_Pose_L_54_m32_m22_110_10_35_58_76",
+          "JC_Pose_L_62_m37_m20_110_10_35_58_76",
+          "JC_Pose_L_82_m8_m2_109_0_6_27_47",
+          "JC_Pose_L_53_m22_m16_110_10_35_58_76",
+          "JC_Pose_L_84_m11_m8_108_0_6_27_47",
+          "JC_Pose_L_80_m4_2_110_0_0_7_34",
+          "JC_Pose_L_51_m34_m30_110_12_25_41_69",
+          "JC_Pose_L_73_m3_m2_108_0_0_4_33",
+          "JC_Pose_L_61_m31_m29_87_0_0_0_34",
+          "JC_Pose_L_81_m7_m1_98_0_0_8_34",
+          "JC_Pose_R_54_m28_8_m97_1_46_67_84",
+          "JC_Pose_R_57_m17_1_m75_1_46_67_84",
+          "JC_Pose_R_41_m20_3_m68_1_46_67_84",
+          "JC_Pose_R_54_m11_m43_m76_1_46_67_84",
+          "JC_Pose_R_87_m12_m61_m95_1_46_67_84",
+          "JC_Pose_R_65_m24_m37_m9_1_46_67_84",
+          "JC_Pose_R_46_m7_m24_m24_1_46_67_84",
+          "JC_Pose_R_57_m15_m19_m43_1_46_67_84",
+          "JC_Pose_R_57_m26_m42_m80_1_46_67_84",
+          "JC_Pose_R_53_m12_m31_m66_1_46_67_84"
+        ],
+        "package_sha": "581d5b5f06011fe8fda51b636130977a5c545470eb4c92ad4407047bf9202ff3",
+        "sha": "f77be0856911b01c02db3e7c9bcb32cda20d2af2efb6ccdca9d5a3f1d02e3684",
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "slots": [
+          "M_S90_12gauge",
+          "BareUpperArms",
+          "BareLowerArms",
+          "BareHandsOriginalGrip",
+          "M870_OriginalSurface",
+          "M870_FactoryFurniture",
+          "M870_FactoryTubeCap"
+        ],
+        "type": "rig",
+        "vertices": [
+          27677,
+          13774,
+          6607,
+          3001
+        ]
+      },
+      "SK_M870_Speedloader_Hero_b001c4597edc": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Speedloader/SK_M870_Speedloader_Hero",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "interaction",
+          "center_of_mass",
+          "WPN_root",
+          "WPN_bolt",
+          "WPN_Load",
+          "WPN_Trigger",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "WPN_SOCKET_Magazine",
+          "WPN_Shell"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_Speedloader_Hero_b001c4597edc.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero"
+        ],
+        "morphs": [],
+        "package_sha": "f8c3619f86af72e27efb8d3ff41a008677198d564ac4beaaf62178db7e1ee9c0",
+        "sha": "176c798d485389ea89f40cd31a9f1c685ceba22476bbe1b3458d5a3ae3ba5697",
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "slots": [
+          "M870Loader_Body",
+          "M870Loader_Steel",
+          "M870Loader_Grip",
+          "M870Loader_Accent"
+        ],
+        "type": "rig",
+        "vertices": [
+          10328,
+          5715,
+          2416
+        ]
+      },
+      "SM_M870_5d6d7a3e3a32": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Parts/SM_M870",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_5d6d7a3e3a32.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "e529ae092b04932cda68eb5b258b95a4ed59f8a4186cd68cc18e32b9657ef45f",
+        "sha": "20740a3c7b85916c4a1333cd3531ef4d094ca968d3b20c82632292e368a57b76",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 7226,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_barrel_74e171d69888": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_barrel",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_barrel_74e171d69888.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "c3e919b123fcb2201968615395a60bd67ce1cc86a1d54a1932e16fb767729bbf",
+        "sha": "1863cd2491ca157fa52a67e575a222674c1cbe9f24126f4631f4102f5b372f59",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 2096,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_body_7aee20122148": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_body",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_body_7aee20122148.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "97747efe27ff8a7e2a3800c2198d8cd579a47f6a0a60dde55854f0ae578cabda",
+        "sha": "5d5c0160195918681196cc93819c27d78afc422466a11a7d6a9ec3c9d469fdcb",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 2900,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_bolt_d2a5daf665d6": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_bolt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_bolt_d2a5daf665d6.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "091e05b8fd3781986c63169fb03bf61db76fd8cb2f42a19136251491561ba57e",
+        "sha": "f50d03ed690269361022c522c7700ba0106374461c35ef4377680667285299c3",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 198,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_pump_cc1e33f57e89": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_pump",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_pump_cc1e33f57e89.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "3cee9a5aff11cd64698734e4df3d6ec81b986abf37b73f019ed41e1386a753ac",
+        "sha": "a1601c0c824c267db52d69864db7ae76f3d9e3a014dc778d90efe2a0d7bc1f86",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 888,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_stock_36a59bff6714": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_stock_36a59bff6714.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "7d0ea49bf69203f0306de19cdc266ad60b5e6ab03fdeac0f00f4de69a86f04e7",
+        "sha": "b07a9f65243e8d3e28616ae48c1c990845cd0a43ad211b8fafe007ed0b654e86",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 1052,
+        "type": "mesh"
+      },
+      "SM_M870_Assembly_trigger_13a8a09a5090": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_trigger",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_trigger_13a8a09a5090.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "9b3b92927d2233d6cc153a9d5c38e10ddeee1afe0795d3b95ec4ea2a4b9abbed",
+        "sha": "1ae77f7fbd9a899651b9f0af863c5599eedd662aa06be678ee2d0caf78c5afb1",
+        "slots": [
+          "M870_OriginalSurface"
+        ],
+        "triangles": 92,
+        "type": "mesh"
+      },
+      "SM_M870_ExtendedTube_4eafcc3b7c58": {
+        "asset": "/Game/Weapons/M870/ExtendedTube20261017/Meshes/SM_M870_ExtendedTube",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_ExtendedTube_4eafcc3b7c58.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/M870/ExtendedTube20261017/Materials/M_M870_ExtTube_NativeCap.M_M870_ExtTube_NativeCap"
+        ],
+        "package_sha": "4a2fc2d7c13a0733bac5eab9fe145a4eeda6ab68e7e00aaa8f8566861ada9676",
+        "sha": "f90d19dca7b1ccb619f52d90598d11a094bbe85925e5ad59c18e82836b2f0fd0",
+        "slots": [
+          "M870_ExtTube_Coat",
+          "M870_ExtTube_NativeCap"
+        ],
+        "triangles": 1652,
+        "type": "mesh"
+      },
+      "SM_M870_LoaderGuide_4a558f502c56": {
+        "asset": "/Game/Weapons/M870/Speedloader20261016/SM_M870_LoaderGuide",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_4a558f502c56.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Speedloader20261007/Materials/MI_S90Loader_Steel.MI_S90Loader_Steel",
+          "/Game/Weapons/Super90/Speedloader20261007/Materials/MI_S90Loader_Anodized.MI_S90Loader_Anodized"
+        ],
+        "package_sha": "47712a2cdfe75e19b1dc0c2f0048a3133dcbf3c7d783bee0a98b40813db265c3",
+        "sha": "67faa6961e579b614479e939b866944a5026825fdb4d354de0cf88c96b184a55",
+        "slots": [
+          "S90Loader_Steel",
+          "S90Loader_Anodized"
+        ],
+        "triangles": 5236,
+        "type": "mesh"
+      },
+      "SM_M870_LoaderGuide_Hero_b978de53903f": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_LoaderGuide_Hero",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_Hero_b978de53903f.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero"
+        ],
+        "package_sha": "e1b5abb7b92e515a83cb2d70d2da453433854f942edf09d10fce6a4bae863c9e",
+        "sha": "47d946047fa1ccefdadfd308a57e9ea3393f333ec2ae2e7c8c9c456095cd4879",
+        "slots": [
+          "M870Loader_Body",
+          "M870Loader_Steel",
+          "M870Loader_Accent"
+        ],
+        "triangles": 660,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_eoth_holographic_8e6260bc7301": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_eoth_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_eoth_holographic_8e6260bc7301.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "14ed6fe6db107f0d949117238086b01e97e342f0b9f6c7b95b4260cfd7ed4128",
+        "sha": "b0bb35f976cb4c05207290fc295bc4385edc13c39a181cd7e6251f73c13c7906",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 8288,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_holographic_c5f8889630c0": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_holographic_c5f8889630c0.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "ce324d9b1544020702e74da560a9317e84f22dfae338a9b39a4e24d37352fd7f",
+        "sha": "e59d241946771a3dc71411111f7fdc831cd52a912bd53ebeca0a5f8f11883d9f",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 7484,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_lpvo_1_6x_4e041a304e24": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_lpvo_1_6x_4e041a304e24.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "50f13e3578b14f6846d8ffc5ec2e80d7d50180dc65c1012b388a005d0fcd0446",
+        "sha": "4d0961c5e873fb101b9e23ca6929b37c18391d0c328064445e164997ff55d108",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 8516,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_panoramic_red_dot_59699daa7f02": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_panoramic_red_dot_59699daa7f02.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "ae6d1ad160e5b96b7b73ddb08aee764430964f1ff40df8b37fbcb99533fd92ca",
+        "sha": "b6e9a795c8c11ad2628a0b14c918b62e06562e23a091ff3148b1750b4a6c34a8",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 6120,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_prism_scope_2x_0d526fd40230": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_prism_scope_2x_0d526fd40230.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "9314c5d2a5bb6d171a407be78535e6b844552ca0269921b2d5e8cccab9dc334b",
+        "sha": "f088fa82da4e88fdb0cda0f5a53a9279293b0b2ad52cd2e4e1470e71ff007cff",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 6714,
+        "type": "mesh"
+      },
+      "SM_M870_OpticSeat_thermal_scope_ccd5ecf20873": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_thermal_scope",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_thermal_scope_ccd5ecf20873.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "6df8bc2fd4ec563773de43cab150b7a0390088597e0bff4dce38c5baa9cb406f",
+        "sha": "b8f5392fda56e74b85ea6af255b00d4fb34479496769983b15bdb5dbe7784629",
+        "slots": [
+          "M870_AdapterSteel"
+        ],
+        "triangles": 5400,
+        "type": "mesh"
+      },
+      "SM_M870_Speedloader_Dropped_1ca3c22f982c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_Speedloader_Dropped",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Speedloader_Dropped_1ca3c22f982c.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero",
+          "/Game/Weapons/M870_MW19_20261222/Speedloader/M_M870_Speedloader_Hero.M_M870_Speedloader_Hero"
+        ],
+        "package_sha": "5477c992c257f7926f0276d39903eee7542c310db3e27e2a70d3092d3fa56cb2",
+        "sha": "8b1ff577a793a616b582acbd01312babd7384f9af2973e6f2f8a9925462fbb88",
+        "slots": [
+          "M870Loader_Body",
+          "M870Loader_Steel",
+          "M870Loader_Grip",
+          "M870Loader_Accent"
+        ],
+        "triangles": 9296,
+        "type": "mesh"
+      },
+      "SM_M870_angled_2e5339167cfb": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_angled",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_angled_2e5339167cfb.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "17d14c65b23eceb8a7923aeb0bee9d499bf9dfef2c193ef6738d54ca61cec644",
+        "sha": "0816e4c882a456866d6601aa2b36393e65aca2a9ad54594d8e70babf01ff600f",
+        "slots": [
+          "M870_angled_0",
+          "M870_AdapterSteel"
+        ],
+        "triangles": 112925,
+        "type": "mesh"
+      },
+      "SM_M870_balanced_reargrip_b01371a7d8fa": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_balanced_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_balanced_reargrip_b01371a7d8fa.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_RearGripTransition.MI_M870_RearGripTransition",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_balanced_reargrip.MI_M870_balanced_reargrip",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/M_M870_RearGripNativeContact.M_M870_RearGripNativeContact"
+        ],
+        "package_sha": "62d26925d0d8b1a8df0307acc49aa5bf0b1524c7ca93609ce56bd898f418f93e",
+        "sha": "ca67b74c8d086199f5cbce6ac9c2cb27e662e28a25bd66325fea35df6193df57",
+        "slots": [
+          "M870_NeckTransition",
+          "M870_GripBody",
+          "M870_NativeContact"
+        ],
+        "triangles": 31073,
+        "type": "mesh"
+      },
+      "SM_M870_canted_5fb5cab58fe7": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_canted",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_canted_5fb5cab58fe7.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_83b0365f2a.M_Super90_Grip_83b0365f2a",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "fadc8a10daa4c854ceae19b06753c7b0b0f634a5c66deeaaca1e53c0db428218",
+        "sha": "921b98df2e324eb560563b773226ca6e94fd87bcb5a60e6597cccdacdf2d6e2d",
+        "slots": [
+          "M870_canted_0",
+          "M870_AdapterSteel"
+        ],
+        "triangles": 26830,
+        "type": "mesh"
+      },
+      "SM_M870_core_stock_640fe1e80918": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_core_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_core_stock_640fe1e80918.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M4/SurfaceStandard20261001/Materials/MI_M4_R01_furniture_4dceb13b47.MI_M4_R01_furniture_4dceb13b47",
+          "/Game/Weapons/CoreStock20260914/Meshy0914005605/M_CoreStock_Rubber.M_CoreStock_Rubber",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "815065bd58f1b3bb9ea833e7fe2164702f6c2715e7b5d92abbe8d4060a7f0492",
+        "sha": "9823b4a78f8fac902daa26be1a54bb61ec12441f0391eb11eb92e99416b92bf9",
+        "slots": [
+          "M870_core_stock_0",
+          "M870_core_stock_1",
+          "M870_AdapterSteel",
+          "M870_AdapterSteel_001"
+        ],
+        "triangles": 81825,
+        "type": "mesh"
+      },
+      "SM_M870_eoth_holographic_1f2c4a9c9cba": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_eoth_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_eoth_holographic_1f2c4a9c9cba.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_378dc7661f.MI_M870_Optic_378dc7661f",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearGlass.M_EOTH_ClearGlass",
+          "/Game/Weapons/CommonHK41620260930/Optics20261001/M_EOTH_ClearReticle.M_EOTH_ClearReticle"
+        ],
+        "package_sha": "71aafbba603e8f5332879b67170d44bd7ec6073030049f4f7214cdae0a41df39",
+        "sha": "f5a491d87d78f514d3e14acb95e07d90f1920c185964324e1b56e1aba9359fa8",
+        "slots": [
+          "M_HK416_Eo_tech",
+          "M_HK416_Glass",
+          "M_HK416_Eo_tech_Reticle"
+        ],
+        "triangles": 169117,
+        "type": "mesh"
+      },
+      "SM_M870_factory_reargrip_182d00687f76": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_reargrip_182d00687f76.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "4d624ad5d7eeebaf0de88961755782ecf6d0c9d5ded0d980c973d5c9a5a754ef",
+        "sha": "8f6cdc2e3d73dc03f0354afd93527d25ec8fe452deff160d280a31c827be7aae",
+        "slots": [
+          "M870_m870_4_001"
+        ],
+        "triangles": 232,
+        "type": "mesh"
+      },
+      "SM_M870_factory_stock_3786904a7d96": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_stock_3786904a7d96.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Tactical20261015/Materials/M_M870_OriginalSurface.M_M870_OriginalSurface"
+        ],
+        "package_sha": "1714da663e2da485853a9558c0b7c49763b934745acec5bb220f578632c4ef78",
+        "sha": "f6937f648ab7581e2050ab7803711ebc97e66b8d969602c525b36b6caf533fb4",
+        "slots": [
+          "M870_m870_4"
+        ],
+        "triangles": 864,
+        "type": "mesh"
+      },
+      "SM_M870_holographic_7cb53b758141": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_holographic_7cb53b758141.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_a7c31a7cb5.MI_M870_Optic_a7c31a7cb5",
+          "/Game/Weapons/M4Holographic/M_HoloReticle.M_HoloReticle"
+        ],
+        "package_sha": "0ce9aede28615213ca505f662b4d92587597ecca36ff7206561ad4a199a485d3",
+        "sha": "c6eded390f258a365dbfa79dd7758fcf09ec8546721a670b36cdc7783eac23ae",
+        "slots": [
+          "Holosight",
+          "Red_Dot"
+        ],
+        "triangles": 8680,
+        "type": "mesh"
+      },
+      "SM_M870_lpvo_1_6x_268f77ae4c8d": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_1_6x_268f77ae4c8d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Reticle.M_LPVO_Reticle",
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Glass.M_LPVO_Glass",
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_2fa731696f.MI_M870_Optic_2fa731696f"
+        ],
+        "package_sha": "68ffc4e7f204879933a712658bcd2a9ae714571fddf0c348c7aee3469fd2c141",
+        "sha": "5dbdd4b002810f8dff495cd1cbade54eebf4d7954d89ffcd1a8fe921b2168495",
+        "slots": [
+          "LPVO_Reticle",
+          "LPVO_Glass",
+          "LPVO_Body"
+        ],
+        "triangles": 20608,
+        "type": "mesh"
+      },
+      "SM_M870_lpvo_ring_5c986de35913": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_lpvo_ring",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_ring_5c986de35913.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_55cfcea9e8.MI_M870_Optic_55cfcea9e8"
+        ],
+        "package_sha": "3dd4f41688c92172e909a0a2bd96096c65823ee9731f2863ee91b9b8c07a0fc4",
+        "sha": "b485c068ca4180e2fdab729ba7de8ecfdab8f5ef998b7878a00be5cb31065416",
+        "slots": [
+          "LPVO_Body"
+        ],
+        "triangles": 2204,
+        "type": "mesh"
+      },
+      "SM_M870_panoramic_red_dot_fbb7c9536a30": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_panoramic_red_dot_fbb7c9536a30.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Glass.M_Panoramic_Glass",
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Reticle.M_Panoramic_Reticle",
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_46da6de632.MI_M870_Optic_46da6de632"
+        ],
+        "package_sha": "dc1decc978ae0e3061ce3e7f0c3ca874c06fef829c3fa5750c6b2f856daae8e6",
+        "sha": "1f353d331cef8014fad23ce5aaa67b5d2753df63a16d96cf674f85b676bfcf27",
+        "slots": [
+          "Panoramic_Glass",
+          "Panoramic_Reticle",
+          "Panoramic_Body"
+        ],
+        "triangles": 15894,
+        "type": "mesh"
+      },
+      "SM_M870_phantom_reargrip_d57c7331de13": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_phantom_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_phantom_reargrip_d57c7331de13.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/M_M870_RearGripNativeContact.M_M870_RearGripNativeContact",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_phantom_reargrip.MI_M870_phantom_reargrip",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_RearGripTransition.MI_M870_RearGripTransition"
+        ],
+        "package_sha": "1a1c385994f6e10e35eec932adc845c64d9c4b0793953f9d5d9b390b33bb12c2",
+        "sha": "45e1614f80dbdfdac9280f538cf536f9aca05d0eeeb4619a2234b5bd28d758a7",
+        "slots": [
+          "M870_NativeContact",
+          "M870_GripBody",
+          "M870_NeckTransition"
+        ],
+        "triangles": 69382,
+        "type": "mesh"
+      },
+      "SM_M870_prism_5dd61b5e9d47": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_prism",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_5dd61b5e9d47.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_f5822af9e5.M_Super90_Grip_f5822af9e5",
+          "/Game/Weapons/Super90/WS1Surface20261007/Materials/MI_Super90_MountSteel.MI_Super90_MountSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "14baaa1b6b0a2e19146f2c14d6ffe3ac5cce75fba6dc7ea52456e7d30480ac2d",
+        "sha": "42829e98a0a4a2e0bd390612d60bb2d9d285338e27c8df61126ebd9b85a2efd2",
+        "slots": [
+          "M870_prism_0",
+          "M870_prism_1",
+          "M870_AdapterSteel"
+        ],
+        "triangles": 16368,
+        "type": "mesh"
+      },
+      "SM_M870_prism_scope_2x_8b9f34ab637b": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_scope_2x_8b9f34ab637b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Reticle.M_Scope2X_Reticle",
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Glass.M_Scope2X_Glass",
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_190c4f4b2a.MI_M870_Optic_190c4f4b2a"
+        ],
+        "package_sha": "5c9cadb65e612b9af67d46d9a20749630f08ff5f7c1b9cd08ae4bda5a700ed5d",
+        "sha": "f16a2165f54f5e2c6b5bbaecb707cf1474cf972497dbb20ccbfad46f1c23e49e",
+        "slots": [
+          "Scope2X_Reticle",
+          "Scope2X_Glass",
+          "Scope2X_Body"
+        ],
+        "triangles": 18040,
+        "type": "mesh"
+      },
+      "SM_M870_qr_performance_fe5ac5cd00a6": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_qr_performance",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_qr_performance_fe5ac5cd00a6.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M4/SurfaceStandard20261001/Materials/MI_M4_R01_furniture_af9919e918.MI_M4_R01_furniture_af9919e918",
+          "/Game/Weapons/M4/SurfaceStandard20261001/Materials/MI_M4_R01_furniture_cfcd352b03.MI_M4_R01_furniture_cfcd352b03",
+          "/Game/Weapons/QRPerformanceStock/Meshy20260913/M_Stock_Rubber.M_Stock_Rubber",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "4b1fb03f7dae2f1193df3c17215db44a0ff26394c37bbfa2926de7c455bcc3da",
+        "sha": "8f52c163d113d6ae284d63de4ad36ce1154ff04ef9cf8aeff6c79c0390082d61",
+        "slots": [
+          "M870_qr_performance_0",
+          "M870_qr_performance_1",
+          "M870_qr_performance_2",
+          "M870_AdapterSteel",
+          "M870_AdapterSteel_001"
+        ],
+        "triangles": 60552,
+        "type": "mesh"
+      },
+      "SM_M870_skeleton_db7fa1413230": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_skeleton",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_skeleton_db7fa1413230.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M4/SurfaceStandard20261001/Materials/MI_M4_R01_furniture_f026e38a69.MI_M4_R01_furniture_f026e38a69",
+          "/Game/Weapons/M4/SurfaceStandard20261001/Materials/MI_M4_R01_furniture_9f6c390ae5.MI_M4_R01_furniture_9f6c390ae5",
+          "/Game/Weapons/ReferenceStock5080/Refined/M_StockRubber.M_StockRubber",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "b3c22801cbeb9e6e7f1cb569768c91287ffc871ccc6a0a501a85d46ffe94538d",
+        "sha": "bc96d61d2aa961220b00cd55e78af74539c89fd494525b645a59dcdec8682428",
+        "slots": [
+          "M870_skeleton_0",
+          "M870_skeleton_1",
+          "M870_skeleton_2",
+          "M870_AdapterSteel",
+          "M870_AdapterSteel_001"
+        ],
+        "triangles": 34520,
+        "type": "mesh"
+      },
+      "SM_M870_stable_antislip_reargrip_eab4485507f3": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_stable_antislip_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_stable_antislip_reargrip_eab4485507f3.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_RearGripTransition.MI_M870_RearGripTransition",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/MI_M870_stable_antislip_reargrip.MI_M870_stable_antislip_reargrip",
+          "/Game/Weapons/M870/CommonFurniture20261016/Materials/M_M870_RearGripNativeContact.M_M870_RearGripNativeContact"
+        ],
+        "package_sha": "20c19b0ceac8964480e689599499d3d258bea44e68893815863f1f2b19c159c8",
+        "sha": "cc791a265c90cca8e356bc73b39f17b7e1a4f2df6d63cb882090c1974cf8c62a",
+        "slots": [
+          "M870_NeckTransition",
+          "M870_GripBody",
+          "M870_NativeContact"
+        ],
+        "triangles": 20369,
+        "type": "mesh"
+      },
+      "SM_M870_tactical_telescopic_86133711e1d7": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_telescopic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_telescopic_86133711e1d7.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel",
+          "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock"
+        ],
+        "package_sha": "c4c2467b68161c1a8ce0d4b88f8aad3b59656b221680c60cf5559561b171e413",
+        "sha": "b3340278820e649076be694b8d290268f057c80148f0c80b9875f70a099c61f4",
+        "slots": [
+          "M870_AdapterSteel",
+          "M870_AdapterSteel_001",
+          "M_VKT68S_TacticalTelescopic"
+        ],
+        "triangles": 76425,
+        "type": "mesh"
+      },
+      "SM_M870_tactical_vertical_c400a765c42b": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_vertical_c400a765c42b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_2d482e6d36.M_Super90_Grip_2d482e6d36",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "38685a10ca44341e70ffe7431735dd1af21d904b974e0035ce844842794c2a25",
+        "sha": "a56f9501d2892be331c3f44b1ef1953e0ca77855c05fa198df361683cebf07bc",
+        "slots": [
+          "M870_tactical_vertical_0",
+          "M870_AdapterSteel"
+        ],
+        "triangles": 28409,
+        "type": "mesh"
+      },
+      "SM_M870_thermal_scope_1cee2ccec48e": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_thermal_scope",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_scope_1cee2ccec48e.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_fb6eaeb2a2.MI_M870_Optic_fb6eaeb2a2",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Copper.M_Thermal_Copper",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Objective.M_Thermal_Objective",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Titanium.M_Thermal_Titanium",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_LegendRed.M_Thermal_LegendRed",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Marking.M_Thermal_Marking",
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_fb6eaeb2a2.MI_M870_Optic_fb6eaeb2a2",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Titanium.M_Thermal_Titanium",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Display.M_Thermal_Display"
+        ],
+        "package_sha": "35ffdabae9d67541c85d6765e41c8abac2f47719e07c8f43aadc03b0cbf8e3d6",
+        "sha": "eb7009a8fb826eee0af5270a4ee0003b46d1178384393cbc8010822187f35af0",
+        "slots": [
+          "Thermal_Graphite",
+          "Thermal_Copper",
+          "Thermal_Rubber",
+          "Thermal_Objective",
+          "Thermal_Titanium",
+          "Thermal_LegendRed",
+          "Thermal_Marking",
+          "Thermal_Graphite_001",
+          "Thermal_Titanium_001",
+          "Thermal_Rubber_001",
+          "Thermal_Display"
+        ],
+        "triangles": 16766,
+        "type": "mesh"
+      },
+      "SM_M870_thermal_selector_a11d6aab82e3": {
+        "asset": "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_thermal_selector",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_selector_a11d6aab82e3.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/M870/Optics20261016/Materials/MI_M870_Optic_fb6eaeb2a2.MI_M870_Optic_fb6eaeb2a2",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Copper.M_Thermal_Copper",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Rubber.M_Thermal_Rubber",
+          "/Game/Weapons/ThermalScope20261006/Materials/M_Thermal_Marking.M_Thermal_Marking"
+        ],
+        "package_sha": "6c1e1de5377e60e76d08756c3cc31a5c8bf6193e45a7fa099f390ab4604fce94",
+        "sha": "f0bbd8aa00f0554c95ac44d9d83f15fa89bb7926f99ce131737c71b677a1a4c4",
+        "slots": [
+          "Thermal_Graphite_002",
+          "Thermal_Copper_001",
+          "Thermal_Rubber_002",
+          "Thermal_Marking_001"
+        ],
+        "triangles": 5832,
+        "type": "mesh"
+      },
+      "SM_M870_vertical_46b71016c7cc": {
+        "asset": "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_vertical_46b71016c7cc.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/Super90/Foregrips20261007/Materials/M_Super90_Grip_83b0365f2a.M_Super90_Grip_83b0365f2a",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "d3b2c42536d2e8aca6e7978d2d9a8c2c800e4433e5c10986c93166d859d21dd5",
+        "sha": "f17f24e3bb549f1e80230c9708025ae5695ed673c790a18c9d1d7c2232dafa7b",
+        "slots": [
+          "M870_vertical_0",
+          "M870_AdapterSteel"
+        ],
+        "triangles": 26830,
+        "type": "mesh"
+      },
+      "SM_blessed_laser_409aa886a0b0": {
+        "asset": "/Game/Weapons/M870/TacticalFit20261017/SM_blessed_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_blessed_laser_409aa886a0b0.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Graphite.M_Blessed_Graphite",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Gold.M_Blessed_Gold",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Black.M_Blessed_Black",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Optic.M_Blessed_Optic",
+          "/Game/Weapons/TacticalDevices20260913/BlessedLaser20261006/Materials/M_Blessed_Aperture.M_Blessed_Aperture",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "0708fc8d76f00cc96ceafe638e5b978effb51f06443159e663b4ca2f6b43afdc",
+        "sha": "da04288ee9e4f8175777b6a96aabe073ba3820a7894b96a0ae0ed41c49ea054d",
+        "slots": [
+          "Blessed_Graphite",
+          "Blessed_Gold",
+          "Blessed_Black",
+          "Blessed_Optic",
+          "Blessed_Aperture",
+          "M870_Tactical_Seat"
+        ],
+        "triangles": 16124,
+        "type": "mesh"
+      },
+      "SM_flashlight_3d3b5ae5ae6a": {
+        "asset": "/Game/Weapons/M870/TacticalFit20261017/SM_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_flashlight_3d3b5ae5ae6a.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_flashlight_Body.M_ASH12_flashlight_Body",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "0cc2e8eb1f6905d2cb9c387adc94c1f9f03b0ade2d351c14881e82897f897ea2",
+        "sha": "5fb20f10f5589587f700f0bd6ffd3955fb556373fab7f1b68e54c0a49ab3ff2b",
+        "slots": [
+          "M_ASH12_flashlight_Body",
+          "M870_Tactical_Seat"
+        ],
+        "triangles": 37055,
+        "type": "mesh"
+      },
+      "SM_laser_a76eb2b9e5c4": {
+        "asset": "/Game/Weapons/M870/TacticalFit20261017/SM_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_laser_a76eb2b9e5c4.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/ASH12/TacticalDevices20260920/Materials/M_ASH12_laser_Body.M_ASH12_laser_Body",
+          "/Game/Weapons/M870/Optics20261016/Materials/M_M870_AdapterSteel.M_M870_AdapterSteel"
+        ],
+        "package_sha": "5582b8a597b07f98b8aa69a5ac0c70a05f434cf2edd8c7a7fa224e71a1751ef5",
+        "sha": "bb49dc6e81c8152b8f43b4281faf930c7bea7e63103b539e37aed74bbc261de2",
+        "slots": [
+          "M_ASH12_laser_Body",
+          "M870_Tactical_Seat"
+        ],
+        "triangles": 37236,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_M870_MW19_Manny_941c35185879": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "interaction",
+        "center_of_mass",
+        "WPN_root",
+        "WPN_bolt",
+        "WPN_Load",
+        "WPN_Trigger",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "WPN_SOCKET_Magazine",
+        "WPN_Shell"
+      ],
+      "SK_M870_Speedloader_Hero_b001c4597edc": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "interaction",
+        "center_of_mass",
+        "WPN_root",
+        "WPN_bolt",
+        "WPN_Load",
+        "WPN_Trigger",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "WPN_SOCKET_Magazine",
+        "WPN_Shell"
+      ]
+    },
+    "animations": {
+      "A_M870_MW19_ads_in_11367b45dfb2": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_ads_in",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.30000001192092896,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_in_11367b45dfb2.npz",
+        "keys": 19,
+        "package_sha": "78df4c065cd251ffd4dbef107612cd70d23dadf3a94e9a8c13b2e4e0a783a2e9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c5ace99745091cf4849cbc76c8c14eb848c48cf2d00be2d1141557a0b718f56c"
+      },
+      "A_M870_MW19_ads_out_030662dd9ef7": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_ads_out",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.2666666805744171,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_out_030662dd9ef7.npz",
+        "keys": 17,
+        "package_sha": "b7b346ccef1fa2bd07afa2adc2b93dea9e677eb84632ac4000b586d6c8a0e1c8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ad39e8f3c21a4b70f40d4f11ba67051576898066b1a9a1b0f22726881ea8f5a3"
+      },
+      "A_M870_MW19_aim_idle_b686ba954d8d": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_aim_idle",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_aim_idle_b686ba954d8d.npz",
+        "keys": 181,
+        "package_sha": "b2342a5f0f9e7ef75a380b72c25cb49ed36a23ce13e4dbbfa942fc58eaf875ad",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "cb068027d0652b7a3ccdcabb7947b5143afab2067e24f717e22586d4bd7b2860"
+      },
+      "A_M870_MW19_draw_8ac9c61828ad": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_draw",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.800000011920929,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_8ac9c61828ad.npz",
+        "keys": 49,
+        "package_sha": "78e30e4fd251ad4d8ea3f27a6994c1f2f772bad107555f31b510d614a8a53775",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "8ba497459e9a6dbbd7963b2106468de1286e8203fc86aaf4a5de529c9ff10185"
+      },
+      "A_M870_MW19_draw_first_10925ef5bc92": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_draw_first",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.0333333015441895,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_first_10925ef5bc92.npz",
+        "keys": 63,
+        "package_sha": "cf9a15f54ccba39cb4b38ae1197612c51a5c192fd9efb786f1d90a58b87df08f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e8592941e1b1463bf608afc18ae6b07f4a2acd67a876f99daaafffa49dd99167"
+      },
+      "A_M870_MW19_fire_ads_fd553fa351ba": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire_ads",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.1666666269302368,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_ads_fd553fa351ba.npz",
+        "keys": 71,
+        "package_sha": "b2245ea0982a555fcb453644cad2577b60505bb1a97fc00bda22461ae5259190",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "1b2ba5229328abe13490bf0d6af40d58462e1d474b29bb9bd2bd7a776ff01cd2"
+      },
+      "A_M870_MW19_fire_c1019da72ede": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.100000023841858,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_c1019da72ede.npz",
+        "keys": 67,
+        "package_sha": "731665ab8a0fbe448a67bb5679294932c305fb45afa966e7a9b26a04ed9a0b8d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ea834edecb71446b847d8a791166cdd55d92bee5207b3430d9406443f63d655e"
+      },
+      "A_M870_MW19_fire_last_127f4f5879e8": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire_last",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.8999999761581421,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_last_127f4f5879e8.npz",
+        "keys": 55,
+        "package_sha": "e4063debb2202258eeda74132631211d057f8bfe568f99f071c086291c2b7506",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "30b5f4bd1e023ba5c73ac4743b79646a241f25e0f358c720f96c06830723c926"
+      },
+      "A_M870_MW19_grip_angled_2bcccac6a388": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_angled",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_angled_2bcccac6a388.npz",
+        "keys": 2,
+        "package_sha": "f7acd6a9a69994b5a4d64bf6b18f07f1167f9953779537e76c6611c84f7e2fb7",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "4421d9bbcbb9d9c46e10e7c394116fb489aad03c5c9fc3fcf9724ceec74a7201"
+      },
+      "A_M870_MW19_grip_canted_d34c91c3db49": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_canted",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_canted_d34c91c3db49.npz",
+        "keys": 2,
+        "package_sha": "59982cc88c5eda63fb2a3b730cba334457b77642f401f8366259a1d77cbdd1b6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "72c4e5016637de48455289b03f242ad4a3e420dcbd228a25c9c38678d8fb34fa"
+      },
+      "A_M870_MW19_grip_prism_6a99d8579ff4": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_prism",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_prism_6a99d8579ff4.npz",
+        "keys": 2,
+        "package_sha": "7e60ef10722708db0fc2b404cdfbf02e87d7823fc2dac3e96165852a2f6e39b4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2c672e2624fab036a1f82baa312e180728dbaac7426eec3389f7248d4365015f"
+      },
+      "A_M870_MW19_grip_vertical_a46f7182475c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_vertical",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_vertical_a46f7182475c.npz",
+        "keys": 2,
+        "package_sha": "706e6317f1478cc223601e0af327c18844f999edcd65a77952722579d079f235",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ba342e693b0039e82f5d309d504a5da72e473a7f17504a4488ac172cabe9f896"
+      },
+      "A_M870_MW19_holster_57ea7f76c1e1": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_holster",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.9666666388511658,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_holster_57ea7f76c1e1.npz",
+        "keys": 59,
+        "package_sha": "4b02ca1fd4e2e34d8bfe1433cbee8a43041da456a687a2510b7c0e0f737ff34f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "091ad0c078599d3a85c4a8fe1000acd8e94a01a5d324b2a20400ec96f848289a"
+      },
+      "A_M870_MW19_idle_5449e527c6a6": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_idle",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_idle_5449e527c6a6.npz",
+        "keys": 1541,
+        "package_sha": "35d65570553bc5b922dc5b242da363be89dff88f72138c158e06b4cff0e53125",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "18dcbd3f927bafe4bf5e47971aaa341a250e3800bdf66771b07a79d1fab31370"
+      },
+      "A_M870_MW19_inspect_a9d22d22f677": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_inspect",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 5.166666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_inspect_a9d22d22f677.npz",
+        "keys": 311,
+        "package_sha": "42bf78097de81fa47721afcd6d4fba7782177ad76f13792e2ec531b42d250a52",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "9aeaaaa1141090dd40a883c4131d5d799f40c095e901cc33aa71d604920a64a9"
+      },
+      "A_M870_MW19_jog_loop_d5c0148b3e46": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_jog_loop",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_loop_d5c0148b3e46.npz",
+        "keys": 145,
+        "package_sha": "085573f761b95a3b751445ce24979014ab45bad2b5c4a9b0bf39e38e984e966e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c304897e596aa5f1454413b1236aa0d686ff52ddc58225248c7238c0fcf3bcaa"
+      },
+      "A_M870_MW19_jog_out_df87fe95b0d8": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_jog_out",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.6000000238418579,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_out_df87fe95b0d8.npz",
+        "keys": 37,
+        "package_sha": "a0f776a4c641b9ef2d60df557181aa199c34160c57d9b1895454ff71e48e0187",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "766662e6e4e8dd2bdefb6005e0fc211ca9e29b6f4e3da70a04ac70a15a5e60b1"
+      },
+      "A_M870_MW19_loader_empty_2d5528bc9ef5": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_loader_empty",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 2.183333396911621,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_empty_2d5528bc9ef5.npz",
+        "keys": 132,
+        "package_sha": "63ac92440c85f8e5143a87ed0ba439039505d33f395aeec5fb12104732da0ec7",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "8dfe50c871b7238651e65edacef9f95c7b1ec06708c696394743697095f55920"
+      },
+      "A_M870_MW19_loader_normal_1fa13daeb21d": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_loader_normal",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.7999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_normal_1fa13daeb21d.npz",
+        "keys": 109,
+        "package_sha": "defc8a2ee9c7329638a4742dbc3ffb119bb305d15bb94aad2e14deee61458217",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c2c52f1711e18c0c10998e30e2d90f0a6d576145b148d441967e4c6e11efae94"
+      },
+      "A_M870_MW19_melee_hit_01_c455a65d08e8": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_melee_hit_01",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_hit_01_c455a65d08e8.npz",
+        "keys": 79,
+        "package_sha": "f132e59a60dc99ae0882696ac6adf5e888fc254ad123a06df69f494346777ed5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2cbbb5de65cd3aecd2db25f3201198eafc62e734715e9987e07e63129d72e300"
+      },
+      "A_M870_MW19_melee_miss_01_af0b05bd48a1": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_melee_miss_01",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_miss_01_af0b05bd48a1.npz",
+        "keys": 79,
+        "package_sha": "523dcc7766a4698a3c0b14c69b13952322a55d5fa028e006413a54a0fc839b3e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2cbbb5de65cd3aecd2db25f3201198eafc62e734715e9987e07e63129d72e300"
+      },
+      "A_M870_MW19_pump_cycle_fdddcea0349f": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_pump_cycle",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.699999988079071,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_pump_cycle_fdddcea0349f.npz",
+        "keys": 43,
+        "package_sha": "5aa617ecd9e7802c286b4088c1924b80ce55c1ada9a636cc96f2db4cbcc221a4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "133b554eaa4d128d8bcc31a063b2b4c0960342abab648de4779383bff71a2166"
+      },
+      "A_M870_MW19_reload_empty_302d8f6cbb71": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_reload_empty",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 6.366666793823242,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_empty_302d8f6cbb71.npz",
+        "keys": 383,
+        "package_sha": "dc4532b06e661340676684f7767acb69a10efc5a8e5879afde73a09a381708d8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "96bd901f512263b8a582a5cf02f05d296eac4eecd8f16ef476a23d414d229f37"
+      },
+      "A_M870_MW19_reload_f95b1b1687d0": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_reload",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 5.933333396911621,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_f95b1b1687d0.npz",
+        "keys": 357,
+        "package_sha": "11d8383e21b7104ac80dd2d523d2f3081b03252f919d42dbb537901f0e7244c8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "75e964bb401710c217924d2c807c6fee7f2c74427381cc7aea609c26703e9351"
+      },
+      "A_M870_MW19_sprint_in_08a44efa1768": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_in",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_in_08a44efa1768.npz",
+        "keys": 21,
+        "package_sha": "23fc76ec43007a6ff57054b0306eeec21ac433b5c51634d6f637ef523bc3b418",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "547b95027a052d8acc1afd45a8ceb7b0e413633f61c2c35a9e292cb34ceb5403"
+      },
+      "A_M870_MW19_sprint_loop_d8f2986e0cee": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_loop",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_loop_d8f2986e0cee.npz",
+        "keys": 129,
+        "package_sha": "98f66a533a94c650212d557b79fa076bc84a473beae58538f8172c3828b79ac8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "36211906d379251239e244c54b352edb9ecd3611f927be005bae651cb1b6b45d"
+      },
+      "A_M870_MW19_sprint_out_af198334dd1c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_out",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_out_af198334dd1c.npz",
+        "keys": 21,
+        "package_sha": "3b93545e708f203e592a263cef9cf6f07ca8fe88f5b48f2ebf923a76e812d3f0",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "98f8a648d9e1c3046ee8ed8c2126734bd889f6045506c589be957d1ffe09cd32"
+      },
+      "A_M870_MW19_super_sprint_in_232f1bf946df": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_in",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_in_232f1bf946df.npz",
+        "keys": 21,
+        "package_sha": "18fb7f0c46a3320c9970e527a6adab4bc2dcfb8f5d3000a60a4b643622cb428b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "8aaf53dce3eedb72cd3f106847df843b7dc8640fe921f313c6efd3caae042c21"
+      },
+      "A_M870_MW19_super_sprint_loop_1ad6c7d80a2c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_loop",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_loop_1ad6c7d80a2c.npz",
+        "keys": 121,
+        "package_sha": "f5cd99c04f989219cebae1f450f66117cd4d71cbabe20680271343f0dc96783b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "fe88bd004695a19de808e392a4d731a37ccb6f5f4f260db0477c192f6ddf2252"
+      },
+      "A_M870_MW19_super_sprint_out_6906dc86e894": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_out",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_out_6906dc86e894.npz",
+        "keys": 47,
+        "package_sha": "dd47f5817717db92d43a23f457f12bdcd67a8b5223a4470bf8c00e9cff1ec727",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "39c2c9813dd8f078058ad0230f73f533abae925b2a9c22a1524040358fa7e190"
+      },
+      "A_M870_MW19_walk_loop_0c5e65c8b55f": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_walk_loop",
+        "body": "SK_M870_MW19_Manny_941c35185879",
+        "bones": 103,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_walk_loop_0c5e65c8b55f.npz",
+        "keys": 225,
+        "package_sha": "7927d54ff8393f40cb67ed415bfc52aa30ea78991f57c6035233a4e47aa69689",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny_Skeleton.SK_M870_MW19_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ab306bbf6e9fafad1c97b186fb5d6a9a54cc408d9ee9dfc64e3f60d917983cbb"
+      }
+    },
+    "waves": {
+      "S_M870_Equip_2c3a388bde6d": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Equip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Equip_2c3a388bde6d.wav",
+        "package_sha": "96858e3ace657132767c03d2b7a434cdcc802c726baa624150ab431ab00f8b07",
+        "sha": "c0a29786c0ff478d5325c9e173bfd772ed371286e91ebf65f8ea9d7abf5edcb1"
+      },
+      "S_M870_Fire_6b46e4a9c609": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Fire",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Fire_6b46e4a9c609.wav",
+        "package_sha": "8a33cc5eab18d1da33d0eb2460ff0f97edea2044fff1540e522e06633cd53c08",
+        "sha": "99d7cff354e7e1bc3aa783174c2b3572599c50649400dfd01ccdb85cf2d4c4fb"
+      },
+      "S_M870_MW19_MW_Melee_Flesh_Heavy_309145919f31": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_MW_Melee_Flesh_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Flesh_Heavy_309145919f31.wav",
+        "package_sha": "67e7503ea0812886c6c36d9458318fb6a567f36e043266c41f522b0c856d48ec",
+        "sha": "4f4cf91ea8faef94b386440467d23f30873e4dcda9b5aa6a55a0e5be914e975f"
+      },
+      "S_M870_MW19_MW_Melee_Miss_Heavy_b33f0c37ea6c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_MW_Melee_Miss_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Miss_Heavy_b33f0c37ea6c.wav",
+        "package_sha": "499b61bb87d9f548c62c885e903d3c2b4d266e4017d83579ee690cd6bccdab5f",
+        "sha": "0a01801c1eaceb4021777a303f5088add161678b6ffc5bdaf2ea8e41b725c886"
+      },
+      "S_M870_MW19_ads_down_f0c59c1cdf8d": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_down_f0c59c1cdf8d.wav",
+        "package_sha": "246e344113b4f9445f643e0ad0c366b7bb0cecf5ac57b8dd9b13e53be2fba757",
+        "sha": "4e00a13dda1e85f5ff6aa0cb3e5327176fe260de522cc37c69244b6ebd869af1"
+      },
+      "S_M870_MW19_ads_up_d7689174f05d": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_up_d7689174f05d.wav",
+        "package_sha": "c085da468555be29cc834315fd44fb57a71940f7d28faf90856a418350247231",
+        "sha": "f2de25b273e48c4802c00e675bade143ee16cd6cabbcb171f982da7b13ad2b20"
+      },
+      "S_M870_MW19_disconnector_95b62e5a3ee9": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_disconnector",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_disconnector_95b62e5a3ee9.wav",
+        "package_sha": "fd33d4d3d1a5fec999d8615a9ed30ab2823313c6a1ed9fb18f624f080daeba9a",
+        "sha": "e1fe85c8943d1a95d5ad38bbd80ed3521e7e2789fdd57bf155d0d4340aa259dd"
+      },
+      "S_M870_MW19_drop_672e9813c5f0": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_drop_672e9813c5f0.wav",
+        "package_sha": "2ff1f2cb970838cfd20c4562f33c66a1772f76b177c73c7ac16b24125df9d17a",
+        "sha": "10a2deef545a0fba56159e0bb12ad60d196f90e8a7ef86f20eb748cc4b508760"
+      },
+      "S_M870_MW19_inspect_01_905889ce08c8": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_01_905889ce08c8.wav",
+        "package_sha": "15775d50e033eb4f6c683027e47ce77163db6e6be89758fa46202dad59d9ec6c",
+        "sha": "b99049eeb0c3d6d8a9c0c596ea577adc82020d237d8a233ef33c182fe4a8abb1"
+      },
+      "S_M870_MW19_inspect_02_dd2e240c5d41": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_02_dd2e240c5d41.wav",
+        "package_sha": "b8fd165c4bf99a3053d31f0d7cfac1d8a001f343c069b5121950e50f8a528029",
+        "sha": "24e1c174c5a44afd1104526a5dec73868793952232bfced11c4444cbbb2ba52d"
+      },
+      "S_M870_MW19_inspect_03_5f3e4e7cf787": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_03_5f3e4e7cf787.wav",
+        "package_sha": "7397f6e608b853bdb8058082f21feb24431be54853e7bcbf39f86d7b90ac743d",
+        "sha": "fcf16bd73fc1734a0d8439116290ea427f091fb7b52bc1e4cac46a34231765ae"
+      },
+      "S_M870_MW19_inspect_04_aba30b0567e2": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_04_aba30b0567e2.wav",
+        "package_sha": "e7a65de809452027adb31a735e2534d9ae891934b40634a60b1c476efdf3f1c1",
+        "sha": "27c0dbdb39241215f327cd83b7d395f2532e9c46ff729ee4d212b612292b5407"
+      },
+      "S_M870_MW19_inspect_05_b618afe568b7": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_05",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_05_b618afe568b7.wav",
+        "package_sha": "fed44cf88af73189cdd5b0f7dee729ea50a7344d82d55ed8ba5b7a8d262cd32a",
+        "sha": "38925b5e325e3d6548fd8f2ce2525f968f96a67151ac148f904e6b9833179244"
+      },
+      "S_M870_MW19_raise_7ea56fbf63d6": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_7ea56fbf63d6.wav",
+        "package_sha": "b41c45b98db10e6568bdd0b90af4a90570576268f8aa04d8b6bd63d287216fc5",
+        "sha": "46b4f623f5fa1bf975d212008c4a6c20effcafe750c0a59017d7a1bc651008f5"
+      },
+      "S_M870_MW19_raise_first_chamber_01ff60c1a05a": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_chamber",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_chamber_01ff60c1a05a.wav",
+        "package_sha": "bde886be20ba5610dec57307105057f0c9d54ee9aa12aad75eb31c3ce7949726",
+        "sha": "d0d182e958facd975e3e3bc79105caa157c34255ab0de93451922dc3474f2618"
+      },
+      "S_M870_MW19_raise_first_lift_9dfb6ea0d902": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_lift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_lift_9dfb6ea0d902.wav",
+        "package_sha": "6d0c68816c7e3904cb3fd44a0ad5f8968ddd06799bd5777151108888904eac8d",
+        "sha": "6826f87bd7a7e3a442a5afc24ca8681be934b50409d5afb65ac4b9a0599fd5d4"
+      },
+      "S_M870_MW19_raise_first_shoulder_937286abec9e": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_shoulder",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_shoulder_937286abec9e.wav",
+        "package_sha": "0b60bbc7db7c051a91f8f9c72f7f77957b251078dae340fb109357fd1f536a93",
+        "sha": "174d5a4d48ef80b2ad4180144e9ece685f06f846ed1096101d295baa8e0ba6ad"
+      },
+      "S_M870_MW19_rechamber_pull_a_6bda1319380c": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_pull_a",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_a_6bda1319380c.wav",
+        "package_sha": "7122304a1b0ec5fe2defb297f231ab8696c489b55b02bb6aec2e8cff059e9a84",
+        "sha": "3fa8a4134eaeb2e01c8e364a419490a0405332538e4f6b3df6dc7b1f6a2565f6"
+      },
+      "S_M870_MW19_rechamber_pull_b_70bfd9fb2c80": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_pull_b",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_b_70bfd9fb2c80.wav",
+        "package_sha": "9044fc6151a26baee52e3c9321bd76bc0a0b333c63c526bfb4fc4c02f9bb9d8f",
+        "sha": "8290c8806b545b3625bf1737835d08c070bcaa5e9bab40ce1d8f657a08139bfb"
+      },
+      "S_M870_MW19_rechamber_push_a_6261258ddb59": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_push_a",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_a_6261258ddb59.wav",
+        "package_sha": "3bba0b0640fafe35e6694eaa43d7bb28ed5d5a4c4ca2a567e293878b2cdf4a70",
+        "sha": "2a5f5f8b258630edaf930ea4e3b9b7ab0ed07bfa6c83106056365295b2d1a58b"
+      },
+      "S_M870_MW19_rechamber_push_b_8c01cf4b7731": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_push_b",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_b_8c01cf4b7731.wav",
+        "package_sha": "667189311f6171f4be98163e40deba9e9389bd016dc82b716b52cbda3040cf4a",
+        "sha": "3cde00af5da65ceace692c0594570e36bbf2cac9676d78135869ad3a70167577"
+      },
+      "S_M870_MW19_reload_empty_end_5a48c9569143": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_empty_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_end_5a48c9569143.wav",
+        "package_sha": "c23050f02cf9f277ad2e2a591c452aa641cf324f166a36f89d4ba5525b54851d",
+        "sha": "d33212bad589ecbf3e3b6275ec53376394366072f12cb39a90e17681d049fb8c"
+      },
+      "S_M870_MW19_reload_empty_twist_6f40d73307b0": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_empty_twist",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_twist_6f40d73307b0.wav",
+        "package_sha": "be30a2a4ff9b97045afc799ee8cd20cbabe60dd4d5da17b9147c08fb228bb7a1",
+        "sha": "4b84f95d77e1a90dc3185e738d6c39a35de6e5a30a2c131309ad909e2514dd34"
+      },
+      "S_M870_MW19_reload_end_shoulder_18afeb60fc63": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_end_shoulder",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_shoulder_18afeb60fc63.wav",
+        "package_sha": "cf2540096ef489a57612f12016cb09bde4ed2d4768c0de9c58f9aebddb1559ef",
+        "sha": "f988b323b453f2e1dc5c9c187bee1396aa3e75b96645350ddfaa841732b27875"
+      },
+      "S_M870_MW19_reload_end_turnover_0432bee22cf1": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_end_turnover",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_turnover_0432bee22cf1.wav",
+        "package_sha": "467477494122cd48f60714613ff4ffb2d5eec375fbbb6bce22b0f10e22e76556",
+        "sha": "e8760a90982adec63ec7f917882981bb404bd0e3f8569dcbbe1c4b0f2b7d67f9"
+      },
+      "S_M870_MW19_reload_loop_port_end_439f9c85339e": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_port_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_end_439f9c85339e.wav",
+        "package_sha": "22ec2eb0e5def940eedb9e434e37cc57811f40fff09c1199b4780e52b0b8dfa5",
+        "sha": "0ebdc04baed552a21fb51d3555f416752ccc8c562aedbf2d09816c4b457c12c5"
+      },
+      "S_M870_MW19_reload_loop_port_start_260053f8c7bc": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_port_start",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_start_260053f8c7bc.wav",
+        "package_sha": "73a859464427c67a8ae22abafebe80f8108d43e11a771c9dd377ea0923fdace0",
+        "sha": "068f09e3708acc63513859d0b69f1e1a2c9149cd96e57e4607521ce6cfc537f5"
+      },
+      "S_M870_MW19_reload_loop_shellin_01_8344c82f3fe3": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_01_8344c82f3fe3.wav",
+        "package_sha": "8990d1283fe6c99b79530eb4ac6cc627fb1e5b189ebabbda4c6fbb6caba6b6d6",
+        "sha": "1f95d5eb0b180187cb63ff566df4601c05e2baadb9cff6cb27826daab40b18ae"
+      },
+      "S_M870_MW19_reload_loop_shellin_02_825506db770a": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_02_825506db770a.wav",
+        "package_sha": "ff9e0f919c18103dbc168adf046bed2ac01d33adf8cf70216f0e13776d0a48dd",
+        "sha": "ab2a05b5adc1acfeafa930e64a59e89334de01902380420d4cf995807f72db50"
+      },
+      "S_M870_MW19_reload_loop_shellin_03_f002706e8e26": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_03_f002706e8e26.wav",
+        "package_sha": "6136911f4d8d59aa63c5117c16c3a36d942238dbb2c491b51c4458f147703a1e",
+        "sha": "a6f22635eb8fad7ac4d74be2d2ab23309b418e5f21990938409349e4a16a150c"
+      },
+      "S_M870_MW19_reload_loop_shellin_04_5d01f1972ada": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_04_5d01f1972ada.wav",
+        "package_sha": "9f3cbb0ad2a7f351ab3ad7b4df6662cb24a0708676394c3753ecede2b5aabc9c",
+        "sha": "0cf08e905a74293c2529521719164960d89bffaecd87eef6893947d21f97a3e9"
+      },
+      "S_M870_MW19_reload_start_shellin_5367f933554a": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_start_shellin",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_shellin_5367f933554a.wav",
+        "package_sha": "401dd27352ed7121755b5bfbfea978b0e4cee967d8ea622ed04cb22a6191fa77",
+        "sha": "01cb746d9007bb4152994de5fe0e64762eaf49e0c4713d22599cdc8d0621a775"
+      },
+      "S_M870_MW19_reload_start_twist_ef119ad38957": {
+        "asset": "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_start_twist",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_twist_ef119ad38957.wav",
+        "package_sha": "d33f96c5256be9210a0845bd2fc40c2d5615fdd69d89e402b42b17c726760556",
+        "sha": "7b5c8722c033c0c4f7c6c60cc5d57ea57211e9959d9e15c593efb2cd19a9abd1"
+      },
+      "S_M870_PumpPull_4acccc306f5a": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_PumpPull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPull_4acccc306f5a.wav",
+        "package_sha": "821308d0b9468aa984885dab1e17554f8b631d41ce672853ae7859a4faf34a47",
+        "sha": "c0a29786c0ff478d5325c9e173bfd772ed371286e91ebf65f8ea9d7abf5edcb1"
+      },
+      "S_M870_PumpPush_adc08fbc414c": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_PumpPush",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPush_adc08fbc414c.wav",
+        "package_sha": "4f5d80c4618a670155e50d9eb289faf6bb1c17fa066e4436838118aa95a01632",
+        "sha": "9d573de189d8acf766f4fa6ebeaf7dd65b93f9a82adc9d46a8b54937c06222b3"
+      },
+      "S_M870_Reload_c00e2fb89c15": {
+        "asset": "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Reload",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Reload_c00e2fb89c15.wav",
+        "package_sha": "efdfbee0286430d693181564027cf8c7850902825b5891f1bd5ed52f1d5d1df8",
+        "sha": "387de9aaf1e4b0f8cdd09b529c721b75b6fbbb0bfea6ce87566226437c07c701"
+      }
+    },
+    "icons": {
+      "ue_m870": "FData/Content/ColdSteelData/Icons/ue_m870.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 819,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "700813e3083c7bedb1d0a403c542a0b77089361a47b5ef57966468914af97b4e"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_m870",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ],
+        [
+          "underbarrel",
+          "lmg_stability_foregrip",
+          "仅三挺机枪"
+        ]
+      ],
+      "gun": "M870",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂机械瞄具",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "M870OpticVisual.cpp",
+          "slot": "optic",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_choke",
+          "label": "收束器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_birdcage_flash_hider",
+          "label": "鸟笼消焰器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_suppressor",
+          "label": "散弹枪消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "shotgun_duckbill",
+          "label": "鸭舌收束器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "泵动护木",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "M870FurnitureAssets.cpp",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂管式弹仓",
+          "requires": [],
+          "rule": "M870TubeMagazineAssets.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "m870_tube_extension",
+          "label": "弹仓延长管",
+          "requires": [],
+          "rule": "M870TubeMagazineAssets.cpp",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "逐发装填",
+          "requires": [],
+          "rule": "M870MW19Assets.h",
+          "slot": "reload_device",
+          "source": "weapon"
+        },
+        {
+          "id": "super90_tube_loader",
+          "label": "管式快速装填器",
+          "requires": [],
+          "rule": "M870MW19Assets.h",
+          "slot": "reload_device",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术装置",
+          "requires": [],
+          "rule": "M870TacticalAssets.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1",
+          "requires": [],
+          "rule": "M870TacticalAssets.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1",
+          "requires": [],
+          "rule": "M870TacticalAssets.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "M870TacticalAssets.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1",
+          "requires": [],
+          "rule": "M870TacticalAssets.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂扳机套件",
+          "requires": [],
+          "rule": "GunsmithSystem.cpp",
+          "slot": "trigger",
+          "source": "weapon"
+        },
+        {
+          "id": "m870_lightweight_trigger_kit",
+          "label": "轻量化扳机套件",
+          "requires": [],
+          "rule": "GunsmithSystem.cpp",
+          "slot": "trigger",
+          "source": "weapon"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "M870TacticalAssets::Mount / (0,-35.5,-80.5) cm on stationary clamp",
+          "hosts": [
+            "M870_MW19_20261222/SK_M870_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "M870TacticalAssets::Mount / (0,-35.5,-80.5) cm on stationary clamp",
+          "hosts": [
+            "M870_MW19_20261222/SK_M870_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "M870TacticalAssets::Mount / (0,-35.5,-80.5) cm on stationary clamp",
+          "hosts": [
+            "M870_MW19_20261222/SK_M870_MW19_Manny"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "M870TacticalAssets::Mount / (0,-35.5,-80.5) cm on stationary clamp",
+          "hosts": [
+            "M870_MW19_20261222/SK_M870_MW19_Manny"
+          ],
+          "requires": [],
+          "side": 1
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1": {
+        "consumers": [
+          "SG03"
+        ],
+        "sha256": "dcd673b947b63fb11581345fea46901cf3755700f66907ff3e9a9f258a66802e"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1": {
+        "consumers": [
+          "SG03"
+        ],
+        "sha256": "3cb7582650949ec961e12751b6bb4bec5597b7033f0eed4a9fa732df11e8ff1a"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1": {
+        "consumers": [
+          "SG03"
+        ],
+        "sha256": "f9a2d609b27d7325b059c695f8dac13a7a0bc529aad35b8975acaabe79ec9ceb"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1": {
+        "consumers": [
+          "SG03"
+        ],
+        "sha256": "e6c043e8efc62c477ec8887e2cd7140bff347dbc5d1ff4206e72737f48ad408b"
+      },
+      "ShotgunMuzzleOwner": "SG01"
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_MW19_Manny_941c35185879.fbx": "f77be0856911b01c02db3e7c9bcb32cda20d2af2efb6ccdca9d5a3f1d02e3684",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_Speedloader_Hero_b001c4597edc.fbx": "176c798d485389ea89f40cd31a9f1c685ceba22476bbe1b3458d5a3ae3ba5697",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_5d6d7a3e3a32.fbx": "20740a3c7b85916c4a1333cd3531ef4d094ca968d3b20c82632292e368a57b76",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_barrel_74e171d69888.fbx": "1863cd2491ca157fa52a67e575a222674c1cbe9f24126f4631f4102f5b372f59",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_body_7aee20122148.fbx": "5d5c0160195918681196cc93819c27d78afc422466a11a7d6a9ec3c9d469fdcb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_bolt_d2a5daf665d6.fbx": "f50d03ed690269361022c522c7700ba0106374461c35ef4377680667285299c3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_pump_cc1e33f57e89.fbx": "a1601c0c824c267db52d69864db7ae76f3d9e3a014dc778d90efe2a0d7bc1f86",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_stock_36a59bff6714.fbx": "b07a9f65243e8d3e28616ae48c1c990845cd0a43ad211b8fafe007ed0b654e86",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_trigger_13a8a09a5090.fbx": "1ae77f7fbd9a899651b9f0af863c5599eedd662aa06be678ee2d0caf78c5afb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_ExtendedTube_4eafcc3b7c58.fbx": "f90d19dca7b1ccb619f52d90598d11a094bbe85925e5ad59c18e82836b2f0fd0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_4a558f502c56.fbx": "67faa6961e579b614479e939b866944a5026825fdb4d354de0cf88c96b184a55",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_Hero_b978de53903f.fbx": "47d946047fa1ccefdadfd308a57e9ea3393f333ec2ae2e7c8c9c456095cd4879",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_eoth_holographic_8e6260bc7301.fbx": "b0bb35f976cb4c05207290fc295bc4385edc13c39a181cd7e6251f73c13c7906",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_holographic_c5f8889630c0.fbx": "e59d241946771a3dc71411111f7fdc831cd52a912bd53ebeca0a5f8f11883d9f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_lpvo_1_6x_4e041a304e24.fbx": "4d0961c5e873fb101b9e23ca6929b37c18391d0c328064445e164997ff55d108",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_panoramic_red_dot_59699daa7f02.fbx": "b6e9a795c8c11ad2628a0b14c918b62e06562e23a091ff3148b1750b4a6c34a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_prism_scope_2x_0d526fd40230.fbx": "f088fa82da4e88fdb0cda0f5a53a9279293b0b2ad52cd2e4e1470e71ff007cff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_thermal_scope_ccd5ecf20873.fbx": "b8f5392fda56e74b85ea6af255b00d4fb34479496769983b15bdb5dbe7784629",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Speedloader_Dropped_1ca3c22f982c.fbx": "8b1ff577a793a616b582acbd01312babd7384f9af2973e6f2f8a9925462fbb88",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_angled_2e5339167cfb.fbx": "0816e4c882a456866d6601aa2b36393e65aca2a9ad54594d8e70babf01ff600f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_balanced_reargrip_b01371a7d8fa.fbx": "ca67b74c8d086199f5cbce6ac9c2cb27e662e28a25bd66325fea35df6193df57",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_canted_5fb5cab58fe7.fbx": "921b98df2e324eb560563b773226ca6e94fd87bcb5a60e6597cccdacdf2d6e2d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_core_stock_640fe1e80918.fbx": "9823b4a78f8fac902daa26be1a54bb61ec12441f0391eb11eb92e99416b92bf9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_eoth_holographic_1f2c4a9c9cba.fbx": "f5a491d87d78f514d3e14acb95e07d90f1920c185964324e1b56e1aba9359fa8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_reargrip_182d00687f76.fbx": "8f6cdc2e3d73dc03f0354afd93527d25ec8fe452deff160d280a31c827be7aae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_stock_3786904a7d96.fbx": "f6937f648ab7581e2050ab7803711ebc97e66b8d969602c525b36b6caf533fb4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_holographic_7cb53b758141.fbx": "c6eded390f258a365dbfa79dd7758fcf09ec8546721a670b36cdc7783eac23ae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_1_6x_268f77ae4c8d.fbx": "5dbdd4b002810f8dff495cd1cbade54eebf4d7954d89ffcd1a8fe921b2168495",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_ring_5c986de35913.fbx": "b485c068ca4180e2fdab729ba7de8ecfdab8f5ef998b7878a00be5cb31065416",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_panoramic_red_dot_fbb7c9536a30.fbx": "1f353d331cef8014fad23ce5aaa67b5d2753df63a16d96cf674f85b676bfcf27",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_phantom_reargrip_d57c7331de13.fbx": "45e1614f80dbdfdac9280f538cf536f9aca05d0eeeb4619a2234b5bd28d758a7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_5dd61b5e9d47.fbx": "42829e98a0a4a2e0bd390612d60bb2d9d285338e27c8df61126ebd9b85a2efd2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_scope_2x_8b9f34ab637b.fbx": "f16a2165f54f5e2c6b5bbaecb707cf1474cf972497dbb20ccbfad46f1c23e49e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_qr_performance_fe5ac5cd00a6.fbx": "8f52c163d113d6ae284d63de4ad36ce1154ff04ef9cf8aeff6c79c0390082d61",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_skeleton_db7fa1413230.fbx": "bc96d61d2aa961220b00cd55e78af74539c89fd494525b645a59dcdec8682428",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_stable_antislip_reargrip_eab4485507f3.fbx": "cc791a265c90cca8e356bc73b39f17b7e1a4f2df6d63cb882090c1974cf8c62a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_telescopic_86133711e1d7.fbx": "b3340278820e649076be694b8d290268f057c80148f0c80b9875f70a099c61f4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_vertical_c400a765c42b.fbx": "a56f9501d2892be331c3f44b1ef1953e0ca77855c05fa198df361683cebf07bc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_scope_1cee2ccec48e.fbx": "eb7009a8fb826eee0af5270a4ee0003b46d1178384393cbc8010822187f35af0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_selector_a11d6aab82e3.fbx": "f0bbd8aa00f0554c95ac44d9d83f15fa89bb7926f99ce131737c71b677a1a4c4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_vertical_46b71016c7cc.fbx": "f17f24e3bb549f1e80230c9708025ae5695ed673c790a18c9d1d7c2232dafa7b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_blessed_laser_409aa886a0b0.fbx": "da04288ee9e4f8175777b6a96aabe073ba3820a7894b96a0ae0ed41c49ea054d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_flashlight_3d3b5ae5ae6a.fbx": "5fb20f10f5589587f700f0bd6ffd3955fb556373fab7f1b68e54c0a49ab3ff2b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_laser_a76eb2b9e5c4.fbx": "bb49dc6e81c8152b8f43b4281faf930c7bea7e63103b539e37aed74bbc261de2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Equip_2c3a388bde6d.wav": "c0a29786c0ff478d5325c9e173bfd772ed371286e91ebf65f8ea9d7abf5edcb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Fire_6b46e4a9c609.wav": "99d7cff354e7e1bc3aa783174c2b3572599c50649400dfd01ccdb85cf2d4c4fb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Flesh_Heavy_309145919f31.wav": "4f4cf91ea8faef94b386440467d23f30873e4dcda9b5aa6a55a0e5be914e975f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Miss_Heavy_b33f0c37ea6c.wav": "0a01801c1eaceb4021777a303f5088add161678b6ffc5bdaf2ea8e41b725c886",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_down_f0c59c1cdf8d.wav": "4e00a13dda1e85f5ff6aa0cb3e5327176fe260de522cc37c69244b6ebd869af1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_up_d7689174f05d.wav": "f2de25b273e48c4802c00e675bade143ee16cd6cabbcb171f982da7b13ad2b20",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_disconnector_95b62e5a3ee9.wav": "e1fe85c8943d1a95d5ad38bbd80ed3521e7e2789fdd57bf155d0d4340aa259dd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_drop_672e9813c5f0.wav": "10a2deef545a0fba56159e0bb12ad60d196f90e8a7ef86f20eb748cc4b508760",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_01_905889ce08c8.wav": "b99049eeb0c3d6d8a9c0c596ea577adc82020d237d8a233ef33c182fe4a8abb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_02_dd2e240c5d41.wav": "24e1c174c5a44afd1104526a5dec73868793952232bfced11c4444cbbb2ba52d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_03_5f3e4e7cf787.wav": "fcf16bd73fc1734a0d8439116290ea427f091fb7b52bc1e4cac46a34231765ae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_04_aba30b0567e2.wav": "27c0dbdb39241215f327cd83b7d395f2532e9c46ff729ee4d212b612292b5407",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_05_b618afe568b7.wav": "38925b5e325e3d6548fd8f2ce2525f968f96a67151ac148f904e6b9833179244",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_7ea56fbf63d6.wav": "46b4f623f5fa1bf975d212008c4a6c20effcafe750c0a59017d7a1bc651008f5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_chamber_01ff60c1a05a.wav": "d0d182e958facd975e3e3bc79105caa157c34255ab0de93451922dc3474f2618",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_lift_9dfb6ea0d902.wav": "6826f87bd7a7e3a442a5afc24ca8681be934b50409d5afb65ac4b9a0599fd5d4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_shoulder_937286abec9e.wav": "174d5a4d48ef80b2ad4180144e9ece685f06f846ed1096101d295baa8e0ba6ad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_a_6bda1319380c.wav": "3fa8a4134eaeb2e01c8e364a419490a0405332538e4f6b3df6dc7b1f6a2565f6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_b_70bfd9fb2c80.wav": "8290c8806b545b3625bf1737835d08c070bcaa5e9bab40ce1d8f657a08139bfb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_a_6261258ddb59.wav": "2a5f5f8b258630edaf930ea4e3b9b7ab0ed07bfa6c83106056365295b2d1a58b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_b_8c01cf4b7731.wav": "3cde00af5da65ceace692c0594570e36bbf2cac9676d78135869ad3a70167577",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_end_5a48c9569143.wav": "d33212bad589ecbf3e3b6275ec53376394366072f12cb39a90e17681d049fb8c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_twist_6f40d73307b0.wav": "4b84f95d77e1a90dc3185e738d6c39a35de6e5a30a2c131309ad909e2514dd34",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_shoulder_18afeb60fc63.wav": "f988b323b453f2e1dc5c9c187bee1396aa3e75b96645350ddfaa841732b27875",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_turnover_0432bee22cf1.wav": "e8760a90982adec63ec7f917882981bb404bd0e3f8569dcbbe1c4b0f2b7d67f9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_end_439f9c85339e.wav": "0ebdc04baed552a21fb51d3555f416752ccc8c562aedbf2d09816c4b457c12c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_start_260053f8c7bc.wav": "068f09e3708acc63513859d0b69f1e1a2c9149cd96e57e4607521ce6cfc537f5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_01_8344c82f3fe3.wav": "1f95d5eb0b180187cb63ff566df4601c05e2baadb9cff6cb27826daab40b18ae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_02_825506db770a.wav": "ab2a05b5adc1acfeafa930e64a59e89334de01902380420d4cf995807f72db50",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_03_f002706e8e26.wav": "a6f22635eb8fad7ac4d74be2d2ab23309b418e5f21990938409349e4a16a150c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_04_5d01f1972ada.wav": "0cf08e905a74293c2529521719164960d89bffaecd87eef6893947d21f97a3e9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_shellin_5367f933554a.wav": "01cb746d9007bb4152994de5fe0e64762eaf49e0c4713d22599cdc8d0621a775",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_twist_ef119ad38957.wav": "7b5c8722c033c0c4f7c6c60cc5d57ea57211e9959d9e15c593efb2cd19a9abd1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPull_4acccc306f5a.wav": "c0a29786c0ff478d5325c9e173bfd772ed371286e91ebf65f8ea9d7abf5edcb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPush_adc08fbc414c.wav": "9d573de189d8acf766f4fa6ebeaf7dd65b93f9a82adc9d46a8b54937c06222b3",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Reload_c00e2fb89c15.wav": "387de9aaf1e4b0f8cdd09b529c721b75b6fbbb0bfea6ce87566226437c07c701",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_in_11367b45dfb2.npz": "88d8ba746dafa837f9457194a5682b7e9d915be179a62ac42d881b007885ac5a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_out_030662dd9ef7.npz": "ba335bbb8403dd454af0b9069c3391c5f0bbb95d0efd3eabd52f6345e9a184b6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_aim_idle_b686ba954d8d.npz": "3879e89a65f13ba79c15de9f999451acbcb010068ebb0356c0eb1e57d399a483",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_8ac9c61828ad.npz": "9e0c78660ee7d7a7026a8a2912c052d76c8d8db077390a7be68c5351a2738ad2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_first_10925ef5bc92.npz": "ad57fc0aaa2983d1987cf320e4fb89d6648dfddc44d4dee3c9142739eca870a9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_ads_fd553fa351ba.npz": "35d0abc4e5fd73c12b5fc2e0fc8874503d3ae19fdbed22ae35052d3b183c0b3e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_c1019da72ede.npz": "c2361e8d6567bb621223c16a5b20d01bb89cb28e3da7ac22a6b829f9bf6b9387",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_last_127f4f5879e8.npz": "07ea62888132580793ca248ed3259892aeb42c84771695e58dfdcfb2cbe9905b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_angled_2bcccac6a388.npz": "c315f28e0f412df1fc2d9d3a92c72c569226872c8cd8ad89d8745fec744c1ee2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_canted_d34c91c3db49.npz": "9c1967d402fd30c5742e9f285579fc9cf97487a666c6f245803b87b0eea43a44",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_prism_6a99d8579ff4.npz": "e1d4f50d2304a12a41fadfeb06cf8c9c42e2147038bcae6c34a37bb3b36c06a8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_vertical_a46f7182475c.npz": "89fd38dd122de508e5419486b42f24280b0bf5096626c72240634744a3e79346",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_holster_57ea7f76c1e1.npz": "9c2f71bc5707565b07bb3b3bd384afad78e4faa127cc74e520bed380eaa7b0ee",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_idle_5449e527c6a6.npz": "24340b0cbd8d15972a37e5575a0d7692f73b4e8ebfd3209a19aafadd9733a0ff",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_inspect_a9d22d22f677.npz": "81119b46213553a13928cc75722024425005261ecb7cfcfe7fec94caf62ede87",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_loop_d5c0148b3e46.npz": "7d178e2b0b04de2d1c6c8be3f88ffea0aaaed12731bfcb5afa12e4f59ddf1929",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_out_df87fe95b0d8.npz": "fc200b91eefba5e3148a788e426c9ab078ccb156ecb9159a2733f76afcba1773",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_empty_2d5528bc9ef5.npz": "ef00bcb8972d1cde8a202304e8fe837c4ac851ed5e026a2df6189aa3f1ae6add",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_normal_1fa13daeb21d.npz": "06147357409b3a6c21cc3ba77ab420eb0f406741d49be6b4237de2ccd3b184f6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_hit_01_c455a65d08e8.npz": "f113dd3ab77056a4d52afc270bc434944d52e40f61d946ba8f35e965a9c6bed2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_miss_01_af0b05bd48a1.npz": "f113dd3ab77056a4d52afc270bc434944d52e40f61d946ba8f35e965a9c6bed2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_pump_cycle_fdddcea0349f.npz": "12eb1084d08181054cd24e37afcd2c2e160158410382edaedcbd5b0d3ac63d9d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_empty_302d8f6cbb71.npz": "1ed281e9326eee5d1f1f6f9fea9d04487e4c694857645b96bc6dd3570b92333f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_f95b1b1687d0.npz": "f7c4fcf787dd1a117439c335d3e5116585163fdd88701d2af03c111d4f190595",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_in_08a44efa1768.npz": "fb689535f76269695038ce44c3e559ff0290e3484d43d567216ce77746f99aeb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_loop_d8f2986e0cee.npz": "484a6497cf543eaa54eb2d6e8eb2d63563b65eebc732fd0340e48425c80592a2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_out_af198334dd1c.npz": "7e033f717d01989c60b6c3552ef335f96240e5ab9651ab9e355527fefe577b6c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_in_232f1bf946df.npz": "95fa1720964da4b54e23c24021dc25acf7de391ff0da32ad1091bdbdc6eeafb1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_loop_1ad6c7d80a2c.npz": "63807f6196bdca11dbf8fcd1f0f95d4093e9171e50f75ad88906571cc41ad80c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_out_6906dc86e894.npz": "44b950df788687efccc39ee4d173822460f0bdecc56bb132fde3d89770eb687f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_walk_loop_0c5e65c8b55f.npz": "835bc2d1c034eb95e8002f078469e803d505a73b8fb850e5d9aa86aa8859d60e",
+      "FData/Content/ColdSteelData/Icons/ue_m870.png": "05f56d84eb02a7a8c679dd37baec3e184b90d4074172f78b74c543191888e684"
+    },
+    "reimport": {
+      "/Game/Weapons/M870_MW19_20261222/SK_M870_MW19_Manny": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_MW19_Manny_941c35185879.fbx",
+      "/Game/Weapons/M870_MW19_20261222/Speedloader/SK_M870_Speedloader_Hero": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Hosts/SK_M870_Speedloader_Hero_b001c4597edc.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Parts/SM_M870": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_5d6d7a3e3a32.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_barrel": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_barrel_74e171d69888.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_body": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_body_7aee20122148.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_bolt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_bolt_d2a5daf665d6.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_pump": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_pump_cc1e33f57e89.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_stock_36a59bff6714.fbx",
+      "/Game/Weapons/M870/Tactical20261015/Assembly/SM_M870_Assembly_trigger": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Assembly_trigger_13a8a09a5090.fbx",
+      "/Game/Weapons/M870/ExtendedTube20261017/Meshes/SM_M870_ExtendedTube": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_ExtendedTube_4eafcc3b7c58.fbx",
+      "/Game/Weapons/M870/Speedloader20261016/SM_M870_LoaderGuide": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_4a558f502c56.fbx",
+      "/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_LoaderGuide_Hero": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_LoaderGuide_Hero_b978de53903f.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_eoth_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_eoth_holographic_8e6260bc7301.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_holographic_c5f8889630c0.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_lpvo_1_6x_4e041a304e24.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_panoramic_red_dot_59699daa7f02.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_prism_scope_2x_0d526fd40230.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_OpticSeat_thermal_scope": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_OpticSeat_thermal_scope_ccd5ecf20873.fbx",
+      "/Game/Weapons/M870_MW19_20261222/Speedloader/SM_M870_Speedloader_Dropped": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_Speedloader_Dropped_1ca3c22f982c.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_angled_2e5339167cfb.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_balanced_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_balanced_reargrip_b01371a7d8fa.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_canted_5fb5cab58fe7.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_core_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_core_stock_640fe1e80918.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_eoth_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_eoth_holographic_1f2c4a9c9cba.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_reargrip_182d00687f76.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_factory_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_factory_stock_3786904a7d96.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_holographic_7cb53b758141.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_1_6x_268f77ae4c8d.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_lpvo_ring": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_lpvo_ring_5c986de35913.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_panoramic_red_dot_fbb7c9536a30.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_phantom_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_phantom_reargrip_d57c7331de13.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_5dd61b5e9d47.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_prism_scope_2x_8b9f34ab637b.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_qr_performance": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_qr_performance_fe5ac5cd00a6.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_skeleton": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_skeleton_db7fa1413230.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_stable_antislip_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_stable_antislip_reargrip_eab4485507f3.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_telescopic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_telescopic_86133711e1d7.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_tactical_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_tactical_vertical_c400a765c42b.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_thermal_scope": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_scope_1cee2ccec48e.fbx",
+      "/Game/Weapons/M870/Optics20261016/Meshes/SM_M870_thermal_selector": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_thermal_selector_a11d6aab82e3.fbx",
+      "/Game/Weapons/M870/CommonFurniture20261016/Meshes/SM_M870_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_M870_vertical_46b71016c7cc.fbx",
+      "/Game/Weapons/M870/TacticalFit20261017/SM_blessed_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_blessed_laser_409aa886a0b0.fbx",
+      "/Game/Weapons/M870/TacticalFit20261017/SM_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_flashlight_3d3b5ae5ae6a.fbx",
+      "/Game/Weapons/M870/TacticalFit20261017/SM_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Parts/SM_laser_a76eb2b9e5c4.fbx",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_in_11367b45dfb2.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_ads_out_030662dd9ef7.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_aim_idle_b686ba954d8d.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_8ac9c61828ad.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_draw_first_10925ef5bc92.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_ads_fd553fa351ba.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_c1019da72ede.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_fire_last": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_fire_last_127f4f5879e8.npz",
+      "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_angled_2bcccac6a388.npz",
+      "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_canted_d34c91c3db49.npz",
+      "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_prism_6a99d8579ff4.npz",
+      "/Game/Weapons/M870_MW19_20261222/Grips/A_M870_MW19_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_grip_vertical_a46f7182475c.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_holster_57ea7f76c1e1.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_idle_5449e527c6a6.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_inspect_a9d22d22f677.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_loop_d5c0148b3e46.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_jog_out_df87fe95b0d8.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_loader_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_empty_2d5528bc9ef5.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_loader_normal": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_loader_normal_1fa13daeb21d.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_hit_01_c455a65d08e8.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_melee_miss_01_af0b05bd48a1.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_pump_cycle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_pump_cycle_fdddcea0349f.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_empty_302d8f6cbb71.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_reload_f95b1b1687d0.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_in_08a44efa1768.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_loop_d8f2986e0cee.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_sprint_out_af198334dd1c.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_in_232f1bf946df.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_loop_1ad6c7d80a2c.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_super_sprint_out_6906dc86e894.npz",
+      "/Game/Weapons/M870_MW19_20261222/Animations/A_M870_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Channels/A_M870_MW19_walk_loop_0c5e65c8b55f.npz",
+      "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Equip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Equip_2c3a388bde6d.wav",
+      "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Fire_6b46e4a9c609.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_MW_Melee_Flesh_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Flesh_Heavy_309145919f31.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_MW_Melee_Miss_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_MW_Melee_Miss_Heavy_b33f0c37ea6c.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_down_f0c59c1cdf8d.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_ads_up_d7689174f05d.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_disconnector": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_disconnector_95b62e5a3ee9.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_drop_672e9813c5f0.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_01_905889ce08c8.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_02_dd2e240c5d41.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_03_5f3e4e7cf787.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_04_aba30b0567e2.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_inspect_05": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_inspect_05_b618afe568b7.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_7ea56fbf63d6.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_chamber": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_chamber_01ff60c1a05a.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_lift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_lift_9dfb6ea0d902.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_raise_first_shoulder": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_raise_first_shoulder_937286abec9e.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_pull_a": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_a_6bda1319380c.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_pull_b": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_pull_b_70bfd9fb2c80.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_push_a": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_a_6261258ddb59.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_rechamber_push_b": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_rechamber_push_b_8c01cf4b7731.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_empty_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_end_5a48c9569143.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_empty_twist": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_empty_twist_6f40d73307b0.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_end_shoulder": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_shoulder_18afeb60fc63.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_end_turnover": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_end_turnover_0432bee22cf1.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_port_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_end_439f9c85339e.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_port_start": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_port_start_260053f8c7bc.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_01_8344c82f3fe3.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_02_825506db770a.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_03_f002706e8e26.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_loop_shellin_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_loop_shellin_04_5d01f1972ada.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_start_shellin": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_shellin_5367f933554a.wav",
+      "/Game/Weapons/M870_MW19_20261222/Audio/S_M870_MW19_reload_start_twist": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_MW19_reload_start_twist_ef119ad38957.wav",
+      "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_PumpPull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPull_4acccc306f5a.wav",
+      "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_PumpPush": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_PumpPush_adc08fbc414c.wav",
+      "/Game/Weapons/M870/Tactical20261015/Audio/S_M870_Reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/M870/Audio/S_M870_Reload_c00e2fb89c15.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip."
+}

@@ -4,7 +4,11 @@ import unreal as u
 here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 from paths import *
+sys.path.insert(0,str(project/'Tools/Build'))
+from ue_python_queue import require_ue_ticket
+require_ue_ticket(__file__)
 if Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir())).resolve()!=stage.resolve():raise RuntimeError('Private host required')
+if (stage/'Content/Fluids/GardenWeather').resolve()!=stage/'Content/Fluids/GardenWeather':raise RuntimeError('Linked output')
 L=u.MaterialEditingLibrary
 E=u.EditorAssetLibrary
 mp=u.MaterialProperty

@@ -1,0 +1,123 @@
+{
+  "id": "HBA-CORE-R01",
+  "reader": {
+    "SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "Props/GodSpaceLayout20260927/Meshes/SM_GodSpaceCore.uasset"
+  ],
+  "packages": {
+    "Props/GodSpaceLayout20260927/Meshes/SM_GodSpaceCore.uasset": "619d910db59e92fa2e65dec5022a2d228374ecbda07879ffeee27a7d885eb6e4",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_EngravedGold_V4.uasset": "5c3e8c1c1def01252f137fa18d0ec84a700ce314b5a2d624d3487a6257831f96",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_Sapphire_V4.uasset": "c61a6b779158dc9f795402de5e7bb18314a6dde58933d422ed9368afa162424d",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_Starfield_V4.uasset": "058b56b4d0e15482cbdd9e74293e103ca4dc61ea18081aceb22168161efd3c77",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/M_CoreEngravedGold_V4.uasset": "91d0679098b5d6907809b5bd3f51552c8828720f2e10e04b2497cb13d9e9b403",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/M_CoreSapphire_V4.uasset": "8a9532f093a2d35a5715140271da6457e8afb9ef952378d89bfc6aefb1fd7c46",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/M_CoreStarfield_V4.uasset": "d4fa9e23b9b0f46583b424d79602b1ee7a3397e3839034593842c10ead4cbe23",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Meshes/SM_GodSpaceCore_Starfield_V4.uasset": "043e3176f8ff5d10142a6ae5ac1fe92bdce07b9f8165ed02c6d67ba30ddb0f9c",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreGold_BaseColor.uasset": "e66c8f9d437222c7eeb8e082864ebdc77bec446c198f257397bb14951423e963",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreGold_Normal.uasset": "7189c5b1916d64dfdac2d7e51ff2074880a2ecd881af4ded33a0bd1aa3275031",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreGold_ORM.uasset": "6b4cf2fdae18766077accb9c0e614e46dd8d88934099fe315e3b0d14f1b8b016",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreNebula_Detail.uasset": "a67956d2df45d1915e2668048cd7eb747255f0732cc7e2aa8d0122f332e5a492",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreStarfield_BaseColor.uasset": "97ffe130c30cbd45e597a0bf04b311234b0c90ee8f2efab213bf447b8eb0b1a7",
+    "Props/GodSpaceCoreStarfield20261005/DetailV4/Textures/T_CoreStars_Emissive.uasset": "f27a563fc75a37921862e5ca5b0b2638ef281941b118d6514970d2c2d717d495"
+  },
+  "core": {
+    "parent": "Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/M_CoreStarfield_V4.uasset",
+    "binding": {
+      "fbx": "379daf91b176dccdaef56bbba23cc9b19f36e084cb892221cf06e5116d7b4bd9",
+      "shader": "de2902d028284ca23d357982760f4d747bc94d04ea69a104dcfc2e35fe0dcca8",
+      "pins": [
+        "Tex",
+        "Stars",
+        "Detail",
+        "P",
+        "C",
+        "V",
+        "Strength",
+        "StarStrength",
+        "Depth",
+        "Rim",
+        "DetailStrength"
+      ],
+      "properties": {
+        "BlueGlowStrength": 2.8,
+        "BlueRimStrength": 2.4
+      },
+      "slots": [
+        {
+          "slot": "Core_Starfield",
+          "path": "/Game/Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_Starfield_V4.MI_Core_Starfield_V4"
+        },
+        {
+          "slot": "Core_EngravedGold",
+          "path": "/Game/Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_EngravedGold_V4.MI_Core_EngravedGold_V4"
+        },
+        {
+          "slot": "Core_Sapphire",
+          "path": "/Game/Props/GodSpaceCoreStarfield20261005/DetailV4/Materials/MI_Core_Sapphire_V4.MI_Core_Sapphire_V4"
+        }
+      ],
+      "collision": {
+        "simple_count": 0,
+        "trace": "<CollisionTraceFlag.CTF_USE_DEFAULT: 0>",
+        "double_sided": false
+      },
+      "bounds": {
+        "origin_cm": [
+          0.00025177001953125,
+          2860.0001220703125,
+          500.00001525878906
+        ],
+        "half_extent_cm": [
+          231.8249740600586,
+          208.6307373046875,
+          218.4941864013672
+        ],
+        "culling_sphere_radius_cm": 380.8008831888915,
+        "previous_culling_sphere_radius_cm": 237.500181
+      },
+      "nanite": false,
+      "triangles": 53888,
+      "author": "Project/SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/GodSpaceCore_Starfield_V4_Editable.blend"
+    },
+    "sources": {
+      "SM_GodSpaceCore.fbx": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/SM_GodSpaceCore_Starfield_V4.fbx",
+        "sha256": "379daf91b176dccdaef56bbba23cc9b19f36e084cb892221cf06e5116d7b4bd9"
+      },
+      "Starfield.hlsl": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Shaders/Starfield.hlsl",
+        "sha256": "de2902d028284ca23d357982760f4d747bc94d04ea69a104dcfc2e35fe0dcca8"
+      },
+      "Textures/T_CoreGold_BaseColor.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreGold_BaseColor.png",
+        "sha256": "037d25edb34f3060db0a720322008b6ba2806a03135b47be3dcfa99f1ce264dc"
+      },
+      "Textures/T_CoreGold_Normal.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreGold_Normal.png",
+        "sha256": "61c0299ee5c45cd04995f749a925c72cf9ea8b693f29d6ea1f560ca117f34b4a"
+      },
+      "Textures/T_CoreGold_ORM.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreGold_ORM.png",
+        "sha256": "ed078b6e5db554fb80c6159325933bf81ce0a618e5fc601e54250e3970635d19"
+      },
+      "Textures/T_CoreNebula_Detail.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreNebula_Detail.png",
+        "sha256": "4f909027091d19245dc3f4140775beb588c76e4ed2b0431e78ad9a3aa66fbd00"
+      },
+      "Textures/T_CoreStarfield_BaseColor.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreStarfield_BaseColor.png",
+        "sha256": "be3f430a4bf6b16934c5faba8b96773da784b6ee93039309a120054c5a88be80"
+      },
+      "Textures/T_CoreStars_Emissive.png": {
+        "relative": "SourceAssets/GodSpaceCoreStarfield20261005/DetailV4/Authored/Textures/T_CoreStars_Emissive.png",
+        "sha256": "a666418e9f4f7e408def89727a9d9b6ce94f12c5ee365f5edd4f88e4dd1c7bb9"
+      }
+    }
+  }
+}

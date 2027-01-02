@@ -1,0 +1,145 @@
+{
+  "masters": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/IronVeinHarvest_20261220/IronVein_Harvest.blend",
+      "sha256": "c5aa994679905b7aaa3d3a438bcce6f3c909edaafa8e0ba545691c7ddf096ec0",
+      "type": "ore",
+      "pieces": [
+        {
+          "name": "SM_LS_Rock_00A_Iron",
+          "hulls": 3,
+          "tris": 89500,
+          "ucx_tris": 386
+        },
+        {
+          "name": "SM_LS_Rock_01A_Iron",
+          "hulls": 4,
+          "tris": 89396,
+          "ucx_tris": 430
+        },
+        {
+          "name": "SM_LS_Rock_02A_Iron",
+          "hulls": 4,
+          "tris": 89320,
+          "ucx_tris": 494
+        },
+        {
+          "name": "SM_LS_Rock_03A_Iron",
+          "hulls": 3,
+          "tris": 88632,
+          "ucx_tris": 350
+        }
+      ]
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PreciousVeinHarvest_20261220/PreciousVein_Harvest.blend",
+      "sha256": "43a0127f2360828676282d344852a055687df4f05541830bee236daa508a79a4",
+      "type": "ore",
+      "pieces": [
+        {
+          "name": "SM_LS_Rock_00A_Copper",
+          "hulls": 3,
+          "tris": 89500,
+          "ucx_tris": 386
+        },
+        {
+          "name": "SM_LS_Rock_01A_Copper",
+          "hulls": 4,
+          "tris": 89396,
+          "ucx_tris": 430
+        },
+        {
+          "name": "SM_LS_Rock_02A_Copper",
+          "hulls": 4,
+          "tris": 89320,
+          "ucx_tris": 494
+        },
+        {
+          "name": "SM_LS_Rock_03A_Copper",
+          "hulls": 3,
+          "tris": 88632,
+          "ucx_tris": 350
+        },
+        {
+          "name": "SM_LS_Rock_00A_Silver",
+          "hulls": 3,
+          "tris": 89500,
+          "ucx_tris": 386
+        },
+        {
+          "name": "SM_LS_Rock_01A_Silver",
+          "hulls": 4,
+          "tris": 89396,
+          "ucx_tris": 430
+        },
+        {
+          "name": "SM_LS_Rock_02A_Silver",
+          "hulls": 4,
+          "tris": 89320,
+          "ucx_tris": 494
+        },
+        {
+          "name": "SM_LS_Rock_03A_Silver",
+          "hulls": 3,
+          "tris": 88632,
+          "ucx_tris": 350
+        },
+        {
+          "name": "SM_LS_Rock_00A_Gold",
+          "hulls": 3,
+          "tris": 89500,
+          "ucx_tris": 386
+        },
+        {
+          "name": "SM_LS_Rock_01A_Gold",
+          "hulls": 4,
+          "tris": 89396,
+          "ucx_tris": 430
+        },
+        {
+          "name": "SM_LS_Rock_02A_Gold",
+          "hulls": 4,
+          "tris": 89320,
+          "ucx_tris": 494
+        },
+        {
+          "name": "SM_LS_Rock_03A_Gold",
+          "hulls": 3,
+          "tris": 88632,
+          "ucx_tris": 350
+        }
+      ]
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/Production/OreVeinUpgrade20261204/PlatinumVeinHarvest_20261220/PlatinumVein_Harvest.blend",
+      "sha256": "7e2fc3457371888610126ea2010dba1a78f74f9827bb72fc604940a9b9cc8bd1",
+      "type": "ore",
+      "pieces": [
+        {
+          "name": "SM_LS_Rock_00A_Platinum",
+          "hulls": 3,
+          "tris": 89500,
+          "ucx_tris": 386
+        },
+        {
+          "name": "SM_LS_Rock_01A_Platinum",
+          "hulls": 4,
+          "tris": 89396,
+          "ucx_tris": 430
+        },
+        {
+          "name": "SM_LS_Rock_02A_Platinum",
+          "hulls": 4,
+          "tris": 89320,
+          "ucx_tris": 494
+        },
+        {
+          "name": "SM_LS_Rock_03A_Platinum",
+          "hulls": 3,
+          "tris": 88632,
+          "ucx_tris": 350
+        }
+      ]
+    }
+  ]
+}

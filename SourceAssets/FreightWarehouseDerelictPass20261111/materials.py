@@ -11,6 +11,7 @@ helper=helper.replace('from recipe import ROOT,BASE,REVISION,canonical,resolve',
 scope=dict(ROOT=ROOT,BASE=BASE,REVISION=REVISION,canonical=lambda p:p.split('.')[0]);exec(compile(helper,'derelict_material_helpers','exec'),scope)
 H=types.SimpleNamespace(**scope)
 def build():
+    raise RuntimeError("Historical material writer retired. See BRN-FREIGHT-R01 for package bindings.")
     m=H.own('Materials/M_SurfacePatina');L.delete_all_material_expressions(m)
     m.set_editor_property('material_domain',u.MaterialDomain.MD_DEFERRED_DECAL)
     m.set_editor_property('blend_mode',u.BlendMode.BLEND_TRANSLUCENT)
@@ -51,6 +52,7 @@ return float3(a,r,lerp(.87,1.04,macro));''',
     return result
 PROP_CACHE={}
 def prop_variant(source,state):
+    raise RuntimeError("Historical material writer retired. See BRN-FREIGHT-R01 for package bindings.")
     key=(source.get_path_name(),state)
     if key in PROP_CACHE:return PROP_CACHE[key]
     if source.get_base_material().get_path_name()!='/Game/UndergroundTunnel/Materials/Master/M_Env_Basic.M_Env_Basic':return source

@@ -1,0 +1,397 @@
+{
+  "options": {
+    "strength_rune": {
+      "slot": "blade_2",
+      "data": {
+        "id": "strength_rune",
+        "name": "力量符文",
+        "tier": "common",
+        "description": "力量符文。中轴主印以赤红光纹固定。",
+        "appearance": "中轴重印 · 赤红微光",
+        "stats": {
+          "physical_damage_mult": 1.06,
+          "stamina_mult": 1.05
+        },
+        "effects": [
+          {
+            "text": "体力消耗 +5%",
+            "benefit": -1
+          },
+          {
+            "text": "物理伤害 +6%",
+            "benefit": 1
+          }
+        ],
+        "special_effects": []
+      }
+    },
+    "haste_rune": {
+      "slot": "blade_2",
+      "data": {
+        "id": "haste_rune",
+        "name": "急速符文",
+        "tier": "common",
+        "description": "急速符文。疾风折纹横贯刃面生风。",
+        "appearance": "疾风折纹 · 黄色流光",
+        "effects": [
+          {
+            "text": "攻击速度 +6%",
+            "benefit": 1
+          },
+          {
+            "text": "体力消耗 +5%",
+            "benefit": -1
+          }
+        ],
+        "stats": {
+          "attack_speed_mult": 1.06,
+          "stamina_mult": 1.05
+        },
+        "special_effects": []
+      }
+    },
+    "zhenmo_rune": {
+      "slot": "blade_2",
+      "data": {
+        "id": "zhenmo_rune",
+        "name": "镇魔符文",
+        "tier": "legendary",
+        "weapons": [
+          "ue_xuanchi_zhenyue"
+        ],
+        "description": "镇岳专属传说符文。八卦镇印连环篆符，折线贯通。",
+        "effects": [
+          {
+            "text": "暴击率 +25%",
+            "benefit": 1
+          }
+        ],
+        "stats": {
+          "critical_chance_add": 25,
+          "zhenmo_seconds": 15,
+          "zhenmo_radius_cm": 1500,
+          "zhenmo_damage_taken_bonus": 0.25,
+          "zhenmo_slow": 0.5
+        },
+        "special_effects": [
+          "暴击触发｜攻击暴击展开镇魔阵，持续15秒；再次暴击刷新时间，效果不叠加。",
+          "镇魔阵｜随玩家移动，半径15米。阵内怪物受到的全部伤害+25%，移动速度-50%；离阵即解除。"
+        ]
+      }
+    },
+    "jingang_rune": {
+      "slot": "blade_2",
+      "data": {
+        "id": "jingang_rune",
+        "name": "金刚符文",
+        "tier": "legendary",
+        "weapons": [
+          "ue_xuanchi_zhenyue"
+        ],
+        "description": "玄螭镇岳专属。金刚经行草鎏入剑脊，随血量显三纹。",
+        "stats": {
+          "jingang_bonus": 0.25,
+          "jingang_high_threshold": 0.7,
+          "jingang_low_threshold": 0.3,
+          "jingang_leech_seconds": 10,
+          "jingang_leech_ratio": 0.1
+        },
+        "effects": [
+          {
+            "text": "物理防御 +25%",
+            "benefit": 1
+          },
+          {
+            "text": "魔法防御 +25%",
+            "benefit": 1
+          }
+        ],
+        "special_effects": [
+          "高血线｜生命≥70%，物伤与魔伤+25%。",
+          "中血线｜30%≤生命<70%，攻速+25%、技能冷却缩减25%。",
+          "低血线｜生命<30%，双防、双伤、攻速与冷却缩减均变为50%，替代上述加成。",
+          "攻击吸血｜低血线获10秒吸血，实伤10%转生命并刷新至10秒；换武器或卸符文即清除。"
+        ]
+      }
+    }
+  },
+  "graphs": {
+    "M_JingangSutraHud": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_JingangSutraHud",
+      "references": [
+        "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Textures/T_JingangHudAtlas"
+      ],
+      "programs": [
+        {
+          "program": "1aecb05dc3ee72ee875ddb2fa604b0404d5ab2471d5fb420eaf02e0c5f070d61.hlsl",
+          "offset": 8330
+        }
+      ],
+      "original": {
+        "sha256": "b43ab313cb2e96f1b7544eb067e7c58285d0491b49c59beb771496e00c249ba7",
+        "bytes": 14822
+      }
+    },
+    "M_XuanChiBladeRuneSurface_Zhenmo_Jingang": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang",
+      "references": [
+        "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2",
+        "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune",
+        "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field"
+      ],
+      "programs": [
+        {
+          "program": "c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a.hlsl",
+          "offset": 34728
+        },
+        {
+          "program": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+          "offset": 51457
+        },
+        {
+          "program": "720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e.hlsl",
+          "offset": 54203
+        },
+        {
+          "program": "ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab.hlsl",
+          "offset": 55334
+        },
+        {
+          "program": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+          "offset": 56396
+        },
+        {
+          "program": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+          "offset": 57359
+        },
+        {
+          "program": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+          "offset": 58356
+        },
+        {
+          "program": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+          "offset": 60044
+        },
+        {
+          "program": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+          "offset": 60994
+        },
+        {
+          "program": "a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48.hlsl",
+          "offset": 61606
+        },
+        {
+          "program": "c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1.hlsl",
+          "offset": 62735
+        },
+        {
+          "program": "a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a.hlsl",
+          "offset": 63271
+        },
+        {
+          "program": "f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d.hlsl",
+          "offset": 65483
+        },
+        {
+          "program": "9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810.hlsl",
+          "offset": 67719
+        },
+        {
+          "program": "f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef.hlsl",
+          "offset": 69563
+        },
+        {
+          "program": "6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101.hlsl",
+          "offset": 70666
+        }
+      ],
+      "original": {
+        "sha256": "2b45d9b6a1fc58755dcbe1c15b47baadaf18577430247f194de7ff6bfb423a43",
+        "bytes": 94313
+      }
+    },
+    "M_XuanChiBladeRuneSurface_Zhenmo_Jingang_Whirlwind": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/JingangRune20261006/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Jingang_Whirlwind",
+      "references": [
+        "/Game/Weapons/AzureRunesword20260913/MeteoricIronRefinement20261101/T_MeteoricCrystalFieldV2",
+        "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune",
+        "/Game/Weapons/Zhanmadao20261018/Damascus20261111/Textures/T_Damascus_Flow_Field"
+      ],
+      "programs": [
+        {
+          "program": "c16c2df1a2dd3dc14e4969a115187fa6707a9196d07bbfeb12cdc8e5f003954a.hlsl",
+          "offset": 27318
+        },
+        {
+          "program": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+          "offset": 44047
+        },
+        {
+          "program": "720ba4077ee779091ea56f9705e7a150320658b1a8d80b17e65d250a1081773e.hlsl",
+          "offset": 46793
+        },
+        {
+          "program": "ec0c5d0418059bb9db097b67db726197e1c6d59efbb3a49ec812f523bbed97ab.hlsl",
+          "offset": 47924
+        },
+        {
+          "program": "e426860c7a1aa88e90a91c0f52504d1cece66748ebd7fe947178bfcb8518f356.hlsl",
+          "offset": 48986
+        },
+        {
+          "program": "1d9c0ac0db73621db8f824ccb69b8421ea1421df720606a81575a410e6c0a4de.hlsl",
+          "offset": 49949
+        },
+        {
+          "program": "b67e28eb1f743aa7efdce88c9adb69bcd152d2283a38772f80bff989e850d10b.hlsl",
+          "offset": 50946
+        },
+        {
+          "program": "1ec70de5e8e140b00a36012cb9e6b0b62f3f0a1ea802ad20576e76a2f3a7aff0.hlsl",
+          "offset": 52634
+        },
+        {
+          "program": "e281578d3585c78640ce875c0a530c6792136df15bdd51cb4c12a55d513d6ea9.hlsl",
+          "offset": 53584
+        },
+        {
+          "program": "a5be0f8b566200bf4d64bd50b2560d6e339bf9fa28894c6daa39c20bffcc7a48.hlsl",
+          "offset": 54196
+        },
+        {
+          "program": "c31863fd45617847aeb0b4281560c7ad1dbf562519df349f7e74ae3eba2e56e1.hlsl",
+          "offset": 55325
+        },
+        {
+          "program": "a3c1ea805c1dd32e1daa819a704323602035c5deba12a8acca7941ef662b4f9a.hlsl",
+          "offset": 55861
+        },
+        {
+          "program": "f98930b0972843427ca851a9afdf5d69acf4732c4286fa225bd9f36742991a6d.hlsl",
+          "offset": 58073
+        },
+        {
+          "program": "9d6a841e357663d64b5c9fb29c0d86bc55c6f958e3655974646d6b5e06e07810.hlsl",
+          "offset": 60309
+        },
+        {
+          "program": "f22ed159c1913ad63d7cbc6aa61ef87aa661e756862aa62b75138de4693c66ef.hlsl",
+          "offset": 62153
+        },
+        {
+          "program": "6951799dead77eaa1e12b213ccc9252e23288055c1316e129afda015c1f73101.hlsl",
+          "offset": 63256
+        }
+      ],
+      "original": {
+        "sha256": "37dc205f8df96ca03a6858fe52ea8ba21acbece64b1c8a72935fff565ee4aa68",
+        "bytes": 87153
+      }
+    },
+    "M_XuanChiBladeRuneSurface": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/RuneGuard20261005/Materials/M_XuanChiBladeRuneSurface",
+      "references": [
+        "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune"
+      ],
+      "programs": [
+        {
+          "program": "f597a5de523c0eeaa8c41d4c06f7ebb058a749e9794850bb9b0a27fdbd25f170.hlsl",
+          "offset": 19869
+        },
+        {
+          "program": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+          "offset": 33100
+        }
+      ],
+      "original": {
+        "sha256": "cd34f3bb990a723c863a9ab77aff2ff84b730886ee748793d214d4ff1440fd19",
+        "bytes": 54629
+      }
+    },
+    "M_XuanChiBladeRuneSurface_Zhenmo": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_XuanChiBladeRuneSurface_Zhenmo",
+      "references": [
+        "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune"
+      ],
+      "programs": [
+        {
+          "program": "3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275.hlsl",
+          "offset": 28175
+        },
+        {
+          "program": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+          "offset": 43460
+        }
+      ],
+      "original": {
+        "sha256": "515cde3dcae5714596953afc0988c029654cbba6ab343255c91ba88084c6d429",
+        "bytes": 64989
+      }
+    },
+    "M_XuanChiBladeRuneSurface_Zhenmo_Whirlwind": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_XuanChiBladeRuneSurface_Zhenmo_Whirlwind",
+      "references": [
+        "/Game/Weapons/TangDao20261002/CloudRune20261002/Textures/T_Mask_auspicious_cloud_rune"
+      ],
+      "programs": [
+        {
+          "program": "3e1f005eefeb2dc2575d4ea83b6eb420a13c6b589d0393869cf2516da4d8b275.hlsl",
+          "offset": 28801
+        },
+        {
+          "program": "9bb8dd4eba12d09aaf36bb23c8bc332f375e6a748dde7cfb27a478ba2f91ec76.hlsl",
+          "offset": 44086
+        }
+      ],
+      "original": {
+        "sha256": "7aa7b794be6c2382093aa73c01bc8c7aac8f6feb846d8b6cc1b1769f367defed",
+        "bytes": 65807
+      }
+    },
+    "M_ZhenmoBaguaField": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Materials/M_ZhenmoBaguaField",
+      "references": [
+        "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Textures/T_ZhenmoBaguaField"
+      ],
+      "programs": [],
+      "original": {
+        "sha256": "2abf7b7790e34b96516d05442a1524a39b195ea351a5e7d9cccada545771cf41",
+        "bytes": 18656
+      }
+    },
+    "M_ZhenmoGoldMote": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Particles/M_ZhenmoGoldMote",
+      "references": [],
+      "programs": [
+        {
+          "program": "0b0573f7ed1043575e20ebf9958c7ad2994fbfef52bd5e37a90511a753b01f5e.hlsl",
+          "offset": 12103
+        }
+      ],
+      "original": {
+        "sha256": "0f13c31c49aaac9aa83a29b709e97da1eb30bce903d631d23977efa8d4eb2cb9",
+        "bytes": 15063
+      }
+    },
+    "M_ZhenmoSoftGround": {
+      "package": "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/SoftGroundV3/M_ZhenmoSoftGround",
+      "references": [
+        "/Game/Weapons/XuanChiZhenYue20261004/ZhenmoRune20261005/Textures/T_ZhenmoBaguaField"
+      ],
+      "programs": [
+        {
+          "program": "80f9a1a4b043cdb703e403c28c29bbfea7f28194c5fb3e312591b2b3693a5cc2.hlsl",
+          "offset": 14668
+        },
+        {
+          "program": "d25b42148ea2dcb5b4cb9b4c5df0dad15d72ab3aba70f9e38d9d5744245068af.hlsl",
+          "offset": 17983
+        }
+      ],
+      "original": {
+        "sha256": "7c7f8091649adbd31d864456e6aef4e72c3fa154dbc016a7c54da3789b99853a",
+        "bytes": 23450
+      }
+    }
+  }
+}

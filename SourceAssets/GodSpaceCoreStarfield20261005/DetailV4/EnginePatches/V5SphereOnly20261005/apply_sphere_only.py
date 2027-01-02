@@ -3,6 +3,13 @@ Invoke using runpy.run_path(path, init_globals={'APPLY_APPROVED': True}) only af
 parent has authorized this exact sphere material change. No PIE or map writes.
 """
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
 import unreal as u, hashlib, json, datetime
 ROOT=Path(__file__).resolve().parent
 assert globals().get('APPLY_APPROVED') is True,'Explicit sphere-only application approval required'

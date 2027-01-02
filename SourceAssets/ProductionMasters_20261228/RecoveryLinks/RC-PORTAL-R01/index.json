@@ -1,0 +1,25 @@
+{
+  "formal": "D:/FPS3D/FPSGAME/SourceAssets/GamedevPortal20260922",
+  "inputs": {
+    "export_portal.py": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/GamedevPortal20260922/export_portal.py",
+      "sha256": "054b92b2ef79e3f913a631c9f1ac8740a9a844e3f7015d7c0efc21b17dcc7c03"
+    },
+    "Legacy/tools/ai-gen/_settlement_building_pack_20260821/portal/portal_model.blend": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/LegacyGameDev/tools/ai-gen/_settlement_building_pack_20260821/portal/portal_model.blend",
+      "sha256": "e57c6270d21568cdeb5c75c6295f33dfb047ab2b48ec2efdf2a1aa302cf6455c"
+    },
+    "Legacy/assets/terrain/portal_structure_occluder.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/LegacyGameDev/assets/terrain/portal_structure_occluder.png",
+      "sha256": "778f29cfaa5a81b53b309118868901013cb967b27b23e0ba5a8554c20cd8347b"
+    },
+    "Marble.png": {
+      "path": "D:/FPS3D/FPSGAME/SourceAssets/SquareAltar20260922/Authored/T_SquareAltar_Marble.png",
+      "sha256": "61904d8a30edb47b16deaf1a91c1c57908b744692bfee028d179a99275b54cbc"
+    }
+  },
+  "rebase": {
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/LegacyGameDev": "Legacy",
+    "D:/FPS3D/FPSGAME/SourceAssets/SquareAltar20260922/Authored/T_SquareAltar_Marble.png": "Marble.png"
+  }
+}

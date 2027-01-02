@@ -2,6 +2,8 @@
 
 **第二条　游戏数据调整同步至桌面总库（用户确定，2026-12-30）。** 后续凡涉及任何游戏数值或数据配置调整（怪物属性/技能、武器公式/改造件、附魔/强化/换弹、随机事件、Buff/Debuff、材料/食物/素材/配方、宝箱/营地奖励等），须先更新对应权威源表或 JSON，再运行 `python -X utf8 Tools/DesignDatabase/build_game_database_xlsx.py` 与 `python -X utf8 Tools/DesignDatabase/validate_game_database_xlsx.py` 过检，并**强制同步更新至桌面主表 `C:\Users\allan\Desktop\FPSGAME_游戏设计数据库.xlsx`**（同时保持工程库 `Docs/Database/FPSGAME_游戏设计数据库_20261230.xlsx` 一致）；后续查阅与更新统一以该桌面文件为准（写入前检查是否被 Excel/WPS 占用，占用时不强关进程）。新建或更新本项目的 `SKILL.md` 时，把本条规则紧随第一条固化于正文开头。
 
+**开工先核表。** 每次开始或接续 FPSGAME 工作，先按[核表步骤](Docs/Production/CloseoutWorkflow.md#开工和汇报前先核表)读取正式收束 Excel，再查制作索引、相关分支和回执。先核对再汇报。待归属、历史快照或保留项不能单独作为新增任务的依据。只读核对不自动认领。
+
 **收束工作流（2027-01-01）。** 用户说“收束工作流”时，执行[统一入口](skills/fpsgame-storage-cleanup/references/closeout.md)和[多会话台账](Docs/Production/CloseoutWorkflow.md)。日常收尾不等专项指令。新增或更新 FPSGAME 技能时，把最新认可版和退役处置放入首条，保留落盘、引用路径与第二条数据同步要求。
 
 **数值显示规则（用户确定，2026-10-27）：浮窗、改造栏和数值交付统一使用 `暴击率+10%`、`暴击伤害+10%` 等格式，不使用中文百分比单位。** 本条覆盖旧显示写法，保留原计算公式、实际数值和双持归属；具体遵循 [百分比显示规则](skills/ue5-ui-umg-slate/references/percentage-display.md)。 为什么：统一显示单位可避免将倍率、百分比加成和百分点误读为不同的实际数值。

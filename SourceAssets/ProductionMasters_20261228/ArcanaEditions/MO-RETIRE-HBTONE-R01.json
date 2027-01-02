@@ -1,0 +1,23 @@
+{
+  "id": "MO-RETIRE-HBTONE-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "手脑冠体着色前快照",
+  "scope": "仅 Before/SK_HB_Crown_R3_PreTone.uasset 一件。恢复着色参数与冠体网格、骨架和材质绑定，完整备份并从正式入口复建一致方可单件清退，保护同目录蓝图。",
+  "base": "HandBrain CombatR3_20261226 / PreTone / ArcanaRetirement-20270101-1345",
+  "group": "Crown",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-HBTONE-R01/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-HBTONE-R01/README.md": "e7a095fa51d9e077dde3e6a8b58fb1e5ac7c2ba0662dfda701db140997ce0e8d",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-HBTONE-R01/branch.py": "78fb5cb6a916a18a05b1799c1f5332f661194a5a237fec1b19f6aa59f32a47e5",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-HBTONE-R01/produce.py": "39e99a9479784e00c5bdc9315dc6a47eaf0f5d3de8b676a8a918e1c940f05d0a",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-HBTONE-R01/qualify.py": "8da2578a74e30b806ed40ea48b51f8575be6098a1f43d39ae1c62d94ff1fd6dc",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "d7e7a034e5173cde08e5bcef5391436ce7c4008753688486f45c9e00a32bef95",
+  "inputs": "8f90acf4143b2e3bfc6ff77f76bb7b8ef64bda307d2496e578dc8f1e3a5da49c",
+  "records": 13,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-RETIRE-HBTONE-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set.",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "66ca0fb45b4791d4fe85260212660c9866f9d5ce455282caaab2cf2928f0a707"
+}

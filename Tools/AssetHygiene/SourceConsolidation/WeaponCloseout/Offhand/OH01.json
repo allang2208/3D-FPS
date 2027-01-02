@@ -1,0 +1,2623 @@
+{
+ "id": "OH01",
+ "weapon": "ue_kukri",
+ "inputs": [
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/kukri-gunsmith.json",
+  "FData/Content/ColdSteelData/kukri-modules.json",
+  "FData/Content/ColdSteelData/shared-knife-blade-options.json",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h",
+  "SourceAssets/Kukri20261020/Clips/Attack.json",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json",
+  "SourceAssets/Kukri20261020/Clips/Equip.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json",
+  "SourceAssets/Kukri20261020/Clips/Idle.json",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json",
+  "SourceAssets/Kukri20261020/Clips/Run.json",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json",
+  "SourceAssets/Kukri20261020/Clips/Walk.json",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json",
+  "SourceAssets/Kukri20261020/Export/SM_Kukri.fbx",
+  "SourceAssets/Kukri20261020/Kukri_Editable.blend",
+  "SourceAssets/Kukri20261020/README.md",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_BaseColor.png",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_Normal.png",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_ORM.png",
+  "SourceAssets/Kukri20261020/attack_keys.json",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py",
+  "SourceAssets/Kukri20261020/author_kukri_model.py",
+  "SourceAssets/Kukri20261020/clips.json",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py",
+  "SourceAssets/Kukri20261020/equip_keys.json",
+  "SourceAssets/Kukri20261020/fit_equip.py",
+  "SourceAssets/Kukri20261020/fit_reference.py",
+  "SourceAssets/Kukri20261020/import_receipt.json",
+  "SourceAssets/Kukri20261020/kmath.py",
+  "SourceAssets/Kukri20261020/kukri_rig.py",
+  "SourceAssets/Kukri20261020/model.json",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_FoldedBalanced.fbx",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_HeavyBack.fbx",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_Swift.fbx",
+  "SourceAssets/KukriBladeSurfaceV220261026/Kukri_Blade_SurfaceV2_Editable.blend",
+  "SourceAssets/KukriBladeSurfaceV220261026/Kukri_Blade_SurfaceV2_Icons_Editable.blend",
+  "SourceAssets/KukriBladeSurfaceV220261026/README.md",
+  "SourceAssets/KukriBladeSurfaceV220261026/author_surface.py",
+  "SourceAssets/KukriBladeSurfaceV220261026/imagegen-receipt.json",
+  "SourceAssets/KukriCanineBlade20261027/Export/SM_Kukri_Blade_Canine.fbx",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_Editable.blend",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_IconSource.blend",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_Runes_Editable.blend",
+  "SourceAssets/KukriCanineBlade20261027/README.md",
+  "SourceAssets/KukriCanineBlade20261027/author_canine.py",
+  "SourceAssets/KukriCanineBlade20261027/import-receipt.json",
+  "SourceAssets/KukriCanineBlade20261027/publication-receipt.json",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripCheckered.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripLaminate.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripLeather.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardBraid.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardTag.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardTassel.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelFaceted.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelRinged.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelSteel.fbx",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Component_Icons_Editable.blend",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Components_Editable.blend",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Rune_Icons_Editable.blend",
+  "SourceAssets/KukriComponentVariants20261026/README.md",
+  "SourceAssets/KukriComponentVariants20261026/author_components.py",
+  "SourceAssets/KukriComponentVariants20261026/author_runes.py",
+  "SourceAssets/KukriComponentVariants20261026/build_receipt.json",
+  "SourceAssets/KukriComponentVariants20261026/concept-receipt.json",
+  "SourceAssets/KukriComponentVariants20261026/import_receipt.json",
+  "SourceAssets/KukriComponentVariants20261026/publication_receipt.json",
+  "SourceAssets/KukriComponentVariants20261026/rune_import_receipt.json",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_Editable.blend",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_FramedIcons_Editable.blend",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_Icons_Editable.blend",
+  "SourceAssets/KukriGripSurfaceV220261027/README.md",
+  "SourceAssets/KukriGripSurfaceV220261027/author_surfaces.py",
+  "SourceAssets/KukriHunterBlade20261027/Export/SM_Kukri_Blade_Hunter.fbx",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_Editable.blend",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_IconSource.blend",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_Runes_Editable.blend",
+  "SourceAssets/KukriHunterBlade20261027/README.md",
+  "SourceAssets/KukriHunterBlade20261027/author_hunter.py",
+  "SourceAssets/KukriHunterBlade20261027/import-receipt.json",
+  "SourceAssets/KukriHunterBlade20261027/publication-receipt.json",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Blade_Factory.fbx",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Grip_Factory.fbx",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Lanyard_Factory.fbx",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Pommel_Factory.fbx",
+  "SourceAssets/KukriModules20261026/Kukri_Modules_Editable.blend",
+  "SourceAssets/KukriModules20261026/README.md",
+  "SourceAssets/KukriModules20261026/author_modules.py",
+  "SourceAssets/KukriModules20261026/build-editor.json",
+  "SourceAssets/KukriModules20261026/build_receipt.json",
+  "SourceAssets/KukriModules20261026/icon_deployments.json",
+  "SourceAssets/KukriModules20261026/icon_import_receipt.json",
+  "SourceAssets/KukriModules20261026/icon_provenance.json",
+  "SourceAssets/KukriModules20261026/imagegen-prompts.json",
+  "SourceAssets/KukriModules20261026/import_receipt.json",
+  "SourceAssets/KukriModules20261026/kukri-gunsmith.json",
+  "SourceAssets/KukriModules20261026/kukri-modules.json",
+  "SourceAssets/KukriModules20261026/modules.json",
+  "SourceAssets/KukriModules20261026/publish_catalog.py",
+  "SourceAssets/KukriRuneNatural20261027/Kukri_Runes_Natural_Editable.blend",
+  "SourceAssets/KukriRuneNatural20261027/README.md",
+  "SourceAssets/KukriRuneNatural20261027/import-receipt.json",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json": "baf6b5e206c8315039a4e7116e1ba04c8bac0ed70b85db14b747a5514ebcead5",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "FData/Content/ColdSteelData/kukri-gunsmith.json": "46cf1c4bde4d3728cd33dbeed9c1ce2ee43fe8053ccab6973b86ec0f62a04f0b",
+  "FData/Content/ColdSteelData/kukri-modules.json": "c140fc0113f09b654a36ddd25c46e5ba94138c127510cd61c728e21c2944afc9",
+  "FData/Content/ColdSteelData/shared-knife-blade-options.json": "20f55308a7e1d247d1393fdf5b0be4170e33cc31b59a2b6c5f0d4c7ef6a5d8e0",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json": "5209bb37282e3b35e848da42156ced6660fcfe22129fe7a5ffd15e2cb5bb4b74",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h": "d98b9f9a1506d021f1de83e2059329b859720989dfa6ffa87c10c32dd07e6fe3",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h": "0522bf6a930049a0e5eef71c93206bb2c470b5d3479dda80a6ba283a7c039be2",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h": "ba9502bbe81f5935ed43d4cf6c95bd236505dce0bf9c5eec867b481206770bc5",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h": "02231b2ebcb1e215a195e0603cca641467c7e098f6c6bb25df15ee501edbf2a6",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h": "9c9c9b4d62814bb2e828cd7c5fb3a364d9a7c62243c69569232586c50d80d401",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h": "e26b3b132f09641da4bf1a3c36f35a767a7d0291f9784737afd1fd34763709dc",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h": "ce6b338a9a72e96be21d911d2a591b1d45e7e12445c6bd9ca5e705a6a0549fb7",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h": "d918ad8b7a1e5bdf2e871ec3488a6b7d431a1453af54dc4e5ac9ea2fb46f7789",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl": "f50c1e0d896852dc362601b2709e55a25f68483c727d1f7536d45ac69426a79b",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp": "8a56feb9534d1b77a75226450ab35b12cd07fa9bc3f00fb0d8d4e5c929a143b5",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h": "a7f8b7ea0b69f3bd9a6f4774f0cc77ba4535422c5be2083892c3a5b328b81748",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h": "6b1165c03dd6372a357c6088becd12798dfb1d773691300eae9768df264a82ca",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h": "8f1659222d9e65fd90f74a479717c95573eb2f8b4bb250ecfaad369f10987ba1",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp": "ab8bf5bc3b2c07d12767e302af22bfa72c19fe2339c7a27b77288a7fdb2731e3",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h": "3f1e3fefc47d263cfc682d42c678d872ef2d0a5e131b5ab66db50fac7def45ee",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp": "659b357ef89955eaa1a72205dee2d65cfebc21fa35d9ad86ece08019a63461c4",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h": "d7c82f7a052f5206eb522011a81f75a651bc8e4d944219ef5441f91328e95053",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h": "62ea521808467b87ce172600619b7e10171cdfc2ae11350cc220caba5a7625f2",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp": "397d6d8b2f9d9427a005ef4af8aa95e2bb161dfea46713d9a95d28b100eee2ba",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h": "7ac5f51cdc20e110d9c883c83904c1f6df7aab76abd3b9ad9428819887debb22",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl": "427c05911a942e63a98fc963258c0a190caf32b24d11e1960492e8a0fc8e8cb7",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h": "29e1b0bbbb159fa00f4370e4bc1e7120a9ad0447bdc5b600e6d0d411240f37f1",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h": "08da763581e09724325d71de9b9541f8bd439ababfb0e44976690e276bae65fc",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl": "0aec9f1be2d196c1d735468732678f634d474df6bc0e834c1fe686d0558b844a",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp": "c645b194864c81a9e12232a2835157ba96a7bb4ae5fefad8b49bf8118258ed43",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h": "3169ec2df33f4fb663814acf733bedd4b472ca80000027918f4d0a36a7ebbb6d",
+  "SourceAssets/Kukri20261020/Clips/Attack.json": "804d22469b19b398e8a813b667bf8c22f6ccdb1dda43d722663da8b0907c8688",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json": "b1ff93457e53ffdb5779c99508c80101ec24b50dbd92af0e02a0336793a0f3b2",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json": "f21b39d0dcb2adaf664606262f0a74d234de6759ea4e9a50fc2acdc97703b25a",
+  "SourceAssets/Kukri20261020/Clips/Equip.json": "00e3ed3a15d36726c7ec42f39fce5a97de0763eb861daee354c818645fb08f82",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json": "0d401bf261b975f72d5dbc81e3f8eb314010c522d2025d03d9e5a01863fc9af1",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json": "f67a35b4cb913b8d35dfdf9f1773c1adcc3f48d2d8501f2a2ca6b81e62e21721",
+  "SourceAssets/Kukri20261020/Clips/Idle.json": "084923bf6c6a720c81852ed14a7f55540d22c170b1b7995bdeb8417a0b3c150b",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json": "20c166584ac3098a56417fccb2fa44754b151673cd9ad327de0fb4eda49fdc2c",
+  "SourceAssets/Kukri20261020/Clips/Run.json": "4a2dbf05e5bdbd053b068165935f1f35ae5bdb2bfeef60a8b51b45b83fadd54c",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json": "c93babb35038f17f950cf657c152a0f21596a86a73abc97e5c1a9b8afb100b5e",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json": "527b238d44c9c92661a2dd9423cd83415bace04878d1f21ce6d4d97cd1a6bec8",
+  "SourceAssets/Kukri20261020/Clips/Walk.json": "d6228f9d3c5f7ab1a6b57b0c311e47411027860756f8a4593c895907d51d7eb1",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json": "c7b46a4c76383a1f49b488f3662b3c1abbbe0e6a4ccae82355daf240b44caf58",
+  "SourceAssets/Kukri20261020/Export/SM_Kukri.fbx": "7ebd3f008d2d74eb9b5d07d226fc32fa1bd650d4554906315d4dffffabf77456",
+  "SourceAssets/Kukri20261020/Kukri_Editable.blend": "3a34bb39ec32e4535d914d7fa5e04b735f9ee33987da90516c6a878cd607d409",
+  "SourceAssets/Kukri20261020/README.md": "37b7902fc2a320aef34f56709dd39dd540fb9f47d98676dcfd7787b2e2dda785",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_BaseColor.png": "a01e98d4c39b7d7fc2469e4ba007bc0863ed41d85a1a81efad9616aea89c2124",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_Normal.png": "db6cd6390f149a8245f7ad962422e10ab644b42806afa904a99bbfa7f74de2e0",
+  "SourceAssets/Kukri20261020/Textures/T_Kukri_ORM.png": "fc227b13e7db0311e0436655b7e935d79c3b2454f64d5f23b8041df03b3d6c5d",
+  "SourceAssets/Kukri20261020/attack_keys.json": "94cc4b583a870933c83d3afe9efa5f66da6ac13e9edfbe05dcb814c8511dc06b",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py": "f79612273f09fb45757b067711790cf30355079b84e434b6d851e98fc642e872",
+  "SourceAssets/Kukri20261020/author_kukri_model.py": "627b2063a02a45d5cbf6c9ae87e664f84c872084231426f778ca8650fdf0bc91",
+  "SourceAssets/Kukri20261020/clips.json": "2e93d9f2dc86aa175f9910aa67d465760d55a0d663f563cb9a689e7223866532",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py": "3d229f9a4e90a8b90a470eb6aec8e7260fa240f2d4a2432eefb8318743e550d9",
+  "SourceAssets/Kukri20261020/equip_keys.json": "bccbe20803e6f28578bce744de9fbabbc24186d874894749a206417646200041",
+  "SourceAssets/Kukri20261020/fit_equip.py": "946f5ddd94b2132660d040f6142a2d7851a006a8c547cc4153a9626ab6fd62ed",
+  "SourceAssets/Kukri20261020/fit_reference.py": "cbeee0a5db5a3c0bfcf767b9d30649380fa28732eb821f16dffd34b6985eb9b5",
+  "SourceAssets/Kukri20261020/import_receipt.json": "7c4e3af3b8179fd3a5848c4726d666644e4d131cec324e622647175ad4606cd9",
+  "SourceAssets/Kukri20261020/kmath.py": "86c53d552780ff0c031c636cb898a8a11c4e657c9649644999cc151b1d1b1f5a",
+  "SourceAssets/Kukri20261020/kukri_rig.py": "0c3dde9383b3cf81373e8b17f7a79123f5b9f3700f700d83e332d8448241d6c2",
+  "SourceAssets/Kukri20261020/model.json": "5a637247412c4ee11042d5762905c3ed4e4c35392f2cb34267082f3ee497c63f",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_FoldedBalanced.fbx": "a559a32dd7cb2b0b98317049317f8fcad34a3b36561222ef8822e929a1e5b1a1",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_HeavyBack.fbx": "f44f85a7baca529a428988fe1dd00199b40f89980eecb132e1f6f07140b9265a",
+  "SourceAssets/KukriBladeSurfaceV220261026/Export/SM_Kukri_Blade_Swift.fbx": "37280f319d5cc52c92a2c85aed75b4117bd39f9b0d63572e1c2fb76cf036842b",
+  "SourceAssets/KukriBladeSurfaceV220261026/Kukri_Blade_SurfaceV2_Editable.blend": "d6c350097ab36ceece09181cba3f2634a336b1f1333cefcf33764c8609f9389a",
+  "SourceAssets/KukriBladeSurfaceV220261026/Kukri_Blade_SurfaceV2_Icons_Editable.blend": "693f41214dde936404e0d40a5fb95cd86132ed55fabb950a1cf88f9d117b949c",
+  "SourceAssets/KukriBladeSurfaceV220261026/README.md": "ae7c40ba56bc3d27ed147f85aee76d39e80329ea64f5915061251b83d960ac46",
+  "SourceAssets/KukriBladeSurfaceV220261026/author_surface.py": "fea9dc669e8a98f1c4068bcb4136cc1f99552fca3d2049e68c35908959387cde",
+  "SourceAssets/KukriBladeSurfaceV220261026/imagegen-receipt.json": "3614d110b214ba2daedb2b15f1c2d3b61595bf04bd16d6af8d6250f1ab1ed03f",
+  "SourceAssets/KukriCanineBlade20261027/Export/SM_Kukri_Blade_Canine.fbx": "35b050fd6bcc23c0e838bc5df6140c92b3ef18f6019b588c41d2542a3ca6bcf6",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_Editable.blend": "c082208e44cda42e66588931c08f88a473860814187d5e1e6e2f00c409257dea",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_IconSource.blend": "6ec33e9d625c624b25db6b80e0eb69e196de5ddbf28191685709ed3d3bcc552f",
+  "SourceAssets/KukriCanineBlade20261027/Kukri_Canine_Runes_Editable.blend": "eb106c772db7b59b57a24927bc00a8554a00f9391ca8bd30b6307931f1b0655b",
+  "SourceAssets/KukriCanineBlade20261027/README.md": "4d9c5db620eff7ce681893b17da9451a3baf13142ad1a8cc5d8e15648ff4a3d3",
+  "SourceAssets/KukriCanineBlade20261027/author_canine.py": "a7e14d8559ef27c7399079c011515971e804f207b755ca60078a534a2252f3f3",
+  "SourceAssets/KukriCanineBlade20261027/import-receipt.json": "47352354a3e618c751a309bb36aa3dfe9e9b261a40362285afdeb2fd04651f21",
+  "SourceAssets/KukriCanineBlade20261027/publication-receipt.json": "942169553a8d2205eae84e13bb654617618d36a3fd905cec6500af059fb158ee",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripCheckered.fbx": "09a835a4031ab60d6cd0d18069003ee2f422eb7488be6a19c16cbde1fcfdcbf6",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripLaminate.fbx": "fc3b94cf0fe9dc22150020530a89a4c7507b5ce22311e9a41153d2b6c392e123",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_GripLeather.fbx": "3d82577ac4dc71b65e0ee36a462bce6c08e9d998d2b4d965e7fa7ccb145d6575",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardBraid.fbx": "308baea64dc06c5f42315e291db77e8d790a05cb7bd8d88594d39dfe1726ac29",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardTag.fbx": "9a61d8595e20fdc0225203e5ec00fca6d5c5b6d9210eee4d24287eb7d629bfae",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_LanyardTassel.fbx": "99b2b16e77b279577ed620a2e0421fa3a5784e1e9c0eb28cce5f2a81783d7e72",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelFaceted.fbx": "d94f021adacc529183f46ca8c70a882ba4177129c7a40e4631ee32b47b836660",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelRinged.fbx": "87d520724ee81fd3dbaf1bb4a1e6af90dfb8ecfd57610724617548bd8cfdea7c",
+  "SourceAssets/KukriComponentVariants20261026/Export/SM_Kukri_PommelSteel.fbx": "6ea47b168ca527df700c49225afe769dd4948b2adbf4039c01036ee65a994fc5",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Component_Icons_Editable.blend": "7dc56edb1af92836a5d27d4520b19c626b46221d5fdcac264a348cb8fb885ef7",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Components_Editable.blend": "a12cb55139759718821e6e18ff819728d7990f11b8227740027642aac7669695",
+  "SourceAssets/KukriComponentVariants20261026/Kukri_Rune_Icons_Editable.blend": "7a6ac9cc78a007436ea565c1491b8254573b3cdbe9c9084660ad0b5dee615d57",
+  "SourceAssets/KukriComponentVariants20261026/README.md": "94ba953896eab511d24bf135384feed57e82b7b27302bfbef6474d343439505a",
+  "SourceAssets/KukriComponentVariants20261026/author_components.py": "a9b67a9021828337d6034dfb166d7d7b0ce54dee1de764c9b686ffe60adaf9b2",
+  "SourceAssets/KukriComponentVariants20261026/author_runes.py": "2614b1b1dbb8c3bb988c30203a4a7fe51847ee4907eabd6414b314af775cbea1",
+  "SourceAssets/KukriComponentVariants20261026/build_receipt.json": "4520653a5a935b7dfe68f7dd9afb67b227112e80d15e4c76fd84e3a21ab378f8",
+  "SourceAssets/KukriComponentVariants20261026/concept-receipt.json": "e9294b8d8a1868941af165b50a7cf2202ff7033cd982d94cc5751f3240bb7bab",
+  "SourceAssets/KukriComponentVariants20261026/import_receipt.json": "a22ac70479335f1a4604e23cc9dc103d5e757a70b6eb2ee771c4f1ba77b5f52d",
+  "SourceAssets/KukriComponentVariants20261026/publication_receipt.json": "c486dd7865e0d794d5515b3a714a4919e3b7d1d31dbf7e50df8cc7a4831461c4",
+  "SourceAssets/KukriComponentVariants20261026/rune_import_receipt.json": "100cba90a3cfb48f2bc07f6a61f5b910b82e471ac8fbecd736168440fa6070ba",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_Editable.blend": "5671a96437928e9fe0f8d5bc60d0659bc33021deed64678b752d34c6f7f9f29d",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_FramedIcons_Editable.blend": "e6ad276e2509d29f4c67a3c822a69b050c02be7b0a3ccd5b179767a02cf895b3",
+  "SourceAssets/KukriGripSurfaceV220261027/Kukri_Grip_SurfaceV2_Icons_Editable.blend": "3f03eecf01f18e270e4d3aa48e7684d30a13d2fc9672f54e07ed71df612fff5e",
+  "SourceAssets/KukriGripSurfaceV220261027/README.md": "116c21fe0948aaf28f79648fd740e2c6678ad66f8f38729416ca7788447d0d4e",
+  "SourceAssets/KukriGripSurfaceV220261027/author_surfaces.py": "91b338c743d4ea75e93d23a68f24fef15d1ff39d59565f4082f6d0746c1caa1a",
+  "SourceAssets/KukriHunterBlade20261027/Export/SM_Kukri_Blade_Hunter.fbx": "9397f8837d9bb2fd34042e66dbb72115aa35a2c83b3e020bed741d6537ad03b2",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_Editable.blend": "834e00f9bae4a220f2dfe3f31fdc2b2cdbcb897831432017313455459982592c",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_IconSource.blend": "3cda4ffc3b7745223c771a53d95e7151d3fd3ecb216aafc13db08854de60063f",
+  "SourceAssets/KukriHunterBlade20261027/Kukri_Hunter_Runes_Editable.blend": "2e8851e9c03f725856cd23243962015a80ac8efc3e7ae0b197573059ed7faa23",
+  "SourceAssets/KukriHunterBlade20261027/README.md": "2f2747fcac3aeed501d88e04d7149bf880abec92a726201a52d21a56afa866fe",
+  "SourceAssets/KukriHunterBlade20261027/author_hunter.py": "519219f5cfe03220c52dc56e76645e58b627a74fb5de829b393ad77075567a03",
+  "SourceAssets/KukriHunterBlade20261027/import-receipt.json": "3ea737a2ff1786c0d3034f42069c238be19ae2ef69e292094e9ef4876b770738",
+  "SourceAssets/KukriHunterBlade20261027/publication-receipt.json": "b3cfb3031f72eae62296a1b0ee7453f6bca6b76d6a458cf4fe19658456ec55a4",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Blade_Factory.fbx": "87d426113471d0351ad24e0025be306731bc385625368ec5e0b0b0edd9db7047",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Grip_Factory.fbx": "8c5c4716916b62201aa952ec89e4c90cd73abe0da1cbdde6a1c054abf130ec32",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Lanyard_Factory.fbx": "f9fecefb19fdc097ce167547fa65faa04f89ef074ddc321706b6a02c779d6e4e",
+  "SourceAssets/KukriModules20261026/Export/SM_Kukri_Pommel_Factory.fbx": "e3ca5d8c1727d5e7f033a7f38653e75ac8e892d43e439cfbb37c21a4149347be",
+  "SourceAssets/KukriModules20261026/Kukri_Modules_Editable.blend": "a7d6adcfb453b9be34926f58c19835f06cd570a320c635b6e2db5b576a5b7caa",
+  "SourceAssets/KukriModules20261026/README.md": "452f55338cf6265bd41e08e08cbcb3edab83ee6a521b9203e9d2a541e96712a0",
+  "SourceAssets/KukriModules20261026/author_modules.py": "45b0380446fa619a801d240f25a710aab2621a603557c1d084fcab25104af572",
+  "SourceAssets/KukriModules20261026/build-editor.json": "ee6e655ac0fbdf22aaa65ca06e819cf19495f8075db80728acbdaf5be4be77fa",
+  "SourceAssets/KukriModules20261026/build_receipt.json": "5a9ea4d534afbcfdb8d90d27e8a3358b92c82fc96b7efa5ddfc22af4cd3c048b",
+  "SourceAssets/KukriModules20261026/icon_deployments.json": "06ddd73f940e373eff2b2e065fb7a971558633b2478ffee2e35931ce3d3517da",
+  "SourceAssets/KukriModules20261026/icon_import_receipt.json": "db432cd3d16a4b0c389a1518c7cfc03221d5d778e594fb451070c2139218dfa6",
+  "SourceAssets/KukriModules20261026/icon_provenance.json": "97142b3101977fddcef8e53e94e97a11c7e071115ac430e4b1ba5824bfcfe638",
+  "SourceAssets/KukriModules20261026/imagegen-prompts.json": "a986de4ac3e40a8693e80bc33da9d9f835efdace83ec10e270f0612819c11b2a",
+  "SourceAssets/KukriModules20261026/import_receipt.json": "6efd06282d193aaa52fb4d26fd71939cc38ada19871c243468353eb5c1c5f4e2",
+  "SourceAssets/KukriModules20261026/kukri-gunsmith.json": "f62db7fe668382b4ee1195209002f2f812d9da903d02bb526d09c373517e895f",
+  "SourceAssets/KukriModules20261026/kukri-modules.json": "3b01aca06e716388cec14f3a78b2c644f3fadb89029cdcb118a55e7ba54b0621",
+  "SourceAssets/KukriModules20261026/modules.json": "160f555f25f39548973a37b442e63049a6157afaf60995142b43ea7460a97bc6",
+  "SourceAssets/KukriModules20261026/publish_catalog.py": "f2e30069222cc1a53d558aa7bc3e1fe7143a5f1d22a6f36a651aed29e39a7e9d",
+  "SourceAssets/KukriRuneNatural20261027/Kukri_Runes_Natural_Editable.blend": "4064210583bee8c63567617b7239dd3aea96c1e995b8684ab34d05df3db56ed6",
+  "SourceAssets/KukriRuneNatural20261027/README.md": "0565a6c905eb14eb5efb5b07dbea550e3a182204157ac743da56daa129484adb",
+  "SourceAssets/KukriRuneNatural20261027/import-receipt.json": "100cba90a3cfb48f2bc07f6a61f5b910b82e471ac8fbecd736168440fa6070ba",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py": "1e3fad44f6e9be1af51b4f634b4f27ce8ceb0909546f73a1459fd8c0a7905c51",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py": "bdbe5aa1da4ece419bae3a645ad094d8ac51954ff3c7bc962066ed81861b3f05"
+ },
+ "replay": [
+  "rebuild.py JOB kukri",
+  "seats.py FIT_JOB"
+ ],
+ "comparison": {
+  "Kukri01": {
+   "parts": {
+    "blade_1": {
+     "mesh": "/Game/Weapons/Kukri20261020/Modules20261026/SM_Kukri_Blade_Factory.SM_Kukri_Blade_Factory",
+     "origin_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "triangles": 658,
+     "compare": {
+      "arrays": 11,
+      "rounding": {},
+      "slots": [
+       "M_Kukri"
+      ],
+      "triangles": 658,
+      "reference": "87d426113471d0351ad24e0025be306731bc385625368ec5e0b0b0edd9db7047"
+     }
+    },
+    "grip": {
+     "mesh": "/Game/Weapons/Kukri20261020/Modules20261026/SM_Kukri_Grip_Factory.SM_Kukri_Grip_Factory",
+     "origin_cm": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "triangles": 1452,
+     "compare": {
+      "arrays": 11,
+      "rounding": {},
+      "slots": [
+       "M_Kukri"
+      ],
+      "triangles": 1452,
+      "reference": "8c5c4716916b62201aa952ec89e4c90cd73abe0da1cbdde6a1c054abf130ec32"
+     }
+    },
+    "pommel": {
+     "mesh": "/Game/Weapons/Kukri20261020/Modules20261026/SM_Kukri_Pommel_Factory.SM_Kukri_Pommel_Factory",
+     "origin_cm": [
+      0.0,
+      0.0,
+      -7.500000476837158
+     ],
+     "triangles": 1212,
+     "compare": {
+      "arrays": 11,
+      "rounding": {},
+      "slots": [
+       "M_Kukri"
+      ],
+      "triangles": 1212,
+      "reference": "e3ca5d8c1727d5e7f033a7f38653e75ac8e892d43e439cfbb37c21a4149347be"
+     }
+    },
+    "lanyard": {
+     "mesh": "/Game/Weapons/Kukri20261020/Modules20261026/SM_Kukri_Lanyard_Factory.SM_Kukri_Lanyard_Factory",
+     "origin_cm": [
+      0.6662091016769409,
+      -1.414446160197258e-06,
+      -9.432679176330566
+     ],
+     "triangles": 320,
+     "compare": {
+      "arrays": 11,
+      "rounding": {},
+      "slots": [
+       "M_Kukri"
+      ],
+      "triangles": 320,
+      "reference": "f9fecefb19fdc097ce167547fa65faa04f89ef074ddc321706b6a02c779d6e4e"
+     }
+    }
+   },
+   "header_sha256": "6b1165c03dd6372a357c6088becd12798dfb1d773691300eae9768df264a82ca",
+   "samples": 97,
+   "rate": 120
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "assembly": {
+  "arms": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+  "bone_mount": {
+   "location_cm": [
+    0,
+    0,
+    0
+   ],
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "catalog_total": 27,
+  "combos": 4032,
+  "options": {
+   "blade_1": {
+    "canine_blade": "犬牙刀身",
+    "folded_balanced_blade": "百炼均衡刃",
+    "heavy_back_blade": "厚背重刃",
+    "hunter_blade": "猎手刀身",
+    "swift_blade": "轻型迅刃"
+   },
+   "blade_2": {
+    "knife_mark_knot": "环结纹",
+    "knife_mark_peaks": "三峰纹",
+    "knife_mark_wing": "折翼纹"
+   },
+   "grip": {
+    "knife_grip_checkered": "棱纹胶柄",
+    "knife_grip_laminate": "层压木柄",
+    "knife_grip_leather": "缠革握柄"
+   },
+   "lanyard": {
+    "knife_lanyard_braid": "编织短绳",
+    "knife_lanyard_tag": "方牌挂饰",
+    "knife_lanyard_tassel": "铜环短穗",
+    "kukri_lanyard_decisive": "藏锋·一决坠",
+    "kukri_lanyard_relentless": "百折·连锋坠",
+    "no_lanyard": "无挂绳"
+   },
+   "pommel": {
+    "knife_pommel_chenheng": "沉衡柄尾",
+    "knife_pommel_faceted": "棱面柄尾",
+    "knife_pommel_ringed": "环纹柄尾",
+    "knife_pommel_steel": "包钢柄尾",
+    "knife_pommel_yangu": "燕骨柄尾"
+   }
+  },
+  "runes": {
+   "canine_blade/knife_mark_knot": "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RuneKnot",
+   "canine_blade/knife_mark_peaks": "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RunePeaks",
+   "canine_blade/knife_mark_wing": "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RuneWing",
+   "factory/knife_mark_knot": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneKnot",
+   "factory/knife_mark_peaks": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RunePeaks",
+   "factory/knife_mark_wing": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneWing",
+   "folded_balanced_blade/knife_mark_knot": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RuneKnot",
+   "folded_balanced_blade/knife_mark_peaks": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RunePeaks",
+   "folded_balanced_blade/knife_mark_wing": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RuneWing",
+   "heavy_back_blade/knife_mark_knot": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RuneKnot",
+   "heavy_back_blade/knife_mark_peaks": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RunePeaks",
+   "heavy_back_blade/knife_mark_wing": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RuneWing",
+   "hunter_blade/knife_mark_knot": "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RuneKnot",
+   "hunter_blade/knife_mark_peaks": "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RunePeaks",
+   "hunter_blade/knife_mark_wing": "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RuneWing",
+   "swift_blade/knife_mark_knot": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneKnot",
+   "swift_blade/knife_mark_peaks": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RunePeaks",
+   "swift_blade/knife_mark_wing": "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneWing"
+  },
+  "stations": {
+   "factory/factory/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/factory/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_chenheng/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_faceted/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_ringed/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_steel/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "factory/knife_pommel_yangu/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/factory/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/factory/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/factory/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/factory": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.432679176330566
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.6662091016769409,
+     -1.414446160197258e-06,
+     -9.732679176330567
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/kukri_lanyard_decisive": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/kukri_lanyard_relentless": {
+    "anchor": [
+     0.6662091,
+     0.0,
+     -9.432679176837159
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/no_lanyard": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.500000476837158
+    ]
+   }
+  },
+  "sweeps": {
+   "canine_blade": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     4.92,
+     0,
+     26.291
+    ]
+   },
+   "factory": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8
+    ],
+    "trace_tip_cm": [
+     6.18,
+     0,
+     26.29
+    ]
+   },
+   "folded_balanced_blade": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8
+    ],
+    "trace_tip_cm": [
+     4.641,
+     0,
+     26.291
+    ]
+   },
+   "heavy_back_blade": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8
+    ],
+    "trace_tip_cm": [
+     5.229,
+     0,
+     26.291
+    ]
+   },
+   "hunter_blade": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8.0
+    ],
+    "trace_tip_cm": [
+     6.18,
+     0,
+     36.135000000000005
+    ]
+   },
+   "swift_blade": {
+    "trace_base_cm": [
+     0.6,
+     0,
+     8
+    ],
+    "trace_tip_cm": [
+     5.411,
+     0,
+     26.291
+    ]
+   }
+  }
+ },
+ "coverage": {
+  "sha": "bd12cb9d27929651cb7d13c33ae1a1ab674feae6c2d41d9a2729bdb9b4ec5a94",
+  "choices": 27,
+  "logical_product": 4032,
+  "marks": 18,
+  "stations": 168,
+  "buckler": 0,
+  "referenced": {
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RuneKnot": "2ee7066bc3d3cb3b2310c1775c35c4de3ddc47fd9af40f345f0637b0f382c62d",
+   "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RuneKnot": "8cced0b56377a42cd5a9a530b1ca14f7b459bda34f1b2098bc987e9f27dc8ce9",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RunePeaks": "1a3b79c33a313a5c64694aedb839e91c0d6e855b8244d82080d595e84d1a4d69",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneKnot": "62df0042196c302c7a2445b87b50beebbf3cb551afbc75da4f288c32e6730efe",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RunePeaks": "866c75ad34be3d80471d1503a82f7c8d1b6bb3f9bd7108e9a9cfdffb0259cd15",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneWing": "06f703e237fce31ced84efde2700074237cef0ecf8f4275da3c323b864fc3e1e",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_FoldedBalanced_RuneWing": "ebd75cedd1f6f8cbb33822a262f94d8480cb43e8e27f741ec32c37ce33ec971f",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RuneKnot": "91a7c0bb2b10cbeb4a4b6a4d1f9dbb176512785fb401d52b427931c161934d75",
+   "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RunePeaks": "fbf5006fd60a2737e37807ac094fb2fbfc2747ddb2ea31cdc1647742bfbb7393",
+   "/Game/Weapons/Kukri20261020/HunterBlade20261027/Runes/Materials/MI_KukriMark_Hunter_RuneWing": "a19ceada9d8d14a869c070bbd480fbab9a55491b432ecfe6aa680c4f9718b0a5",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Factory_RunePeaks": "e29547c0be7566b3fc5e149f930a88f4b7a70f4474506132f2756c70bfda3218",
+   "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RuneWing": "305a522edfa535e500b62e5c5d3e21c47bf651750a08dec9b3a7770c87abbd88",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RunePeaks": "0a2f62f192c98f6af606a2d558c4e411f958599844533b7306e0ba370d6ad4f0",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RuneKnot": "e65fe4a26c34ebc50bdb257147d3a5e316805cc426d38a4d7ecd39cde521fece",
+   "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms": "4d41cbd9ac8fb3961845bbfcba76c5fcc862920e0e79d2a835fb6a9bbddb6867",
+   "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RunePeaks": "892b73ce9180639b3abc6d8f877b1175ec49f7217ad5a0f21973ac261f5db214",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_HeavyBack_RuneWing": "e4f2af6f3dd334f37b0d31c9b49dcec5ff537729b5876e59ad29392b506ef000",
+   "/Game/Weapons/Kukri20261020/CanineBlade20261027/Runes/Materials/MI_KukriMark_Canine_RuneKnot": "b4a3336117035ab9d6bd5cd52b28ac982354711f76c2bf012c319a14c7aefda3",
+   "/Game/Weapons/Kukri20261020/ComponentVariants20261026/Runes/Natural20261027/Materials/MI_KukriMark_Swift_RuneWing": "df55372e25f3dec13d73486ce08f3a2a983fa7407575218a71bb74a1d1c94cb3"
+  }
+ }
+}

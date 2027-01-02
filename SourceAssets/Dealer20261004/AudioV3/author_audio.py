@@ -15,15 +15,14 @@ PROJECT = ROOT.parents[2]
 SOURCE_PAGE = 'https://freesound.org/people/scorpion67890/sounds/169317/'
 SOURCE_AUDIO = 'https://cdn.freesound.org/previews/169/169317_2389125-hq.mp3'
 LICENSE_PAGE = 'https://creativecommons.org/publicdomain/zero/1.0/'
-FFMPEG = PROJECT / 'SourceAssets/M4Infima/PreviewTools/imageio_ffmpeg/binaries/ffmpeg-win-x86_64-v7.1.exe'
+import imageio_ffmpeg
+FFMPEG = Path(imageio_ffmpeg.get_ffmpeg_exe())
 RATE = 48000
 
 
 def acquire(url, destination):
-    if not destination.exists():
-        request = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0', 'Referer': SOURCE_PAGE})
-        with urllib.request.urlopen(request, timeout=45) as response:
-            destination.write_bytes(response.read())
+    if not destination.is_file():
+        raise FileNotFoundError('Restore the licensed local input: ' + str(destination))
     return hashlib.sha256(destination.read_bytes()).hexdigest()
 
 

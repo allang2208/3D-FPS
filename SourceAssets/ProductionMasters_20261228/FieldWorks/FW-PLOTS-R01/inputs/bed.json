@@ -1,0 +1,175 @@
+{
+  "dimensions_m": [
+    2.0,
+    2.0,
+    0.29600000381469727
+  ],
+  "pivot_m": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "triangles": 222174,
+  "material_slots": [
+    "M_AgedTimber",
+    "M_TimberEndGrain",
+    "M_BlackenedIron",
+    "M_FastenerPatina",
+    "M_TilledEarth",
+    "M_FieldStone"
+  ],
+  "plant_slots": [
+    {
+      "name": "PlantSlot_01_01",
+      "position_m": [
+        -0.63,
+        -0.63,
+        0.22328254778075046
+      ]
+    },
+    {
+      "name": "PlantSlot_01_02",
+      "position_m": [
+        -0.63,
+        -0.21,
+        0.2223595141103436
+      ]
+    },
+    {
+      "name": "PlantSlot_01_03",
+      "position_m": [
+        -0.63,
+        0.21,
+        0.2327618465399994
+      ]
+    },
+    {
+      "name": "PlantSlot_01_04",
+      "position_m": [
+        -0.63,
+        0.63,
+        0.22067930749074743
+      ]
+    },
+    {
+      "name": "PlantSlot_02_01",
+      "position_m": [
+        -0.21,
+        -0.63,
+        0.23901827742963866
+      ]
+    },
+    {
+      "name": "PlantSlot_02_02",
+      "position_m": [
+        -0.21,
+        -0.21,
+        0.2185854427181233
+      ]
+    },
+    {
+      "name": "PlantSlot_02_03",
+      "position_m": [
+        -0.21,
+        0.21,
+        0.23838524152870277
+      ]
+    },
+    {
+      "name": "PlantSlot_02_04",
+      "position_m": [
+        -0.21,
+        0.63,
+        0.23699895392471573
+      ]
+    },
+    {
+      "name": "PlantSlot_03_01",
+      "position_m": [
+        0.21,
+        -0.63,
+        0.23169614097328828
+      ]
+    },
+    {
+      "name": "PlantSlot_03_02",
+      "position_m": [
+        0.21,
+        -0.21,
+        0.21989100009285864
+      ]
+    },
+    {
+      "name": "PlantSlot_03_03",
+      "position_m": [
+        0.21,
+        0.21,
+        0.2216356300713468
+      ]
+    },
+    {
+      "name": "PlantSlot_03_04",
+      "position_m": [
+        0.21,
+        0.63,
+        0.23000858332101284
+      ]
+    },
+    {
+      "name": "PlantSlot_04_01",
+      "position_m": [
+        0.63,
+        -0.63,
+        0.23906051686150656
+      ]
+    },
+    {
+      "name": "PlantSlot_04_02",
+      "position_m": [
+        0.63,
+        -0.21,
+        0.23361741059398686
+      ]
+    },
+    {
+      "name": "PlantSlot_04_03",
+      "position_m": [
+        0.63,
+        0.21,
+        0.21934284796346326
+      ]
+    },
+    {
+      "name": "PlantSlot_04_04",
+      "position_m": [
+        0.63,
+        0.63,
+        0.22823122792360911
+      ]
+    }
+  ],
+  "gameplay_implemented": false,
+  "ue_imported": false,
+  "note": "Empty plot, four furrows. Anchors in editable blend and JSON; not claimed UE sockets. FBX units must be verified on import.",
+  "version": "V2 realistic PBR",
+  "lods": [
+    {
+      "level": 0,
+      "triangles": 222174
+    },
+    {
+      "level": 1,
+      "triangles": 77760
+    },
+    {
+      "level": 2,
+      "triangles": 26660
+    }
+  ],
+  "collision_convex_count": 5,
+  "displacement": "Soil 4K height map sampled into 256 x 256 surface grid; approx 0.05m full height range. Additional portable 4K normal map. Timber edge chips and warping are mesh geometry.",
+  "normal_convention": "Blend uses OpenGL +Y; *_NormalDX.png files provided for Unreal -Y",
+  "native_UE_import_verified": false,
+  "source_texture_license": "CC0 Poly Haven",
+  "soil_detail": "Scanned heightfield and matched 4K normal; synthetic scatter removed after close-up QA."
+}

@@ -1,0 +1,169 @@
+{
+ "id": "OH04",
+ "weapon": "ue_wooden_torch",
+ "inputs": [
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/ArmSupportV13/grip-surfaces.json",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/SM_HearthFlameVolume.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/SM_WrappedHearthTorch.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/T_HearthFlowVolume.png",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/fit.json",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/HearthVolume.hlsl",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/WrappedHearthTorch.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/author_torch.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/bake_noise.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/import_hearth.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/Export/Carry.json",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/author_reach.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/import_carry.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/Export/fit.json",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/HandheldTorch_StaffGrip.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/author_handle.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/import_handle.py",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/WindResponseR10/install_flame.py",
+  "FData/ArtProduction/WoodenTorch/DualMainStrikeR16-20261123/published.json",
+  "FData/ArtProduction/WoodenTorch/HearthWrapR7-20261123/assets-saved.json",
+  "FData/ArtProduction/WoodenTorch/HearthWrapR7-20261123/published.json",
+  "FData/ArtProduction/WoodenTorch/QuickStrikeR15-20261123/published.json",
+  "FData/ArtProduction/WoodenTorch/ReachGaitR5-20261123/published.json",
+  "FData/ArtProduction/WoodenTorch/StaffGripR6-20261123/published.json",
+  "FData/ArtProduction/WoodenTorch/WindResponseR10-20261123/published.json",
+  "FData/Content/ColdSteelData/items.json",
+  "Source/FPSGAME/Characters/FPSBodyTorchPose.inl",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Staff/StaffGripPose.cpp",
+  "Source/FPSGAME/Weapons/Staff/StaffGripPose.h",
+  "Source/FPSGAME/Weapons/Staff/StaffPrimaryKeys.h",
+  "Source/FPSGAME/Weapons/WoodenTorchArmsComponent.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchArmsComponent.h",
+  "Source/FPSGAME/Weapons/WoodenTorchComponent.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchComponent.h",
+  "Source/FPSGAME/Weapons/WoodenTorchContact.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h",
+  "SourceAssets/CommonHammerGrips20261014/BuildV1/Textures/T_HammerGrip_Leather_BaseColor.png",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/ArmSupportV13/grip-surfaces.json": "e95a19cbd93c23d56dd1d3e3a5dcdcdd1ad331f5ffa8295e0f4e44d14c9e836e",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/SM_HearthFlameVolume.fbx": "8bd94231e457703cdaf31bf4c573ad2f35c15a0a806c97258c2c59cd84fad463",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/SM_WrappedHearthTorch.fbx": "cfef942175e9a188ff6cd40fd9f4c59f8376729b083e1ad3beaa63d248ba259a",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/T_HearthFlowVolume.png": "ec89329deee691ab12d055f0d936d04b99f159d6f606cd6d5456d30718a06ae6",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/Export/fit.json": "21097bb668507c275778b2c5824f2938eebcbd88a0c41db89c8f758d39af98b3",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/HearthVolume.hlsl": "042fcf380b8461bc42af0d08835b647c1a56a10ec5072edf2ba2f4e1ed359292",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/WrappedHearthTorch.blend": "1582423056c4e8e57a6a6c83be1e1a8ed3093b79e5cd40fa18d4deffd2da5414",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/author_torch.py": "1d14aaddf8af7618def39575e68244eb7a150b65a115b7a73eb81a9e6a6223aa",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/bake_noise.py": "80a9600575247d3ad4c4e300b39afff9a2a96b387782926f5e6989da5da0e968",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/HearthWrapR7/import_hearth.py": "867764928d6af4d608a466cfc9faca502761d003ada8f9c96aa116426462c620",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/Export/Carry.json": "0db3a61e388164a921086c66b51a8b450dc4c961ed9f9dfac9d24d5ea1c18e3f",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/author_reach.py": "f7d2bc6daef4e3b69119e7620fac068e05106ac4c7b6d1ef434affb0ab956ac1",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/ReachGaitR5/import_carry.py": "2150a67c6ee4bba9ecc5158994b7ae286377e943cd562b22f0b3ec5301a0c3fc",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/Export/fit.json": "c98a6cb628dadf7a5c03176774d81f4b2cbd11bbbdcb45c260b33eb5db682a65",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/HandheldTorch_StaffGrip.blend": "b508dbbac19e8c7c5f96643290b4643fad20198681e979096674bd79a90ef83c",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/author_handle.py": "7ce35ca339801f0e8e772d85b371453b49e25813d7c4609c34081d51876b59bd",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/StaffGripR6/import_handle.py": "4df199b934850fbf703ecea832b65cde3e508ea8af9595f3510dc19e479472e5",
+  "FData/ArtProduction/SourceAssets/Weapons/WoodenTorch20261122/WindResponseR10/install_flame.py": "23e82d40350bfc7ed002bde8fd537b4b33359f0b679706cb95c3b5cdc844c0a9",
+  "FData/ArtProduction/WoodenTorch/DualMainStrikeR16-20261123/published.json": "f2855fc48725d66250591b33a483358029c1bcc4e2463d15d5434841eb0992a6",
+  "FData/ArtProduction/WoodenTorch/HearthWrapR7-20261123/assets-saved.json": "0b4c1ed7ea7ee9235e3b1abe2266677e478f775f6225f0c211c32ff8b8a65420",
+  "FData/ArtProduction/WoodenTorch/HearthWrapR7-20261123/published.json": "aa0db8bbab7ec6ad2907735878f7bad00a436f5866fe2c1f72387fddaf919c80",
+  "FData/ArtProduction/WoodenTorch/QuickStrikeR15-20261123/published.json": "5d28037a5ce342cd534b15eba4edbdb5509a6fc20aee9f49e56f50504763d9d9",
+  "FData/ArtProduction/WoodenTorch/ReachGaitR5-20261123/published.json": "a60736968431f589f7f52c03bd5b6afdc5c2e90fa6fe3a09ea4b4e1e35036250",
+  "FData/ArtProduction/WoodenTorch/StaffGripR6-20261123/published.json": "96d7d951b88ed0d5395a278a54ff23ea61bb3fe74dcb9abb917e3c4144252edf",
+  "FData/ArtProduction/WoodenTorch/WindResponseR10-20261123/published.json": "9d55e47c76baf3c167615d6cb9d633ddf653de23a3faf814b83b18470429be3b",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "Source/FPSGAME/Characters/FPSBodyTorchPose.inl": "13f7cbea019b90d6ea69530df8827f7727da11d06a24c8d66e16d23e4db314d0",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Staff/StaffGripPose.cpp": "b75b1b592a53ded5929101f9b7e34b129fb064e4278d3679353df31eef6f8849",
+  "Source/FPSGAME/Weapons/Staff/StaffGripPose.h": "ca8c8484577062c47f1625d12d3ebabd1034a74b1824f26ba975e90c67b42686",
+  "Source/FPSGAME/Weapons/Staff/StaffPrimaryKeys.h": "044df052ed1f80bfcf316d1cf1b136b07722f02f98ebbb309cd29553926a8678",
+  "Source/FPSGAME/Weapons/WoodenTorchArmsComponent.cpp": "92c420718566b7406466c7ccc57321662231db82102f9e287d1fc40084cd55ce",
+  "Source/FPSGAME/Weapons/WoodenTorchArmsComponent.h": "0c2ff4a5478dbf8a10ece382e798afc036b4481df9228b33a73c71d707bc241e",
+  "Source/FPSGAME/Weapons/WoodenTorchComponent.cpp": "948ddce19b5b70582a05085b1cea5593ee15edde1bfea863df80d33782cea203",
+  "Source/FPSGAME/Weapons/WoodenTorchComponent.h": "d9964bb6f5aeeba5ee55beaab75dbc3e75d0151304c8a86c95c408f2822b2dbd",
+  "Source/FPSGAME/Weapons/WoodenTorchContact.cpp": "4da2d4c40867c8268bf3e1e8dca2a88e6896d77d667f30c8e8e4f8a53bf5945c",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h": "3169ec2df33f4fb663814acf733bedd4b472ca80000027918f4d0a36a7ebbb6d",
+  "SourceAssets/CommonHammerGrips20261014/BuildV1/Textures/T_HammerGrip_Leather_BaseColor.png": "9ec5ea7083a8ab3ebc5c558c8ea35acdeb65e1ca5d0903348f19f5c95864e99b",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5"
+ },
+ "replay": [
+  "rebuild.py JOB torch"
+ ],
+ "comparison": {
+  "Torch03": {
+   "fit": {
+    "length_cm": 52.49719321727753,
+    "grip_cm": [
+     0,
+     0,
+     0
+    ],
+    "flame_cm": [
+     0,
+     0,
+     22.3
+    ],
+    "head_height_cm": 14.0,
+    "grip_diameter_cm": 5.94,
+    "head_contour_cm": [
+     [
+      0.8,
+      2.835,
+      3.457
+     ],
+     [
+      3,
+      3.926,
+      4.691
+     ],
+     [
+      6,
+      4.563,
+      5.802
+     ],
+     [
+      9,
+      4.179,
+      5.308
+     ],
+     [
+      12,
+      3.332,
+      4.422
+     ],
+     [
+      13.4,
+      1.705,
+      3.039
+     ]
+    ]
+   },
+   "meshes": {
+    "SM_HearthFlameVolume.fbx": {
+     "arrays": 8,
+     "rounding": {},
+     "slots": [],
+     "triangles": 12,
+     "reference": "8bd94231e457703cdaf31bf4c573ad2f35c15a0a806c97258c2c59cd84fad463"
+    },
+    "SM_WrappedHearthTorch.fbx": {
+     "arrays": 15,
+     "rounding": {},
+     "slots": [
+      "Wood",
+      "Cloth",
+      "Rope",
+      "Leather"
+     ],
+     "triangles": 5244,
+     "reference": "cfef942175e9a188ff6cd40fd9f4c59f8376729b083e1ad3beaa63d248ba259a"
+    }
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers."
+}

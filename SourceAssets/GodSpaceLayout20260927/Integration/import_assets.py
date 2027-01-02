@@ -1,9 +1,21 @@
 """Import authored hub additions and persist only this batch's new assets."""
 import json,runpy
 from pathlib import Path
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
+from datetime import datetime as _Date, timezone as _Zone
+_audit = _project / 'Work/HBA-CORE-R01' / _Date.now(_Zone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u
 
-ROOT=Path(__file__).parent
+if '-CoreDetailV4Authoring' not in u.SystemLibrary.get_command_line():
+    raise RuntimeError('Queue the approved layout with -CoreDetailV4Authoring before touching assets')
+ROOT=Path(__file__).resolve().parent
 DEST='/Game/Props/GodSpaceLayout20260927'
 editor=u.get_editor_subsystem(u.UnrealEditorSubsystem)
 if editor and editor.get_game_world():raise RuntimeError('PIE is running; no import/save batch started')
@@ -13,7 +25,7 @@ report={'saved':[],'complete':False,'tested':False}
 def save(asset):
     if not E.save_loaded_asset(asset,False):raise RuntimeError('Could not save '+asset.get_path_name())
     report['saved'].append(asset.get_path_name())
-    (ROOT/'Receipts/import.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+    (_audit/'import.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 def load(path):
     a=u.load_asset(path)
     if not a:raise RuntimeError('Missing dependency '+path)
@@ -79,5 +91,5 @@ ocean_script=ROOT/'import_distant_ocean.py';ocean_namespace={'__file__':str(ocea
 exec(compile(ocean_script.read_text(encoding='utf8'),str(ocean_script),'exec'),ocean_namespace)
 report['saved'].extend(ocean_namespace['report']['saved'])
 report['complete']=True
-(ROOT/'Receipts/import.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+(_audit/'import.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print('GODSPACE_ASSETS_SAVED '+str(len(report['saved'])))

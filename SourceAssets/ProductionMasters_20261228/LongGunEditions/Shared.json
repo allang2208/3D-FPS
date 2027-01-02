@@ -1,0 +1,689 @@
+{
+ "batch": "LongGunCloseout-20270101",
+ "controls": {
+  "catalog": {
+   "SR01": [
+    "SVD",
+    "ue_svd",
+    "SVDDragunov20260922",
+    "SVD_MW19_20261223",
+    [
+     "SVDDragunov20260922/StockAdapter20260923/SK_SVD_ModularStock"
+    ]
+   ],
+   "SR02": [
+    "SVCh",
+    "ue_svch",
+    "SVCH",
+    "SVCH_MW19_20261223",
+    [
+     "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+    ]
+   ],
+   "SR03": [
+    "M24",
+    "ue_m24",
+    "M24",
+    "M24_MW19_20261223",
+    [
+     "M24/MotionMagazine20261027/SK_M24_MotionV9"
+    ]
+   ],
+   "MG01": [
+    "M249",
+    "ue_m249",
+    "M249",
+    "M249_MW19_R2",
+    [
+     "M249/SK_M249_V7"
+    ]
+   ],
+   "MG02": [
+    "PKM",
+    "ue_pkm_lowpoly",
+    "PKMLowpoly20260922",
+    "PKM_MW19_R2",
+    [
+     "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+    ]
+   ],
+   "MG03": [
+    "QJB201",
+    "ue_lmg201",
+    "LMG201",
+    "LMG201_MW19_R5",
+    [
+     "LMG201/Cover10/SK_LMG201_Cover10"
+    ]
+   ],
+   "SG01": [
+    "Super90",
+    "ue_super90",
+    "Super90",
+    "Super90_MW22_20261222",
+    [
+     "Super90_MW22_20261222/SK_Super90_MW19_Manny",
+     "Super90_MW22_20261222/Speedloader/SK_Super90_Speedloader_Hero"
+    ]
+   ],
+   "SG02": [
+    "OverUnder725",
+    "ue_725",
+    "OverUnder725",
+    "OverUnder725",
+    [
+     "OverUnder725/SK_725_Manny",
+     "OverUnder725/SK_725_Manny_Short",
+     "OverUnder725/Stocks/SK_725_Carrier",
+     "OverUnder725/Stocks/SK_725_Carrier_Short"
+    ]
+   ],
+   "SG03": [
+    "M870",
+    "ue_m870",
+    "M870",
+    "M870_MW19_20261222",
+    [
+     "M870_MW19_20261222/SK_M870_MW19_Manny",
+     "M870_MW19_20261222/Speedloader/SK_M870_Speedloader_Hero"
+    ]
+   ],
+   "SG04": [
+    "Saiga12K",
+    "ue_saiga12k",
+    "Saiga12K",
+    "Saiga12K/AKM_R2",
+    [
+     "Saiga12K/Detail20261018/SK_Saiga12K_Manny"
+    ]
+   ]
+  },
+  "frames": {
+   "SR01": "OppositeTacticalMount / SVD pivot (0.003636,0,5.699731) cm",
+   "SR02": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+   "SR03": "M24Attachments::Mount / SightRear, SightFront, Magazine / advanced only",
+   "MG01": "M249TacticalSeat::Mount / right rail crown (-34,337.5,71.25) mm, -5 deg, turn 180 deg",
+   "MG02": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+   "MG03": "LMG201TacticalMount / (0.0008,0.4205,0.0365), turn 0 or 180 deg, RailLockOffsets",
+   "SG01": "Super90TacticalMount / (0,-32,-84) cm relative to bind root",
+   "SG02": "OverUnder725::SeatFrame / barrel attach, forward -Y",
+   "SG03": "M870TacticalAssets::Mount / (0,-35.5,-80.5) cm on stationary clamp",
+   "SG04": "Saiga12K / per side baked alignment / scale 0.01"
+  },
+  "rules": {
+   "SR01": {
+    "optic": "SVDAttachments.h",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "underbarrel": "SVDGripProfiles.cpp",
+    "tactical": "TacticalDeviceComponent.cpp",
+    "tactical_secondary": "TacticalDeviceComponent.cpp",
+    "stock": "SVDAttachments.h",
+    "magazine": "SVDAttachments.h",
+    "bipod": "UnifiedBipod201Assets.h"
+   },
+   "SR02": {
+    "optic": "SVCHWeaponAssets.h",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "underbarrel": "SVCHForegripAssets.h",
+    "tactical": "TacticalDeviceComponent.cpp",
+    "tactical_secondary": "TacticalDeviceComponent.cpp",
+    "stock": "SVCHWeaponAssets.h",
+    "magazine": "SVCHMagazineAssets.h",
+    "bipod": "UnifiedBipod201Assets.h"
+   },
+   "SR03": {
+    "optic": "M24OpticVisual.cpp",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "stock": "M24Attachments.cpp",
+    "magazine": "M24Attachments.cpp",
+    "bipod": "M24Bipod.h",
+    "bolt": "M24Attachments.cpp",
+    "reargrip": "RearGripStandardSRGI1.cpp",
+    "body": "M24Attachments.cpp",
+    "tactical": "TacticalDeviceComponent.cpp"
+   },
+   "MG01": {
+    "magazine": "M249SideMagazine.cpp",
+    "stock": "M249Attachments.cpp",
+    "reargrip": "RearGripStandardSRGI1.cpp",
+    "underbarrel": "M249Attachments.cpp",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "optic": "M249OpticVisual.cpp",
+    "bipod": "M249Bipod.h",
+    "tactical": "M249TacticalSeat.cpp"
+   },
+   "MG02": {
+    "optic": "PKMAttachments.h",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "underbarrel": "PKMAttachments.h",
+    "stock": "PKMAttachments.h",
+    "reargrip": "RearGripStandardSRGI1.cpp",
+    "tactical": "TacticalDeviceComponent.cpp",
+    "tactical_secondary": "TacticalDeviceComponent.cpp",
+    "bipod": "PKMBipodComponent.cpp"
+   },
+   "MG03": {
+    "optic": "LMG201Attachments.h",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "magazine": "LMG201WeaponAssets.h",
+    "bipod": "UnifiedBipod201Assets.h",
+    "underbarrel": "LMG201Attachments.h",
+    "stock": "LMG201Attachments.h",
+    "reargrip": "RearGripStandardSRGI1.cpp",
+    "tactical": "TacticalDeviceComponent.cpp",
+    "tactical_secondary": "TacticalDeviceComponent.cpp"
+   },
+   "SG01": {
+    "optic": "Super90OpticVisual.cpp",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "underbarrel": "Super90ForegripAssets.cpp",
+    "stock": "Super90StockAssets.cpp",
+    "magazine": "Super90TubeMagazineAssets.cpp",
+    "reload_device": "Super90SpeedloaderVisual.cpp",
+    "tactical": "TacticalDeviceComponent.cpp"
+   },
+   "SG02": {
+    "optic": "OverUnder725Fittings.cpp",
+    "tactical": "OverUnder725Fittings.h",
+    "reload_device": "OverUnder725Assets.h",
+    "barrel": "OverUnder725Fittings.cpp",
+    "stock": "OverUnder725Fittings.cpp",
+    "underbarrel": "OverUnder725Foregrip.cpp"
+   },
+   "SG03": {
+    "optic": "M870OpticVisual.cpp",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "trigger": "GunsmithSystem.cpp",
+    "underbarrel": "M870FurnitureAssets.cpp",
+    "stock": "M870FurnitureAssets.cpp",
+    "magazine": "M870TubeMagazineAssets.cpp",
+    "reload_device": "M870MW19Assets.h",
+    "tactical": "M870TacticalAssets.cpp"
+   },
+   "SG04": {
+    "optic": "Saiga12KOpticVisual.cpp",
+    "muzzle": "M4MuzzleVisual.cpp",
+    "underbarrel": "Saiga12KAttachments.cpp",
+    "stock": "Saiga12KSpecialStockAssets.h",
+    "reargrip": "RearGripStandardSRGI1.cpp",
+    "magazine": "Saiga12KMagazineAssets.cpp",
+    "tactical": "TacticalDeviceComponent.cpp",
+    "tactical_secondary": "TacticalDeviceComponent.cpp"
+   }
+  },
+  "inputs": {
+   "FData/Content/ColdSteelData/gunsmith.json": "a9017c08164ef7f29da639dd35cf43023d28896dc457d45d4b0494d2de3874c8",
+   "Source/FPSGAME/Weapons/EOTech552Assets.h": "26cc8be60879fb27f7ee567723b054cbfa320860bce4532eba2434528f68dd29",
+   "Source/FPSGAME/Weapons/GripPoseLayer.cpp": "bde0414287d645cebd357ec78c325e9c1cd1acc2c499292b66d89697cbbff623",
+   "Source/FPSGAME/Weapons/GunsmithSystem.cpp": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105",
+   "Source/FPSGAME/Weapons/LMG201Attachments.h": "e3eeade7fbc56ef66292858f3f2da513fcd907e34db8e4b637ce95fb1e7983d6",
+   "Source/FPSGAME/Weapons/LMG201WeaponAssets.h": "107207c7aa1d771605675785f28922d9b1c707f5e9cbb61f71ad2088863c45a4",
+   "Source/FPSGAME/Weapons/LMGStabilityGrip.h": "6950639c43a42e45169319eacaae86638c34df735f2d38189469afc7d4a4b80b",
+   "Source/FPSGAME/Weapons/LPVO1to6XAssets.h": "a7215b2b31b80e7a442c6b1756826dc09b8360bfe93bd395c497aedc2da3c626",
+   "Source/FPSGAME/Weapons/M249Attachments.cpp": "7bc265ea945defc526d8f688b1d10ef03cdbe865ff4a4c06a1bd35e4f4d29200",
+   "Source/FPSGAME/Weapons/M249Bipod.h": "2e6416595962982e0ae8e5d0dda3a2a4eb60adf163c463eab62967e4b288ad9a",
+   "Source/FPSGAME/Weapons/M249OpticVisual.cpp": "dc2d4dfa10c56104b850ae91288173b1aecc833242a2f58051174c2ecd5a4dd8",
+   "Source/FPSGAME/Weapons/M249SideMagazine.cpp": "92a3473fc5483606a2fa16042dd0c73de603c88c6383cbfc25c8a52653849456",
+   "Source/FPSGAME/Weapons/M249TacticalSeat.cpp": "7695e9c1667517046270348ecf33042437ecbfab5e93509c6a24485bc16cba02",
+   "Source/FPSGAME/Weapons/M249TacticalSeat.h": "4e1f5df0228b2da5630e686b1b816cce19c052f116c672a62d39ee886531a280",
+   "Source/FPSGAME/Weapons/M24AttachmentCoordinates.h": "29405c00db834c5910f6b1a4e43580bf4ff59bd713ccfe8ddbda2120ec8e1260",
+   "Source/FPSGAME/Weapons/M24Attachments.cpp": "86c6c8e5fe1801b63cdf1e29b2f77addb9dd6a722bac07e1da50a1ea01c72cf7",
+   "Source/FPSGAME/Weapons/M24Attachments.h": "cc88aa80a0fe576822dcb690eedc8bc340d875deb1db486b1a68d25a9ff595ac",
+   "Source/FPSGAME/Weapons/M24Bipod.h": "f463d784af785798ba88accaac7c9129d08598d93feab3bbea01a9cd1b961194",
+   "Source/FPSGAME/Weapons/M24OpticVisual.cpp": "a7ca888eae165aa49ce5673f4a9bb9e2cdee02df8bac3f29520b43babba9fab5",
+   "Source/FPSGAME/Weapons/M4MuzzleVisual.cpp": "204188e02ef634a7d160cec2c047cc457ebfa0fc52a32feb66fa6b549d1d0b78",
+   "Source/FPSGAME/Weapons/M870FurnitureAssets.cpp": "08fe24b761208e5d29c92b2fed319a6cf50bcdbcc246be66a02187c65c2d8b7c",
+   "Source/FPSGAME/Weapons/M870MW19Assets.h": "02b9ddd39bad722f3badd728b4e7cce6a0a3c7b3a9504fe63fa3a53a32db5ee5",
+   "Source/FPSGAME/Weapons/M870OpticVisual.cpp": "d70796265f4178d5d27c6ff19eab4d821a7bb0242e327d220e0c8d469f0f03bc",
+   "Source/FPSGAME/Weapons/M870TacticalAssets.cpp": "26d7b97444b7b319e8776864894baf17e29c784083426eb3ade0e4de27f3f518",
+   "Source/FPSGAME/Weapons/M870TubeMagazineAssets.cpp": "80c1ef529052e17e006c857c75ab7cb0c73825b3976182ab1fc27bd31667552f",
+   "Source/FPSGAME/Weapons/OverUnder725Assets.h": "2ab27317fe889c55b621c85b6bb702f416859bad0dca5e863efe79f937b2b5ab",
+   "Source/FPSGAME/Weapons/OverUnder725Fittings.cpp": "bd9b161ec4e86c339e9583626c516f715bfbcf75994bc6efe79a96224108d584",
+   "Source/FPSGAME/Weapons/OverUnder725Fittings.h": "32c890cfcdd3c5f635ce91125d9a19a8e5cd055b37d2f0819329706e55beb426",
+   "Source/FPSGAME/Weapons/OverUnder725Foregrip.cpp": "6c9f2feac992d0e61b9193ccd92c76103aa9fcef94f917e18bdf07436429f08c",
+   "Source/FPSGAME/Weapons/OverUnder725Offsets.inl": "c19e15cdcf8fb9e01ab30e78982f309cd520976786fb6987a27aef78ff1c37b0",
+   "Source/FPSGAME/Weapons/PKMAttachments.h": "a3b09be6f81aae64bdc03f9f79742b96b0668b52ef772c26fc7c28719bcd6c08",
+   "Source/FPSGAME/Weapons/PKMBipodComponent.cpp": "701a32a9cd39d0b9e269959a2d0c728f2c4fbef181d4e0b1c6439256d90a763d",
+   "Source/FPSGAME/Weapons/RailLockAssets.h": "f2ac40f923076832f30d241ea2572344176b02352702aa56a8961c3631bde03c",
+   "Source/FPSGAME/Weapons/RailLockOffsets.inl": "2df71653d85c2549bd6606402e71315d91ad7414a3035dcb4069be0e7527d20f",
+   "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp": "49cda41c8a50572a7e83c7b25de68822bf91a9da1dc9c3cb8a42a44136325e18",
+   "Source/FPSGAME/Weapons/RedLaserAssets.h": "fa169915ee2337b2d313c94b42053197db3a0fb1a5aaa224c733a5c716288ecd",
+   "Source/FPSGAME/Weapons/RedLaserSeats.inl": "86e7de56fc4e0c9fb57146855c77750c14939797c0d8fc6785ddd7a0dbd62792",
+   "Source/FPSGAME/Weapons/SVCHForegripAssets.h": "84100cc0a25c83047a783bfabfc071de6cf4684ee9386d30c7e105e7ca5cc501",
+   "Source/FPSGAME/Weapons/SVCHMagazineAssets.h": "951e3da2b21e2426258469306f669bc4a0833850820cd31f177b67fb96349123",
+   "Source/FPSGAME/Weapons/SVCHWeaponAssets.h": "7af507b20482a775568fbe28f16b756499d80e7695c5a86eca0bdbd478a7c7ea",
+   "Source/FPSGAME/Weapons/SVDAttachments.h": "a8d5a366dbcab817aecedbb01495615bba26dbe6ccbeb10185beacd06b44043d",
+   "Source/FPSGAME/Weapons/SVDGripProfiles.cpp": "0e9c43d837c6c65676e699339fda2d85e291270a912aedb4f08eda50b401cbdf",
+   "Source/FPSGAME/Weapons/Saiga12KAttachments.cpp": "10f34ad7ad69fcd8918f579a622067a32633f3291a33e8923cc21e92e3a10e1c",
+   "Source/FPSGAME/Weapons/Saiga12KMagazineAssets.cpp": "bea8dd404e659227644861ed57ecaac12f4c6c1f54bc92ae4898c09f2a624a22",
+   "Source/FPSGAME/Weapons/Saiga12KOpticVisual.cpp": "5b2b34017e036bb35f0c252791b311860f31c7eb24f95342f455f2cf54b0331e",
+   "Source/FPSGAME/Weapons/Saiga12KSpecialStockAssets.h": "b735fae0340a2a36ead654dffa8606872ab4efda6d5c6ca99d987f5a2c70590f",
+   "Source/FPSGAME/Weapons/SecondaryShield.h": "b32061b42bfb0b4e1f082d3cc4fdb0d1a29fbbdb08c2bca68132ece9fdd3942f",
+   "Source/FPSGAME/Weapons/SmartMarkerLauncher.h": "d2633036b76a134697cec57fa6a45acdebc9dd58ee96a6ebfa3b02ec17922503",
+   "Source/FPSGAME/Weapons/Super90ForegripAssets.cpp": "21969470d7f2494ca534764fa140032b67bdac625a66d731bad30c294f041523",
+   "Source/FPSGAME/Weapons/Super90OpticVisual.cpp": "f2315cbb368d183bbbc55de04670ffb7e460dc231ac3b1e055fb6453e333880a",
+   "Source/FPSGAME/Weapons/Super90SpeedloaderVisual.cpp": "36ae20d3e7eab061425c9f063396fd4e30a628f5fdf78762a30fa3de9a634a77",
+   "Source/FPSGAME/Weapons/Super90StockAssets.cpp": "8fea1634c917e85cf76df746badc12f876ec7f8b3a1102833da4df5a89d7c353",
+   "Source/FPSGAME/Weapons/Super90TubeMagazineAssets.cpp": "c3b137d7385af7beb5470558d9351bda2c8a336504b36be6bc67c0b963180f41",
+   "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp": "2df5f137e975cb21cb7110f11360307aeaf384ef910fb7e88370e0ec113502f0",
+   "Source/FPSGAME/Weapons/TacticalDeviceVariants.h": "4f58bb08d5c396c85a275859562e09d4ade1d5cde1703badc991bd1736f383ec",
+   "Source/FPSGAME/Weapons/ThermalScopeAssets.h": "b13326c956321bb5e39ae79e61b73a473b6ec9f05722e769bc65facc121e5fa4",
+   "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076",
+   "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/fit_product.py": "63a38c9de8d251eefeaf632f02b0da0909955df9d0fb268d36b13bbf62525f8b",
+   "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/longguns.py": "ec569b1f2e3f4c61878fa8e8815e625c4cccfd6a6ff1ae0bcf067dbe863196a4"
+  },
+  "packages": {
+   "/Game/Weapons/LMGStabilityGrip20261111/SM_LMG201_StabilityGrip": "47ad4044daabc39cf713476b9526544953c5e9bed36c5c712b40c0508441780c",
+   "/Game/Weapons/LMGStabilityGrip20261111/SM_M249_StabilityGrip": "8f7882bfc55d9335c7a87799428831aaf1bf11e6327e60f043b54043f3e787dd",
+   "/Game/Weapons/LMGStabilityGrip20261111/SM_PKM_StabilityGrip": "af556553623a34b2f80c211d82bcaaff822c151894008454ec3e42611efaaf2a",
+   "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_BL01": "2706a6fd489a8e9d3511eeebd7102510e87949870292ca60d33d2f9228d9f462",
+   "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_FL01": "1bcd15c8d93e6421603d1f25a489134c2644f0b81432fe2ea165f64b23f543f7",
+   "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_RL01": "a3e03cb3a47efa51e000b60a2f004b2ee3fca8a20d050e09bdb319c4bf4e85fe",
+   "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01": "30062686a3da93413e71570913b9071c0c5de075f62d5c521df460f7dfa5268f",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_LMG201_1": "8dc82a7a638450f842057471c53b8a0111fbfd2f4a60d868e029f83d55709f4a",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_LMG201_2": "532df838166d9f9d000fc0b801e1879e85cce42b2b659ab8af01254be70fa8aa",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M24_advanced_action_1": "72e6d01f63f8b0b7c594c16d78fa2527b919bcec2fff6b88349a4d59d52c6cd0",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1": "dcd673b947b63fb11581345fea46901cf3755700f66907ff3e9a9f258a66802e",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_1": "3b22bdcc9ce18f844963f100776d31ef849023187e5eb4ff169f7a0707b17ee8",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_2": "d02b83ff7aaff6e5b6536d25d78bb66fc614a0279516eb350ef2039cbc91214f",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_1": "6ed11ff13171c759fa30f2162bff774dcc03ab76d9c8a970e40cd39cb25b80e5",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_2": "1f85eab37649c4fdaafe90dc7a7677f81079c25eaec9021c5e73d07d810add60",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SUPER90_1": "83082859e9d7124f6ae4df2185bbefaedaa01e736f3aa97bf6b85139c51b4d1e",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_1": "120125f136c5a7f8f2d924701a87b00f1fb3316be8f3cf67769109e3b99f5bdf",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_2": "5cb4c333abd1e7a708d988ea3f2feec27d28e01af2a2af0790c2bc394a6b5726",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVD_1": "fa8b2e21a087d30f6d64d48b8941b500292a9db248f18c6a3b204347cdc63ff7",
+   "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVD_2": "42918e658851442124b044e9ba0f391d1997b03a6b78453eca7920b1bd79709a",
+   "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL": "d861c89fdb60ca4cf175342dd7ff209939882b534b48ced1d6609d0a554dff0f",
+   "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL": "ded3d146b37cfc472c2b55baf53d3e3e6c2f903a75590d0d055945508b6c1444",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std": "4d8504fc6920253c71dc6f04c12fdf822cb62081966cef80ac5de0c6b8eec8d1",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_LMG201_1": "f4eb5dc39b440ca598ea80018dd19508b543eb42c88e526de23122a4b5b47916",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_LMG201_2": "8eb853d6f265863ccffd1b3f4af3ab6dd52d183ea7355d3153e7438f79731cff",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M24_advanced_action_1": "6c79c5f6ad165224322f04546f27fd9a9bcf980261673566a9e519fe6973c8b7",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1": "3cb7582650949ec961e12751b6bb4bec5597b7033f0eed4a9fa732df11e8ff1a",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_1": "c0eb5fc559a0e45139f3e46b68994e4f3138eb0da314f9e83c03cce5ac538066",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_2": "aadc28a525aad6d6eb92cf87d85ec162fc086a5357d72447ac036f1f7be3323d",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_1": "f67cb7d3a3dfd09d21aa2dbdb7671d3b466855fcd114c8ed77ed937b6824a306",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_2": "fff55b7f49e97d454aad425f77fb87280813abc24d67639a30308e7273c9b533",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SUPER90_1": "c7f73955e898228d6929cd8ba80a4a42dc3ce64986a5f222e295234b9da53a80",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_1": "765946f1987e767765cd628acebc21e7844f78c6941ccccee8008304968f79ef",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_2": "f8b5198a3b330d1b09d994d1d12e647610e4d8e5c83059597e9c9ecfe841871e",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVD_1": "299c802b841f8ca76a2341242967cbb8cc9c5c655049caf21dcb299bf1f4188d",
+   "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVD_2": "7fcf0839264ae66c4f8f7c0cc6d9753b868406bbf6d75eb6bbb0808518cf60ea",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_LMG201_1": "7eb4714eb4131252fc3b2e49c6dad6196cd24c48792108343bbc94795dfa8be8",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_LMG201_2": "81a26a5afed7afc15b7c96ca98bdd123d6d48c13f737ecabce18adf252484c18",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M24_advanced_action_1": "335c2b8876bfb21e4ebe889f9f1b8b7ccf08d7020ff8a15f1db042ab9f4f0de5",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1": "f9a2d609b27d7325b059c695f8dac13a7a0bc529aad35b8975acaabe79ec9ceb",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_1": "c73ba2f45891f202c9708433d42fe1f84c89092431cb5d30bdcf653a75989869",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_2": "e87686fdf0c77481fe63d7a7d431a9b43669bfe91d369cf813e2ce2b202a1c35",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_1": "5f7ba91d5637d6cd2f16a693c5d006e5dddc3cad72af4cb509474c76a243c5f7",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_2": "9ee2315f90f6fbe1da0a9ad91308800a78694c37f4425f35b0cb746416739185",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SUPER90_1": "0ace3b7d554dabf8f2a0d3c744cee3ada2fb0d82ff20513ba94a32e82face8bf",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_1": "14859feda51d3f134c3506c3109f188f86c8be296eb1538d96567bdf6b70e9b6",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_2": "6feea820a20f9d0bfd298b5e994623991c924d3fc3d6e02455b9d1ae2e49d0b4",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVD_1": "aa7f4372308df2357b71610e743645c4173d1ffdb085b0ac02935b20f78004f3",
+   "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVD_2": "ec20b045ede111fad8cd5672e4583b3fb5d0cf5195257733fb5aadb34c4db48c",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1": "5e74746d74e8dbf1e08b9cb7c74d4d4dcae32d96987bc0f120af9ec2317f9281",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1": "ba9937990e052d518be1a1e7f6106639a90b51009a594544cdd40ca6cd4f689d",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1": "e6c043e8efc62c477ec8887e2cd7140bff347dbc5d1ff4206e72737f48ad408b",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1": "89f904b5bddde38ac545d9687bba091a0671e1abddd67e79afd410f843462491",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2": "357b6990d2a9afc2acee840ceda7df61ef0ffeb4749fb2521952d79f594e52ef",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_1": "e90b52aecc85881e2eedf8feb9dfd601bba2697728fb8eac06154566a848480a",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_2": "7f7cea3a6ee696b585235cf316a35d18c5aaca604bb77cb7e8ca9d26ac416d6f",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1": "5fdd4c7cad892ff3d292485ee5821f880ba8197760d99223186f547d683958d9",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2": "6af6a593677c18e71eefd29586c434af684816205e1fe761c1c6c49bacf1adf9",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_1": "c5bb50acb751b243b7378d4e03e3a00b7712f6acc6cffae6ad1b616f7194e118",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_2": "1585055a915ff3f06d9f0def10a301d8aa8950ab74e8c41ce4e4863c3ff436cc",
+   "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90": "1498b39b8157eb6ef292e42ed6450d5e469183ad466bddac9bcdd95502907a75"
+  }
+ },
+ "consumers": {
+  "/Game/Weapons/LMGStabilityGrip20261111/SM_LMG201_StabilityGrip": {
+   "consumers": [
+    "MG03"
+   ],
+   "sha256": "47ad4044daabc39cf713476b9526544953c5e9bed36c5c712b40c0508441780c"
+  },
+  "/Game/Weapons/LMGStabilityGrip20261111/SM_M249_StabilityGrip": {
+   "consumers": [
+    "MG01"
+   ],
+   "sha256": "8f7882bfc55d9335c7a87799428831aaf1bf11e6327e60f043b54043f3e787dd"
+  },
+  "/Game/Weapons/LMGStabilityGrip20261111/SM_PKM_StabilityGrip": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "af556553623a34b2f80c211d82bcaaff822c151894008454ec3e42611efaaf2a"
+  },
+  "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_BL01": {
+   "consumers": [
+    "SG02"
+   ],
+   "sha256": "2706a6fd489a8e9d3511eeebd7102510e87949870292ca60d33d2f9228d9f462"
+  },
+  "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_FL01": {
+   "consumers": [
+    "SG02"
+   ],
+   "sha256": "1bcd15c8d93e6421603d1f25a489134c2644f0b81432fe2ea165f64b23f543f7"
+  },
+  "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_RL01": {
+   "consumers": [
+    "SG02"
+   ],
+   "sha256": "a3e03cb3a47efa51e000b60a2f004b2ee3fca8a20d050e09bdb319c4bf4e85fe"
+  },
+  "/Game/Weapons/OverUnder725/Fittings/Meshes/SM_725_SD01": {
+   "consumers": [
+    "SG02"
+   ],
+   "sha256": "30062686a3da93413e71570913b9071c0c5de075f62d5c521df460f7dfa5268f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M24_advanced_action_1": {
+   "consumers": [
+    "SR03"
+   ],
+   "sha256": "72e6d01f63f8b0b7c594c16d78fa2527b919bcec2fff6b88349a4d59d52c6cd0"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_M870_1": {
+   "consumers": [
+    "SG03"
+   ],
+   "sha256": "dcd673b947b63fb11581345fea46901cf3755700f66907ff3e9a9f258a66802e"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_1": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "3b22bdcc9ce18f844963f100776d31ef849023187e5eb4ff169f7a0707b17ee8"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_2": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "d02b83ff7aaff6e5b6536d25d78bb66fc614a0279516eb350ef2039cbc91214f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_1": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "6ed11ff13171c759fa30f2162bff774dcc03ab76d9c8a970e40cd39cb25b80e5"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SAIGA12K_2": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "1f85eab37649c4fdaafe90dc7a7677f81079c25eaec9021c5e73d07d810add60"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SUPER90_1": {
+   "consumers": [
+    "SG01"
+   ],
+   "sha256": "83082859e9d7124f6ae4df2185bbefaedaa01e736f3aa97bf6b85139c51b4d1e"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_1": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "120125f136c5a7f8f2d924701a87b00f1fb3316be8f3cf67769109e3b99f5bdf"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_2": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "5cb4c333abd1e7a708d988ea3f2feec27d28e01af2a2af0790c2bc394a6b5726"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVD_1": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "fa8b2e21a087d30f6d64d48b8941b500292a9db248f18c6a3b204347cdc63ff7"
+  },
+  "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVD_2": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "42918e658851442124b044e9ba0f391d1997b03a6b78453eca7920b1bd79709a"
+  },
+  "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_BL": {
+   "consumers": [
+    "MG01",
+    "MG03"
+   ],
+   "sha256": "d861c89fdb60ca4cf175342dd7ff209939882b534b48ced1d6609d0a554dff0f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/DirectFit20261219/SM_Direct_LMG201_0_1_RL": {
+   "consumers": [
+    "MG01",
+    "MG03"
+   ],
+   "sha256": "ded3d146b37cfc472c2b55baf53d3e3e6c2f903a75590d0d055945508b6c1444"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Direct/SM_FL01_Direct_Std": {
+   "consumers": [
+    "MG01",
+    "MG03"
+   ],
+   "sha256": "4d8504fc6920253c71dc6f04c12fdf822cb62081966cef80ac5de0c6b8eec8d1"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M24_advanced_action_1": {
+   "consumers": [
+    "SR03"
+   ],
+   "sha256": "6c79c5f6ad165224322f04546f27fd9a9bcf980261673566a9e519fe6973c8b7"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_M870_1": {
+   "consumers": [
+    "SG03"
+   ],
+   "sha256": "3cb7582650949ec961e12751b6bb4bec5597b7033f0eed4a9fa732df11e8ff1a"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_1": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "c0eb5fc559a0e45139f3e46b68994e4f3138eb0da314f9e83c03cce5ac538066"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_2": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "aadc28a525aad6d6eb92cf87d85ec162fc086a5357d72447ac036f1f7be3323d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_1": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "f67cb7d3a3dfd09d21aa2dbdb7671d3b466855fcd114c8ed77ed937b6824a306"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SAIGA12K_2": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "fff55b7f49e97d454aad425f77fb87280813abc24d67639a30308e7273c9b533"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SUPER90_1": {
+   "consumers": [
+    "SG01"
+   ],
+   "sha256": "c7f73955e898228d6929cd8ba80a4a42dc3ce64986a5f222e295234b9da53a80"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_1": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "765946f1987e767765cd628acebc21e7844f78c6941ccccee8008304968f79ef"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_2": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "f8b5198a3b330d1b09d994d1d12e647610e4d8e5c83059597e9c9ecfe841871e"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVD_1": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "299c802b841f8ca76a2341242967cbb8cc9c5c655049caf21dcb299bf1f4188d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVD_2": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "7fcf0839264ae66c4f8f7c0cc6d9753b868406bbf6d75eb6bbb0808518cf60ea"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M24_advanced_action_1": {
+   "consumers": [
+    "SR03"
+   ],
+   "sha256": "335c2b8876bfb21e4ebe889f9f1b8b7ccf08d7020ff8a15f1db042ab9f4f0de5"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_M870_1": {
+   "consumers": [
+    "SG03"
+   ],
+   "sha256": "f9a2d609b27d7325b059c695f8dac13a7a0bc529aad35b8975acaabe79ec9ceb"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_1": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "c73ba2f45891f202c9708433d42fe1f84c89092431cb5d30bdcf653a75989869"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_2": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "e87686fdf0c77481fe63d7a7d431a9b43669bfe91d369cf813e2ce2b202a1c35"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_1": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "5f7ba91d5637d6cd2f16a693c5d006e5dddc3cad72af4cb509474c76a243c5f7"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SAIGA12K_2": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "9ee2315f90f6fbe1da0a9ad91308800a78694c37f4425f35b0cb746416739185"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SUPER90_1": {
+   "consumers": [
+    "SG01"
+   ],
+   "sha256": "0ace3b7d554dabf8f2a0d3c744cee3ada2fb0d82ff20513ba94a32e82face8bf"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_1": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "14859feda51d3f134c3506c3109f188f86c8be296eb1538d96567bdf6b70e9b6"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_2": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "6feea820a20f9d0bfd298b5e994623991c924d3fc3d6e02455b9d1ae2e49d0b4"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVD_1": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "aa7f4372308df2357b71610e743645c4173d1ffdb085b0ac02935b20f78004f3"
+  },
+  "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVD_2": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "ec20b045ede111fad8cd5672e4583b3fb5d0cf5195257733fb5aadb34c4db48c"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_LMG201_0_1": {
+   "consumers": [
+    "MG01",
+    "MG03"
+   ],
+   "sha256": "5e74746d74e8dbf1e08b9cb7c74d4d4dcae32d96987bc0f120af9ec2317f9281"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M24_advanced_action_1": {
+   "consumers": [
+    "SR03"
+   ],
+   "sha256": "ba9937990e052d518be1a1e7f6106639a90b51009a594544cdd40ca6cd4f689d"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_M870_1": {
+   "consumers": [
+    "SG03"
+   ],
+   "sha256": "e6c043e8efc62c477ec8887e2cd7140bff347dbc5d1ff4206e72737f48ad408b"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "89f904b5bddde38ac545d9687bba091a0671e1abddd67e79afd410f843462491"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2": {
+   "consumers": [
+    "MG02"
+   ],
+   "sha256": "357b6990d2a9afc2acee840ceda7df61ef0ffeb4749fb2521952d79f594e52ef"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_1": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "e90b52aecc85881e2eedf8feb9dfd601bba2697728fb8eac06154566a848480a"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_S12K_0_2": {
+   "consumers": [
+    "SG04"
+   ],
+   "sha256": "7f7cea3a6ee696b585235cf316a35d18c5aaca604bb77cb7e8ca9d26ac416d6f"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "5fdd4c7cad892ff3d292485ee5821f880ba8197760d99223186f547d683958d9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2": {
+   "consumers": [
+    "SR02"
+   ],
+   "sha256": "6af6a593677c18e71eefd29586c434af684816205e1fe761c1c6c49bacf1adf9"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_1": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "c5bb50acb751b243b7378d4e03e3a00b7712f6acc6cffae6ad1b616f7194e118"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVD_2": {
+   "consumers": [
+    "SR01"
+   ],
+   "sha256": "1585055a915ff3f06d9f0def10a301d8aa8950ab74e8c41ce4e4863c3ff436cc"
+  },
+  "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_Super90": {
+   "consumers": [
+    "SG01"
+   ],
+   "sha256": "1498b39b8157eb6ef292e42ed6450d5e469183ad466bddac9bcdd95502907a75"
+  }
+ },
+ "products": {
+  "MG01.json": "8d3c8a3e973f38cc229849ee1d53a29eceec405e4019999af70ff6086a5d2a28",
+  "MG02.json": "7e8cf181bc5ea49498fb9dcb745747704cad30fd04d4c15794ee35b6c218c74b",
+  "MG03.json": "ef5b0cc0c6b415f5de44b44e04a234332098ba60e02dafcf273460d5bce8a563",
+  "reads.json": "ffa5049f1e511f61aff6db8d6231f207d32c9f9fea8d630b70d224fccf15c91d",
+  "SG01.json": "2f8935765c8dfc5100c523e9402cb5a8ec5c1d59080e8c1105b889e342832d63",
+  "SG02.json": "e14877fea4764fda12b8ab296a4cb047cf8fc52178f029022d6621f452adee76",
+  "SG03.json": "417ceeb3882e01016916da719608cfe079608c18f19f3a77273aae9dbd51bc8e",
+  "SG04.json": "8a429b26090c1879f7b9f52e30d960f3fcab71769b4dec561e169916383c6cb9",
+  "shared.json": "95a5f67cb8f40a90926d8f8406fa554329676b53a3469b1367a5441f6f8a942e",
+  "SR01.json": "8bb56116b282838aefbbc79f3a4990736be1399b6323aa34f01fa93c6159fdd6",
+  "SR02.json": "b2ff9e8a410bd0f12442cb2bf9b6651e4e7c0c296c484d4732b206e84dc55f25",
+  "SR03.json": "cc564443520d4b235edc3a464d4d5c36cc8ddac7cb55c45f115dcc6c6a53f7b2"
+ }
+}

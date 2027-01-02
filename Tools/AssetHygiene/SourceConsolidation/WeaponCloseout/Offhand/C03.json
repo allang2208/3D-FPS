@@ -1,0 +1,531 @@
+{
+ "id": "C03",
+ "weapon": "ue_tactical_hatchet",
+ "inputs": [
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Hatchet_SharedHeads_V2_Editable.blend",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/geometry_audit.json",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/import_receipt.json",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_FoldedArc.npz",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_HeavyCleaver.npz",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/verification_receipt.json",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/BaseColor.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/Normal.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/ORM.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-bindings.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Export/SM_TacticalHatchet_Head_SwiftCrescent_Leaf.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/SwiftCrescent_Editable.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_BaseColor.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_Normal.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_ORM.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_finish.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_model.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/design_surface.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-finish.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/finish-fields.npz",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_head.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_icons.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/model.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/register.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/surface.npz",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/shared-axe-blade-options.json",
+  "FData/Content/ColdSteelData/tactical-hatchet-modules.json",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "SourceAssets/HighlandClaymoreMeshy20260922/ClovenSurface20261002/BladeMetal20261002/author_textures.py",
+  "SourceAssets/KukriComponentVariants20261026/asset_tools.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Before/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_Normal.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_ORM.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/surface_source.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/target_surface.npz",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/transfer_config.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/FoldedArc_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/HeavyCleaver_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Before/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_Normal.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_ORM.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/surface_source.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/target_surface.npz",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/transfer_config.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_folded_arc.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_heavy_cleaver.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_swift_crescent.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/apply_sources.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/author_all.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/author_geometry.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/collect_icons.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/delivery.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_deployments.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_jobs.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_prompts.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/parts.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/register.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/render_icon_inputs.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/source_receipt.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceDraft02/design.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Export/SM_TacticalHatchet_Head_SwiftCrescent_R4.fbx",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/apply_source.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/author_finish.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/delivery.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/extract_surface.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/factory_steel.npz",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/register.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/source_receipt.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/surface_source.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/target_surface.npz",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/texture_recipe.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/transfer_textures.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/SwiftCrescent.json",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/SwiftCrescent_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_Normal.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_ORM.png",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/author.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/RebuildV2/author.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/GhostScythe_V5_Sculpt_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author_initial.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Export/SM_TacticalHatchet_Head_GhostScythe_V6.fbx",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/export_joint.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/fitted.npz",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_Normal.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_ORM.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/assembly_recipe.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/model.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/saved.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBloodmoonR10/GhostScythe_Bloodmoon_Assembly.blend",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/EngravedV3/author.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/RealisticFinalV4/author.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/author_ghost_scythe_v2.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/author_ghost_scythe.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_Modules_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/modules.json",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_00.png",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_01.png",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_02.png",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/bind.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/crescent_form.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/finish.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads-baseline.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/neck.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/proof.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/redirects.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/shape_state.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/steel.npz",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/author_hatchet_heads_v2.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx": "fc62cffc2b7eb2ab90dbe5a6478fd8611b2cde98569bafc0cc8f89cf8bf29589",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx": "d9304caef9e24858f5634998abc7a5c0fa156098a3cd93b5e04a99b5cdee119a",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Hatchet_SharedHeads_V2_Editable.blend": "7d5aa15e17128e85adaf4459bad28d60fdaa7a0857c4e79325a452f02b5e8b59",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/geometry_audit.json": "78ac075d5218c4fc354e76ca9bb3be87edbe3d1fc4435ecb4a839e285d715ebe",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/import_receipt.json": "3c8862808cf1eea7eae10ec0596ba9e755a9c0e9caeb3c5ebc398dd7b7cebfdd",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_FoldedArc.npz": "69d604a2e8995f74d0372ae2cddbe0d76e72eee519c16fa077d7742fb7e48e40",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_HeavyCleaver.npz": "0e78d392f5259d5ebe68d8637ae0e24a6c391e23f189eb0ea8dc1803a923e009",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/verification_receipt.json": "eea068af2919402151d91eae0e6b14b0e286d97112984d2cc910bd0fe65c8766",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/BaseColor.tga": "f9b0a63b16e540fdd64d439896022ccfc6a9e0b4905356160d32d051f0655397",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/Normal.tga": "114f72f0a716f7d6047eba32471b9b5bab53e64fa9cc6cd191811638611b43f6",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/ORM.tga": "3dcc3d1bc4ffeb87fb273eb06d9874d9cd755f50ba56de6585c1ce4180dd3c99",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-bindings.json": "ed01e2fbdb86e5dd5ba47332b1ac43c36d1196bd4cbafa13e4b1302e7f401125",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Export/SM_TacticalHatchet_Head_SwiftCrescent_Leaf.fbx": "550b13075ccfaa74f70156ce7fd19a7c52bdb5121d036c99b618fa21d13d7ab3",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/SwiftCrescent_Editable.blend": "6e1f08b5be22b5419c22270f806d0e1d4613abe80659c1488f3beb087e1b8774",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_BaseColor.png": "6bb805afd17662d1f5066fe2d7ea9a676b599ac7cdf5215b53b523e9e00f1708",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_Normal.png": "dc237a4a05a51a022b59344efeac8cea1cf9f75f9ef78388cf4d76504514f6f6",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_ORM.png": "a002ccb5ac9709d68369afa85ad82ba91d0c1a337ec6ca0ef3eae256e4523b45",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_finish.py": "0a9a10bbf273ea1721a6746cc53c3ba715038f6230955a4e20c8b0c325b4d679",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_model.py": "63c1fb4f1992668dfa5f22d1a568563164c42522f46d353e2a9e44c27df7180d",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/design_surface.py": "2e995fbc152cb77f746192638e21bb5f77682546af0ce7778efc8476921a1653",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-finish.json": "49969a17b51025f73ba2d86048df90007820ef2ae2ee3338d9d4f6139b4eec62",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/finish-fields.npz": "40ca006fa87c498f14521095af2030fcf86b940d0188f55325ef83c113ee47e8",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_head.py": "633871f2c559a7171c6c7bf658c22b2503fc288102c7bfad40c91e57bab5fdc6",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_icons.py": "17a7310f0adbfc2662ececbce53a979e28c4c4de14127518a559b28c16abbb71",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/model.json": "8b74e6ada7f29a70fde404024bdb438703d50016b243bc1da2f3b1c7638697ab",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/register.py": "d3afec0c10924c615dac6f44ea9669a483800866d177471781e17b20c2ed5ae3",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/surface.npz": "c59b9147c6ff9140de074daed468939b1829f1fd8fa8cf6e4f2ffa5f162f261f",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "FData/Content/ColdSteelData/shared-axe-blade-options.json": "48964e212d5483fb51f048248bba66ce94d6f653ecabf5ef27703905c6e78b75",
+  "FData/Content/ColdSteelData/tactical-hatchet-modules.json": "7b7389829691f16296babf75446daa1bcdacc815d673fcd68bfa2f0c6c87e8a6",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "SourceAssets/HighlandClaymoreMeshy20260922/ClovenSurface20261002/BladeMetal20261002/author_textures.py": "e3563bd1bb12ea127f7451bebc834330a74011405650f25c387c37f317c1b3d2",
+  "SourceAssets/KukriComponentVariants20261026/asset_tools.py": "91c3ca5aba9127de8bf92d83c12689a81b848a918fb397a2f6581cd2f41e6648",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx": "64abbf818eb91723a7ecb966fdb34fea8a750adf0a6d338d466c1b9301717d01",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx": "f9fbbe8c5e6e75d2e0687150571e2ed2d3db4c9873cae0fbc41ec155489a6cf1",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc.json": "0148eba613cba00e2ad0f167699d158e6b5e7348ac7e1ff0c7b09ac315595e9b",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Before/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png": "dc0f675c7b7ca4342f126de6cffd80e815388c77f36fca10b0280b02f2795f15",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png": "d246372a15f74b8f90842d993c4c91191b3fb5ac1056b8c2cc1c56dab959d756",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_Normal.png": "0d6b63d15ae011a02cdbb295d06f56a021f81e35c8484c335dfedc6ef0515534",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/Textures/T_TacticalHatchet_Head_FoldedArc_R5_ORM.png": "8926bfd53d679faf1a50ca4454b241bbe70278e39fbdeb3e1e1d22df1bcdf813",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/surface_source.json": "addc8d90d5b4c6693fad89c91fcb0555cfd05978762771b81261065973d7c822",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/target_surface.npz": "aed19517482290d89b38e1dfd5965fc42dc72388500ecae3c444ec47c512b45b",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc/transfer_config.json": "27818f6f2fff9b0a0443cdd0fe7466dea8c6576a57a18471ec1ffd52342604aa",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/FoldedArc_Editable.blend": "80d6d200a9a78da5f18aa280c58766c201b7869a09e3a0fd0daa1927c0a3a4ac",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/FoldedArc_Editable.blend": "e84a693d7c0e1e926822fe7ea07fd905b8b68fcf461296e6e2bea908f4206abd",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Geometry/HeavyCleaver_Editable.blend": "f74bc8d0671b03757aaef6f39d58430453985e3b05705d64cf64a5552bfb5562",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver.json": "34dea30b4762ad80d3e7af5355a637c1fb2a6ffe1ea1a13701c50f951d0b1f0c",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Before/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png": "11d62db13ceeeaa12ae2c07051446ba4485314d07f58de8d77d66a3ea54f6de3",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png": "f24bbbdd97b3b397e8d8d04bd9b0dbc17460703991c72c30e0e3166d37eac626",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_Normal.png": "028a89bcb5d616b99e4a04c7ca56050cc59c6a0eba4733fea6f74510a8978591",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_ORM.png": "db5ae482669b7e7aaef7ec9c11db48ae68a7f7fa9f2f514517e71bd3a648baf2",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/surface_source.json": "0da37b325cc540daa71868602e29e4394cb590f4806923a35215b0c0786f9480",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/target_surface.npz": "69ca63c1aaff2f6f87d83116380c359a0b2f06284fe3d53b0da132c5f9f43b09",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver/transfer_config.json": "c32a74f092163e6b2597f4dcbc6bdca011a9f7daed8d4ad31ef6cc3b2cb0056c",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/HeavyCleaver_Editable.blend": "a90e0cbe95b1ba11e4ade9ac7265d11326fe99fccd40e3a88813f65b499a7adf",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_folded_arc.png": "31b29f638f58e833f247911db8a9283cb7613e420b8e52438d9c00df1eef924a",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_heavy_cleaver.png": "10402186248edfe939e372f45d2d10013aa2030bbe0ceeafccbb1ceaf7812471",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/Icons/blade_1_axe_swift_crescent.png": "142bd71182da0fa6e069d6e24910f606447e21290d9670b787ac4e69efccfea6",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/apply_sources.py": "95113a57c080bd7d2972bf2cc25276c67ad01c7ff6bcfec96def9e3bbad889f7",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/author_all.py": "a756f753c4bfd290b45d7bc29e2d5f73b8bc455fec3c25234f934c3b059342fd",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/author_geometry.py": "708181fe2124b0cfd842d02d58d05532c130496eeb0491c8f75a8f2f6ef75433",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/collect_icons.py": "d4946562a7f488ef631180a8781e11e2a8df64f792585e7c68d08a2ff9c714b4",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/delivery.json": "bc0d547206c5d86f0ee3749ac16db202115aca95fb79afa457efbf9542517265",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_deployments.json": "3b9c7767d2cc7a1b9b5b2abb800c2b2b1e3fcfdd83c0da649219b9d9cc2426f0",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_jobs.json": "2c9eab1f47c97592074acd61b0ef4ac91812c5131fa4874b9f0e113f8dcb4cbd",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/icon_prompts.json": "e530b95e7f09ec0b312d88d4f73dca554a2a078d38ed4b497e2ef45db3ad8c8a",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/import_assets.py": "f7de9c4cac5882fe7214ead3f06030808470f7d41e2be2b73f6848a8c355e4bf",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/import_receipt.json": "c08819cc8579f8c67a8bef4bee3bc3df0bd332222d33cad0455fe07270f3802d",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/parts.json": "19c225ba11a50639c6addda9a4fda8f98a875e2428dc79c31fe2338a20abe783",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/register.py": "8ac603397585f9807b017d874cda4a170d7e5c066782b972e38bb96e6ac6edea",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/render_icon_inputs.py": "be3aac3977734e1d9ff92cec479b4c00c0aa3a13a8588bed98c87b9527f08ce4",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/source_receipt.json": "2c2b5c7a6b9263c16765842855328a3894a77d9f02c6c5615197e85b1ba05aa0",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceDraft02/design.json": "4d53fa3809ed3dd6de836d63a9712c89eb40903253461ceacd746119c3633830",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Export/SM_TacticalHatchet_Head_SwiftCrescent_R4.fbx": "ff948bd6c18083253d06bc60e5a55191b1a676354d96a85e2411b12520c7ff7b",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/apply_source.py": "6c1580e1027a76d52be518bdd0265ac9c52f5dd1f71be79fdb6b96a9884750a1",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/author_finish.py": "9f6877a8f6781b96aa62282567c5a6bdd20b10c73d5f8eebd49d6f18d058c7f0",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/delivery.json": "b01f1d946b8572f579b868c0e8d2b1fd618999dffed53360b338b9f24a17110c",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/extract_surface.py": "0745dc8e9e548f452eacb38abaaf85c0920e5f758e8a4b883548a4c6f2b3316a",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/factory_steel.npz": "2ce2cd5a5fb561b149f0f605691ed5424e7e35b5e5be66c097f38514da0c0e87",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/import_assets.py": "af41c7d29164bd6253575ba1426ade42b76803382213bbfce29af3ea6badda6b",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/import_receipt.json": "e7c44ba0ff60c1328d2dbb3af3ecfdebb18395ce4d3620526582cef620c5805d",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/register.py": "c2d01514c25e5ff57d1630d2d09fe6c6c2416b9fbcc82fb16193bbc05a44e8da",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/source_receipt.json": "4b62bd10d117c9d77a02a9b60e61b0804cf931da7d9ddaeaf5511233d8072484",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/surface_source.json": "2306892b22402bbeab282dea1b596e431d9e3a8d64f255c718fc00312639ba50",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/target_surface.npz": "543d7de9171cfdcda4b45ba9e351d78569fba29c8fa55e3570b64bb04e4536cb",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/texture_recipe.json": "bc3fe6a488b3aca416544afb263b98d6020fb4779d56ba423fd3e9a1cfac7323",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/transfer_textures.py": "87b32bb49b455bc7d88ab06246ae2eee1d30c7baa663e2e3bf17e94794171e38",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/SwiftCrescent.json": "fabd838dc50ecc520595126bd93420e8b45ee8172a69f714ef2a1649c82e4afa",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/SwiftCrescent_Editable.blend": "40a254f3ca7efdead2017f7e07864076c3c5906356d1a4f5f53ddacb2839b25e",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_BaseColor.png": "38d83098e373fd58cf6d32a486a2644b8b27917018bb179e941bf5db00057ac4",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_Normal.png": "d9b7903ecce75ba60768016cd5558d16e2e21106e2e299a4605a6b08f6c352cf",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/Textures/T_TacticalHatchet_Head_SwiftCrescent_R4_ORM.png": "27267cdde1910ed9fbe22c6753dd7f8cd4d3df000c68907dbfdf3732c4b76e63",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/author.py": "f6d2196ff87a37b0724488da8c44f69fd40524963df6ab7d096ae11f3d0b230c",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/RebuildV2/author.py": "b10522bac4194c96a80df780e03d7315eb2f518e6daf0ecbad6f0fcb0b8d0606",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/GhostScythe_V5_Sculpt_Editable.blend": "32ac655c665e0d50a62e820d31d176343940d6271e730b5d749b5c630285bf08",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author.py": "79df0dede2ae871426dc92de858b8de38b4a55f284c4c91df15fbbf22d2397b9",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author_initial.py": "2663df971a3c96714cfd36c35a81459ef96eaaf41a8ba6364417c9fc5be96482",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Export/SM_TacticalHatchet_Head_GhostScythe_V6.fbx": "1beaea5aedcc7c614ed5dfd33aa20a7494d0570be5590ebaa6c6917f0d98b194",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/export_joint.py": "983047cd410178e6b5480cd30aac0f2abdd7b50d7543b97fb66aaf0bc55b0aa0",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/fitted.npz": "38525e0674b181adfc103b94fd38ae82e301cc0a0119c245f4876af7fa7b713f",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_BaseColor.png": "899618cea384d2175531202b4af1ae90cabbf912bf8c0e172fbf049a13903f29",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_Normal.png": "6be9669a079bd2377f0d7aed5884beeeee04c597f969360b28b821358725102d",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_ORM.png": "a60631404e0a68c464257ae25342ecd11c51f5fa239445fef9d52293331050a1",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/assembly_recipe.json": "89a542df80454a3879296798f7a8306f10103105e706ed7468590b48e93c2834",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/model.json": "148bb9fc8f1b9e8e55e0b3c88cd8f4514a5dba7fa0d6d2b003c11425eb1faa23",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/saved.json": "9c2140b297bf6f475acb37acadd5a2f850a9cd84398fc2b840c95432ed6d163d",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBloodmoonR10/GhostScythe_Bloodmoon_Assembly.blend": "3d1cd580ae982ac3f577c42cb79925cfa6385931f627e81f60c777178db11716",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/EngravedV3/author.py": "cfcbfe998b0f00b38034f5825d51b17ca273ad5628bab5e41fd33c4cddf96f7a",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/RealisticFinalV4/author.py": "11541af49d8cd6e141fbe21507b17f4ae1423bcb46eb79f7576afbf6cea34acf",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/author_ghost_scythe_v2.py": "e062e12d3804197bc588d53cefad196ec08f0dda85152e79ac7c753690347941",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/author_ghost_scythe.py": "66915e2f4840fc5f1b69eb1163822928d514f1d10fb6e583ef0fb897a84a8e89",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_Modules_Editable.blend": "282d78d6088dfee82b179dbb0eb801750143f9d11b8689d4f087408bcd460ac5",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/modules.json": "3b40652e5ba099f200e1b9318c012eb9bd0ac6dc4b741a580cc7e68be64d83be",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_00.png": "01e9bba4a533532a606b7515c9c15dc364d6c796ba5ccdaa98c924d1d0e1232f",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_01.png": "b443741262ed5b249c391705131276b30d48558e57bcebaaa15462a874883773",
+  "SourceAssets/OneHandAxe20261101/Textures/source_image_02.png": "756caa29ae9442d01731c59a100922bff9a0ab7023093485456ae6a5125d8e2c",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py": "64e85d73ad78fbcf637b3343cb742723eef2643384d2cc38fdfc12498a5dc958",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/bind.py": "7008a299f36e59a8b4bac08fe8c8113cacd36a7cb0bd5fe5d42fad36ddbfc765",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/crescent_form.py": "cf78a41454934feca9b3a6b534bf5dbe67a23fcf16cd6b17d52d6eb656d61dbf",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/finish.py": "b6c7d0e4b889f80bf31f5f8e9c2c73908264eafcb34263ff5d4d509e37fe42ee",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads-baseline.json": "761ef019902fbf493f696ae3cce1359302e475ee392dfc1433fd3ed4dd485e43",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads.py": "c2a66d48a9fec5fc0f22d1d92adf0059e2471ce3545645455b5ad51f4a203a18",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/neck.py": "d4f7e2536b48b6a17b551e99bc3b821c6b4f324bff0940f4c0d4ac3ce57ba7bb",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/proof.py": "33485c9aca085ce1b841bd39210500362e23fb79bb5e38cb4539f41031fa6ba3",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/redirects.py": "9262ab760603a2128ddaf2543c08a0f33b473f872d0cc024257222d43a68b8a2",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/shape_state.py": "b78f48ee031016527b7c81ca250cedcd7e16457c6b6d1c5a948c3b25ba5cb303",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/steel.npz": "bcbdd466ecdd44259368f0f6876c6fe643f29c86db8a7c890d08d8f2778be54d",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/author_hatchet_heads_v2.py": "fa943bb89c48436f5c8fad7cf3e4512fbd196f44187e4a4dd58423296774cb90"
+ },
+ "replay": [
+  "proof.py C03 JOB"
+ ],
+ "comparison": {
+  "HeadsLive01": {
+   "BaseColor": "6bb805afd17662d1f5066fe2d7ea9a676b599ac7cdf5215b53b523e9e00f1708",
+   "Normal": "dc237a4a05a51a022b59344efeac8cea1cf9f75f9ef78388cf4d76504514f6f6",
+   "ORM": "a002ccb5ac9709d68369afa85ad82ba91d0c1a337ec6ca0ef3eae256e4523b45",
+   "Leaf": {
+    "arrays": 11,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_SwiftCrescent_Leaf"
+    ],
+    "triangles": 83822,
+    "reference": "550b13075ccfaa74f70156ce7fd19a7c52bdb5121d036c99b618fa21d13d7ab3"
+   },
+   "HeavyCleaver": {
+    "arrays": 13,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.1920928955078125e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_HeavyCleaver_R5"
+    ],
+    "triangles": 39000,
+    "reference": "d9304caef9e24858f5634998abc7a5c0fa156098a3cd93b5e04a99b5cdee119a"
+   },
+   "FoldedArc": {
+    "arrays": 13,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.1920928955078125e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_FoldedArc_R5"
+    ],
+    "triangles": 38424,
+    "reference": "fc62cffc2b7eb2ab90dbe5a6478fd8611b2cde98569bafc0cc8f89cf8bf29589"
+   },
+   "Ghost": {
+    "arrays": 11,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+     "/LayerElementTangent/Tangents": 2.384185791015625e-07
+    },
+    "slots": [
+     "M_GhostScythe_OEM_R10",
+     "M_GhostScythe_Joint_R11",
+     "M_GhostScythe_Meshy_R10"
+    ],
+    "triangles": 206548,
+    "reference": "1beaea5aedcc7c614ed5dfd33aa20a7494d0570be5590ebaa6c6917f0d98b194"
+   }
+  },
+  "Finish01": {
+   "SwiftCrescent": {
+    "textures": {
+     "BaseColor": {
+      "sha": "38d83098e373fd58cf6d32a486a2644b8b27917018bb179e941bf5db00057ac4",
+      "original": "38d83098e373fd58cf6d32a486a2644b8b27917018bb179e941bf5db00057ac4"
+     },
+     "ORM": {
+      "sha": "27267cdde1910ed9fbe22c6753dd7f8cd4d3df000c68907dbfdf3732c4b76e63",
+      "original": "27267cdde1910ed9fbe22c6753dd7f8cd4d3df000c68907dbfdf3732c4b76e63"
+     },
+     "Normal": {
+      "sha": "d9b7903ecce75ba60768016cd5558d16e2e21106e2e299a4605a6b08f6c352cf",
+      "original": "d9b7903ecce75ba60768016cd5558d16e2e21106e2e299a4605a6b08f6c352cf"
+     }
+    },
+    "shape": {
+     "v": 18383,
+     "tris": 36762,
+     "xyz": "4e941664def9a0b978f0bbac05464fe6b81560c6bf487386bab48b6e93a43828",
+     "uv": {
+      "UVMap": "9ed07aea1f4f080b6b0e35bf4d83e7b0a03efc254cd7e55ca5dcdee711b6c56f"
+     },
+     "bounds": [
+      [
+       -0.060486890375614166,
+       -0.007863801904022694,
+       0.11500000208616257
+      ],
+      [
+       0.12307029962539673,
+       0.00913620088249445,
+       0.3138335049152374
+      ]
+     ]
+    },
+    "fbx": {
+     "arrays": 11,
+     "rounding": {
+      "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+      "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+     },
+     "slots": [
+      "M_TacticalHatchet_Head_SwiftCrescent_R4"
+     ],
+     "triangles": 36762,
+     "reference": "ff948bd6c18083253d06bc60e5a55191b1a676354d96a85e2411b12520c7ff7b"
+    }
+   },
+   "HeavyCleaver": {
+    "textures": {
+     "BaseColor": {
+      "sha": "f24bbbdd97b3b397e8d8d04bd9b0dbc17460703991c72c30e0e3166d37eac626",
+      "original": "f24bbbdd97b3b397e8d8d04bd9b0dbc17460703991c72c30e0e3166d37eac626"
+     },
+     "ORM": {
+      "sha": "db5ae482669b7e7aaef7ec9c11db48ae68a7f7fa9f2f514517e71bd3a648baf2",
+      "original": "db5ae482669b7e7aaef7ec9c11db48ae68a7f7fa9f2f514517e71bd3a648baf2"
+     },
+     "Normal": {
+      "sha": "028a89bcb5d616b99e4a04c7ca56050cc59c6a0eba4733fea6f74510a8978591",
+      "original": "028a89bcb5d616b99e4a04c7ca56050cc59c6a0eba4733fea6f74510a8978591"
+     }
+    },
+    "shape": {
+     "v": 21477,
+     "tris": 42950,
+     "xyz": "6b3b938c6e17f3a1874abde60d7b8a0ad1e250a2ff907df122b0327be36ed84e",
+     "uv": {
+      "UVMap": "38eb3a90b7272463bba661a4d2043955ad63abe190d8f73f64caf46175caccf9"
+     },
+     "bounds": [
+      [
+       -0.04399999976158142,
+       -0.011363799683749676,
+       0.11500000208616257
+      ],
+      [
+       0.17985188961029053,
+       0.012636199593544006,
+       0.3149999678134918
+      ]
+     ]
+    },
+    "fbx": {
+     "arrays": 11,
+     "rounding": {
+      "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+      "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+     },
+     "slots": [
+      "M_TacticalHatchet_Head_HeavyCleaver_R5"
+     ],
+     "triangles": 42950,
+     "reference": "f9fbbe8c5e6e75d2e0687150571e2ed2d3db4c9873cae0fbc41ec155489a6cf1"
+    }
+   },
+   "FoldedArc": {
+    "textures": {
+     "BaseColor": {
+      "sha": "d246372a15f74b8f90842d993c4c91191b3fb5ac1056b8c2cc1c56dab959d756",
+      "original": "d246372a15f74b8f90842d993c4c91191b3fb5ac1056b8c2cc1c56dab959d756"
+     },
+     "ORM": {
+      "sha": "8926bfd53d679faf1a50ca4454b241bbe70278e39fbdeb3e1e1d22df1bcdf813",
+      "original": "8926bfd53d679faf1a50ca4454b241bbe70278e39fbdeb3e1e1d22df1bcdf813"
+     },
+     "Normal": {
+      "sha": "0d6b63d15ae011a02cdbb295d06f56a021f81e35c8484c335dfedc6ef0515534",
+      "original": "0d6b63d15ae011a02cdbb295d06f56a021f81e35c8484c335dfedc6ef0515534"
+     }
+    },
+    "shape": {
+     "v": 19853,
+     "tris": 39702,
+     "xyz": "e1f24051a63196f12778f296d781cdc49b8df1339114857f520a5f30bb313c93",
+     "uv": {
+      "UVMap": "6454123beadd1874909ad2acb538f82cde238ace5441718b9fdf6c24fdd1c9f6"
+     },
+     "bounds": [
+      [
+       -0.03599995747208595,
+       -0.008363800123333931,
+       0.11500000208616257
+      ],
+      [
+       0.16885937750339508,
+       0.009636202827095985,
+       0.31499984860420227
+      ]
+     ]
+    },
+    "fbx": {
+     "arrays": 11,
+     "rounding": {
+      "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+      "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+     },
+     "slots": [
+      "M_TacticalHatchet_Head_FoldedArc_R5"
+     ],
+     "triangles": 39702,
+     "reference": "64abbf818eb91723a7ecb966fdb34fea8a750adf0a6d338d466c1b9301717d01"
+    }
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "migration": {
+  "redirects": {
+   "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/extract_surface.py": {
+    "previous": "0745dc8e9e548f452eacb38abaaf85c0920e5f758e8a4b883548a4c6f2b3316a",
+    "candidate": "9c4e5de33366721fe5c0a0b92254373245d46c5490df77d60e46328cad7b229b"
+   },
+   "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/apply_source.py": {
+    "previous": "6c1580e1027a76d52be518bdd0265ac9c52f5dd1f71be79fdb6b96a9884750a1",
+    "candidate": "f9e6e5c5a5531fdccda0e4d47cb5dbdbc6c35506d19401f7886375339d94c2b9"
+   },
+   "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/transfer_textures.py": {
+    "previous": "87b32bb49b455bc7d88ab06246ae2eee1d30c7baa663e2e3bf17e94794171e38",
+    "candidate": "ed602dfaf2c431c28de25a77077950e1daceb65a4d99c3e35bc8f6df5d756aee"
+   },
+   "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/author.py": {
+    "previous": "f6d2196ff87a37b0724488da8c44f69fd40524963df6ab7d096ae11f3d0b230c",
+    "candidate": "a9be7d89c4d896690462c1aaeaf01661ef8bc8349aeb76f53f719f07fa183ea2"
+   },
+   "SourceAssets/OneHandAxe20261101/BladeVariants20261102/ContinuousBladesR5_20261104/author_geometry.py": {
+    "previous": "708181fe2124b0cfd842d02d58d05532c130496eeb0491c8f75a8f2f6ef75433",
+    "candidate": "000400bd670321ab4c5eb84d044298cd072e91b8064c294006b2aff67c9ebc29"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/author_ghost_scythe.py": {
+    "previous": "66915e2f4840fc5f1b69eb1163822928d514f1d10fb6e583ef0fb897a84a8e89",
+    "candidate": "c4076915399bb47a0d152a14f140123988b67fb04bdfc81115c9dad509456ad8"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/author_ghost_scythe_v2.py": {
+    "previous": "e062e12d3804197bc588d53cefad196ec08f0dda85152e79ac7c753690347941",
+    "candidate": "9a9c6749a6930a97eefabae9ae714fc42944cdd891f7023e6f5f6c61b90cb90d"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/EngravedV3/author.py": {
+    "previous": "cfcbfe998b0f00b38034f5825d51b17ca273ad5628bab5e41fd33c4cddf96f7a",
+    "candidate": "34825ed2efdb359f539cbfb7f1dbbbfa4a64c872a6c303503fe70c2c0bbbd215"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/RealisticV2_20261104/RealisticFinalV4/author.py": {
+    "previous": "11541af49d8cd6e141fbe21507b17f4ae1423bcb46eb79f7576afbf6cea34acf",
+    "candidate": "ba9689be6e4264c59f9b77625e6dc0deb7264ab6ae05b6a40c417027089888f9"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author_initial.py": {
+    "previous": "2663df971a3c96714cfd36c35a81459ef96eaaf41a8ba6364417c9fc5be96482",
+    "candidate": "fca7b52a2b31a3b2cc11c89061ecde597ef38b32995c3ec0dc1a964b9908c151"
+   },
+   "SourceAssets/OneHandAxe20261101/GhostScythe20261104/CompactV5_20261104/author.py": {
+    "previous": "79df0dede2ae871426dc92de858b8de38b4a55f284c4c91df15fbbf22d2397b9",
+    "candidate": "9f684f0aa30d7160b7e447644b282bd8c20abb9e3f30c0e4c45c6fea314392f1"
+   }
+  },
+  "neck": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/neck.py",
+  "edge": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/steel.npz"
+ },
+ "selected_only": true
+}

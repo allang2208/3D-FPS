@@ -1,0 +1,79 @@
+{
+  "kind": "ARENA",
+  "sha256": "b9d141b5c5cf6545e3859650ceb212c3c4a9ddbc4ba1545268797cf57e8b13fe",
+  "blend": "D:/FPS3D/FPSGAME/SourceAssets/HeQueArena20261022/Authored/HeQueArena.blend",
+  "meshes": [
+    {
+      "name": "SM_RS_BossPumpHall_Floors"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Ceilings"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Shell"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Tiles"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Frames"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Columns"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_RoofTrusses"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_GalleryDeck"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_GalleryFrames"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_StairWest"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_StairEast"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_GalleryRails"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_DropLandings"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_FloorDetails"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_MachineBases"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Services"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_PumpShieldWest"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_PumpShieldEast"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_MainRotor"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Gantry"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_WallServices"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_ControlConsoles"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Drainage"
+    },
+    {
+      "name": "SM_RS_BossPumpHall_Fixtures"
+    }
+  ]
+}

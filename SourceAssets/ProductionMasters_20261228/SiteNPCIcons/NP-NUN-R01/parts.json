@@ -1,0 +1,27 @@
+{
+  "id": "NP-NUN-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/ChapelNun20261115/IdleBackReviewR2/InputsAfter/body.json",
+      "sha256": "de4f1179bde12a1566e2f7b3c27ca9fc154fb13237b869cb622b7f5db7951b0e"
+    },
+    {
+      "path": "SourceAssets/ChapelNun20261115/IdleBackReviewR2/InputsAfter/robe.json",
+      "sha256": "37fea18bfb172159979026dfe17538017579ccd1f42f9caa494436ced9e35ade"
+    },
+    {
+      "path": "SourceAssets/ChapelNun20261115/FaceOriginalRestoreR6/Authored/head.json",
+      "sha256": "da32ff9b31d4c33673205c8c71c76abca96b1613a1d9946df5e5c383839061f9"
+    },
+    {
+      "path": "SourceAssets/ChapelNun20261115/BootFinishR8/Authored/boots.json",
+      "sha256": "1a97501fabc604a0e7e42626acd6f521640d1fe7898cef843ca93d5597c0d33b"
+    },
+    {
+      "path": "SourceAssets/ChapelNun20261115/IdleBackReviewR2/Authored/trim.json",
+      "sha256": "d25a10592c6b0888a59af4a13b095cefe3339c6d34195b72c39db9bd1be16521"
+    }
+  ],
+  "builder": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/geometry.py",
+  "collar": "c0c5f84a1960d72a5f73b5216a04c84a4d7809584e740c1f07981d0b5deb0c95"
+}

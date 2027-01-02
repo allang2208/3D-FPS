@@ -1,0 +1,30 @@
+{
+  "id": "BRN-TRACE-R01",
+  "kind": 15,
+  "title": "公共特效 · 曳光旧宿主",
+  "inputs": {
+    "SourceAssets/GunplayVFX20260914/TracerFineV14.hlsl": "01e9c0311078418b1604ada9ee8973fdf5317db30f1167cfd5d736c715eef772",
+    "SourceAssets/GunplayVFX20260914/TracerVisibleV13.hlsl": "4c94568bca79010ad4e17fa18d3dd9570c5a40729796fa604fd77fda56f0d1ff",
+    "Tools/AssetPipeline/build_tracer_v13.py": "10b0e9db31117ff1d1214e8c61f8bae8901fe16482c1513451eac4b68620c94e",
+    "Tools/AssetPipeline/build_tracer_v14.py": "8f1817643efcbd0ec5951942be5d66bdbbbb0cbb26b6b6e3dd6e0846c79d6a43"
+  },
+  "packages": {
+    "Weapons/GunplayFX/M_BallisticTracerVisibleV13.uasset": "2fcd3355a679424ecf259183970e2dbb074529f914732f119d08a1ad8c805d8e",
+    "Weapons/GunplayFX/M_BallisticTracerFineV14.uasset": "789881dbb91f595f1a7e08d6e0e8d853d886314a8ba7a55c2f2bed9dc12f319d"
+  },
+  "shared": {
+    "Project/SourceAssets/GunplayVFX20260914/TracerVisibleV13.hlsl": "4c94568bca79010ad4e17fa18d3dd9570c5a40729796fa604fd77fda56f0d1ff",
+    "Project/SourceAssets/GunplayVFX20260914/TracerFineV14.hlsl": "01e9c0311078418b1604ada9ee8973fdf5317db30f1167cfd5d736c715eef772",
+    "Project/Tools/AssetPipeline/build_tracer_v13.py": "10b0e9db31117ff1d1214e8c61f8bae8901fe16482c1513451eac4b68620c94e",
+    "Project/Tools/AssetPipeline/build_tracer_v14.py": "8f1817643efcbd0ec5951942be5d66bdbbbb0cbb26b6b6e3dd6e0846c79d6a43"
+  },
+  "consumers": [
+    "Project/Source/FPSGAME/Characters/FPSPreloadAssetRegistry.gen.h",
+    "Project/Source/FPSGAME/Weapons/FPSWeaponFXComponent.cpp"
+  ],
+  "writers": [],
+  "authoring": [
+    "Tools/AssetPipeline/build_tracer_v13.py",
+    "Tools/AssetPipeline/build_tracer_v14.py"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "BW02",
+  "definition": "bow_woodsteel",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/BW02.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW02/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "7f18ec2a2f5c96e6397ba962bda31bfe4f63ba521ffc49a1cbb76c3411c5af18",
+  "result": "d1df9a5a995aaaf4ff416c2b24c74aaeaac5f0d1113c23b7a0ec0df7b6b88f83",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME BW02",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/BW02/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME BW02"
+}

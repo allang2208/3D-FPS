@@ -1,0 +1,2634 @@
+{
+  "group": "MG02",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_pkm_lowpoly",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG02.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/MG02.md",
+  "focus": "双轨、供弹、换弹和脚架",
+  "author_sha": "23ea664126f4d2abcc206412c32aa5212d9c7c44b9e60192ef6707be91473b17",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py": "b2d9d10e37f9f2ff2440b725cf3ce58be2d34cca7fa2c92eda63064ad32132a3",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "PKM",
+    "rigs": {
+      "SK_PKM_Manny_Modular_2fcf3944d268": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular",
+        "bones": [
+          "PKM_Manny_Rig",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "WPN_root",
+          "WPN_SOCKET_Magazine",
+          "WPN_Trigger",
+          "WPN_bolt",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "PKM_Cover",
+          "PKM_ExitCover",
+          "PKM_Tray",
+          "PKM_Box",
+          "PKM_BoxLid",
+          "PKM_Charge",
+          "PKM_Trigger",
+          "PKM_Latch",
+          "PKM_InnerCarrier",
+          "PKM_BeltRoot",
+          "PKM_Belt_00",
+          "PKM_Belt_01",
+          "PKM_Belt_02",
+          "PKM_Belt_03",
+          "PKM_Belt_04",
+          "PKM_Belt_05",
+          "PKM_Belt_06",
+          "PKM_Belt_07",
+          "PKM_Belt_08",
+          "PKM_Belt_09",
+          "PKM_Belt_10",
+          "PKM_Belt_11",
+          "PKM_Belt_12",
+          "PKM_Belt_13",
+          "PKM_Belt_14",
+          "PKM_Belt_15",
+          "PKM_Belt_16",
+          "PKM_Belt_17",
+          "PKM_Belt_18",
+          "PKM_Belt_19",
+          "PKM_Belt_20",
+          "PKM_Belt_Link_00",
+          "PKM_Belt_Link_01",
+          "PKM_Belt_Link_02",
+          "PKM_Belt_Link_03",
+          "PKM_Belt_Link_04",
+          "PKM_Belt_Link_05",
+          "PKM_Belt_Link_06",
+          "PKM_Belt_Link_07",
+          "PKM_Belt_Link_08",
+          "PKM_Belt_Link_09",
+          "PKM_Belt_Link_10",
+          "PKM_Belt_Link_11",
+          "PKM_Belt_Link_12",
+          "PKM_Belt_Link_13",
+          "PKM_Belt_Link_14",
+          "PKM_Belt_Link_15",
+          "PKM_Belt_Link_16",
+          "PKM_Belt_Link_17",
+          "PKM_Belt_Link_18",
+          "PKM_Belt_Link_19",
+          "PKM_EmptyLink",
+          "New_PKM_Box",
+          "New_PKM_BoxLid",
+          "New_PKM_BeltRoot",
+          "New_PKM_Belt_00",
+          "New_PKM_Belt_01",
+          "New_PKM_Belt_02",
+          "New_PKM_Belt_03",
+          "New_PKM_Belt_04",
+          "New_PKM_Belt_05",
+          "New_PKM_Belt_06",
+          "New_PKM_Belt_07",
+          "New_PKM_Belt_08",
+          "New_PKM_Belt_09",
+          "New_PKM_Belt_10",
+          "New_PKM_Belt_11",
+          "New_PKM_Belt_12",
+          "New_PKM_Belt_13",
+          "New_PKM_Belt_14",
+          "New_PKM_Belt_15",
+          "New_PKM_Belt_16",
+          "New_PKM_Belt_17",
+          "New_PKM_Belt_18",
+          "New_PKM_Belt_19",
+          "New_PKM_Belt_20",
+          "New_PKM_Belt_Link_00",
+          "New_PKM_Belt_Link_01",
+          "New_PKM_Belt_Link_02",
+          "New_PKM_Belt_Link_03",
+          "New_PKM_Belt_Link_04",
+          "New_PKM_Belt_Link_05",
+          "New_PKM_Belt_Link_06",
+          "New_PKM_Belt_Link_07",
+          "New_PKM_Belt_Link_08",
+          "New_PKM_Belt_Link_09",
+          "New_PKM_Belt_Link_10",
+          "New_PKM_Belt_Link_11",
+          "New_PKM_Belt_Link_12",
+          "New_PKM_Belt_Link_13",
+          "New_PKM_Belt_Link_14",
+          "New_PKM_Belt_Link_15",
+          "New_PKM_Belt_Link_16",
+          "New_PKM_Belt_Link_17",
+          "New_PKM_Belt_Link_18",
+          "New_PKM_Belt_Link_19",
+          "PKM_CarryHandle",
+          "PKM_OutgoingTab",
+          "New_PKM_OutgoingTab",
+          "PKM_OutgoingClip_00",
+          "PKM_OutgoingBridge_00",
+          "PKM_OutgoingClip_01",
+          "PKM_OutgoingBridge_01",
+          "PKM_OutgoingClip_02",
+          "PKM_OutgoingBridge_02",
+          "PKM_OutgoingClip_03",
+          "PKM_OutgoingBridge_03",
+          "PKM_OutgoingClip_04",
+          "PKM_OutgoingBridge_04",
+          "PKM_OutgoingClip_05",
+          "PKM_OutgoingBridge_05",
+          "PKM_OutgoingClip_06",
+          "PKM_OutgoingBridge_06",
+          "PKM_OutgoingClip_07",
+          "PKM_OutgoingBridge_07",
+          "PKM_OutgoingClip_08",
+          "PKM_OutgoingBridge_08",
+          "PKM_OutgoingClip_09",
+          "PKM_OutgoingBridge_09",
+          "PKM_OutgoingClip_10",
+          "PKM_OutgoingBridge_10",
+          "PKM_OutgoingClip_11",
+          "PKM_OutgoingBridge_11",
+          "PKM_OutgoingClip_12",
+          "PKM_OutgoingBridge_12",
+          "PKM_OutgoingClip_13",
+          "PKM_OutgoingBridge_13",
+          "PKM_OutgoingClip_14",
+          "PKM_OutgoingBridge_14",
+          "PKM_OutgoingClip_15",
+          "PKM_OutgoingBridge_15",
+          "PKM_OutgoingClip_16",
+          "PKM_OutgoingBridge_16",
+          "PKM_OutgoingClip_17",
+          "PKM_OutgoingBridge_17",
+          "PKM_OutgoingClip_18",
+          "PKM_OutgoingBridge_18",
+          "PKM_OutgoingClip_19",
+          "PKM_OutgoingBridge_19",
+          "PKM_OutgoingClip_20",
+          "PKM_OutgoingBridge_20",
+          "PKM_OutgoingClip_21",
+          "PKM_OutgoingBridge_21",
+          "PKM_OutgoingClip_22",
+          "PKM_OutgoingBridge_22",
+          "PKM_OutgoingClip_23",
+          "PKM_OutgoingBridge_23",
+          "PKM_OutgoingClip_24",
+          "PKM_OutgoingBridge_24",
+          "interaction",
+          "center_of_mass"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Hosts/SK_PKM_Manny_Modular_2fcf3944d268.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltLink.M_PKM26_BeltLink",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal.M_PKM26_ReceiverMetal",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal.M_PKM26_ReceiverMetal",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_WoodBakelite.M_PKM26_WoodBakelite",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_WoodBakelite.M_PKM26_WoodBakelite",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal.M_PKM26_ReceiverMetal",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_AmmoBox4BO.M_PKM26_AmmoBox4BO",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_ReceiverMetal.M_PKM26_ReceiverMetal",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_WoodBakelite.M_PKM26_WoodBakelite",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_AmmoBox4BO.M_PKM26_AmmoBox4BO",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CaseLacquer.M_PKM26_CaseLacquer",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltRim.M_PKM26_BeltRim",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CopperJacket.M_PKM26_CopperJacket",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltLink.M_PKM26_BeltLink",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CaseLacquer.M_PKM26_CaseLacquer",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_BeltRim.M_PKM26_BeltRim",
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_CopperJacket.M_PKM26_CopperJacket",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_PKM_SovietSteel.MI_UGR2_PKM_SovietSteel",
+          "/Game/Weapons/RearGripUGR2/Materials/MI_UGR2_Trig_soviet_blued.MI_UGR2_Trig_soviet_blued"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R"
+        ],
+        "package_sha": "30fdb8ed51d287cfb82264be762a69f344aa1e73f46d20f85907606cc3c37e1a",
+        "sha": "f9267af3a5aaff9ad7118daebe6fb075b6d5e7b079fc8ab4042164e907cd50e0",
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "slots": [
+          "PKM_BeltLinkSteel__NewBelt",
+          "MI_Manny_01",
+          "MI_Manny_02",
+          "PKM_QBZ_Steel",
+          "PKM_QBZ_Body",
+          "PKM_LaminatedWood",
+          "PKM_LaminatedWood__FactoryStock",
+          "PKM_QBZ_Body__FactoryStock",
+          "PKM_QBZ_Body__OldBox",
+          "PKM_QBZ_Body__FactoryMuzzle",
+          "PKM_WoodGripPanel__FactoryRearGrip",
+          "PKM_QBZ_Body__NewBox",
+          "PKM_CaseLacquer__OldBelt",
+          "PKM_QBZ_Body__OldBelt",
+          "PKM_CopperJacket__OldBelt",
+          "PKM_BeltLinkSteel__OldBelt",
+          "PKM_CaseLacquer__NewBelt",
+          "PKM_QBZ_Body__NewBelt",
+          "PKM_CopperJacket__NewBelt",
+          "M_UGR2_TriggerGuard",
+          "M_V6_CrescentTrigger"
+        ],
+        "type": "rig",
+        "vertices": [
+          366491,
+          181979,
+          86496,
+          38586
+        ]
+      },
+      "SM_PKM_Bipod_4c5e33ca1b8d": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Bipod07/SM_PKM_Bipod",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_4c5e33ca1b8d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/M_Dry_M_PKM_QBZ_Body_84234a96.M_Dry_M_PKM_QBZ_Body_84234a96"
+        ],
+        "package_sha": "59d40db2da18785a58f899011a6d0526a31208aeb25a9290677c436313f7f8de",
+        "sha": "3b9ef6507886884444ecce507ccdbbb9424971ad5b4f0699b4edd8b840b31bd7",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 1322,
+        "type": "mesh"
+      },
+      "SM_PKM_Bipod_Base_4ebc9ad1ad7f": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_Base",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_Base_4ebc9ad1ad7f.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_Bipod.M_PKM26_Bipod"
+        ],
+        "package_sha": "035424226476543e07efdee5c1a636fcdc1e7dad69c11deefd67fc95a7147c9a",
+        "sha": "1a71d84a49f56d3cac3419b0d026a0a0a3c70c273bdb6da76f9df426020554e5",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 1669,
+        "type": "mesh"
+      },
+      "SM_PKM_Bipod_LegA_65d628a7348d": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegA",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegA_65d628a7348d.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_Bipod.M_PKM26_Bipod"
+        ],
+        "package_sha": "e3c8052d13691ec71a4a24a4043992f1e6b8795a72a58fee60f2ccced4482da5",
+        "sha": "cde84c4d68fc9117e1e11805d7da218726a62b967e975cb741632a9010a8b207",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 1207,
+        "type": "mesh"
+      },
+      "SM_PKM_Bipod_LegB_2c04206d86fb": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegB",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegB_2c04206d86fb.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/PKMUpgrade_20261221/Materials/M_PKM26_Bipod.M_PKM26_Bipod"
+        ],
+        "package_sha": "7a6b44533861397e22a8db643072a455d0453d55176a02ba1f4aa7b0f8800481",
+        "sha": "751b5ae0032033acbe6ebe7d67408b9e2841cad08b1b159067ac06b3bace667a",
+        "slots": [
+          "PKM_QBZ_Body"
+        ],
+        "triangles": 1115,
+        "type": "mesh"
+      },
+      "SM_PKM_angled_45b9e529e577": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_angled",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_angled_45b9e529e577.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_50a5eea87d.MI_PKM_R01_accessory_50a5eea87d"
+        ],
+        "package_sha": "5c00ca7d59672cdce47005d1af49e268a3dec4396645b6b2a6d3aca71d03b9ed",
+        "sha": "0da6ca9f5755def90f1ad7e1d977e91c8fd7cbfab6e8ff4ccf1a70a4e95629c6",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_angled_0"
+        ],
+        "triangles": 112599,
+        "type": "mesh"
+      },
+      "SM_PKM_balanced_reargrip_08ca85b23474": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_balanced_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_balanced_reargrip_08ca85b23474.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/RearGripSurface20261007/Materials/MI_RG01_balanced_627bdff46e96.MI_RG01_balanced_627bdff46e96",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_d934797266.MI_PKM_R01_accessory_d934797266"
+        ],
+        "package_sha": "a804a7ff8b8ff82db7fee8e2ee100a9ae362969f0699cc40d9606cd03733f8b2",
+        "sha": "6d532468f690701615957fb389bcd5c55b005d388c5f05d38af4a2603ff3c03e",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_balanced_reargrip_0",
+          "PKM14_balanced_reargrip_1"
+        ],
+        "triangles": 50117,
+        "type": "mesh"
+      },
+      "SM_PKM_brake_fd357cd43fc9": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_brake_fd357cd43fc9.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_muzzle_71b6ba55e8.MI_PKM_R01_muzzle_71b6ba55e8",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2"
+        ],
+        "package_sha": "5ba32fb26c8b6e796fa23ee17adaf42cb9f6951b0b09af5461e66c1ce7a9d321",
+        "sha": "b8330554cb87a0ecc91b9f9c0a79118e1c8c6b7233a60bcc2ec97fa5c57945dd",
+        "slots": [
+          "PKM14_brake_0",
+          "PKM14_brake_1"
+        ],
+        "triangles": 6524,
+        "type": "mesh"
+      },
+      "SM_PKM_canted_a059c0db0608": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_canted",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_canted_a059c0db0608.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_7a5671fc1e.MI_PKM_R01_accessory_7a5671fc1e",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_36b6c4c245.MI_PKM_R01_accessory_36b6c4c245",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20"
+        ],
+        "package_sha": "3f258aca607a4dc98fac21c485dccbd9a0d392dc0b07a83cf67b784028799a40",
+        "sha": "48b59739c02a48c6aea67946503e6558b69d9b9177d5ed50824564f6a87ecc61",
+        "slots": [
+          "PKM14_canted_0",
+          "PKM14_canted_1",
+          "PKM14_Interface"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      },
+      "SM_PKM_core_stock_32a596995bee": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_core_stock",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_core_stock_32a596995bee.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_02d084b612.MI_PKM_R01_stock_metal_02d084b612",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_rubber_78e9bced8c.MI_PKM_R01_rubber_78e9bced8c",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_b176676df9.MI_PKM_R01_stock_metal_b176676df9"
+        ],
+        "package_sha": "9b1c59dae83162c332928cfc2101bf323bd4f03bd43eaeb10c318e65f588391e",
+        "sha": "be1d5017d9061f57e77b96aab623dd639aae92084c6824035b4f0d90d2ce0348",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_core_stock_0",
+          "PKM14_core_stock_1",
+          "PKM14_core_stock_2"
+        ],
+        "triangles": 82459,
+        "type": "mesh"
+      },
+      "SM_PKM_flashlight_bf550dbb025a": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_flashlight",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_flashlight_bf550dbb025a.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_c3b65cf9d7.MI_PKM_R01_optic_c3b65cf9d7",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_771565ee17.MI_PKM_R01_optic_771565ee17"
+        ],
+        "package_sha": "7f699470d8b681d8986952b32ebfb7cb2e9a9e78347e71f4346a69bab0e23f3e",
+        "sha": "ed8c93fbb323f066dc8c1f43ab4753e09e3c77101fea571f0689d43240490f17",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_flashlight_0",
+          "PKM14_flashlight_1"
+        ],
+        "triangles": 35201,
+        "type": "mesh"
+      },
+      "SM_PKM_holographic_c860055cd0ae": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_holographic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_holographic_c860055cd0ae.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_6c71a2bd76.MI_PKM_R01_optic_6c71a2bd76",
+          "/Game/Weapons/M4Holographic/M_HoloReticle.M_HoloReticle"
+        ],
+        "package_sha": "fc8042a099827bf90cf27ff14e307d49d6da31630060d64d3f6a72d5de7f38c6",
+        "sha": "64d6746825f6f7a8234454cedb5a84d050394392156f55bc94a499e23fa4f642",
+        "slots": [
+          "PKM14_holographic_0",
+          "PKM14_holographic_1"
+        ],
+        "triangles": 8661,
+        "type": "mesh"
+      },
+      "SM_PKM_laser_b93884a2af28": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_laser",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_laser_b93884a2af28.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_93e63d341d.MI_PKM_R01_optic_93e63d341d",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_98e350d2fc.MI_PKM_R01_optic_98e350d2fc"
+        ],
+        "package_sha": "4a063f286a911bfefbf10cca13ae42b69073eacaee1caf52e3743c6caa234126",
+        "sha": "e8093bf33734f78654066487386147606d1a2112702448213783414351c86f21",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_laser_0",
+          "PKM14_laser_1"
+        ],
+        "triangles": 35536,
+        "type": "mesh"
+      },
+      "SM_PKM_lpvo_1_6x_a868b31608ad": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_lpvo_1_6x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_1_6x_a868b31608ad.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Reticle.M_LPVO_Reticle",
+          "/Game/Weapons/LPVO1to6X/M_LPVO_Glass.M_LPVO_Glass",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_fae1814f2d.MI_PKM_R01_optic_fae1814f2d"
+        ],
+        "package_sha": "e3dfb46eda254b9f4190a9a1877cd4c84c31f585d8efce8bee3e0a1a2d3961d4",
+        "sha": "4a97b4af2dad11a10b931e6839c5649a06ed923f71d3668c6ecc8773ee9cd846",
+        "slots": [
+          "PKM14_lpvo_1_6x_0",
+          "PKM14_lpvo_1_6x_1",
+          "PKM14_lpvo_1_6x_2"
+        ],
+        "triangles": 16866,
+        "type": "mesh"
+      },
+      "SM_PKM_lpvo_ring_63c14c1db2d7": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_lpvo_ring",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_ring_63c14c1db2d7.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_38183a5a0a.MI_PKM_R01_optic_38183a5a0a"
+        ],
+        "package_sha": "28934e88537b231dc7b8e4039df89cda6b8731b437d912cef33257b0ab503284",
+        "sha": "0dac6345008b1302fe7f3035118f329885a5c9e8c490ec3bf07c9d5b28508dae",
+        "slots": [
+          "PKM14_lpvo_ring_0"
+        ],
+        "triangles": 2204,
+        "type": "mesh"
+      },
+      "SM_PKM_optic_rail_5c0814c52983": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/OpticMount23/SM_PKM_optic_rail",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_5c0814c52983.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_e8c1ddd6e3.MI_PKM_R01_mount_e8c1ddd6e3"
+        ],
+        "package_sha": "d7ef97987ea888c41ec496991bcfc4ecc6cded85d0b0b196afed88d02847ecae",
+        "sha": "66e51753a4e48667cd60a5348d5db38d5cc77067709928c25ad9723daa87358a",
+        "slots": [
+          "PKM23_ReceiverMetal"
+        ],
+        "triangles": 4884,
+        "type": "mesh"
+      },
+      "SM_PKM_optic_rail_f118b8a0561d": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_optic_rail",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_f118b8a0561d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/M_Dry_M_PKM14_Interface_f1a72335.M_Dry_M_PKM14_Interface_f1a72335"
+        ],
+        "package_sha": "df4ee19034582c72b0e3e7f3fdb504ffa19018a3309e1d8e63159e03a3e9687a",
+        "sha": "312b976a67345403402a11f67970a272efd4283ee77b5fb6d83a5613a053884f",
+        "slots": [
+          "PKM14_Interface"
+        ],
+        "triangles": 3948,
+        "type": "mesh"
+      },
+      "SM_PKM_panoramic_red_dot_2fc4101783bd": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_panoramic_red_dot",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_panoramic_red_dot_2fc4101783bd.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Glass.M_Panoramic_Glass",
+          "/Game/Weapons/PanoramicRedDot/M_Panoramic_Reticle.M_Panoramic_Reticle",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_7e05da6d18.MI_PKM_R01_optic_7e05da6d18"
+        ],
+        "package_sha": "e025f66fa568a38d36e71c94983943eb0c1230e2bb53ffbcab85a4851736a241",
+        "sha": "c37ff07d8a1b65832e165e7be7c9ec502889d0b8f9b6660bc06bde7c396481af",
+        "slots": [
+          "PKM14_panoramic_red_dot_0",
+          "PKM14_panoramic_red_dot_1",
+          "PKM14_panoramic_red_dot_2"
+        ],
+        "triangles": 13869,
+        "type": "mesh"
+      },
+      "SM_PKM_phantom_reargrip_84b1928ed135": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_phantom_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_phantom_reargrip_84b1928ed135.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_PBR.M_PhantomSL_PBR",
+          "/Game/Weapons/PhantomRearGripV2_20261224/Materials/M_PhantomSL_Hardware.M_PhantomSL_Hardware"
+        ],
+        "package_sha": "aa43b84a14a223478f19046101c224d897b4fd4f7bc54e686019b85e15847c93",
+        "sha": "e3a325245f8bf947c03b80baa1bad6d7b8dfdc35d606266b783600d1cee38b4d",
+        "slots": [
+          "M_PhantomSL_PBR",
+          "M_PhantomSL_Hardware"
+        ],
+        "triangles": 7558,
+        "type": "mesh"
+      },
+      "SM_PKM_prism_8ae9dfd5ace4": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_prism",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_8ae9dfd5ace4.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_grip_92c26a1bd2.MI_PKM_R01_grip_92c26a1bd2",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_8c1c26355e.MI_PKM_R01_accessory_8c1c26355e",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_d3f712da47.MI_PKM_R01_accessory_d3f712da47",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20"
+        ],
+        "package_sha": "5fd909dfadf86fa44fd5c9a28a64743f923d20404d30010d549bcd7a7d16e92c",
+        "sha": "cfb5afe3ffbaa162c038caf8bee86596276a89ec23b109d60c5070f9272de534",
+        "slots": [
+          "PKM14_prism_0",
+          "PKM14_prism_1",
+          "PKM14_prism_2",
+          "PKM14_Interface"
+        ],
+        "triangles": 16374,
+        "type": "mesh"
+      },
+      "SM_PKM_prism_scope_2x_fac4372c3888": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_prism_scope_2x",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_scope_2x_fac4372c3888.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Reticle.M_Scope2X_Reticle",
+          "/Game/Weapons/PrismScope2XMachined/M_Scope2X_Glass.M_Scope2X_Glass",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_optic_e3d54766d9.MI_PKM_R01_optic_e3d54766d9"
+        ],
+        "package_sha": "8a31e3c4b16eabe732bd7f6c23a3adff8ce950b0107ca110d1b82ad5554f709b",
+        "sha": "d5f47a6b856bff6288caeb3344b4c9facbaa1964bd214b1f31c68f50b070f7c5",
+        "slots": [
+          "PKM14_prism_scope_2x_0",
+          "PKM14_prism_scope_2x_1",
+          "PKM14_prism_scope_2x_2"
+        ],
+        "triangles": 14298,
+        "type": "mesh"
+      },
+      "SM_PKM_qr_performance_ddb2e6e8952b": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_qr_performance",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_qr_performance_ddb2e6e8952b.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_1094c86930.MI_PKM_R01_stock_metal_1094c86930",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_polymer_29081e4f4e.MI_PKM_R01_polymer_29081e4f4e",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_rubber_850f3890d2.MI_PKM_R01_rubber_850f3890d2",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_e2e1b6bee5.MI_PKM_R01_stock_metal_e2e1b6bee5"
+        ],
+        "package_sha": "36a6f1d4292b28519898efb7f6ce209368a418031c6339d9c9e9cc18ca1ced12",
+        "sha": "06c77e6bf9a71f9fe7b6a157eb955e9e883c15ccdd72702bc636ae9b5ad7d2c2",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_qr_performance_0",
+          "PKM14_qr_performance_1",
+          "PKM14_qr_performance_2",
+          "PKM14_qr_performance_3"
+        ],
+        "triangles": 58880,
+        "type": "mesh"
+      },
+      "SM_PKM_skeleton_9aa08db803b9": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_skeleton",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_skeleton_9aa08db803b9.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_beab7c0122.MI_PKM_R01_stock_metal_beab7c0122",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_polymer_66c546fe6f.MI_PKM_R01_polymer_66c546fe6f",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_rubber_b8b86330f4.MI_PKM_R01_rubber_b8b86330f4"
+        ],
+        "package_sha": "59224490daf5d7aff964ae8906445cd4e6421f8b62b431b808f405102e3c9408",
+        "sha": "91e8007b08d242b1389d9155b294efd53783af966f9209ed911b2e5d55478ceb",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_skeleton_0",
+          "PKM14_skeleton_1",
+          "PKM14_skeleton_2"
+        ],
+        "triangles": 39009,
+        "type": "mesh"
+      },
+      "SM_PKM_stable_antislip_reargrip_1aaa5dbe12c0": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_stable_antislip_reargrip",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_stable_antislip_reargrip_1aaa5dbe12c0.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/MI_StableRearGrip_PBR.MI_StableRearGrip_PBR",
+          "/Game/Weapons/StableRearGripV2_20261214/Materials/M_StableRearGrip_Hardware.M_StableRearGrip_Hardware"
+        ],
+        "package_sha": "83d4b83faf6c9a45b785383ecb56d2c884ca5fca97dad38f8fa43b114a8cb3f9",
+        "sha": "a52713ef70925a2d4d751f6e6dbead8ccbde9e0d499ed44e034943166e44975b",
+        "slots": [
+          "M_StableRearGrip_PBR",
+          "M_StableRearGrip_Hardware"
+        ],
+        "triangles": 8924,
+        "type": "mesh"
+      },
+      "SM_PKM_suppressor_45cf7159be3b": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_suppressor_45cf7159be3b.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_muzzle_a4765a5d74.MI_PKM_R01_muzzle_a4765a5d74",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2"
+        ],
+        "package_sha": "602cee2677aec014a8a5e8c7da68c62a309cae3bef6afab783544ea21c8f0ae5",
+        "sha": "815dc36d62e8a9f4cb8d4b23e9d7e9699f879d6cb670af20dc4815c002abe207",
+        "slots": [
+          "PKM14_suppressor_0",
+          "PKM14_suppressor_1"
+        ],
+        "triangles": 38976,
+        "type": "mesh"
+      },
+      "SM_PKM_tactical_suppressor_95245c8d976f": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_suppressor",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_suppressor_95245c8d976f.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_muzzle_72dc3e6de5.MI_PKM_R01_muzzle_72dc3e6de5",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/M_Dry_M_TacticalSuppressor_Recess_e1100539.M_Dry_M_TacticalSuppressor_Recess_e1100539",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_muzzle_c9c4f992ce.MI_PKM_R01_muzzle_c9c4f992ce"
+        ],
+        "package_sha": "b754178740080f2e4c2149b61e8396f0eecdc76c83d7a60b5f7db30c1f13dd09",
+        "sha": "e8714c6b0ab827298833d506a7bd806a3a18b660a597525e12b0f3c865ecae67",
+        "slots": [
+          "PKM14_tactical_suppressor_0",
+          "PKM14_tactical_suppressor_1",
+          "PKM14_tactical_suppressor_2"
+        ],
+        "triangles": 65225,
+        "type": "mesh"
+      },
+      "SM_PKM_tactical_telescopic_3134b7fce2fc": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_telescopic",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_telescopic_3134b7fce2fc.fbx",
+        "lods": 4,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_stock_metal_fb399b4a6e.MI_PKM_R01_stock_metal_fb399b4a6e",
+          "/Game/Weapons/TelescopicStockVKT68S_20261221/Materials/M_VKT68S_Stock.M_VKT68S_Stock"
+        ],
+        "package_sha": "ee091a35f13afd097f8bb6c278f59e87211e71c44464e627e4b5ae549997892b",
+        "sha": "21057d8643b38b7bcfdd9bd6871d435c8c4ea3ed4bda7c0e7f87c6056b978af6",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_tactical_telescopic_3",
+          "M_VKT68S_TacticalTelescopic"
+        ],
+        "triangles": 76167,
+        "type": "mesh"
+      },
+      "SM_PKM_tactical_vertical_d7c2c55628dc": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_vertical_d7c2c55628dc.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_6411f36f26.MI_PKM_R01_accessory_6411f36f26",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_62e4656773.MI_PKM_R01_accessory_62e4656773"
+        ],
+        "package_sha": "dabfcb5f99eee4b836edd2bb20ac39191862193bc5ac761bc623f4f3752dec42",
+        "sha": "89436d309e000b8959860a0a3bfce37f4bed7aa08f1dfd8f83a698119fa4bfed",
+        "slots": [
+          "PKM14_Interface",
+          "PKM14_tactical_vertical_0",
+          "PKM14_tactical_vertical_2"
+        ],
+        "triangles": 28415,
+        "type": "mesh"
+      },
+      "SM_PKM_titanium_brake_eaee27d201a5": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_titanium_brake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_titanium_brake_eaee27d201a5.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_muzzle_692699e886.MI_PKM_R01_muzzle_692699e886",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_MuzzleRecess_c69fdee2.MI_Dry_MI_MuzzleRecess_c69fdee2",
+          "/Game/Weapons/PKMLowpoly20260922/Finish20/Materials/MI_Dry_MI_TitaniumTrim_3fd9bf68.MI_Dry_MI_TitaniumTrim_3fd9bf68"
+        ],
+        "package_sha": "14df6e95a183492cb2d0b5dd022abe9c3355b6f171519cfcd7c0a7aa9e88c6f0",
+        "sha": "1277fb0ff1ebf0823b7fd9670ddd6e7dc520745e64df316ff5f3f1d47942db65",
+        "slots": [
+          "PKM14_titanium_brake_0",
+          "PKM14_titanium_brake_1",
+          "PKM14_titanium_brake_2"
+        ],
+        "triangles": 31170,
+        "type": "mesh"
+      },
+      "SM_PKM_vertical_533e1b3f058c": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_vertical",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_vertical_533e1b3f058c.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_faea6e8a46.MI_PKM_R01_accessory_faea6e8a46",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_accessory_df9ce7371e.MI_PKM_R01_accessory_df9ce7371e",
+          "/Game/Weapons/PKMLowpoly20260922/SurfaceStandard20261001/Materials/MI_PKM_R01_mount_a65b0dae20.MI_PKM_R01_mount_a65b0dae20"
+        ],
+        "package_sha": "abf85d200fa782c6e60f99f2318e82b4384089f5fd4652a1bff9e2986c3ee2b9",
+        "sha": "217e5f21f50e39d0027653bfb3ef5585f4129140c1c16136ffcd9caf25244f53",
+        "slots": [
+          "PKM14_vertical_0",
+          "PKM14_vertical_1",
+          "PKM14_Interface"
+        ],
+        "triangles": 26836,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_PKM_Manny_Modular_2fcf3944d268": [
+        "PKM_Manny_Rig",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "WPN_root",
+        "WPN_SOCKET_Magazine",
+        "WPN_Trigger",
+        "WPN_bolt",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "PKM_Cover",
+        "PKM_ExitCover",
+        "PKM_Tray",
+        "PKM_Box",
+        "PKM_BoxLid",
+        "PKM_Charge",
+        "PKM_Trigger",
+        "PKM_Latch",
+        "PKM_InnerCarrier",
+        "PKM_BeltRoot",
+        "PKM_Belt_00",
+        "PKM_Belt_01",
+        "PKM_Belt_02",
+        "PKM_Belt_03",
+        "PKM_Belt_04",
+        "PKM_Belt_05",
+        "PKM_Belt_06",
+        "PKM_Belt_07",
+        "PKM_Belt_08",
+        "PKM_Belt_09",
+        "PKM_Belt_10",
+        "PKM_Belt_11",
+        "PKM_Belt_12",
+        "PKM_Belt_13",
+        "PKM_Belt_14",
+        "PKM_Belt_15",
+        "PKM_Belt_16",
+        "PKM_Belt_17",
+        "PKM_Belt_18",
+        "PKM_Belt_19",
+        "PKM_Belt_20",
+        "PKM_Belt_Link_00",
+        "PKM_Belt_Link_01",
+        "PKM_Belt_Link_02",
+        "PKM_Belt_Link_03",
+        "PKM_Belt_Link_04",
+        "PKM_Belt_Link_05",
+        "PKM_Belt_Link_06",
+        "PKM_Belt_Link_07",
+        "PKM_Belt_Link_08",
+        "PKM_Belt_Link_09",
+        "PKM_Belt_Link_10",
+        "PKM_Belt_Link_11",
+        "PKM_Belt_Link_12",
+        "PKM_Belt_Link_13",
+        "PKM_Belt_Link_14",
+        "PKM_Belt_Link_15",
+        "PKM_Belt_Link_16",
+        "PKM_Belt_Link_17",
+        "PKM_Belt_Link_18",
+        "PKM_Belt_Link_19",
+        "PKM_EmptyLink",
+        "New_PKM_Box",
+        "New_PKM_BoxLid",
+        "New_PKM_BeltRoot",
+        "New_PKM_Belt_00",
+        "New_PKM_Belt_01",
+        "New_PKM_Belt_02",
+        "New_PKM_Belt_03",
+        "New_PKM_Belt_04",
+        "New_PKM_Belt_05",
+        "New_PKM_Belt_06",
+        "New_PKM_Belt_07",
+        "New_PKM_Belt_08",
+        "New_PKM_Belt_09",
+        "New_PKM_Belt_10",
+        "New_PKM_Belt_11",
+        "New_PKM_Belt_12",
+        "New_PKM_Belt_13",
+        "New_PKM_Belt_14",
+        "New_PKM_Belt_15",
+        "New_PKM_Belt_16",
+        "New_PKM_Belt_17",
+        "New_PKM_Belt_18",
+        "New_PKM_Belt_19",
+        "New_PKM_Belt_20",
+        "New_PKM_Belt_Link_00",
+        "New_PKM_Belt_Link_01",
+        "New_PKM_Belt_Link_02",
+        "New_PKM_Belt_Link_03",
+        "New_PKM_Belt_Link_04",
+        "New_PKM_Belt_Link_05",
+        "New_PKM_Belt_Link_06",
+        "New_PKM_Belt_Link_07",
+        "New_PKM_Belt_Link_08",
+        "New_PKM_Belt_Link_09",
+        "New_PKM_Belt_Link_10",
+        "New_PKM_Belt_Link_11",
+        "New_PKM_Belt_Link_12",
+        "New_PKM_Belt_Link_13",
+        "New_PKM_Belt_Link_14",
+        "New_PKM_Belt_Link_15",
+        "New_PKM_Belt_Link_16",
+        "New_PKM_Belt_Link_17",
+        "New_PKM_Belt_Link_18",
+        "New_PKM_Belt_Link_19",
+        "PKM_CarryHandle",
+        "PKM_OutgoingTab",
+        "New_PKM_OutgoingTab",
+        "PKM_OutgoingClip_00",
+        "PKM_OutgoingBridge_00",
+        "PKM_OutgoingClip_01",
+        "PKM_OutgoingBridge_01",
+        "PKM_OutgoingClip_02",
+        "PKM_OutgoingBridge_02",
+        "PKM_OutgoingClip_03",
+        "PKM_OutgoingBridge_03",
+        "PKM_OutgoingClip_04",
+        "PKM_OutgoingBridge_04",
+        "PKM_OutgoingClip_05",
+        "PKM_OutgoingBridge_05",
+        "PKM_OutgoingClip_06",
+        "PKM_OutgoingBridge_06",
+        "PKM_OutgoingClip_07",
+        "PKM_OutgoingBridge_07",
+        "PKM_OutgoingClip_08",
+        "PKM_OutgoingBridge_08",
+        "PKM_OutgoingClip_09",
+        "PKM_OutgoingBridge_09",
+        "PKM_OutgoingClip_10",
+        "PKM_OutgoingBridge_10",
+        "PKM_OutgoingClip_11",
+        "PKM_OutgoingBridge_11",
+        "PKM_OutgoingClip_12",
+        "PKM_OutgoingBridge_12",
+        "PKM_OutgoingClip_13",
+        "PKM_OutgoingBridge_13",
+        "PKM_OutgoingClip_14",
+        "PKM_OutgoingBridge_14",
+        "PKM_OutgoingClip_15",
+        "PKM_OutgoingBridge_15",
+        "PKM_OutgoingClip_16",
+        "PKM_OutgoingBridge_16",
+        "PKM_OutgoingClip_17",
+        "PKM_OutgoingBridge_17",
+        "PKM_OutgoingClip_18",
+        "PKM_OutgoingBridge_18",
+        "PKM_OutgoingClip_19",
+        "PKM_OutgoingBridge_19",
+        "PKM_OutgoingClip_20",
+        "PKM_OutgoingBridge_20",
+        "PKM_OutgoingClip_21",
+        "PKM_OutgoingBridge_21",
+        "PKM_OutgoingClip_22",
+        "PKM_OutgoingBridge_22",
+        "PKM_OutgoingClip_23",
+        "PKM_OutgoingBridge_23",
+        "PKM_OutgoingClip_24",
+        "PKM_OutgoingBridge_24",
+        "interaction",
+        "center_of_mass"
+      ]
+    },
+    "animations": {
+      "A_PKM_MW19_ads_in_0f32a5726f0a": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_ads_in",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_in_0f32a5726f0a.npz",
+        "keys": 23,
+        "package_sha": "5b22e4c252d18fc40ada2d50d686e0c9089699136f240ca146c72ac3e5fd5078",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "2689417ab8c2e17e3b4901cf7bfdaf94f7c7ba902d696896b3dab77092884d2c"
+      },
+      "A_PKM_MW19_ads_out_b0ddfffa59e4": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_ads_out",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_out_b0ddfffa59e4.npz",
+        "keys": 21,
+        "package_sha": "e25aab24e3ab12770869a25b08d2a019eb9bf6645425101ec53dce021774d70f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "3269fb2101c5ecba7e48f815a76ee335bb122ea70753986fb871cd6caa978d52"
+      },
+      "A_PKM_MW19_aim_idle_660c96b8e1d2": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_aim_idle",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_aim_idle_660c96b8e1d2.npz",
+        "keys": 181,
+        "package_sha": "5be981078699a1a67ca39be71e072b174e43a738bd6ad52fa7b117ba870a381a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e3172c106d425f6ff1cbac063d19ba5c28ca7f64eff404a0faf625e0c84648eb"
+      },
+      "A_PKM_MW19_bipod_in_f0806ccea565": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_bipod_in",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.75,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_in_f0806ccea565.npz",
+        "keys": 46,
+        "package_sha": "f2464491548927e7c1e9d389b20d1605dbe400f1d657b17a2e615e29a8bd6adf",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "6af15791a8868323d096632e7503697621de783043192703617b953a41e8bf0d"
+      },
+      "A_PKM_MW19_bipod_out_85b6b6c274a7": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_bipod_out",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.5833333134651184,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_out_85b6b6c274a7.npz",
+        "keys": 36,
+        "package_sha": "d470d26517bf3d51dec7e67fa0a98a732a9583903c35a699e95c0350a6b9836b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "0e65c4a331138af264882fe29ca09bd7569ea04fe99bee08e8784732afc29006"
+      },
+      "A_PKM_MW19_draw_a2f8fa695ab6": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_draw",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 1.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_a2f8fa695ab6.npz",
+        "keys": 107,
+        "package_sha": "dc1852319d9e9bd96c376bc706ca9a527c72dbbf2efb54be2980aec590213ee9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "dc3c83064cf235f3b49eac816d841c729c5cf2a53d2e4755733574e3a4a48da4"
+      },
+      "A_PKM_MW19_draw_first_0b0d06dcdae2": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_draw_first",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 3.200000047683716,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_first_0b0d06dcdae2.npz",
+        "keys": 193,
+        "package_sha": "86157f7becc9132b3c816a1586426f1562039593f6b26c5b6023dffd40bc3ef4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e145974ec063e3cc73619819574028136c85c8cd0bc599bc4ab594508f50b19f"
+      },
+      "A_PKM_MW19_fire_ads_82e0ff78e26a": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_fire_ads",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.8999999761581421,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_ads_82e0ff78e26a.npz",
+        "keys": 55,
+        "package_sha": "bd3fbea35972100a72b3303fba1ac77ef54179faf3502d8156906ae4bd7432e8",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "05375adc8dab6feeeddc41555eeae194356a30491d541506ddf788f7852bd4d6"
+      },
+      "A_PKM_MW19_fire_f5aea70fdc56": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_fire",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 1.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_f5aea70fdc56.npz",
+        "keys": 61,
+        "package_sha": "809fe2c346cbde84324ee49604eaf7522f0c2b4216021c500733c5bc6c649b0e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "f940c4abe86eb1652a9d76cdb4ae9d49f7b0a0176e56fa56ef2996d48a04e363"
+      },
+      "A_PKM_MW19_grip_angled_8971dc80b68e": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_angled",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_angled_8971dc80b68e.npz",
+        "keys": 2,
+        "package_sha": "dbd28d67c3f7205c5780f2837afcc7a596f3700b592db8a605eefeacef039214",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "d1fecc0b3ce57397fa1a47adf7776e70b90f11e25aa1023fa3e9427eb2ee54c1"
+      },
+      "A_PKM_MW19_grip_canted_02923d05c38c": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_canted",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_canted_02923d05c38c.npz",
+        "keys": 2,
+        "package_sha": "ec042fa3f5b6a2f917e37908a64479afb25c345b3e742aaf4f6cc406ecb01303",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ef63b04ea609c2709cea267e1617c37cd6d25de2e1ddb27aae1ec10d658b267e"
+      },
+      "A_PKM_MW19_grip_prism_4990f13f887e": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_prism",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_prism_4990f13f887e.npz",
+        "keys": 2,
+        "package_sha": "ece9473a259f7a8aa0a6d18af73e7a69252f2ed15a283187eabfecadb1610449",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "f2ed9b456c3beb414ebe33dc421719fec5a52d1b3eda47c935b7972d84852a4a"
+      },
+      "A_PKM_MW19_grip_vertical_c8753ebf2962": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_vertical",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_vertical_c8753ebf2962.npz",
+        "keys": 2,
+        "package_sha": "8d3dcbc153845d55826a9371884e33deb587f75d5fdd4969652524c4380875f6",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "617bf36856a0408a4dca8887c87c23359bb0a24663d4beb3e2299ff68d3b4301"
+      },
+      "A_PKM_MW19_holster_8558599dce12": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_holster",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 1.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_holster_8558599dce12.npz",
+        "keys": 61,
+        "package_sha": "896c89e8c9387143bda1d72f4da460135ba6d685c82c8d47f658146f4b023c3b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "86bdfdb310175c8f8dc1e79940988ef7f3de683091ec8f4b90232a2e506a2e9a"
+      },
+      "A_PKM_MW19_idle_9d5b7056971d": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_idle",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_idle_9d5b7056971d.npz",
+        "keys": 1541,
+        "package_sha": "60695af9c2ce4b1d691fa2eaee400d5fcdce8ec0e6eb46183ce1f79702bc9ebf",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "acb62699107aa4d004cffa147bc6a53d96a9bf28d0709339ed15d528b8560f3d"
+      },
+      "A_PKM_MW19_inspect_4e45ef351498": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/InspectReturnR1/Animations/A_PKM_MW19_inspect",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_4e45ef351498.npz",
+        "keys": 343,
+        "package_sha": "7c3e5869e227fa7596585b8bfae39408a1de72ba65468ee89a952af079403095",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e4df47ae0beb0422b5546daef875c1c1497fd978907db798b9e8cb964d9b2583"
+      },
+      "A_PKM_MW19_inspect_c10e51bb73bb": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_inspect",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 5.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_c10e51bb73bb.npz",
+        "keys": 343,
+        "package_sha": "405d3d8c4dd74b1961f22d868d3c65536f992e3ab2e1009a98dc1439ad044f84",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "c6ee3cbb89141c3d62421fe0895d1533226dbd18fda7a1ec1e6ee3c1b43cea15"
+      },
+      "A_PKM_MW19_jog_loop_dcbd30e9c694": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_jog_loop",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_loop_dcbd30e9c694.npz",
+        "keys": 145,
+        "package_sha": "76278457b9b1c372766e58ac5e4249b9049be3e61a5188d34c2531cf971a1e3b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "98fab115fffc0287553bf915810528a0ed990ad5ebaa3cc66b6950cfb207c5c0"
+      },
+      "A_PKM_MW19_jog_out_8320863718c7": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_jog_out",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.6000000238418579,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_out_8320863718c7.npz",
+        "keys": 37,
+        "package_sha": "f5f8840118eae636ab1f0c3e8fccbffe900dd30b0077990010110702bc7ee1a7",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "95ba94a7a852648f85c18fa80b8f3536fb1510ed61998277afc232eb737451c0"
+      },
+      "A_PKM_MW19_melee_hit_01_6549683be9bf": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_melee_hit_01",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_hit_01_6549683be9bf.npz",
+        "keys": 79,
+        "package_sha": "42e5bcee52d1f8f54363c571631efa309d379311c54c3068154f63e5f72db438",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "fadc3e5a702dd282288197619b5af91132709f8022a81b187d4ec9c33262b652"
+      },
+      "A_PKM_MW19_melee_miss_01_433912cb555c": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_melee_miss_01",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_miss_01_433912cb555c.npz",
+        "keys": 79,
+        "package_sha": "245acef140dfc5256331185cd2a0c30e447552a3344adee19416ed357855eab9",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "fadc3e5a702dd282288197619b5af91132709f8022a81b187d4ec9c33262b652"
+      },
+      "A_PKM_MW19_reload_6e0497d2cad0": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_reload",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 8.449999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_6e0497d2cad0.npz",
+        "keys": 508,
+        "package_sha": "54e7d2a028a15d29a76e5119ca6dd3edbeeb37278fb09ad0c86b8f71d04d543b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "9c0b362d1bafb40a55d1838b7c1b976d1db9b7f98e070cecc27acd62b7103f27"
+      },
+      "A_PKM_MW19_reload_9e87e80368a0": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 9.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_9e87e80368a0.npz",
+        "keys": 583,
+        "package_sha": "2dcd0150179bcb1c350e3ea890f33c581dc07812851faf8c7259102749906d68",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "e1aa05e13dc64d5ffc4641169170977ac6e9bedb66f8182312ffadd7b0e546ab"
+      },
+      "A_PKM_MW19_reload_empty_145ee0e82321": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload_empty",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 9.699999809265137,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_145ee0e82321.npz",
+        "keys": 583,
+        "package_sha": "e8afa2873d523221dbf4e09116faf91fe8e967f88748136d4fe252a5d77e5780",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ef68eeadbfd8fa54e10d343bc12021fb948c375a4954f35ae5f14d89c7ca3e70"
+      },
+      "A_PKM_MW19_reload_empty_d884682fbd63": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_reload_empty",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 7.550000190734863,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_d884682fbd63.npz",
+        "keys": 454,
+        "package_sha": "667b6a05446fb3c98c59f08b99c9e9824df1ae0bcdf86f9abd897e23cba121f5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "00c153011b00a49db2b82c7200179ea46fb34315758424ef3c76a0d6f0c490cd"
+      },
+      "A_PKM_MW19_sprint_in_6faeda037696": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_in",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_in_6faeda037696.npz",
+        "keys": 21,
+        "package_sha": "e64d487ee97775a060e691a132b1149016c48ea742de5a388f5351bf326c51cd",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "1bd2bcacbb3d5b63e62817b05b40d56405243984bccf93354e25eaa8f29cfc36"
+      },
+      "A_PKM_MW19_sprint_loop_ee6cbf585bc1": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_loop",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_loop_ee6cbf585bc1.npz",
+        "keys": 129,
+        "package_sha": "c148f77442503810aa49563b1dd5ea000cabcebefd565f2da9bbb3a6b4ce48ea",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "debd36764bf4fa785daebdc2b2419c6f4c00137dfc919a4cfd2e916b7f8ebb09"
+      },
+      "A_PKM_MW19_sprint_out_c516b8f3ca4b": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_out",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_out_c516b8f3ca4b.npz",
+        "keys": 21,
+        "package_sha": "4e8e2a06f47178a9484e54b202d0a08e428c44f10be2a79cb780bf3fb60ac409",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "a6535594f21b08ae7bd044bb73dc33f2a14e99e4d333a0af467444bd338fecdf"
+      },
+      "A_PKM_MW19_super_sprint_in_8061fafc74b5": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_in",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_in_8061fafc74b5.npz",
+        "keys": 21,
+        "package_sha": "fb2fe9d46917b13d8df379e55b349882e10cf2705cc43f78e27bd51470099ef3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "b0e2987a3be835a7bac7f9d9de2c92f08953510ca75353382e6aae0ac1560d94"
+      },
+      "A_PKM_MW19_super_sprint_loop_66deb2e01cf4": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_loop",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 2.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_loop_66deb2e01cf4.npz",
+        "keys": 121,
+        "package_sha": "108d4b520ae6ba51a931405e50e06dc6a8968f414892198bb9624369981a4b49",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "19f1b2d66943894a0ee5c57aa732d2bb65edbe940685ad3eed28bb355e061e3b"
+      },
+      "A_PKM_MW19_super_sprint_out_8ef352ef8801": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_out",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_out_8ef352ef8801.npz",
+        "keys": 21,
+        "package_sha": "968c2422249be8854727e6768cc6133df549a4b1506a3e470aa39b1054d1ce8a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "ba9a17a9c8898ae3471aae06632401dd9ded50c5d0433b63d99979f5ac48dc65"
+      },
+      "A_PKM_MW19_walk_loop_6a79656374ba": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_walk_loop",
+        "body": "SK_PKM_Manny_Modular_2fcf3944d268",
+        "bones": 250,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_walk_loop_6a79656374ba.npz",
+        "keys": 225,
+        "package_sha": "2115e4041afaf69ca6d520cb3bc3db3b598efc185493266d1caa156f7818cf2b",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/PKMLowpoly20260922/SK_PKM_Manny_Skeleton.SK_PKM_Manny_Skeleton",
+        "track_names": [],
+        "pose": "d8ce1729bb0ccbddcbbec6ec37ccc203c167f6bd207c5a5b40c62c6885c96999"
+      }
+    },
+    "waves": {
+      "S_PKM_BeltLift_c41e46879f95": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BeltLift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltLift_c41e46879f95.wav",
+        "package_sha": "ccca6a6283cd9e2c59d6085d208bd047a82343b30c700a87c6884be59ea3cee0",
+        "sha": "2867400e3cd5093c32b008552e4c91c7492167bfa587e5b73187ed2ce008c2c8"
+      },
+      "S_PKM_BeltSeat_9cc176526071": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BeltSeat",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltSeat_9cc176526071.wav",
+        "package_sha": "78978eefd5ff200edf99157a845dad9b387cfe0060c1faec88c064ece945b8da",
+        "sha": "d9731bc34de0e79f206c1a201026188dbdaccd976052f872f7a24ccdf438330e"
+      },
+      "S_PKM_BoxInsert_a3ca9c6a0632": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BoxInsert",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxInsert_a3ca9c6a0632.wav",
+        "package_sha": "740ba06b9849e0e3e0e56853971ea9b020eb86d2dd231a96e92e0e26ba468e03",
+        "sha": "791b24ad858cd75a824036143cd1356852f46bf1096d701a23998006c6678f51"
+      },
+      "S_PKM_BoxOut_ae7bd83fed5a": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BoxOut",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxOut_ae7bd83fed5a.wav",
+        "package_sha": "aa8d02b422bb76ccbc4066f8ff183babd1a95a7c84b14e664efebc5edd62a8e2",
+        "sha": "2b99da0a183bf9aca8c20a3f17d841d8d86d22b09f1ce217eb6137700a0a2ffc"
+      },
+      "S_PKM_ChargeFrontStop_00a31e59fd6e": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargeFrontStop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeFrontStop_00a31e59fd6e.wav",
+        "package_sha": "d3dcfa251a6acfb05cc983260a3d1f76be6a2a5a455e3577f09e78c0c60a27b9",
+        "sha": "68f2aa56ad9650f0f3eb293d202f7faefb06d5c6d035b767b90b4d210aad994d"
+      },
+      "S_PKM_ChargePullMove_766d82815d4e": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargePullMove",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePullMove_766d82815d4e.wav",
+        "package_sha": "0331c4f4f97b66886f736d44deb8ad20987afbf53bad416a74fc2290341405d1",
+        "sha": "901389ffe116a33dc1c71d95d9d5a3aca598e7e5cb737bd0b3b9e755d97acc0a"
+      },
+      "S_PKM_ChargePull_8fb3385bbafd": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_ChargePull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePull_8fb3385bbafd.wav",
+        "package_sha": "21cbf3317ae214ec823ad4edac55af23c47d7e447ff81fff164ad7d46605b311",
+        "sha": "ee49fe6b8d5e78dfdaf4846d65622a05143580169dd9835662a37523fb02d0fd"
+      },
+      "S_PKM_ChargePushMove_d8e709583bac": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargePushMove",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePushMove_d8e709583bac.wav",
+        "package_sha": "53289c7c1e2695a7839d686db2743119ab22303abf87274bfe111ddbc084e029",
+        "sha": "9250219705b8670ba8517ccff9f89fbcb985bd74ab7486a92abbd6fd8de35280"
+      },
+      "S_PKM_ChargeRearStop_5865380fbb15": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargeRearStop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRearStop_5865380fbb15.wav",
+        "package_sha": "1e1b635b78b2342f206ae019f394171b0c860a6e75c30710b6eb8b0b73832085",
+        "sha": "13a7332e7f5cd527bcafb7e8463fb2301ab4beaba45c9e91391a73c02b5df0de"
+      },
+      "S_PKM_ChargeRelease_90b9a230032a": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_ChargeRelease",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRelease_90b9a230032a.wav",
+        "package_sha": "4259f24d6028374b8b530afabb36489102126d34e2ed54e442e58ff6153bf1da",
+        "sha": "8408c3d656208e6dd901b4f49cb847664473f180abec26fd2d48fe63e29ab609"
+      },
+      "S_PKM_CoverClose_5930ce1e7e84": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_CoverClose",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverClose_5930ce1e7e84.wav",
+        "package_sha": "586b6ed625e26d547c8c393087dfbef2dc5f2e8e82710f830bb91008acf56a90",
+        "sha": "ed43de490a6c96c7af5b379b683c5e75b668de40d14bcd877e6a9dc83057263d"
+      },
+      "S_PKM_CoverOpen_39de4d67a53a": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_CoverOpen",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverOpen_39de4d67a53a.wav",
+        "package_sha": "d03732d1d178e0b67caeb68b1816eb01ca4adcbb8cb631ac08fa91bd402db413",
+        "sha": "e6e84c7938f0db1d2b1781ee5f9d13d759ba254ba8c6bb12419f97524361d39d"
+      },
+      "S_PKM_Fire_05a9aa50c64e": {
+        "asset": "/Game/Weapons/PKMLowpoly20260922/Audio/S_PKM_Fire",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_Fire_05a9aa50c64e.wav",
+        "package_sha": "8ae42e7cfdf05e1a81543c8971995a5b520a40365b00537a3fc293cb5c716066",
+        "sha": "f6b3c072db7b689ac8bef7dd67ba2c673de13753664ac288bf70fdd15015b4ad"
+      },
+      "S_PKM_MW19_Fire_01_e5b482a5c3c7": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_01_e5b482a5c3c7.wav",
+        "package_sha": "2e31e019d36534aa38b292a709210e92e3a3008ecd5a4646783b95c88f5e2ff6",
+        "sha": "7761cc637b3bc130be61d9919cd8129f825859a55f9907e53d284c64fe47903c"
+      },
+      "S_PKM_MW19_Fire_02_7d3901e9bdea": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_02_7d3901e9bdea.wav",
+        "package_sha": "67b70c7c630e1cad4fd145a3203f934ee2b644145cead4d13d7bd159706fc6fd",
+        "sha": "67dbb01209a98681e098a52107c4d6d3f1c83c067cd17ef159e7cc9f15a5651f"
+      },
+      "S_PKM_MW19_Fire_03_f9586f411173": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_03_f9586f411173.wav",
+        "package_sha": "9e178a960ebf65349d76417c463e59061105f160ac4ae25aa63baef556f72efd",
+        "sha": "40fe2f93657ba7d00f654093904778bf5444425d0b71c14e7de673e1162dfb97"
+      },
+      "S_PKM_MW19_Fire_04_cf18d3e936b3": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_04_cf18d3e936b3.wav",
+        "package_sha": "2a7c78b13b4a20c8089c5df75e4055da6b0a972f3c7c58000a36bed6520a433e",
+        "sha": "4ea7ac6a12d1eb17c77bedce789a782ea24156a96c74c7598805f205d3464ce7"
+      },
+      "S_PKM_MW19_MW_Melee_Flesh_Heavy_0dacafce04a2": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_MW_Melee_Flesh_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Flesh_Heavy_0dacafce04a2.wav",
+        "package_sha": "d62acf62196d440979fee3229555369b7e66d8a627bdfc86cd0215029f7c82e8",
+        "sha": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5"
+      },
+      "S_PKM_MW19_MW_Melee_Miss_Heavy_6a15ae892b1a": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_MW_Melee_Miss_Heavy",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Miss_Heavy_6a15ae892b1a.wav",
+        "package_sha": "5e76b10ed8a05abd766364705e56755af7211f046381972dc1efb204ab76eb4c",
+        "sha": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649"
+      },
+      "S_PKM_MW19_Suppressed_01_31e621af2f5d": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_01_31e621af2f5d.wav",
+        "package_sha": "80eda7dbeed76c07af489eae65b1bdcfcc77470b863c719940c27612f4b9008a",
+        "sha": "3e7a04906733606dc749f246e972ca24c78fbc75673749967251798f3e5d71a6"
+      },
+      "S_PKM_MW19_Suppressed_02_4daa98a1244c": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_02_4daa98a1244c.wav",
+        "package_sha": "1c5c3de5dd819cb1e265d71510f6d170e6dd38ce25660da025981e9454d3f436",
+        "sha": "a3607a327d41009871d3757c6f83923bef244f229995e122380e1cc478fc8f62"
+      },
+      "S_PKM_MW19_Suppressed_03_cc75d2cc5eda": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_03_cc75d2cc5eda.wav",
+        "package_sha": "f4b4316a27c67a3ff1f5854278862ce4f7702d98bb039e3b987de4fab536c2e0",
+        "sha": "32bf04c40b0e331e791cf7694db458d09b6a464264f9fcea9e78c2cc07000b28"
+      },
+      "S_PKM_MW19_Suppressed_04_a46f15830c8e": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_04_a46f15830c8e.wav",
+        "package_sha": "a5d3313c58415c05e4466b628b0cad4957abfa8d45e998278ffd93928e9b1a57",
+        "sha": "898bfa47b98d967af1db0427f9a06f193d0be592a6ee3d47ca8632009641c4bb"
+      },
+      "S_PKM_MW19_ads_down_207c5d974f82": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_down_207c5d974f82.wav",
+        "package_sha": "7f02eaa6cbc1d13ccd8e6969ac34b689a8647b18b4ec974e9e8f548f16515d74",
+        "sha": "ef0b900aecdedef7ef879302ddde248e22dae90796e2490cadd7387e05a9c5f0"
+      },
+      "S_PKM_MW19_ads_up_cc3c9ab18436": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_up_cc3c9ab18436.wav",
+        "package_sha": "a922ea8f49522eae5accd8178f75b1dc7459e80aae21d6ff84ce5902b26b7a01",
+        "sha": "0ab95203f51432b157306c9f34fed76e26cb8151a025562b93e0b49b0dd6cedf"
+      },
+      "S_PKM_MW19_drop_e3a1f2e95d66": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_drop",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_drop_e3a1f2e95d66.wav",
+        "package_sha": "eebde6f4574927cd43c00ceadfe9c1a1b741fe6ff024008e6e7675262b7446d8",
+        "sha": "a682ca6bbdd454275716f7f4bd0c7117206229f5efa03d23fcfb15238b791fbf"
+      },
+      "S_PKM_MW19_inspect_01_7ba32e98baac": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_01_7ba32e98baac.wav",
+        "package_sha": "bae0dcefe3d9d2cc8f7161bc61bc366d37a8311bb4721a0ab675c02e735d59df",
+        "sha": "666524e246a17515fd7ad3128ff107307e8672831aabb3a23614927d9e246864"
+      },
+      "S_PKM_MW19_inspect_02_0d426b72ebfa": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_02_0d426b72ebfa.wav",
+        "package_sha": "b4a8603edf476da69b06aab5441b2c60888a81df6da3dc3c2ae5e26be761e0cb",
+        "sha": "a1c1fa18af0968ee3d682474d03a8f1fd5396606cc4a50cc806bf7f610314ff7"
+      },
+      "S_PKM_MW19_inspect_03_705143060826": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_03_705143060826.wav",
+        "package_sha": "49a6c7a8ec32207875c923bff26d9a57021e44143f8b82e25e32d39e7e0e147c",
+        "sha": "79e472c70bda02e61a99cf80c987715915db3de6d9c11dcd2a726ce06060738c"
+      },
+      "S_PKM_MW19_raise_69cbe456b81f": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_69cbe456b81f.wav",
+        "package_sha": "46a6472917e52e819185bdb3f23a90e23e141c2293497c3b9e88bafd0dfffb8a",
+        "sha": "1a9db09c75143e8e087ebea4e60b71cfbdb40343fcf621cbd2b42a15ecd9bf72"
+      },
+      "S_PKM_MW19_raise_first_charge_3418c97a82ce": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_charge_3418c97a82ce.wav",
+        "package_sha": "aa19e678d984abfe0fd6e63272ecc7042f5cb0cee77e3d2f7b5cf7d16d39cdc5",
+        "sha": "1f5a30d055c759f0e570e195c1aeaec45bb99b5ca68c6c5eb0f3acf23469cbe0"
+      },
+      "S_PKM_MW19_raise_first_end_7f5ca77c9e39": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_end_7f5ca77c9e39.wav",
+        "package_sha": "d1912f9344243cc799ee5def2627ce2fdcfb0723817a3de2048203804d3956b8",
+        "sha": "26d4a93b6f36e4a530d4f819b4add2ee2c966f2d83582738e3acc36350737272"
+      },
+      "S_PKM_MW19_raise_first_handle_e66b6d635482": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_handle",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_handle_e66b6d635482.wav",
+        "package_sha": "2ba5746b9189015339f475696bd1f993b8cfb5c281659ae1ee53ed58de69148e",
+        "sha": "d7013866f3cb1546c4c3d81cc1bc8fc43a20433535f94aba716e409fa7b450b0"
+      },
+      "S_PKM_MW19_raise_first_lift_6b0fbe2149a3": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_lift",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_lift_6b0fbe2149a3.wav",
+        "package_sha": "3ff5fda81730f19fcf6338e986edb8dc5ec83742e78fddc0f8f25f763cabe6fc",
+        "sha": "ea232b9fb0300d658d22e90803669caed293061ba6b064283e5f71d2b427e664"
+      },
+      "S_PKM_MW19_raise_first_rattle_03df3c87bb1f": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_rattle",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_rattle_03df3c87bb1f.wav",
+        "package_sha": "bd36ff9482065564c98613de4a2a8c22f709311ed115c6fce8d3c480b06aa8f1",
+        "sha": "0c8ccc0466633971d3e29c9f1149b51cc8688bffcb6e81c8eed15edd0887cd54"
+      },
+      "S_PKM_MW19_reload_empty_fast_charge_105d460206e7": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_105d460206e7.wav",
+        "package_sha": "5acb949880200ab8287668ce611f27aec6cad785e6c7df10daf50eb08257a2b7",
+        "sha": "d02d8aea46e8cba2086fb0db20fa6e9e4a14d8314afef79ea458743f8b5152df"
+      },
+      "S_PKM_MW19_reload_empty_fast_charge_ebf3638e2d4e": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_ebf3638e2d4e.wav",
+        "package_sha": "05eb67cc6053ac321fcfb0a37091404da69fc4e42abca6bc1809ef6199bb24d7",
+        "sha": "6a550670adc91da5ea54fc5153873ff35bb0d5cfe75ad76000313f2c49240aca"
+      },
+      "S_PKM_MW19_reload_empty_fast_end_2509293e53ef": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_end_2509293e53ef.wav",
+        "package_sha": "744b88c995b0d8686f381ecca38a0d121e7df3768a9024e6f4c3b008d1a83601",
+        "sha": "b1522be6474cd8120b2e1eb2c51f0c80e6ee4938cb6d84f85d7b9a3c3b553c16"
+      },
+      "S_PKM_MW19_reload_empty_fast_load_charge_3903d37008ac": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_load_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_3903d37008ac.wav",
+        "package_sha": "a3caf5dab79b53885dcc3d078b7811ab82b11794978372606d356497dd023aa0",
+        "sha": "53bf621a9bc80fd99bb14c6eb37827db1841e1a40716c814e0d66b393f167ecc"
+      },
+      "S_PKM_MW19_reload_empty_fast_load_charge_8b4cc0b6d80b": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_load_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_8b4cc0b6d80b.wav",
+        "package_sha": "4f5d8972b7afdba643df3134ce8438368a7bc22ab2f7da77b9bab296305f2f0c",
+        "sha": "b061b263d175c2ad189bf70ed03fb8afb95c202b6ddd3f02efc04f60ef4bda35"
+      },
+      "S_PKM_MW19_reload_empty_fast_raise_d71ddebd7eb2": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_raise_d71ddebd7eb2.wav",
+        "package_sha": "a817af5c8497e103ca2af1418a54f87510edf9eda8bfbeda03b4ff02f7665088",
+        "sha": "cdeda0ee424ef827d8b44015a439299ac65be7854da9ea797370aea003c502f8"
+      },
+      "S_PKM_MW19_reload_fast_charge_066ca9d8e155": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_066ca9d8e155.wav",
+        "package_sha": "89b8d1e2b0f8784a6b1ef39147d42d69b43b2207e98e8ddacecd721c7bda2c21",
+        "sha": "51801e1281ab8eb2ac94fc0e1b74cab6d32eb3428a9e4033ef63ce7462316396"
+      },
+      "S_PKM_MW19_reload_fast_charge_bd56020a4a2c": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_bd56020a4a2c.wav",
+        "package_sha": "58e8c0df776b2c754d6265cff2898f1c365a18f0c9db7adbe8c92cb9fdb36535",
+        "sha": "212f70801bea198b4d78138690051e61c6cee62f0148f39e94e384077a4699d6"
+      },
+      "S_PKM_MW19_reload_fast_end_d94272ae4c12": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_end_d94272ae4c12.wav",
+        "package_sha": "9dc136f8f9a9e579c2e342e4ed123c490f605f649e7d81c1cb5dcb1b5d590300",
+        "sha": "c4c18932f3bea6213af7ddcb79be47beb7a2719d68fdf5262f93eb342583db3a"
+      },
+      "S_PKM_MW19_reload_fast_load_charge_78bf12abeaa6": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_load_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_78bf12abeaa6.wav",
+        "package_sha": "bef6881f98f980139fde6695378ec4435f68e0b64daea9b17d3b9afdb6fe25a8",
+        "sha": "f295cadadef769beecd56bf8f0ac86b6eb3c38c26a131b244e223b3c21f0fee0"
+      },
+      "S_PKM_MW19_reload_fast_load_charge_b577faa896e2": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_load_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_b577faa896e2.wav",
+        "package_sha": "1a75d13820428b4774647090a2114b1fe9de43729b1e18839766fb8aff4591bf",
+        "sha": "e262a2ca35dedc6d4122cc53396f1e36caf0c640d2190f1f8b1121a0205f64ef"
+      },
+      "S_PKM_MW19_reload_fast_raise_5afeaada2876": {
+        "asset": "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_raise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_raise_5afeaada2876.wav",
+        "package_sha": "a87889d97932efcc121361cc15bc4229198fea0c000076aebe02438de464f21f",
+        "sha": "0799174efcd4e56d9e1dfa0950dc3b1ac1c034a7fe8cb18ec52d14a27f53a0cd"
+      }
+    },
+    "icons": {
+      "ue_pkm_lowpoly": "FData/Content/ColdSteelData/Icons/ue_pkm_lowpoly.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 819,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "700813e3083c7bedb1d0a403c542a0b77089361a47b5ef57966468914af97b4e"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_pkm_lowpoly",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ]
+      ],
+      "gun": "PKM",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂托握",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "lmg_stability_foregrip",
+          "label": "机枪稳固握把",
+          "package": "/Game/Weapons/LMGStabilityGrip20261111/SM_PKM_StabilityGrip",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "underbarrel",
+          "source": "lmg_options"
+        },
+        {
+          "id": "false",
+          "label": "无脚架",
+          "requires": [],
+          "rule": "PKMBipodComponent.cpp",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "pkm_bipod",
+          "label": "战术双脚架",
+          "requires": [],
+          "rule": "PKMBipodComponent.cpp",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂机械瞄具",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "pso1_4x",
+          "label": "PSO-1 四倍瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "optic",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂枪口",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "true",
+          "label": "消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_suppressor",
+          "label": "战术消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "brake",
+          "label": "枪口制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "titanium_brake",
+          "label": "竞赛制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "multi_caliber_suppressor",
+          "label": "多口径消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "vex_30m_heavy",
+          "label": "重型VEX消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "PKM 原厂枪托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "PKMAttachments.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "PKM 原厂后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "phantom_reargrip",
+          "label": "镂空轻型握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "stable_antislip_reargrip",
+          "label": "稳固防滑后握",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "balanced_reargrip",
+          "label": "均衡后握把",
+          "requires": [],
+          "rule": "RearGripStandardSRGI1.cpp",
+          "slot": "reargrip",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术设备",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "无战术设备",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_1",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_1",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_1",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_2",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_2",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_2",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "OppositeTacticalMount / PKM pivot (-0.003824,0,6.985) cm",
+          "hosts": [
+            "PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular"
+          ],
+          "requires": [],
+          "side": 2
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/LMGStabilityGrip20261111/SM_PKM_StabilityGrip": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "af556553623a34b2f80c211d82bcaaff822c151894008454ec3e42611efaaf2a"
+      },
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_1": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "3b22bdcc9ce18f844963f100776d31ef849023187e5eb4ff169f7a0707b17ee8"
+      },
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_PKM_2": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "d02b83ff7aaff6e5b6536d25d78bb66fc614a0279516eb350ef2039cbc91214f"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_1": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "c0eb5fc559a0e45139f3e46b68994e4f3138eb0da314f9e83c03cce5ac538066"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_PKM_2": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "aadc28a525aad6d6eb92cf87d85ec162fc086a5357d72447ac036f1f7be3323d"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_1": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "c73ba2f45891f202c9708433d42fe1f84c89092431cb5d30bdcf653a75989869"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_PKM_2": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "e87686fdf0c77481fe63d7a7d431a9b43669bfe91d369cf813e2ce2b202a1c35"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_1": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "89f904b5bddde38ac545d9687bba091a0671e1abddd67e79afd410f843462491"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_PKM_2": {
+        "consumers": [
+          "MG02"
+        ],
+        "sha256": "357b6990d2a9afc2acee840ceda7df61ef0ffeb4749fb2521952d79f594e52ef"
+      }
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Hosts/SK_PKM_Manny_Modular_2fcf3944d268.fbx": "f9267af3a5aaff9ad7118daebe6fb075b6d5e7b079fc8ab4042164e907cd50e0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_4c5e33ca1b8d.fbx": "3b9ef6507886884444ecce507ccdbbb9424971ad5b4f0699b4edd8b840b31bd7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_Base_4ebc9ad1ad7f.fbx": "1a71d84a49f56d3cac3419b0d026a0a0a3c70c273bdb6da76f9df426020554e5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegA_65d628a7348d.fbx": "cde84c4d68fc9117e1e11805d7da218726a62b967e975cb741632a9010a8b207",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegB_2c04206d86fb.fbx": "751b5ae0032033acbe6ebe7d67408b9e2841cad08b1b159067ac06b3bace667a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_angled_45b9e529e577.fbx": "0da6ca9f5755def90f1ad7e1d977e91c8fd7cbfab6e8ff4ccf1a70a4e95629c6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_balanced_reargrip_08ca85b23474.fbx": "6d532468f690701615957fb389bcd5c55b005d388c5f05d38af4a2603ff3c03e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_brake_fd357cd43fc9.fbx": "b8330554cb87a0ecc91b9f9c0a79118e1c8c6b7233a60bcc2ec97fa5c57945dd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_canted_a059c0db0608.fbx": "48b59739c02a48c6aea67946503e6558b69d9b9177d5ed50824564f6a87ecc61",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_core_stock_32a596995bee.fbx": "be1d5017d9061f57e77b96aab623dd639aae92084c6824035b4f0d90d2ce0348",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_flashlight_bf550dbb025a.fbx": "ed8c93fbb323f066dc8c1f43ab4753e09e3c77101fea571f0689d43240490f17",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_holographic_c860055cd0ae.fbx": "64d6746825f6f7a8234454cedb5a84d050394392156f55bc94a499e23fa4f642",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_laser_b93884a2af28.fbx": "e8093bf33734f78654066487386147606d1a2112702448213783414351c86f21",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_1_6x_a868b31608ad.fbx": "4a97b4af2dad11a10b931e6839c5649a06ed923f71d3668c6ecc8773ee9cd846",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_ring_63c14c1db2d7.fbx": "0dac6345008b1302fe7f3035118f329885a5c9e8c490ec3bf07c9d5b28508dae",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_5c0814c52983.fbx": "66e51753a4e48667cd60a5348d5db38d5cc77067709928c25ad9723daa87358a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_f118b8a0561d.fbx": "312b976a67345403402a11f67970a272efd4283ee77b5fb6d83a5613a053884f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_panoramic_red_dot_2fc4101783bd.fbx": "c37ff07d8a1b65832e165e7be7c9ec502889d0b8f9b6660bc06bde7c396481af",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_phantom_reargrip_84b1928ed135.fbx": "e3a325245f8bf947c03b80baa1bad6d7b8dfdc35d606266b783600d1cee38b4d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_8ae9dfd5ace4.fbx": "cfb5afe3ffbaa162c038caf8bee86596276a89ec23b109d60c5070f9272de534",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_scope_2x_fac4372c3888.fbx": "d5f47a6b856bff6288caeb3344b4c9facbaa1964bd214b1f31c68f50b070f7c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_qr_performance_ddb2e6e8952b.fbx": "06c77e6bf9a71f9fe7b6a157eb955e9e883c15ccdd72702bc636ae9b5ad7d2c2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_skeleton_9aa08db803b9.fbx": "91e8007b08d242b1389d9155b294efd53783af966f9209ed911b2e5d55478ceb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_stable_antislip_reargrip_1aaa5dbe12c0.fbx": "a52713ef70925a2d4d751f6e6dbead8ccbde9e0d499ed44e034943166e44975b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_suppressor_45cf7159be3b.fbx": "815dc36d62e8a9f4cb8d4b23e9d7e9699f879d6cb670af20dc4815c002abe207",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_suppressor_95245c8d976f.fbx": "e8714c6b0ab827298833d506a7bd806a3a18b660a597525e12b0f3c865ecae67",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_telescopic_3134b7fce2fc.fbx": "21057d8643b38b7bcfdd9bd6871d435c8c4ea3ed4bda7c0e7f87c6056b978af6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_vertical_d7c2c55628dc.fbx": "89436d309e000b8959860a0a3bfce37f4bed7aa08f1dfd8f83a698119fa4bfed",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_titanium_brake_eaee27d201a5.fbx": "1277fb0ff1ebf0823b7fd9670ddd6e7dc520745e64df316ff5f3f1d47942db65",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_vertical_533e1b3f058c.fbx": "217e5f21f50e39d0027653bfb3ef5585f4129140c1c16136ffcd9caf25244f53",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltLift_c41e46879f95.wav": "2867400e3cd5093c32b008552e4c91c7492167bfa587e5b73187ed2ce008c2c8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltSeat_9cc176526071.wav": "d9731bc34de0e79f206c1a201026188dbdaccd976052f872f7a24ccdf438330e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxInsert_a3ca9c6a0632.wav": "791b24ad858cd75a824036143cd1356852f46bf1096d701a23998006c6678f51",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxOut_ae7bd83fed5a.wav": "2b99da0a183bf9aca8c20a3f17d841d8d86d22b09f1ce217eb6137700a0a2ffc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeFrontStop_00a31e59fd6e.wav": "68f2aa56ad9650f0f3eb293d202f7faefb06d5c6d035b767b90b4d210aad994d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePullMove_766d82815d4e.wav": "901389ffe116a33dc1c71d95d9d5a3aca598e7e5cb737bd0b3b9e755d97acc0a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePull_8fb3385bbafd.wav": "ee49fe6b8d5e78dfdaf4846d65622a05143580169dd9835662a37523fb02d0fd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePushMove_d8e709583bac.wav": "9250219705b8670ba8517ccff9f89fbcb985bd74ab7486a92abbd6fd8de35280",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRearStop_5865380fbb15.wav": "13a7332e7f5cd527bcafb7e8463fb2301ab4beaba45c9e91391a73c02b5df0de",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRelease_90b9a230032a.wav": "8408c3d656208e6dd901b4f49cb847664473f180abec26fd2d48fe63e29ab609",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverClose_5930ce1e7e84.wav": "ed43de490a6c96c7af5b379b683c5e75b668de40d14bcd877e6a9dc83057263d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverOpen_39de4d67a53a.wav": "e6e84c7938f0db1d2b1781ee5f9d13d759ba254ba8c6bb12419f97524361d39d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_Fire_05a9aa50c64e.wav": "f6b3c072db7b689ac8bef7dd67ba2c673de13753664ac288bf70fdd15015b4ad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_01_e5b482a5c3c7.wav": "7761cc637b3bc130be61d9919cd8129f825859a55f9907e53d284c64fe47903c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_02_7d3901e9bdea.wav": "67dbb01209a98681e098a52107c4d6d3f1c83c067cd17ef159e7cc9f15a5651f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_03_f9586f411173.wav": "40fe2f93657ba7d00f654093904778bf5444425d0b71c14e7de673e1162dfb97",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_04_cf18d3e936b3.wav": "4ea7ac6a12d1eb17c77bedce789a782ea24156a96c74c7598805f205d3464ce7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Flesh_Heavy_0dacafce04a2.wav": "0f15d92d9960e08ec6b9332913a13315c2c4660367e1560f21164c754b0df5c5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Miss_Heavy_6a15ae892b1a.wav": "9285cf2e10b78fa71a22f0229bdf2aa164194e879569112e86331bdd9264d649",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_01_31e621af2f5d.wav": "3e7a04906733606dc749f246e972ca24c78fbc75673749967251798f3e5d71a6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_02_4daa98a1244c.wav": "a3607a327d41009871d3757c6f83923bef244f229995e122380e1cc478fc8f62",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_03_cc75d2cc5eda.wav": "32bf04c40b0e331e791cf7694db458d09b6a464264f9fcea9e78c2cc07000b28",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_04_a46f15830c8e.wav": "898bfa47b98d967af1db0427f9a06f193d0be592a6ee3d47ca8632009641c4bb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_down_207c5d974f82.wav": "ef0b900aecdedef7ef879302ddde248e22dae90796e2490cadd7387e05a9c5f0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_up_cc3c9ab18436.wav": "0ab95203f51432b157306c9f34fed76e26cb8151a025562b93e0b49b0dd6cedf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_drop_e3a1f2e95d66.wav": "a682ca6bbdd454275716f7f4bd0c7117206229f5efa03d23fcfb15238b791fbf",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_01_7ba32e98baac.wav": "666524e246a17515fd7ad3128ff107307e8672831aabb3a23614927d9e246864",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_02_0d426b72ebfa.wav": "a1c1fa18af0968ee3d682474d03a8f1fd5396606cc4a50cc806bf7f610314ff7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_03_705143060826.wav": "79e472c70bda02e61a99cf80c987715915db3de6d9c11dcd2a726ce06060738c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_69cbe456b81f.wav": "1a9db09c75143e8e087ebea4e60b71cfbdb40343fcf621cbd2b42a15ecd9bf72",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_charge_3418c97a82ce.wav": "1f5a30d055c759f0e570e195c1aeaec45bb99b5ca68c6c5eb0f3acf23469cbe0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_end_7f5ca77c9e39.wav": "26d4a93b6f36e4a530d4f819b4add2ee2c966f2d83582738e3acc36350737272",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_handle_e66b6d635482.wav": "d7013866f3cb1546c4c3d81cc1bc8fc43a20433535f94aba716e409fa7b450b0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_lift_6b0fbe2149a3.wav": "ea232b9fb0300d658d22e90803669caed293061ba6b064283e5f71d2b427e664",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_rattle_03df3c87bb1f.wav": "0c8ccc0466633971d3e29c9f1149b51cc8688bffcb6e81c8eed15edd0887cd54",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_105d460206e7.wav": "d02d8aea46e8cba2086fb0db20fa6e9e4a14d8314afef79ea458743f8b5152df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_ebf3638e2d4e.wav": "6a550670adc91da5ea54fc5153873ff35bb0d5cfe75ad76000313f2c49240aca",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_end_2509293e53ef.wav": "b1522be6474cd8120b2e1eb2c51f0c80e6ee4938cb6d84f85d7b9a3c3b553c16",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_3903d37008ac.wav": "53bf621a9bc80fd99bb14c6eb37827db1841e1a40716c814e0d66b393f167ecc",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_8b4cc0b6d80b.wav": "b061b263d175c2ad189bf70ed03fb8afb95c202b6ddd3f02efc04f60ef4bda35",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_raise_d71ddebd7eb2.wav": "cdeda0ee424ef827d8b44015a439299ac65be7854da9ea797370aea003c502f8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_066ca9d8e155.wav": "51801e1281ab8eb2ac94fc0e1b74cab6d32eb3428a9e4033ef63ce7462316396",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_bd56020a4a2c.wav": "212f70801bea198b4d78138690051e61c6cee62f0148f39e94e384077a4699d6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_end_d94272ae4c12.wav": "c4c18932f3bea6213af7ddcb79be47beb7a2719d68fdf5262f93eb342583db3a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_78bf12abeaa6.wav": "f295cadadef769beecd56bf8f0ac86b6eb3c38c26a131b244e223b3c21f0fee0",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_b577faa896e2.wav": "e262a2ca35dedc6d4122cc53396f1e36caf0c640d2190f1f8b1121a0205f64ef",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_raise_5afeaada2876.wav": "0799174efcd4e56d9e1dfa0950dc3b1ac1c034a7fe8cb18ec52d14a27f53a0cd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_in_0f32a5726f0a.npz": "b9fee9fba9e05df9060a55a6aac01ff5c8e0eebba32ad9575660cf30abbf5bb2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_out_b0ddfffa59e4.npz": "fe0d15a4090f6a5fbee2eee5272dc44d697722b456d52337b9adae25228ba581",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_aim_idle_660c96b8e1d2.npz": "25f1ba987e53dfff49cd5fd4b9337550c844da9d4f3a9ce5aaadc163b8488932",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_in_f0806ccea565.npz": "09975f4dd82553639226082e2e0d3efda5bd35c3338e7275b84e6573c3ae8963",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_out_85b6b6c274a7.npz": "cab2c5d50e955421a1f930d1d4dee570b6e430dee77a08819556aba86beb4df1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_a2f8fa695ab6.npz": "bf1c7f7a5ef3bf03e2f2c4018bbe2e56e780db6bb4e5bfd361b0a9307bd5d592",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_first_0b0d06dcdae2.npz": "c71861b4da57bdb85c0cb786e86712c70397507f44bc2e52f02c400d766c7d24",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_ads_82e0ff78e26a.npz": "0a83665639a3f496220ce2aa9a6229de294a086f6d41403bbc98e8e249337a4f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_f5aea70fdc56.npz": "5680c9973454ff4723c2aa706cbfd7f346c0eb4485b1115e4ac1694c2d90e094",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_angled_8971dc80b68e.npz": "4ffee04a3f78bb55343f1b7ba4939405b80b41d82294d49f3df9b85382005862",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_canted_02923d05c38c.npz": "c83d8dcfcf490d8a5586eeb11c909cf457af021fe8722fef5aabd66302a52f2a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_prism_4990f13f887e.npz": "1df7efb7c696bf34bdde2c00d4dc4464b3e2f5c4ea2c73ed6fe0038b12ac041b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_vertical_c8753ebf2962.npz": "4085c033feaf7e280cf18879282bed2ecde9077a0dd7d36088cd24ea4a9da1f2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_holster_8558599dce12.npz": "48b8072a63ca3fac5b267190e98a7ac0a9f257d55537974e6bc3a437636e7b83",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_idle_9d5b7056971d.npz": "4fd42aac283af694a284cf0e687d4c7f199a6c4e1205b7e751370a6c3f883e0c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_4e45ef351498.npz": "76dc0f3c42b8df4b7935368698904d679eaecd6e2be103a076fee405806664ad",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_c10e51bb73bb.npz": "d52f38444c8d6e0e2ca47e88bb5471995110f82d36850031a7b075a5defa9964",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_loop_dcbd30e9c694.npz": "5329f9105e9c53bd07d5c6b98bd2c2aaac8987f40a12cc274fd6295ec3ef271d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_out_8320863718c7.npz": "5c646451a992e5696e2e2dc8cb781bbdcc8483cea8c90158eddf6acd95ec178d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_hit_01_6549683be9bf.npz": "3c9e87873ffe159d9fa130736b6a147a58dcbc5cf8c983377b61ee138e72c03a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_miss_01_433912cb555c.npz": "3c9e87873ffe159d9fa130736b6a147a58dcbc5cf8c983377b61ee138e72c03a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_6e0497d2cad0.npz": "774a119a90168cc89b3a559101b0a7fa0b047458e2d34dd3dfa7df1a197e3012",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_9e87e80368a0.npz": "5250377b3017b0348ef1b58168a0aad4510bc0dbb42d4d0a0e915b884c5e70c6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_145ee0e82321.npz": "d97fe3ce7f0855c1b7919f324589cf069f5e29946363ab212399869b50197e84",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_d884682fbd63.npz": "40ead47f4231bbd6e650875b4c39277b1075ae9190c47bd1c37ff5a5b909b10c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_in_6faeda037696.npz": "2ffc9024a22f8d354e559c7be4594deee1b80c3806e2a522345bda65d1c62633",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_loop_ee6cbf585bc1.npz": "ce9e288e5c74a255a3c40c81149bd1f2c521138532ee4e1d5cccae56ffff8b7b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_out_c516b8f3ca4b.npz": "e86ea2fea4b3aa0f66cf9682d6bf29e92f402c473a7edf379edf1e97d19cf81d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_in_8061fafc74b5.npz": "f01e4a5aaf07a33fdcd830b4909ae8f8fe9fa87248c8921dff7d8b8e3a8079d8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_loop_66deb2e01cf4.npz": "0df29a89be068c3e41c940ff782f3c466ada349622fa0fba0b1a885db055de23",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_out_8ef352ef8801.npz": "d88bfc5269557a5dcbf0094c58f4f36d47a61332b5844a83adeed09615a91488",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_walk_loop_6a79656374ba.npz": "e3103f21473d96247ce05e982eb1ca6b7aa9e4faeb7798b68c27b11f74f7b992",
+      "FData/Content/ColdSteelData/Icons/ue_pkm_lowpoly.png": "d241ab96936877f69822ba74fdc51cae043298ff04199c52fcd5f787b72efc69"
+    },
+    "reimport": {
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/SK_PKM_Manny_Modular": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Hosts/SK_PKM_Manny_Modular_2fcf3944d268.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Bipod07/SM_PKM_Bipod": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_4c5e33ca1b8d.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_Base": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_Base_4ebc9ad1ad7f.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegA": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegA_65d628a7348d.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Bipod26/SM_PKM_Bipod_LegB": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_Bipod_LegB_2c04206d86fb.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_angled_45b9e529e577.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_balanced_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_balanced_reargrip_08ca85b23474.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_brake_fd357cd43fc9.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_canted_a059c0db0608.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_core_stock": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_core_stock_32a596995bee.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_flashlight": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_flashlight_bf550dbb025a.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_holographic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_holographic_c860055cd0ae.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_laser": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_laser_b93884a2af28.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_lpvo_1_6x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_1_6x_a868b31608ad.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_lpvo_ring": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_lpvo_ring_63c14c1db2d7.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/OpticMount23/SM_PKM_optic_rail": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_5c0814c52983.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_optic_rail": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_optic_rail_f118b8a0561d.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_panoramic_red_dot": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_panoramic_red_dot_2fc4101783bd.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_phantom_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_phantom_reargrip_84b1928ed135.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_8ae9dfd5ace4.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_prism_scope_2x": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_prism_scope_2x_fac4372c3888.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_qr_performance": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_qr_performance_ddb2e6e8952b.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_skeleton": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_skeleton_9aa08db803b9.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_stable_antislip_reargrip": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_stable_antislip_reargrip_1aaa5dbe12c0.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_suppressor_45cf7159be3b.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_suppressor": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_suppressor_95245c8d976f.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_telescopic": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_telescopic_3134b7fce2fc.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_tactical_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_tactical_vertical_d7c2c55628dc.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_titanium_brake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_titanium_brake_eaee27d201a5.fbx",
+      "/Game/Weapons/PKMLowpoly20260922/Accessories14/Meshes/SM_PKM_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Parts/SM_PKM_vertical_533e1b3f058c.fbx",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_in_0f32a5726f0a.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_ads_out_b0ddfffa59e4.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_aim_idle_660c96b8e1d2.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_bipod_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_in_f0806ccea565.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_bipod_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_bipod_out_85b6b6c274a7.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_a2f8fa695ab6.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_draw_first_0b0d06dcdae2.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_ads_82e0ff78e26a.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_fire_f5aea70fdc56.npz",
+      "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_angled_8971dc80b68e.npz",
+      "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_canted_02923d05c38c.npz",
+      "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_prism_4990f13f887e.npz",
+      "/Game/Weapons/PKM_MW19_R2/Grips/A_PKM_MW19_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_grip_vertical_c8753ebf2962.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_holster_8558599dce12.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_idle_9d5b7056971d.npz",
+      "/Game/Weapons/PKM_MW19_R2/InspectReturnR1/Animations/A_PKM_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_4e45ef351498.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_inspect_c10e51bb73bb.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_loop_dcbd30e9c694.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_jog_out_8320863718c7.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_hit_01_6549683be9bf.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_melee_miss_01_433912cb555c.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_6e0497d2cad0.npz",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_9e87e80368a0.npz",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR9/Animations/A_PKM_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_145ee0e82321.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_reload_empty_d884682fbd63.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_in_6faeda037696.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_loop_ee6cbf585bc1.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_sprint_out_c516b8f3ca4b.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_in_8061fafc74b5.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_loop_66deb2e01cf4.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_super_sprint_out_8ef352ef8801.npz",
+      "/Game/Weapons/PKM_MW19_R2/Animations/A_PKM_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Channels/A_PKM_MW19_walk_loop_6a79656374ba.npz",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BeltLift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltLift_c41e46879f95.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BeltSeat": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BeltSeat_9cc176526071.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BoxInsert": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxInsert_a3ca9c6a0632.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_BoxOut": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_BoxOut_ae7bd83fed5a.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargeFrontStop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeFrontStop_00a31e59fd6e.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargePullMove": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePullMove_766d82815d4e.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_ChargePull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePull_8fb3385bbafd.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargePushMove": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargePushMove_d8e709583bac.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ChargeAudio35/S_PKM_ChargeRearStop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRearStop_5865380fbb15.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_ChargeRelease": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_ChargeRelease_90b9a230032a.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_CoverClose": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverClose_5930ce1e7e84.wav",
+      "/Game/Weapons/PKMLowpoly20260922/ReloadAudio22/S_PKM_CoverOpen": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_CoverOpen_39de4d67a53a.wav",
+      "/Game/Weapons/PKMLowpoly20260922/Audio/S_PKM_Fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_Fire_05a9aa50c64e.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_01_e5b482a5c3c7.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_02_7d3901e9bdea.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_03_f9586f411173.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Fire_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Fire_04_cf18d3e936b3.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_MW_Melee_Flesh_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Flesh_Heavy_0dacafce04a2.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_MW_Melee_Miss_Heavy": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_MW_Melee_Miss_Heavy_6a15ae892b1a.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_01_31e621af2f5d.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_02_4daa98a1244c.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_03_cc75d2cc5eda.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_Suppressed_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_Suppressed_04_a46f15830c8e.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_down_207c5d974f82.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_ads_up_cc3c9ab18436.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_drop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_drop_e3a1f2e95d66.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_01_7ba32e98baac.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_02_0d426b72ebfa.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_inspect_03_705143060826.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_69cbe456b81f.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_charge_3418c97a82ce.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_end_7f5ca77c9e39.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_handle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_handle_e66b6d635482.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_lift": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_lift_6b0fbe2149a3.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_raise_first_rattle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_raise_first_rattle_03df3c87bb1f.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_105d460206e7.wav",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_charge_ebf3638e2d4e.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_end_2509293e53ef.wav",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_empty_fast_load_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_3903d37008ac.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_load_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_load_charge_8b4cc0b6d80b.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_empty_fast_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_empty_fast_raise_d71ddebd7eb2.wav",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_066ca9d8e155.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_charge_bd56020a4a2c.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_end_d94272ae4c12.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_load_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_78bf12abeaa6.wav",
+      "/Game/Weapons/PKM_MW19_R2/ReloadR3/Audio/S_PKM_MW19_reload_fast_load_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_load_charge_b577faa896e2.wav",
+      "/Game/Weapons/PKM_MW19_R2/Audio/S_PKM_MW19_reload_fast_raise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/PKM/Audio/S_PKM_MW19_reload_fast_raise_5afeaada2876.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip.",
+  "builder": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/long_products.py"
+}

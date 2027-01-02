@@ -1,0 +1,86 @@
+{
+  "id": "VM-OFFICE-R01",
+  "packages": {
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_ClinicalElectronics.uasset": {
+      "sha": "37b68247931e6ce4a29c72b16eb731481bafc96307a646faa0d443bcaf5e4e5d",
+      "contract": "9b39ea7aa731a5b078476320f9560f2e5f33c2a84de1feb3e0bc885309379e1e"
+    },
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_DesktopDetails0.uasset": {
+      "sha": "3b0242d41e86c725c783441b47373f2d925f58db44be1c7a679fa4da25123f34",
+      "contract": "99b853eaac21a8c556858dee8c95d6f74e54cde694ae1cdd065fa50cf8fafb4f"
+    },
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_DesktopDetails1.uasset": {
+      "sha": "f16905b9d7a9d9c998fe50bc870bce5ff630ce8e397069866dbb120d0fe159d9",
+      "contract": "79af7b3b3b6132eb28786447664d07501232a5d0bc57e6e79a9e40db39910489"
+    },
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_ErgonomicChair.uasset": {
+      "sha": "4804ce72b4bef0db2cfa94ef0394912da9ead5bad8f3e5c06db266958dbcd532",
+      "contract": "532f0e3d5ed2fd6cf8fd318144f93ff7c3d2b57a3df3d8aff76f32f7bdcc96e1"
+    },
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_ExecutiveDesk.uasset": {
+      "sha": "e65153400b38dc46fa0a6401aa64d50eb57d93cbec1ed165c6790dbe63b15caa",
+      "contract": "7e8dbac87f8f728029e0a3664660e8f2545997d84386ce60fc62a344d7bb019d"
+    },
+    "Dungeons/MedicalExecutiveOffice20261010/Meshes/SM_MedOffice_VisitorChair.uasset": {
+      "sha": "af85a06fe2d9497acaa3d72393c93cd64508f15d2412562d68d33b2d2dae79a6",
+      "contract": "f12b84f2ec740568083556ac9b67ac56cc3048beb475f78d2c7c8bfb748cf2eb"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_CeilingGrid.uasset": {
+      "sha": "620907aa5934a061d617c6b1ab7a04e47d490124b50960e7da08d65da7ab393d",
+      "contract": "9858dfe4f138dcc650a0b880129ef9be3797d2806f66415e06066d188445ee0c"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_FloorFinish.uasset": {
+      "sha": "155474b973c57aca1c504c6f43dcb7fd567c673aba693bb21be287dad5e17f11",
+      "contract": "f8c5c0cee73e7d5bb5d0765974efc760bdebdaf271fd1f33ad97368be35bf1bc"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_FloorSlabs.uasset": {
+      "sha": "aae3721a29bd56f071feb5efe2f6b7192be3db73a33cc4c2493edea7ab46f8d4",
+      "contract": "cd39e791e6847c90aa177c0c6706b7d990fcef406252f0c45a53934448040f56"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_FloorWayfinding.uasset": {
+      "sha": "da739827585b76c116ded727df5d144e7e1655c63463ca6f2e8b2328d7d6064a",
+      "contract": "4555b707d0196460259daaa4e426318ab8cfe4d7fcb87f92d6498d2ce4d8a574"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Frames.uasset": {
+      "sha": "f9d9f8008a168c1ac2c96513c34a18a0bfc0e1045fb2265eeced079c0051fcc4",
+      "contract": "3d4323fa0537703588fea90eae0d120f3e02fc1b3d4a2976d1ed61739f936eb7"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Roof.uasset": {
+      "sha": "3b001d426292752bfed1f4ffc1337a5e0da33691399cfa436daa14385ba4569d",
+      "contract": "d11a7d2e230f0e7f6f52626642430ec33dfe27665d781d0b9129b4f6e4d35b44"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Services.uasset": {
+      "sha": "6fdc0cb3ecee8be837bd8503a628bffb05d7ceb0753e39d8e936360fff51391d",
+      "contract": "972045b7c836483fc215475d02645bd4901fc8b81affcba7247327830cb67720"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Signs.uasset": {
+      "sha": "552239c640ef00ff944c6183f5461fe05a35187e621b59461ecbba1656e6a4f1",
+      "contract": "9b65557a040780e0e33969cad4522359a98dfee1f33363e88e1304758bca6ba7"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Tiles.uasset": {
+      "sha": "68d4ceceae50fd2b452b9d3b4ebf2af8a8b60691a325cfb61bfd076d0dd8725f",
+      "contract": "b832eb3c3850238ce30bc908811f60708ab6bed79ac3e95d2a1966b794a65e38"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Trim.uasset": {
+      "sha": "e9054dbc6b3d74390a423ab41a554a51eb2060d25c2468e07292b57a54a5613c",
+      "contract": "d8def624ccc8221c0a17d1fbde0474e48af06ca6b4235be20f638ff767674bb9"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_WallFinish.uasset": {
+      "sha": "3935ea3518136d0c80f7f299b3d545dafebf40d2c3ed6228a5a8eefe50d21e18",
+      "contract": "77c685274197ef97652ab58b8ba11e771c8b2ced4f040ed5d1a43fc82f52f12d"
+    },
+    "Dungeons/MedicalOfficeWing20261010/Meshes/SM_MedicalOffice_Walls.uasset": {
+      "sha": "f6f983003a997b88f30cb9d2a8177694fa5be375e179bc6bce5d8c93e09dfc15",
+      "contract": "91f33549ff68154cfd9ab22071e0aad030dc04419e14b438108f55f1af30dbce"
+    },
+    "GameMaps/Design/L_Hospital_Theme_Subject.umap": {
+      "sha": "f0467ebbf3392acb322e0afe70dba37da10a3045e499b6982428557630f3ca42",
+      "contract": "eb8accb8726fb0864b93236063c3322bda18f2a3e6bb052041976f85be8663a2"
+    },
+    "GameMaps/Design/L_MedicalDoctorOffice_Subject.umap": {
+      "sha": "6f0fe4f3574650076c4bfeb9aac7936c4db1cfbde5f1968fa974bfc74505bfbc",
+      "contract": "1a4e75891a577562b4513bb5ae9b87a9216f4d9cbf431597a8795ab8066ef7f6"
+    }
+  },
+  "excludedLinks": []
+}

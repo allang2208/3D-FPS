@@ -1,0 +1,396 @@
+{
+ "id": "B11",
+ "weapon": "ue_alchemy_spellbook",
+ "inputs": [
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/Binding_Icon.blend",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/T_AlchemyEdge_Border.png",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/T_AlchemyEdge_N.png",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/cover_pattern.json",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/ue_alchemy_spellbook.png",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/LeftGaitV16/Staff_FreeLeftGait_V16.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/LeftGaitV16/left-gait.json",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/ReleaseAnatomy20261001/full-pose.json",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/catalog.json",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/import.json",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/original_display_fields.json",
+  "FData/Content/ColdSteelData/items.json",
+  "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp",
+  "Source/FPSGAME/Characters/FPSPlayerBodySpellbook.cpp",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredFocus.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredGrip.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredOpening.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredStrike.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookBookOrientation.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookBookSampling.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookCarryTuning.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookComponent.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookComponent.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocus.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusGold.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusInterrupt.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusInterruptMotion.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusMana.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusMotion.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusNetwork.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusPolish.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusPose.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookGoldGeometry.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookHandMirror.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolArmSolver.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolSupport.cpp",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolSupportTuning.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolThumbPose.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookQuickCombatMotion.h",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookReturnDebug.inl",
+  "SourceAssets/ModularOutfit20260924/OriginalShapeBareM4/BareUpperArmsV6/M4_bare_shape.json",
+  "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json",
+  "SourceAssets/ProductionMasters_20261228/Editions/AlchemySpellbookCollection_20261231.json",
+  "SourceAssets/ProductionMasters_20261228/Textures/11/11b32dbcec45c3fa588444756cbb957263499cb119dd51151a0e7ffd8904bd78.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/27/27a851e91f3f98a6264540f7d7da0b681f6d22b5703ce66cd70e65ddde1ed3d9.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/41/416cda6f7d601e329a624ec3d38bba8fe689c86eecb5bf7a01335f83f3fb20da.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/4a/4ace7180a438e64769d1323db17c86c5a82f6977750b30af2766bc5d563ca5d3.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/61/61918396df0e4d2898774c83acf59866f50d4c435bbb71e8c50e39594d2a6310.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/6a/6abb29103c9f92c69419f2fc383af8d6940ef408a61b4a33f6ec0cc9a912dbe6.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/79/79c967ea7a04b2957694b8641ffe413926ae587094b3bee74aea423597b2d55c.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/7e/7eebae013822c90725b29c0200bd57a7c66615e3c6eda1c7521cc463b2d387bf.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/93/932495ce20b23ffe62c9737de48e6bbf7447f4ab2bfcdc4a6ac877454bd3295b.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/98/984ebe73343a65cc335c73649be95132765d8dc62634bc9248a04d948a09187a.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/9b/9bbc1bacceb90dcab467926cf0db2a711cbaf72f17b9a13b3ab4e2efc7b75c52.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec3015db0673d13bc48d602973310aa54b912a71eb09b5f0c8dc772d07e5ca0.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/a7/a7deb05c6f80104362685c712a306d829aba6a7587afcd486a464bd7be7a91d9.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/ac/ac35a716b1572a783cf9b5805301600f4a50ab6827a16cb30470bfe093eec123.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/e1/e181e83fd8bc6fac25cb5e81c48e7fa6a50ebca8722a0d32c86b68b237760403.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/e9/e958b35a72f5c22c8964319783baeac95deba1b3f24c3e71398e6418ca4229c9.png",
+  "SourceAssets/ProductionMasters_20261228/Textures/f1/f16ccfadcdc6548bcb968b768ac8a58675a7f07bfcf23f8412b5817941f8478d.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/f2/f294dc2b649b383a9c39d94f446681f7c55b286243df8e9aaa39fd2de62e6713.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/f4/f4ba10d0c83b6d139d32c387a08c54959c858f086106ce3c83b9322b5a45118f.jpg",
+  "SourceAssets/ProductionMasters_20261228/Textures/f6/f69c1c73f372098d938a1a71e2b3643e0053c44f7d82c0cdf935a8a630bd6821.png",
+  "SourceAssets/SpellbookEvildeer20261009/ATTRIBUTION.md",
+  "SourceAssets/SpellbookEvildeer20261009/Binding20261212.md",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/Spellbook_PalmUp_Preview.blend",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/author_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/package_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/render_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/Spellbook_PalmUp_Preview.blend",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/author_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/package_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/render_preview.py",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/Spellbook_PhotoGripV3.blend",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/author_grip.py",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/editable-source.json",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/grip.json",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/save_editable.py",
+  "SourceAssets/SpellbookEvildeer20261009/README.md",
+  "SourceAssets/SpellbookEvildeer20261009/Spellbook_Alchemy.blend",
+  "SourceAssets/SpellbookEvildeer20261009/author_spellbook.py",
+  "SourceAssets/SpellbookEvildeer20261009/import_spellbook_ue.py",
+  "SourceAssets/SpellbookEvildeer20261009/map_source_parts.py",
+  "SourceAssets/SpellbookEvildeer20261009/original-source.zip",
+  "SourceAssets/SpellbookEvildeer20261009/read_source.py",
+  "SourceAssets/SpellbookEvildeer20261009/read_tangent_issue.py",
+  "SourceAssets/SpellbookEvildeer20261009/source-import.blend",
+  "SourceAssets/SpellbookEvildeer20261009/source-metadata.json",
+  "SourceAssets/SpellbookEvildeer20261009/source-parts.json",
+  "SourceAssets/SpellbookEvildeer20261009/source-structure.json",
+  "SourceAssets/SpellbookEvildeer20261009/ue-import-receipt.json",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/book_state.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/clamp.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/crescent_form.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/finish.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/grip-baseline.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads-baseline.json",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/neck.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/proof.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/redirects.py",
+  "Tools/Items/AlchemyBinding/binding.py",
+  "Tools/Items/AlchemyBinding/icon.py",
+  "Tools/Items/AlchemyBinding/import_ue.py",
+  "Tools/Items/AlchemyBinding/pattern.py",
+  "Tools/Items/AlchemyBinding/publish.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/Binding_Icon.blend": "2c3b4bfd8894f4f3455f50c41ce17b8ad20bb36f22aebd1f4a7ac6cd4ec80401",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/T_AlchemyEdge_Border.png": "76fdfd49814e05cce7cfd2b594137ff2b061eb3ceb460d8e9f4197d7a5c6bf9e",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/T_AlchemyEdge_N.png": "86721b15e0820368fba80463a22d4e96fd43833f6d9e5962bb1cdefa12d70b9e",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/cover_pattern.json": "cb93573b9547b413d84a5fdb702255edb435107897e72707bd32e1c21af3baaa",
+  "FData/ArtProduction/SourceAssets/Items/SpellbookEvildeer/20261212-Binding/ue_alchemy_spellbook.png": "8e4bbd38f9b9d9b5080087597ebd5e3e7886ba1f171e1fab4d8ef020a3d96d38",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/LeftGaitV16/Staff_FreeLeftGait_V16.blend": "5e8b062af9f02a7011a5f657da5ecc01d6c9c32d2b67c2334d69e5c10eb2ed68",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/LeftGaitV16/left-gait.json": "b94490a61cd725faaf5a1c1e8d72dc78e1b2ac7b8f3b934baf7720df6bee4438",
+  "FData/ArtProduction/SourceAssets/Weapons/ApprenticeStaff20260927/ReleaseAnatomy20261001/full-pose.json": "08330ce4a250f473be92cc6ddd0846624f3e7d9fc83a47f9b1366a16d60bfa0f",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/catalog.json": "f807c77d15bb8178b478bbe54a3a2d90a9528ce8bc731ef78bfe3dec5df3a5a6",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/import.json": "d2f1f081042f1a51c588ce2b330ca6054bebd005606b2dabdb351c90f641641f",
+  "FData/ArtProduction/SpellbookEvildeer/20261212-Binding/original_display_fields.json": "3b3cc0d984ae370ed72bde972e1bf55419185b073737915610a9ef6fb4ba0c41",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "Source/FPSGAME/Characters/FPSPlayerBodyEquipment.cpp": "b955dc4d3c10285be0d2df01f172fcfddcbed2634e798b7ca96aaaf2a0a8bdf9",
+  "Source/FPSGAME/Characters/FPSPlayerBodySpellbook.cpp": "331517d64cace9a2f64d8e43256c74d8733aab69899fe99b42ee552e49bd8c24",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredFocus.h": "a8179c639140503ffb3a197c183defda2a6313c01b5591dfaafa18facd63ef41",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredGrip.h": "f08ad9a6a8a1df5d30e4229c2e968447da862d7bba7d1cc612a7138ab218cc20",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredOpening.h": "7a0016a440fc4754332a787a69e10b2c6c5be14bc37193a59e968c4423ed96de",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookAuthoredStrike.h": "df3b25d66c2113179ed1b5bcafafed4d6bb4949fa0c9cda1c9aec54b9486ad0f",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookBookOrientation.h": "5213fe4e8b901e23e1d5298c72ea49822b4997e0b88e5fb20fcfb0b69d577696",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookBookSampling.h": "b1fa82209ba715ad3a5775d0e443c33e33bc11d97445c03dd68babab8c6b866b",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookCarryTuning.h": "aa3d720988908765d970028c8af3c29b21fc2d042e64f18df77a03eea3f3baa4",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookComponent.cpp": "52b3323bac6f95089e017c36879ab296362d3acd10aa91b7d3f553e45614f34a",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookComponent.h": "e9c4b5bee389ecc085c522ad0f330b61ebd61839d22813a61f3f3dbaa95ee62e",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocus.cpp": "ccfe3f114b2f008026e4c8603ff4acfeb2cc4c24fa9cd1c36cf0f112c809a62f",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusGold.cpp": "540888e1ee5ddcf1bbc2ae5a74386da9eb47e13b2ab7f403529bf90b66c4fdb6",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusInterrupt.cpp": "919b91e45e2e38b2582e43ce4349843a8066eaa854b632f09b1bc3d540904d2a",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusInterruptMotion.h": "e90edde90dd8aefde8dc78fc260b92e69cd849e9336b2e109ad28c4bca8cc24a",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusMana.h": "70d3b0328d30e984b1503f4f68e20c81c4f26745a5b91c9c596e4d5f4f27851c",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusMotion.h": "6974165f999539f89fb4af181e59cbf63ee9992e54d5ed7dc424eb849c7b3600",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusNetwork.cpp": "1f5ea2513f6ccc9c020e07b1549475fd2310cb4851fd90366eae60dcc50c83a5",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusPolish.h": "c79eb5dc15209854608e7f3a51fbf500544d1ce8050099ae8e257c5de31bcd62",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookFocusPose.cpp": "2bf73fdcd89e1ebff1ae2a8525d86e38dfad70f3133e48abfafe008619cc013b",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookGoldGeometry.h": "6e2dc3e34a21e365c588097fa16d36ddc8def1539a409be797c113da3b21dd7b",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookHandMirror.h": "d98083e5127acc5298b25ae44a6566bb4e9990f0c7b9eb7414c7070e9b378cb6",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolArmSolver.h": "a40fe756ffd0f698bc596ae3c9c2ae8869f3d86f91ba74a333dd78b60b6de07b",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolSupport.cpp": "e42b1fda2ebfcf9722831be87f5bd0ec2b0c2a3e1f8e5a36204c0d2bc25a474d",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolSupportTuning.h": "24cfbfa8ec4f6ba20ae64754830cc193a9935e31773415e53a10139a25924978",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookPistolThumbPose.h": "34135b989728e898b9f840ed6520f666d81a966a67c6f171c0dd5b41bac559bf",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookQuickCombatMotion.h": "d05574e560f73ad3294645b3dcac3790c7c25a7b0217719102bf21371d239bb7",
+  "Source/FPSGAME/Weapons/Spellbook/SpellbookReturnDebug.inl": "2c80202e9b627f7a61fd31a589d2ec213c651e66f4991f547de2969c574934e6",
+  "SourceAssets/ModularOutfit20260924/OriginalShapeBareM4/BareUpperArmsV6/M4_bare_shape.json": "f5e915ddac05c38ba2b5e09362104068ce66a5b8bd60c951c6ffd8015cfa562f",
+  "SourceAssets/ModularOutfit20260925/BarePalmV7/M4_original.json": "56150eaac74b7bee74ea389d6d53b8d1c66e76a68e1b6c639555f0f8ea481eb0",
+  "SourceAssets/ProductionMasters_20261228/Editions/AlchemySpellbookCollection_20261231.json": "72e4d012e40b68036f03d5db2a15cbd0599a77bd87db42981be8f7c08764bd6c",
+  "SourceAssets/ProductionMasters_20261228/Textures/11/11b32dbcec45c3fa588444756cbb957263499cb119dd51151a0e7ffd8904bd78.jpg": "11b32dbcec45c3fa588444756cbb957263499cb119dd51151a0e7ffd8904bd78",
+  "SourceAssets/ProductionMasters_20261228/Textures/27/27a851e91f3f98a6264540f7d7da0b681f6d22b5703ce66cd70e65ddde1ed3d9.png": "27a851e91f3f98a6264540f7d7da0b681f6d22b5703ce66cd70e65ddde1ed3d9",
+  "SourceAssets/ProductionMasters_20261228/Textures/41/416cda6f7d601e329a624ec3d38bba8fe689c86eecb5bf7a01335f83f3fb20da.jpg": "416cda6f7d601e329a624ec3d38bba8fe689c86eecb5bf7a01335f83f3fb20da",
+  "SourceAssets/ProductionMasters_20261228/Textures/4a/4ace7180a438e64769d1323db17c86c5a82f6977750b30af2766bc5d563ca5d3.png": "4ace7180a438e64769d1323db17c86c5a82f6977750b30af2766bc5d563ca5d3",
+  "SourceAssets/ProductionMasters_20261228/Textures/61/61918396df0e4d2898774c83acf59866f50d4c435bbb71e8c50e39594d2a6310.jpg": "61918396df0e4d2898774c83acf59866f50d4c435bbb71e8c50e39594d2a6310",
+  "SourceAssets/ProductionMasters_20261228/Textures/6a/6abb29103c9f92c69419f2fc383af8d6940ef408a61b4a33f6ec0cc9a912dbe6.png": "6abb29103c9f92c69419f2fc383af8d6940ef408a61b4a33f6ec0cc9a912dbe6",
+  "SourceAssets/ProductionMasters_20261228/Textures/79/79c967ea7a04b2957694b8641ffe413926ae587094b3bee74aea423597b2d55c.jpg": "79c967ea7a04b2957694b8641ffe413926ae587094b3bee74aea423597b2d55c",
+  "SourceAssets/ProductionMasters_20261228/Textures/7e/7eebae013822c90725b29c0200bd57a7c66615e3c6eda1c7521cc463b2d387bf.png": "7eebae013822c90725b29c0200bd57a7c66615e3c6eda1c7521cc463b2d387bf",
+  "SourceAssets/ProductionMasters_20261228/Textures/93/932495ce20b23ffe62c9737de48e6bbf7447f4ab2bfcdc4a6ac877454bd3295b.jpg": "932495ce20b23ffe62c9737de48e6bbf7447f4ab2bfcdc4a6ac877454bd3295b",
+  "SourceAssets/ProductionMasters_20261228/Textures/98/984ebe73343a65cc335c73649be95132765d8dc62634bc9248a04d948a09187a.jpg": "984ebe73343a65cc335c73649be95132765d8dc62634bc9248a04d948a09187a",
+  "SourceAssets/ProductionMasters_20261228/Textures/9b/9bbc1bacceb90dcab467926cf0db2a711cbaf72f17b9a13b3ab4e2efc7b75c52.png": "9bbc1bacceb90dcab467926cf0db2a711cbaf72f17b9a13b3ab4e2efc7b75c52",
+  "SourceAssets/ProductionMasters_20261228/Textures/9e/9ec3015db0673d13bc48d602973310aa54b912a71eb09b5f0c8dc772d07e5ca0.jpg": "9ec3015db0673d13bc48d602973310aa54b912a71eb09b5f0c8dc772d07e5ca0",
+  "SourceAssets/ProductionMasters_20261228/Textures/a7/a7deb05c6f80104362685c712a306d829aba6a7587afcd486a464bd7be7a91d9.png": "a7deb05c6f80104362685c712a306d829aba6a7587afcd486a464bd7be7a91d9",
+  "SourceAssets/ProductionMasters_20261228/Textures/ac/ac35a716b1572a783cf9b5805301600f4a50ab6827a16cb30470bfe093eec123.png": "ac35a716b1572a783cf9b5805301600f4a50ab6827a16cb30470bfe093eec123",
+  "SourceAssets/ProductionMasters_20261228/Textures/e1/e181e83fd8bc6fac25cb5e81c48e7fa6a50ebca8722a0d32c86b68b237760403.jpg": "e181e83fd8bc6fac25cb5e81c48e7fa6a50ebca8722a0d32c86b68b237760403",
+  "SourceAssets/ProductionMasters_20261228/Textures/e9/e958b35a72f5c22c8964319783baeac95deba1b3f24c3e71398e6418ca4229c9.png": "e958b35a72f5c22c8964319783baeac95deba1b3f24c3e71398e6418ca4229c9",
+  "SourceAssets/ProductionMasters_20261228/Textures/f1/f16ccfadcdc6548bcb968b768ac8a58675a7f07bfcf23f8412b5817941f8478d.jpg": "f16ccfadcdc6548bcb968b768ac8a58675a7f07bfcf23f8412b5817941f8478d",
+  "SourceAssets/ProductionMasters_20261228/Textures/f2/f294dc2b649b383a9c39d94f446681f7c55b286243df8e9aaa39fd2de62e6713.jpg": "f294dc2b649b383a9c39d94f446681f7c55b286243df8e9aaa39fd2de62e6713",
+  "SourceAssets/ProductionMasters_20261228/Textures/f4/f4ba10d0c83b6d139d32c387a08c54959c858f086106ce3c83b9322b5a45118f.jpg": "f4ba10d0c83b6d139d32c387a08c54959c858f086106ce3c83b9322b5a45118f",
+  "SourceAssets/ProductionMasters_20261228/Textures/f6/f69c1c73f372098d938a1a71e2b3643e0053c44f7d82c0cdf935a8a630bd6821.png": "f69c1c73f372098d938a1a71e2b3643e0053c44f7d82c0cdf935a8a630bd6821",
+  "SourceAssets/SpellbookEvildeer20261009/ATTRIBUTION.md": "09866d3f375c0091b900c7cd4809053e2a0ef589efe69a53962879d0f0be1a4f",
+  "SourceAssets/SpellbookEvildeer20261009/Binding20261212.md": "9e7554a78c1654cd70d53bc94c02c8094309f28d907749e828154ceac40df336",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/Spellbook_PalmUp_Preview.blend": "6e82b73331b01d57343f5fd1f301d7cc44b1863e444945b2641c2d54cc17848c",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/author_preview.py": "88d629d79de1ecf25c4f23869e2b8a894312f49a6ea79f4923fcd25962c11059",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/package_preview.py": "971d70b1164e837d8fa9087b967999e58e2e293a542361695d2128fb26209110",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpOpeningV24/render_preview.py": "3fc429511706b9310b9666b39db82c873ecaf1f340c4bc4475e258a168b0f4a0",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/Spellbook_PalmUp_Preview.blend": "3137a8444ff4befca9fd04444c12960efa53e07cf5eea302684b09fb36d8dd48",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/author_preview.py": "c5dc086cc3f8f130944178a180d1b715a4714077ab6d143a68fb4543dde3440e",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/package_preview.py": "c80503b36a3c4f511c30bc75189f164a6f85608480589b69191341dc320eb159",
+  "SourceAssets/SpellbookEvildeer20261009/Focus/PalmUpPreviewV23/render_preview.py": "535e6ffc857e67c47729012846c4ea405bd0760ab6f394b68e58989a29e82a4e",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/Spellbook_PhotoGripV3.blend": "2ed5236813e2b204cdf963f2c0203991c6443142d59b438f3e42c0faf9b44507",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/author_grip.py": "9e84ccf562171ecf64d4f8f8ed0721257a4208bfc38710fa7ca83bc932bec5f4",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/editable-source.json": "6eb005dc5985e5fba3f000e14f23a9266a1f407ba1ec2d53fe8c9252dd9a988e",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/grip.json": "8d1eba6b6032c32486d788a2a1460bf39b4a8ad66704394e8b479a063491ae4e",
+  "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/save_editable.py": "97a5c87e0b66df42255a0251a380335baf53a0491ae9b17be28c3e571d073ccd",
+  "SourceAssets/SpellbookEvildeer20261009/README.md": "ab9db6c71eabbe646237af8cd26a7a9cd63c4be9074748c10b55e865b2e0b1d5",
+  "SourceAssets/SpellbookEvildeer20261009/Spellbook_Alchemy.blend": "57085fe2dbd61f8007636575c4d43217494f015fc0bec05f932cd98fdff56821",
+  "SourceAssets/SpellbookEvildeer20261009/author_spellbook.py": "01633770ed19455c0ccad88fddce0b9f6584ac0ca5f2c1320ddaed5a4a0527b2",
+  "SourceAssets/SpellbookEvildeer20261009/import_spellbook_ue.py": "dc9c25fbc67dc48da3607976d87b153a1fbbc66542fc0ca30ed597caf565adb5",
+  "SourceAssets/SpellbookEvildeer20261009/map_source_parts.py": "2cd756cd2cc977d2f078559f90a76a0cd8db53f61c0129e008b3806163990884",
+  "SourceAssets/SpellbookEvildeer20261009/original-source.zip": "5e0a04802f647adca9bd8d164decd2e7f7a031e9300ae9fd7fbacd1162247243",
+  "SourceAssets/SpellbookEvildeer20261009/read_source.py": "3cc498bc76ec857e9717cc62ce6c9da0352ce74e9bdb6809d11017eabcc326bc",
+  "SourceAssets/SpellbookEvildeer20261009/read_tangent_issue.py": "e4d8770504728c64d9a5ecb9020794215ced7c58f9f75b0dfae7cc9440d28fc9",
+  "SourceAssets/SpellbookEvildeer20261009/source-import.blend": "7d3830fb89342f7275a6d86f55ce461f1c80aeecdb82b94e64ee892bb41f5a32",
+  "SourceAssets/SpellbookEvildeer20261009/source-metadata.json": "099d71cc7fc767032d7aab870d94d12ee639f49b25a2ed1524b5f2cf9bf823a3",
+  "SourceAssets/SpellbookEvildeer20261009/source-parts.json": "824ae97c7bdc1c1d77296159d9eda59c636c837c71459daef14affa180d13154",
+  "SourceAssets/SpellbookEvildeer20261009/source-structure.json": "eab2bdfb42e6e15fc7742d6a6ecefd2d339f5029d7fae1f1a0069ac67078825d",
+  "SourceAssets/SpellbookEvildeer20261009/ue-import-receipt.json": "3ccb1e15f632e4efd4d7543eed8a089782364e807db891b0aea1e0a2b0a15e92",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py": "64e85d73ad78fbcf637b3343cb742723eef2643384d2cc38fdfc12498a5dc958",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/book_state.py": "a18ce810ef7bec60016b7dd5c7372bb3ed28fc356d0d5e60411790b997ec589e",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/clamp.json": "2ee25f14e83d3d1b7c3d9679154f103262e339bee1c192a45d04ba819494602c",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/crescent_form.py": "cf78a41454934feca9b3a6b534bf5dbe67a23fcf16cd6b17d52d6eb656d61dbf",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/finish.py": "b6c7d0e4b889f80bf31f5f8e9c2c73908264eafcb34263ff5d4d509e37fe42ee",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/grip-baseline.json": "b37b6f42eb0ac4f8a97c6a92a8cfa0e2acd58771464de7444e3c0d11dfa79cae",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads-baseline.json": "761ef019902fbf493f696ae3cce1359302e475ee392dfc1433fd3ed4dd485e43",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/heads.py": "c2a66d48a9fec5fc0f22d1d92adf0059e2471ce3545645455b5ad51f4a203a18",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/neck.py": "d4f7e2536b48b6a17b551e99bc3b821c6b4f324bff0940f4c0d4ac3ce57ba7bb",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/proof.py": "33485c9aca085ce1b841bd39210500362e23fb79bb5e38cb4539f41031fa6ba3",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/redirects.py": "9262ab760603a2128ddaf2543c08a0f33b473f872d0cc024257222d43a68b8a2",
+  "Tools/Items/AlchemyBinding/binding.py": "acb3f4e6b3f2cf4e7d2e56a1d9f556e98c136c42f4ed87afd2f77b4cf572df5d",
+  "Tools/Items/AlchemyBinding/icon.py": "4c2dfe0a1cffffd6eef783a784c0ce7ab8010286a79ae99fbb41c2a50dcd7d40",
+  "Tools/Items/AlchemyBinding/import_ue.py": "a4edebaeaeb85a4fd9de2c57e2d6f46a4c4d414a8bf2e4b4b9057d3562a79db4",
+  "Tools/Items/AlchemyBinding/pattern.py": "bd03a19cef0590c7c1f8321e69e18909b119fd1a213652a4f8c6e2ae0f4377a3",
+  "Tools/Items/AlchemyBinding/publish.py": "7291cd74fd773094d2ec935ac52aa29f3b7e69e48c833a84194253f4c588d25a"
+ },
+ "replay": [
+  "proof.py B11 JOB"
+ ],
+ "comparison": {
+  "Book02": {
+   "header": "f08ad9a6a8a1df5d30e4229c2e968447da862d7bba7d1cc612a7138ab218cc20",
+   "normalized_header": true,
+   "frames": 65,
+   "bones": 27,
+   "editable": {
+    "bones": 103,
+    "bind": "be9348a3da5ebc8edbf88a3f32597b7c8478f8a362edde89b0ac2cb5320fc2ad",
+    "anchor": [
+     [
+      0.7153503894805908,
+      -0.6424757242202759,
+      0.2747686505317688,
+      -0.48808249831199646
+     ],
+     [
+      0.6110812425613403,
+      0.765901505947113,
+      0.19993586838245392,
+      0.22236484289169312
+     ],
+     [
+      -0.3388994336128235,
+      0.02488160878419876,
+      0.9404932260513306,
+      -0.6546326875686646
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "objects": {
+     "V7_PhotoGrip_LeftSkin": {
+      "v": 9323,
+      "t": 18561,
+      "uv": 4,
+      "sha": "3037d99cb26478e6ea0a351025bf7c977ff4902f484a2a9f71fffb3701917e7c",
+      "weights": "25470120e669e6e50fb1ebe5412c5d80b70fa8f63f61298b84c745723fbdd4cb",
+      "constraints": []
+     },
+     "Alchemy_BluePurple_PhotoSpineGrip": {
+      "v": 224,
+      "t": 444,
+      "uv": 1,
+      "sha": "d570372ac9be16bcd7457b6b5e85379d0f97c58b2930d6ced8f9baa26b7ebd23",
+      "weights": "1d594fb692d7db531f704b780d59d372170eba5d292c3998b16a4cb76b95b7e7",
+      "constraints": [
+       [
+        "COPY_LOCATION",
+        "Spellbook_PhotoGripV3_V7_LeftArm",
+        "book_spine_grip_l"
+       ],
+       [
+        "COPY_ROTATION",
+        "Spellbook_PhotoGripV3_V7_LeftArm",
+        "book_spine_grip_l"
+       ]
+      ]
+     }
+    },
+    "images": [
+     [
+      "Image_0",
+      "sRGB",
+      "f294dc2b649b383a9c39d94f446681f7c55b286243df8e9aaa39fd2de62e6713"
+     ],
+     [
+      "Image_1",
+      "Non-Color",
+      "9ec3015db0673d13bc48d602973310aa54b912a71eb09b5f0c8dc772d07e5ca0"
+     ],
+     [
+      "Image_3",
+      "sRGB",
+      "11b32dbcec45c3fa588444756cbb957263499cb119dd51151a0e7ffd8904bd78"
+     ],
+     [
+      "T_BookCover_BaseColor.jpeg",
+      "sRGB",
+      "416cda6f7d601e329a624ec3d38bba8fe689c86eecb5bf7a01335f83f3fb20da"
+     ],
+     [
+      "T_BookCover_Metallic.jpeg",
+      "Non-Color",
+      "f16ccfadcdc6548bcb968b768ac8a58675a7f07bfcf23f8412b5817941f8478d"
+     ],
+     [
+      "T_BookCover_Normal.jpeg",
+      "Non-Color",
+      "79c967ea7a04b2957694b8641ffe413926ae587094b3bee74aea423597b2d55c"
+     ],
+     [
+      "T_BookCover_Roughness.jpeg",
+      "Non-Color",
+      "f4ba10d0c83b6d139d32c387a08c54959c858f086106ce3c83b9322b5a45118f"
+     ],
+     [
+      "normal",
+      "Non-Color",
+      "6abb29103c9f92c69419f2fc383af8d6940ef408a61b4a33f6ec0cc9a912dbe6"
+     ]
+    ],
+    "fps": 32,
+    "actions": {
+     "A_Spellbook_PhotoGripV3_Idle": {
+      "range": [
+       0.0,
+       0.0
+      ],
+      "count": 270,
+      "keys": 270,
+      "controls": "bc543c61d557fdf1afd6b2ae909cde024aeb60195de9842f8fdb9c65ac956070"
+     },
+     "A_Spellbook_PhotoGripV3_Run": {
+      "range": [
+       0.0,
+       32.0
+      ],
+      "count": 270,
+      "keys": 8910,
+      "controls": "2c46bcd7b309e9bb2f2e5e27ed83206462a4b9a84fd20e9ae36f41b79648505b"
+     },
+     "A_Spellbook_PhotoGripV3_Walk": {
+      "range": [
+       0.0,
+       32.0
+      ],
+      "count": 270,
+      "keys": 8910,
+      "controls": "fcbb3bf348b73c70559d7aea5a6f75da60a5ce1855fc0b62e0e3473efc76e063"
+     }
+    }
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "migration": {
+  "redirects": {
+   "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/author_grip.py": {
+    "previous": "9e84ccf562171ecf64d4f8f8ed0721257a4208bfc38710fa7ca83bc932bec5f4",
+    "candidate": "b0f579a35f69fd5a4849fb6c50b2aed7ccaaf76dc986d07824e32ac8d6126214"
+   },
+   "SourceAssets/SpellbookEvildeer20261009/GripPhotoV3/save_editable.py": {
+    "previous": "97a5c87e0b66df42255a0251a380335baf53a0491ae9b17be28c3e571d073ccd",
+    "candidate": "a6703d78f007c9e885a61dd8f24c9cd67b0ad9f16e6ce710417b3ac06e271445"
+   },
+   "SourceAssets/ProductionMasters_20261228/Editions/AlchemySpellbookCollection_20261231.json": {
+    "previous": "72e4d012e40b68036f03d5db2a15cbd0599a77bd87db42981be8f7c08764bd6c",
+    "candidate": "ef2df3d2beb9085d64101a98ab3f892ad12a7e3a32c318012412dfd256d94260"
+   }
+  },
+  "former_recipe": "SourceAssets/ProductionMasters_20261228/Recipes/SpellbookEvildeer20261009/GripPhotoV2/Spellbook_PhotoGripV2.blend.rebuild",
+  "former_scene": "SourceAssets/SpellbookEvildeer20261009/GripPhotoV2/Spellbook_PhotoGripV2.blend",
+  "clamp": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/clamp.json"
+ },
+ "selected_only": true
+}

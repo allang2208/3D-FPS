@@ -1,0 +1,36 @@
+{
+  "id": "DS-LIVING-R01",
+  "folder": "TunnelStyleLiving20261112",
+  "assembler": "Scripts/prepare_living.py",
+  "counts": {
+    "StaffDormitory": {
+      "shells": 0,
+      "parts_added": 98,
+      "runtime_actors_added": 6,
+      "lights_changed": 11,
+      "atmosphere_added": 1
+    },
+    "StaffChangingShowers": {
+      "shells": 0,
+      "parts_added": 46,
+      "runtime_actors_added": 8,
+      "lights_changed": 9,
+      "atmosphere_added": 1
+    },
+    "StaffRecreation": {
+      "shells": 0,
+      "parts_added": 56,
+      "runtime_actors_added": 8,
+      "lights_changed": 11,
+      "atmosphere_added": 1
+    }
+  },
+  "room_sha256": "b0bbd8300ab3f76af3590e9f7d486cbceff9efeccaf153cc8535554852ad2b0c",
+  "sources": {
+    "recipe.py": "140f6060bee3cfeefc9f0d35616f22e24e9171525a951d267c1996d482081c74",
+    "Scripts/prepare_living.py": "b6e3428afe87fc24b5821977f87786d00575f0f7c9cd90605531251d68356e44",
+    "Plan/living.json": "db359b97b6de11b86bfd598d8e5c7033754a55a729d4d841241539dc06653828",
+    "Receipts/living-assets.json": "5919121acb07f030066ed9d2a95edf82916c5d2cc546662c257c50e881251920"
+  },
+  "approved_semantics": "fd3f24bab0080e4fcc3e4dfcb13735e5248b23d06619fe71a4baada4b43eba54"
+}

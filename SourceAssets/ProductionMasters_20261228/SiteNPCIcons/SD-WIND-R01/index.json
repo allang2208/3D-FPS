@@ -1,0 +1,23 @@
+{
+  "id": "SD-WIND-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 丘陵村庄风车 · D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill",
+  "scope": "风车构件、落点和磨坊场景，保护管理员与生产交互输入。逐分支登记现役输入、消费者与恢复方式，隔离复建并从正式入口复取。仅双盘核对后的退役件可清退。",
+  "locations": [
+    "D:/FPS3D/FPSGAME/SourceAssets/HillsVillageWindmill",
+    "F:/FPSGAMEData/ArtProduction/HillsVillageWindmill",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/World/HillsVillageWindmill"
+  ],
+  "recipes": [
+    "layout.json",
+    "recipe.json",
+    "surface.json"
+  ],
+  "entries": [
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/reproduce.py WIND official Work/SD-WIND-R01-Author",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/surface.py WIND official Work/SD-WIND-R01-Geometry",
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/layout_build.py WIND official Work/SD-WIND-R01-Layout"
+  ],
+  "producer": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-WIND-R01/README.md",
+  "reuse": "原 GLB 离线交付压缩包仍由 ComponentsR2/Author/catalog.py 和本地图库引用。保留装配分件、角度、踏步、碰撞、废墟与修复态差异。工人角色、互动、路面、公用植被和多处共用场景的历史存盘未改动。石材复制后碰撞是专用分支，未用公共原件覆盖。",
+  "evidence": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-WIND-R01/stage-official.json"
+}

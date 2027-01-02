@@ -1,0 +1,140 @@
+{
+  "id": "FW-STATIONS-R01",
+  "models": [
+    {
+      "name": "SM_GunWorkbench",
+      "package": "F:/FPSGAMEData/Content/Building/GunWorkbenchLibraryTools20260928/SM_GunWorkbench.uasset",
+      "packageHash": "623f9b8fb4fbab01b0c6a903e3fe3b9aea5efe5a3bdc7cf76a3ee95e03cd3eb4",
+      "lod": 0,
+      "source": "D:/FPS3D/FPSGAME/SourceAssets/GunWorkbenchApproved20261006/Authored/SM_GunWorkbench.fbx",
+      "sha256": "c5bd6a8759ae895c41b1199609f4133ad65a519c9999a9858ee5a35ead19e9df",
+      "group": "stations",
+      "role": "gun",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "../../../SourceAssets/GunWorkbenchApproved20261006/Authored/SM_GunWorkbench.fbx",
+          "44cfaf93936686e5dabe2dec0a0ff746"
+        ],
+        [
+          "../../../SourceAssets/GunWorkbenchApproved20261006/Authored/SM_GunWorkbench.fbx",
+          "5f2b2bea9f6ea08a1694bbbd0dd4e401"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "d5e020787c0c8991ba16cd66f081923e1d2098f6ad49ad2120768b3a49bd06b8"
+    },
+    {
+      "name": "SM_WBStandalone_Workbench",
+      "package": "F:/FPSGAMEData/Content/Building/Workbench/Meshes/SM_WBStandalone_Workbench.uasset",
+      "packageHash": "c2ab282c692065d38fd8a0b427cc8f26bc6bbde7a0e02108dc206433d01c2aa5",
+      "lod": 0,
+      "source": "D:/FPS3D/FPSGAME/SourceAssets/WorkbenchBuildable20260924/Authored/SM_WBStandalone_Workbench.fbx",
+      "sha256": "2df36266d4ced092e4efe3264f91dc644e89d76ff4f89983af251f0d3de88130",
+      "group": "stations",
+      "role": "general",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "../../../../SourceAssets/WorkbenchBuildable20260924/Authored/SM_WBStandalone_Workbench.fbx",
+          "9fbbc00033514860caacd1f65c71b5dc"
+        ],
+        [
+          "../../../../SourceAssets/WorkbenchBuildable20260924/Authored/SM_WBStandalone_Workbench.fbx",
+          "2beb056212e69cdcec85ef6f6c0ac9c5"
+        ],
+        [
+          "../../../../SourceAssets/WorkbenchBuildable20260924/Authored/SM_WBStandalone_Workbench.fbx",
+          "3ce35e88d40754509e966d674862593d"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "f7b4c59b9f6c1b6a1debe5ecf9464e364d1c73a6bce4cbd5631b5ba7500d54d1"
+    },
+    {
+      "name": "Enchantment_Workbench_V6_TangentFix",
+      "package": "F:/FPSGAMEData/Content/Building/ArcaneWorkbenchV6_20261107/Meshes/SM_ArcaneWorkbench_V6.uasset",
+      "packageHash": "6b89a35642aceca9a2f70a22f04fee5983c554de50b1897b4f0e85a7a6cb2f4c",
+      "lod": 0,
+      "source": "D:/FPS3D/FPSGAME/SourceAssets/ArcaneWorkbenchV6_20261107/Authored/Enchantment_Workbench_V6_TangentFix.fbx",
+      "sha256": "c0795266c6bf2d94626bfa18c3e6882783e5c7bb7336b69dc4473329110b5d18",
+      "group": "stations",
+      "role": "arcane",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "../../../../SourceAssets/ArcaneWorkbenchV6_20261107/Authored/Enchantment_Workbench_V6_TangentFix.fbx",
+          "f64bcafccf8758582f2b37e5e50897b6"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "4e96dcf6e899e637155ad09637e790316e7edbcd2ada3c8b684cb72efe70395a"
+    },
+    {
+      "name": "SM_TailoringWorkbench_LOD0",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 0,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+      "sha256": "665ef637705d3ddd905004bc040467d72b5893eb489c5905cc169958e3c6ba58",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": true,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Exact FBX",
+      "output": "3acae10e07279849a41bf98655618150ac7914f22242a9a9fa0d1ee2a7f62260"
+    },
+    {
+      "name": "SM_TailoringWorkbench_LOD1",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 1,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD1.fbx",
+      "sha256": "361412ff5ce4c46567e3dfaa136b15a65b1d3cb3f74958b7ede7eaea8d80dc8b",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "9e8ab43c9275da156a8259782247d1f6390fdb1d87cda4f6060c36d92d5dbcbf"
+    },
+    {
+      "name": "SM_TailoringWorkbench_LOD2",
+      "package": "F:/FPSGAMEData/Content/Building/TailoringWorkbench20261204/Meshes/SM_TailoringWorkbench.uasset",
+      "packageHash": "7f74d22370b3389887caced8a04b6587c21230c6a8c3d827685e88017e648038",
+      "lod": 2,
+      "source": "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD2.fbx",
+      "sha256": "c906f38ce097ecbb78293096d3d01a25cff125a0d60434c2b4fed98812e5d085",
+      "group": "stations",
+      "role": "tailor",
+      "receipt": null,
+      "sourceMatchesImport": false,
+      "importHashes": [
+        [
+          "F:/FPSGAMEData/ArtProduction/SourceAssets/Building/TailoringWorkbench/R2_20261204/Meshes/SM_TailoringWorkbench_LOD0.fbx",
+          "6c793cdbdecf2610c6e882c8feaa3062"
+        ]
+      ],
+      "method": "Saved geometry first; keep both versions",
+      "output": "5bd8a972529e099caf4785734265e168a2bff00f388384153e2b02cafca499dc"
+    }
+  ],
+  "textures": [],
+  "codec": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py",
+  "tool": "Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py"
+}

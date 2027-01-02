@@ -34,13 +34,17 @@
 **保存要核实真落盘**：并行会话的 Unreal 进程占着包时保存会静默失败（`Error saving`／`Error Code 32`），
 脚本里的读回只是同进程内存值——跑之前确认没有其它 UnrealEditor 在跑，跑完核对 `.uasset` 的 mtime。
 
-运行（编辑器关闭时最稳）：
-  UnrealEditor-Cmd.exe D:/FPS3D/FPSGAME/FPSGAME.uproject -run=pythonscript \
-      -Script=D:/FPS3D/FPSGAME/SourceAssets/SingleDoor20260918/bake_single_door_meshes_20260918.py \
-      -unattended -nop4 -nosplash -NullRHI -nosound -abslog=<日志>
+通过 Tools/Build/Invoke-UEPython.ps1 -ScriptPath SourceAssets/SingleDoor20260918/bake_single_door_meshes_20260918.py 启动，禁止从编辑器内排队。
 """
 
 import time
+
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
 
 import unreal
 

@@ -1,0 +1,42 @@
+{
+  "branch": "QUARRY",
+  "inputs": {
+    "Tools/WorldGeneration/QuarryCavern/process_t1_v3_highrelief.py": {
+      "path": "D:/FPS3D/FPSGAME/Tools/WorldGeneration/QuarryCavern/process_t1_v3_highrelief.py",
+      "sha256": "dce23d87ac9fbd184415ac17e242fe96bf3189ee9d149e5a1da344a486f5b31d"
+    },
+    "01_Images/t1_crys_seamless_delit.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/01_Images/t1_crys_seamless_delit.png",
+      "sha256": "a6125de8fc950870f16dfb50614cdf47da28127970dd5ce315b557d9ca085d61"
+    },
+    "02_Relief/t1_crys_depth_16bit.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/02_Relief/t1_crys_depth_16bit.png",
+      "sha256": "8ce54af640f7f05ed9cf539c612d5ef8a82134b10fafab3da7793ee7a029e965"
+    },
+    "03_BakedPBR/t1_crys_AO_2k.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/03_BakedPBR/t1_crys_AO_2k.png",
+      "sha256": "ca9cffd514e7bbc36af473add213568834a308de9c1d76024dd1cd6f33c9bad1"
+    },
+    "03_BakedPBR/t1_crys_N_2k.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/03_BakedPBR/t1_crys_N_2k.png",
+      "sha256": "52f25c9c4c2211b1e33b7859064b02b861da7047af9899ae151afe9d5c640530"
+    },
+    "01_Images/t1_grit_seamless_delit.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/01_Images/t1_grit_seamless_delit.png",
+      "sha256": "2022d7737e7e9cc93f174b6d8c2cb596ee08b823327d49bf4b7c83d5ab33c414"
+    },
+    "02_Relief/t1_grit_depth_16bit.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/02_Relief/t1_grit_depth_16bit.png",
+      "sha256": "a2aff8c837493a589695976de563b0b920fc9ceba66fa28f8b99e0baab20e9fe"
+    },
+    "03_BakedPBR/t1_grit_AO_2k.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/03_BakedPBR/t1_grit_AO_2k.png",
+      "sha256": "546814fd6446562c6f48d073df895a245bb0e47ded9a5cab3c0186e556fc1972"
+    },
+    "03_BakedPBR/t1_grit_N_2k.png": {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/QuarryCavern/AIReliefFloor_T1V3_HighRelief_20261209/03_BakedPBR/t1_grit_N_2k.png",
+      "sha256": "ba562a70379f0ca36eedffab17b20c9bdad5706e636b042a006055a688dd9c8e"
+    }
+  },
+  "entry": "Tools/WorldGeneration/QuarryCavern/process_t1_v3_highrelief.py"
+}

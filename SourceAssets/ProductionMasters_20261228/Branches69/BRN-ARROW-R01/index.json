@@ -1,0 +1,39 @@
+{
+  "id": "BRN-ARROW-R01",
+  "kind": 11,
+  "title": "元素箭 · 冷雾和暖焰",
+  "inputs": {
+    "SourceAssets/ElementalArrowColdMist20261109/install.py": "d0a1df41140d8b2a69569cc728b9fd59b432718e56f5f212beba3bc3b41aa971",
+    "SourceAssets/ElementalArrowWarmFire20261109/install.py": "11078834fad50d32f16b79281a444e00d510de2927c66128f3feec21b6c1ea3b",
+    "SourceAssets/ElementalArrowWarmFire20261109/read_donor.py": "4dc6d0ec170d09544404de02ffa0dc3ee87c759f63968b665bea79f37f4763ed"
+  },
+  "packages": {
+    "Skills/ElementalArrow20261109/ColdMistV2/MI_ArrowColdMist.uasset": "ea658a9a86c2c31bf3b75e07e54513d46cfd078a538abf2aec504de77a6aa58c",
+    "Skills/ElementalArrow20261109/ColdMistV2/M_ArrowWhiteMotes.uasset": "f16027e083e7459baf7b5ff1dcc8b30e7afb6299a95bad1169469b8c1bf978cb",
+    "Skills/ElementalArrow20261109/ColdMistV2/NS_ArrowColdBurst.uasset": "e7c3489867f977576f730e02f6bab7461ac72c012bae7cf38683d7b332a6848e",
+    "Skills/ElementalArrow20261109/ColdMistV2/NS_ArrowColdMist.uasset": "48b36c8bb1d9a53c4679587e0023e568e79c53caa84ede213eb45854ebb2cf27",
+    "Skills/ElementalArrow20261109/WarmFireV2/NS_ElementalArrowFire.uasset": "0ef4dd25d079be4ecc8ede2735fc5f56d3a84d3ce031bb92562726b5af5afe03"
+  },
+  "shared": {
+    "FData/Content/Skills/IceSpike/FrostV2/NS_ColdMist.uasset": "8338ce6dc7208989bda569b2df7c0a39ee4b842b9e50a8b72836dd7710ff68de",
+    "FData/Content/Skills/IceSpike/FrostV2/MI_ColdMist.uasset": "6119068d3e8a900809e845a8ff7976f53ba8fdb421e38b1fa057cdba0426bed1",
+    "FData/Content/NiagaraExamples/FX_Explosions/Emitters/NE_Core.uasset": "9b1e4ec6d6732f44f2501476f6425800067c5a9041e5a7a8144d5c795dc4e363",
+    "FData/Content/Skills/FlameArmor20261108/AllWeaponsV12/NS_FlameArmorWeapon.uasset": "bbc6be7c1487e9ecc3d9a95426ae25d4761c559e8e4e74e241287b7a5a891e35",
+    "Project/Tools/Skills/build_fireball_assets.py": "824f624a3e8eb95c433602594e659171c5f0c8bb2efd4204cc3821b946cad685",
+    "Project/Tools/Skills/build_fireball_flames.py": "6c593352f60f76d522c8cdc01e8ec969c8d8853724d0b1fa0c5f20fdbd2c62fd",
+    "Project/Tools/Skills/build_fireball_flight.py": "a5fd1a21bedf07fc02670d40c8bf6fed3d4f190fadad3f23d5984fdb882e1f25",
+    "Project/Tools/Skills/build_ice_spike_assets.py": "edea781167130836dae3fa0619ff387f2e6d1cdac35e7ac9e09f9a9324d061a6"
+  },
+  "consumers": [
+    "Project/Source/FPSGAME/Skills/ElementalArrowTypes.h"
+  ],
+  "writers": [
+    "SourceAssets/ElementalArrowColdMist20261109/install.py",
+    "SourceAssets/ElementalArrowWarmFire20261109/install.py",
+    "SourceAssets/ElementalArrowWarmFire20261109/read_donor.py"
+  ],
+  "authoring": [
+    "SourceAssets/ElementalArrowColdMist20261109/install.py",
+    "SourceAssets/ElementalArrowWarmFire20261109/install.py"
+  ]
+}

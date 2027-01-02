@@ -1,0 +1,244 @@
+{
+  "byPath": {
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 12,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 4,
+      "slots": 20,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 4 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant2": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 12,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 3,
+      "slots": 18,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 3 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 3,
+      "slots": 18,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 3 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant2": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 12,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 3,
+      "slots": 21,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 3 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 4,
+      "slots": 24,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 4 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 14,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 4,
+      "slots": 20,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 4 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant2": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 12,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 14,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 4,
+      "slots": 28,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 4 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant2": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 10,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant0": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 3,
+      "slots": 21,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 3 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant1": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 3,
+      "slots": 15,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 3 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant2": {
+      "type": "地牢设施",
+      "state": "完整覆盖",
+      "uses": 2,
+      "slots": 12,
+      "note": "正式模块按材质槽覆盖默认网格材质。覆盖用父材质已启用 Nanite。共 2 条模块配置。",
+      "sourceNames": [
+        "WorldGridMaterial"
+      ],
+      "entry": "Source/FPSGAME/Dungeons/FacilityRoomStream.cpp · SpawnOne / AuthoredDungeonGenerator.cpp",
+      "review": []
+    },
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2": {
+      "type": "储物箱",
+      "state": "静态材质待核",
+      "uses": 1,
+      "slots": 0,
+      "note": "静态包由建造面板引用，金、银或宝石母材质未标记 Nanite，允许编辑器自动设置。交互使用同阶骨骼箱。未测成品画面。",
+      "sourceNames": [
+        "M_Crate_Gold"
+      ],
+      "entry": "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette / ColdSteelCrateChest.cpp",
+      "review": [
+        "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette"
+      ]
+    },
+    "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2": {
+      "type": "储物箱",
+      "state": "静态材质待核",
+      "uses": 1,
+      "slots": 0,
+      "note": "静态包由建造面板引用，金、银或宝石母材质未标记 Nanite，允许编辑器自动设置。交互使用同阶骨骼箱。未测成品画面。",
+      "sourceNames": [
+        "M_Crate_Gem",
+        "M_Crate_Gold",
+        "M_Crate_Silver"
+      ],
+      "entry": "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette / ColdSteelCrateChest.cpp",
+      "review": [
+        "/Game/Building/Voxels/Rounded/DA_VoxelBuildPalette"
+      ]
+    }
+  },
+  "batch": "0639344804545391346-85610315a8264878ad5151c69405cb87",
+  "materialSHA256": "0f316c437f3b4c8fe3c4a30251965d732a5aa85d2fdb61fe0bc1ceef3a6a8287",
+  "source": "__ExternalActors__/GameMaps/L_Dungeon_Randomized/8/N2/KZ839Z5RGFD4Y0908097LH.uasset",
+  "sourceSHA256": "2d70b2bb51d6e3e588872dbf14566e3ce588bbe7c8e103acb1054b41b88d3bf6",
+  "date": "2027-01-02 18:10:07",
+  "engine": "5.8.4-58902052+++UE5+Release-5.8"
+}

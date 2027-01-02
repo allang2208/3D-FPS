@@ -1,0 +1,1212 @@
+{
+ "id": "IC-ATTACH-R01",
+ "art": {
+  "AttachmentIcons20260913/barrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_false.png",
+   "digest": "430904e26188c4993f13ec698b5f5720d6d8ea806cd1ba5145eb9b04cf6cb987",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/barrel_false",
+   "packageSha": "ecf9b470eae2af9d724e8cf26e630d4e90f80277816a535deb3b72884ce0c0bc",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_false.png"
+  },
+  "AttachmentIcons20260913/barrel_long.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_long.png",
+   "digest": "430904e26188c4993f13ec698b5f5720d6d8ea806cd1ba5145eb9b04cf6cb987",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/barrel_long",
+   "packageSha": "bed5b4f845db4295d30aebef383e9cfd2f258b46bed72465ad4f75c54675f9c2",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_long.png"
+  },
+  "AttachmentIcons20260913/barrel_short.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_short.png",
+   "digest": "430904e26188c4993f13ec698b5f5720d6d8ea806cd1ba5145eb9b04cf6cb987",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/barrel_short",
+   "packageSha": "6acfe39d45451a487e0ac9588a7ba9f21f09be430b215b88a2e6ef8a13c85600",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/barrel_short.png"
+  },
+  "AttachmentIcons20260913/category_barrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_barrel.png",
+   "digest": "430904e26188c4993f13ec698b5f5720d6d8ea806cd1ba5145eb9b04cf6cb987",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_barrel",
+   "packageSha": "0f6e8bb8d7f662b17f6f060a4711154663382127c9d851db68807ad374122b69",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_barrel.png"
+  },
+  "AttachmentIcons20260913/category_magazine.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_magazine.png",
+   "digest": "cc379e1fb6d8726d39933d6e7159f698177dd2b895cd368694ed031f830795e1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_magazine",
+   "packageSha": "2ac20212df628e02f93b6d277f081a742b8f5a47f72ed46be0a32d77ad86631f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_magazine.png"
+  },
+  "AttachmentIcons20260913/category_muzzle.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_muzzle.png",
+   "digest": "611ad4b011536162069eae163dfdb60ef4b7e5e818d1e810e955f08276475ec7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_muzzle",
+   "packageSha": "d29c549c3afaa6243ded3449d009150e9cc656cfda93111187981b1a80e3b0a7",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_muzzle.png"
+  },
+  "AttachmentIcons20260913/category_optic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_optic.png",
+   "digest": "f12d099af3e6b13ce3e40fd6cb8d36909a645cba7154790250404b9ddbd87191",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_optic",
+   "packageSha": "e0c572bf20b1c996cf9034053be894700fd1c0974114ec42ad4549de29aa072a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_optic.png"
+  },
+  "AttachmentIcons20260913/category_reargrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_reargrip.png",
+   "digest": "c78064b5353733e6efa711f0d6497acdc3989d892d01350f8dec8151f40880f6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_reargrip",
+   "packageSha": "8e9893b9ecfa046e94b293bdaabe683a530f82c8e3c1b9a8c9dc4303de535eaf",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_reargrip.png"
+  },
+  "AttachmentIcons20260913/category_reload_device.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_reload_device.png",
+   "digest": "1a8e9a81ed1fb431e7cb943fb0bf7c14b841a87b042628c276dbf10704e746c3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_reload_device",
+   "packageSha": "dd5be2da0a477eaa7d37d768ccef3b9fb03249a4c2c302f2d8385b1648a9f079",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_reload_device.png"
+  },
+  "AttachmentIcons20260913/category_stock.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_stock.png",
+   "digest": "fd09e0de7a9668155c74cf1068a8d62ee80f8597117661e4b8daad378ff5747c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_stock",
+   "packageSha": "e845b6ef92a90647cd71b18e6b25befd77767a04d94155c8c9a79508c7e747f5",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_stock.png"
+  },
+  "AttachmentIcons20260913/category_tactical.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_tactical.png",
+   "digest": "b19bf8ab2c9613562725f532a0e599830088517c592117a6378e50a70c55c2ac",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_tactical",
+   "packageSha": "726cbe1bd9a025672a0d0d0c3607bf0aae8ad80c6efc52f1a9455e988e8dee67",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_tactical.png"
+  },
+  "AttachmentIcons20260913/category_trigger.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_trigger.png",
+   "digest": "2017dda41f72dc6a43af41239c0a5c9186309902a9f8f6b0a8a3f5e144f0cd2b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_trigger",
+   "packageSha": "e6e8060be5e2e12a5e833f495536cf6ac4a491dc348754f098a33f70e9b4b32a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_trigger.png"
+  },
+  "AttachmentIcons20260913/category_underbarrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_underbarrel.png",
+   "digest": "2d9acd962b95ebaee383aa6f82b4e4832325c151568da345c5b9f1d198f1e5af",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/category_underbarrel",
+   "packageSha": "c839bec60f908e274d4a3ef2a88d1d19515c2e83aa656978b48b4bf36ab04807",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/category_underbarrel.png"
+  },
+  "AttachmentIcons20260913/magazine_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/magazine_false.png",
+   "digest": "cc379e1fb6d8726d39933d6e7159f698177dd2b895cd368694ed031f830795e1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/magazine_false",
+   "packageSha": "a6a57c592bbbdb9ef8921d8b7f44c30b4e81f5021966fdbf537726ef5d547a91",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/magazine_false.png"
+  },
+  "AttachmentIcons20260913/magazine_large_drum.png": {
+   "source": "Project/SourceAssets/LargeDrumUpgrade20260920/Icons/M4_magazine_large_drum.png",
+   "digest": "489e782a619c902d1e17819d44e1f8c04df7cab2e3aebcdc489419799745aa3f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/magazine_large_drum",
+   "packageSha": "3d40d8814f445f898008747e3492353000a8c473bdf13f1119524a3d7412e401",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/magazine_large_drum.png"
+  },
+  "AttachmentIcons20260913/muzzle_brake.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_brake.png",
+   "digest": "14c87e8a8ef3d1d07727416f7f8ab5cf6464fb1b4b7fe4c8c93c0a652f5a2006",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/muzzle_brake",
+   "packageSha": "d47d99351ec80ef34dabcf66d976cf32028406a0a199962d0387a13d9e58bdc3",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/muzzle_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_false.png",
+   "digest": "611ad4b011536162069eae163dfdb60ef4b7e5e818d1e810e955f08276475ec7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/muzzle_false",
+   "packageSha": "cff301ce2d34c70eb6c5dcb968ccf938826d86c47397a417fef46aaf617dbad4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_false.png"
+  },
+  "AttachmentIcons20260913/muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_tactical_suppressor.png",
+   "digest": "044d3af05bb8d014688718b05ed0b313eb285c6071ef92954dfa082dc14cd6f9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/muzzle_tactical_suppressor",
+   "packageSha": "0173d97310234754515a499ebe7ae2c18b9ec16891332ce0c896bbdf8d326cbe",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/muzzle_titanium_brake.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_titanium_brake.png",
+   "digest": "4a6c51cb159616e2c74c77ce1a91241758dd6a0967040490ff9dfd5ae51ad744",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/muzzle_titanium_brake",
+   "packageSha": "954dc2be3b8a091c0123caec2615a464d895e5105782f6fe7d671c24a4b14106",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_titanium_brake.png"
+  },
+  "AttachmentIcons20260913/muzzle_true.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_true.png",
+   "digest": "308946c7bee7f8283bb8cd34d33df706bf43efdee0f8e3ee6565a1adeb59187d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/muzzle_true",
+   "packageSha": "0581373d1220de616b88a96e7342f85425b807ce55b609d24f2b70cc291c7f9f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/muzzle_true.png"
+  },
+  "AttachmentIcons20260913/optic_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_false.png",
+   "digest": "f12d099af3e6b13ce3e40fd6cb8d36909a645cba7154790250404b9ddbd87191",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/optic_false",
+   "packageSha": "e28a6387cd6ca7ae6f18b3cfeafafa51df71efb3b6cc9010d2649f58f21b08ab",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_false.png"
+  },
+  "AttachmentIcons20260913/optic_holographic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_holographic.png",
+   "digest": "c179a4e06636c287ce86e689df76b2cfabe516bb110f8241c51ba9e0c9d63776",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/optic_holographic",
+   "packageSha": "65cf7dc88fbd52eb56360f3600e6fced235966f7a1ee7701142c80bb2b06b3b0",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_holographic.png"
+  },
+  "AttachmentIcons20260913/optic_lpvo_1_6x.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_lpvo_1_6x.png",
+   "digest": "53ef9769319146ddc1e0e170d14dce4f8eb3e816502813ea46a9f9d9a0e8e1a9",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/optic_lpvo_1_6x",
+   "packageSha": "b8b478212ba59d68ec6eca2ecece3e8d2122e74dac9f8f84f2d9337922f77530",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_lpvo_1_6x.png"
+  },
+  "AttachmentIcons20260913/optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_panoramic_red_dot.png",
+   "digest": "3ca9545afe556e50ef754f42ae112387b86941ed7f9fc2d99af941827e7856b3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/optic_panoramic_red_dot",
+   "packageSha": "3a9add3ec8cb53f6bbeca570c001a6ae949daf8392d703f12e10abd218030936",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/optic_prism_scope_2x.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_prism_scope_2x.png",
+   "digest": "dc80231bf497f990cf62b03c2ddf28611310738c3a4d9f65f5ab1ef433bb6f2a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/optic_prism_scope_2x",
+   "packageSha": "b163cee693bbb111b60c78d9fa8c875c9f73375c78506031e9abd81f86532368",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/optic_prism_scope_2x.png"
+  },
+  "AttachmentIcons20260913/reargrip_balanced_reargrip.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/BalancedRearGripV2_20261226/Model_R1/IconsOut/reargrip_balanced_reargrip.png",
+   "digest": "6e380990531f80e97b06eff2a4d9a11c81a51e7ca4407ce8b9d8e90f13585bf8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reargrip_balanced_reargrip",
+   "packageSha": "fb643732680c3e8bcbbd922e82b82f15644b7490129a1f5273e657dbffb912cf",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reargrip_balanced_reargrip.png"
+  },
+  "AttachmentIcons20260913/reargrip_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reargrip_false.png",
+   "digest": "c78064b5353733e6efa711f0d6497acdc3989d892d01350f8dec8151f40880f6",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reargrip_false",
+   "packageSha": "5c96ca8e795a71c6e3ef13abf03dea8d15323ff107f5a7e02b42e950c1d735b3",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reargrip_false.png"
+  },
+  "AttachmentIcons20260913/reargrip_phantom_reargrip.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/PhantomRearGripV2_20261224/Model_R1/IconsOut/reargrip_phantom_reargrip.png",
+   "digest": "4efc528719cf7638ff71051351f936f10b1a47b86c8d8d5b8f35e2b0778ae654",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reargrip_phantom_reargrip",
+   "packageSha": "0633eb1fb2c67e7656e12013562f40fc6d4aa6b892552f220f1b1ccbd8902ff5",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reargrip_phantom_reargrip.png"
+  },
+  "AttachmentIcons20260913/reargrip_stable_antislip_reargrip.png": {
+   "source": "FData/ArtProduction/StableRearGripReplace_20261214/IconsOut/reargrip_stable_antislip_reargrip.png",
+   "digest": "8ad8aa818e3c0a73535f11303fd54a08946850124ad5b54a8007bb50dc056128",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reargrip_stable_antislip_reargrip",
+   "packageSha": "b5a8b24b032a68780484749c3c14b5abc1af21d44d407d645d5190bd59fd14af",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reargrip_stable_antislip_reargrip.png"
+  },
+  "AttachmentIcons20260913/reload_device_dw715_speedloader.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_dw715_speedloader.png",
+   "digest": "1a8e9a81ed1fb431e7cb943fb0bf7c14b841a87b042628c276dbf10704e746c3",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reload_device_dw715_speedloader",
+   "packageSha": "51be89cc23fd69dbb75395085f3325bd216ecf3c53cf438ad1ee6687b4c57ba4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_dw715_speedloader.png"
+  },
+  "AttachmentIcons20260913/reload_device_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_false.png",
+   "digest": "636e09afe85bd39a1e212f64e55a80f328f3cd87dc3af4fa0956462bbba1d665",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/reload_device_false",
+   "packageSha": "f716a907f08ec68ae587029c8f5ce09cdc46b2ed88315ce685e9f6d1d77e987c",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/reload_device_false.png"
+  },
+  "AttachmentIcons20260913/stock_core_stock.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_core_stock.png",
+   "digest": "b29495479239f80d8559cfa1ef961f15ecfc11cb6ca3b9fd34a594bcccf7d55d",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/stock_core_stock",
+   "packageSha": "1e6ad43f3403097dca4e25ca22ab90134a722ab92de9be3d79d47bb9471d8103",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_core_stock.png"
+  },
+  "AttachmentIcons20260913/stock_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_false.png",
+   "digest": "fd09e0de7a9668155c74cf1068a8d62ee80f8597117661e4b8daad378ff5747c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/stock_false",
+   "packageSha": "807b3b1bc3d0a03147cd559b3264da2ae7fbefac978eb35372ecdf0dee1ee13d",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_false.png"
+  },
+  "AttachmentIcons20260913/stock_qr_performance.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_qr_performance.png",
+   "digest": "027a3ceab6af1875483ba3e810f0657e81dcb7091cfe1e03113818399ce0a4ae",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/stock_qr_performance",
+   "packageSha": "53d8563d4bdaabc90a87302695dfa03b294921a366fd41d6168239cf7be7adf6",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_qr_performance.png"
+  },
+  "AttachmentIcons20260913/stock_tactical_telescopic.png": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/TelescopicStockUpgrade_20261221/Game_R3/Icons/stock_tactical_telescopic.png",
+   "digest": "89c4f841c5157c0b0fb64834e2b8624a6bc8b8d0218df0150734a0d535d51c87",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/stock_tactical_telescopic",
+   "packageSha": "20887e73cab847238164a7b37ec89c1a9d106dfc83dd6a8a3bd935bb9504b4a4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/stock_tactical_telescopic.png"
+  },
+  "AttachmentIcons20260913/tactical_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_false.png",
+   "digest": "224e96c3aa97316da21c8972f12c61b8471c886836fc2248fe70a95a259fefbc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tactical_false",
+   "packageSha": "641b83fd11f0d9206312debf73cdd5d8c34b470fc5af4019626b4920ca55fe0b",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_false.png"
+  },
+  "AttachmentIcons20260913/tactical_flashlight.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_flashlight.png",
+   "digest": "7e71a0f02b9eef834e669effee074597de8c5f3efed2b49ee0bed9ffc9033ae7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tactical_flashlight",
+   "packageSha": "2ba59bbf261361bb7230413177ccd4e09d19ebd4387a8fe6ad3ea8ebaec3cb01",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/tactical_laser.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_laser.png",
+   "digest": "b19bf8ab2c9613562725f532a0e599830088517c592117a6378e50a70c55c2ac",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/tactical_laser",
+   "packageSha": "65d229ebe22d98079f93f661683ba0e1cc388dc83060ff3199ad3b1947f21570",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/tactical_laser.png"
+  },
+  "AttachmentIcons20260913/trigger_dw715_lightweight_fast.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_dw715_lightweight_fast.png",
+   "digest": "cef63368add0afebdc97978a15bc944c84946892f143e0c49bc0bf11f326f8d8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/trigger_dw715_lightweight_fast",
+   "packageSha": "1115f8ed7c5274243a6125a18ae7c0dbf953a8e1fbdaeeb04204c698c5115fd4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_dw715_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/trigger_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_false.png",
+   "digest": "fa25be6d135de9b7e92cdd57ba4a2e9d689590b328cff81d92e3c781fb0e9e26",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/trigger_false",
+   "packageSha": "c59d56990689264f452728855a15156b0a2fc54fede5cef7858f32c30373ccad",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_false.png"
+  },
+  "AttachmentIcons20260913/trigger_m1911_lightweight_fast.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_m1911_lightweight_fast.png",
+   "digest": "2017dda41f72dc6a43af41239c0a5c9186309902a9f8f6b0a8a3f5e144f0cd2b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/trigger_m1911_lightweight_fast",
+   "packageSha": "4e257bf3b3dccc2272ded103bd9e61029ddf97bd8ec484c207edf99ec057175b",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/trigger_m1911_lightweight_fast.png"
+  },
+  "AttachmentIcons20260913/ue_akm_barrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_false.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_barrel_false",
+   "packageSha": "734b626edce0ca117a01d42238a836c1e71de7746f9f7299a5e1136bcd5aed62",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_false.png"
+  },
+  "AttachmentIcons20260913/ue_akm_barrel_long.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_long.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_barrel_long",
+   "packageSha": "e7dece45dd58ecfbe7f4ec3b4c72c4f694fbdedb60cbac7fbef55a095a68bea8",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_long.png"
+  },
+  "AttachmentIcons20260913/ue_akm_barrel_short.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_short.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_barrel_short",
+   "packageSha": "ea0da30a92cec51edb43d7f4d25a8184a46526cd4716acf40e706ebfd28c45e9",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_barrel_short.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_barrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_barrel.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_barrel",
+   "packageSha": "e1e014758fc3cbaeb6895853e1cceec40703132492e0247696cbd143c0ffbafd",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_barrel.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_magazine.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_magazine.png",
+   "digest": "2b02e0adf46fb0e2b1ea35891c7090508d214e03ba947b9c7ed0e89b6883d730",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_magazine",
+   "packageSha": "cd34dd8d6a201b1fc0fa2e491db4966165eb6ad19e60a6d2dfb858a29b99752f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_magazine.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_muzzle.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_muzzle.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_muzzle",
+   "packageSha": "fbed9d4f472cb1b0befef5604060309961dcb437d26df25feba7bf285cc0008e",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_optic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_optic.png",
+   "digest": "ac33d8d0d934ee8c58615761369aeb3f3327cfd177f24ac650e594b67ddeda3c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_optic",
+   "packageSha": "6510ad21d211eb2bfff5d06d5a4b142ef3c2e1b00b967d0b541c9c0b416382ab",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_optic.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_reargrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_reargrip.png",
+   "digest": "4c0368f2549ed5366b82fea8c48dea9ae9a890026c1e1a3233e6f39bbf133c77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_reargrip",
+   "packageSha": "d0ad255604557c55603c942497fb83289fb89316b8a4186ba962a2d3c3d04d48",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/ue_akm_category_stock.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_stock.png",
+   "digest": "fe6e24926ccea4f3ec44f821b2d26ef15998791bbb8dedee93820a687e136976",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_category_stock",
+   "packageSha": "73057dae156c8a2ec8b422433ec6d41d85d6608ac1e0ad5aad62c6eaa150855a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_category_stock.png"
+  },
+  "AttachmentIcons20260913/ue_akm_magazine_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_magazine_false.png",
+   "digest": "2b02e0adf46fb0e2b1ea35891c7090508d214e03ba947b9c7ed0e89b6883d730",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_magazine_false",
+   "packageSha": "d685715cab4f59f80a960d4c56752a7ded9b6da942373ca3121332a5c06347db",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_magazine_false.png"
+  },
+  "AttachmentIcons20260913/ue_akm_muzzle_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_muzzle_false.png",
+   "digest": "585476b54b35e233c7f56ebec05d32c11e30699947a513bd7c89f93897b90e84",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_muzzle_false",
+   "packageSha": "9cce0e71884f6da808a807b937031cd6a2463c484014265d4c0a830fea6c2082",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_muzzle_false.png"
+  },
+  "AttachmentIcons20260913/ue_akm_optic_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_optic_false.png",
+   "digest": "ac33d8d0d934ee8c58615761369aeb3f3327cfd177f24ac650e594b67ddeda3c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_optic_false",
+   "packageSha": "1d8459b9b4b0ceddf478473eef64d63b21893ebd7a57b87821fa95f247daed6a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_optic_false.png"
+  },
+  "AttachmentIcons20260913/ue_akm_reargrip_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_reargrip_false.png",
+   "digest": "4c0368f2549ed5366b82fea8c48dea9ae9a890026c1e1a3233e6f39bbf133c77",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_reargrip_false",
+   "packageSha": "9586e34a57c6995ecee2a739ce68cfe705de413d8fbafa86aaabbd7ee99e1951",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/ue_akm_stock_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_stock_false.png",
+   "digest": "fe6e24926ccea4f3ec44f821b2d26ef15998791bbb8dedee93820a687e136976",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_stock_false",
+   "packageSha": "74cb90e397fc14b4f09c4852fa4bd6438643b47a2a8e59accd2f41d64aa6b271",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_akm_stock_false.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_barrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_false.png",
+   "digest": "e1a9a3d9659616a13f4ff6c5e09142fdcf45292c92fc334d8d1dea95effcaf61",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_barrel_false",
+   "packageSha": "5192ba6584c2a022ee72c064b635c00a34e06f5e7467b54be0e217978c5b9289",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_false.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_barrel_long.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_long.png",
+   "digest": "e1a9a3d9659616a13f4ff6c5e09142fdcf45292c92fc334d8d1dea95effcaf61",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_barrel_long",
+   "packageSha": "e0e67cc21f81925254bab374ff6835c1710c0f9bbf81cd56b5dc2f5f3e963463",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_long.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_barrel_short.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_short.png",
+   "digest": "e1a9a3d9659616a13f4ff6c5e09142fdcf45292c92fc334d8d1dea95effcaf61",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_barrel_short",
+   "packageSha": "139c11dea81fb9f25c498cc4d28821deea8f181f45bcaaafbc999e9b2b7088bf",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_barrel_short.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_category_barrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_barrel.png",
+   "digest": "e1a9a3d9659616a13f4ff6c5e09142fdcf45292c92fc334d8d1dea95effcaf61",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_category_barrel",
+   "packageSha": "e803d050b759008cb4daca537232fecc66cf4911d82d0023a31703012412534a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_barrel.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_category_optic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_optic.png",
+   "digest": "1b795b1842bdd520e3bb8ad5a49e4f29e44a6983f51e8ae31eecb11b562027e2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_category_optic",
+   "packageSha": "916f2f3dd184c40ccf1f6f6a1a4b432093fcd158d9d82aaaf004a18b7ee00173",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_optic.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_category_trigger.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_trigger.png",
+   "digest": "cef63368add0afebdc97978a15bc944c84946892f143e0c49bc0bf11f326f8d8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_category_trigger",
+   "packageSha": "7ba5655b24e0568fc38e0ad49f85b75fef22f8fd52a127b5d044901b5c0ef880",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_category_trigger.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_optic_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_false.png",
+   "digest": "1b795b1842bdd520e3bb8ad5a49e4f29e44a6983f51e8ae31eecb11b562027e2",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_optic_false",
+   "packageSha": "30134e9bdd5bd3edc7a975507388b7c93b0843cd7659b5ae64d9cfdf18f0bc46",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_false.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_optic_holographic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_holographic.png",
+   "digest": "51e200d59fdcf1689e5e2ba336750a87caab2ecc72e38cb46ed33f3557e5d16c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_optic_holographic",
+   "packageSha": "8263e44b0d0e4f9c53820b93615d5814e75bfc8503329f6b46a606cf48d9a340",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_panoramic_red_dot.png",
+   "digest": "98a68f18bd5761b0e53149ff274857f3188e5e2f77f6f720f716260e8fdd11bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_optic_panoramic_red_dot",
+   "packageSha": "eb6ee85aac6b30fb94492e4ecd23d091221e6281101dd905ba90cd9757971720",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_tactical_flashlight.png",
+   "digest": "025070bdd98471b302b3147eba6c82fb7b67dfeb8a3a1d1f40111ec1d74b5cc8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_tactical_flashlight",
+   "packageSha": "7fcccb9d80f1c048936c9251c4edf0f602a5ce6dd15eee8ae7c61535b4b98b2e",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_tactical_laser.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_tactical_laser.png",
+   "digest": "1aa83f70744dd5f1872fefb14b387eb5e418dcaf36f7faa07e93418d0a4b99c7",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_tactical_laser",
+   "packageSha": "c3eba61eb7e76f55f97e2bd615350ff6e7f406021764df2e916e0b017eb7215d",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_tactical_laser.png"
+  },
+  "AttachmentIcons20260913/ue_dan_wesson715_trigger_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_trigger_false.png",
+   "digest": "cef63368add0afebdc97978a15bc944c84946892f143e0c49bc0bf11f326f8d8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_dan_wesson715_trigger_false",
+   "packageSha": "c9a601eaf278579de75c272d991806bbd6f83a5a73a3764f2563c1bd1c3bc59e",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_dan_wesson715_trigger_false.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_barrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_false.png",
+   "digest": "59eeb0896f8c66f925e3fd3c18a148da6f811014dd624156df1670322a00d998",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_barrel_false",
+   "packageSha": "ce65e0349ff30004599462d0f0d4c67daf2dce2bd7501284b7f85110c2c5f541",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_false.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_barrel_long.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_long.png",
+   "digest": "59eeb0896f8c66f925e3fd3c18a148da6f811014dd624156df1670322a00d998",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_barrel_long",
+   "packageSha": "52611254fe675e6018abc98d31ef084ae67f69fb83999ebb8dc6cb4ef0a1f8f0",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_long.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_barrel_short.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_short.png",
+   "digest": "59eeb0896f8c66f925e3fd3c18a148da6f811014dd624156df1670322a00d998",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_barrel_short",
+   "packageSha": "b0026630f60c7610cce83c8c42741bba41743392a73a0bbdfa67e8513c863e39",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_barrel_short.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_category_barrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_barrel.png",
+   "digest": "59eeb0896f8c66f925e3fd3c18a148da6f811014dd624156df1670322a00d998",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_category_barrel",
+   "packageSha": "04c4bca8fe2674e8dfe4db79f609ab199254f590dc267d0199977d994b78dd12",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_barrel.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_category_muzzle.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_muzzle.png",
+   "digest": "eb1e416efae1e887bc2ab3d56715fcf9213465fe7451dc69634f421a8d395a48",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_category_muzzle",
+   "packageSha": "29695cece3b58b9de2d0575f80ca9540f91f3a0e0ecdaa35bef44253a1288f07",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_category_optic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_optic.png",
+   "digest": "9c03417a25fdcf0d2580f622e76bd894b7368102a2941a2328cfa8ac763e6a34",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_category_optic",
+   "packageSha": "c7907142d2bd61b0293beea70d84e97824ecaa07adf6b15132e3e0685e9a800f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_optic.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_category_trigger.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_trigger.png",
+   "digest": "2017dda41f72dc6a43af41239c0a5c9186309902a9f8f6b0a8a3f5e144f0cd2b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_category_trigger",
+   "packageSha": "4989715812a42afc179d4aadecef95eb025f7e7c995a70b2d6cc4ce3269424ec",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_category_trigger.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_muzzle_brake.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_brake.png",
+   "digest": "1c1ba7545a2b4c31fbfab10bd608eddc5dffd0b15aa8f7b9a1b9b6eabf8d7c0c",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_muzzle_brake",
+   "packageSha": "72a33aa12312e3e93f45fb5562dca04f407d176ad570443d27db76bdbf09d52f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_brake.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_muzzle_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_false.png",
+   "digest": "eb1e416efae1e887bc2ab3d56715fcf9213465fe7451dc69634f421a8d395a48",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_muzzle_false",
+   "packageSha": "ff18ceefce2bea9d9ed1153475b3c42896b33b87ef816d5e5abf263565732152",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_false.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_muzzle_tactical_suppressor.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_tactical_suppressor.png",
+   "digest": "44f512adfedf2c5377b51087d50066fe57e77560be690c2b47a5c70d3434c243",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_muzzle_tactical_suppressor",
+   "packageSha": "2468dd1b209eb7256ac7e4e846f60a889b1a1a18a93ce06973b9a592c953e754",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_tactical_suppressor.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_muzzle_true.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_true.png",
+   "digest": "51f08b77c6d088a832e2114920ca3eec162c4ca229bb85cc177ee3bca2559fa8",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_muzzle_true",
+   "packageSha": "19fae6017300d22578f3f10d5b1c8291af239749deafb4190f7e806cdb483917",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_muzzle_true.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_optic_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_optic_false.png",
+   "digest": "9c03417a25fdcf0d2580f622e76bd894b7368102a2941a2328cfa8ac763e6a34",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_optic_false",
+   "packageSha": "91eb3e7da3f19e6aa94d7740b94d248530924dd44781684f42b3e01fbfc048e8",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_optic_false.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_optic_holographic.png": {
+   "source": "Project/SourceAssets/M1911ReticleReadability20260927/Icons/ue_m1911_optic_holographic.png",
+   "digest": "d60a16e760b2ae8c293985ca574578ac26708d224d25a1db784f093a47d84b97",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_optic_holographic",
+   "packageSha": "92323afcc3ed95ba6cf7d8a7a51d45f05f772fa69264824f0e9b691aa41e23ca",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_optic_holographic.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_optic_panoramic_red_dot.png": {
+   "source": "Project/SourceAssets/M1911ReticleReadability20260927/Icons/ue_m1911_optic_panoramic_red_dot.png",
+   "digest": "f532869648600979f1ea1dd5117b90fb15fcfc9d3217dfc05ad61e70bf888a02",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_optic_panoramic_red_dot",
+   "packageSha": "5fa711af90a8d0d9e403dc536bec308fc7cd46315c1981b3dfe1a7dd2d52e5ec",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_optic_panoramic_red_dot.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_tactical_flashlight.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_tactical_flashlight.png",
+   "digest": "46eae41a7e621617a0ef656ed3ae477543dec22c28ee02933fda11272460f5bf",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_tactical_flashlight",
+   "packageSha": "c70c9c5cee3a9d9e410518a954b428cb01a7b1a5ee112f82a406b9950492502a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_tactical_flashlight.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_tactical_laser.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_tactical_laser.png",
+   "digest": "113cf6c5d6d3fe2d1e4daeaa49157780ed086ff7ad12a2fe5f45c28c7fe2bf66",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_tactical_laser",
+   "packageSha": "f16f56b88852ed844530799a2e08dad7bbcc126227ec8c92dc4357643071fc54",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_tactical_laser.png"
+  },
+  "AttachmentIcons20260913/ue_m1911_trigger_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_trigger_false.png",
+   "digest": "2017dda41f72dc6a43af41239c0a5c9186309902a9f8f6b0a8a3f5e144f0cd2b",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m1911_trigger_false",
+   "packageSha": "74ff1b325021a506b6d51ce3bfc6cbeead7d9a3e35eecd64a612e744a8a0cdff",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_m1911_trigger_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_barrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_false.png",
+   "digest": "b36d6015a3b32f790a98a7052fd666b9d50a6fe8a11fe3ba7af2bad002638794",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_barrel_false",
+   "packageSha": "0514d446a39e1fd18e24ba5e58e49aadfb083c65860260fbf83747c2b0e9e421",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_barrel_long.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_long.png",
+   "digest": "b36d6015a3b32f790a98a7052fd666b9d50a6fe8a11fe3ba7af2bad002638794",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_barrel_long",
+   "packageSha": "7ee068c48b75f2bd9cb96ede24d28b1927ee8cb05267aeec8eda4c4a3b12080d",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_long.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_barrel_short.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_short.png",
+   "digest": "b36d6015a3b32f790a98a7052fd666b9d50a6fe8a11fe3ba7af2bad002638794",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_barrel_short",
+   "packageSha": "fb5c28c541d619fc547a0caa5c1743d1c1209dcb0e967d964fd77bcf18ff4d21",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_barrel_short.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_barrel.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_barrel.png",
+   "digest": "b36d6015a3b32f790a98a7052fd666b9d50a6fe8a11fe3ba7af2bad002638794",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_barrel",
+   "packageSha": "756a3ef90f4514cd7255b17330362931d3caaf556a7bd26b478600ac1965fa3f",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_barrel.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_magazine.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_magazine.png",
+   "digest": "69c0cce3107828db9409011f2b51edd2b94466785787faeb88a3f5f6313b6fd1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_magazine",
+   "packageSha": "ac7c64f860e1ec4e17f86ed8c391029d97df181e51fcf8465371c2f6811326a4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_magazine.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_muzzle.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_muzzle.png",
+   "digest": "e3bed19eaeb2fd04df607c7323e3046e8940a598c908af54f8814ef5ee9c41bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_muzzle",
+   "packageSha": "44eb04fad0cca96ebcf397593b9c7aa7cb6ae4abfb0a617a03e3851e00d32a72",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_muzzle.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_optic.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_optic.png",
+   "digest": "9d7cbe4b90f974ad79810dabfd302233d267d01e19ff5b8ed6e85797429f25ab",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_optic",
+   "packageSha": "162d7603fe733428b0b174539246a27862540b97a76bfb46d36c37312b2c26a4",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_optic.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_reargrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_reargrip.png",
+   "digest": "37d347e282d78d9a762a967707143244e045ce2f5c0cb340c026f13d642edb6e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_reargrip",
+   "packageSha": "bccb0f2787d1cfd5ea7221d889e7dfff7ac851e7497fcd1704908761e5c2a1a7",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_reargrip.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_category_stock.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_stock.png",
+   "digest": "5beb75bc1b08d81e74638a8c23a30f1f2a68ce7cc375a8d49c092c56f1697f86",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_category_stock",
+   "packageSha": "16950261f953e48e42350593c3b4100f2b0799eac6b7bb2db1c65b672948ab7e",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_category_stock.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_magazine_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_magazine_false.png",
+   "digest": "69c0cce3107828db9409011f2b51edd2b94466785787faeb88a3f5f6313b6fd1",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_magazine_false",
+   "packageSha": "bc7cc835d6829e9669476d4ae8c2dd1da0def59412d811923967afee16cbc903",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_magazine_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_muzzle_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_muzzle_false.png",
+   "digest": "e3bed19eaeb2fd04df607c7323e3046e8940a598c908af54f8814ef5ee9c41bb",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_muzzle_false",
+   "packageSha": "5d8f618180170b48a76870474ac91896a5dd9d656bd943a3067999f11e63fec2",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_muzzle_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_optic_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_optic_false.png",
+   "digest": "9d7cbe4b90f974ad79810dabfd302233d267d01e19ff5b8ed6e85797429f25ab",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_optic_false",
+   "packageSha": "fc2e780e11f929bac4d2a798297f8e695f0557c52f15ec347418ab091b06c341",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_optic_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_reargrip_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_reargrip_false.png",
+   "digest": "37d347e282d78d9a762a967707143244e045ce2f5c0cb340c026f13d642edb6e",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_reargrip_false",
+   "packageSha": "4f2e6a01697d3ea54869cbb2b70bb363224af54bd33a902d7a2237f2374570f1",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_reargrip_false.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_stock_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_stock_false.png",
+   "digest": "5beb75bc1b08d81e74638a8c23a30f1f2a68ce7cc375a8d49c092c56f1697f86",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_stock_false",
+   "packageSha": "995df0829adcb9b1cecd20f9302ee1c26f6a535e917da6272246d68eae289d4a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/ue_qbz191_stock_false.png"
+  },
+  "AttachmentIcons20260913/underbarrel_angled_foregrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_angled_foregrip.png",
+   "digest": "842508efe9697b22ae6f10ac4fbc218f5df0ea38084bbbd8fc3291ef73a30869",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/underbarrel_angled_foregrip",
+   "packageSha": "33ae139d37c31514d863c5fef8607a0b37e9fe4069645fa707d0fe5d119b1722",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_angled_foregrip.png"
+  },
+  "AttachmentIcons20260913/underbarrel_canted_foregrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_canted_foregrip.png",
+   "digest": "64ba3a6462242642154f56d987d94584809a1a16b9d7f4aadf803d3fdb379728",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/underbarrel_canted_foregrip",
+   "packageSha": "3434d6e4dad365ea95a5fc0f09f670621564e05b3b6c672af07e8121f637b3f9",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_canted_foregrip.png"
+  },
+  "AttachmentIcons20260913/underbarrel_false.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_false.png",
+   "digest": "224e96c3aa97316da21c8972f12c61b8471c886836fc2248fe70a95a259fefbc",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/underbarrel_false",
+   "packageSha": "294034e8de25aa64ffaeb06630c17ffaf03c50702099471893c7c70aa73bae5a",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_false.png"
+  },
+  "AttachmentIcons20260913/underbarrel_prism_handstop.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_prism_handstop.png",
+   "digest": "076bac8aa1927224dccef54c0175aa18a122b7b58b7100671af7a7f2afe4dc0f",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/underbarrel_prism_handstop",
+   "packageSha": "f166aa2f2e684d7dfff6a60aaf0cae02ccd45c7625fb58125f119cf3025c31ed",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_prism_handstop.png"
+  },
+  "AttachmentIcons20260913/underbarrel_vertical_foregrip.png": {
+   "source": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_vertical_foregrip.png",
+   "digest": "2d9acd962b95ebaee383aa6f82b4e4832325c151568da345c5b9f1d198f1e5af",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/underbarrel_vertical_foregrip",
+   "packageSha": "d69a16e660e755220c54bfbdf6400e082e112aad4f34623305169e22960bf4f3",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/AttachmentIconAudit20260914/Icons/underbarrel_vertical_foregrip.png"
+  },
+  "AttachmentIcons20260913/ue_akm_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/ExtMagIcons20260919/Icons/ue_akm_magazine_ext_mag.png",
+   "digest": "cdc6dbfe8820f8e962c2a59825c6e100cb4e0b9252bdee8bd6a691d716ced515",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_akm_magazine_ext_mag",
+   "packageSha": "9ca69c98b61be4483cd6ee7325c802f9f6b196d7bfe51e92e203ace650a44b00",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/ExtMagIcons20260919/Icons/ue_akm_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/ue_m4a1_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/M4GridUnified20260919/Icons/ue_m4a1_magazine_ext_mag.png",
+   "digest": "9b46e1573cba5c923edf90ce7440da7ee7a54a0fb2e12e800cfd164a80d85dce",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_m4a1_magazine_ext_mag",
+   "packageSha": "f16ee82ff850001dd23cd5ce53b3f87ba68c5aa4352be1bd6df411a9f953c692",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/ExtMagIcons20260919/Icons/ue_m4a1_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/ue_qbz191_magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/ExtMagRemodel20260919/Icons/ue_qbz191_magazine_ext_mag.png",
+   "digest": "471b7ed115511f2e22a14a61e76f34e62081269117bdc2afa797b2d62b15cc9a",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/ue_qbz191_magazine_ext_mag",
+   "packageSha": "2633be69286a912c388b9e7ed910835cec40cb827ce66fe75de9417cc773f62c",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/ExtMagIcons20260919/Icons/ue_qbz191_magazine_ext_mag.png"
+  },
+  "AttachmentIcons20260913/magazine_ext_mag.png": {
+   "source": "Project/SourceAssets/M4GridUnified20260919/Icons/ue_m4a1_magazine_ext_mag.png",
+   "digest": "9b46e1573cba5c923edf90ce7440da7ee7a54a0fb2e12e800cfd164a80d85dce",
+   "package": "/Game/ColdSteelData/AttachmentIcons20260913/magazine_ext_mag",
+   "packageSha": "1bdb0a69e4a27f93d6565b06efe0777e8d423a59254b891eeefa99e506fe5011",
+   "size": [
+    1024,
+    1024
+   ],
+   "prior": "Project/SourceAssets/ExtMagIcons20260919/Icons/ue_m4a1_magazine_ext_mag.png"
+  }
+ },
+ "author": "8eb852e79a6b63294916a13a07d398227499096ec15e16b6296d4f98526a4bf5",
+ "checkout": {
+  "path": "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/IC-INVENTORY-R01/take.py",
+  "sha256": "b2641a798086fb4be228868d86ab2f0b987ab520461fadfcc216d5c0cc553ffc"
+ },
+ "consumers": [
+  {
+   "path": "Project/Source/FPSGAME/UI/M4GunsmithLayout.cpp",
+   "sha256": "17064245fea55af25d4564afcf33e51dbce119e8cb322db06ce696495fb98e06"
+  },
+  {
+   "path": "Project/Source/FPSGAME/UI/ColdSteelWeaponIcons.cpp",
+   "sha256": "149db26508a34d414a8ed85666e1d28aa573d4457ff8cb2906ea845f883dcbbd"
+  }
+ ],
+ "elsewhere": [
+  {
+   "key": "AttachmentIcons20260913/stock_skeleton.png",
+   "reason": "后续专用改造件或枪械目录图已接管，旧公共图不再代表现行输出。保留原件和正式绑定，本批不代专用工程重出。",
+   "owner": {
+    "path": "FData/ArtProduction/SkeletonFamily_20261218/R1/release.json",
+    "sha256": "030bfb6a907c28e3ab6bf2eb507d50daf98407c4827f791c90b39e8eb3023cf7"
+   },
+   "tool": {
+    "path": "Project/Tools/SkeletonFamily_20261218/R1/icons.py",
+    "sha256": "90af3a950743155bf9143a233ad8684abb80a5390204ba994fda38ef5c2f38aa"
+   },
+   "current": "2dc11f24e5198770fc978f2ede8f469d2fe6b7b8c54284e058c2b4bd8e0fe789"
+  }
+ ]
+}

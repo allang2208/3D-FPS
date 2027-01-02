@@ -1,0 +1,101 @@
+{
+  "id": "WRT-AMMO-R01",
+  "inputs": {
+    "FData/Content/ColdSteelData/items.json": "f6c1cea6c197bde17d3bbbd0e671c3ce7e919bd3b4bb365011ba946ba5727834",
+    "FData/Content/ColdSteelData/ammo_types.json": "87df382d00f1eecf2e4745073077477912b5f8da6872cd42f17d83f09c3702e5",
+    "FData/Content/ColdSteelData/ammo-crafting-recipes.json": "ad315b9969f76ab5191974df827fd67566066e48fedaf243721cdc69885aa051",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g.fbx": "d660d29de93b120f356447ce8f5f2e8d30f8df0dd149b501a7a432716bee222b",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_icon.png": "555228eb077891646af64ee2396a5e0b1ae2ac2df2f3bb436f65384291aff794",
+    "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Buckshot_Shell.fbx": "ccb448d1eb50caf308f5cf9c7ba180d91a52afdc77d918017f7f30f054f131bb",
+    "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/buckshot.png": "ff0220c2db258172a88f41ffb5c6af78752033452f60434c17bf1ca48ee6749c",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.fbx": "015ead81a51bd4eca8fcd974e8a8488557c4025e70fb1ac611c98ea3461004ee",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_flechette_icon.png": "29e9533ea4967410a3df87c9ae3e255c1c534f7efae8e7fc493c2381b6c2e17f",
+    "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Flechette_Shell.fbx": "cae634d7feb18d6872fb3c82be2537e2c6f6bf19dcbf5eec72a54b2efe298418",
+    "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/flechette.png": "3e0c71affea4c48def124d09e72945ea269f33cccac4fa6fd5928ba67fc31157",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g_slug.fbx": "33354d03d2c917d7ad05f39897df7ab2052b0b94ce5f6caba07621b82adcdce5",
+    "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_slug_icon.png": "d9dc6d9eae65962384cca845174a36b6bb7032f7602fa994a061ffb6169aabec",
+    "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Slug_Shell.fbx": "fd42236e8c6a25bae943f5950126db7abbd1e8e1e535791ff710b07c49befc7d",
+    "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/slug.png": "43346d1bae2aa255e9fa1c2205bbe985163122b528c3a453ddfecb0ed2161429",
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g.uasset": "d4102f0966bed6d4c306b0e94ee4acff4dc59e01586a3894e9983cbcc09fa34f",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Buckshot_Shell.uasset": "6578e4628ea41c11a0c09b8cbc2d8216df1047f0b36d7b59eedbdd6ddc4cf63c",
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.uasset": "72fa8ec99d58d99d0da6fe92dbf20334b284e9e02938b591747f9b26f7f95635",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Flechette_Shell.uasset": "9dcb14e2a623c279d86963e19200fc44318f6bdb24063e50680d190400ae1a78",
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_slug.uasset": "642141a4c0ccd9662cea4bd9aaeb259a4fde12a4ff19d070e1413e8832356150",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Slug_Shell.uasset": "b7a0e9e65343d4a3292759d1c9c65762b39a033ef451c3c322c11ee119bc3ca1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g.uasset",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Buckshot_Shell.uasset",
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.uasset",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Flechette_Shell.uasset",
+    "FData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_slug.uasset",
+    "FData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Slug_Shell.uasset"
+  ],
+  "modules": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py"
+  ],
+  "items": "FData/Content/ColdSteelData/items.json",
+  "types": "FData/Content/ColdSteelData/ammo_types.json",
+  "recipes": "FData/Content/ColdSteelData/ammo-crafting-recipes.json",
+  "branches": [
+    {
+      "id": "ammo_12g",
+      "mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g.SM_ammo_12g",
+      "icon": "Icons/AmmoCartons_20261231/ammo_12g.png",
+      "wheel": "Icons/Ammo12Gauge20261012/buckshot.png",
+      "carton": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g.fbx",
+      "shell": "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Buckshot_Shell.fbx",
+      "itemPNG": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_icon.png",
+      "wheelPNG": "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/buckshot.png"
+    },
+    {
+      "id": "ammo_12g_flechette",
+      "mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.SM_ammo_12g_flechette",
+      "icon": "Icons/AmmoCartons_20261231/ammo_12g_flechette.png",
+      "wheel": "Icons/Ammo12Gauge20261012/flechette.png",
+      "carton": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.fbx",
+      "shell": "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Flechette_Shell.fbx",
+      "itemPNG": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_flechette_icon.png",
+      "wheelPNG": "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/flechette.png"
+    },
+    {
+      "id": "ammo_12g_slug",
+      "mesh": "/Game/Items/AmmoCartons_20261231/SM_ammo_12g_slug.SM_ammo_12g_slug",
+      "icon": "Icons/AmmoCartons_20261231/ammo_12g_slug.png",
+      "wheel": "Icons/Ammo12Gauge20261012/slug.png",
+      "carton": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/SM_ammo_12g_slug.fbx",
+      "shell": "Project/SourceAssets/Ammo12Gauge20261012/Models/SM_12G_Slug_Shell.fbx",
+      "itemPNG": "FData/ArtProduction/SourceAssets/Items/AmmoCartons_20261231/ammo_12g_slug_icon.png",
+      "wheelPNG": "FData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/slug.png"
+    }
+  ],
+  "protected": {
+    "F:/FPSGAMEData/Content/Items/AmmoCartons_20261231/SM_ammo_12g.uasset": "d4102f0966bed6d4c306b0e94ee4acff4dc59e01586a3894e9983cbcc09fa34f",
+    "F:/FPSGAMEData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Buckshot_Shell.uasset": "6578e4628ea41c11a0c09b8cbc2d8216df1047f0b36d7b59eedbdd6ddc4cf63c",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/buckshot.png": "ff0220c2db258172a88f41ffb5c6af78752033452f60434c17bf1ca48ee6749c",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/buckshot.uasset": "c3b3c80936f220da7425c288df191518c9511dc0f6d4b5073d458cfae8f4edcf",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_12g.png": "555228eb077891646af64ee2396a5e0b1ae2ac2df2f3bb436f65384291aff794",
+    "F:/FPSGAMEData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_flechette.uasset": "72fa8ec99d58d99d0da6fe92dbf20334b284e9e02938b591747f9b26f7f95635",
+    "F:/FPSGAMEData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Flechette_Shell.uasset": "9dcb14e2a623c279d86963e19200fc44318f6bdb24063e50680d190400ae1a78",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/flechette.png": "3e0c71affea4c48def124d09e72945ea269f33cccac4fa6fd5928ba67fc31157",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/flechette.uasset": "5873583c646e68acc0547eab88e7f43b4066611369cb8b71aae7170cb31d05cf",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_12g_flechette.png": "29e9533ea4967410a3df87c9ae3e255c1c534f7efae8e7fc493c2381b6c2e17f",
+    "F:/FPSGAMEData/Content/Items/AmmoCartons_20261231/SM_ammo_12g_slug.uasset": "642141a4c0ccd9662cea4bd9aaeb259a4fde12a4ff19d070e1413e8832356150",
+    "F:/FPSGAMEData/Content/Items/Ammo12Gauge20261012/Meshes/SM_12G_Slug_Shell.uasset": "b7a0e9e65343d4a3292759d1c9c65762b39a033ef451c3c322c11ee119bc3ca1",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/slug.png": "43346d1bae2aa255e9fa1c2205bbe985163122b528c3a453ddfecb0ed2161429",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/Ammo12Gauge20261012/slug.uasset": "a6c12a7f17f0f13e41b9417352d19f48cbea8685c2584ae12044385a9ee35d6b",
+    "F:/FPSGAMEData/Content/ColdSteelData/Icons/AmmoCartons_20261231/ammo_12g_slug.png": "d9dc6d9eae65962384cca845174a36b6bb7032f7602fa994a061ffb6169aabec",
+    "F:/FPSGAMEData/Content/ColdSteelData/items.json": "f6c1cea6c197bde17d3bbbd0e671c3ce7e919bd3b4bb365011ba946ba5727834",
+    "F:/FPSGAMEData/Content/ColdSteelData/ammo_types.json": "87df382d00f1eecf2e4745073077477912b5f8da6872cd42f17d83f09c3702e5",
+    "F:/FPSGAMEData/Content/ColdSteelData/ammo-crafting-recipes.json": "ad315b9969f76ab5191974df827fd67566066e48fedaf243721cdc69885aa051"
+  }
+}

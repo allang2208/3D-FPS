@@ -11,11 +11,13 @@ def owned(path):
     return obj
 
 def save(obj):
+    raise RuntimeError("Historical material writer retired. See BRN-TRANSIT-R01 for package bindings.")
     E.set_metadata_tag(obj,'TransitIncident.Owner',OWNER)
     if not E.save_loaded_asset(obj,False):raise RuntimeError('Could not save '+obj.get_path_name())
     return obj
 
 def install():
+    raise RuntimeError("Historical material writer retired. See BRN-TRANSIT-R01 for package bindings.")
     saved=[];textures={}
     for kind in ('Forms','Caution'):
         path=BASE+'/Textures/T_Incident_'+kind;tex=owned(path)

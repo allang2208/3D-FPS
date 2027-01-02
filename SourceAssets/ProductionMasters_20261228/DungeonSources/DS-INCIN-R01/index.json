@@ -1,0 +1,46 @@
+{
+  "id": "DS-INCIN-R01",
+  "folder": "TunnelStyleIncinerator20261111",
+  "assembler": "Scripts/prepare_install.py",
+  "counts": {
+    "ShoredBreach": {
+      "shells": 5,
+      "parts_added": 520,
+      "runtime_actors_added": 21,
+      "lights_changed": 4,
+      "atmosphere_added": 1
+    },
+    "AbandonedIncineratorHall": {
+      "shells": 6,
+      "parts_added": 1321,
+      "runtime_actors_added": 144,
+      "lights_changed": 20,
+      "atmosphere_added": 2
+    },
+    "AbandonedFlueGasStation": {
+      "shells": 7,
+      "parts_added": 656,
+      "runtime_actors_added": 81,
+      "lights_changed": 10,
+      "atmosphere_added": 1
+    }
+  },
+  "room_sha256": "3c7c80d971cab5dd318e7f40830ee936759ce5533aeb06df03dbdf489e86b7c0",
+  "sources": {
+    "recipe.py": "8ebde55b6138c2c89b226b524d5152a21e35c97dc0a4d5524f7efb2f8248f158",
+    "Scripts/prepare_install.py": "f78001f045a20096c555a819b5d823595c2cbd206431f3ba6099a6bc6d82279e",
+    "Plan/props.json": "4c6f774b41479bd33d590af773d8931167552953c026d34ab5ee55ab626e98f0",
+    "Plan/round2.json": "7fc1e397bd497d1ea5822e8015b568db5b8bb0a394357075c47c2ed0359cd678",
+    "Plan/round3.json": "f77af6eacaf8f7bb390a64a337d076806b97346bb5f74ce4a033d4cee87280dc",
+    "Plan/round4.json": "5bb6169df2940c9b900395ff2d4542beb457aba57d1f727e16bd23396ad2f41a",
+    "Plan/round5.json": "8a3c51aaa6317125c72d66e9a230b529c12dc769f450f46e9e94d8fc382de561",
+    "Plan/ShoredBreach.json": "24b03be23a7999483725ee568f89a85bd60fc80df99540cbeb83922cd4001c09",
+    "Plan/AbandonedIncineratorHall.json": "1aa2dd23196deb0441ecd57081b565746dd5d774e19349f6224e3f692b311d7e",
+    "Plan/AbandonedFlueGasStation.json": "09fba0a656c398261fd282650042bd3eec967d89e05a9d9a64202767d58be595",
+    "Receipts/assets.json": "bb19274058d42fb57438f489ae13f1796aba632365f20a846c62d030e3a0bfde",
+    "Receipts/round3b-assets.json": "d416be825b2233e92ef404d4aacb0ef6a44b5af53bf6dcacfde44dff8f53e437",
+    "Receipts/round4-assets.json": "5477f38ea92d4498bc919b12dbb47d9f37771f7a694d53dd2d4a16bbcb2c3a3a",
+    "Receipts/round5-assets.json": "f4cf95ca70e6e00fda076950094d33f54fea2de8242cece13dc5d4e05cb27fc4"
+  },
+  "approved_semantics": "fc3ee459509be4505e90906a36d0a7983ce5c5c7cfc3ff805dbb9a1a048b1ee5"
+}

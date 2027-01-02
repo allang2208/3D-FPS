@@ -1,0 +1,62 @@
+{
+  "masters": [
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Master/SM_SW_WorkshopRuined.blend",
+      "sha256": "ccebbcd9be49158595ef10cdb8941d404d976f695198880810f83ffce202e44a",
+      "type": "workshop",
+      "pieces": [
+        {
+          "name": "SM_SW_BoilerHouse_Ruined",
+          "collection": "03_Arch_BoilerHouse"
+        },
+        {
+          "name": "SM_SW_InteriorForgeKit_Ruined",
+          "collection": "06_Interior_MachineryAndForge"
+        },
+        {
+          "name": "SM_SW_LoadingPorch_Ruined",
+          "collection": "05_Arch_LoadingPorch"
+        },
+        {
+          "name": "SM_SW_MainWorkshopHall_Ruined",
+          "collection": "04_Arch_MainHall"
+        },
+        {
+          "name": "SM_SW_RuinedFoliageAndDebris",
+          "collection": "08_Ruined_FoliageAndDebris"
+        },
+        {
+          "name": "SM_SW_YardStructuresKit_Ruined",
+          "collection": "07_Yard_FenceCartAndCargo"
+        }
+      ]
+    },
+    {
+      "path": "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/SteamWorkshop/Master/SM_SW_WorkshopMaster.blend",
+      "sha256": "411118d2f59a8e138a2e272cfaa1708a905e3615e3ac299b1915bf1193ee5400",
+      "type": "workshop",
+      "pieces": [
+        {
+          "name": "SM_SW_BoilerHouse",
+          "collection": "03_Arch_BoilerHouse"
+        },
+        {
+          "name": "SM_SW_InteriorForgeKit",
+          "collection": "06_Interior_MachineryAndForge"
+        },
+        {
+          "name": "SM_SW_LoadingPorch",
+          "collection": "05_Arch_LoadingPorch"
+        },
+        {
+          "name": "SM_SW_MainWorkshopHall",
+          "collection": "04_Arch_MainHall"
+        },
+        {
+          "name": "SM_SW_YardStructuresKit",
+          "collection": "07_Yard_FenceCartAndCargo"
+        }
+      ]
+    }
+  ]
+}

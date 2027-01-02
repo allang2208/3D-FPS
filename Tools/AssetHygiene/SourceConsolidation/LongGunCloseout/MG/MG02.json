@@ -1,0 +1,481 @@
+{
+  "id": "MG02",
+  "inputs": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/pkm_motion.py",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/source_rig.py",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/transfer.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/capture.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/native_take.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/author.py",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rig.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rest_live.npy",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/source.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_48.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_49.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/idle.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/inspect.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/source.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/native/anim_55.npz",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/PKMAttachments.h",
+    "Source/FPSGAME/Weapons/PKMLowpolyWeaponAssets.h",
+    "Source/FPSGAME/Weapons/PKMMW19Assets.h",
+    "Source/FPSGAME/Weapons/PKMReloadTiming.h",
+    "Source/FPSGAME/Weapons/RedLaserAssets.h",
+    "Source/FPSGAME/Weapons/RedLaserSeats.inl",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_local.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_empty_local.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/return.bin",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py"
+  ],
+  "retire": [],
+  "author": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/pkm_motion.py",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/source_rig.py",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/transfer.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/capture.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/native_take.py",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/author.py",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rig.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rest_live.npy",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/source.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_48.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_49.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/idle.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/inspect.bin",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/source.json",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/native/anim_55.npz",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/PKMAttachments.h",
+    "Source/FPSGAME/Weapons/PKMLowpolyWeaponAssets.h",
+    "Source/FPSGAME/Weapons/PKMMW19Assets.h",
+    "Source/FPSGAME/Weapons/PKMReloadTiming.h",
+    "Source/FPSGAME/Weapons/RedLaserAssets.h",
+    "Source/FPSGAME/Weapons/RedLaserSeats.inl",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json"
+  ],
+  "reference_only": [
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_local.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_empty_local.npz",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/return.bin"
+  ],
+  "sha256": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/pkm_motion.py": "1c43ab8207c974eac6a88e2e04a6a7842f32bc6beeec079fcc44cb6f77ae9cc8",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/source_rig.py": "7facc98032c4bfc3b51019aa029ca4b5526e60746ed057512413e36202eb24eb",
+    "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/transfer.py": "51531a67eba2d1033e4ed0a596fefb127adc52fda991a012312d344ed6816b1d",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/capture.py": "7b5800878e02bdf39687edb71ac5637dddf1ce17a01bd4caffe7550f57c4cc94",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/native_take.py": "97d4ad0f5f127a40193828fb64d36de30290c34094869d968bf1130418e3240f",
+    "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/author.py": "a2458e162d2b65436a916cff34857fb6290f7ef84c388e8bffa2f53e33166336",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rig.json": "2804d243069acb8021eeb34a2dcc598c920279f5e6034fe84702ba3a05461aad",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rest_live.npy": "5605bbc8d779ae666f876a0a7440b97f7211b57f223c7a40bd26f4f751db3b2e",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/source.json": "63e5ea9f17739ba4cabc340e6893dadb80e48e3d7f8444c80f8e3b4548dca991",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_48.npz": "5578719695b352ec3ed3712d82c72c8c75e515e3d16bf49e924da5ccc2988628",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_49.npz": "062a1acd678a5cbe6414fe041a6a3423edfdfd651ebd8d96d074b0b48a592d34",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/idle.bin": "16f6d1eb61f407ba7bd0ef7292c7badf727cdcac83030174623be842f2b54a11",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/inspect.bin": "83deb1453ef6c258907ae54f6e50f134a4c2728475ce3847f1b7aec325804298",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/source.json": "63e5ea9f17739ba4cabc340e6893dadb80e48e3d7f8444c80f8e3b4548dca991",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/native/anim_55.npz": "14759960eaf091c07870ac0973446ae8289f4837cfc4ca08c47d911b88d2a3a1",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp": "49cda41c8a50572a7e83c7b25de68822bf91a9da1dc9c3cb8a42a44136325e18",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h": "752836086351af5dcb556209c4205e1803547056b03c57202a31506b50e4eebb",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp": "2df5f137e975cb21cb7110f11360307aeaf384ef910fb7e88370e0ec113502f0",
+    "Source/FPSGAME/Weapons/RailLockAssets.h": "f2ac40f923076832f30d241ea2572344176b02352702aa56a8961c3631bde03c",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp": "e5d1ce7ad08fed3ba6a725d15a693aecb5bd3f08aa4796d1ba199c5a4293b957",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h": "6950639c43a42e45169319eacaae86638c34df735f2d38189469afc7d4a4b80b",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h": "26cc8be60879fb27f7ee567723b054cbfa320860bce4532eba2434528f68dd29",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h": "a7215b2b31b80e7a442c6b1756826dc09b8360bfe93bd395c497aedc2da3c626",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h": "b13326c956321bb5e39ae79e61b73a473b6ec9f05722e769bc65facc121e5fa4",
+    "Source/FPSGAME/Weapons/SecondaryShield.h": "b32061b42bfb0b4e1f082d3cc4fdb0d1a29fbbdb08c2bca68132ece9fdd3942f",
+    "Source/FPSGAME/Weapons/PKMAttachments.h": "a3b09be6f81aae64bdc03f9f79742b96b0668b52ef772c26fc7c28719bcd6c08",
+    "Source/FPSGAME/Weapons/PKMLowpolyWeaponAssets.h": "d2ced1be770b361ebfbd828ca43762193ffaeefff572498c31ab895c39233b35",
+    "Source/FPSGAME/Weapons/PKMMW19Assets.h": "8a40cfd58ac53cbeba02e3c64d0742d7dfb68102298fb45c44e841d1239c4d7e",
+    "Source/FPSGAME/Weapons/PKMReloadTiming.h": "bfddfbaf8b496bb4e20f5bf665e88ca3a3ed7edd8ade1aadee0ae0e2c1c5c876",
+    "Source/FPSGAME/Weapons/RedLaserAssets.h": "fa169915ee2337b2d313c94b42053197db3a0fb1a5aaa224c733a5c716288ecd",
+    "Source/FPSGAME/Weapons/RedLaserSeats.inl": "86e7de56fc4e0c9fb57146855c77750c14939797c0d8fc6785ddd7a0dbd62792",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json": "63ef1e9e72844e1724eb17cc3a48b2906824098b9a544ae5ef44d58d0a38cec3",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_local.npz": "1914ba68c6aadcc6b98ce02d42cdf020b3f2a091140d148ba9a6fa10709b4a49",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_empty_local.npz": "c28e2b64731da78c5df6ab49d0f229b98eb9ecf837b9e5c19c6831ee35e468c4",
+    "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/return.bin": "d3efc57eab57d6945e4dc6787139b85af22fbd7bda756a85b113d4846f93fb5e",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py": "e769c1f424d51e96dfc7154da839cb12b6d51323d6350d66219f0a195469ed53",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py": "11367f12ce2035bca41fb51fdbfc4fd29617c1cfefb98799b170dcc878bd9cd6"
+  },
+  "command": "python -I -B Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py MG02 NEW_JOB",
+  "result": {
+    "gun": "MG02",
+    "fit": {
+      "family": "ue_pkm_lowpoly",
+      "host": "WPN_root",
+      "convention": "column vectors, double precision, row-major [R*S | T]",
+      "direct_UGR2_local_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          2.05
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          1.95
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_asset_cm_to_root": [
+        [
+          0.01,
+          0.0,
+          0.0,
+          -0.0008
+        ],
+        [
+          0.0,
+          0.01,
+          0.0,
+          0.08481999999999999
+        ],
+        [
+          0.0,
+          0.0,
+          0.01,
+          0.02558
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_upright_hinge_cm": [
+        0.0,
+        54.98,
+        1.16
+      ],
+      "bipod_root_hinge": [
+        0.0,
+        0.5498,
+        0.0116
+      ],
+      "motion_bank": "/Game/Weapons/PKM_MW19_R2",
+      "clips": [
+        "draw_first",
+        "idle",
+        "ads_in",
+        "aim_idle",
+        "fire_ads",
+        "ads_out",
+        "fire",
+        "reload",
+        "reload_empty",
+        "inspect",
+        "draw",
+        "holster",
+        "walk_loop",
+        "jog_loop",
+        "jog_out",
+        "sprint_in",
+        "sprint_loop",
+        "sprint_out",
+        "super_sprint_in",
+        "super_sprint_loop",
+        "super_sprint_out",
+        "bipod_in",
+        "bipod_out",
+        "melee_miss_01",
+        "melee_hit_01"
+      ],
+      "box_clock": {
+        "reload": {
+          "profile": "PKM",
+          "samples": 565,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              1.0319148936170213
+            ],
+            [
+              9.4,
+              9.7,
+              1.0319148936170213
+            ]
+          ]
+        },
+        "reload_empty": {
+          "profile": "PKM",
+          "samples": 565,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              1.0319148936170213
+            ],
+            [
+              9.4,
+              9.7,
+              1.0319148936170213
+            ]
+          ]
+        }
+      },
+      "muzzle_parent_translation": [
+        -3.81814e-05,
+        0.7870370393,
+        0.077852689
+      ],
+      "reload_folder": "/Game/Weapons/PKM_MW19_R2/ReloadR9",
+      "inspection_folder": "/Game/Weapons/PKM_MW19_R2/InspectReturnR1",
+      "reload_sound_folder": "/Game/Weapons/PKM_MW19_R2/ReloadR3",
+      "optic_bone": "PKM_Cover",
+      "tactical_seats": [
+        "PKM_1",
+        "PKM_2"
+      ],
+      "tactical_primary_secondary": [
+        [
+          [
+            0.01,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            -7.648000000000855e-05
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.0
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.13970000000000002
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "optic_local": {
+        "lpvo_1_6x": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            -0.07100000000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.0444
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prism_scope_2x": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            -0.081
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.0444
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "default": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            -0.09100000000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.0444
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "reload": {
+      "shape": [
+        583,
+        250,
+        10
+      ],
+      "arrays": [
+        "names",
+        "keys",
+        "seconds"
+      ],
+      "match": "raw values identical"
+    },
+    "reload_empty": {
+      "shape": [
+        583,
+        250,
+        10
+      ],
+      "arrays": [
+        "names",
+        "keys",
+        "seconds"
+      ],
+      "match": "raw values identical"
+    },
+    "inspection": {
+      "tracks": [
+        "clavicle_l",
+        "upperarm_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l"
+      ],
+      "samples": 343,
+      "read": [
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/idle.bin",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Inputs/inspect.bin",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/native/anim_55.npz",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/InspectReturn_R1_20261229/Reference/source.json",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadClean_R9_20261229/reload_local.npz",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_48.npz",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/native/anim_49.npz",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/ref/source.json",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rest_live.npy",
+        "FData/ArtProduction/SourceAssets/Weapons/PKM_MW19_GMod_20261220/ReloadStudy_R1_20261228/Inputs/rig.json",
+        "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/author.py",
+        "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/capture.py",
+        "Tools/PKM_MW19_Game_20261220/InspectReturn_R1_20261229/native_take.py",
+        "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/source_rig.py",
+        "Tools/PKM_MW19_Game_20261220/ReloadClean_R9_20261229/transfer.py"
+      ],
+      "sha256": "d3efc57eab57d6945e4dc6787139b85af22fbd7bda756a85b113d4846f93fb5e"
+    }
+  },
+  "scope": "Offline author inputs only, no UE changes or visual acceptance."
+}

@@ -1,0 +1,2005 @@
+{
+  "group": "SR02",
+  "batch": "LongGunCloseout-20270101",
+  "id": "ue_svch",
+  "author": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/SR02.json",
+  "report": "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/SR02.md",
+  "focus": "实装折叠照门、左右挂件和 SVD 侧轨支点",
+  "author_sha": "b18e488fd37a472aed0b5fedf079f2af8f25315abc080c4c96cd2d56b22379f2",
+  "shared": "SourceAssets/ProductionMasters_20261228/LongGunEditions/Shared.json",
+  "tool": {
+    "Tools/AssetHygiene/SourceConsolidation/Round19/products19.py": "0e41810b70db2179b7b8afcd385b88baef4234380713be3668214a7cd1db8c55",
+    "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573"
+  },
+  "donors": {},
+  "release": {
+    "gun": "SVCh",
+    "rigs": {
+      "SK_SVCH_RealFoldingSights_b16b8039b381": {
+        "asset": "/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights",
+        "bones": [
+          "SK_M4_Infima",
+          "VM_Root",
+          "root",
+          "pelvis",
+          "spine_01",
+          "spine_02",
+          "spine_03",
+          "spine_04",
+          "spine_05",
+          "neck_01",
+          "neck_02",
+          "head",
+          "clavicle_l",
+          "upperarm_l",
+          "lowerarm_l",
+          "lowerarm_twist_02_l",
+          "lowerarm_twist_01_l",
+          "hand_l",
+          "index_metacarpal_l",
+          "index_01_l",
+          "index_02_l",
+          "index_03_l",
+          "middle_metacarpal_l",
+          "middle_01_l",
+          "middle_02_l",
+          "middle_03_l",
+          "thumb_01_l",
+          "thumb_02_l",
+          "thumb_03_l",
+          "pinky_metacarpal_l",
+          "pinky_01_l",
+          "pinky_02_l",
+          "pinky_03_l",
+          "ring_metacarpal_l",
+          "ring_01_l",
+          "ring_02_l",
+          "ring_03_l",
+          "upperarm_twist_01_l",
+          "upperarm_twist_02_l",
+          "clavicle_r",
+          "upperarm_r",
+          "lowerarm_r",
+          "lowerarm_twist_02_r",
+          "lowerarm_twist_01_r",
+          "hand_r",
+          "pinky_metacarpal_r",
+          "pinky_01_r",
+          "pinky_02_r",
+          "pinky_03_r",
+          "ring_metacarpal_r",
+          "ring_01_r",
+          "ring_02_r",
+          "ring_03_r",
+          "middle_metacarpal_r",
+          "middle_01_r",
+          "middle_02_r",
+          "middle_03_r",
+          "index_metacarpal_r",
+          "index_01_r",
+          "index_02_r",
+          "index_03_r",
+          "thumb_01_r",
+          "thumb_02_r",
+          "thumb_03_r",
+          "upperarm_twist_01_r",
+          "upperarm_twist_02_r",
+          "thigh_r",
+          "calf_r",
+          "foot_r",
+          "ball_r",
+          "calf_twist_02_r",
+          "calf_twist_01_r",
+          "thigh_twist_01_r",
+          "thigh_twist_02_r",
+          "thigh_l",
+          "calf_l",
+          "foot_l",
+          "ball_l",
+          "calf_twist_02_l",
+          "calf_twist_01_l",
+          "thigh_twist_01_l",
+          "thigh_twist_02_l",
+          "ik_foot_root",
+          "ik_foot_l",
+          "ik_foot_r",
+          "ik_hand_root",
+          "ik_hand_gun",
+          "ik_hand_l",
+          "ik_hand_r",
+          "WPN_root",
+          "WPN_SOCKET_Magazine",
+          "WPN_Trigger",
+          "WPN_bolt",
+          "WPN_RearSight",
+          "WPN_FrontSight",
+          "WPN_SOCKET_Muzzle",
+          "WPN_SOCKET_Eject",
+          "WPN_ChargingHandle",
+          "WPN_BoltCatch",
+          "interaction",
+          "center_of_mass"
+        ],
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Hosts/SK_SVCH_RealFoldingSights_b16b8039b381.fbx",
+        "lods": 3,
+        "materials": [
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Characters/ModularOutfit20260924/BareSkinV10/MI_BareSkinV10.MI_BareSkinV10",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_PartA.M_KVInhibitor_PartA",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_PartB.M_KVInhibitor_PartB",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_barrel.M_KVInhibitor_barrel",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_mag.M_KVInhibitor_mag",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_stock.M_KVInhibitor_stock",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_bullet_338lp.M_bullet_338lp",
+          "/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/Materials/M_SVCH_RealFoldingSights.M_SVCH_RealFoldingSights",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_barrel.M_KVInhibitor_barrel"
+        ],
+        "morphs": [
+          "JC_ElbowFlex20_L",
+          "JC_ElbowFlex75_L",
+          "JC_ElbowFlex110_L",
+          "JC_ElbowFlex135_L",
+          "JC_WristFlexA_L",
+          "JC_WristFlexB_L",
+          "JC_WristRadial_L",
+          "JC_WristUlnar_L",
+          "JC_ElbowFlex20_R",
+          "JC_ElbowFlex75_R",
+          "JC_ElbowFlex110_R",
+          "JC_ElbowFlex135_R",
+          "JC_WristFlexA_R",
+          "JC_WristFlexB_R",
+          "JC_WristRadial_R",
+          "JC_WristUlnar_R",
+          "JC_Grip_L_21_51_77_60",
+          "JC_Grip_R_0_51_48_48"
+        ],
+        "package_sha": "503d6eeb0089fa89aec3129946697872b936b61e291d0cc1702743a120d05e23",
+        "sha": "5f4af4580ba3355fdce70b25c950af271c2b9469fdb7ff1d00c5edb42dfd41ac",
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "slots": [
+          "MI_Manny_01",
+          "MI_Manny_02",
+          "KVInhibitor_PartA",
+          "KVInhibitor_PartB",
+          "KVInhibitor_barrel",
+          "KVInhibitor_mag",
+          "KVInhibitor_stock",
+          "bullet_338lp",
+          "SVCH_New_FactorySights",
+          "SVCH_FactoryMuzzle"
+        ],
+        "type": "rig",
+        "vertices": [
+          116314,
+          68870,
+          36407
+        ]
+      },
+      "SM_SVCH_Magazine10_fd4ea80e946d": {
+        "asset": "/Game/Weapons/SVCH/Replacement20261018/MagazineSeat20261019/SM_SVCH_Magazine10",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine10_fd4ea80e946d.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_KVInhibitor_mag.M_KVInhibitor_mag",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_bullet_338lp.M_bullet_338lp"
+        ],
+        "package_sha": "efd7d00a52dfc7841bd0e7e7f1c5bd1ad8299c4f183d44b517e4d69712a911f4",
+        "sha": "164f031fb24f8a7380388979867c17b70e16ec826ca81b213dc99ed55e73d85e",
+        "slots": [
+          "KVInhibitor_mag",
+          "bullet_338lp"
+        ],
+        "triangles": 4868,
+        "type": "mesh"
+      },
+      "SM_SVCH_Magazine20_6a3c71ab0f05": {
+        "asset": "/Game/Weapons/SVCH/Replacement20261018/MagazineSeat20261019/SM_SVCH_Magazine20",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine20_6a3c71ab0f05.fbx",
+        "lods": 1,
+        "materials": [
+          "/Game/Weapons/SVCH/Replacement20261018/MagazineSeat20261019/M_SVCH_ExtendedMagazine.M_SVCH_ExtendedMagazine",
+          "/Game/Weapons/SVCH/Replacement20261018/Materials/M_bullet_338lp.M_bullet_338lp"
+        ],
+        "package_sha": "47e7716b383bb820a5de13fbb8215469584edce45de5bfb0d6b02a324cd7a4b7",
+        "sha": "eb88a6043304ea2c3ae0486e8c50a74f14a885dd49b7e425f75313ce05b07e61",
+        "slots": [
+          "KVInhibitor_mag_extended",
+          "bullet_338lp"
+        ],
+        "triangles": 3964,
+        "type": "mesh"
+      }
+    },
+    "bones": {
+      "SK_SVCH_RealFoldingSights_b16b8039b381": [
+        "SK_M4_Infima",
+        "VM_Root",
+        "root",
+        "pelvis",
+        "spine_01",
+        "spine_02",
+        "spine_03",
+        "spine_04",
+        "spine_05",
+        "neck_01",
+        "neck_02",
+        "head",
+        "clavicle_l",
+        "upperarm_l",
+        "lowerarm_l",
+        "lowerarm_twist_02_l",
+        "lowerarm_twist_01_l",
+        "hand_l",
+        "index_metacarpal_l",
+        "index_01_l",
+        "index_02_l",
+        "index_03_l",
+        "middle_metacarpal_l",
+        "middle_01_l",
+        "middle_02_l",
+        "middle_03_l",
+        "thumb_01_l",
+        "thumb_02_l",
+        "thumb_03_l",
+        "pinky_metacarpal_l",
+        "pinky_01_l",
+        "pinky_02_l",
+        "pinky_03_l",
+        "ring_metacarpal_l",
+        "ring_01_l",
+        "ring_02_l",
+        "ring_03_l",
+        "upperarm_twist_01_l",
+        "upperarm_twist_02_l",
+        "clavicle_r",
+        "upperarm_r",
+        "lowerarm_r",
+        "lowerarm_twist_02_r",
+        "lowerarm_twist_01_r",
+        "hand_r",
+        "pinky_metacarpal_r",
+        "pinky_01_r",
+        "pinky_02_r",
+        "pinky_03_r",
+        "ring_metacarpal_r",
+        "ring_01_r",
+        "ring_02_r",
+        "ring_03_r",
+        "middle_metacarpal_r",
+        "middle_01_r",
+        "middle_02_r",
+        "middle_03_r",
+        "index_metacarpal_r",
+        "index_01_r",
+        "index_02_r",
+        "index_03_r",
+        "thumb_01_r",
+        "thumb_02_r",
+        "thumb_03_r",
+        "upperarm_twist_01_r",
+        "upperarm_twist_02_r",
+        "thigh_r",
+        "calf_r",
+        "foot_r",
+        "ball_r",
+        "calf_twist_02_r",
+        "calf_twist_01_r",
+        "thigh_twist_01_r",
+        "thigh_twist_02_r",
+        "thigh_l",
+        "calf_l",
+        "foot_l",
+        "ball_l",
+        "calf_twist_02_l",
+        "calf_twist_01_l",
+        "thigh_twist_01_l",
+        "thigh_twist_02_l",
+        "ik_foot_root",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_root",
+        "ik_hand_gun",
+        "ik_hand_l",
+        "ik_hand_r",
+        "WPN_root",
+        "WPN_SOCKET_Magazine",
+        "WPN_Trigger",
+        "WPN_bolt",
+        "WPN_RearSight",
+        "WPN_FrontSight",
+        "WPN_SOCKET_Muzzle",
+        "WPN_SOCKET_Eject",
+        "WPN_ChargingHandle",
+        "WPN_BoltCatch",
+        "interaction",
+        "center_of_mass"
+      ]
+    },
+    "animations": {
+      "A_SVCH_MW19_ads_in_f922d2acacff": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_ads_in",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_in_f922d2acacff.npz",
+        "keys": 21,
+        "package_sha": "e4fa47aef14f220c4a4f0094dc5609aee8a3704f5dcc2b9fb08afd80e89a274f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "167ba79a89a367c495b03482dbd8c1799258ebdf369fb9c4fb88715eaa0760d1"
+      },
+      "A_SVCH_MW19_ads_out_c3315d65199f": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_ads_out",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.30000001192092896,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_out_c3315d65199f.npz",
+        "keys": 19,
+        "package_sha": "19705c60912dbea85ca5faaaadc8f9fe89fdcee840be36f23ddc5baae5f0c6a4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "69ed4958d01b0e1668a50f3f454ea83abe98e4675e7680e5faa2dcfd1589351a"
+      },
+      "A_SVCH_MW19_aim_idle_b6da7509926d": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_aim_idle",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 3.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_aim_idle_b6da7509926d.npz",
+        "keys": 181,
+        "package_sha": "528bbf4c2aadf366946e789ed263c29e628c509bc588f404e11a1f5413bf544f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "a05bd93d4a37854708dd43d4272945d3f01fcf446a466334a44d39fe2a86949d"
+      },
+      "A_SVCH_MW19_bipod_in_0e07d968e09e": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_bipod_in",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.75,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_in_0e07d968e09e.npz",
+        "keys": 46,
+        "package_sha": "f236320fe9faaca4b34b14d4a4a4e333d647d314c0f11fc95e243cc2d6030892",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "a0ff40d986c1357664b43500553c03564597cff68f70af31bc225f6539b6f84a"
+      },
+      "A_SVCH_MW19_bipod_out_c2ef7e27b135": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_bipod_out",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.5833333134651184,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_out_c2ef7e27b135.npz",
+        "keys": 36,
+        "package_sha": "6870bde589345a3d4e7b45de5ed4b76551794e63599e815c97b25610974f6be4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "c980684e1edf6996179a30bbf411a7fce2b14014cbdb20839510be91c64aec79"
+      },
+      "A_SVCH_MW19_draw_24e07e0a0e6c": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_draw",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.800000011920929,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_24e07e0a0e6c.npz",
+        "keys": 49,
+        "package_sha": "260478add57b061ec3ac0d9ace0898dcdda2e7ef73fc096bcbb5bf269eca80a3",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "5f72e2f10599d936caa863658303fe2ee19d2b7f87b5881b88cc05737bdd2b2f"
+      },
+      "A_SVCH_MW19_draw_first_28a2bba15d79": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_draw_first",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_first_28a2bba15d79.npz",
+        "keys": 105,
+        "package_sha": "1f6df43d1dd0ebe8104d9ec429845271a6f5265b4c9e5a3e15d3199841772d63",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "9296cd75ef39c93fc9d331f4f14840249409bc1c3d8146468a8c01ec1437c75f"
+      },
+      "A_SVCH_MW19_dryfire_6a29fefd52bc": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_dryfire",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.18333333730697632,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_dryfire_6a29fefd52bc.npz",
+        "keys": 12,
+        "package_sha": "f93c4f74e90fcc35b199e8aae49fc2fbb951221d3d77049d51548f21cc91ce6f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "754b0e3f564e917800c301e328475988f59e6483aa28b5f35caca8e76d305df1"
+      },
+      "A_SVCH_MW19_fire_ads_bf6d687b4dc3": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire_ads",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.6333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_ads_bf6d687b4dc3.npz",
+        "keys": 39,
+        "package_sha": "dd0f45118f15c7f6e1071ad1ef97f81274db66afbdd8f41b4855c5b2f6c99f43",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "6ec369e650dc661a66220ae71768cc41f4f3f13bbdedc47084a290fcc76eed1e"
+      },
+      "A_SVCH_MW19_fire_f726ca874f63": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.6333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_f726ca874f63.npz",
+        "keys": 39,
+        "package_sha": "a78ca1c94d65924b97944f2dd7ca2f6e88b602486050f5daf38041f019447cef",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "50260f513282255b7d1f98c115903c722f24076d28ce6b6642e2a10f027fa0b5"
+      },
+      "A_SVCH_MW19_fire_last_168d57421d49": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire_last",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.6333333253860474,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_last_168d57421d49.npz",
+        "keys": 39,
+        "package_sha": "e4a0537eb5f534873a5eb272ab1f7523e4ff9690eb6783f41e2ae50def9fd52c",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "ede6c3f91a3abfee6650af9acd44850c2ed293470104a8fd61f87bd58e0b783e"
+      },
+      "A_SVCH_MW19_freefall_loop_19f539e77fe7": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_freefall_loop",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 3.299999952316284,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_freefall_loop_19f539e77fe7.npz",
+        "keys": 199,
+        "package_sha": "f40fd81110500741104c70268d3fe637aebbee121100a52a58e59fe3d1bf3b04",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "33255ea331a3f24c665d26da600f27f7dc16f8b7b1b56abe5a4edf2c40e4b0b0"
+      },
+      "A_SVCH_MW19_grip_angled_5f17f6a574ba": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_angled",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_angled_5f17f6a574ba.npz",
+        "keys": 2,
+        "package_sha": "87fd6add16a2940e25d37333ceae1cf272cc083e1c05c98cc6917b044ce2cd2e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "7338d636ccdcd1aab86e6e2ec6a0a57071d6bc5ce81ffd10db81514d5debb5a9"
+      },
+      "A_SVCH_MW19_grip_canted_67f3adf1b264": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_canted",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_canted_67f3adf1b264.npz",
+        "keys": 2,
+        "package_sha": "30761134276a9c182baa37d6bbaaee62a43237ea18bb9bbb61c729c1640c3ee4",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "ea6018b88cc5cb55dfff538547f9cd6ccb10ee7664d556e7cfdf65f5ade980ee"
+      },
+      "A_SVCH_MW19_grip_prism_7287e5a6c341": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_prism",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_prism_7287e5a6c341.npz",
+        "keys": 2,
+        "package_sha": "c08ddbdf0fa3f7f388c35e410e6b76a8075f42f23f541c95be2a4395dd68868e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "3476e1c2198741033a015c03170b5dc046a5bba5431c2cb3eaff7fb26994a1a6"
+      },
+      "A_SVCH_MW19_grip_vertical_9e614742a533": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_vertical",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.01666666753590107,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_vertical_9e614742a533.npz",
+        "keys": 2,
+        "package_sha": "a96aca558a611e4bb7a13144a9e2d91610a97b9ca1a64d54fb78e1f3916d049e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "0f6203cfc2919c883345918a407619d441438adc486032ffccee32bd82f559ee"
+      },
+      "A_SVCH_MW19_holster_f1a47208fc33": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_holster",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_holster_f1a47208fc33.npz",
+        "keys": 47,
+        "package_sha": "e640b69556d773c6239ce44a2f88bc48ba607faa060f3abb0ef4b9cc50411773",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "27cd74da6731e4f66705c0240fe2de261bbaf44abfd70df071205be5e704c2d5"
+      },
+      "A_SVCH_MW19_idle_52725d30e3c9": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_idle",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_52725d30e3c9.npz",
+        "keys": 1541,
+        "package_sha": "c3c6f62bf0f45b899dc9153b14f9db0f88073b1c732eb01aa47bbe286ff391b5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "2225bc6c6cefb9bfa52cffc7f0a92a1ac837bc36107923609b0cc67dd5ac8726"
+      },
+      "A_SVCH_MW19_idle_empty_b6e0e21a212b": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_idle_empty",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 25.66666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_empty_b6e0e21a212b.npz",
+        "keys": 1541,
+        "package_sha": "fa972304d402814f26ef3329656e7636f44ea06925d6e1c26a390227834a0108",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "df0e3c80308bea7e2ed2a8ca9834b6ec4512ca15f26aea46800c028a63f81441"
+      },
+      "A_SVCH_MW19_inspect_2b3212939fe9": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_inspect",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 5.133333206176758,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_inspect_2b3212939fe9.npz",
+        "keys": 309,
+        "package_sha": "b2019dba53656d07dcb9633e84889fdc263cc9c892a4806bea9d6c0d84c7f8e5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "6f8c020e18fb16edaa712205f5f2e20daf0f7943f322cd0533ef8553a977ed57"
+      },
+      "A_SVCH_MW19_jog_loop_4a3dba7a6800": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jog_loop",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.4000000953674316,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_loop_4a3dba7a6800.npz",
+        "keys": 145,
+        "package_sha": "ebed20660b6d959d72f6c64ff8f07e900ec6bfae5cb19a155447fec26c8ef30e",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "389b1d1ac4c3151302ff3d37266bbe054ec091e92316322743a7b5ba00993637"
+      },
+      "A_SVCH_MW19_jog_out_cb19baf750be": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jog_out",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.7666666507720947,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_out_cb19baf750be.npz",
+        "keys": 47,
+        "package_sha": "5f0a8a9eb174943e1342bf28c5ffba0a38d4654c37cab796be7dacd70c7f668a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "d571d69972d45f7d0b47bf6a14bdd95eaa8aef4eff7b56e204c2ca328a8d4ba5"
+      },
+      "A_SVCH_MW19_jump_b0a967416862": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jump",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.36666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_b0a967416862.npz",
+        "keys": 23,
+        "package_sha": "a04d5bddb648435eefb2ee69ec6f11318456d5159c45cfb331572bd81dd21028",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "4c2440067f031960d1d04aca008031277b25c56f959f72c656f190e9eb2ed3a7"
+      },
+      "A_SVCH_MW19_jump_land_82a85f5231c3": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jump_land",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_land_82a85f5231c3.npz",
+        "keys": 45,
+        "package_sha": "75c2d40bd7baa358d5929bad6442ef8527ce8b7241d09fe82e605b6be00a145a",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "8ab6db1b233984d43dd4b0b01d1928182ab61ed0ee7459f8cd805b1499ef7217"
+      },
+      "A_SVCH_MW19_melee_hit_01_96289b1386d5": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_hit_01",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_01_96289b1386d5.npz",
+        "keys": 79,
+        "package_sha": "3f8bd822700e63d667f7f3c9bebb78f1b53a4a2ff7734d40da530fa2f398581d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "68aad9e5ce8d9d11d93e28bc1b22e032073dbc7e47a3aa8f65cbbde4727a5b1d"
+      },
+      "A_SVCH_MW19_melee_hit_02_1b9748ad4e9e": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_hit_02",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_02_1b9748ad4e9e.npz",
+        "keys": 79,
+        "package_sha": "e70123c16cdbc3df4204c5aba3b5202eaa7ee49f0c771d19f02917324e3d546d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "fc6856cfe13cb6146545a8566bf6c5658751fafd910f21f97233e143137b659e"
+      },
+      "A_SVCH_MW19_melee_miss_01_5183f5c04168": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_miss_01",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_01_5183f5c04168.npz",
+        "keys": 79,
+        "package_sha": "15b287d69ee5ae619cc61b3aee646ee4effb8f00ab09d37c7061cf5252ad8f50",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "0621e4aee8791fbb828ba10688252ba6c330e3e04727faafb2d6d23e5a6c6bfa"
+      },
+      "A_SVCH_MW19_melee_miss_02_c620d7ce3ca4": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_miss_02",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_02_c620d7ce3ca4.npz",
+        "keys": 79,
+        "package_sha": "b0bf348f890ce7c0710471b614d2d0598a8e9477a950c2a2a5176d0590ef7d8f",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "3cc7c2a71e5e4e1b2ffb59dc71bb7a9524cc21a128578bc8f5fc7dbf25319e97"
+      },
+      "A_SVCH_MW19_melee_modstock_hit_01_c535589a03a1": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_hit_01",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_01_c535589a03a1.npz",
+        "keys": 79,
+        "package_sha": "f6e9634cc9dd3d99d3ea0777e33f1edd2f97c3372c022195f1f28f5acc84717d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "b0d05372c24660dfaaf7afbd43e1aba246d0a26f2c45b1b0fb8b52f1c3669e16"
+      },
+      "A_SVCH_MW19_melee_modstock_hit_02_85616d69cd13": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_hit_02",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_02_85616d69cd13.npz",
+        "keys": 79,
+        "package_sha": "d0d9606adb95435b9188ba5732988854c912335040a5e3b84f268cf8605672ea",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "342d3c2fbc4dac05b436fb81295413c6e218d13eb0360031b2fe04788705c881"
+      },
+      "A_SVCH_MW19_melee_modstock_miss_01_3304e693cc46": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_miss_01",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_01_3304e693cc46.npz",
+        "keys": 79,
+        "package_sha": "36a3c045a832d6e51fdf209d595f8f3e6ccb814df5ba2a92e02ead9b537b3473",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "3a1d1522356495a1526b964977ccdb6ed9ac3d3ef967fe471c6c5ce23b8256d4"
+      },
+      "A_SVCH_MW19_melee_modstock_miss_02_96de625a91eb": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_miss_02",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.2999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_02_96de625a91eb.npz",
+        "keys": 79,
+        "package_sha": "bf0243069222d9a9a3d0a9d2d46e4ddb3a326216ba631d2c7d00b3500aefc114",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "2dcb6579d03c5c5f5485dbac5733c451098d4f37ee4f75a61b6cd7b5149762e2"
+      },
+      "A_SVCH_MW19_reload_518eb6b649ff": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.566666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_518eb6b649ff.npz",
+        "keys": 155,
+        "package_sha": "59b4a29990ab642952588aa2ce2af69c78036be380aff54f211d35a10dfea391",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "04c3a4dea54b4b14a33e40a0beeefa0598e4ddd7213d2dd563744c99c6a15664"
+      },
+      "A_SVCH_MW19_reload_empty_a4a30dddcd09": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_empty",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.9666666984558105,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_empty_a4a30dddcd09.npz",
+        "keys": 179,
+        "package_sha": "a69414c257ba293ffcc7beaede2e620a63ffdf2677615517df27386dbc0d6960",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "723529c4ae530b060d5bd42962022a83151a2363598f3e5731065a2cb3e7d7f5"
+      },
+      "A_SVCH_MW19_reload_fast_7abdf99b15bd": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_fast",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.7999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_7abdf99b15bd.npz",
+        "keys": 109,
+        "package_sha": "f231be38dd66456db8eb0310b93711428cf374d9d83b6c9325cc87e81fd35195",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "28eea9ebd7c2334585e809037c776e48a9a99e3efe12236d65ec2e7b3c85e742"
+      },
+      "A_SVCH_MW19_reload_fast_empty_9008f8ebc0dd": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_fast_empty",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.1666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_empty_9008f8ebc0dd.npz",
+        "keys": 131,
+        "package_sha": "a4fd73615234adffc958cbaa236b4e8bf8f1dff4ee25cd30278a1b0e59dd5950",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "8d74cb53afa94f06c997f12c410e4139777fab77423f149c2d7669cf7b7d6dd9"
+      },
+      "A_SVCH_MW19_reload_xmag_ab37eb103d03": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.566666603088379,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_ab37eb103d03.npz",
+        "keys": 155,
+        "package_sha": "aca60980c909ccf6d6dc898868fbb2d4a7868e1c165b533f5ed542c69f4cf374",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "649dde7e4bac8dc806ea1ce8220f8d82cc69495f18b26d065c9a3cedbe1e3d9e"
+      },
+      "A_SVCH_MW19_reload_xmag_empty_1acdc5dbbdb8": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_empty",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.9666666984558105,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_empty_1acdc5dbbdb8.npz",
+        "keys": 179,
+        "package_sha": "d6c4faa454dff654d02fdeb04bc200fdf99e4d8677c864534f2efd4b40e033cb",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "a10134c2ed81efd8935e8b3684cd1f09fd33b99d7853311eed0dc09838d45c4e"
+      },
+      "A_SVCH_MW19_reload_xmag_fast_b4f7be5cf966": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_fast",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 1.7999999523162842,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_b4f7be5cf966.npz",
+        "keys": 109,
+        "package_sha": "7527b5237fb22585a9dedffc51fcc4dc6a44c52a9f333f5fb6d917d623457b5d",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "18134ff8267c3d26e665dbfb0c2eb0b1963ebb0a2b09662e32cdd25fdff6e047"
+      },
+      "A_SVCH_MW19_reload_xmag_fast_empty_4899fac4ab5c": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_fast_empty",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.1666667461395264,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_empty_4899fac4ab5c.npz",
+        "keys": 131,
+        "package_sha": "acd1c9b8121cd6607ccc6e56374494d5f66c46b7ec43950186b6351d9a197064",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "4e5221a555efaaaea0550ea4efb9a9c7768a540f8fa2025e1dded41b469021c7"
+      },
+      "A_SVCH_MW19_sprint_in_78e65403cb75": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_in",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_in_78e65403cb75.npz",
+        "keys": 21,
+        "package_sha": "070ee91bd86ad480f13fcbe9621b6af6131119bbae0684bb5bbeaaa2fb205b44",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "f4e32c7b4ffbf10d713bb60493960a5c27720790107e9c907352ba7c59ac5308"
+      },
+      "A_SVCH_MW19_sprint_loop_085ddc766b56": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_loop",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 2.133333444595337,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_loop_085ddc766b56.npz",
+        "keys": 129,
+        "package_sha": "4f59b224a1cff1a1fc00bac16d1d16ad3959d528959ed2cec5bc64cb0650f0db",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "8ec3d0d4df7f19fe0f1bae0a64275dc4a262bc8f763892e77c5f8cc8a9802908"
+      },
+      "A_SVCH_MW19_sprint_out_53ecfd19cbfd": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_out",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_out_53ecfd19cbfd.npz",
+        "keys": 21,
+        "package_sha": "3cc19370bbb43d9b8bf85a593a9e7597d59a7112e41556811de4f2bd3112dcac",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "5e9bdede296a46479924f6aa6589c6a0d77fc676992efd0ec07d2c2225e0e312"
+      },
+      "A_SVCH_MW19_super_sprint_in_14403bc01e26": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_in",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_in_14403bc01e26.npz",
+        "keys": 21,
+        "package_sha": "3965563c6ea862bb0ff346065575ec0a25f71f8df4733ef6044bcc939c90e175",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "0286d51173114fa007754c4d57359146a80a78dbe13fef23649511d0f873a8a7"
+      },
+      "A_SVCH_MW19_super_sprint_loop_dc5b8f8e2f52": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_loop",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 6.0,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_loop_dc5b8f8e2f52.npz",
+        "keys": 361,
+        "package_sha": "f10be7c61c5fd08989ce0212b5a435ff33c69e5862925812ccceeb7f67b75a93",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "e6993a0056664b1a7c15680e5168ce2c31f749262a54bad561e9d935a925c7f4"
+      },
+      "A_SVCH_MW19_super_sprint_out_750b4cc2bbaa": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_out",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 0.3333333432674408,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_out_750b4cc2bbaa.npz",
+        "keys": 21,
+        "package_sha": "34ce5dd9b4d231885eeccbd0256c0008c5684eedfa0cf6cfd5a0d8df2e807772",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "4a14b474114af9a221787b73b3e8b67b8941c8c386ab0ce6535ebbe769ce9b28"
+      },
+      "A_SVCH_MW19_walk_loop_194494ec3270": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_walk_loop",
+        "body": "SK_SVCH_RealFoldingSights_b16b8039b381",
+        "bones": 101,
+        "duration": 3.7333333492279053,
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_walk_loop_194494ec3270.npz",
+        "keys": 225,
+        "package_sha": "567d248e2bdccae0be5f1469937b966d9440a3aed5187a6c441a6256c60d50e5",
+        "rate": 60.0,
+        "skeleton": "/Game/Weapons/M4HK416Replica/SK_M4_HK416_Skeleton.SK_M4_HK416_Skeleton",
+        "track_names": [],
+        "pose": "bf29a7a09af45b6d7874bc0adcc7b320ce0c8977c225bd42fdb0594dad11586a"
+      }
+    },
+    "waves": {
+      "S_SVCH_ChargePull_7b0ea71974ce": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_ChargePull",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargePull_7b0ea71974ce.wav",
+        "package_sha": "995dcfa0b8014d2df8adc0a9697b1bf0272516cf0a35910881790f1cadf0b830",
+        "sha": "d25e39c4b0b49f090ea7e3ba001d01b849f51926d3c2cfa1b06d78ee11cc4fda"
+      },
+      "S_SVCH_ChargeRelease_e12da9af1b34": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_ChargeRelease",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargeRelease_e12da9af1b34.wav",
+        "package_sha": "345c6b8e8d0af8db3b989b14fe50f813593fe01dcafefb526a682a63362afea6",
+        "sha": "fdc832e90ceec6f002903355c9732d99cee0ba24bfb4eb7e1610f5ef00bba720"
+      },
+      "S_SVCH_EquipRaise_baeb4ff8912d": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_EquipRaise",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_EquipRaise_baeb4ff8912d.wav",
+        "package_sha": "4ea00b7911b5aec3aad15ea63f5a538a263c1f9c43e7d756301c0952f32acba4",
+        "sha": "931313a9b7af134f2baaa6a3200a21355cd672993555b11dd92f2071c1859d3c"
+      },
+      "S_SVCH_Fire_01_9080e66ea2e2": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_01_9080e66ea2e2.wav",
+        "package_sha": "f54dd933b3f558ccf8b5e4d79983ac0ed996cd54036891f6e8589aeefb15d201",
+        "sha": "686080b64fad0b4f5abcccd6ad70c9bf1a898354c6a6e5112d774568a62b9c92"
+      },
+      "S_SVCH_Fire_02_eba205329e92": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_02_eba205329e92.wav",
+        "package_sha": "5fe551c054cef6d0dfda637337add0d1cce54121cb9e471843f0feb56950c019",
+        "sha": "527d68f83aaddae0141052da9179a6c659565ec333f3df2f62427a4c4cf7bb14"
+      },
+      "S_SVCH_Fire_03_343e6f25cdba": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_03_343e6f25cdba.wav",
+        "package_sha": "1777f4701aa734a15b90af94ea4ab4cc5c99c1f3a45e6fcbf30fa968f0eb169d",
+        "sha": "bb7ec6e29804b870b4512fa2ad777aa2087b7d83e46b50584716e2aa394432c7"
+      },
+      "S_SVCH_Fire_04_10eb2b1800de": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_04_10eb2b1800de.wav",
+        "package_sha": "fa391c7474c33fd48a6becbf116430b8c0a0be41d70cb2015761a46ffc98fc9b",
+        "sha": "fbb3ed206d5a3a91b2b6e0e55c2a9d0190f880ebd1afad46ad3d2f40db62073b"
+      },
+      "S_SVCH_MW19_MW_Melee_Hit_01_4d0b16327836": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Hit_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_01_4d0b16327836.wav",
+        "package_sha": "a8ef26f217e88dbca5e35ef42ad881309ab2d271c18d462d19626489d3bdbd56",
+        "sha": "dbdc58ead8cbebb9260dccca9817b8f080ed4257a12253f19e238cf391217ef6"
+      },
+      "S_SVCH_MW19_MW_Melee_Hit_02_09463faca309": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Hit_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_02_09463faca309.wav",
+        "package_sha": "ecd5af8083f7795543f19388a569cf14e7f20fee918c091006d7518ebfc34cf9",
+        "sha": "c3e2ac68a202f11fdd156ceca776f61dc3624c2b577a1915f636788a0a5137a6"
+      },
+      "S_SVCH_MW19_MW_Melee_Miss_01_40825a8646ea": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Miss_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_01_40825a8646ea.wav",
+        "package_sha": "0c8062b2f253455c092b3da5cdef191d2ce19affbaf9f112626161a541a5e389",
+        "sha": "5e6a53c4cc7bf4a8bc990372396845cd1db7573e3acf3dfb2d821795d4bdc9a9"
+      },
+      "S_SVCH_MW19_MW_Melee_Miss_02_c926b9317871": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Miss_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_02_c926b9317871.wav",
+        "package_sha": "1a924b5fcd38946971e84b3a33e9a6d2c94015d64c66843950069d4aaf0b0a8f",
+        "sha": "f60a5b19a92025a7c9b7aa42fdf0f3ae87e11fe7d0021f44684945f5d50f3845"
+      },
+      "S_SVCH_MW19_ads_down_d63726ecb10c": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_ads_down",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_down_d63726ecb10c.wav",
+        "package_sha": "275e4795011a5d1c9ed8300151e9d66e900a4b77d97080da298c0779bb558f82",
+        "sha": "4a564513423d1aed03f4220c9eafc5dd242d36e501e0b4b79bd20e5e1aceefc4"
+      },
+      "S_SVCH_MW19_ads_up_325506af7f4b": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_ads_up",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_up_325506af7f4b.wav",
+        "package_sha": "fb31bb4565cfb9fd246494d8a2950028d855ae7a702f3589fe8eebccf497510b",
+        "sha": "1c6e0e2cacdb2d5293a04f6de11ae135f356cb8673416a607d483e70cb97e03a"
+      },
+      "S_SVCH_MW19_drop_mvmnt_bf672127f559": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_drop_mvmnt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_drop_mvmnt_bf672127f559.wav",
+        "package_sha": "322f51bdf8957da7cdd47229254a788bc187e0c0a5e32a28f703a4359a074a1c",
+        "sha": "bb71e2af3abd5924ed7ed272ec0865516c377e91f5f4352b79a2073ca605863d"
+      },
+      "S_SVCH_MW19_dryfire_cccddb9dc232": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_dryfire",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_dryfire_cccddb9dc232.wav",
+        "package_sha": "b948db664d597751f6e319fda717276cb106128932547ee6dd36db7736342cc2",
+        "sha": "e59f6f96d4461b7309d02a9cdeb6dbe8760fac53b8bbd26f562785386cfc9784"
+      },
+      "S_SVCH_MW19_inspect_01_71f1d4089527": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_01_71f1d4089527.wav",
+        "package_sha": "95b8f800871f5a0c5b3df39bc086528d3a95181885829651d1d7f092c23e7834",
+        "sha": "ef04fe0b22d6b349bb74171d12fe9376a8b947575a6c0d5a970cd7c36028189b"
+      },
+      "S_SVCH_MW19_inspect_02_026ada925bd0": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_02_026ada925bd0.wav",
+        "package_sha": "df7c02ac82089be51378e94f6de3d601eaedc7ff77bdd01bdfba032c598cb091",
+        "sha": "25727949f2cb518cf6544ba319c68e3084e6d83aa9b24eaca885c8a203fc7d1b"
+      },
+      "S_SVCH_MW19_inspect_03_8c7c0c794afb": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_03",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_03_8c7c0c794afb.wav",
+        "package_sha": "0660bca488fa63b5056bf3f1471ac745d0ce24dc79c8fcfc1c43b01f47d7f0ac",
+        "sha": "7a7d25b652e5799132ce8988bd3e628f0f8981835153d088408fb57701e44463"
+      },
+      "S_SVCH_MW19_inspect_04_4292c89f8883": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_04",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_04_4292c89f8883.wav",
+        "package_sha": "6a3b6a2e348c91e2a47b8f7b64515367f1050ee7665738e817c3b3b8f93af108",
+        "sha": "56ecdc769372fa762e3d7c04d3697e369900473067a20b52378297a058aace9b"
+      },
+      "S_SVCH_MW19_mag_drop_poly_80ac3092f112": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_mag_drop_poly",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_mag_drop_poly_80ac3092f112.wav",
+        "package_sha": "9d640a1c9359dd3494f31e7b8fa59c592d32c9cca758b8d0236a6abc6d0216f2",
+        "sha": "9b6c21bb5d973535bd7b1e7ca39df8468e5eb0508fbfaa035abe5f9e71d7990f"
+      },
+      "S_SVCH_MW19_raise_first_charge_10e16eeb0664": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_charge",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_charge_10e16eeb0664.wav",
+        "package_sha": "c3d3d7d0cc62aea627e65d7258d66f81ef92e2ce54459870785ae6074b04b6b7",
+        "sha": "635e25fbcabe4c374f2da61c65aba5c2b513fd7b35ffb894d4640833ea847044"
+      },
+      "S_SVCH_MW19_raise_first_end_088613a8fea9": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_end_088613a8fea9.wav",
+        "package_sha": "60f82bd046ed009d6d704be186e7242f3f88630a52ad15306c659da1661b02a4",
+        "sha": "cfd062960e4a2612489972833491e75f86f82e7ed09b8e27f737ef61f0dc3d98"
+      },
+      "S_SVCH_MW19_raise_first_rotate_587318a15af9": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_rotate_587318a15af9.wav",
+        "package_sha": "7a30301786d39d5d120cabe252f18df6ca0124f0b2c405356958a439a7de3eab",
+        "sha": "7470dd735d6b88381aa48304018b96df3375b5b6d2567081c1a76f90b72360f7"
+      },
+      "S_SVCH_MW19_raise_mvmnt_9e669055efc0": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_mvmnt",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_mvmnt_9e669055efc0.wav",
+        "package_sha": "ec65b74a5689ace7c44fe481ba0948686f020db14ded8a9cb2eade3c5e031d86",
+        "sha": "cc30419677562906afbe3ad5cd6a7148907365715303affca9c2bea47c8ca17a"
+      },
+      "S_SVCH_MW19_reload_empty_bolt_release_593c490a5ac8": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_bolt_release",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_bolt_release_593c490a5ac8.wav",
+        "package_sha": "cae340dab7b077c942f46e5df47cc69e71f0e3499af842900e7fe89236d88275",
+        "sha": "36c47f660761b3384183b5759b1a8a9fdc8d771216c5ceacb36370851b85255d"
+      },
+      "S_SVCH_MW19_reload_empty_end_02f1f4acf5ca": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_end_02f1f4acf5ca.wav",
+        "package_sha": "6e94b730facdb5bffa804a48953cb4800ebabca14d54b83ea4ea47818bea4ca5",
+        "sha": "2654bc9fb5388d6d03be4dbbd7fc0d9401ddf9805088e3e7e8929ae4c13d757d"
+      },
+      "S_SVCH_MW19_reload_empty_magin_01_f2797c12d0cd": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_01_f2797c12d0cd.wav",
+        "package_sha": "ba1cc5a2fd862f4fcda7735c56c89562a51b062139fbd6e91e42f366399d3cf7",
+        "sha": "9bbccb2dc65f81c8877a9d522e3029532c76ba51c60a9905d6d606b627f179cd"
+      },
+      "S_SVCH_MW19_reload_empty_magin_02_e3c3f4597a74": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_02_e3c3f4597a74.wav",
+        "package_sha": "ad76acda54ab2d659b5bc1714d2d4d0622c9391cb2e06bb9f012dc588ccc0060",
+        "sha": "f1d06e8c1a9297311a98ced32125c5e0b1bfeb565b32583983262b7d1480a4a7"
+      },
+      "S_SVCH_MW19_reload_empty_magout_caa64c84b8d2": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magout_caa64c84b8d2.wav",
+        "package_sha": "d12de232cfb3ed5b0239c92b0eb2d4cf027290137f0af13e7e079f2da10adfbb",
+        "sha": "2d05cb9a2aa71c87d3bfc06928567b0fb8cdb9a4837bd33145c7daa9dca37792"
+      },
+      "S_SVCH_MW19_reload_empty_rotate_007f0b1fe4f3": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_rotate_007f0b1fe4f3.wav",
+        "package_sha": "2507eeaa1e61c31503a2f71bd3041cc08c8091eb657fb3f7b240e59ec87eb9fb",
+        "sha": "55cd1e0049fe5f3b3bb79b5fbbbd6345aa3e965c724bad16598c44f59cf5ec7a"
+      },
+      "S_SVCH_MW19_reload_end_abfd1844652d": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_end_abfd1844652d.wav",
+        "package_sha": "56c61300b6fcb5d1dc61dafe20254a59c4fa3033289eb20fa7517996bf74137c",
+        "sha": "2211375c042d9dfa6f73363d1d4d26423246e12759cc76c0a988b64451234282"
+      },
+      "S_SVCH_MW19_reload_fast_empty_bolt_rel_adf6f7e1ceaf": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_bolt_rel",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_bolt_rel_adf6f7e1ceaf.wav",
+        "package_sha": "7bae3ea8bd2bd3add4ff150ec3102c4a9ddd67e1ad647f7b03368678a57c0b83",
+        "sha": "e3738efc935f1efbc7bc2a99ed478e5191b83a65be110727f1a972aceed3e800"
+      },
+      "S_SVCH_MW19_reload_fast_empty_dmr_magout_a3494747bcdf": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_dmr_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_dmr_magout_a3494747bcdf.wav",
+        "package_sha": "b00abad443234c78605861a38836f024fee475f77eb668a9cc38fd2d1ad560ab",
+        "sha": "07c6a00af69583007b0830dad41f2debb4314d2b358933d32dcdd1c240319ae9"
+      },
+      "S_SVCH_MW19_reload_fast_empty_magin_01_2fe5ff64a4f2": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_01_2fe5ff64a4f2.wav",
+        "package_sha": "f7cb461b24426bebbd3ede320502928b106d4763650d954e392081e33bfe1147",
+        "sha": "77b13ffee384fc6927e4ffa2b3deb1912543dc2e157068478d34c7606274e9fd"
+      },
+      "S_SVCH_MW19_reload_fast_empty_magin_02_1c8486a67a99": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_02_1c8486a67a99.wav",
+        "package_sha": "76c454ef2f2a48f94dd7f3f14e382e784c7f17537661a6078545b98c33100d5b",
+        "sha": "142fb3a0fc44cb4bbe1f8d4cda7b16c9fe5a5d7b9303e009f05b00837ac20733"
+      },
+      "S_SVCH_MW19_reload_fast_empty_magout_fecfd350ebe5": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magout_fecfd350ebe5.wav",
+        "package_sha": "f2f48b321383f35dae0826c015d914ab7a0546584e54db838f6be26d67614abe",
+        "sha": "bfefa054c044f9cfa76ff6b8a28d0dbe00fb083721020dd35a3572926b3ad538"
+      },
+      "S_SVCH_MW19_reload_fast_empty_rotate_0bc58af2c43d": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_rotate_0bc58af2c43d.wav",
+        "package_sha": "533528e80c02b64a34bf627536e6fd00dbf0cf975e2badff3bc7693eac0ff5b7",
+        "sha": "aeb6aeac0803863a6932e58895c0180eb961662a6e4b8dbdf5d51e3667fec5c7"
+      },
+      "S_SVCH_MW19_reload_fast_end_f7126435e4d5": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_end",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_end_f7126435e4d5.wav",
+        "package_sha": "65831b3bf922118c529248e0524f9a5b48c758b88856c3be9e2f9889186e72c7",
+        "sha": "d62c4ebb4f3a905650d0e869e4270ddf1924eae52f45abb323b3950f87e75d1e"
+      },
+      "S_SVCH_MW19_reload_fast_magin_01_dd1ca9c5eb5b": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_01_dd1ca9c5eb5b.wav",
+        "package_sha": "157b2535c1eaa95f2c77ae2e8f6ac0ea19fb9436e9b326a42145da2ffd494e30",
+        "sha": "449ea681eca6c8312138038dc19708cfa664e0eb5de8d4e8dd3e857a579a9920"
+      },
+      "S_SVCH_MW19_reload_fast_magin_02_3886d2202cd1": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_02_3886d2202cd1.wav",
+        "package_sha": "17585aa8a9b4a8351fa58c94044723d99dc834f109d2a709df4d7eb7ff107735",
+        "sha": "152d7ba8f905b673b3920bec578d759453406c7989634d2e86ddd9c18869e14d"
+      },
+      "S_SVCH_MW19_reload_fast_magout_a8dea2101629": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magout_a8dea2101629.wav",
+        "package_sha": "3be0a1c51a5d5c1d0abc03f566bb8f6cc00a5b71a048b7f8ff5be7a837b4eb86",
+        "sha": "eaa3fd40305606eded91b7e4a022194a95eea4e9e935e3c4a2add52fbd009cdd"
+      },
+      "S_SVCH_MW19_reload_fast_shake_779a553153d0": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_shake",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_shake_779a553153d0.wav",
+        "package_sha": "2e6a60f3e327477aa0cf3bf5854c03c63e84bfc266edcc0e642f5992b56197cb",
+        "sha": "40c98336fcf07ace35f7195c722a6c38d93916fdda075a94bd879daa86ff7cdb"
+      },
+      "S_SVCH_MW19_reload_magin_01_0a79024d4d92": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magin_01",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_01_0a79024d4d92.wav",
+        "package_sha": "75d8303c31842e4f44beb874dae1d42bfb447f03fc815c6ac28b5ad4d23ba505",
+        "sha": "50165bae26e803303ca7119c409179280938afc8f3e7c5131921cc7aa7e5e2df"
+      },
+      "S_SVCH_MW19_reload_magin_02_73c1093cd524": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magin_02",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_02_73c1093cd524.wav",
+        "package_sha": "59e3f44db80b9ac677a316db80e1d51e80f44b453818dc728705d81439093623",
+        "sha": "e797252ace0ddde674e55cf2f52b1cc13e69b9700cc2fcf1aef0b3d359a33e45"
+      },
+      "S_SVCH_MW19_reload_magout_af44a685c7f6": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magout",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magout_af44a685c7f6.wav",
+        "package_sha": "e6e141badd7b1e0fa08da55e9ac764e91ae7938aa4ad0181031cf9d1683fc4cb",
+        "sha": "4680f1de6935406a582da35cee9b115a5ff6683dad5487be292f4aaae69657e2"
+      },
+      "S_SVCH_MW19_reload_rotate_dd780322acc9": {
+        "asset": "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_rotate",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_rotate_dd780322acc9.wav",
+        "package_sha": "7032fd0b11d6a4bac5f91e0c0c95c6e6889021398d51976c20eb53e186801fe4",
+        "sha": "d1a8d99b86fcfbbad5753b7f5365d7b49e26d08c4957fe8b671f97321869d600"
+      },
+      "S_SVCH_MagInsert_e799e7205733": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_MagInsert",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagInsert_e799e7205733.wav",
+        "package_sha": "b1bcf94849d74f59ab0d68a47cbca85406e1e5a68a693394b941878cb696eee4",
+        "sha": "aaa6960071b1964d7499bcf38cc84bfc08cf45621060de3618d8dcf052f7e42b"
+      },
+      "S_SVCH_MagOut_c1be0ba80956": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_MagOut",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagOut_c1be0ba80956.wav",
+        "package_sha": "ec58892dee81ba99fafe7638e4a196c7f234aecdc99f4bcdb4bdc34c4fa3da88",
+        "sha": "458aa12a6b29c6d606f4c5c1bd0c01b0c70292d7dcc767864422b39db249dbf8"
+      },
+      "S_SVCH_MagSeat_524354461d44": {
+        "asset": "/Game/Weapons/SVCH/Audio/S_SVCH_MagSeat",
+        "file": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagSeat_524354461d44.wav",
+        "package_sha": "0ef9e6f9cad98e0241625affd71dd7dde5deea79127c6d5865bdd7945f15fda7",
+        "sha": "4042b566445f77cddf5f78946b9c9b60d8652baa109158fbd51c72264690cf56"
+      }
+    },
+    "icons": {
+      "ue_svch": "FData/Content/ColdSteelData/Icons/ue_svch.png"
+    },
+    "bindings": {
+      "Source/FPSGAME/Characters/FPSPlayerBodyWeaponAssembly.cpp": {
+        "line": 659,
+        "token": "BuildGunPresentation(",
+        "sha": "0522581de170225f14aefd641de19c725a1434776a383f22bdc8ab042e9d1f37"
+      },
+      "Source/FPSGAME/UI/ColdSteelPickupWeapon.cpp": {
+        "line": 53,
+        "token": "bool AColdSteelPickup::AssembleWorldGun(",
+        "sha": "6fba3661478e0f84126d33b92d008f3a057776f48fc978db25eec46aa9c32e48"
+      },
+      "Source/FPSGAME/WorldGeneration/VillageSmartTurret.cpp": {
+        "line": 420,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "96b5f0630b5cd5d57e12ff099c0a79c86694c65228e3399a9fcf6099ac3b64e9"
+      },
+      "Source/FPSGAME/Monsters/MirrorPhantomPresentation.cpp": {
+        "line": 789,
+        "token": "AColdSteelPickup::AssembleWorldGun(",
+        "sha": "bb7f11a4787b3fd7b5250536807e710545e545409a48cdc7ead182d360174065"
+      },
+      "Source/FPSGAME/Weapons/WeaponStatEvaluation.cpp": {
+        "line": 124,
+        "token": "bool ColdSteelWeaponStats::IsLongGun(",
+        "sha": "0dd3300ed365dc9741107af00f902895074c32258d90ac29441c0c646443d0f1"
+      },
+      "Source/FPSGAME/Weapons/GunsmithSystem.cpp": {
+        "line": 181,
+        "token": "bool InheritCommonOptions",
+        "sha": "9a24d051a09096b43eae0c6e5f07d80f7ea0b17553bd688a56d30d681b5e3105"
+      }
+    },
+    "options": {
+      "active_laser": "祝福激光优先，同级取首槽",
+      "anchors": {
+        "// One generator per item": 395,
+        "LMGStabilityGrip::Supports": 214,
+        "b725Clamp &&": 199,
+        "bool InheritCommonOptions": 181,
+        "bool RequiresM24AdvancedAction": 126,
+        "if(TacticalDeviceVariants::SupportsSecondary": 237
+      },
+      "catalog": "GunsmithSystem.cpp",
+      "definition": "ue_svch",
+      "excluded": [
+        [
+          "tactical",
+          "smart_marker_launcher",
+          "仅手枪"
+        ],
+        [
+          "underbarrel",
+          "lmg_stability_foregrip",
+          "仅三挺机枪"
+        ]
+      ],
+      "gun": "SVCh",
+      "options": [
+        {
+          "id": "false",
+          "label": "原厂机械瞄具",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "holographic",
+          "label": "全息瞄准镜",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "panoramic_red_dot",
+          "label": "全景薄框红点瞄具",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_scope_2x",
+          "label": "紧凑型二倍棱镜瞄具",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "lpvo_1_6x",
+          "label": "1–6× 低倍可变瞄准镜",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "eoth_holographic",
+          "label": "EOTH全息瞄准镜",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "kv_scope_4x",
+          "label": "KV 战术瞄准镜",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "weapon"
+        },
+        {
+          "id": "thermal_scope",
+          "label": "热成像瞄准镜",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "optic",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "原厂消焰器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "true",
+          "label": "消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_suppressor",
+          "label": "战术消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "brake",
+          "label": "枪口制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "titanium_brake",
+          "label": "竞赛制退器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "multi_caliber_suppressor",
+          "label": "多口径消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "sniper_heavy_suppressor",
+          "label": "大口径狙击消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "sniper_zhiming",
+          "label": "止鸣",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "vex_30m_heavy",
+          "label": "重型VEX消音器",
+          "requires": [],
+          "rule": "M4MuzzleVisual.cpp",
+          "slot": "muzzle",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂护木握持",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "canted_foregrip",
+          "label": "45°侧倾握把",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_vertical_foregrip",
+          "label": "战术垂直握把",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "vertical_foregrip",
+          "label": "垂直握把",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "prism_handstop",
+          "label": "棱镜阻手器",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "angled_foregrip",
+          "label": "人体工学握把",
+          "requires": [],
+          "rule": "SVCHForegripAssets.h",
+          "slot": "underbarrel",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_1",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical",
+          "source": "common_options"
+        },
+        {
+          "id": "false",
+          "label": "SVCH 原装枪托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "skeleton",
+          "label": "战术骨架枪托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "core_stock",
+          "label": "镂空轻型枪托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "qr_performance",
+          "label": "高性能后托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "tactical_telescopic",
+          "label": "战术伸缩枪托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "legendary_adjustable_tactical_stock",
+          "label": "可调式战术后托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "sniper_skeleton_stock",
+          "label": "骨架狙击枪托",
+          "requires": [],
+          "rule": "SVCHWeaponAssets.h",
+          "slot": "stock",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "原厂弹匣",
+          "requires": [],
+          "rule": "SVCHMagazineAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "ext_mag",
+          "label": "扩容弹匣",
+          "requires": [],
+          "rule": "SVCHMagazineAssets.h",
+          "slot": "magazine",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无脚架",
+          "requires": [],
+          "rule": "UnifiedBipod201Assets.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "svch_bipod",
+          "label": "战术双脚架",
+          "requires": [],
+          "rule": "UnifiedBipod201Assets.h",
+          "slot": "bipod",
+          "source": "weapon"
+        },
+        {
+          "id": "false",
+          "label": "无战术挂件",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "laser",
+          "label": "红色激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "flashlight",
+          "label": "战术手电筒",
+          "package": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "weapon"
+        },
+        {
+          "id": "secondary_shield",
+          "label": "次级护盾发生装置",
+          "package": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2",
+          "requires": [
+            "每枪最多一台"
+          ],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        },
+        {
+          "id": "blessed_laser",
+          "label": "赐福激光镭射",
+          "package": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_2",
+          "requires": [],
+          "rule": "TacticalDeviceComponent.cpp",
+          "slot": "tactical_secondary",
+          "source": "common_options"
+        }
+      ],
+      "rails": [
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_1",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_1",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_1",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 1
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_2",
+          "bone": "WPN_root",
+          "device": "laser",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_2",
+          "bone": "WPN_root",
+          "device": "flashlight",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2",
+          "bone": "WPN_root",
+          "device": "secondary_shield",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [
+            "每枪最多一台"
+          ],
+          "side": 2
+        },
+        {
+          "asset": "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_2",
+          "bone": "WPN_root",
+          "device": "blessed_laser",
+          "frame": "SVCH receiver / SVD pivot (0.003636,0,5.699731) cm",
+          "hosts": [
+            "SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights"
+          ],
+          "requires": [],
+          "side": 2
+        }
+      ]
+    },
+    "shared": {
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_1": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "120125f136c5a7f8f2d924701a87b00f1fb3316be8f3cf67769109e3b99f5bdf"
+      },
+      "/Game/Weapons/TacticalDevices20260913/BL01_R3/Meshes/SM_BL01_SVCH_2": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "5cb4c333abd1e7a708d988ea3f2feec27d28e01af2a2af0790c2bc394a6b5726"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_1": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "765946f1987e767765cd628acebc21e7844f78c6941ccccee8008304968f79ef"
+      },
+      "/Game/Weapons/TacticalDevices20260913/FL01_R3/Meshes/SM_FL01_SVCH_2": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "f8b5198a3b330d1b09d994d1d12e647610e4d8e5c83059597e9c9ecfe841871e"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_1": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "14859feda51d3f134c3506c3109f188f86c8be296eb1538d96567bdf6b70e9b6"
+      },
+      "/Game/Weapons/TacticalDevices20260913/RL01_R4/Meshes/SM_RL01_SVCH_2": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "6feea820a20f9d0bfd298b5e994623991c924d3fc3d6e02455b9d1ae2e49d0b4"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_1": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "5fdd4c7cad892ff3d292485ee5821f880ba8197760d99223186f547d683958d9"
+      },
+      "/Game/Weapons/TacticalDevices20260913/SD01_R2/Meshes/SM_SD01_SVCH_2": {
+        "consumers": [
+          "SR02"
+        ],
+        "sha256": "6af6a593677c18e71eefd29586c434af684816205e1fe761c1c6c49bacf1adf9"
+      },
+      "SniperHeavySuppressorOwner": "SR01"
+    },
+    "sources": {
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Hosts/SK_SVCH_RealFoldingSights_b16b8039b381.fbx": "5f4af4580ba3355fdce70b25c950af271c2b9469fdb7ff1d00c5edb42dfd41ac",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine10_fd4ea80e946d.fbx": "164f031fb24f8a7380388979867c17b70e16ec826ca81b213dc99ed55e73d85e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine20_6a3c71ab0f05.fbx": "eb88a6043304ea2c3ae0486e8c50a74f14a885dd49b7e425f75313ce05b07e61",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargePull_7b0ea71974ce.wav": "d25e39c4b0b49f090ea7e3ba001d01b849f51926d3c2cfa1b06d78ee11cc4fda",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargeRelease_e12da9af1b34.wav": "fdc832e90ceec6f002903355c9732d99cee0ba24bfb4eb7e1610f5ef00bba720",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_EquipRaise_baeb4ff8912d.wav": "931313a9b7af134f2baaa6a3200a21355cd672993555b11dd92f2071c1859d3c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_01_9080e66ea2e2.wav": "686080b64fad0b4f5abcccd6ad70c9bf1a898354c6a6e5112d774568a62b9c92",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_02_eba205329e92.wav": "527d68f83aaddae0141052da9179a6c659565ec333f3df2f62427a4c4cf7bb14",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_03_343e6f25cdba.wav": "bb7ec6e29804b870b4512fa2ad777aa2087b7d83e46b50584716e2aa394432c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_04_10eb2b1800de.wav": "fbb3ed206d5a3a91b2b6e0e55c2a9d0190f880ebd1afad46ad3d2f40db62073b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_01_4d0b16327836.wav": "dbdc58ead8cbebb9260dccca9817b8f080ed4257a12253f19e238cf391217ef6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_02_09463faca309.wav": "c3e2ac68a202f11fdd156ceca776f61dc3624c2b577a1915f636788a0a5137a6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_01_40825a8646ea.wav": "5e6a53c4cc7bf4a8bc990372396845cd1db7573e3acf3dfb2d821795d4bdc9a9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_02_c926b9317871.wav": "f60a5b19a92025a7c9b7aa42fdf0f3ae87e11fe7d0021f44684945f5d50f3845",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_down_d63726ecb10c.wav": "4a564513423d1aed03f4220c9eafc5dd242d36e501e0b4b79bd20e5e1aceefc4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_up_325506af7f4b.wav": "1c6e0e2cacdb2d5293a04f6de11ae135f356cb8673416a607d483e70cb97e03a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_drop_mvmnt_bf672127f559.wav": "bb71e2af3abd5924ed7ed272ec0865516c377e91f5f4352b79a2073ca605863d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_dryfire_cccddb9dc232.wav": "e59f6f96d4461b7309d02a9cdeb6dbe8760fac53b8bbd26f562785386cfc9784",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_01_71f1d4089527.wav": "ef04fe0b22d6b349bb74171d12fe9376a8b947575a6c0d5a970cd7c36028189b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_02_026ada925bd0.wav": "25727949f2cb518cf6544ba319c68e3084e6d83aa9b24eaca885c8a203fc7d1b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_03_8c7c0c794afb.wav": "7a7d25b652e5799132ce8988bd3e628f0f8981835153d088408fb57701e44463",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_04_4292c89f8883.wav": "56ecdc769372fa762e3d7c04d3697e369900473067a20b52378297a058aace9b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_mag_drop_poly_80ac3092f112.wav": "9b6c21bb5d973535bd7b1e7ca39df8468e5eb0508fbfaa035abe5f9e71d7990f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_charge_10e16eeb0664.wav": "635e25fbcabe4c374f2da61c65aba5c2b513fd7b35ffb894d4640833ea847044",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_end_088613a8fea9.wav": "cfd062960e4a2612489972833491e75f86f82e7ed09b8e27f737ef61f0dc3d98",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_rotate_587318a15af9.wav": "7470dd735d6b88381aa48304018b96df3375b5b6d2567081c1a76f90b72360f7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_mvmnt_9e669055efc0.wav": "cc30419677562906afbe3ad5cd6a7148907365715303affca9c2bea47c8ca17a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_bolt_release_593c490a5ac8.wav": "36c47f660761b3384183b5759b1a8a9fdc8d771216c5ceacb36370851b85255d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_end_02f1f4acf5ca.wav": "2654bc9fb5388d6d03be4dbbd7fc0d9401ddf9805088e3e7e8929ae4c13d757d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_01_f2797c12d0cd.wav": "9bbccb2dc65f81c8877a9d522e3029532c76ba51c60a9905d6d606b627f179cd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_02_e3c3f4597a74.wav": "f1d06e8c1a9297311a98ced32125c5e0b1bfeb565b32583983262b7d1480a4a7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magout_caa64c84b8d2.wav": "2d05cb9a2aa71c87d3bfc06928567b0fb8cdb9a4837bd33145c7daa9dca37792",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_rotate_007f0b1fe4f3.wav": "55cd1e0049fe5f3b3bb79b5fbbbd6345aa3e965c724bad16598c44f59cf5ec7a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_end_abfd1844652d.wav": "2211375c042d9dfa6f73363d1d4d26423246e12759cc76c0a988b64451234282",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_bolt_rel_adf6f7e1ceaf.wav": "e3738efc935f1efbc7bc2a99ed478e5191b83a65be110727f1a972aceed3e800",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_dmr_magout_a3494747bcdf.wav": "07c6a00af69583007b0830dad41f2debb4314d2b358933d32dcdd1c240319ae9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_01_2fe5ff64a4f2.wav": "77b13ffee384fc6927e4ffa2b3deb1912543dc2e157068478d34c7606274e9fd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_02_1c8486a67a99.wav": "142fb3a0fc44cb4bbe1f8d4cda7b16c9fe5a5d7b9303e009f05b00837ac20733",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magout_fecfd350ebe5.wav": "bfefa054c044f9cfa76ff6b8a28d0dbe00fb083721020dd35a3572926b3ad538",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_rotate_0bc58af2c43d.wav": "aeb6aeac0803863a6932e58895c0180eb961662a6e4b8dbdf5d51e3667fec5c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_end_f7126435e4d5.wav": "d62c4ebb4f3a905650d0e869e4270ddf1924eae52f45abb323b3950f87e75d1e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_01_dd1ca9c5eb5b.wav": "449ea681eca6c8312138038dc19708cfa664e0eb5de8d4e8dd3e857a579a9920",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_02_3886d2202cd1.wav": "152d7ba8f905b673b3920bec578d759453406c7989634d2e86ddd9c18869e14d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magout_a8dea2101629.wav": "eaa3fd40305606eded91b7e4a022194a95eea4e9e935e3c4a2add52fbd009cdd",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_shake_779a553153d0.wav": "40c98336fcf07ace35f7195c722a6c38d93916fdda075a94bd879daa86ff7cdb",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_01_0a79024d4d92.wav": "50165bae26e803303ca7119c409179280938afc8f3e7c5131921cc7aa7e5e2df",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_02_73c1093cd524.wav": "e797252ace0ddde674e55cf2f52b1cc13e69b9700cc2fcf1aef0b3d359a33e45",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magout_af44a685c7f6.wav": "4680f1de6935406a582da35cee9b115a5ff6683dad5487be292f4aaae69657e2",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_rotate_dd780322acc9.wav": "d1a8d99b86fcfbbad5753b7f5365d7b49e26d08c4957fe8b671f97321869d600",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagInsert_e799e7205733.wav": "aaa6960071b1964d7499bcf38cc84bfc08cf45621060de3618d8dcf052f7e42b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagOut_c1be0ba80956.wav": "458aa12a6b29c6d606f4c5c1bd0c01b0c70292d7dcc767864422b39db249dbf8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagSeat_524354461d44.wav": "4042b566445f77cddf5f78946b9c9b60d8652baa109158fbd51c72264690cf56",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_in_f922d2acacff.npz": "ac808f1fc33b5b828b5e615073b371825fbae4875eccb1e8d7898bc981b377d8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_out_c3315d65199f.npz": "2efcd071d09fb93b3d9c5e8caf647f289fde9b839608c9c804aba8af637feca7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_aim_idle_b6da7509926d.npz": "d8dccbe75c31cfb292e8f959e3e94b7ff0ae889d671f156bf58ececb264322f5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_in_0e07d968e09e.npz": "37b0536b664ce09ac3cf08ebc012a73516f3a35afb684127e83ceb3eaa6d18a1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_out_c2ef7e27b135.npz": "4b8e7bd8fcf63e62fccbd10a6725af2c21d83fbc8b8ee207bc44656bb374ff0e",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_24e07e0a0e6c.npz": "069e826e8421ba75edab7da495e3065f396a39a5107be71fd68dde4f02cacf49",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_first_28a2bba15d79.npz": "122f1aef14d94bcb49dec28eca143ecb8e3312c465164cdf07e1d89139211392",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_dryfire_6a29fefd52bc.npz": "df246ff1ae4d1d392af5010b11473bc54e79230671fab21440062cafb9dbdda6",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_ads_bf6d687b4dc3.npz": "a4a89ea97602fbc587efdd70841c47018b8fcde6fc02552b77c4ca10239cf866",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_f726ca874f63.npz": "56b5b7ee0cd6f97b27a55760f987c9f4421f58ddc8a960ae42220dd0971c2127",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_last_168d57421d49.npz": "d882647a0710f31b2bc3dacd6162ebe5053f8da848463d4d9a7e9e52a554ed59",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_freefall_loop_19f539e77fe7.npz": "88e5a40c6e84f4ceae1e87927d15f0c7c0e98d63f2e83f3e3c6d81c78ee8715a",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_angled_5f17f6a574ba.npz": "952b2998ae3cbc70891a5d4ffb4d2f0615332fbb45fd87ef6ef4f7cd1f2da94d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_canted_67f3adf1b264.npz": "6d8483fd5aca7fe5dd1ddc8b2125f5abddd5f98a7d82b0ed43d6d5927b26697c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_prism_7287e5a6c341.npz": "0b13ee05cddad47fcce7d40f4b32be6190deb5f8893854b75e3ace2da9b40d73",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_vertical_9e614742a533.npz": "7227432e739e16d017b32f6355d66f6889e36d85a27c1e795ab31db0cc56b078",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_holster_f1a47208fc33.npz": "f7f43232a386db09a7e52a3f9c7057d58568090586030a967ddf44f234a10fa4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_52725d30e3c9.npz": "9995f696075fce1835c4fec9409510f0c2494463f9563e03ea10eb94d1b8a1d4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_empty_b6e0e21a212b.npz": "3393bac9d02def890822b027b8901bcc326d70db87902792d844c76a6cef6395",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_inspect_2b3212939fe9.npz": "e051b9749e8329776ded56522b4e6a312a04052872ad9b05c04dc3b1df8ba7a4",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_loop_4a3dba7a6800.npz": "a22a6dddc47b29af4f880b3144318462933a169f3c6dd5dd67eb344ef54f9c61",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_out_cb19baf750be.npz": "8ecb0ae1d1a7b9e6e7afc9b024e74ac9acec6c19d337e6e19a98e1c39ac5b615",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_b0a967416862.npz": "dfdbe684bd5efc6eec88c85451a813abab26223667e0e2150e540136da35be1d",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_land_82a85f5231c3.npz": "dae545bda702164276c524972525029c345c28dcd3306adc37ece99c61a3e62c",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_01_96289b1386d5.npz": "3b81813d254159b46c84b26542990ca3ce91ab2cd9796b278ebbbd00cf05c4c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_02_1b9748ad4e9e.npz": "54c188b778fa7b32b0b849b86b2d225373443faf4eb2bede3e5b85ad204b57e1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_01_5183f5c04168.npz": "6b93d47e700ab62f7a486288e2f229de456568db890139eae78e1f9deb3a1892",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_02_c620d7ce3ca4.npz": "9c569975ccefcdd05fea2f8e5e96211b3ee5bbd85e82300c037aafb873abaf09",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_01_c535589a03a1.npz": "3fb7e6d7987359d6d5b277101c3ac37813233f9f3ea20e2799cd4d5587dc83ca",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_02_85616d69cd13.npz": "bc6a9fbf7f16bee31df69a99fa69ae4214c93f0831679d62e76ffe5545efa520",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_01_3304e693cc46.npz": "72410d1979a8b8e7fc916cdbd7dd3e59a31169e798b6a0eabf1d1956e4a9fb12",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_02_96de625a91eb.npz": "e2f54dfd2e603d2698a4cc37bd6c91b9c669b27533e09193ff86d3034c9cbec5",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_518eb6b649ff.npz": "ac1a27b8aab54b8f1707763098425f8d09a13803d5b2c2d9fd6971bf53597107",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_empty_a4a30dddcd09.npz": "fa6dbe59dceb3b72d99e0fca490574331330f48baf9f6e6957e434ee2f89d121",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_7abdf99b15bd.npz": "6132bfb9328cea3724c36005c9508f7bf1184c564a217ef7dad949fc8ef1263f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_empty_9008f8ebc0dd.npz": "5414571ede9719ffb3c04e2072c4cb8ff9e9c38e8b708f563739e32f20ed1e63",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_ab37eb103d03.npz": "53f6b9eb00569415157abb68be89018e118ab7ff517e9a6cef7530aa9aa05895",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_empty_1acdc5dbbdb8.npz": "31dd5e40cd4b7689827b7eb714eead4eec74861739d9b31284318541e6d987c7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_b4f7be5cf966.npz": "7320af9d191af205b198ab33e90b36fd34360d2ce218b0427317cb251188d048",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_empty_4899fac4ab5c.npz": "81fca882c7e0fcb384b2e1bde89a622f09dfe102270910bf0af993393434290b",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_in_78e65403cb75.npz": "5eb9a0094942b67c4e1a0d71e685a17696faf16ca28bac2122f9fd1144b66aa1",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_loop_085ddc766b56.npz": "13aed35475700e8f2faf2c463c7111f6b81869e91279c48638516c9687bb57f8",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_out_53ecfd19cbfd.npz": "ad753d8270baf0e95cbd5a43fcae85f6534db0ccecb1b584baca2a2fc8acccec",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_in_14403bc01e26.npz": "02f883d925bab10ba145eff7441efa55dd5aba6189baf43bc88f2c596b8855b9",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_loop_dc5b8f8e2f52.npz": "7d58b05e974b38932ed1f7d11cf7550a1a880552ccb081a5ab8dd4ba4a4c176f",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_out_750b4cc2bbaa.npz": "d151530239b510e8305225df344bd18f78d328a0092809760c8e731ae5d9fbd7",
+      "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_walk_loop_194494ec3270.npz": "70eaa142f41883e71cf1c051cd5be4558419e95be8c45d00e3197338d8fd4021",
+      "FData/Content/ColdSteelData/Icons/ue_svch.png": "d2a8c77e83d07f913419298e68e7ee26dfdbf8b7a4a4032d67356ef844feb17b"
+    },
+    "reimport": {
+      "/Game/Weapons/SVCH/Replacement20261018/RealSights20261019/SK_SVCH_RealFoldingSights": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Hosts/SK_SVCH_RealFoldingSights_b16b8039b381.fbx",
+      "/Game/Weapons/SVCH/Replacement20261018/MagazineSeat20261019/SM_SVCH_Magazine10": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine10_fd4ea80e946d.fbx",
+      "/Game/Weapons/SVCH/Replacement20261018/MagazineSeat20261019/SM_SVCH_Magazine20": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Parts/SM_SVCH_Magazine20_6a3c71ab0f05.fbx",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_ads_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_in_f922d2acacff.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_ads_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_ads_out_c3315d65199f.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_aim_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_aim_idle_b6da7509926d.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_bipod_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_in_0e07d968e09e.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_bipod_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_bipod_out_c2ef7e27b135.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_draw": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_24e07e0a0e6c.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_draw_first": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_draw_first_28a2bba15d79.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_dryfire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_dryfire_6a29fefd52bc.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire_ads": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_ads_bf6d687b4dc3.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_f726ca874f63.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_fire_last": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_fire_last_168d57421d49.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_freefall_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_freefall_loop_19f539e77fe7.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_angled": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_angled_5f17f6a574ba.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_canted": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_canted_67f3adf1b264.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_prism": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_prism_7287e5a6c341.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Grips/A_SVCH_MW19_grip_vertical": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_grip_vertical_9e614742a533.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_holster": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_holster_f1a47208fc33.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_idle": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_52725d30e3c9.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_idle_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_idle_empty_b6e0e21a212b.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_inspect": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_inspect_2b3212939fe9.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jog_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_loop_4a3dba7a6800.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jog_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jog_out_cb19baf750be.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jump": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_b0a967416862.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_jump_land": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_jump_land_82a85f5231c3.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_01_96289b1386d5.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_hit_02_1b9748ad4e9e.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_01_5183f5c04168.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_miss_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_miss_02_c620d7ce3ca4.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_01_c535589a03a1.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_hit_02_85616d69cd13.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_01_3304e693cc46.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_melee_modstock_miss_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_melee_modstock_miss_02_96de625a91eb.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_518eb6b649ff.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_empty_a4a30dddcd09.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_fast": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_7abdf99b15bd.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_fast_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_fast_empty_9008f8ebc0dd.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_ab37eb103d03.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_empty_1acdc5dbbdb8.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_fast": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_b4f7be5cf966.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_reload_xmag_fast_empty": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_reload_xmag_fast_empty_4899fac4ab5c.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_in_78e65403cb75.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_loop_085ddc766b56.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_sprint_out_53ecfd19cbfd.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_in": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_in_14403bc01e26.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_loop_dc5b8f8e2f52.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_super_sprint_out": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_super_sprint_out_750b4cc2bbaa.npz",
+      "/Game/Weapons/SVCH_MW19_20261223/Animations/A_SVCH_MW19_walk_loop": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Channels/A_SVCH_MW19_walk_loop_194494ec3270.npz",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_ChargePull": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargePull_7b0ea71974ce.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_ChargeRelease": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_ChargeRelease_e12da9af1b34.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_EquipRaise": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_EquipRaise_baeb4ff8912d.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_01_9080e66ea2e2.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_02_eba205329e92.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_03_343e6f25cdba.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_Fire_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_Fire_04_10eb2b1800de.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Hit_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_01_4d0b16327836.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Hit_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Hit_02_09463faca309.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Miss_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_01_40825a8646ea.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_MW_Melee_Miss_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_MW_Melee_Miss_02_c926b9317871.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_ads_down": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_down_d63726ecb10c.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_ads_up": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_ads_up_325506af7f4b.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_drop_mvmnt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_drop_mvmnt_bf672127f559.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_dryfire": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_dryfire_cccddb9dc232.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_01_71f1d4089527.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_02_026ada925bd0.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_03": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_03_8c7c0c794afb.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_inspect_04": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_inspect_04_4292c89f8883.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_mag_drop_poly": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_mag_drop_poly_80ac3092f112.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_charge": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_charge_10e16eeb0664.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_end_088613a8fea9.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_first_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_first_rotate_587318a15af9.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_raise_mvmnt": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_raise_mvmnt_9e669055efc0.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_bolt_release": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_bolt_release_593c490a5ac8.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_end_02f1f4acf5ca.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_01_f2797c12d0cd.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magin_02_e3c3f4597a74.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_magout_caa64c84b8d2.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_empty_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_empty_rotate_007f0b1fe4f3.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_end_abfd1844652d.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_bolt_rel": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_bolt_rel_adf6f7e1ceaf.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_dmr_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_dmr_magout_a3494747bcdf.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_01_2fe5ff64a4f2.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magin_02_1c8486a67a99.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_magout_fecfd350ebe5.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_empty_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_empty_rotate_0bc58af2c43d.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_end": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_end_f7126435e4d5.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_01_dd1ca9c5eb5b.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magin_02_3886d2202cd1.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_magout_a8dea2101629.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_fast_shake": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_fast_shake_779a553153d0.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magin_01": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_01_0a79024d4d92.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magin_02": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magin_02_73c1093cd524.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_magout": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_magout_af44a685c7f6.wav",
+      "/Game/Weapons/SVCH_MW19_20261223/Audio/S_SVCH_MW19_reload_rotate": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MW19_reload_rotate_dd780322acc9.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_MagInsert": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagInsert_e799e7205733.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_MagOut": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagOut_c1be0ba80956.wav",
+      "/Game/Weapons/SVCH/Audio/S_SVCH_MagSeat": "FData/ArtProduction/SourceAssets/Weapons/LongGunEditions/SVCh/Audio/S_SVCH_MagSeat_524354461d44.wav"
+    }
+  },
+  "approval": "Current bound UE host and production bank. Enrollment includes companions and compatible sources, not a claim of live playback for each clip."
+}

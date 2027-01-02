@@ -1,0 +1,383 @@
+{
+ "id": "BW01",
+ "weapon": "bow_dark",
+ "inputs": [
+  "FData/ArtProduction/SourceAssets/Weapons/BowApexRetarget_20261223/ue_import_receipt.json",
+  "FData/ArtProduction/SourceAssets/Weapons/BowFactorySights_20261223/Dark/SM_DarkBow_HunterIronSight.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/BowFactorySights_20261223/Dark/SM_DarkBow_HunterIronSight.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/BowFactorySights_20261223/Dark/Textures/T_DarkSight_Body_BaseColor_2K.png",
+  "FData/ArtProduction/SourceAssets/Weapons/BowFactorySights_20261223/Dark/Textures/T_DarkSight_Body_NormalDX_2K.png",
+  "FData/ArtProduction/SourceAssets/Weapons/BowFactorySights_20261223/Dark/Textures/T_DarkSight_Body_ORM_2K.png",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/DarkBow_AlignedRests.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestForkGuide_Aligned.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestLined_Aligned.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestOpenQuick_Aligned.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestWood_Aligned.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/fit_audit.json",
+  "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/ue_import_receipt.json",
+  "Source/FPSGAME/Weapons/Bow/AuroraBeamVisual.cpp",
+  "Source/FPSGAME/Weapons/Bow/AuroraBeamVisual.h",
+  "Source/FPSGAME/Weapons/Bow/BowActions.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArmsMeshComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowArrow.h",
+  "Source/FPSGAME/Weapons/Bow/BowArrowFlame.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowAssembly.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowAssembly.h",
+  "Source/FPSGAME/Weapons/Bow/BowCadenceComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowCadenceComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowCastHandPose.h",
+  "Source/FPSGAME/Weapons/Bow/BowDamageTuning.h",
+  "Source/FPSGAME/Weapons/Bow/BowElementalArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowEquipment.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowFlexMeshComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowFlightWire.inl",
+  "Source/FPSGAME/Weapons/Bow/BowGunsmith.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowIlluminationArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMagicArrowRain.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoArrow.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowMountainEchoVisual.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowPartComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowPartComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowPartReceipt.h",
+  "Source/FPSGAME/Weapons/Bow/BowPresentation.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowQuickCombatMotion.h",
+  "Source/FPSGAME/Weapons/Bow/BowRelease.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeOptics.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeOptics.h",
+  "Source/FPSGAME/Weapons/Bow/BowScopeReticle.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowScopeReticle.h",
+  "Source/FPSGAME/Weapons/Bow/BowSightCapture.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowSparrowWireAudit.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowStats.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowStats.h",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.cpp",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponComponent.h",
+  "Source/FPSGAME/Weapons/Bow/BowWeaponPrivate.h",
+  "Source/FPSGAME/Weapons/Bow/CadenceString.h",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowAura.cpp",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowMark.cpp",
+  "Source/FPSGAME/Weapons/Bow/EclipseBowMark.h",
+  "Source/FPSGAME/Weapons/Bow/FrontierBowApexAssets.h",
+  "Source/FPSGAME/Weapons/Bow/FrontierBowApexCamera.inl",
+  "Source/FPSGAME/Weapons/Bow/MountainEchoString.h",
+  "Source/FPSGAME/Weapons/Bow/PeakwatchCoverageAudit.inl",
+  "SourceAssets/BowArrowRestVariants20260927/Bow_ArrowRestIcons.blend",
+  "SourceAssets/BowArrowRestVariants20260927/Bow_ArrowRestVariants.blend",
+  "SourceAssets/BowArrowRestVariants20260927/Export/SM_Bow_ArrowRest_ForkGuide.fbx",
+  "SourceAssets/BowArrowRestVariants20260927/Export/SM_Bow_ArrowRest_OpenQuick.fbx",
+  "SourceAssets/BowArrowRestVariants20260927/Icons/bow_dark_arrow_rest_fork_guide_rest.png",
+  "SourceAssets/BowArrowRestVariants20260927/Icons/bow_dark_arrow_rest_open_quick_rest.png",
+  "SourceAssets/BowArrowRestVariants20260927/README.md",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Horn_BaseColor.png",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Horn_Normal.png",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Horn_ORM.png",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Leather_BaseColor.png",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Leather_Normal.png",
+  "SourceAssets/BowArrowRestVariants20260927/Textures/T_BowRest_Leather_ORM.png",
+  "SourceAssets/BowArrowRestVariants20260927/author_assets.py",
+  "SourceAssets/BowArrowRestVariants20260927/authoring.json",
+  "SourceAssets/BowArrowRestVariants20260927/end-play.bridge.json",
+  "SourceAssets/BowArrowRestVariants20260927/import-queued.bridge.json",
+  "SourceAssets/BowArrowRestVariants20260927/import-receipt.json",
+  "SourceAssets/BowArrowRestVariants20260927/import_assets.py",
+  "SourceAssets/BowArrowRestVariants20260927/install-receipt.json",
+  "SourceAssets/BowArrowRestVariants20260927/install_config.py",
+  "SourceAssets/BowArrowRestVariants20260927/read_source.py",
+  "SourceAssets/BowArrowRestVariants20260927/render-receipt.json",
+  "SourceAssets/BowArrowRestVariants20260927/run_import.ps1",
+  "SourceAssets/BowArrowRestVariants20260927/series.json",
+  "SourceAssets/BowArrowRestVariants20260927/source-binding.json",
+  "SourceAssets/BowArrowRestVariants20260927/source.bridge.json",
+  "SourceAssets/BowFlex20260927/Bow_EffortReleaseV15.blend",
+  "SourceAssets/BowFlex20260927/Bow_ElasticBodies.blend",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Draw.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Equip.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Hold.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Idle.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Nock.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Ready.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Release.fbx",
+  "SourceAssets/BowFlex20260927/Export/A_Bow_Run.fbx",
+  "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Heavy.fbx",
+  "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Original.fbx",
+  "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Steady.fbx",
+  "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Swift.fbx",
+  "SourceAssets/BowFlex20260927/author_actions.py",
+  "SourceAssets/BowFlex20260927/author_bodies.py",
+  "SourceAssets/BowFlex20260927/authoring.json",
+  "SourceAssets/BowFlex20260927/body-authoring.json",
+  "SourceAssets/BowFlex20260927/generated_actions.py",
+  "SourceAssets/BowFlex20260927/import-receipt.json",
+  "SourceAssets/BowFlex20260927/import_assets.py",
+  "SourceAssets/BowFlex20260927/install-receipt.json",
+  "SourceAssets/BowFlex20260927/install_config.py",
+  "SourceAssets/BowFlex20260927/mcp-import-20260927-101839.json",
+  "SourceAssets/BowFlex20260927/run_build.ps1",
+  "SourceAssets/BowFlex20260927/run_import.ps1",
+  "SourceAssets/BowGripContact20260927/Bow_GripContact.blend",
+  "SourceAssets/BowGripContact20260927/Export/SM_Bow_GripWrap_Fitted.fbx",
+  "SourceAssets/BowGripContact20260927/author_grip.py",
+  "SourceAssets/BowGripContact20260927/authoring.json",
+  "SourceAssets/BowGripContact20260927/import-receipt.json",
+  "SourceAssets/BowGripContact20260927/import_assets.py",
+  "SourceAssets/BowGripContact20260927/install-receipt.json",
+  "SourceAssets/BowGripContact20260927/install_config.py",
+  "SourceAssets/BowGripContact20260927/mcp-end-play-current.txt",
+  "SourceAssets/BowGripContact20260927/mcp-end-play.txt",
+  "SourceAssets/BowGripContact20260927/mcp-import-20260927-134440.json",
+  "SourceAssets/BowGripContact20260927/mcp-import-20260927-135411.json",
+  "SourceAssets/BowGripContact20260927/mcp-import-20260927-135451.json",
+  "SourceAssets/BowGripContact20260927/mcp-save-retry.txt",
+  "SourceAssets/BowGripContact20260927/mcp-save.txt",
+  "SourceAssets/BowGripContact20260927/read_contact.py",
+  "SourceAssets/BowGripContact20260927/run_import.ps1",
+  "SourceAssets/BowGripContact20260927/source-contact.json",
+  "SourceAssets/BowGripSeries20260927/Bow_GripSeries.blend",
+  "SourceAssets/BowGripSeries20260927/Bow_GripSeriesIcons.blend",
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_PaddedLeather.fbx",
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_SlimLeather.fbx",
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_WovenLinen.fbx",
+  "SourceAssets/BowGripSeries20260927/Icons/bow_dark_grip_padded_leather_grip.png",
+  "SourceAssets/BowGripSeries20260927/Icons/bow_dark_grip_slim_leather_grip.png",
+  "SourceAssets/BowGripSeries20260927/Icons/bow_dark_grip_woven_linen_grip.png",
+  "SourceAssets/BowGripSeries20260927/README.md",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_PaddedLeather_BaseColor.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_PaddedLeather_Normal.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_PaddedLeather_ORM.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_SlimLeather_BaseColor.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_SlimLeather_Normal.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_SlimLeather_ORM.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_BaseColor.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_Normal.png",
+  "SourceAssets/BowGripSeries20260927/Textures/T_Bow_Grip_WovenLinen_ORM.png",
+  "SourceAssets/BowGripSeries20260927/author_grips.py",
+  "SourceAssets/BowGripSeries20260927/author_textures.py",
+  "SourceAssets/BowGripSeries20260927/authoring.json",
+  "SourceAssets/BowGripSeries20260927/icon-authoring.json",
+  "SourceAssets/BowGripSeries20260927/import-receipt.json",
+  "SourceAssets/BowGripSeries20260927/import_assets.py",
+  "SourceAssets/BowGripSeries20260927/install-receipt.json",
+  "SourceAssets/BowGripSeries20260927/install_config.py",
+  "SourceAssets/BowGripSeries20260927/mcp-import-20260927-130348.json",
+  "SourceAssets/BowGripSeries20260927/render_icons.py",
+  "SourceAssets/BowGripSeries20260927/run_import.ps1",
+  "SourceAssets/BowGripSeries20260927/series.json",
+  "SourceAssets/BowGripSeries20260927/texture-authoring.json",
+  "SourceAssets/BowSingleLensOptics20260927/Bow_SingleLensOpticIcons.blend",
+  "SourceAssets/BowSingleLensOptics20260927/Bow_SingleLensOptics.blend",
+  "SourceAssets/BowSingleLensOptics20260927/Concepts/accepted-single-lens-design.png",
+  "SourceAssets/BowSingleLensOptics20260927/Export/SM_Bow_Clearfield2x.fbx",
+  "SourceAssets/BowSingleLensOptics20260927/Export/SM_Bow_Farwatch4x.fbx",
+  "SourceAssets/BowSingleLensOptics20260927/Icons/bow_dark_sight_bow_clearfield_2x.png",
+  "SourceAssets/BowSingleLensOptics20260927/Icons/bow_dark_sight_bow_farwatch_4x.png",
+  "SourceAssets/BowSingleLensOptics20260927/OpenSight/compile-request.json",
+  "SourceAssets/BowSingleLensOptics20260927/OpenSight/compile-result.json",
+  "SourceAssets/BowSingleLensOptics20260927/OpenSight/compile_existing_editor.py",
+  "SourceAssets/BowSingleLensOptics20260927/OpenSight/live-compile.bridge.txt",
+  "SourceAssets/BowSingleLensOptics20260927/README.md",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/README.md",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/apply-receipt.json",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/apply.bridge.txt",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/apply_materials.py",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/end-play.bridge.txt",
+  "SourceAssets/BowSingleLensOptics20260927/ReticleReadability/materials.py",
+  "SourceAssets/BowSingleLensOptics20260927/Textures/T_BowOptic_MetalNormal.png",
+  "SourceAssets/BowSingleLensOptics20260927/Textures/T_BowOptic_MetalORM.png",
+  "SourceAssets/BowSingleLensOptics20260927/author_assets.py",
+  "SourceAssets/BowSingleLensOptics20260927/authoring.json",
+  "SourceAssets/BowSingleLensOptics20260927/import-receipt.json",
+  "SourceAssets/BowSingleLensOptics20260927/import_assets.py",
+  "SourceAssets/BowSingleLensOptics20260927/install-receipt.json",
+  "SourceAssets/BowSingleLensOptics20260927/install_config.py",
+  "SourceAssets/BowSingleLensOptics20260927/render-receipt.json",
+  "SourceAssets/BowSingleLensOptics20260927/run_import.ps1",
+  "SourceAssets/BowSingleLensOptics20260927/series.json",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/finish.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/register.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/worker.py",
+  "Tools/BowApexRetarget_20261223/README.md",
+  "Tools/BowApexRetarget_20261223/import_longbows_to_ue.py",
+  "Tools/BowApexRetarget_20261223/retarget_longbows.py",
+  "Tools/BowApexRetarget_20261223/verify_all_three_bows.py",
+  "Tools/BowReleaseElbowFix_20261225/README.md",
+  "Tools/BowReleaseElbowFix_20261225/compose_before_after_gifs.py",
+  "Tools/BowReleaseElbowFix_20261225/import_all81_bow_elbow_fix_ue.py",
+  "Tools/BowReleaseElbowFix_20261225/patch_frontier_and_retarget_all3.py",
+  "Tools/BowReleaseElbowFix_20261225/render_before_after_gifs_d3d12_ue.py",
+  "Tools/BowThumbFix_20261224/README.md",
+  "Tools/BowThumbFix_20261224/import_all3_bow_anims_ue.py",
+  "Tools/BowThumbFix_20261224/patch_frontier_thumb_tracks.py",
+  "Tools/BowThumbFix_20261224/verify_thumb_d3d12_ue.py",
+  "Tools/DarkBowRestAlign_20261224/README.md",
+  "Tools/DarkBowRestAlign_20261224/build_aligned_rests.py",
+  "Tools/DarkBowRestAlign_20261224/import_dark_bow_icon_ue.py",
+  "Tools/DarkBowRestAlign_20261224/import_dark_rests_and_anims_ue.py",
+  "Tools/DarkBowRestAlign_20261224/verify_dark_bow_align_cold.py"
+ ],
+ "controls": {
+  "Tools/DarkBowRestAlign_20261224/build_aligned_rests.py": {
+   "source": "Tools/DarkBowRestAlign_20261224/build_aligned_rests.py",
+   "sha": "b0b11d22d21c711b3c244a107da8714b0bb5c3c0f04c95c8c2b22ddcf48379c4"
+  },
+  "DarkBow_AlignedRests.blend": {
+   "source": "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/DarkBow_AlignedRests.blend",
+   "sha": "44250498b5c2c6698177af25bc07a166c82d2957cb709ea4f9a1a6536d38896e"
+  },
+  "Probes/dark_riser_original.fbx": {
+   "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Original.fbx",
+   "sha": "8a26dbd25a2c10cf308faa9f4f802e7c6f0bd64683824a84bc84fe7f2f670035"
+  },
+  "Probes/dark_riser_steady.fbx": {
+   "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Steady.fbx",
+   "sha": "518e664f5e7d6446b53a702a6dd3ddc9f9a6acf05c36125ea6ba209ddc5d5735"
+  },
+  "Probes/dark_riser_swift.fbx": {
+   "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Swift.fbx",
+   "sha": "e832cf581f26cd8df46b59fa5a4e49c21507ffaeaca8efaf8898ddca96bf4c6d"
+  },
+  "Probes/dark_riser_heavy.fbx": {
+   "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Heavy.fbx",
+   "sha": "7c579479bc56b85539ec63d744503869adc8fabfe76ab359b6667b810b54f6b5"
+  },
+  "Probes/dark_grip.fbx": {
+   "source": "SourceAssets/BowGripContact20260927/Export/SM_Bow_GripWrap_Fitted.fbx",
+   "sha": "229533ce7efb47f148a53596a397b2b514c2b448ed35f9331dc6504f00804a46"
+  },
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_WovenLinen.fbx": {
+   "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_WovenLinen.fbx",
+   "sha": "0476fb50482c96a7e823e6f26fa5b59ffc0fb8d3a4442d62cfcb7fb6972f2a54"
+  },
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_SlimLeather.fbx": {
+   "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_SlimLeather.fbx",
+   "sha": "e0c5a8b49fb3ffbc3c06ce161a449c55aca1b81d1473d1bcfc49762e9b89f5e7"
+  },
+  "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_PaddedLeather.fbx": {
+   "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_PaddedLeather.fbx",
+   "sha": "68ff0b24ecf955b4bca3e5beb5f91e2f8ce2db10d62c0858585ceaf630cc73ee"
+  }
+ },
+ "products": {
+  "controls": {
+   "Tools/DarkBowRestAlign_20261224/build_aligned_rests.py": {
+    "source": "Tools/DarkBowRestAlign_20261224/build_aligned_rests.py",
+    "sha": "b0b11d22d21c711b3c244a107da8714b0bb5c3c0f04c95c8c2b22ddcf48379c4"
+   },
+   "DarkBow_AlignedRests.blend": {
+    "source": "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/DarkBow_AlignedRests.blend",
+    "sha": "44250498b5c2c6698177af25bc07a166c82d2957cb709ea4f9a1a6536d38896e"
+   },
+   "Probes/dark_riser_original.fbx": {
+    "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Original.fbx",
+    "sha": "8a26dbd25a2c10cf308faa9f4f802e7c6f0bd64683824a84bc84fe7f2f670035"
+   },
+   "Probes/dark_riser_steady.fbx": {
+    "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Steady.fbx",
+    "sha": "518e664f5e7d6446b53a702a6dd3ddc9f9a6acf05c36125ea6ba209ddc5d5735"
+   },
+   "Probes/dark_riser_swift.fbx": {
+    "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Swift.fbx",
+    "sha": "e832cf581f26cd8df46b59fa5a4e49c21507ffaeaca8efaf8898ddca96bf4c6d"
+   },
+   "Probes/dark_riser_heavy.fbx": {
+    "source": "SourceAssets/BowFlex20260927/Export/SK_Bow_Flex_Heavy.fbx",
+    "sha": "7c579479bc56b85539ec63d744503869adc8fabfe76ab359b6667b810b54f6b5"
+   },
+   "Probes/dark_grip.fbx": {
+    "source": "SourceAssets/BowGripContact20260927/Export/SM_Bow_GripWrap_Fitted.fbx",
+    "sha": "229533ce7efb47f148a53596a397b2b514c2b448ed35f9331dc6504f00804a46"
+   },
+   "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_WovenLinen.fbx": {
+    "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_WovenLinen.fbx",
+    "sha": "0476fb50482c96a7e823e6f26fa5b59ffc0fb8d3a4442d62cfcb7fb6972f2a54"
+   },
+   "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_SlimLeather.fbx": {
+    "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_SlimLeather.fbx",
+    "sha": "e0c5a8b49fb3ffbc3c06ce161a449c55aca1b81d1473d1bcfc49762e9b89f5e7"
+   },
+   "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_PaddedLeather.fbx": {
+    "source": "SourceAssets/BowGripSeries20260927/Export/SM_Bow_Grip_PaddedLeather.fbx",
+    "sha": "68ff0b24ecf955b4bca3e5beb5f91e2f8ce2db10d62c0858585ceaf630cc73ee"
+   }
+  },
+  "files": {
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestForkGuide_Aligned.fbx": {
+    "mask": [
+     "ArrowRestWood",
+     "M_BowRest_Leather"
+    ],
+    "arrays": 11,
+    "different": {
+     "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "vertices": 9928,
+    "indices": 59340
+   },
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestLined_Aligned.fbx": {
+    "mask": [
+     "ArrowRestWood",
+     "ArrowRestLeather"
+    ],
+    "arrays": 11,
+    "different": {
+     "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "vertices": 7648,
+    "indices": 45864
+   },
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestOpenQuick_Aligned.fbx": {
+    "mask": [
+     "ArrowRestWood",
+     "M_BowRest_Horn"
+    ],
+    "arrays": 11,
+    "different": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "vertices": 7656,
+    "indices": 45912
+   },
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestWood_Aligned.fbx": {
+    "mask": [
+     "ArrowRestWood"
+    ],
+    "arrays": 11,
+    "different": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "vertices": 7600,
+    "indices": 45588
+   }
+  },
+  "details": {
+   "fit_audit.json": {
+    "equal": true,
+    "keys": [
+     "arrow_rest_cm_ue",
+     "arrow_radius_cm",
+     "saddle_z_cm",
+     "shaft_clearance_audit"
+    ]
+   }
+  },
+  "refs": {
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestForkGuide_Aligned.fbx": "b1c8d8e074bfd4d0845a3b9497a8281a38324c84092e65339e48197d7771246c",
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestLined_Aligned.fbx": "4529ad9b780d15fd0f734317d27758195ae1e975a2ca3f6d098ae98f7017a58e",
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestOpenQuick_Aligned.fbx": "1c4fe512cd857d4b9b93592c4d02fb4dd0227152772c9b36a12e8fd1486c61fa",
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/FBX/SM_DarkBow_RestWood_Aligned.fbx": "757502381396cf30f309a9add0190b02861a8917c14eefae651da22a1b80d133",
+   "FData/ArtProduction/SourceAssets/Weapons/DarkBowRestAlign_20261224/fit_audit.json": "1378582ff728e0af00e7942a3dd0e1509f47a85b57ea70ede3232247a6413aa5"
+  }
+ },
+ "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Archery/rebuild.py NAME BW01",
+ "gameplay_tested": false
+}

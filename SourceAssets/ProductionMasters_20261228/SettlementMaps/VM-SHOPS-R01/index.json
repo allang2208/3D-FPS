@@ -1,0 +1,1478 @@
+{
+  "id": "VM-SHOPS-R01",
+  "packages": {
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_AbandonedHouseMasonry.uasset": {
+      "sha": "e2a37285562f49c8b9beb30d8ca0b857e450b2ae5ffacf9e0222f862a5c32bdd",
+      "contract": "c4cd4ac52b319ac84fe235d956d6ec12acc4eb23de88cb5ff63fb8bb52ad4fa5"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_CasementLeft.uasset": {
+      "sha": "fc2e2efbdca41cdbdf0c093a84f98acd05df71a5e10a80f225fffcb820f0f758",
+      "contract": "d7a34548380e5f93b225d833d960a9bf041e5efc15fb59ff95fe9f7bc86d0e9e"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_CasementRight.uasset": {
+      "sha": "68f0a2c83a1c58d4608c1aec63b02103b2994196c7dd3bfb556ea3ff13e5b74d",
+      "contract": "a1dc5279a1e2b4fd2e70324d44bc861647b8b032bd3ac50e85fc3008371b3442"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_Flashing.uasset": {
+      "sha": "92e0caf05e4757c74820dc769e1fcb7bb9e370b5998dd00656009a0aa4416ef3",
+      "contract": "c1cd6151db6802d83af9cad42e8653ca6776bed5718ae813c9079ca5e0e976e7"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_Floors.uasset": {
+      "sha": "34111618a65202ab65de0e01d87129be924cd004413c962f77bc34d51ecf33e2",
+      "contract": "ce856ad0ce469d058c373df46b9f5f4ee78caccf44111e6cb95e78aa701bf77a"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_HouseShell.uasset": {
+      "sha": "f97f1080260375bc6aef2a96f93831b5f63ad4086074798d577c8b1940aab95a",
+      "contract": "41a14f9a902a38736230c5cff6151f4ef9ffacfb50e3f3bce94822e6d31c64cc"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_NativeOpeningBays.uasset": {
+      "sha": "06741c1ef6bf1b6da3c528f2c91df210c89acc30e434ee62738467660546e878",
+      "contract": "8a83f4c19523257dc57a40803c2df08b233feb9f5cf09e28b7df6f93c1412de7"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_Oven.uasset": {
+      "sha": "af86976292f051f0f343f3d004b67fefd3a7cedef7d8045c17e79b2eb36c7ee0",
+      "contract": "788de22f9731aa83b7e2da7842ae5527c75d202518e12cc913a883b4be270b86"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_Roof.uasset": {
+      "sha": "db132079f58a89bc19ff789dd065dbc8d04ee8415738518d9bf152f335f8ce5d",
+      "contract": "a681d8ae66701fed781f4abddca40de01cf44b05727c47dd34ea06ac3af1f691"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_ShopJoinery.uasset": {
+      "sha": "252aa5f228ea5c598bb39ecf436dbc5e51574dc1dd0d6a8efc35c3e47e1c49f2",
+      "contract": "98e47ec2cd0bd0e789f8ff81300c14c24960135d2d9a5c15bd11c0a8384142db"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_Stair.uasset": {
+      "sha": "5fca8cda23f74429fe598790ed5b09489fda6d9276723e760b94c96cb6dbb52e",
+      "contract": "d4f5a98edfedd944f8d33b51cd6cd68833bb757d599641109a0b2db405965a75"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_TimberFrame.uasset": {
+      "sha": "aa169b9fbc12affa2852787b0b81a44c1498bf427fd7a6649ff2c70eb12bb84b",
+      "contract": "fc6bfb598104c8db3be7baa848814101c61368a9fdadc0286c57e437ca6790bf"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Architecture/SM_Bakery_WindowPintles.uasset": {
+      "sha": "426ae2d6a9c77353386ce2dc6bdd135762d1e7a5d9bb24d3e40a54ebfe4344ca",
+      "contract": "8a3fd7f381c511f20a550391999e072465dac6f9dcda698cf638bb56ccfc7759"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_BreadBasket_R2.uasset": {
+      "sha": "ef443655ebeef9ad669f5f44265bc7765247029e346de9f5dbe4a770473d7ba6",
+      "contract": "a6e80620c2328b51bbdf977e2288a6aaacb738aac67fd28295e0519b6f8c684c"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_Chandelier_R2.uasset": {
+      "sha": "b1c43f14f5591f99513a250bdb68bea6a9f2c24efda85bd4d885315701c879fb",
+      "contract": "1267da0861ffd862589d2a654a137056dfeba9e9ab5f1fc8fc8e4cc57cf79bbc"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_CoolingCabinet_R2.uasset": {
+      "sha": "6e5294c3b30265b4d6041a869cdae9f88197b5defcef5debb951db9070ede83a",
+      "contract": "663a8df9f12bceb89bc7cd0817ed9cca5b0462f5adecd769213f21612e26547d"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_LoftBookcase_R2.uasset": {
+      "sha": "aed7287efcc7654e86508d96824dfcb191ebfb49850ec124fb87d97989393298",
+      "contract": "dd1cd1c89924947dc3f6ff98e79fd52ca49e6780c17c59545c1769e6940e1b36"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_LoftChest_R2.uasset": {
+      "sha": "3309a18c8dea431cdd768a87ab639cfc44261fd74be407ccddb6831175ddc0cf",
+      "contract": "801928eee06967b9c0ab144c987eaeb75908c15d03d60d62ca4632f39f6d8055"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_LoftSideboard_R2.uasset": {
+      "sha": "88b25847544aea5943a8e9ed34db06c31936fa25d605ec0f9086310e763764f5",
+      "contract": "e648d707709bee18e82e329b6e921cc975bf6b27c9e9691961538cb1199c6b1b"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_LoftWardrobe_R2.uasset": {
+      "sha": "d2304d85b7d4aa5efab8086474882456d672b7ea9a990d9feee13232072c1b49",
+      "contract": "abaefe4429a9431711dbacd5b2e0e9db3e7872cb6424f2d1eb04ef6941555f8a"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_MenuFrame_Q1_R2.uasset": {
+      "sha": "5f21233ae6647fd8b9e6085c24ee378deb3949bb14398cbddf9943777d6c5862",
+      "contract": "3f35788d82b9b66b44f302a87a55f60172c5eb02950c9514fb26dee78e9faf70"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_MenuFrame_Q2_R2.uasset": {
+      "sha": "e28df2548a5719613395119d18c93f920fa1326021b05baf14bdd6944324f7ce",
+      "contract": "0122d08c51fec0b4a8890de00480f9727ff01ed681331feb305e6608943ae17d"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_MenuFrame_Q3_R2.uasset": {
+      "sha": "e78e6cc854eb8c443f6aae3a50c7444cb350dd6ccd4a00aef909e9b73e82ac5e",
+      "contract": "b0871202d8357085831ed7043510c25b739000d34b981ff208eb88c1b2f190c6"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_MenuFrame_Q4_R2.uasset": {
+      "sha": "399344342cc6f273492dfd2833938de46187d5d5f44c69eb34e4218e029d9b7a",
+      "contract": "57e7eea923ad41d54ad1b310d1b12c5469f1238848d8ec008f555f5ed0974059"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_Nightstand_R2.uasset": {
+      "sha": "a53e584f1a245481f91042c60d1a2c9cb74b5eb875acdd87bf673f9749fc0937",
+      "contract": "76bb66cdb8776df4b6575147c26e1d3e85caa3431a510fbe3c3090c553496c35"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_ShowcaseCounter_R2.uasset": {
+      "sha": "d08b07783847d91b8e6a457694070593d9c9ecf983215f3c161a03ba935f5638",
+      "contract": "4ba94a49fbff69dc29fcc73814a3ed226caa902568a91a82707ccf6d4f56f270"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_UnderStairFuelRack_R2.uasset": {
+      "sha": "7f9f9e62202fab13fa9a645db8a1107b7e4c64be12c57e2d1215d8c337d747e9",
+      "contract": "374d3954671482719e9a89d33fbc60eb1e109108987abbe918b6396d2ba89247"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_Wainscot1F_R2.uasset": {
+      "sha": "818d12fd05d6f20412bb3fc30080aa8ae52f6ce32ad3091835272a0b85c5e028",
+      "contract": "9e6123195266fb3ce1babf728d8364f772eeb8810e953fbb5086d170b60fb903"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_Wainscot2F_R2.uasset": {
+      "sha": "98be3d0303f32bee759993bae7ebbf862268c7226de1c28ec3eb40543e0e33f3",
+      "contract": "37ceaae002655e70fb28a1b7c7a0da1ca811950aa9eb856af7a0615b3a4e1570"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_WallShelf_R2.uasset": {
+      "sha": "bdb65718818906482ca3a678f2585c4a8f1da18dd39796e3290dff41d98f0daf",
+      "contract": "669a250e3924fc8cab0f2454aa17bdae52a4ea75283ea80ab851294c9c59d315"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/FixturesR2/SM_Bakery_WovenRug_R2.uasset": {
+      "sha": "c6669f97535d212b99fcfaf19b192cb2feef513f5b629df23804fef06c649bae",
+      "contract": "3ebf24a81d718fa7f8e9a5acdcdfa4dc54bea43eafff40c02c8ce2858322d358"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCoolingBoard.uasset": {
+      "sha": "0b4102e493e98f320ca6cbd751cd3c9fb4dc320c05d1d59d7da092f1e8c74ebe",
+      "contract": "64e458799029a23ec89791f4a5aec307034d472e0791c914d52eb32e5e22af5f"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBaguette.uasset": {
+      "sha": "0bed86c6fcee86d222ca03018db7c9fd25dce9e2a793fb1a75cad6746af4cf35",
+      "contract": "7a5a7eb9047706f8a0bb18f2d509c67b5fedb7b59475023361c088432a8400ef"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryCounterBread.uasset": {
+      "sha": "6b8d8bd9be178bd741236ef3bd32a504464745918c31ba67b5b12bbb3f30da78",
+      "contract": "8cc7fba3c36b787efb14e2e3bb8344f919bc65f5bbd5aed8ec63e3d83b93229d"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakeryPeelHanger.uasset": {
+      "sha": "9f7762eea59957759765d840d2ef1339b62c22481576b29f253a86f54094fa86",
+      "contract": "3085e8638f32251f37a888cf67f4190f6a4898ac4c59ab13c7061911be80b783"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Furnishings/SM_BakerySign.uasset": {
+      "sha": "0626cbe04ba51862604cb16b7b0c24e7b7032eec5c4f6ccafab53f662e5cb3db",
+      "contract": "589cfe8cee1a2a8b76930e34449d2522c810526125a94ab07ad859cd6d43bfac"
+    },
+    "WorldGeneration/TemperateHills/VillageBakery/Grain/SM_BakeryGrainSack.uasset": {
+      "sha": "6686c0029f11e281681c84440c9d09d3264f4dbf35a4aeab21e59a064235ad12",
+      "contract": "9e2f74534190eedc06a36db4b6f795ac52a850a96bc3f010273baa2348bcb403"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageAbandonedTimber.uasset": {
+      "sha": "823fa7223e1ee487e3c2cf5b5fcfef04622feba1a2ae2ec3686ad35dd437c6a8",
+      "contract": "9d51fa542991602628f11335161c350281199eef04807a3a6726bf7c223cb92b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageBlacksmithSign.uasset": {
+      "sha": "afd390194df4d74cc7e04703fb71b3f17d74c301e2f42630334fefa871372182",
+      "contract": "b9e6df9d9c807235666036a480acdf29dfcee95348ce6c11933a6e8708de94c5"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageClosedPlaque.uasset": {
+      "sha": "0d8e0ddc23c9aa305c6373245bb4b25834ca82c93f3f8683f9a568e6158df690",
+      "contract": "ab6939f8311321d410c18f351f7ca614ef4ff836d4935db13c4b88bafe967f71"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageHearthPad.uasset": {
+      "sha": "95cf310e1d7f108679594a9d2a8a8d6b337c749d9154a2dd1e5e25292f738ded",
+      "contract": "11880f5732c63c99157332dd1ab7b9f85f41b4fffe7ecde5b5c19c23222aff0e"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageIronStock.uasset": {
+      "sha": "019f1aaf0bb729c866adfcceab5bc7f7d92fd0c5e8183bfc6af047c39203c77a",
+      "contract": "e179e110779f54308b5fd4a5b28ac42c7e9d5383ebb50cb5c58313ca5ace3d95"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageOakShelf.uasset": {
+      "sha": "af21a245ace0a3a01295d46b0f2e99ade06a5342d93276a9e6f3dc2337ebc9c6",
+      "contract": "fd2fabec97ed964eb5e013794fe190b057c989220d1ddbbd7f8ddb74489a99fd"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageOakStool.uasset": {
+      "sha": "cf6b924fb962c85e6d44699a9d7d222090ab74dc6a4ede9954ddbb49a2c92ab7",
+      "contract": "ac59eed340cc496fc3a48db49ab2b62789bf18746959afa3353cf5da17ccfba7"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageOakTable.uasset": {
+      "sha": "0fbd510db526a8c90b9d08f6f42d2e0ba3775c51c46a73d1eddb68f00872bcda",
+      "contract": "b1cda802ca0e88134a5454e2ede61b7415104437e66a22ccdc4e768e1c602436"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ArtPassR2/Meshes/SM_VillageTimberBed.uasset": {
+      "sha": "41bb88841358bc7bfa66e2d483ce0156d47c2885b752c9a5091ba7ddcede2fd3",
+      "contract": "a5cd7fb2f936b8f14ba9538a1800aef9d016b34c1950e82c1db609cd5d0df37c"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ChimneyR7/Meshes/SM_SmithLoft_Chimney_R7.uasset": {
+      "sha": "0a25fc72bbd228fe55685cc2352173093e0fe0d1f77eb2cb76f2fd63fec4a2c1",
+      "contract": "c3b608e4878c64ad7d3fc5438c398ffdbc911b1cf565fe222b2788c7b79063c8"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ChimneyR8/Meshes/SM_SmithLoft_Chimney_R8.uasset": {
+      "sha": "2f1c754088ca98d08334e54e45c2f49532002f35b049094abafd0814e7b4d07e",
+      "contract": "be73b6c07a2957033593993d974460932495715cbfa23cf79299444bb6657a21"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/DetailR6/Meshes/SM_SmithLoft_BlacksmithSign_R6.uasset": {
+      "sha": "da98a9e912c8f2c8ee055b6ddad60dc934e248ae3d0edfb6996d11929c3702c3",
+      "contract": "1ca38e20c8381891c41454d76a4e344eb45bbd834cbcb30b727246e6caf2168b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/DetailR6/Meshes/SM_SmithLoft_Chimney_R6.uasset": {
+      "sha": "3dd492479c6e37149b81ebfe84723beffea7238ba8ad4c39818e3aca69bd353d",
+      "contract": "bc2de930b485071c4d7a5c8422b79ecd8e47ddd42372abe6bf53e3372d324e3c"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/DetailR6/Meshes/SM_SmithLoft_Guardrails_R6.uasset": {
+      "sha": "c2edfb1b5d2c1e3174b72408252628e2392ae3cb11ebdf8d0a6af3da0c121355",
+      "contract": "2498a2e47bf5a1c1d817931a99957109fd56d9ca92e459d04707885690ca15d4"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/DetailR6/Meshes/SM_SmithLoft_RuinDebris_R6.uasset": {
+      "sha": "9ced9b4201a3d194d672d0a3b6518c88242fe8639fb37608592ff9cf042ec379",
+      "contract": "9328a1bdc02452c82f996e5295786f8b03652463ca082f1772db86ccba898c9d"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/DetailR6/Meshes/SM_SmithLoft_WindowShutters_R6.uasset": {
+      "sha": "b5488c231d3020932bb79431b4e87d7c4858e4374ee5c4a1817964b254946d8d",
+      "contract": "8b5b638e0119c40cc6bfcb165029452556abb0511354f5504975d4649df9f33a"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_Chandelier_R2.uasset": {
+      "sha": "a8b53364e7b4a53c7f2e0b9bf250e6a0856fcd1ef1d63b144e838b6e335c5049",
+      "contract": "0ce5eaef35f1cba2cefa1a5007233b70dffef5803619d8e579abc3282fe2fdc3"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_LoftBookcase_R2.uasset": {
+      "sha": "286e532a41e83e4689a0326f9b12276a5a0237d672f5249d047798f6d2235422",
+      "contract": "3e255847885d94729da9e9ca8ec0554fbd046ce10cf8edacbff6663269b1b9ac"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_LoftChest_R2.uasset": {
+      "sha": "8dad3b401035985f4ceed1c9d7e1c9c23c3828691fa5899ab4a2d7085a9d6950",
+      "contract": "e93843c585793534d8990e6a762331c866c1a377c8bb58f694b4c03c35c40a93"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_LoftWardrobe_R2.uasset": {
+      "sha": "25c73cdf4263af722b9bc71a1555908df43d34c6e3b0c0d9dd5f4a77ad4050f8",
+      "contract": "d9b86bca8b4393b3099150b755e4714f2403c31b6c1ed5e4863919b21e49f120"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_Nightstand_R2.uasset": {
+      "sha": "b357e42e0bbba09027049447cd5795e8395c87d5ab896a5ed7e7824d871ef2cb",
+      "contract": "60e112825d886b1531248a0f6b66ac00109f81f75c4ef53fcd6e225f4582216b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_OreIngotBin_R2.uasset": {
+      "sha": "e0d53e894d5d65d9ce49943a485bb1339aa69f0826f0f3b2b205e5799fb9a902",
+      "contract": "b7f1a058b7e555f33aa9bb183a65246a59c8e8ff1474b6c9c357602363dea70b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_PrintFrame_Q1_R2.uasset": {
+      "sha": "09a46fc6b4baba2622ebe89537f2765be76abad9f26fc924ff86f81e2af0e827",
+      "contract": "45c0133bd9b13cb9b9ea5424d75cf5563d6f4092d19ff9f1beff82e3ee21556b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_PrintFrame_Q2_R2.uasset": {
+      "sha": "7fd8b991f3b5e947ac7c2d28025b249d466ca7cbadafbdf6a3aca36a615a5709",
+      "contract": "6b4180f42fc2ce4b411fe31594cacd4b044b033198952ce4b398789cd3776ab8"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_PrintFrame_Q3_R2.uasset": {
+      "sha": "18b29506f422c57adf4a28c2db8fb9e924e6b09a8704de79541a78b25b0bc630",
+      "contract": "17dea07adc20869944d90f6f50125b8d024070966b3938eeeedf5a9dc3507182"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_PrintFrame_Q4_R2.uasset": {
+      "sha": "1ca4142c35a1dd1c077003fb1ff62586be99db33abe627d165b7f7dbd8dfd47c",
+      "contract": "59b61c2eb1c3d154bf9eb889c4d81b14e91dc84e8b38da3c757aadacb2dacf68"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_SlagQuenchTrough_R2.uasset": {
+      "sha": "58da7861ea6e7f35ffdabb75cd89801608240482a6bc6449f947e349a4ff106f",
+      "contract": "6d6b035e4065c4e8174f21aec3128271b3fdc22fd93360b3a4a81acff219b7d5"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_StockCabinet_R2.uasset": {
+      "sha": "b466f2175ba3ecfa17d21cbe2572d7c951caff3d6ed2412b1050d2cb11d922b4",
+      "contract": "f84f0b6036d8557e08fd174ef909225bbbb592fa0c8faba8a9c5f98ff57eae25"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_ToolBoard_R2.uasset": {
+      "sha": "76ade2e705d12c732d6f8ba3bf188dfee79b72ea0f543b6bef2578ec33316f7a",
+      "contract": "44d9dd67789474bd8288dc9b9e86dee29577e8bee83a0f701d2a399291e58577"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_Wainscot1F_R2.uasset": {
+      "sha": "ad71bd5cee08ee5ef66d1092f76ff8c2c4172109fa9db491fdb72e73ef1f3257",
+      "contract": "8833a40cc570ef8b8fb698970017fd214769dd3756a856180a61edeb318a79a6"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_Wainscot2F_R2.uasset": {
+      "sha": "b6edd335812f89ca811ea6e222824fa137c7669d322a1104a6dc22809025e6d7",
+      "contract": "3229cc3686995c78266aff12a316eca6ee43236f22148c98b1f14421c06715e6"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_WallShelf_R2.uasset": {
+      "sha": "493a839ac432d6c846938e22581f0127a60d7a5c2d22f04d439d44a5445aaff0",
+      "contract": "9ee0ce1f6fb3be3aa19608df2b27a52e0ab7d6a52ca6df9ca0c3e8661068adc2"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_WovenRug_R2.uasset": {
+      "sha": "47a550ecfacb26885c8f001351fcbf9e5a5f9491ea41c0e43508eee6e57c4960",
+      "contract": "61a0c977cf1a0379bf62d10a4e586535d17149c6179c1f08c286ae1d526a3c85"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/FixturesR2/SM_Smith_YardCanopyLantern_R2.uasset": {
+      "sha": "c02c9be16f234cdd317ae45bdb4375cf296d8973d7e7e42f0badaf21a07b12e1",
+      "contract": "e9741344a78d79b7f721c167151de95c296d66990553549587926e81022a5ebb"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ForgeR2/SM_SmithSideBlastFuel.uasset": {
+      "sha": "12bffab3e5cbd18d6e1d514766b39d0c4bcf011e1969b4d047dfb02d5953bcdd",
+      "contract": "037007694029fe767d78cbf56534ece12b44c686031f204bdd2ecbf127d90579"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ForgeR2/SM_SmithSideBlastHearth.uasset": {
+      "sha": "fd2114e99dd10ef0e707bc0cc8df2de6e69c51b19f384734d7726928756c4890",
+      "contract": "dc57b24ea9d6003b4b33bf29d761ab28f9f2876a10216cca4066996d288840ca"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ForgeR2/SM_SmithSignBoardR2.uasset": {
+      "sha": "db285bb5230b3fd39a93f437cf092ffbe34d581f1eb8918566e86893e125fe3d",
+      "contract": "eaa05acb725a076f069fc5b50e3b9b150039627db3b341d804888ca98801998d"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ForgeR2/SM_SmithSignBracketR2.uasset": {
+      "sha": "61ca3137c4925e05b280f4c26b1972a6b37e39d742337692575d509d5c61d608",
+      "contract": "4b4ad441ae6bdda6f218e62cd90b37eda2c35521cd6d7b84f613beac78061caa"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/ForgeR2/SM_SmithSignLinksR2.uasset": {
+      "sha": "99841ca783bdbd08c8ad38ecddec994108252dc4c74fd4f68460e55246c38cda",
+      "contract": "02125db5008a97e1be3e28fda9b21e53e81458e5d34107e8729de9d3fe7fa63d"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Apron.uasset": {
+      "sha": "57c863ccd0270504815ecd9f38ea71cd68d932d43b78b0434e8a351628becbee",
+      "contract": "8ab93eb77d69824c9c32c7acb8d77e7139664e492dece9f9928c7a63dd7385c9"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Apron_R5.uasset": {
+      "sha": "cd7feb1815c31e703d95ba588ecee2b6cc9b2da7d309b62a71592453c518bcc0",
+      "contract": "1c9b1901cf7c7f9efdf2b1029c8b90b911d0dce5bb8ac4125d6dcee6c60c6955"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_ArcadeFrame.uasset": {
+      "sha": "0572f500a09e657d1da64d4b6f3ddaf5aac82b3a63f292a6398ce62f54777e65",
+      "contract": "44c24cc2fa6ca34abdad73a66c64fd36ac6a76793dc530c48c4ea1c85bdacb78"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_ArcadeFrame_R4.uasset": {
+      "sha": "a815749351fc6a74ddf0f3183711ff968bb3e28e77c6bb3a218b7193f75aa4fc",
+      "contract": "35480adb37e8f4b6a7b5e0ec1688f1a40eff9ecbbb7cae85967d8a92de5089b6"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Chimney.uasset": {
+      "sha": "5a3b7574c955457b7ff935a5b2966a9a932068d55ac251d84d65aab256f85435",
+      "contract": "53971eb4782550c10c77062ec1ff0554de084e3e8cc92d487933932235ad9838"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Chimney_R5.uasset": {
+      "sha": "57466be8a1c1289174ab6352dd8b1dba58f87075ee89d243fc922754396415ab",
+      "contract": "adff58628bf39f74783b6ddc87986d52c642879938e3a6e2b13ce5b26b199f30"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_FlueInfill.uasset": {
+      "sha": "74c81e4bc49d360cb75e433c928514be610d9e6c54a79847d5aa81d3a6f51e9f",
+      "contract": "bd1b4250edee1818f343515a8a8b43deaead9ecd2df76e69a974c59bb4a34b2b"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_ForgeHearth.uasset": {
+      "sha": "003896de3a681a836a492a04b20359009ddfda273e7af6f136e954578ce4361d",
+      "contract": "607662288d10c7886aa0be9addbead62ae25df33e3d8afdfe03737d048f617fa"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Guardrails.uasset": {
+      "sha": "6a16d65670d4aec2927e8b94ebb8e484829d46a4ad600058d7baa52a706c22d1",
+      "contract": "1cdd919bac37fa5a3503bc777fc381f2b2b371d2b23e0a13212736520f014dc3"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_SmokeDuct.uasset": {
+      "sha": "486df0eada7341a82c6d0356b4312972c07d2a7f9c1d142bef5ee169d68b55a4",
+      "contract": "0d173cff63982828157a95203738890895682d6affcf2981f72f8108f6fbc8a0"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_SmokeDuct_R5.uasset": {
+      "sha": "a661710a4044cab081fad2ca74b48eb2e3b735f7189c48f7d9889a693fc717be",
+      "contract": "be844ad3902ba5afc9db6a618b6be0a2ee4f5ec18017ae5c6296491e034d6734"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_Stair.uasset": {
+      "sha": "6faaa02df7a9c9bfc3456a9886eb52852df1a79eeb1b154c330c6581e097ec63",
+      "contract": "60ae9de239e3ec963c4e7ba6d400e1fa94c1d67ab1c5dde63f9d19452c2d70c4"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/LoftR3/Meshes/SM_SmithLoft_UpperFloor.uasset": {
+      "sha": "17d8313b3143e2a5d9a95299ac253a12869a3e7d7e56509b502e6dcb1bc765a3",
+      "contract": "542c6743ff37f5bbff7ca47f19cb674c732473312b9a45df40a7d57d4457d5a2"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageAbandonedTimber.uasset": {
+      "sha": "854efa443054b4be2154ed1f17c166a10be0e15921ac20511d080882a20a2c66",
+      "contract": "99f0819026d2546b480436cf8c7631932ecf2d4743fe13dd983b082e1b81eb0f"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageBlacksmithSign.uasset": {
+      "sha": "8ed65429eb993d7e8be2d6c78bd2588a9eaac300475111d5e14da4fc58a9fb94",
+      "contract": "51dfb47258127613d0d7db5114cfc0bc8f9498221f7b42185cddf89156241712"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageClosedPlaque.uasset": {
+      "sha": "a8a828b666e00e566b6b6ba9dde43a561d59ea84c087cb3702c5912f4be9ab80",
+      "contract": "1dc25bd779587ef203f0a3884d99c945464caa2c4170ecb13a85fffb205a7f37"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageHearthPad.uasset": {
+      "sha": "96b8603645103a4c0d1c51dfc8fda2f7b32fc0d588f455042780a327b1886fde",
+      "contract": "2e8863407c2ef0e8726072657791c94c7abe42d20d607bc157babd00d16fbe05"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageIronStock.uasset": {
+      "sha": "9e41eacc56d56b21408ca19e8618a02f04984f210dd27c6d91fe89953b40c2e6",
+      "contract": "a1a320395538710726adedc642263a9a2774416cb539d76a7ed3775350a1ec3c"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageOakShelf.uasset": {
+      "sha": "c7ab06a26751e384a43975bdcc48722922da18abee964d6c5e06d72f36976f4c",
+      "contract": "934dce47c9111bfe5c1d54490a1701e130173ee37fca0ba47d6de2dee9c4e8c8"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageOakStool.uasset": {
+      "sha": "4d8aa4cb03a2ac849a4767f8f7f636688ac0e6be671d5bf6639d9d72c18b6146",
+      "contract": "534741d22ee16d4b718bb237defea14bf5edbc89dd105552f608ef5682f738b5"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageOakTable.uasset": {
+      "sha": "a3e7f92d0d4e330eeb1df75d948cc794a52df784648c8e2a791b79f662fdc0bc",
+      "contract": "dfe1dfb0eb548549abd6e83a559fa7c67144a91c99f63d997e04f3a4e6e0f8aa"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Meshes/SM_VillageTimberBed.uasset": {
+      "sha": "af90a5a154909121cd3bd7ccd9b391e592a4a168d8a5572826c840a87cbe6902",
+      "contract": "90d1c9eb835db815c3c8090d4a33dfc3ee4fe17446b584d4b12da8ed314dd89a"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/SmeltingYard/SM_SmithSmeltingCanopy.uasset": {
+      "sha": "6a0bd60accc9c3e5a911479af99f1a3335536e702a03407dc31a899d21ec5b07",
+      "contract": "be286891d634f7c4d154f07a75f7ad6445d00d1e27da8f67570ea3256bf242f4"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/TradeSign/SM_SmithTongStand.uasset": {
+      "sha": "0e1120ed4d474e1c673786ced98f2c7512812094c007eb64ab393faa3230c891",
+      "contract": "29318ca974677e0267423ddebf15d2f6e52d88cad86083857defa7e33ce5d688"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/TradeSign/SM_SmithTradeSign.uasset": {
+      "sha": "59c748625c37faed54fcd44c1dcb579f165819cc5d67e981dbe81b99182c36d6",
+      "contract": "dabec254772cc6022e5830b193c88e99923ecbc81a566af3af2bd05d6cb4f2d4"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/TradeSign/SM_SmithWheelAndCases.uasset": {
+      "sha": "d74c281facc99583690332772506f417ae4be948896a9584caba3bcd600c9cd1",
+      "contract": "1b9d7ef02d717023fb683206476c7093f3e3525358a180707acf3ce94a253554"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowLeft_R7.uasset": {
+      "sha": "db39f8f5e10d53af47da44f4943778581d1a26b6457067770501e0d987c41048",
+      "contract": "c31bde595191b726027cb2f9d1439b95e8c8143b75f22f6ad8905e45ecad7e1f"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowLeft_R7b.uasset": {
+      "sha": "a234708ac6bd1f9fce5f2e5cb72c80ad48c53e50aceef29f9a2c62ec733addee",
+      "contract": "73f70e02d3de72a33fd45f5cb9eff2ad96ffa82ceecc72fbc5ef936f1913e119"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowMount_R7.uasset": {
+      "sha": "16b3e4d70af1e9d28e490a516deee57bd4096103f00f5cc932f5228420c007e4",
+      "contract": "402a9ec5d1ef2d8dd9fe74048850f373aea6c9ba6ae775f3c455379d7bef57e9"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowMount_R7b.uasset": {
+      "sha": "fc552d28c88f1fce904aa1a88c64d6f036472aa71efdf7507dd037c4b2551131",
+      "contract": "e76c228cb873f66f8c5e46bc9fba69aa76ba59f4ce1a793b4388a6d1c52985a3"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowRight_R7.uasset": {
+      "sha": "b14ac83bb51563feaf4943e8aa71ad9d047397a5e4e58ba0007b3f0028f855a7",
+      "contract": "c5b7c15cdb96a8802df9481422bc518d1b64810b3789ca5d65ba3e0b147143a6"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithLoft_WindowRight_R7b.uasset": {
+      "sha": "acf04e23dc2b30dace0ec61444818acbd3bcd4e7b620dcafcfba6433e691375a",
+      "contract": "13b13f3f32439c777fe9f4a251b90106abec31b968f5bcaad5a9655e90216b30"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/WindowR7/Meshes/SM_SmithWindowWall_R7.uasset": {
+      "sha": "73063dc91b79c0625e8b2926a60011881f0846acd994dd5d981e9e032229e054",
+      "contract": "2f65f116e9b3bb9cda891a1dbfed3d61f14f16b68b17957bd7a2dddf7a2b028d"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Workfloor/SM_SmithBellows.uasset": {
+      "sha": "a552666bf26e73f0fa03afc14441d5a0765b84efc93858f58e24aa065c9176e8",
+      "contract": "868cdb415553149155e5ab859d7b29e24fe8109ec87fe8817f7929dfeae96f98"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Workfloor/SM_SmithCoalBunker.uasset": {
+      "sha": "db93f8f71dc12585883e904ca54e6d6616b7082655e628d7f1548eec6f3c0834",
+      "contract": "c68224284c1460c1b0f9808a737cfa4a4dbf39b3d7e14a697a67d5219d442cc6"
+    },
+    "WorldGeneration/TemperateHills/VillageBlacksmith/Workfloor/SM_SmithHearthDressing.uasset": {
+      "sha": "9a75138747d9b4a051e8b64cbe0c6776ee90590999358f9bb15f8ba21b97f218",
+      "contract": "340922d761b68decee8c1dad3984883d844ce18100a718d9c6f21194616ca4eb"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_Chandelier_R2.uasset": {
+      "sha": "edda322016567b7ceb3b2108c25572ccdd044ce013d9fdd7fcf39c3a59e85f1f",
+      "contract": "76836c6c73a3d1993b1c3d31dff74385c9b43e86c9f2bfb60ec97621740ad90b"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_DraftingStand_R2.uasset": {
+      "sha": "aebd43deab6fd64ff63b1c4e18833d13a1c7ce4ce0744c0a854bfcb71db39b96",
+      "contract": "ede5a6a163ec6377da6d900a9d8ef02fd61ed83df99dc7aa3bdd6a837733747a"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_LoftBookcase_R2.uasset": {
+      "sha": "0eb8d7305b3e2f2cf1b7aab82577e6428d55f83ce5d0be383f5026f1289e274c",
+      "contract": "14335f73277d74335f9f6ef85009d5e4265741083fe1573c8d981bff16fed47d"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_LoftChest_R2.uasset": {
+      "sha": "ffff9d4e99f610f34bf4b8474b96462bb082f99c4c5864d786d8078a2e44446c",
+      "contract": "dc99ba7edb881ec305e05c404745a884e64ef6ba7e0fee715e3d1408ccdf74ef"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_LoftWardrobe_R2.uasset": {
+      "sha": "069ce8bfaf627308e957176939739d7d26f76c90ad9f3cfd8c1cdb74c25d6c00",
+      "contract": "afdc88f9f917ffbe2ea2425527bd30ccd5556946b9ee529b706de172d7f13b03"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_Nightstand_R2.uasset": {
+      "sha": "ea16b842868d45bbefb76be4d97628f1d396de08c779df607b68b0cd70263e55",
+      "contract": "eb1faddbbe960b86cc5cba3c086b23cffc889bcb5f781947f80c86eb22ba028c"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_PrintFrame_Q1_R2.uasset": {
+      "sha": "db217de5bd661b69b7082000888e1d1113225e96cf644cf6d12a2df2e90c0991",
+      "contract": "64b4c6745dda7693ef8c951a0c92d0d2788317a4c6b29a0f58c7fb64fca9a0b2"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_PrintFrame_Q2_R2.uasset": {
+      "sha": "85199acc10871f5149e7caa74aa56e248f58a35e9e8247a6a8fb6f6546d4f0d7",
+      "contract": "b023c66d76ab1ad494ad78716b806065d2b5bf9ada9167a3561558b3c7007227"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_PrintFrame_Q3_R2.uasset": {
+      "sha": "74cb0877aed5216e8a051793e603910c0fe22c92449e3dd0cbbf864832224a67",
+      "contract": "b07cdced8d61a9eef33d8671c338b9c40311fc5effc5201e0460e38a98a5a236"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_PrintFrame_Q4_R2.uasset": {
+      "sha": "0a29e289831c8899008dadc5f55eede0bf477fd6f7ed028064eae66b2d477938",
+      "contract": "092107bde1f7e21ac59d09a647871f3b02d97292589fba72bc2bc07e57ad0feb"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_SawRack_R2.uasset": {
+      "sha": "1d21f8ca5a1ad94cb37d3249d3a3dad7315bef1aa504bb41c5cd7d372d67a34b",
+      "contract": "a19dffba386632d6dbc3bb80d79d43c07a991faa41932b8f6bae061c8b084dfe"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_ToolCabinet_R2.uasset": {
+      "sha": "56ef074f34d7e4dc04501e8eaff6bcd898fb5a821af8acfc36a696a8d8db39ca",
+      "contract": "e29252d8e03ded43094ce45fde0b2a6ae49b968651f0d1e395b7fbd0f7d513c2"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_UnderStairRack_R2.uasset": {
+      "sha": "3bd44e7e7504d35427e7c89e3c1fd753ddc3a36e1640d30724566e7dffd31946",
+      "contract": "82c172919f039d670dc1ed98a6805f2c3dfd371bb830cc1f41972aadb7e15973"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_Wainscot1F_R2.uasset": {
+      "sha": "fe80cb5ae765383d12d2d6b6eede86a3d9910c55059fa1040c1d986d763b92a8",
+      "contract": "339dbaf00a0a190720cbac1774995fc5796b5d0dadae0fcbf62d87edb23db912"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_Wainscot2F_R2.uasset": {
+      "sha": "a77cbf02beaf159c80720363486c0cf8ced7a8eae340a644dd2d49c115d96d0c",
+      "contract": "2b80bfa5fedd4ffc7178825cb6d50e9b0381c61a57b93fb8507d9f63187f8623"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_WallShelf_R2.uasset": {
+      "sha": "2813570bf1de525cee058aaa81d29bbcd9a41784e31266cc44c0d1d4bd51fe21",
+      "contract": "c7620bc6f0696d61bb6d8c2d687a64c74528ff140f545cbdef5938f85de80449"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_WovenRug_R2.uasset": {
+      "sha": "f7c6cd5578804607b10391c33f64360aecccea20eede22e130cb0ca1b9f91b57",
+      "contract": "e2d31bc968033b3c7243bf79137d004b2e8e6592adf0543c342fc45d242bd879"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/FixturesR2/SM_Carp_YardSawhorse_R2.uasset": {
+      "sha": "6164180a937dd976b5052de86d9612855c3c319ad9067f149846996848d51b77",
+      "contract": "c1b9140f34862a2fc25c8a5968b7ccb84af7407ede658589324f92d7cc8d14f6"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterHingeTray.uasset": {
+      "sha": "dc8003deb75db32bf1f15d3ba7e2253225ea5041e19c3d7f6534ff3ae47c7de0",
+      "contract": "3239ef4a38d87b318833c587d93eacc6fc2cff66806484803ac9accd5900c632"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterJoinersChest.uasset": {
+      "sha": "f1c174daef90e40d8020e325b77691fe565c12f7ae76fc23e4a59b6d30759c72",
+      "contract": "74a6f7b149abb9d0c4541f2e322a884f12a388a54bcc52bee1a8bc84a08d91b6"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterJoinersChestLid.uasset": {
+      "sha": "b4e4f4aba058cdf768edd431b52497db5d25efbed597b5b52e486267ee26aa3b",
+      "contract": "58b19ff8ab92f3e20b4966c30a54228aa62dd3037ecde8a5c68db39cdde4de66"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterPegBin.uasset": {
+      "sha": "887eaab13fbfbd6ffc4cc1d83dd06e42506226e9462357640227fd3783d35916",
+      "contract": "a4bb33d73be218d9b2f4d4c32a3b5a3f3a19abba1e5f1ce75dffc2c03dcf2fb2"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterStackedCases.uasset": {
+      "sha": "bbd05f455cc463f886fd4adbc52ba38a07b64efdc9f5db7ea7772c22f801f9ce",
+      "contract": "395e248850173a96e412438ee05150ac1e146974ecbdaf7dfcec36d2a3d34edc"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterWashBarrel.uasset": {
+      "sha": "b94e90204b433b9f3ea76b2bcde27a7c913b606b2da2d5b1d9dd1ad94c4cbde7",
+      "contract": "0a78d4599eda547e85a512851825cf0663a440e72ec66da534d110532df4f67e"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/InteriorR1/SM_CarpenterWashWater.uasset": {
+      "sha": "1ca8ced024dacad2ab02f852d198065d3012a2aa12e7ee2275b5df9851485f3f",
+      "contract": "4cbb60a99951700be758decc0b1d57a269c6e32036b3a2ed62d4ec0fd5f471d1"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterBlock.uasset": {
+      "sha": "42b381be56325b37dfc8c93f22ec537d28ed009038bc666995a1581b0c32d9b1",
+      "contract": "068b00e2728735aaa677bd8e9d80c52733ec2e74f7ae07f776edc245ff35bc21"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterDryingRack.uasset": {
+      "sha": "ecab396f4ab29106fc52e52f099b0d6b301aad90aa79f017d3969528a87ddc41",
+      "contract": "c0166b9ca39c779bf3d4d1d0eadc59a91a888708daca663346106410d0ff77ac"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterLogStack.uasset": {
+      "sha": "313e6e2c66546375665b4c22040a41c9102daef9749afebf9e9e1531691f7b42",
+      "contract": "da0bda4264950b12246b2f03b2f6f72ad76c2c9cc2b51591e2986192d2d8c87e"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterShavings.uasset": {
+      "sha": "2951c004ab90debf64d03c62a2648ca69b74c3d112d9528796e3532f4e3b3161",
+      "contract": "dae3fdcc59c693c7b3b17bc51751a446e7925c9771fce4c7391184635429e3c3"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterSign.uasset": {
+      "sha": "06f8a32416dc0cf52e24b941e642f8381dc4b0989692bc4e4acaa8b06f81620d",
+      "contract": "085906a357eaf084a22976fafe7d2aa39ac6283de896067883cbd6dbddafe544"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterSpoiledStock.uasset": {
+      "sha": "3d24f53e76b61a3741de27224671c30a6a3c69f407010235b024c1c184ec53f3",
+      "contract": "f6d23ae3a92ad9134f08101a8f6d725f24b8fe991c469b85dbccba43faac87a1"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Props/SM_CarpenterTools.uasset": {
+      "sha": "fddc793620f277119b52c078848e0352d6d6c1dc4d70e71e43105e16bab6857d",
+      "contract": "c3ca54911955acf3cc7f279c4df115dec55a65a40fc961f2be637cbecca05c15"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Structure/SM_CarpenterDeckEast.uasset": {
+      "sha": "8f27708c1a13bc4126c6bf19d32a2b2c5e6f2d4b2d613deeb866ba162bd400cf",
+      "contract": "30a40ce5ab36c7b1eaf91b95ba5331e97e7b080205ae32b40fbed60ae1ed94bd"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Structure/SM_CarpenterDeckSplicedPlank.uasset": {
+      "sha": "2ffe6eb4e126438339aeeb196bb1fcaa0697b33772801abda49077b5636b0a5a",
+      "contract": "44c199ea19265c6ac3c03908ae42be9bad7cae3fa8610e51cb52cb446a5d2c43"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Structure/SM_CarpenterDeckWest.uasset": {
+      "sha": "bce51a1da21673a52cbd00ef2066180d074aee10a58a9846af5f188dc0f53fe7",
+      "contract": "c52b48c28003385e9004495a17d07e4160f96e2572f2c51263e6860ab9da5a09"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/Structure/SM_CarpenterDeckWornPlank.uasset": {
+      "sha": "62fdfc0c90877868e80762cec1984bcd7f64f1dae2231e801a86ee9543c68230",
+      "contract": "ddeb9dd5199644d1dea41993caf8e36660fa94656a7391d984bd22bef4f8b6af"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterBenchCurls.uasset": {
+      "sha": "eab6c082851603ec1f6f2280a80b9d1e338e65f7865c0722878260b3b41b9c11",
+      "contract": "67b9874bfa590ef0ef276f4ef86a945aa954270ec81e569f2804286344ff06c1"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterHewingChips.uasset": {
+      "sha": "1a791fe8470d3bc094a7fb6e67efdbc778f3907edb9a46e3500f4e35d112d8b2",
+      "contract": "e8d8f3bc82be04ee836bbf5b457d90b309ca03803eecf953d447381a80445a84"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterOffcutCrib.uasset": {
+      "sha": "35f2c4bd583fa5ca05f4692073636752c64ff7b671833e8d7fff70e1322c32f6",
+      "contract": "780d5e4445d8b914076efe352088d83c245e0c07e896cf3e8a3ed4487540eba7"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterSawSlivers.uasset": {
+      "sha": "2ea8cef24229cac9c003d9e9e020ba4a461491fc7ef96d0e870b92f719d668a3",
+      "contract": "a61241eb40f3191ff6c75400318df02780c87cd6eb9219eec36080999d579dcd"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterSeasoningBoards.uasset": {
+      "sha": "723912b04826281870ba5334f5fa7241937098a3c881552dde9e3a170d715828",
+      "contract": "2d6875592105d8ebd7f41b36d45cd69031ac9aeb95beb26f9812a997cc6d79a9"
+    },
+    "WorldGeneration/TemperateHills/VillageCarpenter/YardDetail/SM_CarpenterYardFlitches.uasset": {
+      "sha": "20d7b308737eabf51bc5582c27cdfab9a5135571414394696e66b8da4b467869",
+      "contract": "b4b92d6287ac8d42983fd722e79a3a0079f4ecc5388ce0a86b97806beb8ac07d"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_DeckEdgeAndThreshold.uasset": {
+      "sha": "a2bb1be93a0506b83d179f2dde1c8791cd8a8c47c629b2a79f5b07ddc8f4b2cb",
+      "contract": "6e1d66e8c830d67489ac92791d2527e839f860f2033dc4fc9d116d5318c2f4c4"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_Envelope.uasset": {
+      "sha": "01eae9f1d8a7a2cda1b37045bc05794a830aac2c46728ebb88d1a3c238814ad4",
+      "contract": "60a388c68e2180e5b7b547c026a9956b9c20be4b4804ae98746942e44ed00597"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_Floors.uasset": {
+      "sha": "f9adac379c8c9ae2335b9f40a1e694fc9784eda91053fecfa1230cce55b4bc92",
+      "contract": "d16771aa349db9d348ffa7889234b3042fb825735638e4a0451a9753c065b3af"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_Roof.uasset": {
+      "sha": "2036253b01110feeb0b9127d82a629384db008d6a5938e6b1de308e7b5af71bc",
+      "contract": "6e46507132ef8dc9f8fc6c7af71ff5f92bb78a0cbdaee1c30154fd45eee2ac1c"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_Stair.uasset": {
+      "sha": "7a6b2d220d36b3b7f376c049decfad34eb0138299f2fab85d46d84efebcb58f5",
+      "contract": "4be936c96569c69112c90fee99cf1c5a0e4053c57cf959e08bd8d6b060511089"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_StoneApron.uasset": {
+      "sha": "b83f2ba53d3441ed0061867b38abc8028e2029ca5a5031a54b49a2b917e3d42e",
+      "contract": "e04f7158ba55be5b63a622cb3ae33914ac0799fe47dd862c1ccbab627da54b5e"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_StreetJoinery.uasset": {
+      "sha": "7f6c19244109dbbf35c59b3159ae18daaf66544805bf269b86eb7765960b5558",
+      "contract": "abc7a74628ec921ac95a48cf4898ed2f06fcdcb6edc8e07e5ed3e48c803980e3"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Architecture/SM_Gunshop_Timber.uasset": {
+      "sha": "a72f893acf5894be3d8b0467eea03500baf6925f21c8e39d69c6de936eb4871c",
+      "contract": "aea5a077316b1611a6cdb504d95a6b8f15349437cff5a3841345171d1f944429"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_AccessoriesMounts.uasset": {
+      "sha": "6a619486584a3769bead559505cfc70c35a698a5ae915df707b904b264bb03ee",
+      "contract": "8cb7159d30d099de9dfb5f7271aea8591d50ce633e129c1276055e9342b775b9"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_AmmoCabinet_R3.uasset": {
+      "sha": "59aeb7c46e0663a4a4a680b3c461ab24fcab8dbb1f1c8621b897aaff704b6bcc",
+      "contract": "713769446411b38bfadc2dba534872431e3460f42f9a46f001561a85b7a93e97"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_AmmoCrateStack_R2.uasset": {
+      "sha": "cbf6aae92d09b7ee6fabbbc16875b0ffe1e6edc72f21f70e424e69b567a76e21",
+      "contract": "3bcfe71b1088ea24aac762314d4f5d7122f59e0b8796bb0a821609824d6cf5ff"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_BankerLamp_R3.uasset": {
+      "sha": "0f0e2f47c097a73919b1f6ed0edf15746f21c2dd886a52e862a76851b88ad0a6",
+      "contract": "2b99f4396c378fb0cd2f0c371ec7c4caca27ac2eeb9c422a9c4ce43a70bd3db9"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_CenterIsland_R3.uasset": {
+      "sha": "26030fc408223430c0925210ecc8c384085ddeaf84be3dbe4f9a36ac679dcfb1",
+      "contract": "6802837cce7d190e1a122f2f0899f122938b9e7bedd87764025e6ec532580dca"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_Chandelier_R3.uasset": {
+      "sha": "a8f27b614e038b9c6a34064547374db22bfa4eaa14c61ff474f498552151c169",
+      "contract": "148999c7f1928d0fed315c482566fad53736773776a0ed48ea63fc6f6de28feb"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_CounterCase.uasset": {
+      "sha": "4f3368b3e1abfdbe2e1360c7b9f112c6767e2607b7feea85cd6ff4d6b53c0184",
+      "contract": "d0a5568eecf70ccbaaca853624cc0bfd305d9b66f3f992d0d34da8d050cba51f"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_CounterTray.uasset": {
+      "sha": "57674b3541724a982eee1c03d2bbb35b29ae37f6d0949d0095c5e2f7e729acdd",
+      "contract": "c5be059b7ed9b67588d2f45dff6db7b32de20281be7e7fea07e0b03fa808f591"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_DisplayCase_R2.uasset": {
+      "sha": "1f9098cb0d679399a03348efbc3fe4a37556eab9d724c301f8ebdfe79db11502",
+      "contract": "5b840c838f8d94b8a613560489a9fc52422a6d9b86be576f8a1b1030d28d1382"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_FinishingRack.uasset": {
+      "sha": "c44608e527537f3d28203e0946216403cae4996dcd441828f119c8d8f7c5e66e",
+      "contract": "bf385df7cf501db8e8d60f925fd3d5763d91e704b8797308740323fdbec7cdf1"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_InspectionSet_R2.uasset": {
+      "sha": "0ce0b1ee7c82d384587fd4500df1548952077c9b43e7f6162a4d339005039812",
+      "contract": "bdaf043e7718d3a7be2032727dc3ca6f2d24f8adcb3e54cea6d242559a687409"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_LoftBookcase_R4.uasset": {
+      "sha": "bf33a3c3b5deb38eab1a1b6728f3ede76afe50db1341d290eb4a0d25a64c3f76",
+      "contract": "65e8246b021bfee85c2c8985a94d2c8e0aae3523ce37579b4509a210eb05dea9"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_LoftFlue_R4.uasset": {
+      "sha": "fd8433887342c1f392005462cef201233eca5721abf8645f77ecd0687aac8daf",
+      "contract": "fa445e469c06a688af1d4bc72c6bbfc2fec13c353d9dbffdcca6ccb75ed89dcf"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_LoftNightstand_R4.uasset": {
+      "sha": "a66457ac310d6cf5951d2f2a8003e0befbea36112e8e70d8ba3e9dda528eab2d",
+      "contract": "38a482560aa598c9afae12af78ad69ae0c274572b95566f03162a5289437f7ef"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_LoftWardrobe_R4.uasset": {
+      "sha": "92dcc5b90c465c46cc3a2564fb6920637268d3ab2d56321b70beab38ea884da6",
+      "contract": "00b771c4deadcb411c6f4e4bc2ed8453ccb8f2eb26fa9d1b980f237b17f7d3d6"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_MerchantDrawers.uasset": {
+      "sha": "ba9fff58de008539f3526c1e3986e9a6ec93de574ffaa549d47a7c32002ec446",
+      "contract": "ddd94a5232cbd2c37076f5cd5a2ce3b304b7cb0e6a816d0bb4d25efa35f26930"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_OpticsBoard_R4.uasset": {
+      "sha": "25ab0e094f140229e5cf8a17fccd397ae8c2d4e82f1ab62a6afc68f6817b1846",
+      "contract": "03b76725b1df010cf828167007ebe61afba5388073157785e2a7ab287518985d"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_OpticsMounts.uasset": {
+      "sha": "00e37832a83fa0abf8e18f3ab3290285ca023fecdffbaa3dff1cec9ed5632ee5",
+      "contract": "1c9b1c8ff0987671bcaf2554e1d0cf4944a4fa695797c85a0ae974b58b50b9b2"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PartsChest_R4.uasset": {
+      "sha": "65887186fde29db84ed2a84243d45fdef7b341f23d644bfcb928dd758312c6e0",
+      "contract": "80668acf0141acadd52d40e57b25b69ae2f439abf09b423722d0b6708e49da1e"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PerforatedBoard.uasset": {
+      "sha": "220d7750516539f043c23a4c9a351c440d9e97cd8d9d748db1fd56461f10e024",
+      "contract": "8cdac101ca00e4c0b91c860f48f27ef53e8479c4be6e87e451c621c7788ddf9d"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PosterBlueprint_R3.uasset": {
+      "sha": "8aed8f97ad2600db3b2bf64f681c55fe07a930741a31a861124b841dcdc988a4",
+      "contract": "a5e1e6f2502ec21797540ddcab096745d1fcdcda10a6e6bbb2c5d0706b9b7016"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PosterCaliber_R3.uasset": {
+      "sha": "f49c4f915790948a4e1d726849c9cbb036d83bdfeeb5cd7fbaede826ff740006",
+      "contract": "0a63cbe570790aa8f7422b1a83d29c42f244a77fdab9bbe63d3614287fbeae3f"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PosterTariff_R3.uasset": {
+      "sha": "13b1e5aacc037eec9d1db5cfa1282d629422f18b9f85670527de1a87f59a85fa",
+      "contract": "d0568a004ec92476cb20e2dd8adc6991f9cc196f00bb7de56cd1fb0f3912b4f2"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PotbellyStove_R3.uasset": {
+      "sha": "0e804ba68074c5ba0dd165da8a0152f2c7ab5449dbec5744c3a531b32b97c5a7",
+      "contract": "8b0cf9793be55a8036eaa09dbeec9ba3c4012a712116835aef9e314e76266fbf"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_PowderKegs_R3.uasset": {
+      "sha": "67259cd37fbe6e11d6dcc7e2c8628f3189503ebd058720ed8771578950d75ac7",
+      "contract": "24fe482dcf9245f8e1b44c3b88cba2d8a97c232691057f9e4f48b3412e733816"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_RifleShowcase_R2.uasset": {
+      "sha": "60d0f81bf093bf526a781b2b050205872360478dd09052043aa6f4c568ad7976",
+      "contract": "47710a1a6db3c0fe4f19dfae14f0b7ed096040d59221f308234c732e252f5602"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_SalesCounter_R2.uasset": {
+      "sha": "79240d4f2daeb1ebe708af49867a67019e70df39f8e9eca005e632c3dec82a2c",
+      "contract": "519e2043f9274ef8576368a74f63bb734caa1285e080d2458d93858fdef1b75b"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_ShippingCrate_R3.uasset": {
+      "sha": "16c38e2e99021890e5cf1f562773d503f9c5d9b54fef83666d5cecfadf9e6147",
+      "contract": "3d0244687088932fc78870400ddc6fe199f518dfada11e869f9b0c94a4b6f326"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_ShowroomRug_R3.uasset": {
+      "sha": "c6a30162595991ad01765ff936522abd5c2bbc485c19a3f87fb2d36a77ad35ba",
+      "contract": "7a69a1dfa4dec16be38bf2c7b58d016f6f40c9039ed8b6a9be43388796c84335"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_SupplyBox_R4.uasset": {
+      "sha": "9021cc5c1c86bfff7d99284b1bd5d54890eea05d73eb68c099a25f76292bcbe4",
+      "contract": "4ac5b84ad3d0f31532d730ca52aaa8d3b4c21426b47751b90c7ccea9d950ba1a"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_TargetBoard_R2.uasset": {
+      "sha": "3416d4ed1fca9b3f7885279b795f7d18083cbf85a0d0cb1c738ead768c4ca900",
+      "contract": "ddb90bb934c3cd96d147bda120ed310b349b7f429a7d537da184beec017e3225"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_ViseBench_R2.uasset": {
+      "sha": "12523323a4c8a6fff5ca18133f16af897408d3223701e654dcf2155adc978219",
+      "contract": "9c35e4893da1a8a7782f0cc88af419a76b038a285cf96f8733b0aff907ae25df"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WainscotPanel_R3.uasset": {
+      "sha": "917987fb060b6803550968de304399e785624ca4580fb9a9f3be76be3f6643d6",
+      "contract": "c30fbbe4692c338bfef54da39bdfae31a44f18c0a780b3aee23d23916031a78e"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WaitingBench_R2.uasset": {
+      "sha": "22fccfc2ec290200fed1cecdf06b63eb0b738da2e8b46226ec303b2a94672900",
+      "contract": "0e428addb1457d9a8299fba259408fbeaf54a5299ccd0291f096f75275ddbe8f"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WallGunRack_R2.uasset": {
+      "sha": "954594352bc9691ae1f18cbe77dd4f2a5fa9a74c73a841389fabf6f1b667ac48",
+      "contract": "f965965950da7cae1b9715ff273cc5c95571fc8d3ca71729ee8573b95e4450d5"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WallShelf_R3.uasset": {
+      "sha": "a63eb61a1eb77623b1075ba07f32cc077e7afe0f4fd9aea22a7a8f0f0360bb27",
+      "contract": "dfcc74f706af4006134b4df25036d72ae768155fc00a3c4faf0e2509e4ea98d4"
+    },
+    "WorldGeneration/TemperateHills/VillageGunshop/Fixtures/SM_Gunshop_WestDisplayTable_R3.uasset": {
+      "sha": "53387b8ed930b8186a1752b837ca6f5d1bb57347b8e2aa3c4a89f35bbf97d610",
+      "contract": "9cf491fa8107ec9e566a880ee671e8705a0a63267758c4d03a36aba4db30356a"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_ApothecaryCabinet_R2.uasset": {
+      "sha": "ea9a675626b1bc59776616b728ac8df6af3af32fa1df0c8da2669377add3d824",
+      "contract": "cf3a8bc4d776b2fa9ea2d14f7e0d01744439c62eaa102ba5bab05db64149a489"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_ApothecaryCounter_R2.uasset": {
+      "sha": "08351f41fcc95688b15dcbb1d7ea77758f05f46ec83a4118be5b64cf794b4287",
+      "contract": "90dbdccee33a0838eea4136c4a0a73f3e466e44379152b1b2faddd094d3e4a0f"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_BotanicalFrame_Q1_R2.uasset": {
+      "sha": "4ee09dad4f42dcbd7c04749a984f5c5f25c486797d19c09223d335dcf526980e",
+      "contract": "b627de7251184c43c11d247780f2b0a386a8a084c439e5aead10896bb80bb7d6"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_BotanicalFrame_Q2_R2.uasset": {
+      "sha": "c9f7e5d3830f7d4582edd2defea28ebc1db57c6b70097497137657efeda9b31f",
+      "contract": "a88da0e8a9dc1c25ab3bccefa2f02bce11d88419c1cbe74504fc569cbb639857"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_BotanicalFrame_Q3_R2.uasset": {
+      "sha": "24ebf9e8f24353fcbb467a8035cdb26196ba508c564222561fe8246c8476ceaa",
+      "contract": "3f03970a7704584a774f2f269359aedb4e4629d3a59ffae865fc23c4d587ddbe"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_BotanicalFrame_Q4_R2.uasset": {
+      "sha": "5e4514b783073a86c00aab5986f9e569bb0d0f2efd657c1de8600a1b12028e80",
+      "contract": "773b393db539053291b13995125ea8b954c954a737a5cdd4073c24d62d48e4ad"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_HerbChandelier_R2.uasset": {
+      "sha": "bd1d025400f58bfc407bd0b806ff01e57a0529339eafcbfadaecd4ddf03dd5d0",
+      "contract": "33b6587e33b936ff0a7f2dbabbd88c655fb7309553c5d431d0211b01ae0df051"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_HerbDryingRack_R2.uasset": {
+      "sha": "8206177e8d2c65551da3912634b86301369750e2c8930eba0231ed2341b81689",
+      "contract": "ea27d1879b8d580515026b7412bf951ce031b3781a90c5fc976082ec1829ec75"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_LoftCabinet_R2.uasset": {
+      "sha": "43aa5b69e4047cb78a21bdd9965f3fc8eba9012aff2fc2038352306a026bcca2",
+      "contract": "736dfb3e3b9f30d7fd215b0637824fb3d730c3c395ed52e4f6159c8347f037d8"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_LoftChest_R2.uasset": {
+      "sha": "e13d60d61ba053fb3ffb34bf1d27c2ef10086d89cc9def3dd8efabe57b38c118",
+      "contract": "9e3028be6e7104bfdb1e85c02a7b702294a8646da01225629dd66070e56ccc5e"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_Nightstand_R2.uasset": {
+      "sha": "ed6cc70bb58a488708a0afcfdbda604f6c0b91484ead1c0449a69496f6a17005",
+      "contract": "b58b4d11fbdda2dd78cef76e1de97326608839997c9f6e70b3606aa2f0614d4e"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_PlantStand_R2.uasset": {
+      "sha": "61895ccec9694999a0491dab8cc05d202dc9d45063be41e1a917cf6943c75b9d",
+      "contract": "f635e017e9c624c7268596eb142e6cbc033d6c9d60221fbcdd21218160a48cc8"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_RootCrateSet_R2.uasset": {
+      "sha": "d26cdc3c6bb5ad203a57bccd7cf98be87b7b89dc4e7b9a908e4bc6680ed8368c",
+      "contract": "b800d1bf4c71a75fc950357b0156c8258c8301e8ce89162ee720b337421fa4e5"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_Wainscot1F_R2.uasset": {
+      "sha": "ff627f351b5e1c72364c04017da31f8ca48588d5d0e9064503a84fec6b593017",
+      "contract": "6a1063d1196344239da449d674704cd9ef9669b5811f27029bb3ed3a4c9d858b"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_Wainscot2F_R2.uasset": {
+      "sha": "a9c53b62aa948dd336144a7a590a1c9137ffae8a6fbc8e73573990191500b3a3",
+      "contract": "5a37e74340734e69dc4feedc32ec755ca3d5ecdfeda5f3cb5b2d057c5ee65049"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_WallShelf_R2.uasset": {
+      "sha": "2c941b2f3119e1924eff6976846121bfbcde14d10f3d03cca01502a38b1e97eb",
+      "contract": "8698f636ec89b5507ff0ceecf5d11f967018cb01d51a3597f25d9b13795996f5"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_WindowBench_R2.uasset": {
+      "sha": "4d4f044598f6368a51f37618384c79ca63237e198d7fb91c42c87f310a908eb0",
+      "contract": "12c30f9bd1206df2b7b62f8dd212d1bec83f62afe6c0182fb64e7f738f935fbd"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/FixturesR2/SM_Herbalist_WovenRug_R2.uasset": {
+      "sha": "a4667731b4f71772801e2c3bd53f6c5833954e5e71fb71a80bc0657c172541e3",
+      "contract": "3a4ead9e1cc9ad9203d276cebb50c49de4d7f48feb0d37e7b3816da2ab32b584"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistDryBunch.uasset": {
+      "sha": "f4705cc83d6da125b0ffb71f97e6b2052820a100d7924ac622a14009e0d630e1",
+      "contract": "4caeec43fecd85778b95e5074f6ecc9407bc3976a093fe2a36b1d957c759362b"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistDryingStand.uasset": {
+      "sha": "b732b85626442d9dafb21b006ef531d2a6c0cc8027b91960fb5106994ce12e8b",
+      "contract": "64c101bebaec09bf3529487a50c9e993406c5002da9374e78d4fce39e119909c"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistFlowerBunch.uasset": {
+      "sha": "a191bf916e7884f0f8593a858ceef5ae5793ed428a26ba3a181d89a63dd9c46a",
+      "contract": "3155d228a95b8b0282abf9c22ce41b7d3db195a03d00a84f1ea09d54531e051f"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistGatheringSieve.uasset": {
+      "sha": "6956bf59342168f2719e4aa03fe78ddb27e7a67a2d36acc9b1df56103ae18829",
+      "contract": "7cb519578d5f976c1f29f739f9ddfb6d5322ef403d1ab1c3225835eaf8eda9b6"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistShelfLip.uasset": {
+      "sha": "8b04cf6f1a6e3bf69e6f4eeea1ce1238e48104fdb0aac55edead8799ee84c67b",
+      "contract": "f24c0e5b84b17e5407cc9decd275f1a472d0dee137c089cd129dbb56b91a1098"
+    },
+    "WorldGeneration/TemperateHills/VillageHerbalist/Props/SM_HerbalistWindowPot.uasset": {
+      "sha": "134128ec6c69afeaa0e131cc63959b0d967182a2e2491e28005d89a125417ea7",
+      "contract": "cdd3df62874d4ba9156db372858d24fe64cab7139cbbddf42523450a36de1778"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Balcony.uasset": {
+      "sha": "69fd9b70dcaa8f97e17d493df6e4a7e65282d6de91109735e71a6d78e63c7e21",
+      "contract": "b376d41bdabb8f2ccdc37927ccfb22473ed53bfc2db11d4504dcbd6e5944438b"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_BalconyDoorLeaf_L.uasset": {
+      "sha": "17759a1e11325a9986c4a684b22cdd1cfcb261685919c60689f01b1d6e6bb508",
+      "contract": "47754b927028eb6d28a519f97e2509b520898866fbf82061a8d2da2238acdb58"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_BalconyDoorLeaf_R.uasset": {
+      "sha": "8b1d687bd1bd47a8b6bd5985f9812fb33c7f5fc0586e7354c8f4cb0c87838c8b",
+      "contract": "b60c191e174ac890c0a8f0372ac336ec335d3441d86f56e4a39823edb85a3084"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_DoorLeaf_L.uasset": {
+      "sha": "9c18229b302c05f0b1007ebc94db2cecf741cfab8bf723cddbc4b17735463432",
+      "contract": "cbf87f18e72c45f490c69c100b637a33e5409e92725189a9591e18346b43e0f0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_DoorLeaf_R.uasset": {
+      "sha": "800d278315dc9ffe9e899d6cd4beb978dd6a4f06da98c5db4ff1738ea59aee62",
+      "contract": "702b06c005fcffc619fe75b11722571ec185f328f07400c2ac9d573343189e87"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Floors.uasset": {
+      "sha": "a5d989bc8e708cb55821836a8ca7eca3ae1b7bc08126a995e340a3aa0f33258a",
+      "contract": "19647935da6593a8d7f2d0f556a98596606e1b4a1c0431feb09053d651bb53f8"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Joinery.uasset": {
+      "sha": "88ab5aff8e0a3bcadaee113c5d03931b4c1418a990aeaf1b844b0ae32784fb9c",
+      "contract": "ca2dea0eddcea5adb02d5f58b548ced5c3c935a2dbeb73549ee73afd44635c09"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Roof.uasset": {
+      "sha": "ac0cdf6b4571ea7c128d2c20554df25947087b002274f228e0d1ff52997f9676",
+      "contract": "523cdcfb283373a6f2a4f21b3eab397a0549e926f34ddcc27fb2bafff90b61c5"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Shell.uasset": {
+      "sha": "124b6a38b04b5aac3b7a463cd230cb023ed91b619947bc1a69c879158d015897",
+      "contract": "d80d209f8dad81fa3f6e8b6b7622509e3483d81476e0dd18ebb1977e3b316b1d"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_Stair.uasset": {
+      "sha": "9ffe4305ca7ecc84353f20196ab3d2ad9e0c0e3857fc0bf97b50eebbbe16249a",
+      "contract": "086c1f04d5e4569e7f997897c8dec47c0ef5a443db7b124a56ad1484338af6ca"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Architecture/SM_MagicShop_WallDecor.uasset": {
+      "sha": "b9e124287a1b5ed21e8796fe03596ff6701a98cdadaaf6eb46d227c9d07e5fbd",
+      "contract": "b6935fa15d3da930b71f3fa4bb4aa25e2d957553fdaea58ba2d976e8191bc38f"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_01.uasset": {
+      "sha": "4de907e32bd135af1d86fd4c20fa8eb040d730b92c071071f6d49f6b27712c6b",
+      "contract": "245552557ba1dd30e984f44c7ab69e2452986d169e4ca297635e3123ef405eff"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_02.uasset": {
+      "sha": "4702c9c8e657997fda1ea14fb2fb29636b62add1f4f5302940c88bdefc31d189",
+      "contract": "935b79b0bd1fdda061714df69230beb5342cd68ff128a8018ee9d787b65403a7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_03.uasset": {
+      "sha": "1ad8a4a5933113d3bacbc42088c66081c9b53c25b4812e757c4826d41c181417",
+      "contract": "577a8a2fec45dbd3024df4b1e0af822167f0b7f66bd1b89bb6fd7a422bed3edb"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_04.uasset": {
+      "sha": "df51e6789b5ca5c0da54f8c06764450c5c814885a43aec81a1c4c3e412949b96",
+      "contract": "8fd72c411eb72004db2bfdd9839d7995bafb1aca46459f2031f0c997eae6b8a9"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_05.uasset": {
+      "sha": "fe4e9365e5fbf24a04db979b99f70be5504c692adbb2ebc6db1cc415b4930bad",
+      "contract": "d31a436b9b1d22cdbbc911011e6993ba5168d3155dcd7e2f0ee41634aa0a5222"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_06.uasset": {
+      "sha": "46542ae2ddbbfdb571e7d97f3df6f639a5430b5a21847d7b3a6208369744e074",
+      "contract": "d15bf1b18b4437c1ca69709ba0b6956e6d6c2c24156bdfee050b4f65dfc2dfcf"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_07.uasset": {
+      "sha": "8430a8bacb435f2ab0666556daea3705e9eafdc9675a2bca183c6a618160708e",
+      "contract": "b75bbf3a4b4b2549f28354893d76abb96274bf6840b799b7fe3127992985d7db"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_08.uasset": {
+      "sha": "a5382cfb0e0b14e206a0fc5aed10186f37738c5ee0e81abca266d85baf7a7b1d",
+      "contract": "7373ad72bfb9ed1e091c1866e700da4b8eb8daf8249f54411c1de5fb6ab279e5"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_09.uasset": {
+      "sha": "c6c2da25cb54541781e21685aac3b09c0471736a3dfcc3bcde5631d0467d8bad",
+      "contract": "b7960f84c419c2cb5d47a7557db723f703a79f04557a038fccdb852220393341"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_10.uasset": {
+      "sha": "5409470a262537a2830e541cc0150b9f21ba7b1946dc42ed08c0f7b49e257a79",
+      "contract": "63defd965b1b9dc35a47b3e1c7f74b91940b854a24ac89b846419b0a02b222d0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_11.uasset": {
+      "sha": "d4d92eb56034f1ff596fb3584c853333c1e78c04af885817e97d229ad451884f",
+      "contract": "cf348865d8ca996db626da81213283c339a5cc3a3ae4e51e0d3742251187a104"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_12.uasset": {
+      "sha": "f67503e587b2ac48292b3c913c1d05e3e04a036d783b094c8df3bddb2c937c31",
+      "contract": "dc7085a5053b07f415b14e1aea2c9315903cbe790ab1ba13ab7dfa15d85ab61c"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_13.uasset": {
+      "sha": "9386f0dd7192cf4634f2878a6a94f8543597d97e39915a8b06276c3890942538",
+      "contract": "ba22e6918559b540c58e9ac20980de81612fafe4e2a346682be85828a86ba0e3"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_14.uasset": {
+      "sha": "45e410b57d6e470da5b8191ff1724b86281a13b1d8812c684b96d28a7523011f",
+      "contract": "831485c274d13cbba29eae36db75ff5b1cee9ccd6b8f64c48f45cfbe8f97593e"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_15.uasset": {
+      "sha": "e8387e284752dccc3435708cdf3fa61dcdef5291a2f08300a4bf0828ab6b88c9",
+      "contract": "49770db3d231929b2d1ebefe3b2335d2626c32670db10a5ce89f8a1a66219a9b"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Books/SM_MagicBook_16.uasset": {
+      "sha": "99978efc8963feca0729b5da03d56435651083456e2e177e313b7a566ae16557",
+      "contract": "2cafdb6d8b752e38fda616bb25c7f4bf1f8f4315f360fd0a271d7fa26f74caf7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_ArchmageChair.uasset": {
+      "sha": "ec0aa98aab03a9e5db44d487a07e590484ff26546964cd7d6caedae1876b8feb",
+      "contract": "ed72ca5a5178790aab91d800ac8417c1baafd27e725d8441b7a7acc8155a47c5"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Astrolabe.uasset": {
+      "sha": "ea1ed5011ebe8079ddac61ecaded7540f75e69b5755b061d6f17a403ae454502",
+      "contract": "6f03cfa2925fd07586559f168a5d2aa3b87f0ecaa27c07a1eafe6e81ce8424be"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Bookcase.uasset": {
+      "sha": "ca74b182f0d77afaf5548d0070223ca96a1b9b694a4f3c63f7bb17c198cccf53",
+      "contract": "a551c8b0832b551510a4abe15aa5f2c4f28fc7615ff59b176b3983d5d8eeb54c"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Chaise.uasset": {
+      "sha": "01d2938a7701634ac8f00a2f964f138647037662b39857cb4035d236f6509088",
+      "contract": "05faff96fb33e4e1bd331aaebe7f9b641375a16b488e5f3a3a4a972d62e1a8c6"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Chandelier.uasset": {
+      "sha": "ae25f53c22bbf1b37fb552d4d74b8d481be360b2bee8515884b99136470f2e22",
+      "contract": "c2568ffba6a5280261e0b5859f786e13123c65093224db3aa3b7c5034ef479d3"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Counter.uasset": {
+      "sha": "2acb7cea71451de4c69e4758c4051f71960af7f8e7d9dbd847b0da463d73efc5",
+      "contract": "db97fe10aa4ab07b474776a4c4f7f957bbdea4ada584bf0e94a5926af25ecf23"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Credenza.uasset": {
+      "sha": "49e03f034b98cb7f25653ecd15b7d23d72c9a1c336d196ee7640e71321cb0492",
+      "contract": "af087e10685ad8aec491702a0718dfb5fbca5ec4be49e89a7a8f7761417ae9c3"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_ExecDesk.uasset": {
+      "sha": "c32e4c9abfb984a62b0d25f0be8e0fcd66f1c339b2178443b8259bd144e495b2",
+      "contract": "0ee3bac783dbb6828977ed6fd4dabf1c763ed9fffdec80b3d48332783757cddd"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_GuestChair.uasset": {
+      "sha": "012efe4eb6578fe57c9d8c87c90c4c664a55aab73df15abef107a0b8f19ca16c",
+      "contract": "d331c3ce565eea8eab4061708430f2d6a18eb8c652eda6fa6bc2d3ad14f68010"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_Lectern.uasset": {
+      "sha": "1117e508898fbfb4411eda872b2132848c0be9bfcbff3002505c57e1282f9bad",
+      "contract": "43d192f3e05f43478de5ac72c22f249fae8f39f77b0ade1c9e3d5b9783754517"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_OctagonStand.uasset": {
+      "sha": "3e001c5b30c00ba8d24140d9b250be033a0f094ecafb4efea3140a4bcd3c105a",
+      "contract": "e157e162dd4c9b0aea8712228518f5b927b08513f3c9784399f2b766eb286d3e"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_RoundTable.uasset": {
+      "sha": "a4e3bb419fd8a10f74e3eba199daf92388b14d4be6c71244607c6f2a10dab42a",
+      "contract": "e9f58cf0c0b98db2fe487a69921aba441da0a86363a682e4d1c057ca49b4f258"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Fixtures/SM_MagicShop_StaffRack.uasset": {
+      "sha": "b6ea2bdf74f51f4091a9de4799cf6518b234e7a30c8c65b3f278d5d4b9eae15a",
+      "contract": "2d44523cb6b91b6f1ca634e69b4ad64d9c7650f0b886e36cd742d470344743c0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Ruined/SM_MagicShop_RuinedFixtures_1F.uasset": {
+      "sha": "3145b39e19ffac3eb7662988dabd3f498c722029ef121b611a4df572af3c3c9c",
+      "contract": "0f10fad3c54244751b49744e9f93c1b32e34824f896a7367932871394370ffd6"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Ruined/SM_MagicShop_RuinedFixtures_2F.uasset": {
+      "sha": "74bffcf91b708ebe5c84cfcbf4b0fe747b801545e3d9f6bc1482d7861b0ff242",
+      "contract": "da009e3efd8f4f59c49dea649ed9343fbf2e219e92a64557034debdcf0ca9a20"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Ruined/SM_MagicShop_RuinedFurnishings.uasset": {
+      "sha": "722992f158fdd760787cbaa90eb3cbe84d1587d942d36430cef9ee71b3f548ea",
+      "contract": "3682c8d7dd83f460770f1c0913252a79ef82a532c11ca36c30d630a431a28f4d"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/Ruined/SM_MagicShop_RuinedShell.uasset": {
+      "sha": "89611be16038853763a71a40fdbec6ed62c1dfe2277eacf6bc6f0cc5ab921621",
+      "contract": "af4a813aed638755ddbe2750efb9315b7842b973ddc1ff7b8c64a1f76b9ef901"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHut/SM_WitchHut_CageBarrier.uasset": {
+      "sha": "db18bbfb32d5f7aa1944f7cc63e71957403a15449e23f71f010d5b9227a1cf49",
+      "contract": "d8f9518d9ff12bbad58cb5bc8112367f5290799256e673715d1311a7f1d4ace7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHut/SM_WitchHut_CageBase.uasset": {
+      "sha": "5b65b6d56836e6d67785f1c3681ee4120fda2cf4b09b61bbc18f784875d57633",
+      "contract": "27788dee0a40a90f04735cab5a85691f5d0c020ba878ec5971816b2aee523b73"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHut/SM_WitchHut_Cauldron.uasset": {
+      "sha": "e89181cbdc0a5f516fe2e33818e6d4efff45f83a8c07932c07de20f308cfac02",
+      "contract": "a532b3b885c3396e04174291652de1a96f11aceb27243707c6ac13865ff8cdf4"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHut/SM_WitchHut_Cottage.uasset": {
+      "sha": "1470bf8fe70638f910bd4d25b609aefe0d6ea0ea89e0f9c29f4492d033533a2f",
+      "contract": "288ee40629e03ec42eaf3b98156772fc18a0b732b92063f556cba94e82930418"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHut/SM_WitchHut_FenceTotem.uasset": {
+      "sha": "9559f2343544aff3f8a90ac0a1f99965c5b02e793535c426b5afaf4115cf4ff6",
+      "contract": "a0f5bd275b34b701f1604a817ce3ddace501f2f3b15172cf78fd5ed688e90c2d"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_CageBarrier_R2.uasset": {
+      "sha": "d82ab701f324878caabe52f1054a79d15f47c3a2f49c94dcfa2d9a93f90cf1bf",
+      "contract": "179bb973b4c37af57073df065eb066d6d248a50acdf80a4bb6ac516f33e2bb43"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_CageBase_R2.uasset": {
+      "sha": "c3bb1410254715f2add34a8400e7b05c7827e41c8568f76f9c52260f6c53ca8e",
+      "contract": "6f45667257ab0a30885158c722de1592987dfeb12d49a1b51e55eb6b9d4fd1c1"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_CauldronLiquid_R2.uasset": {
+      "sha": "fe00ac74d8b64500bd784ee967ebab8e7a39719e86ef1e770de44339921f3cf9",
+      "contract": "02ecc32d0a3876d778419e08ae59b9722051f4e261a2e774e762daa76b0b4c28"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_CauldronRig_R2.uasset": {
+      "sha": "a45785a4a887f01bade8c2cae21d08e8d8a40fd840a079cb6778267d66bff35b",
+      "contract": "3ad9880b21f05afbee770db431deae175abec9a783a20f61af256818739a6182"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_Cottage_R2.uasset": {
+      "sha": "442b3d656d0609ac3089ebd95926a5988b4096016bb88b45dfae3b32576f7374",
+      "contract": "4bd9fea784e64517e4cdb60b0edcc6bb119147ce66984770656ff9e4a6a935e7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_FlagstonePad_R2.uasset": {
+      "sha": "a6fae28b37d70e6017292acf505dbcc31f24a4772f674369a3e22775cf1de8be",
+      "contract": "dfd166b5bb8d0eecada2f23f6ccb792d51561e8e873cb758adaa23ea6551aa81"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_Shelf_R2.uasset": {
+      "sha": "c99b642742d66ad77f5c7fb962ebca19e37a0974c09fc7aa5446998519f54e69",
+      "contract": "24e75f6ed7b659ada1a426296836417f15a349c9f57008a930041ebd2b8e910c"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Arch/SM_WitchHut_Totem_R2.uasset": {
+      "sha": "04f345f47ce748a065ccc8e105fae0ad99df08960474bbecf4da59943ca20a62",
+      "contract": "f03ca7cfa0264fd8843fb1cb75875893a4df0d4bbb393e1d69a3a978047c729a"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/animal_bones_set/SM_ylukddl_tier_2/StaticMeshes/SM_WHQ_animal_bones_set.uasset": {
+      "sha": "4a70fd68b73df2c7241eaf8fc2adc28cbec10da8239f78d9763b0fc1b4b2007a",
+      "contract": "a7efdaf78aa70f6406300c4ab16a42b0d665753a4c6e43e028ebd52f26d744c3"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/beeswax_candle_a/SM_xmohdiz_tier_2/StaticMeshes/SM_WHQ_beeswax_candle_a.uasset": {
+      "sha": "dd280e39c7d546dafe395b8e4f9bee7100baae91b26cb0becdf6c88227b7cd14",
+      "contract": "f7b14ca272ab75a6910bf8610a41899a2113a5fa0b22d7720028b6345ccb0c7a"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/beeswax_candle_b/SM_xmhjdjt_tier_2/StaticMeshes/SM_WHQ_beeswax_candle_b.uasset": {
+      "sha": "22f17b04eadc22875945a5a279023f273aec31e97e1955ce3adb10a92da89cfc",
+      "contract": "d393f436cc704b09b0009b61ce1777992bae3b89f3a04896221389eaf5a84007"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/bolete_mushrooms/pdvcB_tier_2/StaticMeshes/SM_WHQ_bolete_mushrooms.uasset": {
+      "sha": "c03fdb174732e6ec6beeb8c400b32d89e45c692ee29b9e194d28a2b04dc6437f",
+      "contract": "eb236e1bd5634daf576d007ddb71417d9380fecddee1d2aadae0a9cd4e2a19f7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/burnt_firepit_wood/ulkhajkjw_tier_2/StaticMeshes/SM_WHQ_burnt_firepit_wood.uasset": {
+      "sha": "a2f57581443ecc4158442db5261e17121b5d644e340b43d998f0d56011a0bcbf",
+      "contract": "c5710e0f29654849a306af3eaa585023dc34ee281e3e3b154b0ea146b5bde029"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/cauldron_iron_side/SM_xixkadkmw_tier_2/StaticMeshes/SM_WHQ_cauldron_iron_side.uasset": {
+      "sha": "99e9dc7927eca5035f57b12f409d87fe01977438a567a60f76231f6015a6266b",
+      "contract": "fe144efc0485dfb804a98853a4c6ff00a0db673938d781c2af26da76fd47a326"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/ceramic_bottles_pack/tlhhajrva_tier_2/StaticMeshes/SM_WHQ_ceramic_bottles_pack.uasset": {
+      "sha": "f363427973e6b5345afa9417c37390c732aa173581afab77195c50a0fad284bc",
+      "contract": "4828fec17d2af1de392e23fa81c066e92bfbddd12a40eadf28a87177c48c6e29"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/english_ivy/rkEit_tier_2/StaticMeshes/SM_WHQ_english_ivy.uasset": {
+      "sha": "86d100628ebc671f3121ac258c52197c29ee0e8dbcb696aa6684175a11d74584",
+      "contract": "192eabcea209b6a7982716b266535fd7e4a7ad3d8cb867976a456d9692ee59a4"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/hanging_iron_lamp/SM_yf1jear_tier_2/StaticMeshes/SM_WHQ_hanging_iron_lamp.uasset": {
+      "sha": "22019669ae9ef60acd5d52cb0a865316ed222b1ef4ec3837ff0bf41145537d1e",
+      "contract": "39d828d0da89d21db1f5b23f0e645109ba50fa897b00addad4e5ca806661ab25"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/horned_animal_skull/SM_wjgjdfk_tier_2/StaticMeshes/SM_WHQ_horned_animal_skull.uasset": {
+      "sha": "bee1a8ce1f23455ea8e371f86f4fad570eeae2516ee1901b4b2583352a09d20d",
+      "contract": "c96817b7c8783513121add30eeea133cdb7d5c8142c97a30c61857cb31ea6627"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/medieval_fireplace/SM_xjvhfhe_tier_2/StaticMeshes/SM_WHQ_medieval_fireplace.uasset": {
+      "sha": "949d45e0c947e356b3dc4f7d47c4e2f18950d5a8e04051ece1d87f6697d35181",
+      "contract": "cf12c166cd015534c2724e71060f56383245583fee4bca561c2bce8db00bd9be"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/medieval_scrolls/SM_xivoaca_tier_2/StaticMeshes/SM_WHQ_medieval_scrolls.uasset": {
+      "sha": "c5ff52b114401823ea6d8aabe05085422ec0f6584a0a2f7150c4af805fd1230e",
+      "contract": "cac097e67cf6c3c99ffc29d86d0e430af7cfafecabafdd0ba5491774d41ab532"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/mossy_tree_stump/qdyf7_tier_2/StaticMeshes/SM_WHQ_mossy_tree_stump.uasset": {
+      "sha": "1c98bed5c9d35d4248915896d4ea8c53bb16a7d5180d7d6139dca91dd242a203",
+      "contract": "9b36530189957ecf9188d888833971221ce8b05252a2f228be726e2a9bec2bae"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/old_ceramic_jar/tjrmefwiw_tier_2/StaticMeshes/SM_WHQ_old_ceramic_jar.uasset": {
+      "sha": "e301cca433993c26c3dd369ad4c8f09d4ee4625b857ba8ed747499983d1052f5",
+      "contract": "6158c2493168d6b7f707d51a32d109f2eb6ebdfe8aa436cf9a4b1dc672bec9de"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR2/Props/old_wicker_basket/ukqpfhsaw_tier_2/StaticMeshes/SM_WHQ_old_wicker_basket.uasset": {
+      "sha": "e4c743c02178dc2d6d5a5d393333c995e5c14dd3c47d574c1a60fda6043a2af5",
+      "contract": "c27b7444f559f26342650e19876eafb94f4129ef08793f81f96f1755c911c993"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_CageBarrier_R5.uasset": {
+      "sha": "88e70ba4b2f88f78a01563c7838643034981235d9555b104a352f1e6d9325c4d",
+      "contract": "2360a7fdf878abf1512dac97d09727d5cc1f207407f409c22603195d0ea8f2cc"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_CageBase_R5.uasset": {
+      "sha": "32763ee63a7875b8a515ade5067bca00c02f213b6c3b9cbac3a62f5240a60642",
+      "contract": "7b0a177e6c26e6a4d3aa7746c51c8b69a887b36bc4dc1ed19580c4a3d0c6aaaf"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_CauldronLiquid_R5.uasset": {
+      "sha": "b71e9d588e0cfa6fdcd943cca10ce97eff8c9b9d7dda32aa55f57960d7854597",
+      "contract": "f47e95b32d0e91369fab467d8efefd392a9e20ebe1d8a89b377160ff873db857"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_CauldronRig_R5.uasset": {
+      "sha": "7027bfddc31b103981789f701591a7aa6c62971bf59b37a6948de7c406fa7687",
+      "contract": "a53df215a2c908378bcfb8cc6397d3b3f61b8af42cf87cd1563885827f5921e0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_Cottage_R5.uasset": {
+      "sha": "4bdfeef76bc34d15a0c866e791bda64da4f390136348880e9fc32183bc080401",
+      "contract": "552e9757358ee36d82b290319307ef1d32039ed11c557dc92fe3b50c62322f75"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_FenceBroken_R5.uasset": {
+      "sha": "cc00e80f65a4de8321c19131f4793a47a0ba6986150684ab2e1e32db59be1088",
+      "contract": "a89e03aac3d343206df9aec77451c0be2906b56d4ddf57c58f62bd4a4a86abd0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_FencePanel_R5.uasset": {
+      "sha": "26366a26ff60afa08650c1826311acd86b6ed706ade2a9cc65bf30efbe4fcfc1",
+      "contract": "b5366ad2d47817d1b0bcab5675e18e1e3b1d5d954679316c5ce019c3ff897488"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_FencePost_R5.uasset": {
+      "sha": "adf281576f058e4b94b4d3b4053dd4f4bce6fa461fa69cda6b2394ad5ac3dc43",
+      "contract": "c1d17bd609290c9dc33906de51d1167066d66977b34197d579bd6ce2f27b02c4"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_GatePost_R5.uasset": {
+      "sha": "42cc521cfdef2ea85bee8b7be6173620842d1d4118b33f19503fd7d4937208da",
+      "contract": "52d5dcc05ef3845c368a4b8bded27eea2f28f0302af2dbc09a614361bb8c1c55"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_Shelf_R5.uasset": {
+      "sha": "83bfd9e6779d7f75eb9ee295dd873c6372ae334efcb0284c88b9d26d9bf0635d",
+      "contract": "035b4505263e1f59482f68bbaaa66993d879f40484fc5e05abb8054ee52740e0"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR5/Arch/SM_WitchHut_Totem_R5.uasset": {
+      "sha": "41c58af7a8017078dd7774ba504173a62c80d3c5626b47c77249e9660ba58198",
+      "contract": "6c55ae19dc23716e81da66294767cb88ccb5fdaddbd69b26c51a74321314c054"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_ApothecaryFlaskSetA_R6.uasset": {
+      "sha": "dbf64bfd9a3863d436ad8f0d2a4ac78486583f3f58aa507c88b505e7fb06c0e4",
+      "contract": "097a6b5e6d7ab43bb8fb6cfaca6d5cb1a976c16cdf3ed104ec802cd85e1b1bfd"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_ApothecaryFlaskSetB_R6.uasset": {
+      "sha": "9b5aeaac1e8cf0b1fd9f0cd517ae0ca594771cd687ea724597fde9587a458b1b",
+      "contract": "22b34191fa9f513dd638e3b1fa4c181c59ce732a89ffedaf2758e80a834b2a9e"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_Candlestick_R6.uasset": {
+      "sha": "286a7c6c52f6a7c7b9c49afa79721cea65b74289ca7d7b995a09c76724181d75",
+      "contract": "305467dbd5408ef0fb8f1ad585ff2f9442c18eb9cd6523588a19756d6a454af8"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_FirewoodRack_R6.uasset": {
+      "sha": "2ecb977a7ceb1a55fbc502295979c709e15df36f62c885590b3cdb374ad74db3",
+      "contract": "a5e62467a6c389d4a0a99db5bc595d285328693173d4ca0f703546815630e7fc"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_GrimoireRow_R6.uasset": {
+      "sha": "4352ab59b4108d6fb81fa70d9e58598cf190d58b30d108953556a91109afd970",
+      "contract": "7142d4ff8a380fb5850ede62511030b8e08182dad4afa58cc1f7897e92bff0a3"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_GrimoireStack_R6.uasset": {
+      "sha": "1aea62f2a2695c35d98ec4475b78acc9bf4e61d87e25edf7af41e64963e9db1b",
+      "contract": "8eff29f9b2345284a41c02dbb9a87a140b565410cdb92eac722c3cbae031131c"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_HearthGrate_R6.uasset": {
+      "sha": "f7c0b02e2faab71fbfacbf1a5e251b545dc8fcf22730d2fc0bb7329602be52d0",
+      "contract": "bf35b6a2d739bbaf3b1fa2d6639ec21bd7e5b7366705156420df908e18e75727"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_HerbTray_R6.uasset": {
+      "sha": "237ab212962840d72a4c2720d3d7365d913dcd70feaa0bc5cdf013143092855e",
+      "contract": "c8dec2184263aabd30a8346206f44818c398e2bf8b3adfd050e5148a8bf959ae"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_MineralBox_R6.uasset": {
+      "sha": "f425ceb460deed04ebc6a202251580d1125cc06fb0c74e90e646a205be6cc671",
+      "contract": "47b1300f4e616be6ebcb9ecf385cda32f7aee88626d8719ba1b98f9094a725d7"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_MortarScale_R6.uasset": {
+      "sha": "dd5100a6040d4ea73ec578e16957c9ee72226493a23566ae345cc7dc831fe847",
+      "contract": "a07c15792109346548fbe977c244fa4dde146d35e92da01bf9a99e881c6da578"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_OpenHerbarium_R6.uasset": {
+      "sha": "77738c4b671b303aac99a50a0180dea73389c9a390e784b62a7298d086826f54",
+      "contract": "b42ed548d14f9bf8aab77903c15cbb1d2c7a0e00b7531f97306d29ce4ad57797"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_PewterBowlSet_R6.uasset": {
+      "sha": "ae8aeb38a72f199efa64e9a89e06f7349f2e2bf56d6ceaae11a72c5b5bd458eb",
+      "contract": "d094c7e1f7f1e73d0c64b8b6666c46101d1dcc93cdc3e7192785f3c7929b6adb"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_StonewareJug_R6.uasset": {
+      "sha": "e5aa50132b3a393c470a7ae8a388ff504841df35e52f90b3e6f8f4788bef0065",
+      "contract": "be443a1762778943fa7e3bd4744b2c4e648515fe2dc09a4c51cd2fefbf7187e1"
+    },
+    "WorldGeneration/TemperateHills/VillageMagicShop/WitchHutR6/Props/SM_WH_WindowHerbPot_R6.uasset": {
+      "sha": "48894343f897aa95ef95969ba2f2af043f70ec1e91c98005567b58f7cd94e2a1",
+      "contract": "7b6f4d5f451d5449e7ed3637bc2e81f4fb3fbe2ce8554ef44ab000e3387702dd"
+    },
+    "WorldGeneration/TemperateHills/VillageMechanicalWorkshop/SM_GarrisonAssemblyBay.uasset": {
+      "sha": "bd340ab40161659af04d760135ecc25f7f6d3f8692519d9d1df078f92863a37b",
+      "contract": "ea652254465046df515f8cc181dac15346523c1d947f1f9712be7c2187a1e7e4"
+    },
+    "WorldGeneration/TemperateHills/VillageMechanicalWorkshop/SM_GarrisonWorkshop.uasset": {
+      "sha": "e2aadbedd4632e91a885c5c8902f404906d5fe785cdb823e230e0c87cf4f5cbf",
+      "contract": "6bd050961291e7b0baeb10ced2b403aeece31fe4702e1f73437568cabbeb27fe"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_DoorLeaf_L.uasset": {
+      "sha": "f87822bae8ba87034b85d0b6ba2db8315b526df7508a702721c831f4d68b196f",
+      "contract": "78c330b895e6bbf972d8e7b984ed9c66818c3c34771fac4c18fa84ea5c084940"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_DoorLeaf_R.uasset": {
+      "sha": "106b6d8509c57fc6be563030e1b72aa8b60b18ef7be1309d71ffc998fdf48a90",
+      "contract": "42053063a29a9180bd4db3de43f5af78f5cedb3d4f1cba8f8a981f0a8f2ff28b"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_Floors.uasset": {
+      "sha": "8f6e54b83894c792bd35e13c4db295a8656a5c56664bc41ae7dbdac365688cd5",
+      "contract": "c5321e2ea35b3feb4be17a459186ac643ecb60513075da1abc1dc4e742be2616"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_Joinery.uasset": {
+      "sha": "6d86637514a1bcf64dcb4a081842509324c227cb5b2d175d3aceaee853b7d84e",
+      "contract": "651b2186e35490f9017c2adcc60a331b7311127268df9bcde1a596048470b912"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_Roof.uasset": {
+      "sha": "899b17952a346250a2a8a28e8203a8364669bee8ed36f71abe86a01f107aa799",
+      "contract": "898c52541255df983b742151f7cb190c0f07ed508abe8e15298c23a7a1e4933b"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_Shell.uasset": {
+      "sha": "cbba7876493ac888dd4a84670228e74236b582ea0d6a431d2b46fa07f432f99c",
+      "contract": "c086410d715ddfc69d971dd5a16b79fb745b67604fdb9abe69590dc68ae0c915"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_Stair.uasset": {
+      "sha": "f7b10a8b15f944776fd921945344fef4c75c0aa44f92634dea1ed6fbf25a20ce",
+      "contract": "fb3bc0524b4671fb4e7c2840eed01de2e2ec8571de74d31a4b78d250f63db981"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Architecture/SM_TailorShop_TradeSign.uasset": {
+      "sha": "2ab570c3c3d25f54188c3a6bca83f67cbb8816078d44fb43091bebc90eb8fe80",
+      "contract": "033e4bd413ee2349b291509454b6279e88989658e672e9c8631cb973ffc5760b"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_BakerHung.uasset": {
+      "sha": "14ab8c96cd75e90b27536305ba5946982381da2740581e6e0072d1858c42b266",
+      "contract": "aee0f4e7667c087c0a5471c154a5063f46f04bc829c290aca9b13f8ec641179a"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_BardHung.uasset": {
+      "sha": "3b4739e0a3ee1febf0e98358443e919ad6900c01d28cbfad624f4eb40a2ad4a6",
+      "contract": "658249b235e91869f8de7f83540ddb2cab1ce871b4b9d9623db42b520d1a8595"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_BardWindow.uasset": {
+      "sha": "dcf33c778ac41ead0e4d9e93c6b159bf0fc4dd06a0f39500723522903d9b8404",
+      "contract": "dd5034ed7dbc92708fa9845dd7b6fdbb30fca5f9c302f3cae8dcfabf709ee419"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_ClerkWaistcoatHung.uasset": {
+      "sha": "53d97e8687eb05a52cc7e70b1d97f959f607838fe2d39ef9dac8fb7bafe8ac13",
+      "contract": "66e0d3895035189f6e7afcd4cdd6171f9f648a2743443d5cad211eda099f34ec"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_ClerkWindow.uasset": {
+      "sha": "7c9278dcae8adb7a4408bcce26fa1b8aa37bb3c87842030f6698e197dfb2f12e",
+      "contract": "45b9df170ec9a205a58565fa2efec65cb02e8b92798bb956c48e0c7cc9a97767"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_SalonGown.uasset": {
+      "sha": "698494e6c11ad036b4b3d17bbd97f01269792355684406321589018ffff2f883",
+      "contract": "b736aa7f16405d449a2bad07ff5978f9871f015a440bca625e1c91426bc66025"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/DisplayGarments/SM_TailorDisplay_SmithHung.uasset": {
+      "sha": "dec46c7cf49f144e6d1c41cba5cc50f6bc827f0ff07e7c3e6af71dd53c157072",
+      "contract": "0c07004124eca7e6af5bc3d8e93abe627411a24b0e5109e7f1c39f201f38dc9c"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_ArmorStand.uasset": {
+      "sha": "a00407b794772f4710cac1085e487352f9cf109d5c2701b062dcfa2c245bc199",
+      "contract": "91e65a549da5028d52b76b42f33e3d0600cccddeb9bc7d9c06785777759cf58c"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_BoltRack.uasset": {
+      "sha": "efa8dc99bc637727f2201d55e3d9864e3a386bcfc4c7c7454ed02e5decddeb85",
+      "contract": "212be0faa88f4ed90cadc8771a7e1b8f47ba4d41c35e63af77aebb695dcdae25"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_Chair.uasset": {
+      "sha": "2ebc59db114f42a1636ec88b4d01197926a7f979efcd5f6005389cad497e3d5c",
+      "contract": "3b0669f56094af0ec060a92749ace8a919c0e38f1abb2b847063a09781c7f996"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_Chandelier.uasset": {
+      "sha": "edf5a981405997951555e800e91200b7c2b420d97fb5e4ac75f5943233448b58",
+      "contract": "0955843b99bcb617002f6e4daba10595cffe64a6b907c3fb12fd8577017f8a0a"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_Counter.uasset": {
+      "sha": "31e0baa945e97318e1cd7bae8a41c9c97b6b65df45b4b57256b06e9accd3c345",
+      "contract": "4c5436f14c9a864854e9e8a2d9d1ce7aa2504832318601af9463d6ecc9090cfe"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_CoutureFrame.uasset": {
+      "sha": "854f8dd40e16bddbed7fd521735294e0d4b07c7226ab04ba8ec2e11a2e20b81f",
+      "contract": "c46c06f93e4f2cb54d029a88070a24fce2e7442581fd43fc785847d35b12cfa4"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_DisplayCabinet.uasset": {
+      "sha": "5ebef0431cab5097e29bcbd0813ae2a666ad8be82da51e90c4e736ddaffcbef8",
+      "contract": "4e69d90ee9ff70bb306088bbe45cf070d97166a83befd6c0a66e6d5d62d50bb7"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_DraftingDesk.uasset": {
+      "sha": "576f6973ce50858c8abe63b9e633502322e6ddebf487b005f47705993b345b41",
+      "contract": "b2b4c69026afce730200794c5ba3e5ed0bdadae464f27af7072d05cf89753e08"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_FittingAlcove.uasset": {
+      "sha": "bfc8131f5f975a749ad0c58c22d460e299c06d585a0ce00e58b3f2149dcd4bb1",
+      "contract": "ce9a8f9e0b767c3abc72fe313d1bc933a930b99cd16c0e896988cba835019677"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_FittingMirror.uasset": {
+      "sha": "4167daf977b809b1dfe9946a869088e22455882c02bc2375acd0776cd146f9ea",
+      "contract": "64c1c2d389de0ff1567d0b9f5f38efdeaa2c5137f48b223d40fe3ee027a92997"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_GarmentRack.uasset": {
+      "sha": "d5da73a86654b0237acbd3f5e24829e2f7ba9aa976f1057814d5607c52b0e8c3",
+      "contract": "29f4a6c8d56c9269ee03b10abd9477ade84afe7e7cd4cce8b66dd99a9374a28c"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_HighShelf.uasset": {
+      "sha": "0d0be7217097204616f6a142e00355c03c9cd17fe55a3832b914b435c2f7ccab",
+      "contract": "7a4e28185d7c14e0dd0c07a54b268b49ec718a4a72157629ee2eee55ac7c92bc"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_Mannequin.uasset": {
+      "sha": "b21fdfe29b068f50cf42918bf1211a88a3bf890100d078addb7b870ab64e948a",
+      "contract": "fc9c4843095932062c45e04445089b830957e3fc165efc4cb6a1668ea38901b7"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_PatternBoard.uasset": {
+      "sha": "b1fc7adb641ff11a833bb2436af18f024fa2437c9a0c0070e4d9e0514e38d4ed",
+      "contract": "728ca817512899ad145705df35392009e448d7c68dbb9065a2b1d86a22dc7d43"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_Stool.uasset": {
+      "sha": "2e2b140f64b12799aad7d01c1647c8ff691733f24adba21e277ba115933e9bcb",
+      "contract": "4e9462e3bea8517a890f4f1e250249be93b9990831e9a3f74d781e793cd24cd0"
+    },
+    "WorldGeneration/TemperateHills/VillageTailorShop/Fixtures/SM_TailorShop_WallSconce.uasset": {
+      "sha": "aff3655c3f6a5f105b7299a5d7b7d1eebfae196c68c2adb5da2774a7e42672e5",
+      "contract": "08fe0da2a009dd9dcdac9dd71e58e0aa8adb7a275eb4af41516f81264ee36aac"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_CargoDoorLeft.uasset": {
+      "sha": "30de0b2a6dc5f386419108e3f822fb9a6dc8fce7f46bf8d1d6aa542880b9d4ea",
+      "contract": "6f395621f8e7176208b5ea3839aff7319de130993a6680997abd8bfed3668860"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_CargoDoorRight.uasset": {
+      "sha": "b6c4e56b4f52dbbca4a7cd4b4cc31b92acb2db860deb6284cb14083adda2911d",
+      "contract": "f3e89f2874a0117bdf742c05ca0ceef0b7023a929f4f51807e8ef8bee6be561c"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_CargoPalletStack.uasset": {
+      "sha": "00e9e1fc6ce3bd37227b1a847655cbcf8846e9b64ed7cf4d70d500cd7de70fcc",
+      "contract": "34082c4ef70233aa57367f28d91a0bef71095ef5e32c2863504f190d1c6bdd4d"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_CargoRack.uasset": {
+      "sha": "b14fe2666f5a3426e4a8a713fb433c9595f55bc9d65c8a528d8a6bf2a531cd04",
+      "contract": "e46b2c1657a0cbf0130a30a3568ef19a758ef1a8515cbd4b2157423e4e04ca30"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_FrontageAndHoist.uasset": {
+      "sha": "923179525988b5d3e9fadd829e1128375a7f83ae6be49fcad9d8aea976885476",
+      "contract": "7abc91c719161af497cd65269acb92884597156481ea45e0a825cd69ebfa3c9f"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_HandTruck.uasset": {
+      "sha": "3fc9e3a42c371704d1018e763944268c97df9a2fbbefc6faad70cee6bb09767f",
+      "contract": "a22c633c814d75641fd33f97c9d438f9035886134642bc24ba12a9a22aebabde"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_LedgerDeskSet.uasset": {
+      "sha": "b9d1e4b931e7b041100a23422907c1ab4daf1d633877e04bee80b3bb8b6dda34",
+      "contract": "77fb46198af6c283d97cc2572224866162bd2fd43e2cfdb2bb60bb9ba7e0a670"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_RuinedExtras.uasset": {
+      "sha": "db3ef1cb21ed3d0471aa88c01df7c8ede20aa6633186c4f4d8617dad4b9f6be9",
+      "contract": "d4d75d83ce707902fa39572fbdc8b072b358358188b52fef11bb167cd2dd8431"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Meshes/SM_Warehouse_SackBaleStack.uasset": {
+      "sha": "bd40212304a01c6552b3293e079fd28ef767dbc031330be7d295e82ed36c4001",
+      "contract": "7aa0d089f391f7f445a70943dc50f712840aa0e5f39922e2050737005ed37869"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_tmgpcg2fa_tier_2/StaticMeshes/SM_WarehouseQuixel_Barrel.uasset": {
+      "sha": "35f23e579294a3a08c559b430444da6af0a1b940543be84e699fbeef432ac782",
+      "contract": "87d6c108ea11272e1760e44844596867edc9a988cc9dc2516a9d7207fd96f781"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_vigiaeoga_tier_2/StaticMeshes/SM_WarehouseQuixel_Chest.uasset": {
+      "sha": "60a97f87a734e3303864da706b0b552c3ec23b2665bd8bbd0da24749eec02002",
+      "contract": "282f03ababa237cbf92523c79b6f7591fd7e5fa66d1448ac476e40311bd3ad21"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xchoej3_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateA.uasset": {
+      "sha": "e03ead6f4ab49c0c7e88632b9c03a7651d86dcae318ea661df1d80ca81b555ab",
+      "contract": "ecc9fb6ff320d4650d4e99027197b6a8fe9210988a3a5a2b81793e974c4f92a3"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xfygbcr_tier_2/StaticMeshes/SM_WarehouseQuixel_SackJute.uasset": {
+      "sha": "b39f921592be95271cf0a01bea2545838ce2e22c27e949a22ef83aaeb6d15e3e",
+      "contract": "a4bfda6fbab7522a061ec407b7fca5fd2402ccf88939033e93bf86b7083c129b"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/SM_xiwobcw_tier_2/StaticMeshes/SM_WarehouseQuixel_SackBurlap.uasset": {
+      "sha": "ae83a7e1e1150aecfc0cb79b4c655a1f59dadf3590abd0b873be3ae815168d21",
+      "contract": "31db2ff4968cc0023e4b973bd56e4dfab4f2923fb652c73548bebc9320503a81"
+    },
+    "WorldGeneration/TemperateHills/VillageWarehouse/Props/ukqoeiwbw_tier_2/StaticMeshes/SM_WarehouseQuixel_CrateB.uasset": {
+      "sha": "7129032e2e2d102ff0ea19f0c4cb16913ad82fbfc5cd59dcab3864db5b5848bd",
+      "contract": "235ec7e87635a3a8f6a8cec9f0f54573a4dc46f91b735f8cab1df44a5906def2"
+    }
+  },
+  "excludedLinks": []
+}

@@ -1,0 +1,790 @@
+{
+  "id": "MG03",
+  "inputs": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py",
+    "Tools/LMG201_MW19_Game_20261222/export_lmg201_drum_v2.py",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/DrumV2_MW19_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_BC.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_N_GL.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_ORM.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_BC.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_N_GL.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_ORM.png",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/LMG201Attachments.h",
+    "Source/FPSGAME/Weapons/LMG201WeaponAssets.h",
+    "Source/FPSGAME/Weapons/LMG201MW19Assets.h",
+    "Source/FPSGAME/Weapons/RailLockOffsets.inl",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/inputs.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/delivery.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/retired_restore.json",
+    "FData/ArtProduction/SourceAssets/Weapons/LMG201_MW19_GMod_20261222/Game_R1/SM_LMG201_LargeDrum_V2.fbx",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py"
+  ],
+  "retire": [],
+  "author": [
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py",
+    "Tools/LMG201_MW19_Game_20261222/export_lmg201_drum_v2.py",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/DrumV2_MW19_Master.blend",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_BC.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_N_GL.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_ORM.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_BC.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_N_GL.png",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_ORM.png",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp",
+    "Source/FPSGAME/Weapons/RailLockAssets.h",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h",
+    "Source/FPSGAME/Weapons/SecondaryShield.h",
+    "Source/FPSGAME/Weapons/LMG201Attachments.h",
+    "Source/FPSGAME/Weapons/LMG201WeaponAssets.h",
+    "Source/FPSGAME/Weapons/LMG201MW19Assets.h",
+    "Source/FPSGAME/Weapons/RailLockOffsets.inl",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/inputs.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/delivery.json",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/retired_restore.json"
+  ],
+  "reference_only": [
+    "FData/ArtProduction/SourceAssets/Weapons/LMG201_MW19_GMod_20261222/Game_R1/SM_LMG201_LargeDrum_V2.fbx"
+  ],
+  "sha256": {
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/geometry.py": "581619d5016950164ab439b6080e019d4a5bbbab9fdbcd416f6556bb914ba0c0",
+    "Tools/LMG201_MW19_Game_20261222/export_lmg201_drum_v2.py": "47935b782872cf0fcc00afb31ae1be71c8a9460a146debd88edf8f9248e347ff",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/DrumV2_MW19_Master.blend": "3b61c79bf10be39af61d213c78145e5131c4a495d2ee9dc3770f17704bc7f7ad",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_BC.png": "7d9d7c2b89b5805dc1a80a2bcfe29757a3b1b08d482a0605811bbfba571a0a2d",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_N_GL.png": "d31ebdfefc31be48e23c5ab9fa7528e084390b4e0c9bfb3c115d0d281052da5e",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set01_Polymer_ORM.png": "480fe7035b035c9ebb3213100bd0a04f9cb43f9aa50879c5901655d2e30ccccb",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_BC.png": "84eee05232b338721129a8ae37e7ef9b519c795b1019847bec4ce19d1907809a",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_N_GL.png": "1d97eaabb65afd66c61283ad7209a6d5bc2739933b1336b5089c9d534ffcee42",
+    "FData/ArtProduction/SourceAssets/Weapons/M4A1_MW19_20261217/Game_R6/DrumV2_MW19/Textures4K/T_DrumV2_Set02_SteelAmmo_ORM.png": "7d54138fd4d8887eb67eeb0ac34377dcef2bb1c8b38a1304afa5db3791e60248",
+    "Source/FPSGAME/Weapons/UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076",
+    "Source/FPSGAME/Weapons/RearGripStandardSRGI1.cpp": "49cda41c8a50572a7e83c7b25de68822bf91a9da1dc9c3cb8a42a44136325e18",
+    "Source/FPSGAME/Weapons/LMGBoxReloadTiming.h": "752836086351af5dcb556209c4205e1803547056b03c57202a31506b50e4eebb",
+    "Source/FPSGAME/Weapons/TacticalDeviceComponent.cpp": "2df5f137e975cb21cb7110f11360307aeaf384ef910fb7e88370e0ec113502f0",
+    "Source/FPSGAME/Weapons/RailLockAssets.h": "f2ac40f923076832f30d241ea2572344176b02352702aa56a8961c3631bde03c",
+    "Source/FPSGAME/Weapons/OwnedMachineGunPreload.cpp": "e5d1ce7ad08fed3ba6a725d15a693aecb5bd3f08aa4796d1ba199c5a4293b957",
+    "Source/FPSGAME/Weapons/LMGStabilityGrip.h": "6950639c43a42e45169319eacaae86638c34df735f2d38189469afc7d4a4b80b",
+    "Source/FPSGAME/Weapons/EOTech552Assets.h": "26cc8be60879fb27f7ee567723b054cbfa320860bce4532eba2434528f68dd29",
+    "Source/FPSGAME/Weapons/LPVO1to6XAssets.h": "a7215b2b31b80e7a442c6b1756826dc09b8360bfe93bd395c497aedc2da3c626",
+    "Source/FPSGAME/Weapons/ThermalScopeAssets.h": "b13326c956321bb5e39ae79e61b73a473b6ec9f05722e769bc65facc121e5fa4",
+    "Source/FPSGAME/Weapons/SecondaryShield.h": "b32061b42bfb0b4e1f082d3cc4fdb0d1a29fbbdb08c2bca68132ece9fdd3942f",
+    "Source/FPSGAME/Weapons/LMG201Attachments.h": "e3eeade7fbc56ef66292858f3f2da513fcd907e34db8e4b637ce95fb1e7983d6",
+    "Source/FPSGAME/Weapons/LMG201WeaponAssets.h": "107207c7aa1d771605675785f28922d9b1c707f5e9cbb61f71ad2088863c45a4",
+    "Source/FPSGAME/Weapons/LMG201MW19Assets.h": "3956e045291fa9be578e212436cfebe5abcec135bf5636cb9a4a177d00f4b87d",
+    "Source/FPSGAME/Weapons/RailLockOffsets.inl": "2df71653d85c2549bd6606402e71315d91ad7414a3035dcb4069be0e7527d20f",
+    "SourceAssets/ProductionMasters_20261228/SourceRetirement13/LMG.json": "63ef1e9e72844e1724eb17cc3a48b2906824098b9a544ae5ef44d58d0a38cec3",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/inputs.json": "aca94f03a341580d45b01df1fbaecbc1979555cfcd09bc73e1f263ecbeb314b9",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/delivery.json": "b9567f159bd4d282d5073a9eb2f729b547fe0f2a898ace3d15e28ec14940b722",
+    "SourceAssets/PKMLowpoly20260922/ArmHinge55/retired_restore.json": "581b06dadfb4ccbb538cd049a2e8b74d128da433783585ef9e68f06ab41be4e6",
+    "FData/ArtProduction/SourceAssets/Weapons/LMG201_MW19_GMod_20261222/Game_R1/SM_LMG201_LargeDrum_V2.fbx": "3c53930ce6c65784ab4f4e51e47acbaff4e83a55cdb40c8ad32733d9cd59ee4f",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py": "e769c1f424d51e96dfc7154da839cb12b6d51323d6350d66219f0a195469ed53",
+    "Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/mounts.py": "11367f12ce2035bca41fb51fdbfc4fd29617c1cfefb98799b170dcc878bd9cd6"
+  },
+  "command": "python -I -B Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/MG/rebuild.py MG03 NEW_JOB",
+  "result": {
+    "gun": "MG03",
+    "fit": {
+      "family": "ue_lmg201",
+      "host": "WPN_root",
+      "convention": "column vectors, double precision, row-major [R*S | T]",
+      "direct_UGR2_local_cm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.08
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          1.46
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.58
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_asset_cm_to_root": [
+        [
+          0.01,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.01,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.01,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bipod_upright_hinge_cm": [
+        0.08,
+        46.498,
+        -1.398
+      ],
+      "bipod_root_hinge": [
+        0.0008,
+        0.46498,
+        -0.01398
+      ],
+      "motion_bank": "/Game/Weapons/LMG201_MW19_R5",
+      "clips": [
+        "draw_first",
+        "idle",
+        "ads_in",
+        "aim_idle",
+        "fire_ads",
+        "ads_out",
+        "fire",
+        "inspect",
+        "draw",
+        "holster",
+        "reload_cloth",
+        "reload_cloth_empty",
+        "reload",
+        "reload_empty",
+        "reload_drum",
+        "reload_empty_drum",
+        "walk_loop",
+        "jog_loop",
+        "jog_out",
+        "sprint_in",
+        "sprint_loop",
+        "sprint_out",
+        "super_sprint_in",
+        "super_sprint_loop",
+        "super_sprint_out",
+        "bipod_in",
+        "bipod_out",
+        "melee_miss_01",
+        "melee_hit_01"
+      ],
+      "box_clock": {
+        "reload": {
+          "profile": "LMG201Cloth",
+          "samples": 481,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              0.96
+            ],
+            [
+              2.153,
+              2.06688,
+              0.96
+            ],
+            [
+              2.248,
+              2.117135,
+              0.098
+            ],
+            [
+              3.468,
+              2.236695,
+              0.098
+            ],
+            [
+              3.618,
+              2.313045,
+              0.92
+            ],
+            [
+              3.8,
+              2.480485,
+              0.92
+            ],
+            [
+              3.96,
+              2.615685,
+              0.77
+            ],
+            [
+              4.654,
+              3.150065,
+              0.77
+            ],
+            [
+              4.834,
+              3.301265,
+              0.91
+            ],
+            [
+              5.877,
+              4.250395,
+              0.91
+            ],
+            [
+              6.037,
+              4.399995,
+              0.96
+            ],
+            [
+              6.871,
+              5.200635,
+              0.96
+            ],
+            [
+              8.0,
+              6.233333,
+              0.8694
+            ]
+          ]
+        },
+        "reload_empty": {
+          "profile": "LMG201ClothEmpty",
+          "samples": 529,
+          "knots": [
+            [
+              0.0,
+              0.0,
+              0.96
+            ],
+            [
+              2.153,
+              2.06688,
+              0.96
+            ],
+            [
+              2.248,
+              2.117135,
+              0.098
+            ],
+            [
+              3.468,
+              2.236695,
+              0.098
+            ],
+            [
+              3.618,
+              2.313045,
+              0.92
+            ],
+            [
+              3.8,
+              2.480485,
+              0.92
+            ],
+            [
+              3.96,
+              2.615685,
+              0.77
+            ],
+            [
+              4.654,
+              3.150065,
+              0.77
+            ],
+            [
+              4.834,
+              3.301265,
+              0.91
+            ],
+            [
+              5.877,
+              4.250395,
+              0.91
+            ],
+            [
+              6.037,
+              4.399995,
+              0.96
+            ],
+            [
+              6.871,
+              5.200635,
+              0.96
+            ],
+            [
+              7.376,
+              5.695535,
+              1.0
+            ],
+            [
+              8.8,
+              7.1,
+              0.9726
+            ]
+          ]
+        }
+      },
+      "muzzle_parent_translation": [
+        0.0008,
+        0.6877,
+        0.0465
+      ],
+      "optic_bone": "WPN_root",
+      "tactical_primary_secondary": [
+        [
+          [
+            0.01,
+            0.0,
+            0.0,
+            0.0008
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.4205
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.0365
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            0.0008
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.4205
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.0365
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      ],
+      "tactical_devices": {
+        "1_RL": [
+          [
+            0.01,
+            0.0,
+            0.0,
+            -0.005299638999999999
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.12845999999999996
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            -0.03349800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "1_BL": [
+          [
+            0.01,
+            0.0,
+            0.0,
+            -0.004749639
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.13364999999999994
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            -0.03349800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "1_FL": [
+          [
+            0.01,
+            0.0,
+            0.0,
+            0.004250331
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.11347000000000002
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            -0.025506
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "1_SD": [
+          [
+            0.01,
+            0.0,
+            0.0,
+            -0.004749639
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.13364999999999994
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            -0.03349800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "2_RL": [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            0.006899638999999991
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.12845999999999996
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.10649800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "2_BL": [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            0.006349638999999992
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.13364999999999994
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.10649800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "2_FL": [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            -0.0026503310000000075
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.11347000000000002
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.098506
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "2_SD": [
+          [
+            -0.01,
+            0.0,
+            1.2246063538223773e-18,
+            0.006349638999999992
+          ],
+          [
+            0.0,
+            0.01,
+            0.0,
+            0.13364999999999994
+          ],
+          [
+            -1.2246063538223773e-18,
+            0.0,
+            -0.01,
+            0.10649800000000001
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "prior_A02": {
+        "batch": "Retirement-20261231-1701",
+        "already_excluded": 20,
+        "charge_this_batch": 0
+      },
+      "optic_local": {
+        "lpvo_1_6x": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0008
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            0.075
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.082
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prism_scope_2x": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0008
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.082
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "default": [
+          [
+            2.220446049250313e-18,
+            -0.01,
+            0.0,
+            0.0008
+          ],
+          [
+            0.01,
+            2.220446049250313e-18,
+            0.0,
+            0.035
+          ],
+          [
+            0.0,
+            0.0,
+            0.01,
+            0.082
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "fbx_arrays": {
+      "SM_LMG201_LargeDrum_V2.fbx": {
+        "count": 19,
+        "max_abs": 2.384185791015625e-07,
+        "nonzero": {
+          "geometry0/LayerElementTangent8/Tangents4": 1.7881393432617188e-07,
+          "geometry0/LayerElementTangent10/Tangents4": 1.7881393432617188e-07,
+          "geometry0/LayerElementBinormal9/Binormals4": 1.7881393432617188e-07,
+          "geometry0/LayerElementBinormal7/Binormals4": 2.384185791015625e-07
+        }
+      }
+    },
+    "drum": {
+      "verts": 29290,
+      "tris": 57972,
+      "slots": [
+        "Mat_DrumV2_PolymerHousing",
+        "Mat_DrumV2_SteelHardwareAndAmmo",
+        "Mat_DrumV2_SmokedGlass"
+      ],
+      "health": {
+        "open_edges": 0,
+        "non_manifold": 0,
+        "ngons": 0
+      },
+      "bl_min_cm": [
+        -6.03,
+        -2.486,
+        -11.034
+      ],
+      "bl_max_cm": [
+        6.013,
+        5.982,
+        6.909
+      ],
+      "size_cm": [
+        12.043,
+        8.468,
+        17.943
+      ],
+      "r6_full_min_cm": [
+        -6.021,
+        8.302,
+        -16.3
+      ],
+      "r6_full_max_cm": [
+        6.021,
+        16.77,
+        1.643
+      ],
+      "r6_cyl_ctr_cm": [
+        -0.0,
+        12.536,
+        -10.403
+      ],
+      "r6_tower_x_cm": [
+        -1.447,
+        1.447
+      ],
+      "r6_tower_y_cm": [
+        8.857,
+        15.763
+      ],
+      "r6_tower_z_max_cm": 1.643,
+      "trigger_guard_clearance_mm": 11.72,
+      "ejection_port_clearance_mm": 6.97,
+      "material_sources": {
+        "images": [
+          "T_DrumV2_Set01_Polymer_BC",
+          "T_DrumV2_Set01_Polymer_N_GL",
+          "T_DrumV2_Set01_Polymer_ORM",
+          "T_DrumV2_Set02_SteelAmmo_BC",
+          "T_DrumV2_Set02_SteelAmmo_N_GL",
+          "T_DrumV2_Set02_SteelAmmo_ORM"
+        ],
+        "linked_object": false,
+        "linked_mesh": false
+      }
+    }
+  },
+  "scope": "Offline author inputs only, no UE changes or visual acceptance."
+}

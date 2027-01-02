@@ -1,0 +1,17 @@
+{
+  "id": "PLR-FIT-R01",
+  "inputs": {
+    "SourceAssets/PantsCompatibility20261022/authored.json": "1a04afc523ce1cab43e317f2463d5beacbb831c3ec157c5dc7615ed045c818c3",
+    "recipe/shirt-source.z": "3f03e821bab5d1e24af2363fad756b22e3e624d0c517b56f30e663ea48852021"
+  },
+  "commonHash": "d5ef9c01a46c145503aea50487f46ebaf4a83855c98e7df745d903097bd35390",
+  "branches": [
+    "3dd5c3d06cac7e",
+    "40ff174f72c43f",
+    "5f9b1a461bdc10",
+    "635d8f2d95778d",
+    "bc16e68eb79491",
+    "default_48a7b45066cccc",
+    "f43e6e1ef77128"
+  ]
+}

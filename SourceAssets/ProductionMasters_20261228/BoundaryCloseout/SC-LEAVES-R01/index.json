@@ -1,0 +1,38 @@
+{
+  "id": "SC-LEAVES-R01",
+  "source": "UE 5.8 / Texture2D editable source BGRA8 / Delta 32 rows / Kraken 3",
+  "engine": "7e90b247290b741f1a2f295941345a9644421c16a5642c5e3ce91df1653ac6f3",
+  "reader": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d",
+  "codec": "19583c75b959df9f97c74f2c2997d4598010385ecd7e7fc40088f0e2afedb73a",
+  "textures": {
+    "T_Ground_Leaves_01_CA.uasset": {
+      "package": "/Game/WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_CA",
+      "relative": "WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_CA.uasset",
+      "physical": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_CA.uasset",
+      "sha256": "6b7662825a9bcfc238b7505945903c491a3087d4b593b838f384e0a42d0f23c7",
+      "delta": "25b081c119f61c831d66f90704f06b3e4c500c3703b6ca5331930e08e702a510",
+      "bgra": "a7b973be6133a16c2f2db26c3e0a545362e54686a8628c08a690a7f9b70c1038",
+      "srgb": true,
+      "frameExceptions": [
+        218,
+        219,
+        221,
+        223,
+        224,
+        229,
+        230
+      ]
+    },
+    "T_Ground_Leaves_01_NA.uasset": {
+      "package": "/Game/WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_NA",
+      "relative": "WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_NA.uasset",
+      "physical": "F:/FPSGAMEData/Content/WorldGeneration/TemperateHills/ForestRealism20261110/Textures/T_Ground_Leaves_01_NA.uasset",
+      "sha256": "4fc0daf314d20203ff98fc5234ff498c4249f6e514d4c06aa9d20477b9db093b",
+      "delta": "e3f00e67f2d554ff597faad6b1785e2e4b7c26b1d0c2cf2acf9a768173500f24",
+      "bgra": "425ea6dfa4b6c0c2b1b54cb5216246ec91ef09f80d7cacc11f84f56e5d25a022",
+      "srgb": false,
+      "frameExceptions": []
+    }
+  },
+  "command": "python -I -B -X utf8 Tools/AssetHygiene/SourceConsolidation/BoundaryCloseout/SC-LEAVES-R01/rebuild.py Work/LeafOutput --export"
+}

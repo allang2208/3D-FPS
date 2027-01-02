@@ -1,0 +1,10 @@
+{
+  "id": "NP-SMITH-R01",
+  "inputs": [
+    {
+      "path": "SourceAssets/VillageBlacksmithNPC20261118/FinishR2/BodyOutfit/outfit.json",
+      "sha256": "0215dcbfe54fce967734bc151314312c9631a6cd7fb4c189fed859061885e73c"
+    }
+  ],
+  "builder": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/NP-RESIDENT-R01/geometry.py"
+}

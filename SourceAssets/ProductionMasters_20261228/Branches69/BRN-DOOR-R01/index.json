@@ -1,0 +1,146 @@
+{
+  "id": "BRN-DOOR-R01",
+  "description": "五条门声均以现役剪辑母带为准。保留原始录音、署名、投石机及树篱迷宫借用，不推测早期剪辑参数。恢复时按现役 PCM 帧重建 WAV 与导入清单。",
+  "inputs": {
+    "SourceAssets/DoorAudio20261003/Masters/S_Door_Close.wav": "67b8a79a1a3a12df52ca9261061882d1745f16f12c1655b5145ba937b254e108",
+    "SourceAssets/DoorAudio20261003/Masters/S_Door_Iron.wav": "c279cbf896964e88540cea3e38a0fd7052612d2cc24951776ea9faacb20ef12e",
+    "SourceAssets/DoorAudio20261003/Masters/S_Door_LockedJiggle.wav": "b290877f424a1539366b04e7fc47aa5fffb62bb8b1e04b3c7b9c71374a6adeae",
+    "SourceAssets/DoorAudio20261003/Masters/S_Door_Open.wav": "76feeaaee7376d23fb753082f4cfbc2a0b9ad7f3805e5c95f4ef28079f3faac5",
+    "SourceAssets/DoorAudio20261003/Masters/S_Door_Unlock.wav": "01466ade8c4a81633904c621bc33d4df26ba17297998578a9987fc6b8611cfb5"
+  },
+  "bindings": {
+    "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Close": {
+      "sha256": "26c68b96fcc96483995c448e505aa2dd05d0a0b27e2f2b22a209ab993018ab79",
+      "bytes": 44917
+    },
+    "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Iron": {
+      "sha256": "27d1a9a1ad4b7e9f65a78cb89ed1ff91094ac91b0ca89fce8a572c6a0eef833d",
+      "bytes": 67246
+    },
+    "/Game/Audio/Interactions/DoorAudio20261004/S_Door_LockedJiggle": {
+      "sha256": "564a6cc2c1a732a686f8901c415d8369e173f1277823719237c5b6d2bfabf585",
+      "bytes": 55847
+    },
+    "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Open": {
+      "sha256": "bd0361c8e2b8b0c6a41c1a4d98812acd8aff9ee48bc53df5f242e554633f1dbb",
+      "bytes": 40388
+    },
+    "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Unlock": {
+      "sha256": "2806b99f97860890b5405910313fd151ffcd5f9f06519c3b6b3da56297034ff0",
+      "bytes": 30994
+    }
+  },
+  "consumers": {
+    "Project/Source/FPSGAME/Building/ColdSteelContactDoor.cpp": {
+      "S_Door_Iron": [
+        14
+      ]
+    },
+    "Project/Source/FPSGAME/Building/ColdSteelDoor.cpp": {
+      "S_Door_Close": [
+        38
+      ],
+      "S_Door_Open": [
+        37
+      ]
+    },
+    "Project/Source/FPSGAME/Building/ColdSteelKeyDoor.cpp": {
+      "S_Door_LockedJiggle": [
+        13
+      ],
+      "S_Door_Unlock": [
+        12
+      ]
+    },
+    "Project/Source/FPSGAME/Building/ColdSteelRevolvingDoor.cpp": {
+      "S_Door_Open": [
+        20
+      ]
+    },
+    "Project/Source/FPSGAME/Building/ColdSteelSlidingDoor.cpp": {
+      "S_Door_Close": [
+        26
+      ],
+      "S_Door_Open": [
+        25
+      ]
+    },
+    "Project/Source/FPSGAME/Building/ColdSteelWindow.cpp": {
+      "S_Door_Close": [
+        38
+      ],
+      "S_Door_Open": [
+        37
+      ]
+    },
+    "Project/Tools/WorldGeneration/HedgeMaze/CreakingWardrobe/compose_creaking_wardrobe_audio.py": {
+      "DoorAudio20261003": [
+        81,
+        83
+      ]
+    },
+    "Project/Tools/WorldGeneration/HighVillageDefense/author_trebuchet_audio.py": {
+      "DoorAudio20261003": [
+        13
+      ]
+    }
+  },
+  "runtimeTested": false,
+  "audio": [
+    {
+      "mode": "master",
+      "input": "SourceAssets/DoorAudio20261003/Masters/S_Door_Close.wav",
+      "master": "SourceAssets/DoorAudio20261003/Masters/S_Door_Close.wav",
+      "wave": "S_Door_Close.wav",
+      "package": "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Close",
+      "sha256": "67b8a79a1a3a12df52ca9261061882d1745f16f12c1655b5145ba937b254e108",
+      "settings": {
+        "factory": "SoundFactory"
+      }
+    },
+    {
+      "mode": "master",
+      "input": "SourceAssets/DoorAudio20261003/Masters/S_Door_Iron.wav",
+      "master": "SourceAssets/DoorAudio20261003/Masters/S_Door_Iron.wav",
+      "wave": "S_Door_Iron.wav",
+      "package": "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Iron",
+      "sha256": "c279cbf896964e88540cea3e38a0fd7052612d2cc24951776ea9faacb20ef12e",
+      "settings": {
+        "factory": "SoundFactory"
+      }
+    },
+    {
+      "mode": "master",
+      "input": "SourceAssets/DoorAudio20261003/Masters/S_Door_LockedJiggle.wav",
+      "master": "SourceAssets/DoorAudio20261003/Masters/S_Door_LockedJiggle.wav",
+      "wave": "S_Door_LockedJiggle.wav",
+      "package": "/Game/Audio/Interactions/DoorAudio20261004/S_Door_LockedJiggle",
+      "sha256": "b290877f424a1539366b04e7fc47aa5fffb62bb8b1e04b3c7b9c71374a6adeae",
+      "settings": {
+        "factory": "SoundFactory"
+      }
+    },
+    {
+      "mode": "master",
+      "input": "SourceAssets/DoorAudio20261003/Masters/S_Door_Open.wav",
+      "master": "SourceAssets/DoorAudio20261003/Masters/S_Door_Open.wav",
+      "wave": "S_Door_Open.wav",
+      "package": "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Open",
+      "sha256": "76feeaaee7376d23fb753082f4cfbc2a0b9ad7f3805e5c95f4ef28079f3faac5",
+      "settings": {
+        "factory": "SoundFactory"
+      }
+    },
+    {
+      "mode": "master",
+      "input": "SourceAssets/DoorAudio20261003/Masters/S_Door_Unlock.wav",
+      "master": "SourceAssets/DoorAudio20261003/Masters/S_Door_Unlock.wav",
+      "wave": "S_Door_Unlock.wav",
+      "package": "/Game/Audio/Interactions/DoorAudio20261004/S_Door_Unlock",
+      "sha256": "01466ade8c4a81633904c621bc33d4df26ba17297998578a9987fc6b8611cfb5",
+      "settings": {
+        "factory": "SoundFactory"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "LG-MG03-LOD-R01",
+  "stamp": "2027-01-02 16:40:34",
+  "version": "d53f082ed17807ed21cbba15b49e90b8dcaf023ea9be4ebfa6155ce1cb9735a0",
+  "source": "0f39091855f7f3abedf017d63dbd1baa6c8e4f45579c2c90554752632cef14d1",
+  "master": "f73633fcc0418e96b74805504b5446d6952833845491bb00189af747e08d3dc2",
+  "anchors": "8010c698325429ee04e8cc3da563579ec49adade89cb5c0a01a31f724da735e5",
+  "solver": "c3098ee4cb4fc242b84f064c88898e76e44bf58b0e1f693507f323c08cdbb5ed",
+  "model": {
+    "name": "SM_LMG201_balanced_reargrip",
+    "slotNames": [
+      "LMG20122_Interface",
+      "LMG20122_balanced_reargrip_1"
+    ],
+    "materialID": 1,
+    "uvLayers": 5,
+    "triangles": 133979,
+    "vertices": 145472,
+    "min": [
+      -1.5721445083618164,
+      -6.795594215393066,
+      -11.977912902832031
+    ],
+    "max": [
+      1.7482075691223145,
+      1.346831202507019,
+      0.6000000238418579
+    ],
+    "meshSource": "724d1596b271056854198f98b01f9afb5239362c23edccfb326e18719bc32443",
+    "files": {
+      "grip.meshzip": "1da3f17e514421a4238f6347cf29d5fbf51451787c9500f08a11cc190ead992b",
+      "SM_LMG201_balanced_reargrip.blend": "91af51342297230cc4bfaee113a8c5bd338d267eeb5b13d2c6feb12337b1c0cc",
+      "SM_LMG201_balanced_reargrip.fbx": "7cc69026adc2016cd81ba973aa7f608b609e930ee07509a9b5a5e7d9379162d4"
+    }
+  },
+  "ready": true,
+  "scope": "Isolated model array and exact compressed UE buffers, custom normals, 5 UV channels, original frame. FBX/Blend container metadata not compared."
+}

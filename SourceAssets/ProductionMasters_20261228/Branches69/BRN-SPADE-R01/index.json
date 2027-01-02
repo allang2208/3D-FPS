@@ -1,0 +1,81 @@
+{
+  "id": "BRN-SPADE-R01",
+  "branch": "spade",
+  "scope": "封存退出玩法的整套旧源，保留旧档兼容与必要共用输入。 双盘回读、隔离复建及正式复取，不改游戏包和数值。",
+  "inputs": {
+    "FData/Content/ColdSteelData/items.json": "f6c1cea6c197bde17d3bbbd0e671c3ce7e919bd3b4bb365011ba946ba5727834",
+    "Project/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp": "88366f4b61958d77d82f369fe51f536af0c406c0bdc35780e6d52b2f71049478",
+    "Project/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp": "01e5f1ec06d6fce83cfbd68da77f5a09f04b6764dd88bafbf059e0080ba0516d",
+    "FData/Content/ColdSteelData/tool-gunsmith.json": "cf159b394c4efae5ad46ffe5831f04269f8eba0079cc40e9b738a6166bb34115",
+    "FData/Content/ColdSteelData/production_tools.json": "c97170a9c8592106ea4e99205de067a0d1792de9f1a8160ded8ffc9ffed751b0",
+    "FData/Content/Items/ProductionTools/BattleAxe20260919/SM_BattleAxe.uasset": "3761d6ed1b4f45b6967e3132805ce20cc9e991e59043b335b352ff4cbb44df8c",
+    "FData/Content/Items/ProductionTools/GripMotion20260913/SK_Harvest_Axe.uasset": "7b64299203cffcbae6ce339630ac5c2edd65589f4c16ebe61c4a3197cfe21094",
+    "FData/Content/Items/ProductionTools/RusticPickaxe20260919/SM_RusticPickaxe.uasset": "fbda051aaf9d7fa2c4f3fef608f3433435c8d75a767af86d5046e1967d602eb1",
+    "FData/Content/Items/ProductionTools/RusticPickaxe20260919/SK_RusticPickaxe.uasset": "3808a5a23181a838bbbfd072920f3701a9dffc0c7168543f2c61f5ef35048731",
+    "FData/Content/Items/ProductionTools/FishingRod/SM_FC_BambooFishingRod.uasset": "f72888c0536eaae96eb8843cd285d80670110eb9ac73221e0fbeede60335c08c",
+    "FData/Content/ColdSteelData/ProductionTools/axe.png": "7cae53f617afbeebdc95a756ae46ab85b538e6fbdc2dc1c96012349f6551c950",
+    "FData/Content/ColdSteelData/ProductionTools/pickaxe.png": "23604e1d35bbb4855e81eeb0c6416074dc324ed1e86a77b45cd1e1a0eeaeb5f4",
+    "FData/Content/ColdSteelData/ProductionTools/pickaxe_upright.png": "e5d01abad21ec1d1e42b9aa52b2566d74247c8cc38365c77576513a3d49364b9",
+    "Project/SourceAssets/ProductionMasters_20261228/Branches69/BRN-SPADE-R01/Icons/icon_axe_raw.png": "3bbc58819fc4a915106919310ca7cdcf20f0603f9a8b4bc5e2734cf45fa9ae05",
+    "Project/SourceAssets/ProductionMasters_20261228/Branches69/BRN-SPADE-R01/Icons/icon_pickaxe_raw.png": "e278db7dcf2062d1a29bc25f9ba6eed629d52d6f414e3af200b472da86790cb8",
+    "Project/SourceAssets/BattleAxeReplace20260919/Fitted/BattleAxe_32000.fbx": "36cb8ee913bbbc8e2997770033983c4688c6e91a893bfec36cb7ee8d1084060b",
+    "Project/SourceAssets/RusticPickaxe20260919/Export/RusticPickaxe_World.fbx": "3b91ca9008fe9cd1e9298978c1cc408e9a572c0d5d85d5f6a2f34dcc57dcc9a6",
+    "Project/SourceAssets/BattleAxeReplace20260919/Input/Meshy_AI_Weathered_Battle_Axe_0918025738_texture_fbx/Meshy_AI_Weathered_Battle_Axe_0918025738_texture.png": "93b6ce1b96371c6da3524f5a39b90fdf5d3d7cbd13da4cc6ad253001fe3002fd",
+    "Project/SourceAssets/RusticPickaxe20260919/Textures/BaseColor.jpg": "9156ef447396480cee8d4215ce862cecf099e437087682dfc31e6dd24c35af12",
+    "FData/Content/MilitaryTrench/Assets/3D/Ind_Mine_Tool_Shovel_Old_01/Textures/T_Ind_Mine_Tool_Shovel_Old_01_B.uasset": "99021a2eb4da211de1f4a3aa02377ed448ef522dcd650a63def98348df9fa5e5",
+    "FData/Content/MilitaryTrench/Assets/3D/Ind_Mine_Tool_Shovel_Old_01/Textures/T_Ind_Mine_Tool_Shovel_Old_01_N.uasset": "21081f4127635ebadc269964bea0fe40ab2bf77f51332096d50f444b6383ad33",
+    "FData/Content/MilitaryTrench/Assets/3D/Ind_Mine_Tool_Shovel_Old_01/Textures/T_Ind_Mine_Tool_Shovel_Old_01_ORM.uasset": "e3f5fda6e88ff92437e62df8c32f5aca083bea97c87cef1774615e1b889bfcb3",
+    "FData/Content/MilitaryTrench/Assets/3D/Ind_Mine_Tool_Shovel_Old_01/StaticMeshes/SM_Ind_Mine_Tool_Shovel_Old_01.uasset": "1e5e8a5a0474ebd5514c6b251de9da643e1dd23ca76f02045db1ab774a590892"
+  },
+  "legacy": [
+    "tool_shovel",
+    "soil"
+  ],
+  "icons": [
+    "FData/Content/ColdSteelData/ProductionTools/axe.png",
+    "FData/Content/ColdSteelData/ProductionTools/pickaxe.png",
+    "FData/Content/ColdSteelData/ProductionTools/pickaxe_upright.png",
+    "Project/SourceAssets/ProductionMasters_20261228/Branches69/BRN-SPADE-R01/Icons/icon_axe_raw.png",
+    "Project/SourceAssets/ProductionMasters_20261228/Branches69/BRN-SPADE-R01/Icons/icon_pickaxe_raw.png"
+  ],
+  "readers": [
+    "Project/Source/FPSGAME/UI/ColdSteelProfileRuntime.cpp",
+    "Project/Source/FPSGAME/Multiplayer/ColdSteelPlayerProfileAdmission.cpp"
+  ],
+  "history": [
+    {
+      "path": "F:/FPSGAMEData/Content/Items/ProductionTools/ShovelGrip20261017",
+      "absent": true
+    },
+    {
+      "path": "F:/FPSGAMEData/Content/Items/ProductionTools/ShovelGrip20261017_backup_20261019",
+      "absent": true
+    },
+    {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/ProductionTools/shovel.png",
+      "absent": true
+    },
+    {
+      "path": "F:/FPSGAMEData/Content/ColdSteelData/ProductionTools/shovel.uasset",
+      "absent": true
+    },
+    {
+      "reference": "D:/FPS3D/FPSGAME/Docs/Production/shovel-two-hand-20261017.md",
+      "sha256": "2a899a1fd3780a1376e00eb146dce3ed5abb57832d64cddfba78ebaf2723707c",
+      "supersededBy": "-12-20 彻底移除铲子玩法与相关资产（`ShovelRemoval20261220`）**：按用户决策移除 `tool_shovel`（铁铲）与 `soil`（泥土）全套玩法、配置、贴图/网格/动作资产与 C++ 逻辑；F 盘 27 份专用资产（`ShovelGrip20261017/`、`ShovelGrip20261017_backup_20261019/`、`shovel.{png,uasset}`、`tool-gunsmith.json.bak-shovel`）与 5 份改前 JSON 备份均同盘可逆归档至 [F:/FPSGAMEData/trash/ShovelRemoval20261220/](F:/FPSGAMEData/trash/ShovelRemoval20261220/)（SHA-256 清单 [manifest.json](F:/FPSGAMEData/trash/ShovelRemoval20261220/manifest.json)）；D 盘 3 份专用源码（`ShovelEquipAuditCommandlet.{h,cpp}`、`FPSPlayerBodyToolGrip.cpp`）可逆归档至 [D:/FPS3D/FPSGAME/trash/ShovelRemoval20261220/](../../trash/ShovelRemoval20261220/)；同步清理 `production_tools.json`、`tool-gunsmith.json`、`items.json`、`tooltip-reference.json`、`electrified-tool-anchors.json`、`DefaultGame.ini` 及全套 C++ 挖土/回填/联机 `SoilRefill`/3P/UI 分支（完整保留爆炸弹坑地形变形与旧存档 `RemoveRetiredItems` 无损退役清理）。",
+      "authored": "Shovel_TwoHand9",
+      "archivePathsObserved": [
+        {
+          "path": "D:/FPS3D/FPSGAME/trash/ShovelRemoval20261220",
+          "found": false
+        },
+        {
+          "path": "F:/FPSGAMEData/trash/ShovelRemoval20261220",
+          "found": false
+        }
+      ]
+    }
+  ],
+  "retiredBy": "-12-20 彻底移除铲子玩法与相关资产（`ShovelRemoval20261220`）**：按用户决策移除 `tool_shovel`（铁铲）与 `soil`（泥土）全套玩法、配置、贴图/网格/动作资产与 C++ 逻辑；F 盘 27 份专用资产（`ShovelGrip20261017/`、`ShovelGrip20261017_backup_20261019/`、`shovel.{png,uasset}`、`tool-gunsmith.json.bak-shovel`）与 5 份改前 JSON 备份均同盘可逆归档至 [F:/FPSGAMEData/trash/ShovelRemoval20261220/](F:/FPSGAMEData/trash/ShovelRemoval20261220/)（SHA-256 清单 [manifest.json](F:/FPSGAMEData/trash/ShovelRemoval20261220/manifest.json)）；D 盘 3 份专用源码（`ShovelEquipAuditCommandlet.{h,cpp}`、`FPSPlayerBodyToolGrip.cpp`）可逆归档至 [D:/FPS3D/FPSGAME/trash/ShovelRemoval20261220/](../../trash/ShovelRemoval20261220/)；同步清理 `production_tools.json`、`tool-gunsmith.json`、`items.json`、`tooltip-reference.json`、`electrified-tool-anchors.json`、`DefaultGame.ini` 及全套 C++ 挖土/回填/联机 `SoilRefill`/3P/UI 分支（完整保留爆炸弹坑地形变形与旧存档 `RemoveRetiredItems` 无损退役清理）。",
+  "recoverySHA256": "5023049bb8febebebc09c34b82593152f7baf0b029575d418a144618179f1ffa"
+}

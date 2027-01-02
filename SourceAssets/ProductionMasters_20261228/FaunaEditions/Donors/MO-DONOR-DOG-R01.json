@@ -1,0 +1,64 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-DOG-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "感染犬制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "原始下载与纹理修订保留各自可写位置。原有多链接不改动，提取的贴图与网格已登记。",
+  "objects": {
+    "35afb1d743bedabaabe9c7fd8aae4b365618054ab1450eb4bc768333e9c1cc47": {
+      "owner": "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/SK_InfectedDog_MeshyV2.fbm/texture_0_emit.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/SK_InfectedDog_MeshyV2.fbm/texture_0_emit.png"
+      ]
+    },
+    "9540184440096e2fdda2c4742ed53d0347a0ff8f96bdb0092f1206c4cda42314": {
+      "owner": "Project/SourceAssets/InfectedDogMeshy20260924/Meshy/candidate01_quad50k/downloads/texture_0_normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/SK_InfectedDog_MeshyV2.fbm/normal.png",
+        "Project/SourceAssets/InfectedDogMeshy20260924/Meshy/candidate01_quad50k/downloads/texture_0_normal.png"
+      ]
+    },
+    "c2dcec930e05bbd421e08f7941113c48e15e3e6a9c69a4aa4ee7f2ad87a435be": {
+      "owner": "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/Textures/texture_0_metallic_roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/Textures/texture_0_metallic_roughness.png",
+        "Project/SourceAssets/InfectedDogMeshy20260924/LocalRig/Textures/texture_0_metallic_roughness.png"
+      ]
+    },
+    "cc2a3003ba73fb96a50a2f134eb23f0adc6447e4fba0b55f861de6d5995967de": {
+      "owner": "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/SK_InfectedDog_MeshyV2.fbm/texture_0.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/SK_InfectedDog_MeshyV2.fbm/texture_0.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/routes.json": "ac68f9541bb30b3c7433fdd43adb0c2a7776c92324fa193c939722973b514c56"
+  },
+  "imports": {
+    "Project/SourceAssets/InfectedDogMeshy20260924/CompletionV2/Textures/texture_0_metallic_roughness.png": [
+      "/Game/Monsters/InfectedDog/MeshyV2/Textures/T_InfectedDogMeshy_MetallicRoughness"
+    ],
+    "Project/SourceAssets/InfectedDogMeshy20260924/LocalRig/Textures/texture_0_metallic_roughness.png": [
+      "/Game/Monsters/InfectedDog/MeshyV2/Textures/T_InfectedDogMeshy_MetallicRoughness"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 4,
+  "consumer_paths": 6,
+  "matched_groups": 2,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-DOG-R01"
+}

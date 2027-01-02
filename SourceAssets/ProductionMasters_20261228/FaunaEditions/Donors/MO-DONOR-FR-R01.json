@@ -1,0 +1,178 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-FR-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "无面前台制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "不同制服槽位的平坦法线、原始贴图及输出路径可独立调节。缺少同名 FBX 的目录不得移除。",
+  "objects": {
+    "0324976825f66c8d9b37350a2a61c048f5fb15ed4696d501487f87f277d80396": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shoes_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shoes_BaseColor.png"
+      ]
+    },
+    "297eb18f508de67aad540436660dfca8df7cc1a190205a857baa5fa223b53abf": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0_metallic_roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0_metallic_roughness.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_texture_0_metallic_roughness.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_texture_0_metallic_roughness.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_texture_0_metallic_roughness.png"
+      ]
+    },
+    "3371d7d541a83d742ce94af465785101c42f9bbc0af46548aa36587ac7615dbe": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Badge_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Badge_BaseColor.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Badge_BaseColor.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Receptionist_Badge_BaseColor.png"
+      ]
+    },
+    "3f36bfb9257d84e72ef622804cd86599ac2d306c7ba9025a4ee6a1da0597f682": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Badge_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Badge_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shirt_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Suit_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Trim_Normal.png"
+      ]
+    },
+    "564d612bb818c5835162e75b5e76178a2b6aae2e728c9b4a798d1b452b94a04d": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Source_texture_0.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_texture_0.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_texture_0.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_texture_0.png"
+      ]
+    },
+    "998fb0ed1426518e3deae39421f55b3c9ec9a738acc2e2751875e7d419ece759": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Trim_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Trim_BaseColor.png"
+      ]
+    },
+    "bc8f58a9fc098e415a5ec2b25f1776e3095d7bbb7021b33a895fff815b9f273d": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Source_normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_normal.png"
+      ]
+    },
+    "c2a3a1adc1b0ef776af5291287148edd5e818a94e981cbe17e0cdb7e2a9b071a": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Shirt_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shirt_BaseColor.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Shirt_BaseColor.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Receptionist_Shirt_BaseColor.png"
+      ]
+    },
+    "ddd060ecf0ae972b98766aeaa71841319e7913f432790f5280bfa3bd120abe53": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Shoes_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shoes_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Shoes_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Receptionist_Shoes_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Receptionist_Shoes_Normal.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Receptionist_Shoes_Normal.png"
+      ]
+    },
+    "f1d17eb87b74d9b5057a28b704d1e8adf0f0b25fdd26ec5aeff8574674b18dc9": {
+      "owner": "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Suit_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Suit_BaseColor.png",
+        "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Suit_BaseColor.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/routes.json": "ac68f9541bb30b3c7433fdd43adb0c2a7776c92324fa193c939722973b514c56"
+  },
+  "imports": {
+    "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Receptionist_Shoes_Normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Receptionist_Shoes_Normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Source_normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Delivery/SK_FacelessReceptionist_V01.fbm/Source_texture_0.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Textures/Receptionist_Shoes_Normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Receptionist_Shoes_Normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/Textures/Source_texture_0_metallic_roughness.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0_metallic_roughness"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Receptionist_Shoes_Normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Receptionist_Shoes_Normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_texture_0.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V02/Textures/Source_texture_0_metallic_roughness.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0_metallic_roughness"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Receptionist_Shoes_Normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Receptionist_Shoes_Normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_texture_0.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V03/Textures/Source_texture_0_metallic_roughness.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0_metallic_roughness"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Receptionist_Shoes_Normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Receptionist_Shoes_Normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_normal.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_normal"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_texture_0.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0"
+    ],
+    "Project/SourceAssets/FacelessReceptionist20261007/V04/Textures/Source_texture_0_metallic_roughness.png": [
+      "/Game/Monsters/FacelessReceptionist/Textures/T_FR_Source_texture_0_metallic_roughness"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 10,
+  "consumer_paths": 33,
+  "matched_groups": 7,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-FR-R01"
+}

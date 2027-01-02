@@ -1,0 +1,14 @@
+{
+  "batch": "WeaponCloseout-20270101-0252",
+  "id": "OH02",
+  "definition": "ue_tactical_hatchet",
+  "source": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/OH02.json",
+  "pack": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH02/Author/job.json",
+  "recipe": "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py",
+  "sha256": "1ee3a186983761d48fa684d62eca16124bff83470f400d24ee62c089788dbd1f",
+  "result": "f6e87c33eb532d436f4fbfd97535faa1f9fbc2e12ac7c58d32963dfa68a868fb",
+  "inputs": "inputs-manifest.json",
+  "author_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/produce.py export NAME OH02",
+  "native": "FData/ArtProduction/SourceAssets/Weapons/WeaponEditions/OH02/Native/live.json",
+  "native_command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/native.py export NAME OH02"
+}

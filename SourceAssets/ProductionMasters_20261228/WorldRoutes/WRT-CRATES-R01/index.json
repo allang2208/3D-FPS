@@ -1,0 +1,424 @@
+{
+  "id": "WRT-CRATES-R01",
+  "inputs": {
+    "Project/SourceAssets/ChestRitual20260909/warehouse_chest_ritual_v8.glb": "2224bd5dce8f0a5b6cb8bb608dbaeea85c6070b4dae23d2f795cdba065faa812",
+    "FData/Content/Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset": "bb6111d68dcb9823e15deab1decabaa3f1798f9a2187e26f4d7ecfee48485717",
+    "Project/SourceAssets/ProductionMasters_20261228/WorldRoutes/WRT-CRATES-R01/author_tiers.py": "d09276537081594e876ad83c0007c45b3995d8105280cfdd245885021828c9d9",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T1_Wood_v2.uasset": "4ab01c62b4d7a16a4ce6f832ab673b3ec60735b0f0d81f34962367806a1b0cc0",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T2_StoneWood_v2.uasset": "e0696f0fbca45e3d20c3e3ef30be85591828b29f9965c000729bedb79db46486",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T3_Iron_v2.uasset": "8757011541b4bcba5d7148095696d760f5b6cf4e5f3eb09df75ad865ed3b285d",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2.uasset": "d9d087f3afd46d12d333cbd1f00c6e79458cb66b2774ff9cdb23976b8b2ae898",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2.uasset": "0655c89c10ab139e0b4b1a9a349d5f24f0e40f6086a68fd4551d794bdc05ce2c",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py": "1679a1b91a5bb689cb779f7c1b7dd68fe4b0e882c2e47e976b0bf7e648ffd0f6",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py": "e9ce43378595a86be21c0a746b1af824edef852b0a5c176930c00d7e158297c1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py": "07b560e1205aa2659098be372d2120c5576c6d5cf313ae98bd29197fa505ba0d"
+  },
+  "meshes": [
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T1_Wood_v2.uasset",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T2_StoneWood_v2.uasset",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T3_Iron_v2.uasset",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2.uasset",
+    "FData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2.uasset"
+  ],
+  "modules": [
+    "Project/Tools/AssetHygiene/SourceConsolidation/SettlementMaps/rebuild_scene.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FieldWorks/recover_mesh.py",
+    "Project/Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/blocks.py"
+  ],
+  "recipe": {
+    "palette": "FData/Content/Building/Voxels/Rounded/DA_VoxelBuildPalette.uasset",
+    "ritual": "Project/SourceAssets/ChestRitual20260909/warehouse_chest_ritual_v8.glb",
+    "ids": [
+      "warehouse_crate_wood",
+      "warehouse_crate_stonewood",
+      "warehouse_crate_iron",
+      "warehouse_crate_irongold",
+      "warehouse_crate_silvergem"
+    ],
+    "bindings": {
+      "warehouse_crate_wood": {
+        "mesh": "/Game/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T1_Wood_v2.SM_WarehouseCrate_T1_Wood_v2",
+        "grid": [
+          8,
+          6,
+          7
+        ],
+        "pivot_cm": [
+          0.0,
+          0.0,
+          -8.350000000000001
+        ]
+      },
+      "warehouse_crate_stonewood": {
+        "mesh": "/Game/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T2_StoneWood_v2.SM_WarehouseCrate_T2_StoneWood_v2",
+        "grid": [
+          8,
+          6,
+          7
+        ],
+        "pivot_cm": [
+          0.0,
+          0.0,
+          -8.350000000000001
+        ]
+      },
+      "warehouse_crate_iron": {
+        "mesh": "/Game/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T3_Iron_v2.SM_WarehouseCrate_T3_Iron_v2",
+        "grid": [
+          8,
+          6,
+          7
+        ],
+        "pivot_cm": [
+          0.0,
+          0.0,
+          -8.350000000000001
+        ]
+      },
+      "warehouse_crate_irongold": {
+        "mesh": "/Game/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2.SM_WarehouseCrate_T4_IronGold_v2",
+        "grid": [
+          8,
+          6,
+          7
+        ],
+        "pivot_cm": [
+          0.0,
+          0.0,
+          -8.350000000000001
+        ]
+      },
+      "warehouse_crate_silvergem": {
+        "mesh": "/Game/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2.SM_WarehouseCrate_T5_SilverGem_v2",
+        "grid": [
+          8,
+          6,
+          7
+        ],
+        "pivot_cm": [
+          0.0,
+          0.0,
+          -8.350000000000001
+        ]
+      }
+    },
+    "derive": "Project/SourceAssets/ProductionMasters_20261228/WorldRoutes/WRT-CRATES-R01/author_tiers.py",
+    "tiers": [
+      {
+        "id": "warehouse_crate_wood",
+        "fbx": "SM_WarehouseCrate_T1_Wood.fbx",
+        "streams": {
+          "Vertices": [
+            {
+              "count": 226803,
+              "sha256": "5760afa60d6c318b2686eb18fbe3f86907db09586616a4f0e81902e196dcce95"
+            }
+          ],
+          "PolygonVertexIndex": [
+            {
+              "count": 140022,
+              "sha256": "a25ac704377b79e3726170b01c8038d3e58474d7fef92898e158a39d5abc2884"
+            }
+          ],
+          "Normals": [
+            {
+              "count": 134910,
+              "sha256": "01314a87d179c6c241ac7526b02f884e94da04f64897204c8fe1baa9c292dc9e"
+            }
+          ],
+          "UV": [
+            {
+              "count": 167822,
+              "sha256": "ef8cf61c5c0a7cf260e06b3823789cc42df2a24a190f09b1f9553128ba4c6e79"
+            }
+          ],
+          "UVIndex": [
+            {
+              "count": 140022,
+              "sha256": "0dc431eac17fefc2bb46286c6d24b33b1cccb07ce422fdf73f1506787ef52698"
+            }
+          ],
+          "Materials": [
+            {
+              "count": 46674,
+              "sha256": "e9aca3e9953b8ae3a36572477e2692547bda3f127d15a6ca20c4540e0166a02b"
+            }
+          ]
+        },
+        "skeleton": "FData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T1_Wood.uasset",
+        "slots": {
+          "Gold_PBR": "Crate_WoodDark",
+          "White_Marble_PBR": "Crate_Wood",
+          "Navy_Velvet": "Crate_WoodDark",
+          "Interior_Magic_Blue": "Crate_WoodDark",
+          "Sapphire_PBR": "Crate_WoodDark",
+          "Brass_Frame": "Crate_WoodDark",
+          "Brass_Hardware": "Crate_IronDark",
+          "Ritual_Champagne": "Crate_WoodDark",
+          "Ritual_Gunmetal": "Crate_Wood",
+          "Ritual_Engraving": "Crate_IronDark",
+          "Brass_Strap": "Crate_WoodDark"
+        }
+      },
+      {
+        "id": "warehouse_crate_stonewood",
+        "fbx": "SM_WarehouseCrate_T2_StoneWood.fbx",
+        "streams": {
+          "Vertices": [
+            {
+              "count": 226803,
+              "sha256": "5760afa60d6c318b2686eb18fbe3f86907db09586616a4f0e81902e196dcce95"
+            }
+          ],
+          "PolygonVertexIndex": [
+            {
+              "count": 140022,
+              "sha256": "a25ac704377b79e3726170b01c8038d3e58474d7fef92898e158a39d5abc2884"
+            }
+          ],
+          "Normals": [
+            {
+              "count": 134910,
+              "sha256": "01314a87d179c6c241ac7526b02f884e94da04f64897204c8fe1baa9c292dc9e"
+            }
+          ],
+          "UV": [
+            {
+              "count": 167822,
+              "sha256": "ef8cf61c5c0a7cf260e06b3823789cc42df2a24a190f09b1f9553128ba4c6e79"
+            }
+          ],
+          "UVIndex": [
+            {
+              "count": 140022,
+              "sha256": "0dc431eac17fefc2bb46286c6d24b33b1cccb07ce422fdf73f1506787ef52698"
+            }
+          ],
+          "Materials": [
+            {
+              "count": 46674,
+              "sha256": "d71f4d85fec9b52d303eebdcc74930881fdda01cba8431537c9faed234081e7a"
+            }
+          ]
+        },
+        "skeleton": "FData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T2_StoneWood.uasset",
+        "slots": {
+          "Gold_PBR": "Crate_Stone",
+          "White_Marble_PBR": "Crate_Wood",
+          "Navy_Velvet": "Crate_WoodDark",
+          "Interior_Magic_Blue": "Crate_WoodDark",
+          "Sapphire_PBR": "Crate_IronDark",
+          "Brass_Frame": "Crate_Stone",
+          "Brass_Hardware": "Crate_Iron",
+          "Ritual_Champagne": "Crate_Stone",
+          "Ritual_Gunmetal": "Crate_Stone",
+          "Ritual_Engraving": "Crate_IronDark",
+          "Brass_Strap": "Crate_Stone"
+        }
+      },
+      {
+        "id": "warehouse_crate_iron",
+        "fbx": "SM_WarehouseCrate_T3_Iron.fbx",
+        "streams": {
+          "Vertices": [
+            {
+              "count": 226803,
+              "sha256": "5760afa60d6c318b2686eb18fbe3f86907db09586616a4f0e81902e196dcce95"
+            }
+          ],
+          "PolygonVertexIndex": [
+            {
+              "count": 140022,
+              "sha256": "a25ac704377b79e3726170b01c8038d3e58474d7fef92898e158a39d5abc2884"
+            }
+          ],
+          "Normals": [
+            {
+              "count": 134910,
+              "sha256": "01314a87d179c6c241ac7526b02f884e94da04f64897204c8fe1baa9c292dc9e"
+            }
+          ],
+          "UV": [
+            {
+              "count": 167822,
+              "sha256": "ef8cf61c5c0a7cf260e06b3823789cc42df2a24a190f09b1f9553128ba4c6e79"
+            }
+          ],
+          "UVIndex": [
+            {
+              "count": 140022,
+              "sha256": "0dc431eac17fefc2bb46286c6d24b33b1cccb07ce422fdf73f1506787ef52698"
+            }
+          ],
+          "Materials": [
+            {
+              "count": 46674,
+              "sha256": "985018a7e7d27c034740127772d2d1c7b6aa6cfb52f477591c9033cfda2d5b7e"
+            }
+          ]
+        },
+        "skeleton": "FData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T3_Iron.uasset",
+        "slots": {
+          "Gold_PBR": "Crate_IronDark",
+          "White_Marble_PBR": "Crate_Iron",
+          "Navy_Velvet": "Crate_IronDark",
+          "Interior_Magic_Blue": "Crate_IronDark",
+          "Sapphire_PBR": "Crate_IronDark",
+          "Brass_Frame": "Crate_Iron",
+          "Brass_Hardware": "Crate_IronDark",
+          "Ritual_Champagne": "Crate_Iron",
+          "Ritual_Gunmetal": "Crate_IronDark",
+          "Ritual_Engraving": "Crate_IronDark",
+          "Brass_Strap": "Crate_Iron"
+        }
+      },
+      {
+        "id": "warehouse_crate_irongold",
+        "fbx": "SM_WarehouseCrate_T4_IronGold.fbx",
+        "streams": {
+          "Vertices": [
+            {
+              "count": 226803,
+              "sha256": "5760afa60d6c318b2686eb18fbe3f86907db09586616a4f0e81902e196dcce95"
+            }
+          ],
+          "PolygonVertexIndex": [
+            {
+              "count": 140022,
+              "sha256": "a25ac704377b79e3726170b01c8038d3e58474d7fef92898e158a39d5abc2884"
+            }
+          ],
+          "Normals": [
+            {
+              "count": 134910,
+              "sha256": "01314a87d179c6c241ac7526b02f884e94da04f64897204c8fe1baa9c292dc9e"
+            }
+          ],
+          "UV": [
+            {
+              "count": 167822,
+              "sha256": "ef8cf61c5c0a7cf260e06b3823789cc42df2a24a190f09b1f9553128ba4c6e79"
+            }
+          ],
+          "UVIndex": [
+            {
+              "count": 140022,
+              "sha256": "0dc431eac17fefc2bb46286c6d24b33b1cccb07ce422fdf73f1506787ef52698"
+            }
+          ],
+          "Materials": [
+            {
+              "count": 46674,
+              "sha256": "68135eded5ae3f88fce8bc739e3a72dc5690b133b6e184c9fe122630a75d32b1"
+            }
+          ]
+        },
+        "skeleton": "FData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T4_IronGold.uasset",
+        "slots": {
+          "Gold_PBR": "Crate_Gold",
+          "White_Marble_PBR": "Crate_Iron",
+          "Navy_Velvet": "Crate_IronDark",
+          "Interior_Magic_Blue": "Crate_IronDark",
+          "Sapphire_PBR": "Crate_IronDark",
+          "Brass_Frame": "Crate_Gold",
+          "Brass_Hardware": "Crate_Gold",
+          "Ritual_Champagne": "Crate_Gold",
+          "Ritual_Gunmetal": "Crate_IronDark",
+          "Ritual_Engraving": "Crate_Gold",
+          "Brass_Strap": "Crate_Gold"
+        }
+      },
+      {
+        "id": "warehouse_crate_silvergem",
+        "fbx": "SM_WarehouseCrate_T5_SilverGem.fbx",
+        "streams": {
+          "Vertices": [
+            {
+              "count": 226803,
+              "sha256": "5760afa60d6c318b2686eb18fbe3f86907db09586616a4f0e81902e196dcce95"
+            }
+          ],
+          "PolygonVertexIndex": [
+            {
+              "count": 140022,
+              "sha256": "a25ac704377b79e3726170b01c8038d3e58474d7fef92898e158a39d5abc2884"
+            }
+          ],
+          "Normals": [
+            {
+              "count": 134910,
+              "sha256": "01314a87d179c6c241ac7526b02f884e94da04f64897204c8fe1baa9c292dc9e"
+            }
+          ],
+          "UV": [
+            {
+              "count": 167822,
+              "sha256": "ef8cf61c5c0a7cf260e06b3823789cc42df2a24a190f09b1f9553128ba4c6e79"
+            }
+          ],
+          "UVIndex": [
+            {
+              "count": 140022,
+              "sha256": "0dc431eac17fefc2bb46286c6d24b33b1cccb07ce422fdf73f1506787ef52698"
+            }
+          ],
+          "Materials": [
+            {
+              "count": 46674,
+              "sha256": "ac3282b18cbc324376b998936708aa87ef0e33b28e28b24ab0ba85bff636c458"
+            }
+          ]
+        },
+        "skeleton": "FData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T5_SilverGem.uasset",
+        "slots": {
+          "Gold_PBR": "Crate_Gold",
+          "White_Marble_PBR": "Crate_Silver",
+          "Navy_Velvet": "Crate_IronDark",
+          "Interior_Magic_Blue": "Crate_IronDark",
+          "Sapphire_PBR": "Crate_Gem",
+          "Brass_Frame": "Crate_Gold",
+          "Brass_Hardware": "Crate_Gold",
+          "Ritual_Champagne": "Crate_Gold",
+          "Ritual_Gunmetal": "Crate_Silver",
+          "Ritual_Engraving": "Crate_Gold",
+          "Brass_Strap": "Crate_Gold"
+        }
+      }
+    ]
+  },
+  "live": {
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T1_Wood_v2.uasset": "4ab01c62b4d7a16a4ce6f832ab673b3ec60735b0f0d81f34962367806a1b0cc0",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T2_StoneWood_v2.uasset": "e0696f0fbca45e3d20c3e3ef30be85591828b29f9965c000729bedb79db46486",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T3_Iron_v2.uasset": "8757011541b4bcba5d7148095696d760f5b6cf4e5f3eb09df75ad865ed3b285d",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2.uasset": "d9d087f3afd46d12d333cbd1f00c6e79458cb66b2774ff9cdb23976b8b2ae898",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2.uasset": "0655c89c10ab139e0b4b1a9a349d5f24f0e40f6086a68fd4551d794bdc05ce2c",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gem.uasset": "b4b5d8da3efaecfddf7d4e96f1fa6fed9839ad844f12577cbb1fd420a700055a",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.uasset": "da680338181fccaa96ec1f48e98e567e6df5f9a64e6e31b83feec4dd5e6e8564",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Iron.uasset": "c978f985e01d4abc95e7a5e69483778593d3e6f9040c53486a80b8842734db46",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_IronDark.uasset": "b79c7abcba0e8bf3e4e7eead218882202437a715c5d7755182a507863b4960ea",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Silver.uasset": "e331803536a77760ec2ac00ecc0613650261a7d0b0315452aead318fe04d3dc8",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Stone.uasset": "a52b2c08da38982f2706132e86487ce42ab84281f1cb3a2bd7f2c9fae540f4a8",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Wood.uasset": "db171014961602b78b334fa8f3f48e106bdcf5ee58c2e519e10e3c84cea37a27",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Materials/M_Crate_WoodDark.uasset": "715e1abd3f952fb5980fb3a22fdabd5e4b3a450f3ff0acf03e71a6c487b96665",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T1_Wood.uasset": "b3f4f54e59476ccda687b675c332a3544b4f9f7bd915edd9a6daf8c381cd0043",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T2_StoneWood.uasset": "15b100f2d64b14a22f1ae866032cf1445a7e79182f9afed2289092b492cb194a",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T3_Iron.uasset": "d3e6bc608ce3d46e2ebc6473a14a1c73164aad3c48ffb3cb397919c30b8ed22f",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T4_IronGold.uasset": "3f0d6eb2f23b4a96a7137c2ed4d64b7fd8eb42f3d0d5b9df9a37522869d9fb1e",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Skeletal/SK_WarehouseCrate_T5_SilverGem.uasset": "2c052332bff8849f5746951059017030ad52b4eb8a8a8924179388c385456501",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Gold_Normal.uasset": "4b11ec97fe18fa6f88ab4322a802fcc9a771ad66cce28fb4f7cf62e87f88d79b",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Gold_Surface.uasset": "b1b30fc2be2d49b1b31a8317fabd5563847ecd33ccdfd8bdfd7812190455bb0a",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Iron_Normal.uasset": "f69132fb90e5365ae759ca5a429220aa71923436afefec42ce29575d9419b76e",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Iron_Surface.uasset": "07960a44c7a5ce2a0b25856edc22eef8d6b7c8f88e20dfe48dd5d5a982ccefef",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Silver_Normal.uasset": "31537e5682e99cbe0f9034c34f34d1d3d025a68b04c72dfe0731788f30f2ebef",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Silver_Surface.uasset": "a46f8bf3d896f5e8b2a9fd8bca81285a1fb60a2957e64fdefabd50775b7199b4",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Stone_Normal.uasset": "2520ea2707fcae5ee29105709c7040329d5526e5a2c97cad3840e56cb27e9bcf",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Stone_Surface.uasset": "18ed343128c878d590e57ca4aa0341c8f72b79b1ef002061cc799509eb1ff066",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Wood_Normal.uasset": "b18f86fa303853b3b34c01bedcd6e009796a3d52006a4b80d6da9550cf117e63",
+    "F:/FPSGAMEData/Content/Props/WarehouseCrateTiers20260924/Textures/T_Crate_Wood_Surface.uasset": "978c4de44a776c66fe62bfafe6b790762674f931ac2584be9e68454a32005ded"
+  },
+  "sourceClip": "/Game/ColdSteelUI/Warehouse20260909/RitualV8/warehouse_chest_rigid/SkeletalMeshes/warehouse_chest_rigid_Skeleton.warehouse_chest_rigid_Skeleton"
+}

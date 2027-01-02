@@ -1,0 +1,274 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-COURT-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "庭院领主共享副本与场景入口",
+  "scope": "对照既有 Court 唯一对象，去除实体重复计数。保留有效场景版本，以共享几何和材质制作独立副本。",
+  "reason": "同一网格、动作或音源按实际分支分别取用。保护索引、同卷只读对象以及不同阶段的 Ready 工程，不将场景或动作直接硬链接。",
+  "objects": {
+    "0422ec614be677e45f34bd3a02955556228cdee0b2a5892db02f454c6a60eec5": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_StoneCheck.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_StoneCheck.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/V24_StoneCheck.npz"
+      ]
+    },
+    "088f65046a6caeea7d4979a5e5d1d2a690187aef0d09ec7a85fe214207de83a8": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/RigSource.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/RigSource.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/RigSource.blend"
+      ]
+    },
+    "09e7d6a9803b9d231a01259d811f517223009d18a63d2c12051ba079d7eba3e9": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Change.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Change.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/Change.npz"
+      ]
+    },
+    "0a638cbbbc37cc460fde15d9a12a705b1d221901612b471073ec04c0563e320e": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V11_20261220/Study/stitched.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V11_20261220/Study/stitched.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V11_20261220/Study/surface.npz"
+      ]
+    },
+    "1778e16cd7bdb1394961fc9aed49e6b2c548c75ca80e0aa8984da57bcb2b04dd": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_StoneCast.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_StoneCast.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/V24_StoneCast.npz"
+      ]
+    },
+    "26d785cbfd38baa4beb31327ac09a7dde7b2222d4a980e26e6de2ff9a7418b3e": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_Hold.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Hold.npy"
+      ]
+    },
+    "3705407f70ff19c35063d33ea1b9488926a1752074b7ee26cebfaf7768054628": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/SocketRig.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/SocketRig.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/Unbound.blend"
+      ]
+    },
+    "3e295f569ee6efcf5da0d878c46e195290597d85f83bd4011f3f6d3548dd6077": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Backswing_V10_20261221/Master/Slash.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Backswing_V10_20261221/Master/Slash.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Sweep_V6_20261221/Final/Master/Slash.npy"
+      ]
+    },
+    "4ad1b044021b61d6aedcea4efb45243f3e3fb4e9dcc8139df83c726a2e241102": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Impact_V42_20261222/Raw/armour_straps_fs805470.wav",
+      "kind": "wave",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Impact_V42_20261222/Raw/armour_straps_fs805470.wav",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/Combat_V3_20261220/Original/armour_straps_fs805470.wav"
+      ]
+    },
+    "4b90383ceab8fe312705de443b223fa2a0963ba6155fd97f41321687dec18f7c": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_RightCast.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_RightCast.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/RightCast.blend"
+      ]
+    },
+    "6885732b3eaa3c105af3ca168533c54dc5afed1f15f003face40ef29aa3360c8": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V10_20261220/Study/poses.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V10_20261220/Study/poses.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V11_20261220/Study/poses.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V7_20261220/Study/poses.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V8_20261220/Study/poses.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V9_20261220/Study/poses.npz"
+      ]
+    },
+    "6ab34f5dc9f289b6eb3829e80254336d89b041423f873fedcb6554c1cacba0ec": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Impact_V42_20261222/Raw/chainmail_metal_fs740037.wav",
+      "kind": "wave",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Impact_V42_20261222/Raw/chainmail_metal_fs740037.wav",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/Combat_V3_20261220/Original/chainmail_metal_fs740037.wav"
+      ]
+    },
+    "6f0a4d083e40bf388d1ea066f9c3867619790b3b02a5f2bf37247611b71aedde": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Arms_V4_20261221/Master/Stun.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Arms_V4_20261221/Master/Stun.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Stun.npy"
+      ]
+    },
+    "7bfe83741bb5e3e38973069fa85df3586df8d3f68977fe58d9476defaba721a2": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Onyx_Normal.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Onyx_Normal.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Vesper_Normal.png"
+      ]
+    },
+    "7f680984e2715b6aca10616079403e19f9ec5f9a93bc0646df27f0307ee33e1e": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Hold.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V25_Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pursuit_V46_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Reversal_V35_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/TenBeats_V41_20261222/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/TombSlam_V45_20261222/Master/Hold.npy"
+      ]
+    },
+    "80631aae50d78c930abd56d48d28471fbeeff7510b9a07c82b260610ddc2452a": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_Hold.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V24_Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/Hold.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/V24_Hold.npy"
+      ]
+    },
+    "84f9c492d5e81f30b934526a522b1ad77a48132904bdf6efb70b5cc50c2ef32c": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Ready.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Forehand_V38_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pursuit_V46_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Reversal_V35_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/TenBeats_V41_20261222/Master/Ready.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/TombSlam_V45_20261222/Master/Ready.blend"
+      ]
+    },
+    "859cbba94bf389428c0741c7ec525126595af67f9284f80d6d3b0a31d9f30eb6": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Onyx_ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Onyx_ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/ShadowWidow/RigRobe_V2_20261220/Maps/Vesper_ORM.png"
+      ]
+    },
+    "936640910b9af60afb7623746af3a780141fdb838c3fc1edd5cc75cfd0244519": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/RestSource.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/RestSource.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/RestSource.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/Change.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/RestSource.npz"
+      ]
+    },
+    "99509521581e6d6c622b04239da5022ba4cc811fe5d9235f199ff47cef1a2aae": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/V21_Unloaded.blend",
+      "kind": "blend",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Master/V21_Unloaded.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/Unloaded.blend",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/Unloaded.blend"
+      ]
+    },
+    "ad8bd0acbece5b4f9a430a47259d4a586b13b225cb4cbb24649427fc8db5fae3": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V25_StoneCheck.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V25_StoneCheck.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/StoneCheck.npz"
+      ]
+    },
+    "b720dc6031835e7e075c85c5d924fd40e2c3f99f0547a13dd1368c8bc68d43e4": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pullback_V12_20261221/Master/Reach.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pullback_V12_20261221/Master/Reach.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Reach_V9_20261221/Master/Reach.npy"
+      ]
+    },
+    "c8c3ab19c934b26861409a488eb675cf985b0bf809295adfa6cec9031351dd79": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Inputs/unbound.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/ClothCatch_V26_20261222/Inputs/unbound.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/unbound.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/unbound.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/unbound.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/unbound.npz"
+      ]
+    },
+    "e7efc947e87307438ef6001a28aac0e385fb8677608cbe50341c8442dca778ef": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pursuit_V46_20261222/Master/V18.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Pursuit_V46_20261222/Master/V18.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Leap.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/Leap.npy"
+      ]
+    },
+    "ecd152bde0b16f264125176df4d9c306ff8a307d14de91f8c938f1273a3cb26d": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V25_StoneCast.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Flail_V29_20261222/Master/V25_StoneCast.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/StoneDrag_V25_20261222/Master/StoneCast.npz"
+      ]
+    },
+    "f0cbfb21d14cf2834ea1aa1e39847ba24111035e4da91b1aa05e90a143ac9fde": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Arms_V4_20261221/Master/Death.npy",
+      "kind": "npy",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Arms_V4_20261221/Master/Death.npy",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Death.npy"
+      ]
+    },
+    "f21485fefcfcbf16d4c95e2e28965deec13baf51372e4d76f5dc66f31d267e99": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/Change.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Study19.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Unbound_V19_20261221/Master/Change.npz"
+      ]
+    },
+    "fda0cbd459e5da3aaa222741201772b39d9da118a8f7fb9026f1511d0aae3803": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_Change.npz",
+      "kind": "npz",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/Relief_V21_20261221/Master/V20_Change.npz",
+        "FData/ArtProduction/SourceAssets/Monsters/ObeliskCourtLords/Loadbearer/RightCast_V20_20261221/Master/Change.npz"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/SourceAssets/ProductionMasters_20261228/Shared/Family20261229/Court/catalog.json": "879041e92b8a62803528353628aa797dc2dbb2edb86613750dc0521c55489b45",
+    "Project/Tools/AssetHygiene/SourceConsolidation/family_source.py": "3b4ce7ffda093694bb49aa5ab80dca6863ef917d1862cdf8c88d9a98860636b5"
+  },
+  "imports": {},
+  "source_matches": [],
+  "distinct_input_count": 28,
+  "consumer_paths": 78,
+  "matched_groups": 28,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-COURT-R01"
+}

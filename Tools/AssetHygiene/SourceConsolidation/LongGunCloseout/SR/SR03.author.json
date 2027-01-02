@@ -1,0 +1,471 @@
+{
+  "job": "Published02SR03",
+  "root": "Work/LongGunCloseout-20270101/SR/",
+  "stock": {
+    "SM_M24_ReceiverStock_Native": {
+      "topology": {
+        "name": "SM_M24_ReceiverStock_Native",
+        "file": "SM_M24_ReceiverStock_Native.bin",
+        "slots": [
+          "M24_NewReceiverMetal",
+          "MI_SSS26M_Weathered"
+        ],
+        "vertices": 11534,
+        "triangles": 22230,
+        "uv_sets": 2,
+        "bbox_min_cm": [
+          -2.503,
+          -28.963,
+          -2.361
+        ],
+        "bbox_max_cm": [
+          2.503,
+          36.248,
+          14.418
+        ]
+      },
+      "rebuilt": "0cff581a03562cdd7176994aa5e569dfa6499ae22fefb242b0fb7d4a36e728f3",
+      "reference": "0cff581a03562cdd7176994aa5e569dfa6499ae22fefb242b0fb7d4a36e728f3",
+      "max_delta": {
+        "points": 0.0,
+        "faces": 0.0,
+        "normals": 0.0,
+        "uv": 0.0,
+        "uv1": 0.0,
+        "slots": 0.0
+      }
+    },
+    "SM_M24_ReceiverStock_Advanced": {
+      "topology": {
+        "name": "SM_M24_ReceiverStock_Advanced",
+        "file": "SM_M24_ReceiverStock_Advanced.bin",
+        "slots": [
+          "M24_NewReceiverMetal",
+          "MI_SSS26M_Weathered"
+        ],
+        "vertices": 18493,
+        "triangles": 32718,
+        "uv_sets": 2,
+        "bbox_min_cm": [
+          -2.576,
+          -13.883,
+          -2.361
+        ],
+        "bbox_max_cm": [
+          2.577,
+          36.248,
+          14.418
+        ]
+      },
+      "rebuilt": "a7d9103136839edff865db731e5d32ca9fe336deada14870721a12ac06bcba76",
+      "reference": "a7d9103136839edff865db731e5d32ca9fe336deada14870721a12ac06bcba76",
+      "max_delta": {
+        "points": 0.0,
+        "faces": 0.0,
+        "normals": 0.0,
+        "uv": 0.0,
+        "uv1": 0.0,
+        "slots": 0.0
+      }
+    }
+  },
+  "export": {
+    "fbx": {
+      "SM_M24_m24_advanced_action_LOD0.fbx": {
+        "reference": "cd76217de06113570ace73d0ccd8fef12aa25ea25ceb8cd0ee2b6c474581937b",
+        "rebuilt": "d9ee4b04aeb404ac65c5e06ff9ccd1c85ae93dbcb610f9abac43738d3beae81e",
+        "arrays": 11,
+        "tangent_max_abs": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        }
+      },
+      "SM_M24_m24_advanced_action_LOD1.fbx": {
+        "reference": "6609a4b5dc632bc884c26f5716fc9080ad8498a4794411ae2f6139853ebc53ad",
+        "rebuilt": "0930197d50a06173b3767a2857292133ff84eba3f64137e97e2ef653ea867dd1",
+        "arrays": 11,
+        "tangent_max_abs": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        }
+      },
+      "SM_M24_m24_advanced_action_LOD2.fbx": {
+        "reference": "874a4546a63387952ba1ffd0171e77cd79c8893b903d23abe27cf19510849968",
+        "rebuilt": "4da796766374560e8afed6cfa4528d8361b758b6610a9cb7703e6f717ec406bc",
+        "arrays": 11,
+        "tangent_max_abs": {}
+      },
+      "SM_M24_m24_advanced_action_LOD3.fbx": {
+        "reference": "dc2f9f96c0fa2bc20b589b61e1965f35cfd5864523a4fea99ab9055943a1734e",
+        "rebuilt": "c1a8bd0c638b2fb1ef457926f828f9f2765fe3ef626ca9cd0071faeaa28afee3",
+        "arrays": 11,
+        "tangent_max_abs": {}
+      },
+      "SM_M24_AdvancedFront_ForIndependentGrip_LOD0.fbx": {
+        "reference": "fb5362573e6dd34b79c23c41274131db9fd13a03f0ada6c165dc62898a6f2cf6",
+        "rebuilt": "230cf3393840c01c5bf7e63fbd33f7066c0af9f9bcb1dd44df670ac18d6aa051",
+        "arrays": 11,
+        "tangent_max_abs": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        }
+      },
+      "SM_M24_AdvancedFront_ForIndependentGrip_LOD1.fbx": {
+        "reference": "330ad174efe50b204e156ae910cffb8751cb92f6a4584a1b33218d948c5ccfd3",
+        "rebuilt": "6a1f9d78163fff0e0632241eda3a7003d3bce50fb5c0989f56ec34ccfebc9873",
+        "arrays": 11,
+        "tangent_max_abs": {
+          "/Objects/Geometry/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+          "/Objects/Geometry/LayerElementTangent/Tangents": 1.7881393432617188e-07
+        }
+      },
+      "SM_M24_AdvancedFront_ForIndependentGrip_LOD2.fbx": {
+        "reference": "7f36a7bcfa509230995f783f587ae2cce804c78b9bf7251f6b8634d1f1b79783",
+        "rebuilt": "8c9ef7d773ddf8f278c2272926f1a391124677d2dbf9084c6b54e385fd02a573",
+        "arrays": 11,
+        "tangent_max_abs": {}
+      },
+      "SM_M24_AdvancedFront_ForIndependentGrip_LOD3.fbx": {
+        "reference": "ec93dccdc6da43e0fa5f9d7135fabbf2a207e798e4cceb46b526eccc30925716",
+        "rebuilt": "4a6f06fe0342c24b513ab6dc53cd5c2fd2ab5ab01a1734b05e500f1e048105b6",
+        "arrays": 11,
+        "tangent_max_abs": {}
+      }
+    },
+    "bindings": "6d5f9a22103f61526504aa112b1006d023808ff330f0de61963ec7dc6413152b",
+    "clip_roles": 50,
+    "mounts": {
+      "frame": "M24 source cm before M24Attachments::Mount",
+      "bipod": {
+        "advanced": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.08
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            -7.0020000000000024
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            5.537999999999999
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "native": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.08
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            1.4979999999999976
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            5.718
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "sniper_zhiming": [
+        [
+          2.220446049250313e-16,
+          1.0,
+          0.0,
+          7.5391e-06
+        ],
+        [
+          -1.0,
+          2.220446049250313e-16,
+          -0.0,
+          -85.1073599625
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0,
+          11.3910347223
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "upgraded_brakes_and_suppressors": [
+        [
+          2.220446049250313e-16,
+          1.0,
+          0.0,
+          7.5391e-06
+        ],
+        [
+          -1.0,
+          2.220446049250313e-16,
+          -0.0,
+          -86.0273599625
+        ],
+        [
+          -0.0,
+          0.0,
+          1.0,
+          11.3910347223
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "optics": {
+        "holographic": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -20.957387
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.2900465
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "panoramic_red_dot": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -19.5708895
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.232988
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "prism_scope_2x": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -19.5708895
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.357988
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "lpvo_1_6x": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -22.5708895
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.482988
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "eoth_holographic": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -17.200763
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.482988
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "kv_scope_4x": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -19.419969
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.476488
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "thermal_scope": [
+          [
+            2.220446049250313e-16,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            2.220446049250313e-16,
+            -0.0,
+            -19.5708895
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0,
+            14.482988
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "optic_transforms": "d6f4dd3af3193a73dea28c2119cd5ad78def60fceaf4f37a30de334b66c12259"
+  },
+  "stock_input_hashes": {
+    "fit.json": "a5632fcde5333394498a341bfdc6d2aa80db7862204e3bd507a25167f0863b01",
+    "lmg201_v3_common.py": "cc8e961ef8250cf9177e15d12361a3233e219903690f7f7630833efffce6edb6",
+    "lmg201_v3_mikk.py": "a7e40bbfdc0d55f1f2410ba66475d8731efd3c9d7fe51cf4b24c3f78f584d767",
+    "lmg201_v3_uv_packer.py": "06c553eaf48fe91c2222615e68dfe635b7297ef7bbe029bfed8d606032fee251",
+    "nest.py": "063e7107038d52c1281a8f6174f0c0efeb9ea31922f7f0c5590ea623f0f07255",
+    "SM_M24_ReceiverStock_Advanced.npz": "81e483a9f6f5f6b328625caf34cd329ed548e5967c0f034834a32b4034f0cb16",
+    "SM_M24_ReceiverStock_Native.npz": "13229aa5a48c1693d2df2accf1e3d23e1bad6887a0faa7d63dc4a599936b71e2",
+    "SSS26M_Production_HiLo_Master.blend": "248b654432b616982e8e5dc971ac367630e3edb476b2e4edc19eb84cc100d821",
+    "step3_assemble_4_sniper_bins.py": "6f7e8ff9f8f9fccc4ac8c2b5193759f1cf7524ee99aec4bd0f12083ab283e07d",
+    "stock.py": "5c98d15111c4cc8dffa248b499b688a36e258cca93b261b36082346392f2fbf5"
+  },
+  "model_input_hashes": {
+    "export_esr24m_fbx.py": "5186f77b4a9371133d4cc4ec9944e41dd031f83843ef098c2f6474392ed7c81d",
+    "M24_ESR24M_BakedGameMaster.blend": "4961ffc19f487994a02ee719143b30e365ee49ae0c348fdff14405381fa056f1",
+    "models.py": "c580e05343ba0420c6141cddb2395010417a1189b190daffae2a1cb6cc28ab9b"
+  },
+  "binding_input_hashes": {
+    "M24AttachmentCoordinates.h": "29405c00db834c5910f6b1a4e43580bf4ff59bd713ccfe8ddbda2120ec8e1260",
+    "M24Attachments.cpp": "86c6c8e5fe1801b63cdf1e29b2f77addb9dd6a722bac07e1da50a1ea01c72cf7",
+    "M24OpticCoordinates.h": "d6f4dd3af3193a73dea28c2119cd5ad78def60fceaf4f37a30de334b66c12259",
+    "m24_contacts.py": "61bc0f2dc88c6294e04d273dbc0192207ab447a4e350fe6e90ce5d96add730c4",
+    "mounts.py": "f3091867fe3accafc2b3546393c0bdb0589bf5669decd2e3cc655f79db8dbd8a",
+    "project_m24_poses.json": "7f114b34c15df212190d4c8d68c253691c90bf4bad3dda678c2084e7f27c39f5",
+    "r2_solved_poses.json": "c6575871532797543555187e79f31465c86558e333af1052f46af2d940db4a7c",
+    "tracks_manifest.json": "4a90f6e713b93cafcc6b3e855d29ddbf9232305fb644eb5a22a2e849be1f2bf4",
+    "ue_import_receipt.json": "45c9b8256a88109171ee70c27d05e4a940c2da741ea96982ecd7a4f6e48b1a40",
+    "UnifiedBipod201Assets.h": "c9ab51c0adc57f4d3ea6e5f81be0ce1c75d0e8cdfd17cce393a4508b7e9a1076"
+  },
+  "tools": {
+    "rebuild.py": "4a339b3cefc5004f13ac8da2f1fe0f56f8fabc422f26f85fffeb2f0d448cc632",
+    "stock.py": "5c98d15111c4cc8dffa248b499b688a36e258cca93b261b36082346392f2fbf5",
+    "models.py": "c580e05343ba0420c6141cddb2395010417a1189b190daffae2a1cb6cc28ab9b",
+    "mounts.py": "f3091867fe3accafc2b3546393c0bdb0589bf5669decd2e3cc655f79db8dbd8a",
+    "optics.py": "a343fa95ee02952b73e1a39fcd0bb4bfa6f04028c5cd880444e776d815c04945"
+  },
+  "command": "python -B -I -X utf8 Tools/AssetHygiene/SourceConsolidation/LongGunCloseout/SR/rebuild.py SR03 <fresh_name>",
+  "runtime_tested": false,
+  "scope": "Author geometry, contact mapping and placement only. No UE imports or historical deletion."
+}

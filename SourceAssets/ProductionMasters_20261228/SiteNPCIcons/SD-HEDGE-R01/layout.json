@@ -1,0 +1,18 @@
+{
+  "level.umap": {
+    "source": "Content/GameMaps/Design/L_HedgeMaze_Subject.umap",
+    "sha256": "f7b58ba2c01fc3cbf410b34b70b70841109a6ed916179ebbf0976b413ea9ec56"
+  },
+  "generator.cpp": {
+    "source": "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+    "sha256": "aca6c8d7eddf44b655886ef3f829256dc9d4a92c3f057a9026736e241070261a"
+  },
+  "scene_layout.py": {
+    "source": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-HEDGE-R01/scene_layout.py",
+    "sha256": "d6be65a68aa481e806bdd0db5ea6ac094876ff3d9fb4a6f1744e63362d7b518e"
+  },
+  "formats.py": {
+    "source": "Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py",
+    "sha256": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f"
+  }
+}

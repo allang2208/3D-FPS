@@ -1,0 +1,17 @@
+{
+  "id": "SD-STATUE-R01",
+  "base": "2027-01-01 正式入口与已发布修订 · 地牢神像 · D:/FPS3D/FPSGAME/SourceAssets/DungeonStatueSet20260922",
+  "scope": "各神像造型与地牢、教堂复用关系，排除位面集市。逐分支登记现役输入、消费者与恢复方式，隔离复建并从正式入口复取。仅双盘核对后的退役件可清退。",
+  "locations": [
+    "D:/FPS3D/FPSGAME/SourceAssets/DungeonStatueSet20260922"
+  ],
+  "recipes": [
+    "recipe.json"
+  ],
+  "entries": [
+    "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-STATUE-R01/regenerate.py official Work/SD-STATUE-R01-Statue"
+  ],
+  "producer": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-STATUE-R01/README.md",
+  "reuse": "五件扫描来源的版权、OBJ 与图集、下载原包、变换参数、导出产物和 UE 正式使用各有用途。Diana 属独立制作源。无模型改版、版本替换或退役。",
+  "evidence": "Tools/AssetHygiene/SourceConsolidation/SiteNPCIcons/SD-STATUE-R01/stage-official.json"
+}

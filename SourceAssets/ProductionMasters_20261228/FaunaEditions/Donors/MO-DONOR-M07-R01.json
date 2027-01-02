@@ -1,0 +1,720 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-M07-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "盲眼祈求者 M07制作贴图与提取副本",
+  "scope": "按 FBX、原图与实际作者引用逐件核定同内容贴图。保留再导入及独立分支，仅清退可独立复建且无调用的冗余提取副本。",
+  "reason": "M07 的 V06 至 V13、显示网格及布料宿主均由 COPY 非嵌入模式写出贴图，保留每次输出的独立可写地址。区域矩阵从共用对象按名生成。",
+  "objects": {
+    "01903f10eddc6b3f5676823e1a985453878124d06c45cb3c68a187e59f88f1c5": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/regions/source_regions_original_v06.npz",
+      "kind": "npz",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/regions/source_regions_original_v06.npz",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/regions/source_regions_original_v07.npz",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/regions/source_regions_original_v08.npz"
+      ]
+    },
+    "29819e1a19317b7da07ab42711e93961cb11115083cc732dcd7618fb51a96639": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Normal.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Normal.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Normal.png"
+      ]
+    },
+    "2ba94f889c19eb6e9563f9f0217108583b3fb3c6d784ce429005dcb0a7371b96": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_BaseColor.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_BaseColor.png"
+      ]
+    },
+    "7cce6010eedfb90348ec8aad65c82dae940767194a2e240ac710ec8a94751a6f": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/Textures/M07_roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/Textures/M07_roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_roughness.png"
+      ]
+    },
+    "81c86d985279c448b23bce8cb6ec2cb9ce089d3216b09a73a2cbb077660c0378": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_basecolor_source.jpg",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_basecolor_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_basecolor_source.jpg"
+      ]
+    },
+    "c7dad52bb314efe2071d9f35ca3d62f9b8f3569fae27782b03d0c0899ce11a71": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Roughness.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Roughness.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Roughness.png"
+      ]
+    },
+    "ed0d8e6ac28b2b592882c19beff295da70c01871fd47225d34d004d3070fa5e0": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Metallic.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Metallic.png"
+      ]
+    },
+    "f03006ecefcc740105540b7f87ad4b99f1c03b3d53546596db013707ed55eead": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_normal_source.jpg",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_normal_source.jpg",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_normal_source.jpg"
+      ]
+    },
+    "fe91191dc080f8fc37279cc9801ba7179e00ccbd16f194e69687f3e601faf97b": {
+      "owner": "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_metallic.png",
+      "kind": "image",
+      "targets": [
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_metallic.png",
+        "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_metallic.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/BlindSupplicantM07/author_original_surfaces_v06.py": "ba3ee22594750022e2a56601481eff11e2a8ab783a0f88ae9cea9cf3693e3b24",
+    "Project/Tools/BlindSupplicantM07/author_original_surfaces_v07.py": "01bc1235b31d90e5e58cdf5e40502413ed347b8f48c580f4b064fbf1b7ebacef",
+    "Project/Tools/BlindSupplicantM07/author_original_surfaces_v08.py": "28aacdb7e4a2e91b72dcedfdec70f92e4168a05ec6acd31e260bfe715655e51e"
+  },
+  "imports": {
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ArmSweepV16/Skin/SK_M07_Display_ArmSweepV16.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/BodyMotionV18/Proxy/SK_M07_Display_BodyMotionV18.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/LegJointsV17/Skin/SK_M07_Display_LegJointsV17.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/MembraneSkinV35/SK_M07_Display_MembraneSkinV35.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_ClothBuildSource_OriginalV11.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryHandsV11/SK_M07_Display_OriginalV11.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_ClothBuildSource_OriginalV06.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV06/SK_M07_Display_OriginalV06.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/gills/Textures/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_ClothBuildSource_OriginalV07.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV07/SK_M07_Display_OriginalV07.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_ClothBuildSource_OriginalV08.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV08/SK_M07_Display_OriginalV08.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_ClothBuildSource_OriginalV09.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV09/SK_M07_Display_OriginalV09.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_ClothBuildSource_OriginalV13.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/RecoveryOriginalV13/SK_M07_Display_OriginalV13.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/ShoulderClothV38/SK_M07_Display_ShoulderV38.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/Textures/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_basecolor_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_BaseColor",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_base"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Metallic",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_metal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_normal_source.jpg": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Normal",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_BaseColor.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_BaseColor"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Metallic.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Metallic"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Normal.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Normal"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_OriginalGills_V07_Roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalGills_V07_Roughness"
+    ],
+    "Project/SourceAssets/BlindSupplicantM07Meshy20261001/WitchClothV36/SK_M07_Display_ClothV36.fbm/M07_roughness.png": [
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_OriginalBody_V07_Roughness",
+      "/Game/Monsters/BlindSupplicantM07/Textures/T_M07_rough"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 9,
+  "consumer_paths": 143,
+  "matched_groups": 5,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-M07-R01"
+}

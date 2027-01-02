@@ -1,0 +1,27 @@
+{
+  "id": "MO-UNKNOWN-HUMANOID-R01",
+  "batch": "ArcanaRetirement-20270101-1345",
+  "name": "未知人形制作入口",
+  "scope": "运行时角色与装备复用、远近战和施法。沿用现役模型、骨架、材质、动作及攻击表现，按实际生产入口复建取回，记录共享与缺项。",
+  "base": "unknown_humanoid / UnknownHumanoid / ArcanaRetirement-20270101-1345",
+  "group": "Monster",
+  "producer": "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/branch.py",
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/README.md": "e1d6fc16f61fdd13ec5af4828845836f69fffe0ae69ebde24238b211b31bfa7d",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/branch.py": "36ec867798d032804b3f08259e5698b55906e4be9a128726c71a78d1d66ecbcd",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/capture.py": "fd020e8521905a4718382821eecea9c056c77886df6017cb57e87bf6ec6e8df1",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/compose.py": "e81cb3153ea4435ad9391142902a2d2507c79fb844e571b78a76ee9d03bfd4bc",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/extract.py": "652728fe09d0a140d3645e520718b7f7298b9d1fa1af41028d967794d726b889",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/formats.py": "6452d50cbcb4e86911ded1499a6cc4f32582c8bef97fded06a1cd6e02824832f",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/native.py": "2eb2c90f8d09eb9519ddee2928a6290b8b31c42b4e874a2a645fee8f13fbd6f2",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/Monster/routes.json": "ac68f9541bb30b3c7433fdd43adb0c2a7776c92324fa193c939722973b514c56",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py": "7c998f181214fc9454bdf67b6a1f32bfb19270dcec9d0acadf8cede41eda4267"
+  },
+  "payload": "cb2a94d68102c25285a58b5b8afafadd19afa82321ad5b38d708ee89d25991e0",
+  "inputs": "ed5efdefe6012189379c31748a0939662856fd41f8edf84f2921e27fd6c95590",
+  "records": 27,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-UNKNOWN-HUMANOID-R01",
+  "live_resources": "Retained source and runtime assets remain at their existing locations. Use the producer to export the full working set.",
+  "archive_revision": "FaunaCloseout-20270101-1638",
+  "prior_edition": "b154351f68b373d59dee89be71a8ee013144c3aa19ee6c8a168d275753280e55"
+}

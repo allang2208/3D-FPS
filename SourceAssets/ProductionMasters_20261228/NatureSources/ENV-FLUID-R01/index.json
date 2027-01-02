@@ -1,0 +1,23 @@
+{
+  "id": "ENV-FLUID-R01",
+  "version": "R01",
+  "entry": "SourceAssets/ProductionMasters_20261228/NatureSources/ENV-FLUID-R01/rebuild.py",
+  "entrySHA256": "7296fb9c1e1a082e20ec94b1def0f4620fd5ab15533a5f127740931fc3cc90a3",
+  "inputs": {
+    "Fire/bake-manifest.json": "1673a19bd2671075ce0600eee5585adcf1c9973d679c4d66cae5b15b3d0c2395",
+    "Liquid/bake-manifest.json": "e082c54e7085b192605a4ba6d326d61466d9ecd75a74d8d81ca86595c3d7aca7",
+    "Fire/Mantaflow_fire.blend": "56ca3e9ce33294069fa0a9e3995c29d97930939a579678152f491c5e461ff521",
+    "Liquid/Mantaflow_liquid.blend": "8d571054bc8f6998301b1e4bdc01726a50105876fa00ab339e49c52d62606356",
+    "Liquid/LiquidDrop.abc": "e4e78f622aad92f1f54032bd64a42996f34f7453f7177f715e119a0dcc4c354f"
+  },
+  "proof": "Tools/AssetHygiene/SourceConsolidation/NatureSources/ENV-FLUID-R01/detail.json",
+  "sharedCode": {},
+  "runtimeChanged": false,
+  "sequence": "ebe5d1135e9c8bd1daa0f79fb9b90f656c1c06e27acbd0c7f5dea9d3eb7de265",
+  "source": "SourceAssets/FluidFoundation20260923",
+  "interaction": "SourceAssets/FluidInteractions20260924/assets-saved.json",
+  "author": "Tools/Fluids/author_foundation_ue.py",
+  "privateReceipts": "UEAuthoring/Saved/FoundationAuthoring",
+  "fireFrames": 72,
+  "liquidFrames": 48
+}

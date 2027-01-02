@@ -1,0 +1,1817 @@
+{
+  "id": "FW-MATERIAL-R01",
+  "initial": {
+    "meshes": {
+      "/Game/Building/ArcaneWorkbenchV6_20261107/Meshes/SM_ArcaneWorkbench_V6.SM_ArcaneWorkbench_V6": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "Rune_inlay___energized_recessed_copper",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Rune_inlay_energized_recessed_copper.M_EW_Rune_inlay_energized_recessed_copper"
+          },
+          {
+            "index": 1,
+            "slot": "PROJECT___Oiled_long-grain_timber",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_PROJECT_Oiled_long_grain_timber.M_EW_PROJECT_Oiled_long_grain_timber"
+          },
+          {
+            "index": 2,
+            "slot": "PROJECT___Dark_forged_steel_with_local_oxidation",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_PROJECT_Dark_forged_steel_with_local_oxidation.M_EW_PROJECT_Dark_forged_steel_with_local_oxidation"
+          },
+          {
+            "index": 3,
+            "slot": "PROJECT___Normandy_scanned_stone",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_PROJECT_Normandy_scanned_stone.M_EW_PROJECT_Normandy_scanned_stone"
+          },
+          {
+            "index": 4,
+            "slot": "PROJECT___carved_stone_work_surface",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_PROJECT_carved_stone_work_surface.M_EW_PROJECT_carved_stone_work_surface"
+          },
+          {
+            "index": 5,
+            "slot": "Bronze___aged_machined_fittings",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Bronze_aged_machined_fittings.M_EW_Bronze_aged_machined_fittings"
+          },
+          {
+            "index": 6,
+            "slot": "Crystal___optical_quartz",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Crystal_optical_quartz.M_EW_Crystal_optical_quartz"
+          },
+          {
+            "index": 7,
+            "slot": "Crystal___restrained_luminous_inner_core",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Crystal_restrained_luminous_inner_core.M_EW_Crystal_restrained_luminous_inner_core"
+          },
+          {
+            "index": 8,
+            "slot": "Steel___worn_machined_contact_faces",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Steel_worn_machined_contact_faces.M_EW_Steel_worn_machined_contact_faces"
+          },
+          {
+            "index": 9,
+            "slot": "Lens___optical_glass",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Lens_optical_glass.M_EW_Lens_optical_glass"
+          },
+          {
+            "index": 10,
+            "slot": "Book_paper___layered_cut_edges_with_normal",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Book_paper_layered_cut_edges_with_normal.M_EW_Book_paper_layered_cut_edges_with_normal"
+          },
+          {
+            "index": 11,
+            "slot": "Book_leather___oxblood_PBR_with_micrograin_normal",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Book_leather_oxblood_PBR_with_micrograin_normal.M_EW_Book_leather_oxblood_PBR_with_micrograin_normal"
+          },
+          {
+            "index": 12,
+            "slot": "Book_tooling___recessed_dark_leather",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Book_tooling_recessed_dark_leather.M_EW_Book_tooling_recessed_dark_leather"
+          },
+          {
+            "index": 13,
+            "slot": "Book_headbands___waxed_linen_thread",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Book_headbands_waxed_linen_thread.M_EW_Book_headbands_waxed_linen_thread"
+          },
+          {
+            "index": 14,
+            "slot": "Book_leather___brown_PBR_with_micrograin_normal",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Book_leather_brown_PBR_with_micrograin_normal.M_EW_Book_leather_brown_PBR_with_micrograin_normal"
+          },
+          {
+            "index": 15,
+            "slot": "Glass___aged_transparent_bottle",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Glass_aged_transparent_bottle.M_EW_Glass_aged_transparent_bottle"
+          },
+          {
+            "index": 16,
+            "slot": "Reagent___dark_amber_tincture",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Reagent_dark_amber_tincture.M_EW_Reagent_dark_amber_tincture"
+          },
+          {
+            "index": 17,
+            "slot": "Drawing_A___runic_array___diagram_parchment",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Drawing_A_runic_array_diagram_parchment.M_EW_Drawing_A_runic_array_diagram_parchment"
+          },
+          {
+            "index": 18,
+            "slot": "Hemp___natural_braided_fibre",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Hemp_natural_braided_fibre.M_EW_Hemp_natural_braided_fibre"
+          },
+          {
+            "index": 19,
+            "slot": "Clips___aged_dark_brass",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Clips_aged_dark_brass.M_EW_Clips_aged_dark_brass"
+          },
+          {
+            "index": 20,
+            "slot": "Drawing_B___aether_core___diagram_parchment",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Drawing_B_aether_core_diagram_parchment.M_EW_Drawing_B_aether_core_diagram_parchment"
+          },
+          {
+            "index": 21,
+            "slot": "Drawing_C___focus_study___diagram_parchment",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Drawing_C_focus_study_diagram_parchment.M_EW_Drawing_C_focus_study_diagram_parchment"
+          },
+          {
+            "index": 22,
+            "slot": "Crevices___charcoal",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Crevices_charcoal.M_EW_Crevices_charcoal"
+          },
+          {
+            "index": 23,
+            "slot": "Parchment___paper_edges",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Parchment_paper_edges.M_EW_Parchment_paper_edges"
+          },
+          {
+            "index": 24,
+            "slot": "Leather___dark_worn_binding",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Leather_dark_worn_binding.M_EW_Leather_dark_worn_binding"
+          },
+          {
+            "index": 25,
+            "slot": "Quartz___uncharged_mineral",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Quartz_uncharged_mineral.M_EW_Quartz_uncharged_mineral"
+          },
+          {
+            "index": 26,
+            "slot": "Linen___unbleached_cloth",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Linen_unbleached_cloth.M_EW_Linen_unbleached_cloth"
+          },
+          {
+            "index": 27,
+            "slot": "Cloth___faded_oxblood_woven_wool",
+            "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Cloth_faded_oxblood_woven_wool.M_EW_Cloth_faded_oxblood_woven_wool"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          143134
+        ]
+      },
+      "/Game/Building/GunWorkbenchLibraryTools20260928/SM_GunWorkbench.SM_GunWorkbench": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "WSBench_BenchWood",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_BenchWood_R3.MI_WBK_WSBench_BenchWood_R3"
+          },
+          {
+            "index": 1,
+            "slot": "WSBench_EndGrain",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_EndGrain.MI_WBK_WSBench_EndGrain"
+          },
+          {
+            "index": 2,
+            "slot": "WSDetail_RackPaint",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSDetail_RackPaint.MI_WBK_WSDetail_RackPaint"
+          },
+          {
+            "index": 3,
+            "slot": "WSSculpt_Machined",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_Machined.MI_WBK_WSSculpt_Machined"
+          },
+          {
+            "index": 4,
+            "slot": "WSSculpt_RubberGrip",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_RubberGrip.MI_WBK_WSSculpt_RubberGrip"
+          },
+          {
+            "index": 5,
+            "slot": "GW3_Mat",
+            "material": "/Game/Building/GunWorkbenchPolish20260928/Materials/M_GW3_Mat.M_GW3_Mat"
+          },
+          {
+            "index": 6,
+            "slot": "GW3_Index",
+            "material": "/Game/Building/GunWorkbenchPolish20260928/Materials/M_GW3_Index.M_GW3_Index"
+          },
+          {
+            "index": 7,
+            "slot": "OriginalLamp_WSBench_LampPaint",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampPaint.MI_WBK_WSBench_LampPaint"
+          },
+          {
+            "index": 8,
+            "slot": "OriginalLamp_WSBench_CableRubber",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_CableRubber.MI_WBK_WSBench_CableRubber"
+          },
+          {
+            "index": 9,
+            "slot": "OriginalLamp_WSSculpt_Machined",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_Machined.MI_WBK_WSSculpt_Machined"
+          },
+          {
+            "index": 10,
+            "slot": "OriginalLamp_WSBench_Reflector",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_Reflector.MI_WBK_WSBench_Reflector"
+          },
+          {
+            "index": 11,
+            "slot": "OriginalLamp_WSBench_SocketCeramic",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_SocketCeramic.MI_WBK_WSBench_SocketCeramic"
+          },
+          {
+            "index": 12,
+            "slot": "OriginalLamp_WSBench_LampBulb",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampBulb.MI_WBK_WSBench_LampBulb"
+          },
+          {
+            "index": 13,
+            "slot": "OriginalLamp_WSBench_CableRubber_001",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_CableRubber.MI_WBK_WSBench_CableRubber"
+          },
+          {
+            "index": 14,
+            "slot": "OriginalLamp_WSBench_LampPaint_001",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampPaint.MI_WBK_WSBench_LampPaint"
+          },
+          {
+            "index": 15,
+            "slot": "Library_Fab_Bench_Screwdriver_0",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Screwdriver.MI_WBK_WSFab_Bench_Screwdriver"
+          },
+          {
+            "index": 16,
+            "slot": "Library_Fab_Bench_Pliers_0",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Pliers.MI_WBK_WSFab_Bench_Pliers"
+          },
+          {
+            "index": 17,
+            "slot": "Library_Fab_Bench_Wrench_0",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Wrench.MI_WBK_WSFab_Bench_Wrench"
+          },
+          {
+            "index": 18,
+            "slot": "Library_Fab_Wall_Hammer_0",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Wall_Hammer.MI_WBK_WSFab_Wall_Hammer"
+          },
+          {
+            "index": 19,
+            "slot": "Library_Bottle_OilCan_0",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_OilPaint.MI_WBK_WBKBottle_OilPaint"
+          },
+          {
+            "index": 20,
+            "slot": "Library_Bottle_OilCan_1",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_SpoutSteel.MI_WBK_WBKBottle_SpoutSteel"
+          },
+          {
+            "index": 21,
+            "slot": "Library_Bottle_OilCan_2",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_CapPolymer.MI_WBK_WBKBottle_CapPolymer"
+          },
+          {
+            "index": 22,
+            "slot": "Library_Bottle_OilCan_3",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_OilLabel.MI_WBK_WBKBottle_OilLabel"
+          },
+          {
+            "index": 23,
+            "slot": "Ammo_ammo_556_0",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_Ammo_556_Paper.M_GWDesign_Ammo_556_Paper"
+          },
+          {
+            "index": 24,
+            "slot": "Ammo_ammo_556_1",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_AmmoMetal.M_GWDesign_AmmoMetal"
+          },
+          {
+            "index": 25,
+            "slot": "Ammo_ammo_762_0",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_Ammo_762_Paper.M_GWDesign_Ammo_762_Paper"
+          },
+          {
+            "index": 26,
+            "slot": "Ammo_ammo_762_1",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_AmmoMetal.M_GWDesign_AmmoMetal"
+          },
+          {
+            "index": 27,
+            "slot": "GWDesign_PropsPBR",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_PropsPBR.M_GWDesign_PropsPBR"
+          },
+          {
+            "index": 28,
+            "slot": "GWDesign_ClearGlass",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_ClearGlass.M_GWDesign_ClearGlass"
+          },
+          {
+            "index": 29,
+            "slot": "GWDesign_OpticGlass",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_OpticGlass.M_GWDesign_OpticGlass"
+          },
+          {
+            "index": 30,
+            "slot": "M_ammo_9_Paper",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_Ammo_9_Paper.M_GWDesign_Ammo_9_Paper"
+          },
+          {
+            "index": 31,
+            "slot": "M_ammo_9_Metal",
+            "material": "/Game/Building/GunWorkbenchApproved20261006/Materials/M_GWDesign_AmmoMetal.M_GWDesign_AmmoMetal"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          241967
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyBaseFluidCap.SM_AlchemyBaseFluidCap": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          23724
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyBaseFluidOpen.SM_AlchemyBaseFluidOpen": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_GlassClear",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_GlassClear.M_Alchemy_GlassClear"
+          },
+          {
+            "index": 1,
+            "slot": "M_Alchemy_LiquidBase",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_LiquidBase.M_Alchemy_LiquidBase"
+          },
+          {
+            "index": 2,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          10936
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyBlueFungusCap.SM_AlchemyBlueFungusCap": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          28526
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyBlueFungusOpen.SM_AlchemyBlueFungusOpen": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_GlassClear",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_GlassClear.M_Alchemy_GlassClear"
+          },
+          {
+            "index": 1,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          11792
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyCatalystCap.SM_AlchemyCatalystCap": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          17776
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyCatalystOpen.SM_AlchemyCatalystOpen": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_GlassClear",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_GlassClear.M_Alchemy_GlassClear"
+          },
+          {
+            "index": 1,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V4/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          9060
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyHeatControl.SM_AlchemyHeatControl": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          4340
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyHeatKnob.SM_AlchemyHeatKnob": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          12604
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyMortarHover.SM_AlchemyMortarHover": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          864
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyReagentTray.SM_AlchemyReagentTray": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          2616
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyRedRootCap.SM_AlchemyRedRootCap": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          21556
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyRedRootOpen.SM_AlchemyRedRootOpen": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "M_Alchemy_GlassAmber",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_GlassAmber.M_Alchemy_GlassAmber"
+          },
+          {
+            "index": 1,
+            "slot": "M_Alchemy_LiquidRed",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_LiquidRed.M_Alchemy_LiquidRed"
+          },
+          {
+            "index": 2,
+            "slot": "M_Alchemy_Surface",
+            "material": "/Game/Items/AlchemyMaterials20261015/V3/Materials/M_Alchemy_Surface.M_Alchemy_Surface"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          7608
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyTransferGrain.SM_AlchemyTransferGrain": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          288
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/InteractionV7/SM_AlchemyTransferRing.SM_AlchemyTransferRing": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          576
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RefinementV4/SM_AlchemyToolRests.SM_AlchemyToolRests": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          1504
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyBody.SM_AlchemyBody": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_wood",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          },
+          {
+            "index": 1,
+            "slot": "PW_endgrain",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+          },
+          {
+            "index": 2,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 3,
+            "slot": "PW_PrintedLabels",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+          },
+          {
+            "index": 4,
+            "slot": "PW_Display",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+          },
+          {
+            "index": 5,
+            "slot": "PW_DisplayGlyph",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+          },
+          {
+            "index": 6,
+            "slot": "PW_glass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          },
+          {
+            "index": 7,
+            "slot": "PW_greenliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+          },
+          {
+            "index": 8,
+            "slot": "PW_clearliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+          },
+          {
+            "index": 9,
+            "slot": "PW_redliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+          },
+          {
+            "index": 10,
+            "slot": "PW_blueliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+          },
+          {
+            "index": 11,
+            "slot": "PW_amberglass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+          },
+          {
+            "index": 12,
+            "slot": "PW_Herbs",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+          },
+          {
+            "index": 13,
+            "slot": "PW_LampDiffuser",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          453354,
+          235592,
+          99421
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyBook.SM_AlchemyBook": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "PW_redliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          4968
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyDose.SM_AlchemyDose": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_glass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          },
+          {
+            "index": 1,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          3840
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyDoseFill.SM_AlchemyDoseFill": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_potion",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_potion.M_PW_potion"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          768
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyFolioClosed.SM_AlchemyFolioClosed": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          1528
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyHeater.SM_AlchemyHeater": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "PW_RuneInlay",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_RuneInlay.M_PW_RuneInlay"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          18496
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyHourglass.SM_AlchemyHourglass": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "PW_glass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          2784
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyLadle.SM_AlchemyLadle": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "PW_wood",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          4092
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyLiquid.SM_AlchemyLiquid": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_potion",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_potion.M_PW_potion"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          4984
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyPage.SM_AlchemyPage": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          188
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyPestle.SM_AlchemyPestle": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          480
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemySand.SM_AlchemySand": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          288
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyStirrer.SM_AlchemyStirrer": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "PW_wood",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          3612
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyStream.SM_AlchemyStream": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_potion",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_potion.M_PW_potion"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          64
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody.SM_AlchemyBody": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_wood",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          },
+          {
+            "index": 1,
+            "slot": "PW_endgrain",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+          },
+          {
+            "index": 2,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 3,
+            "slot": "PW_PrintedLabels",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+          },
+          {
+            "index": 4,
+            "slot": "PW_Display",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+          },
+          {
+            "index": 5,
+            "slot": "PW_DisplayGlyph",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+          },
+          {
+            "index": 6,
+            "slot": "PW_glass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          },
+          {
+            "index": 7,
+            "slot": "PW_greenliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+          },
+          {
+            "index": 8,
+            "slot": "PW_clearliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+          },
+          {
+            "index": 9,
+            "slot": "PW_redliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+          },
+          {
+            "index": 10,
+            "slot": "PW_blueliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+          },
+          {
+            "index": 11,
+            "slot": "PW_amberglass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+          },
+          {
+            "index": 12,
+            "slot": "PW_Herbs",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+          },
+          {
+            "index": 13,
+            "slot": "PW_LampDiffuser",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          458150,
+          238070,
+          100520
+        ]
+      },
+      "/Game/Building/PotionWorkbench20261015/V1/Meshes/SM_PotionWorkbench.SM_PotionWorkbench": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "PW_wood",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+          },
+          {
+            "index": 1,
+            "slot": "PW_endgrain",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+          },
+          {
+            "index": 2,
+            "slot": "PW_SurfaceAtlas",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_SurfaceAtlas.M_PW_SurfaceAtlas"
+          },
+          {
+            "index": 3,
+            "slot": "PW_PrintedLabels",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+          },
+          {
+            "index": 4,
+            "slot": "PW_Display",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+          },
+          {
+            "index": 5,
+            "slot": "PW_DisplayGlyph",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+          },
+          {
+            "index": 6,
+            "slot": "PW_RuneInlay",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_RuneInlay.M_PW_RuneInlay"
+          },
+          {
+            "index": 7,
+            "slot": "PW_potion",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_potion.M_PW_potion"
+          },
+          {
+            "index": 8,
+            "slot": "PW_glass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+          },
+          {
+            "index": 9,
+            "slot": "PW_greenliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+          },
+          {
+            "index": 10,
+            "slot": "PW_clearliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+          },
+          {
+            "index": 11,
+            "slot": "PW_redliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+          },
+          {
+            "index": 12,
+            "slot": "PW_blueliquid",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+          },
+          {
+            "index": 13,
+            "slot": "PW_amberglass",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+          },
+          {
+            "index": 14,
+            "slot": "PW_Herbs",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+          },
+          {
+            "index": 15,
+            "slot": "PW_LampDiffuser",
+            "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          478870,
+          248828,
+          105051
+        ]
+      },
+      "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBench.SM_WoodworkingBench": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "WSBench_BenchWood",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSBench_BenchWood.M_WSBench_BenchWood"
+          },
+          {
+            "index": 1,
+            "slot": "WSBench_EndGrain",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSBench_EndGrain.M_WSBench_EndGrain"
+          },
+          {
+            "index": 2,
+            "slot": "WSDetail_RackPaint",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSDetail_RackPaint.M_WSDetail_RackPaint"
+          },
+          {
+            "index": 3,
+            "slot": "WSSculpt_Machined",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSSculpt_Machined.M_WSSculpt_Machined"
+          },
+          {
+            "index": 4,
+            "slot": "WSSculpt_RubberGrip",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSSculpt_RubberGrip.M_WSSculpt_RubberGrip"
+          },
+          {
+            "index": 5,
+            "slot": "WW_ClearSawHood",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_ClearSawHood.M_WW_ClearSawHood"
+          },
+          {
+            "index": 6,
+            "slot": "WW_PropsAtlas",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_PropsAtlas.M_WW_PropsAtlas"
+          },
+          {
+            "index": 7,
+            "slot": "WW_SawEdgePaint",
+            "material": "/Game/Building/WoodworkingBenchV6Controls20261013/Materials/MI_SawEdgeMerged.MI_SawEdgeMerged"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          165880,
+          91082,
+          39554
+        ]
+      },
+      "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBenchBody.SM_WoodworkingBenchBody": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "WSBench_BenchWood",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSBench_BenchWood.M_WSBench_BenchWood"
+          },
+          {
+            "index": 1,
+            "slot": "WSBench_EndGrain",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSBench_EndGrain.M_WSBench_EndGrain"
+          },
+          {
+            "index": 2,
+            "slot": "WSDetail_RackPaint",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSDetail_RackPaint.M_WSDetail_RackPaint"
+          },
+          {
+            "index": 3,
+            "slot": "WSSculpt_Machined",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSSculpt_Machined.M_WSSculpt_Machined"
+          },
+          {
+            "index": 4,
+            "slot": "WSSculpt_RubberGrip",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WSSculpt_RubberGrip.M_WSSculpt_RubberGrip"
+          },
+          {
+            "index": 5,
+            "slot": "WW_ClearSawHood",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_ClearSawHood.M_WW_ClearSawHood"
+          },
+          {
+            "index": 6,
+            "slot": "WW_PropsAtlas",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_PropsAtlas.M_WW_PropsAtlas"
+          },
+          {
+            "index": 7,
+            "slot": "WW_SawEdgePaint",
+            "material": "/Game/Building/WoodworkingBenchV6Controls20261013/Materials/MI_SawEdgeMerged.MI_SawEdgeMerged"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          164600,
+          90378,
+          39247
+        ]
+      },
+      "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingSawBlade.SM_WoodworkingSawBlade": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "WW_PropsAtlas",
+            "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_PropsAtlas.M_WW_PropsAtlas"
+          },
+          {
+            "index": 1,
+            "slot": "WW_SawEdgePaint",
+            "material": "/Game/Building/WoodworkingBenchV6Controls20261013/Materials/M_SawEdgePaint.M_SawEdgePaint"
+          }
+        ],
+        "lods": 3,
+        "triangles": [
+          1280,
+          704,
+          434
+        ]
+      },
+      "/Game/Building/Workbench/Meshes/SM_WBStandalone_Workbench.SM_WBStandalone_Workbench": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "WSBench_BenchWood",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_BenchWood_R3.MI_WBK_WSBench_BenchWood_R3"
+          },
+          {
+            "index": 1,
+            "slot": "WSBench_EndGrain",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_EndGrain.MI_WBK_WSBench_EndGrain"
+          },
+          {
+            "index": 2,
+            "slot": "WBKC_Paper",
+            "material": "/Game/Building/Workbench/Materials/MI_WBKC_Paper.MI_WBKC_Paper"
+          },
+          {
+            "index": 3,
+            "slot": "WBKC_Books",
+            "material": "/Game/Building/Workbench/Materials/MI_WBKC_Books.MI_WBKC_Books"
+          },
+          {
+            "index": 4,
+            "slot": "WBKC_Misc",
+            "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+          },
+          {
+            "index": 5,
+            "slot": "WBKBottle_OilPaint",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_OilPaint.MI_WBK_WBKBottle_OilPaint"
+          },
+          {
+            "index": 6,
+            "slot": "WBKBottle_SpoutSteel",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_SpoutSteel.MI_WBK_WBKBottle_SpoutSteel"
+          },
+          {
+            "index": 7,
+            "slot": "WBKBottle_CapPolymer",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_CapPolymer.MI_WBK_WBKBottle_CapPolymer"
+          },
+          {
+            "index": 8,
+            "slot": "WBKBottle_OilLabel",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_OilLabel.MI_WBK_WBKBottle_OilLabel"
+          },
+          {
+            "index": 9,
+            "slot": "WBKBottle_CleanerPlastic",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_CleanerPlastic.MI_WBK_WBKBottle_CleanerPlastic"
+          },
+          {
+            "index": 10,
+            "slot": "WBKBottle_CleanerLabel",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WBKBottle_CleanerLabel.MI_WBK_WBKBottle_CleanerLabel"
+          },
+          {
+            "index": 11,
+            "slot": "WSDetail_RackPaint",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSDetail_RackPaint.MI_WBK_WSDetail_RackPaint"
+          },
+          {
+            "index": 12,
+            "slot": "WSSculpt_Machined",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_Machined.MI_WBK_WSSculpt_Machined"
+          },
+          {
+            "index": 13,
+            "slot": "WSSculpt_RubberGrip",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_RubberGrip.MI_WBK_WSSculpt_RubberGrip"
+          },
+          {
+            "index": 14,
+            "slot": "WSTools_Canvas",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkshopTools/Materials/M_WSTools_Canvas.M_WSTools_Canvas"
+          },
+          {
+            "index": 15,
+            "slot": "FabGarage_Wall_Adjustable_Wrench",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Wall_Adjustable_Wrench.MI_WBK_WSFab_Wall_Adjustable_Wrench"
+          },
+          {
+            "index": 16,
+            "slot": "FabGarage_Wall_Hammer",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Wall_Hammer.MI_WBK_WSFab_Wall_Hammer"
+          },
+          {
+            "index": 17,
+            "slot": "FabGarage_Wall_Hand_Saw",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Wall_Hand_Saw.MI_WBK_WSFab_Wall_Hand_Saw"
+          },
+          {
+            "index": 18,
+            "slot": "FabGarage_Bench_Wrench",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Wrench.MI_WBK_WSFab_Bench_Wrench"
+          },
+          {
+            "index": 19,
+            "slot": "FabGarage_Bench_Screwdriver",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Screwdriver.MI_WBK_WSFab_Bench_Screwdriver"
+          },
+          {
+            "index": 20,
+            "slot": "FabGarage_Bench_Pliers",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Pliers.MI_WBK_WSFab_Bench_Pliers"
+          },
+          {
+            "index": 21,
+            "slot": "FabGarage_Bench_Chisel",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFab_Bench_Chisel.MI_WBK_WSFab_Bench_Chisel"
+          },
+          {
+            "index": 22,
+            "slot": "WSFinish_GroundSteel_004",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_GroundSteel.MI_WBK_WSFinish_GroundSteel"
+          },
+          {
+            "index": 23,
+            "slot": "WSFinish_ToolSteel",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_ToolSteel_R2.MI_WBK_WSFinish_ToolSteel_R2"
+          },
+          {
+            "index": 24,
+            "slot": "WSSculpt_CastGreen",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_CastGreen.MI_WBK_WSSculpt_CastGreen"
+          },
+          {
+            "index": 25,
+            "slot": "WSTools_ToolLabels",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkshopTools/Materials/M_WSTools_ToolLabels.M_WSTools_ToolLabels"
+          },
+          {
+            "index": 26,
+            "slot": "WSFinish_Grip_001",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_Grip.MI_WBK_WSFinish_Grip"
+          },
+          {
+            "index": 27,
+            "slot": "WSBench_LampPaint",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampPaint.MI_WBK_WSBench_LampPaint"
+          },
+          {
+            "index": 28,
+            "slot": "WSBench_CableRubber",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_CableRubber.MI_WBK_WSBench_CableRubber"
+          },
+          {
+            "index": 29,
+            "slot": "WSBench_Reflector",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_Reflector.MI_WBK_WSBench_Reflector"
+          },
+          {
+            "index": 30,
+            "slot": "WSBench_SocketCeramic",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_SocketCeramic.MI_WBK_WSBench_SocketCeramic"
+          },
+          {
+            "index": 31,
+            "slot": "WSBench_LampBulb",
+            "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampBulb.MI_WBK_WSBench_LampBulb"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          2536
+        ]
+      },
+      "/Game/Props/CastingStation20260926/SM_CastingStation.SM_CastingStation": {
+        "slots": [
+          {
+            "index": 0,
+            "slot": "Masonry",
+            "material": "/Game/Props/BlastFurnace20260923/Materials/M_BlastFurnace_Masonry.M_BlastFurnace_Masonry"
+          },
+          {
+            "index": 1,
+            "slot": "DarkSteel",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/MI_DarkForgedIron.MI_DarkForgedIron"
+          },
+          {
+            "index": 2,
+            "slot": "PolishedSteel",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/M_WorkedAnvil.M_WorkedAnvil"
+          },
+          {
+            "index": 3,
+            "slot": "Wood",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/M_OakDry.M_OakDry"
+          },
+          {
+            "index": 4,
+            "slot": "Water",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/M_QuenchWater.M_QuenchWater"
+          },
+          {
+            "index": 5,
+            "slot": "AnvilSteel",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/M_BlackenedAnvil.M_BlackenedAnvil"
+          },
+          {
+            "index": 6,
+            "slot": "BarrelWood",
+            "material": "/Game/Props/CastingStation20260926/RealismV5/M_OakBarrel.M_OakBarrel"
+          }
+        ],
+        "lods": 1,
+        "triangles": [
+          53326
+        ]
+      }
+    },
+    "palette": [
+      {
+        "id": "workbench_table",
+        "display_name": "工作台",
+        "mesh": "/Game/Building/Workbench/Meshes/SM_WBStandalone_Workbench.SM_WBStandalone_Workbench",
+        "surface": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_BenchWood_R3.MI_WBK_WSBench_BenchWood_R3"
+      },
+      {
+        "id": "casting_station",
+        "display_name": "铸造台",
+        "mesh": "/Game/Props/CastingStation20260926/SM_CastingStation.SM_CastingStation",
+        "surface": null
+      },
+      {
+        "id": "gun_workbench_table",
+        "display_name": "枪械工作台",
+        "mesh": "/Game/Building/GunWorkbenchLibraryTools20260928/SM_GunWorkbench.SM_GunWorkbench",
+        "surface": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_BenchWood_R3.MI_WBK_WSBench_BenchWood_R3"
+      },
+      {
+        "id": "woodworking_bench",
+        "display_name": "木工工作台",
+        "mesh": "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBench.SM_WoodworkingBench",
+        "surface": null
+      },
+      {
+        "id": "potion_workbench",
+        "display_name": "药水工作台",
+        "mesh": "/Game/Building/PotionWorkbench20261015/V1/Meshes/SM_PotionWorkbench.SM_PotionWorkbench",
+        "surface": null
+      },
+      {
+        "id": "arcane_workbench",
+        "display_name": "强化附魔台",
+        "mesh": "/Game/Building/ArcaneWorkbenchV6_20261107/Meshes/SM_ArcaneWorkbench_V6.SM_ArcaneWorkbench_V6",
+        "surface": null
+      }
+    ]
+  },
+  "overrides": {
+    "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyLadle.SM_AlchemyLadle": [
+      {
+        "index": 0,
+        "slot": "PW_SurfaceAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps"
+      },
+      {
+        "index": 1,
+        "slot": "PW_wood",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+      }
+    ],
+    "/Game/Building/PotionWorkbench20261015/RuntimeV2/Meshes/SM_AlchemyStirrer.SM_AlchemyStirrer": [
+      {
+        "index": 0,
+        "slot": "PW_SurfaceAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps"
+      },
+      {
+        "index": 1,
+        "slot": "PW_wood",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+      }
+    ],
+    "/Game/Building/PotionWorkbench20261015/ThermometerV9/SM_AlchemyBody.SM_AlchemyBody": [
+      {
+        "index": 0,
+        "slot": "PW_wood",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+      },
+      {
+        "index": 1,
+        "slot": "PW_endgrain",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+      },
+      {
+        "index": 2,
+        "slot": "PW_SurfaceAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps"
+      },
+      {
+        "index": 3,
+        "slot": "PW_PrintedLabels",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+      },
+      {
+        "index": 4,
+        "slot": "PW_Display",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+      },
+      {
+        "index": 5,
+        "slot": "PW_DisplayGlyph",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+      },
+      {
+        "index": 6,
+        "slot": "PW_glass",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+      },
+      {
+        "index": 7,
+        "slot": "PW_greenliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+      },
+      {
+        "index": 8,
+        "slot": "PW_clearliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+      },
+      {
+        "index": 9,
+        "slot": "PW_redliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+      },
+      {
+        "index": 10,
+        "slot": "PW_blueliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+      },
+      {
+        "index": 11,
+        "slot": "PW_amberglass",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+      },
+      {
+        "index": 12,
+        "slot": "PW_Herbs",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+      },
+      {
+        "index": 13,
+        "slot": "PW_LampDiffuser",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+      }
+    ],
+    "/Game/Building/PotionWorkbench20261015/V1/Meshes/SM_PotionWorkbench.SM_PotionWorkbench": [
+      {
+        "index": 0,
+        "slot": "PW_wood",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_wood.M_PW_wood"
+      },
+      {
+        "index": 1,
+        "slot": "PW_endgrain",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_endgrain.M_PW_endgrain"
+      },
+      {
+        "index": 2,
+        "slot": "PW_SurfaceAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_PotionProps.M_WBU_PotionProps"
+      },
+      {
+        "index": 3,
+        "slot": "PW_PrintedLabels",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_PrintedLabels.M_PW_PrintedLabels"
+      },
+      {
+        "index": 4,
+        "slot": "PW_Display",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Display.M_PW_Display"
+      },
+      {
+        "index": 5,
+        "slot": "PW_DisplayGlyph",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_DisplayGlyph.M_PW_DisplayGlyph"
+      },
+      {
+        "index": 6,
+        "slot": "PW_RuneInlay",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_RuneInlay.M_PW_RuneInlay"
+      },
+      {
+        "index": 7,
+        "slot": "PW_potion",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_potion.M_PW_potion"
+      },
+      {
+        "index": 8,
+        "slot": "PW_glass",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_glass.M_PW_glass"
+      },
+      {
+        "index": 9,
+        "slot": "PW_greenliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_greenliquid.M_PW_greenliquid"
+      },
+      {
+        "index": 10,
+        "slot": "PW_clearliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_clearliquid.M_PW_clearliquid"
+      },
+      {
+        "index": 11,
+        "slot": "PW_redliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_redliquid.M_PW_redliquid"
+      },
+      {
+        "index": 12,
+        "slot": "PW_blueliquid",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_blueliquid.M_PW_blueliquid"
+      },
+      {
+        "index": 13,
+        "slot": "PW_amberglass",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_amberglass.M_PW_amberglass"
+      },
+      {
+        "index": 14,
+        "slot": "PW_Herbs",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_Herbs.M_PW_Herbs"
+      },
+      {
+        "index": 15,
+        "slot": "PW_LampDiffuser",
+        "material": "/Game/Building/PotionWorkbench20261015/V1/Materials/M_PW_LampDiffuser.M_PW_LampDiffuser"
+      }
+    ],
+    "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBench.SM_WoodworkingBench": [
+      {
+        "index": 0,
+        "slot": "WSBench_BenchWood",
+        "material": "/Game/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopOiledOak.M_WorkshopOiledOak"
+      },
+      {
+        "index": 1,
+        "slot": "WSBench_EndGrain",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterCut.M_CarpenterCut"
+      },
+      {
+        "index": 2,
+        "slot": "WSDetail_RackPaint",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterIron.M_CarpenterIron"
+      },
+      {
+        "index": 3,
+        "slot": "WSSculpt_Machined",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterSteel.M_CarpenterSteel"
+      },
+      {
+        "index": 4,
+        "slot": "WSSculpt_RubberGrip",
+        "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Leather_dark_worn_binding.M_EW_Leather_dark_worn_binding"
+      },
+      {
+        "index": 5,
+        "slot": "WW_ClearSawHood",
+        "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_ClearSawHood.M_WW_ClearSawHood"
+      },
+      {
+        "index": 6,
+        "slot": "WW_PropsAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_WoodworkingProps.M_WBU_WoodworkingProps"
+      },
+      {
+        "index": 7,
+        "slot": "WW_SawEdgePaint",
+        "material": "/Game/Building/WoodworkingBenchV6Controls20261013/Materials/MI_SawEdgeMerged.MI_SawEdgeMerged"
+      },
+      {
+        "index": 8,
+        "slot": "CrystalCore",
+        "material": "/Game/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopDriveCrystal.M_WorkshopDriveCrystal"
+      },
+      {
+        "index": 9,
+        "slot": "CrystalBrass",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterBrass.M_CarpenterBrass"
+      }
+    ],
+    "/Game/Building/WoodworkingBenchV6Controls20261013/SM_WoodworkingBenchBody.SM_WoodworkingBenchBody": [
+      {
+        "index": 0,
+        "slot": "WSBench_BenchWood",
+        "material": "/Game/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopOiledOak.M_WorkshopOiledOak"
+      },
+      {
+        "index": 1,
+        "slot": "WSBench_EndGrain",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterCut.M_CarpenterCut"
+      },
+      {
+        "index": 2,
+        "slot": "WSDetail_RackPaint",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterIron.M_CarpenterIron"
+      },
+      {
+        "index": 3,
+        "slot": "WSSculpt_Machined",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterSteel.M_CarpenterSteel"
+      },
+      {
+        "index": 4,
+        "slot": "WSSculpt_RubberGrip",
+        "material": "/Game/Building/ArcaneWorkbenchV6_20261107/Materials/M_EW_Leather_dark_worn_binding.M_EW_Leather_dark_worn_binding"
+      },
+      {
+        "index": 5,
+        "slot": "WW_ClearSawHood",
+        "material": "/Game/Building/WoodworkingBenchV4/Materials/M_WW_ClearSawHood.M_WW_ClearSawHood"
+      },
+      {
+        "index": 6,
+        "slot": "WW_PropsAtlas",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_WoodworkingProps.M_WBU_WoodworkingProps"
+      },
+      {
+        "index": 7,
+        "slot": "WW_SawEdgePaint",
+        "material": "/Game/Building/WoodworkingBenchV6Controls20261013/Materials/MI_SawEdgeMerged.MI_SawEdgeMerged"
+      },
+      {
+        "index": 8,
+        "slot": "CrystalCore",
+        "material": "/Game/Building/WoodworkingCrystalBench/Surfaces/M_WorkshopDriveCrystal.M_WorkshopDriveCrystal"
+      },
+      {
+        "index": 9,
+        "slot": "CrystalBrass",
+        "material": "/Game/WorldGeneration/TemperateHills/VillageCarpenter/Props/Surfaces/M_CarpenterBrass.M_CarpenterBrass"
+      }
+    ],
+    "/Game/Building/Workbench/Meshes/SM_WBStandalone_Workbench.SM_WBStandalone_Workbench": [
+      {
+        "index": 0,
+        "slot": "WSBench_BenchWood",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/MI_WBU_UsedBenchWood.MI_WBU_UsedBenchWood"
+      },
+      {
+        "index": 1,
+        "slot": "WSBench_EndGrain",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_EndGrain.M_WBU_EndGrain"
+      },
+      {
+        "index": 2,
+        "slot": "WBKC_Paper",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Paper.MI_WBKC_Paper"
+      },
+      {
+        "index": 3,
+        "slot": "WBKC_Books",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Books.MI_WBKC_Books"
+      },
+      {
+        "index": 4,
+        "slot": "WBKC_Misc",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 5,
+        "slot": "WSBench_CableRubber_001",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_CableRubber.MI_WBK_WSBench_CableRubber"
+      },
+      {
+        "index": 6,
+        "slot": "WBKC_ShopRag",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_ShopRag.MI_WBKC_ShopRag"
+      },
+      {
+        "index": 7,
+        "slot": "WBKBottle_CapPolymer",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 8,
+        "slot": "WBKBottle_OilLabel",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 9,
+        "slot": "WBKBottle_CleanerPlastic",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 10,
+        "slot": "WBKBottle_CleanerLabel",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 11,
+        "slot": "WSDetail_RackPaint",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_RackPaint.M_WBU_RackPaint"
+      },
+      {
+        "index": 12,
+        "slot": "WSSculpt_Machined",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_MachinedSteel.M_WBU_MachinedSteel"
+      },
+      {
+        "index": 13,
+        "slot": "WSSculpt_RubberGrip",
+        "material": "/Game/Building/WorkbenchSurfaces20261108/M_WBU_RubberGrip.M_WBU_RubberGrip"
+      },
+      {
+        "index": 14,
+        "slot": "WSTools_Canvas",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 15,
+        "slot": "FabGarage_Wall_Adjustable_Wrench",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 16,
+        "slot": "FabGarage_Wall_Hammer",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 17,
+        "slot": "FabGarage_Wall_Hand_Saw",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 18,
+        "slot": "FabGarage_Bench_Wrench",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 19,
+        "slot": "FabGarage_Bench_Screwdriver",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 20,
+        "slot": "FabGarage_Bench_Pliers",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 21,
+        "slot": "FabGarage_Bench_Chisel",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 22,
+        "slot": "WSFinish_GroundSteel_004",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_GroundSteel.MI_WBK_WSFinish_GroundSteel"
+      },
+      {
+        "index": 23,
+        "slot": "WSFinish_ToolSteel",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_ToolSteel_R2.MI_WBK_WSFinish_ToolSteel_R2"
+      },
+      {
+        "index": 24,
+        "slot": "WSSculpt_CastGreen",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSSculpt_CastGreen.MI_WBK_WSSculpt_CastGreen"
+      },
+      {
+        "index": 25,
+        "slot": "WSTools_ToolLabels",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkshopTools/Materials/M_WSTools_ToolLabels.M_WSTools_ToolLabels"
+      },
+      {
+        "index": 26,
+        "slot": "WSFinish_Grip_001",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSFinish_Grip.MI_WBK_WSFinish_Grip"
+      },
+      {
+        "index": 27,
+        "slot": "WSBench_LampPaint",
+        "material": "/Game/Building/Workbench/Materials/MI_WBKC_Misc.MI_WBKC_Misc"
+      },
+      {
+        "index": 28,
+        "slot": "WSBench_CableRubber",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_CableRubber.MI_WBK_WSBench_CableRubber"
+      },
+      {
+        "index": 29,
+        "slot": "WSBench_Reflector",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_Reflector.MI_WBK_WSBench_Reflector"
+      },
+      {
+        "index": 30,
+        "slot": "WSBench_SocketCeramic",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_SocketCeramic.MI_WBK_WSBench_SocketCeramic"
+      },
+      {
+        "index": 31,
+        "slot": "WSBench_LampBulb",
+        "material": "/Game/Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Materials/InUse/MI_WBK_WSBench_LampBulb.MI_WBK_WSBench_LampBulb"
+      }
+    ]
+  },
+  "revision": "WorkbenchSurfaceUnification_20261108_R1",
+  "paletteIds": [
+    "workbench_table",
+    "gun_workbench_table"
+  ]
+}

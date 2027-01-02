@@ -1,6 +1,13 @@
 """Targeted V4 candidate-only engine parity. Run only in authorized UE authoring session.
 Does not change geometry, textures, production map, formal mesh or shared materials.
 """
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
 import unreal as u,json
 from pathlib import Path
 E=u.EditorAssetLibrary; L=u.MaterialEditingLibrary

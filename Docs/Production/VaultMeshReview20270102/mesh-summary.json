@@ -1,0 +1,4619 @@
+{
+  "ue": "5.8.4-58902052+++UE5+Release-5.8",
+  "batch": "0639344801193553826-5515a9b639744f09b8ee51787a418d33",
+  "success": true,
+  "unchanged": 159,
+  "updatesBeforeRead": [
+    {
+      "name": "Props/GamedevPortal20260922/SM_GamedevPortal_Frame",
+      "prior": "1ca738a1bb1df22cdaaee38b3c7267969f5ea4ff31176e814ea7f5596ab22cf8",
+      "latest": "18df3c884439f071fb0c8b19b42db1320b0b99bc337c405cc86b82a2c82760c3",
+      "mtime": 1798883282.699247,
+      "readStart": 1798883359.2201426,
+      "latestTags": {
+        "Triangles": "928",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "4616",
+        "NaniteVertices": "10568",
+        "LODs": "1",
+        "Vertices": "1650",
+        "NaniteFallbackPercent": "100.0"
+      }
+    }
+  ],
+  "coverage": 160,
+  "readAt": "2027-01-02 17:57:25",
+  "raw": "a23907add4f26ab81e7ae4515a432ec1d0a645f8b4390593c6417bc7b4c8444a",
+  "summary": {
+    "tagZero": 160,
+    "engineValid": 160,
+    "badMesh": 0,
+    "defaultSlotReview": 19,
+    "defaultSlots": 519,
+    "slotsFlagged": 107
+  },
+  "rows": [
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/Authored/SM_Room_WS_FloorDetails",
+      "scope": "VM",
+      "assetHash": "54d610bb6213c114257b9040e7b4abf879c1458d4e88ed612eb1cb439fd857b7",
+      "tag": {
+        "Triangles": "2484",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "6990",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2484,
+      "naniteVerts": 6970,
+      "fallback": [
+        664
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Meshes/SM_WBK_Surface_Organizer",
+      "scope": "VM",
+      "assetHash": "e22ea11c122acb25f2fad5ccf73b6876a406646d10389c287ebddaf4a1e216fe",
+      "tag": {
+        "Triangles": "70060",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "62265",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 70060,
+      "naniteVerts": 59561,
+      "fallback": [
+        1868
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkbenchKit/Meshes/SM_WBK_Surface_Toolboard",
+      "scope": "VM",
+      "assetHash": "9515603c22c4e68cde4f2a14c8b399d73770c89db615e38458e3999d49bccff7",
+      "tag": {
+        "Triangles": "87648",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "109248",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 87648,
+      "naniteVerts": 102027,
+      "fallback": [
+        5442
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_CabinetBody",
+      "scope": "VM",
+      "assetHash": "b53e74f436204c87e379fc59b05f199b9c477c2f3510dda916b6e7280019d370",
+      "tag": {
+        "Triangles": "3384",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "9670",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 3384,
+      "naniteVerts": 9570,
+      "fallback": [
+        256
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_CabinetHardware",
+      "scope": "VM",
+      "assetHash": "043ac86e848300b201d6e0621fa0f7cbb34473edd9763c1a1e6702f7780416ec",
+      "tag": {
+        "Triangles": "39016",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "65565",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 39016,
+      "naniteVerts": 64782,
+      "fallback": [
+        1318
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_RackFrame",
+      "scope": "VM",
+      "assetHash": "ec21adc2933a0f74bb6362c04ce8c376c4e8040d7d5863d50d575239f7183dfb",
+      "tag": {
+        "Triangles": "48784",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "119807",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 48784,
+      "naniteVerts": 118557,
+      "fallback": [
+        942
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_ServiceLines",
+      "scope": "VM",
+      "assetHash": "0f9f8bce4e1ef032ad52675a33810c03070a6c2193e4f353a8a27f190c7a99d8",
+      "tag": {
+        "Triangles": "2832",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "2583",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2832,
+      "naniteVerts": 2308,
+      "fallback": [
+        335
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_Wear",
+      "scope": "VM",
+      "assetHash": "8cc904acd6423caad92c6abd88b5058d6346df5cab506d506fdbe191b8336e26",
+      "tag": {
+        "Triangles": "82",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "164",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 82,
+      "naniteVerts": 164,
+      "fallback": [
+        82
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_WhiteboardFace",
+      "scope": "VM",
+      "assetHash": "b1a6d23ec7157046902d983b1dbcda7517c982cbefa435c4bec177f0c37bd312",
+      "tag": {
+        "Triangles": "2",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2,
+      "naniteVerts": 4,
+      "fallback": [
+        2
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopDetail/Meshes/SM_WSDetail_WhiteboardFrame",
+      "scope": "VM",
+      "assetHash": "e246211bf71abd48db455e1bf7972dfe31ec0ee6f48fe994ffd97bd2b6fb660e",
+      "tag": {
+        "Triangles": "8228",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "16312",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 8228,
+      "naniteVerts": 16093,
+      "fallback": [
+        258
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/RoomInteriors/WorkshopSculpt/Meshes/SM_WSSculpt_CeilingFixtures",
+      "scope": "VM",
+      "assetHash": "c0c3395537ea586715235afd5f064a83ae63c6889184eeced56968a12d596911",
+      "tag": {
+        "Triangles": "102780",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "112331",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 102780,
+      "naniteVerts": 94440,
+      "fallback": [
+        564
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_Dogleg_Ceiling",
+      "scope": "VM",
+      "assetHash": "9043f4486120e84f289c76157d417236a33c867ee60398f44f21fc1e92c3cde1",
+      "tag": {
+        "Triangles": "2916",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "7916",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2916,
+      "naniteVerts": 7826,
+      "fallback": [
+        322
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_EndLanding_Ceiling",
+      "scope": "VM",
+      "assetHash": "2f778799fbf5ba2d3a6baa494ddba042ba5652059f4afea5e7bc3d586d0662c1",
+      "tag": {
+        "Triangles": "1728",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4820",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1728,
+      "naniteVerts": 4792,
+      "fallback": [
+        256
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_MachineBay_Ceiling",
+      "scope": "VM",
+      "assetHash": "c254513bcde066afb88f2ac66275a1a7d4c5d8ff328e48b0d42a6333cd3c8184",
+      "tag": {
+        "Triangles": "1404",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "3830",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1404,
+      "naniteVerts": 3784,
+      "fallback": [
+        256
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_MainCorridor_Ceiling",
+      "scope": "VM",
+      "assetHash": "68020770d1d159721b91aecf335d94bbe7454eae95969a67e91b62870399d898",
+      "tag": {
+        "Triangles": "5292",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "14622",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 5292,
+      "naniteVerts": 14456,
+      "fallback": [
+        586
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_ServiceRecess_Ceiling",
+      "scope": "VM",
+      "assetHash": "f2e030a2395084a54ef1c3c692580c7036aa5d30cb89f9ff712654bd3db86bdf",
+      "tag": {
+        "Triangles": "540",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "1432",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 540,
+      "naniteVerts": 1426,
+      "fallback": [
+        252
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/AtmosphereV2/Services/Meshes/SM_Services_Workshop_Ceiling",
+      "scope": "VM",
+      "assetHash": "c1c0c879cb85a9fab2b936f4fb684e86e6010da39352d76924891bb206a18867",
+      "tag": {
+        "Triangles": "1728",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4640",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1728,
+      "naniteVerts": 4612,
+      "fallback": [
+        256
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/00bc99/SM_Staff_CueRack_V4",
+      "scope": "VM",
+      "assetHash": "77332c8df9187f0b708d799918ee98f75b8a651bb4095dcc3d17609b8d2252a5",
+      "tag": {
+        "Triangles": "48920",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "52359",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 48920,
+      "naniteVerts": 52359,
+      "fallback": [
+        48920
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 9
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/02b775/SM_RS_FreightTransfer_Frames",
+      "scope": "VM",
+      "assetHash": "d641a1a3cb2739a834baee6ef9deb0708362ddf0976d9a83539212708ff4d532",
+      "tag": {
+        "Triangles": "74592",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "113203",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 74592,
+      "naniteVerts": 113203,
+      "fallback": [
+        74592
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/0326e3/SM_Station_Railings",
+      "scope": "VM",
+      "assetHash": "779e700d56aebcf2b69d8bc16d2a7dde0a7b59bcb297ae2bbad4f606bc651aeb",
+      "tag": {
+        "Triangles": "30368",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "45063",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 30368,
+      "naniteVerts": 45063,
+      "fallback": [
+        30368
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/05328a/SM_FlueGas_GasDucts_V2",
+      "scope": "VM",
+      "assetHash": "1677f44ce3886bcfe0cffbc0a91af790562f7e405386e1eac7de3c2e2362f473",
+      "tag": {
+        "Triangles": "28416",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "16212",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 28416,
+      "naniteVerts": 16212,
+      "fallback": [
+        28416
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/073734/SM_RS_FinalRewardGate_DoorFrame",
+      "scope": "VM",
+      "assetHash": "8a6c36ba05b8b01dde5b72a600649012bac1b9245bb434982d77a59713dc9786",
+      "tag": {
+        "Triangles": "67621",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "165886",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 67621,
+      "naniteVerts": 165886,
+      "fallback": [
+        67621
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 10
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/082747/SM_EcoNursery_Columns",
+      "scope": "VM",
+      "assetHash": "d4482d3b76c0742d39edb95c373cf9bea629437a14725ab45451d4c370783c5e",
+      "tag": {
+        "Triangles": "17152",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "24416",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 17152,
+      "naniteVerts": 24416,
+      "fallback": [
+        17152
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/1293b6/SM_EcoHydroponics_Frames",
+      "scope": "VM",
+      "assetHash": "ce8548a8099fefe523a0eb3037cadedf32e6a850172497a65d91cc78d2f4ca55",
+      "tag": {
+        "Triangles": "40416",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "46500",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 40416,
+      "naniteVerts": 46500,
+      "fallback": [
+        40416
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/147cf5/SM_RS_VentilationLoop_Equipment",
+      "scope": "VM",
+      "assetHash": "217f53f83c815533a96f5b764e192c40dd7a057e6bfe769d9e037e756f1e0d06",
+      "tag": {
+        "Triangles": "28663",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "35962",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 28663,
+      "naniteVerts": 35962,
+      "fallback": [
+        28663
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/16eeb0/SM_RS_FreightTransfer_Services",
+      "scope": "VM",
+      "assetHash": "0c2e5456ec00867ea5be9015f406e5296b5cf4b94bdb8230139a1d72d18ce7e9",
+      "tag": {
+        "Triangles": "112120",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "121183",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 112120,
+      "naniteVerts": 121183,
+      "fallback": [
+        112120
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/1e1ea9/SM_EcoBiosphere_Frames",
+      "scope": "VM",
+      "assetHash": "e3596424d7f605848168a9fdebe9e01d8521b003f55ecc843ae5e9ab7579ae18",
+      "tag": {
+        "Triangles": "43904",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "50282",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 43904,
+      "naniteVerts": 50282,
+      "fallback": [
+        43904
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/230525/SM_Power_GeneratorHall_Rails",
+      "scope": "VM",
+      "assetHash": "06214ae6c4c2a3197bda35d663b9679b07e0e3805c656a086535b73564fa1180",
+      "tag": {
+        "Triangles": "13657",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "17509",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 13657,
+      "naniteVerts": 17509,
+      "fallback": [
+        13657
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/29311b/SM_EcoHydroponics_Rails",
+      "scope": "VM",
+      "assetHash": "33b5f2176a4d39116f924a657e8b4409014bd70e19e0e998a226b1a0a89b1f53",
+      "tag": {
+        "Triangles": "25556",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30197",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 25556,
+      "naniteVerts": 30197,
+      "fallback": [
+        25556
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/2e4d88/SM_Staff_BunkBedMessy0_V4",
+      "scope": "VM",
+      "assetHash": "e04ccff7a2804ba7940eb769044cdb372f40b4efff2703d5669d954af9c6c04e",
+      "tag": {
+        "Triangles": "54076",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39136",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 54076,
+      "naniteVerts": 39136,
+      "fallback": [
+        54076
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/2f0e2a/SM_EcoBiosphere_Columns",
+      "scope": "VM",
+      "assetHash": "9c2d78be782d6fa3bb627caee71862e2a999ac82ae427ace17f5d7109885d77c",
+      "tag": {
+        "Triangles": "34504",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "49794",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 34504,
+      "naniteVerts": 49794,
+      "fallback": [
+        34504
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/36b534/SM_Station_Coping",
+      "scope": "VM",
+      "assetHash": "badb76db8079c11a586935550f710ebfce9e87cd77f6a2503d69d52b0679bffb",
+      "tag": {
+        "Triangles": "82080",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "203848",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 82080,
+      "naniteVerts": 203848,
+      "fallback": [
+        82080
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/38cf3c/SM_MedOffice_VisitorChair",
+      "scope": "VM",
+      "assetHash": "feac815e7bf3b52628b0dc45697c7d5ffb8c0ed43f743fd0f18eef9880c1a839",
+      "tag": {
+        "Triangles": "14156",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "13801",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 14156,
+      "naniteVerts": 13801,
+      "fallback": [
+        14156
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/3a601e/SM_RS_ShoredBreach_Frames",
+      "scope": "VM",
+      "assetHash": "5ef029b94bcfb7fe1b251505e054b8dda32051107808af2cc3f190c843289d5b",
+      "tag": {
+        "Triangles": "21164",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "36994",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 21164,
+      "naniteVerts": 36994,
+      "fallback": [
+        21164
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/3e1e6b/SM_Staff_BunkBedMessy3_V4",
+      "scope": "VM",
+      "assetHash": "68253395881cde7f16fcbdae8ddfec134998c354c381d416c0999ab7b9a4c530",
+      "tag": {
+        "Triangles": "54074",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39178",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 54074,
+      "naniteVerts": 39178,
+      "fallback": [
+        54074
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/41cf95/SM_DataArchive_Railings_V2",
+      "scope": "VM",
+      "assetHash": "f989eec561e0b7af9627de2be0af4aa45031c7989471f2e1784f059c895cc99a",
+      "tag": {
+        "Triangles": "17408",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "28428",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 17408,
+      "naniteVerts": 28428,
+      "fallback": [
+        17408
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/45681d/SM_FlueGas_Paving",
+      "scope": "VM",
+      "assetHash": "8ebd5b494a8092289f8afbbcbf334d20ab31079978acce8fce6034ce2709880d",
+      "tag": {
+        "Triangles": "29392",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "48096",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 29392,
+      "naniteVerts": 48096,
+      "fallback": [
+        29392
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/4834c7/SM_RS_Treasure_Services",
+      "scope": "VM",
+      "assetHash": "235e7c57d47beb005943911cfe7eb3146f4d409c722bd3ac9cf3cb4a236a1f27",
+      "tag": {
+        "Triangles": "81664",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "92470",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 81664,
+      "naniteVerts": 92470,
+      "fallback": [
+        81664
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/50a879/SM_RS_FinalRewardRoom_Services",
+      "scope": "VM",
+      "assetHash": "49d0e3392f2abf3c78186ebb0f45801e07d3e98aba56c766b1e0c662ce827418",
+      "tag": {
+        "Triangles": "93330",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "117458",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 93330,
+      "naniteVerts": 117458,
+      "fallback": [
+        93330
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/5125a9/SM_ThemedFreight_DoorFrame",
+      "scope": "VM",
+      "assetHash": "9e79142f91e97c2d02751f1f2fa9dbf6904ef9619dca8a58c47821bbcc8568d4",
+      "tag": {
+        "Triangles": "60996",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "95313",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 60996,
+      "naniteVerts": 95313,
+      "fallback": [
+        60996
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 9
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/57504c/SM_EcoNursery_Frames",
+      "scope": "VM",
+      "assetHash": "07c6e991212d2b354d3103b0fd906e4ea3c478844d2f3382c07e7ea424cdd4e3",
+      "tag": {
+        "Triangles": "16948",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "19794",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 16948,
+      "naniteVerts": 19794,
+      "fallback": [
+        16948
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/5ce6f4/SM_Facility_PowerCabinet",
+      "scope": "VM",
+      "assetHash": "5539254a018edb4214b2569f5eabc170f8929e639dd437751b7b46fd990c2553",
+      "tag": {
+        "Triangles": "23616",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "31396",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 23616,
+      "naniteVerts": 31396,
+      "fallback": [
+        23616
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/66da35/SM_Power_AccumulatorControl_Equipment",
+      "scope": "VM",
+      "assetHash": "7384cfb1bf5c4bafe639c51e8984d173de3eab11c8a976f43c32cf5cc2c651f4",
+      "tag": {
+        "Triangles": "19648",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "36480",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 19648,
+      "naniteVerts": 36480,
+      "fallback": [
+        19648
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/721a89/SM_Incinerator_B1Floor_OpenB1V2",
+      "scope": "VM",
+      "assetHash": "1164bf663bf062f4d74ce9373b3e4cfa04b94207851d3c31fccb2b1307818815",
+      "tag": {
+        "Triangles": "70348",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "107106",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 70348,
+      "naniteVerts": 107106,
+      "fallback": [
+        70348
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/727c27/SM_Incinerator_MortuaryTrolley_MorgueB1",
+      "scope": "VM",
+      "assetHash": "ba9ed0084edc08c6a38a15e2029d49b61fe496376d624bf8f2c5ce8fe2a1f659",
+      "tag": {
+        "Triangles": "27364",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30597",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 27364,
+      "naniteVerts": 30597,
+      "fallback": [
+        27364
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/7b4bc1/SM_Archive_DispatchConsole_V2",
+      "scope": "VM",
+      "assetHash": "45d8f36a1d4a2a15cdf88ed9def55d3a888c1901605b4ecfc22114020bc013b3",
+      "tag": {
+        "Triangles": "59318",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "89837",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 59318,
+      "naniteVerts": 89837,
+      "fallback": [
+        59318
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/80cbb3/SM_MedOffice_ErgonomicChair",
+      "scope": "VM",
+      "assetHash": "eadc11d86b01b8c76438d9c3e0529eb33f10decb6db94930b6746e985cb5aafb",
+      "tag": {
+        "Triangles": "65414",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "72868",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 65414,
+      "naniteVerts": 72868,
+      "fallback": [
+        65414
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/82b819/SM_RS_RouteEnd_Services",
+      "scope": "VM",
+      "assetHash": "67c8e6cda812a31d04be25a056ea2d25999447ea2f9d78c7716b5792973d2f13",
+      "tag": {
+        "Triangles": "31402",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30797",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 31402,
+      "naniteVerts": 30797,
+      "fallback": [
+        31402
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/85ad9c/SM_Power_GeneratorHall_Structure",
+      "scope": "VM",
+      "assetHash": "bd26602587845b54db7fe5ee1516ec0e9ec49cb641024798dce4dc3c5a313dde",
+      "tag": {
+        "Triangles": "19548",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39428",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 19548,
+      "naniteVerts": 39428,
+      "fallback": [
+        19548
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/96ede6/SM_EcoHydroponics_Columns",
+      "scope": "VM",
+      "assetHash": "ba84167daf9e392603f1834931f91d23829cea288f15454372c27acd9fa8d97a",
+      "tag": {
+        "Triangles": "31888",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "47642",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 31888,
+      "naniteVerts": 47642,
+      "fallback": [
+        31888
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/9ca946/SM_Incinerator_Railings_OpenB1V2",
+      "scope": "VM",
+      "assetHash": "7421f4fa14e7bba47aed4c566dc8eff97cfdf6d62758fbd7022fc9adb616b16d",
+      "tag": {
+        "Triangles": "86952",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "127204",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 86952,
+      "naniteVerts": 127204,
+      "fallback": [
+        86952
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/9d0082/SM_EcoBiosphere_Rails",
+      "scope": "VM",
+      "assetHash": "3278fec563518ae88fbe6b9bbf925e1ef1c63a348a539094f6f2dddc01d958f5",
+      "tag": {
+        "Triangles": "15238",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "18010",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 15238,
+      "naniteVerts": 18010,
+      "fallback": [
+        15238
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/9f1c8f/SM_Archive_ServerRack_V1",
+      "scope": "VM",
+      "assetHash": "7da4ccc6b04fa2aec6e13acb0d667afefc48bf101f9899bb6cfd31cf4b1662ef",
+      "tag": {
+        "Triangles": "61042",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "87929",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 61042,
+      "naniteVerts": 87929,
+      "fallback": [
+        61042
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/a3914e/SM_Station_Stairs",
+      "scope": "VM",
+      "assetHash": "9763814f2b53a79caf8a782b11195be314d549ddc8c3bb51e87c1e4325cb4f59",
+      "tag": {
+        "Triangles": "18432",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "47740",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 18432,
+      "naniteVerts": 47740,
+      "fallback": [
+        18432
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/b42281/SM_Staff_BilliardTable_V4",
+      "scope": "VM",
+      "assetHash": "ae5da33f27853e7a9aaf1d1eca7b4a339f746b0091e57486e824d4ab895146f7",
+      "tag": {
+        "Triangles": "38370",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "51166",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 38370,
+      "naniteVerts": 51166,
+      "fallback": [
+        38370
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 10
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/c22db3/SM_MedOffice_ExecutiveDesk",
+      "scope": "VM",
+      "assetHash": "f0d6a6d00c1e45daf15e350cec2f57899d2289d8ea6c8c282381d7db02708078",
+      "tag": {
+        "Triangles": "17948",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "33126",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 17948,
+      "naniteVerts": 33126,
+      "fallback": [
+        17948
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/c71325/SM_RS_Distribution_CombatDoor_Frames",
+      "scope": "VM",
+      "assetHash": "879a8bf79ca156ac5b4410410f8bca64b9dbbf83377d65760d6a886706078256",
+      "tag": {
+        "Triangles": "13304",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "24015",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 13304,
+      "naniteVerts": 24015,
+      "fallback": [
+        13304
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/cb5a4a/SM_Staff_BunkBedMessy1_V4",
+      "scope": "VM",
+      "assetHash": "c6e0ced4eb4fb7ae40fd4f2f4e1f9297bcd4e8dbdd6715a42c8b16eb76f8ebb2",
+      "tag": {
+        "Triangles": "53649",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39195",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 53649,
+      "naniteVerts": 39195,
+      "fallback": [
+        53649
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/ce6dd8/SM_RS_Drainage_CombatDoor_Frames",
+      "scope": "VM",
+      "assetHash": "586feff411560962b941ce35b152bd06849b3528b04a83e9052872ec643b991a",
+      "tag": {
+        "Triangles": "68784",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "126401",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 68784,
+      "naniteVerts": 126401,
+      "fallback": [
+        68784
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/d119d2/SM_EcoNursery_NutrientTank",
+      "scope": "VM",
+      "assetHash": "ca6987d80d77c04feceb8e8d8dbdd1e858a8094568f7dc39d7936467b6f89a34",
+      "tag": {
+        "Triangles": "15858",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "17262",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 15858,
+      "naniteVerts": 17262,
+      "fallback": [
+        15858
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 8
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/d2e27a/SM_RS_FinalRewardRoom_Frames",
+      "scope": "VM",
+      "assetHash": "102c016c3d4864e353eb2caff99d9d2382c6dcb71affe222c8baf82c88d1147a",
+      "tag": {
+        "Triangles": "13820",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "25352",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 13820,
+      "naniteVerts": 25352,
+      "fallback": [
+        13820
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/d38944/SM_Station_Rails",
+      "scope": "VM",
+      "assetHash": "39a518653c1d9937cf2401b8147f0a0f0d56d1b054c5236bb1153d902c9b2769",
+      "tag": {
+        "Triangles": "34416",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "56192",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 34416,
+      "naniteVerts": 56192,
+      "fallback": [
+        34416
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/d64eed/SM_DataArchive_Paving",
+      "scope": "VM",
+      "assetHash": "67d8482eddda38efeb36b86b6b6a8d15019afb29b35b29b7f093393c4d6d58b5",
+      "tag": {
+        "Triangles": "20552",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "32649",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 20552,
+      "naniteVerts": 32649,
+      "fallback": [
+        20552
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/d9c79e/SM_EcoNursery_CultivationBenches",
+      "scope": "VM",
+      "assetHash": "22d2c6aa4cad274c115defd143a814a6c06ade20fac33e35528cbc2ac43eb14a",
+      "tag": {
+        "Triangles": "64584",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "107856",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 64584,
+      "naniteVerts": 107856,
+      "fallback": [
+        64584
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/e0983d/SM_RS_Distribution_Services",
+      "scope": "VM",
+      "assetHash": "8fbe15d7bfcec482d4f430aba0303966df7c99ed53708955dd83916d4ea1bd30",
+      "tag": {
+        "Triangles": "137116",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "153927",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 137116,
+      "naniteVerts": 153927,
+      "fallback": [
+        137116
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/e3725c/SM_Incinerator_ChargingTrolley_V1",
+      "scope": "VM",
+      "assetHash": "9c3b48c86225b9bdc84c9248ebe876ae7ff1be385c1a3bcc05c1e024165d9524",
+      "tag": {
+        "Triangles": "52254",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "61323",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 52254,
+      "naniteVerts": 61323,
+      "fallback": [
+        52254
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/e6c863/SM_RS_VentilationLoop_Services",
+      "scope": "VM",
+      "assetHash": "2a3f7a7884761e2be9b4cf8499fa43c617326a9a907b055e6c7af979c10c50d4",
+      "tag": {
+        "Triangles": "97186",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "104531",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 97186,
+      "naniteVerts": 104531,
+      "fallback": [
+        97186
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/e9ca33/SM_FlueGas_BaghouseFrame",
+      "scope": "VM",
+      "assetHash": "1256976f7f93efea3248ac7adfa630e49a71f0fc809e28da768b4371f47d8793",
+      "tag": {
+        "Triangles": "21824",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30553",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 21824,
+      "naniteVerts": 30553,
+      "fallback": [
+        21824
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/ebd912/SM_WoodenCableReel",
+      "scope": "VM",
+      "assetHash": "00d1ad4240e114a298bb9ff0c304753cdbdeb6c1cec42bbfbae8b9801562c390",
+      "tag": {
+        "Triangles": "31513",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "33474",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 31513,
+      "naniteVerts": 33474,
+      "fallback": [
+        31513
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/f2f654/SM_Staff_BunkBedMessy2_V4",
+      "scope": "VM",
+      "assetHash": "4920febfedd63138feef33f560f3a4c2db83141a23c0344485ceb715f638df2b",
+      "tag": {
+        "Triangles": "53559",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39207",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 53559,
+      "naniteVerts": 39207,
+      "fallback": [
+        53559
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/f3f5cb/SM_Facility_PowerCabinet",
+      "scope": "VM",
+      "assetHash": "355bf81110887ed269fb97efb29ecd3c866bbf292993a3ef7f32517e8205a184",
+      "tag": {
+        "Triangles": "23010",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30340",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 23010,
+      "naniteVerts": 30340,
+      "fallback": [
+        23010
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Components/f87cf0/SM_RS_Junction_Frames",
+      "scope": "VM",
+      "assetHash": "a4360aa714ad44f6a72c78081d3141d218b78ed178a54ae4bd8be4c028b9b6a4",
+      "tag": {
+        "Triangles": "23960",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "42160",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 23960,
+      "naniteVerts": 42160,
+      "fallback": [
+        23960
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant0",
+      "scope": "VM",
+      "assetHash": "9f636bdc9124096772e934bed7548282ac86e5af862f96083bbdb95aaec4db99",
+      "tag": {
+        "Triangles": "14016",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "14912",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 14016,
+      "naniteVerts": 14912,
+      "fallback": [
+        14016
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant1",
+      "scope": "VM",
+      "assetHash": "1dd37b415765f90f706c660773793155232dcf5626bc6e75f2a1fd4a6db78721",
+      "tag": {
+        "Triangles": "18200",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "19138",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 18200,
+      "naniteVerts": 19138,
+      "fallback": [
+        18200
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_ASH_Plant2",
+      "scope": "VM",
+      "assetHash": "67d6a44a50b432271fa088c2cccb854d0e1dbccb2b7836526263bd1b684bb547",
+      "tag": {
+        "Triangles": "15320",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "15905",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 15320,
+      "naniteVerts": 15905,
+      "fallback": [
+        15320
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant0",
+      "scope": "VM",
+      "assetHash": "acd0787679193a4ce7f6e92e543997ffcaff9d504f6cf3526bf1702089c65002",
+      "tag": {
+        "Triangles": "53296",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "52191",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 53296,
+      "naniteVerts": 52191,
+      "fallback": [
+        53296
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant1",
+      "scope": "VM",
+      "assetHash": "63eb944e65caac60d8e1caf4e04e7a5e6150ff8e5a4e07421fc216aee664cafe",
+      "tag": {
+        "Triangles": "38800",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "39161",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 38800,
+      "naniteVerts": 39161,
+      "fallback": [
+        38800
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_BIO_Plant2",
+      "scope": "VM",
+      "assetHash": "5a5195bcfa299cfb898efaeda3b6bf56aef9690a511d61e3c076c6cfa58dfdb0",
+      "tag": {
+        "Triangles": "71036",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "82418",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 71036,
+      "naniteVerts": 82418,
+      "fallback": [
+        71036
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant0",
+      "scope": "VM",
+      "assetHash": "efc5c589f2589277330f24e512b36feccab507bd9ea5d9c5d1ec13cfe2c91b22",
+      "tag": {
+        "Triangles": "17840",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "19151",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 17840,
+      "naniteVerts": 19151,
+      "fallback": [
+        17840
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_06",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_CFS_Plant1",
+      "scope": "VM",
+      "assetHash": "c194f9ecff043d02c627553fa3061430d58b14b0e35d41c48aecb585f9a86b5c",
+      "tag": {
+        "Triangles": "40824",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "37892",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 40824,
+      "naniteVerts": 37892,
+      "fallback": [
+        40824
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant0",
+      "scope": "VM",
+      "assetHash": "2f2a3a512d5c04c8f0d3eb3db93ea847c332fa908c9c1a025ee87564908fa52f",
+      "tag": {
+        "Triangles": "23004",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "24277",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 23004,
+      "naniteVerts": 24277,
+      "fallback": [
+        23004
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_06",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant1",
+      "scope": "VM",
+      "assetHash": "37f3332892e10a18b2c2745b4ef2593481dbd485a830dadfa914d2bb3552b8cc",
+      "tag": {
+        "Triangles": "19176",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "20761",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 19176,
+      "naniteVerts": 20761,
+      "fallback": [
+        19176
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_DOR_Plant2",
+      "scope": "VM",
+      "assetHash": "92db2b0e6bb5e5746c57f44320c6fb67e26cd7fbee3dffe6a8126545b249c619",
+      "tag": {
+        "Triangles": "30900",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30603",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 30900,
+      "naniteVerts": 30603,
+      "fallback": [
+        30900
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant0",
+      "scope": "VM",
+      "assetHash": "19f27a94d8154d7d705983b132cf0a0f3e59190a54074b509aa042343cde6ba2",
+      "tag": {
+        "Triangles": "32884",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "34309",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 32884,
+      "naniteVerts": 34309,
+      "fallback": [
+        32884
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_06",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant1",
+      "scope": "VM",
+      "assetHash": "c0045c18dae953a9f74d2fff391badac62d45a484521cdbdbe0dabc552f218e3",
+      "tag": {
+        "Triangles": "32368",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "31880",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 32368,
+      "naniteVerts": 31880,
+      "fallback": [
+        32368
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_06",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_MED_Plant2",
+      "scope": "VM",
+      "assetHash": "d0f9e9f14583c8cc568094c7466359faf7011b585a791cbca777a3b1eaf652b8",
+      "tag": {
+        "Triangles": "14424",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "14753",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 14424,
+      "naniteVerts": 14753,
+      "fallback": [
+        14424
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant0",
+      "scope": "VM",
+      "assetHash": "c13fb21c759b770e9c13f3bab9440c55f7a36d5d2cfe6ea7081dbcd4575e1aac",
+      "tag": {
+        "Triangles": "24312",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "26408",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 24312,
+      "naniteVerts": 26408,
+      "fallback": [
+        24312
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_06",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 7
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant1",
+      "scope": "VM",
+      "assetHash": "efde8051de1eb3ac5919cf11816ca32ea68696d6a1c71ec4ed528d53e05065d8",
+      "tag": {
+        "Triangles": "15928",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "16464",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 15928,
+      "naniteVerts": 16464,
+      "fallback": [
+        15928
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 5
+    },
+    {
+      "path": "Dungeons/FacilityBlackoutR9/Kit/SM_B9_PWR_Plant2",
+      "scope": "VM",
+      "assetHash": "527324a629798f3f76de8aa029fecfd06300f1d0595030de39534881e28d9326",
+      "tag": {
+        "Triangles": "44856",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "47098",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 44856,
+      "naniteVerts": 47098,
+      "fallback": [
+        44856
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "R9_slot_00",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_01",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_02",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_03",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_04",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        },
+        {
+          "slot": "R9_slot_05",
+          "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "parent": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 6
+    },
+    {
+      "path": "Dungeons/HedgeMaze/ConfluenceObeliskR2/SM_HC_Inlay",
+      "scope": "SD,VM",
+      "assetHash": "77ae9e0210dc01a5c2db98e31b8cd24949f8154e29c0c84179f82ea48b23fd4c",
+      "tag": {
+        "Triangles": "11928",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "26620",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 11928,
+      "naniteVerts": 26620,
+      "fallback": [
+        11928
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/CourtCloseoutR1/SM_HC_RavenBedding",
+      "scope": "SD,VM",
+      "assetHash": "78f27b91d26df1c6a61ca9b88a2684341a5e478f0c225f726042ec073df42ade",
+      "tag": {
+        "Triangles": "150452",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "402968",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 150452,
+      "naniteVerts": 402968,
+      "fallback": [
+        150452
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA40/Meshes/SM_HM_A40_Font",
+      "scope": "SD,VM",
+      "assetHash": "89f040c4cd1e9e9f6fc50b31a959164d9f1bf3c8fcbae4176cd96a4c5582649f",
+      "tag": {
+        "Triangles": "292124",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "278464",
+        "NaniteFallbackPercent": "22.0"
+      },
+      "naniteTris": 292124,
+      "naniteVerts": 278464,
+      "fallback": [
+        64266
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA40/Meshes/SM_HM_A40_Steps",
+      "scope": "SD,VM",
+      "assetHash": "551bc348f356dff987f90732e612db0307c08043013a59eb488fd99a6376a80c",
+      "tag": {
+        "Triangles": "89764",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "257759",
+        "NaniteFallbackPercent": "22.0"
+      },
+      "naniteTris": 89764,
+      "naniteVerts": 257759,
+      "fallback": [
+        19748
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_CourseA",
+      "scope": "SD,VM",
+      "assetHash": "5ac4b52fe0e8bff0c1429260af05243bd538d77fa0895a8bca6facf35570a2c1",
+      "tag": {
+        "Triangles": "2048",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "1089",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2048,
+      "naniteVerts": 1089,
+      "fallback": [
+        2048
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_CourseB",
+      "scope": "SD,VM",
+      "assetHash": "7aa37bc95e296e7da40ff8d84a3230c65db5d42899ea09b22b5ddd134544b645",
+      "tag": {
+        "Triangles": "2048",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "1089",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 2048,
+      "naniteVerts": 1089,
+      "fallback": [
+        2048
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Curtain0",
+      "scope": "SD,VM",
+      "assetHash": "dda8550883685a9851bbf1406cadc7fa0c29301677618e27e0ef5e6c637b0eec",
+      "tag": {
+        "Triangles": "39518",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "31390",
+        "NaniteFallbackPercent": "28.0"
+      },
+      "naniteTris": 39518,
+      "naniteVerts": 31390,
+      "fallback": [
+        11065
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Curtain1",
+      "scope": "SD,VM",
+      "assetHash": "95b67934d843a5abdfc1e4260cb9a9b18f56d0ee31aa58ee32c72ba6be27dc47",
+      "tag": {
+        "Triangles": "26878",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "21426",
+        "NaniteFallbackPercent": "28.0"
+      },
+      "naniteTris": 26878,
+      "naniteVerts": 21426,
+      "fallback": [
+        7524
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Curtain2",
+      "scope": "SD,VM",
+      "assetHash": "06a527af40574e6cc79389250e4683b66ee7ea1f16dd8eb92080c25b6b41cc07",
+      "tag": {
+        "Triangles": "24696",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "19640",
+        "NaniteFallbackPercent": "28.0"
+      },
+      "naniteTris": 24696,
+      "naniteVerts": 19640,
+      "fallback": [
+        6914
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Curtain3",
+      "scope": "SD,VM",
+      "assetHash": "b4261756e7602b1fa6df2af4cebf59aebb9f88c61d37ff9982dcae409fcb00a2",
+      "tag": {
+        "Triangles": "44690",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "35554",
+        "NaniteFallbackPercent": "28.0"
+      },
+      "naniteTris": 44690,
+      "naniteVerts": 35554,
+      "fallback": [
+        12513
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Return",
+      "scope": "SD,VM",
+      "assetHash": "6a351c5bf95eb15dcfb85cc701c095cd4ba097878926a6412718479d1795e69e",
+      "tag": {
+        "Triangles": "1024",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "561",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1024,
+      "naniteVerts": 561,
+      "fallback": [
+        1024
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA42/Meshes/SM_HM_A42_Yew",
+      "scope": "SD,VM",
+      "assetHash": "9efd6daef539e4a8bff7c7babe38cf2ef85ced9540d6504e3bcb09898fea5309",
+      "tag": {
+        "Triangles": "6144",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "3201",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 6144,
+      "naniteVerts": 3201,
+      "fallback": [
+        6144
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA44/Meshes/SM_HM_A44_CrownA",
+      "scope": "SD,VM",
+      "assetHash": "1362567d39eb9617982e226898f7d28d1ec8fe568c6a7cf6ce6910ec0a79a106",
+      "tag": {
+        "Triangles": "19488",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "15612",
+        "NaniteFallbackPercent": "31.0"
+      },
+      "naniteTris": 19488,
+      "naniteVerts": 15612,
+      "fallback": [
+        6041
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA44/Meshes/SM_HM_A44_CrownB",
+      "scope": "SD,VM",
+      "assetHash": "0cd49b9164bde8c319c09420a7b2e9ba6205c83c93123bc6682afeb786174c12",
+      "tag": {
+        "Triangles": "19530",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "15642",
+        "NaniteFallbackPercent": "31.0"
+      },
+      "naniteTris": 19530,
+      "naniteVerts": 15642,
+      "fallback": [
+        6054
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA44/Meshes/SM_HM_A44_DrapeA",
+      "scope": "SD,VM",
+      "assetHash": "3ade0ae0a7b0a65cb52ac0200507dc3bd45a0d8e36d3ebb13b1cef41fc3d984c",
+      "tag": {
+        "Triangles": "38208",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30360",
+        "NaniteFallbackPercent": "31.0"
+      },
+      "naniteTris": 38208,
+      "naniteVerts": 30360,
+      "fallback": [
+        11844
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA44/Meshes/SM_HM_A44_DrapeB",
+      "scope": "SD,VM",
+      "assetHash": "161d331fc2fbbf1277635bac8e0d9d5084e37acce22aafc55b441607f2197069",
+      "tag": {
+        "Triangles": "38568",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30648",
+        "NaniteFallbackPercent": "31.0"
+      },
+      "naniteTris": 38568,
+      "naniteVerts": 30648,
+      "fallback": [
+        11956
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/PlanA44/Meshes/SM_HM_A44_DrapeC",
+      "scope": "SD,VM",
+      "assetHash": "d8912a598cf79e2934f9edf8772a20c370d9c634da2f2e9848f6b4ce6d6c1c3f",
+      "tag": {
+        "Triangles": "23386",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "18610",
+        "NaniteFallbackPercent": "31.0"
+      },
+      "naniteTris": 23386,
+      "naniteVerts": 18610,
+      "fallback": [
+        7249
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/ThornBellCourtR2/SM_TB_BronzeRipple",
+      "scope": "SD,VM",
+      "assetHash": "49e1d4fc0d5a0fa7fb24cf6dbe74ab08263b32b32325a2c4ac27025c46465a5c",
+      "tag": {
+        "Triangles": "38296",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "90256",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 38296,
+      "naniteVerts": 90256,
+      "fallback": [
+        38296
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Dungeons/HedgeMaze/WhisperGardenR1/SM_WG_Quatrefoil",
+      "scope": "SD,VM",
+      "assetHash": "d6e4efd39840a7601a9bf75d06b09af14110731293a0a8d1ff005d45277128f0",
+      "tag": {
+        "Triangles": "10768",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "26724",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 10768,
+      "naniteVerts": 26724,
+      "fallback": [
+        10768
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/QuarryCavern/EntranceV2/Meshes/SM_CAV_ExtAdit_V2",
+      "scope": "SC,SD,VM",
+      "assetHash": "39978118f25034135dc812786be33fb47dce160926a9173658105ccf1adbaf2c",
+      "tag": {
+        "Triangles": "45908",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "51154",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 45908,
+      "naniteVerts": 50815,
+      "fallback": [
+        4854
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 17
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/QuarryCavern/EntranceV2/Meshes/SM_CAV_ExtLantern_V2",
+      "scope": "SC,SD,VM",
+      "assetHash": "8377ef229a53f13b25dba420b6d96659f8b289f2c36d30ae643acd9b31967267",
+      "tag": {
+        "Triangles": "1062",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "1301",
+        "NaniteFallbackPercent": "75.0"
+      },
+      "naniteTris": 1062,
+      "naniteVerts": 1299,
+      "fallback": [
+        840
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/QuarryCavern/EntranceV2/Meshes/SM_CAV_ExtMineCart_V2",
+      "scope": "SC,SD,VM",
+      "assetHash": "7668ae3a35ba9fe729389db9b44b4797b1b5df235dea3fdd7e103abc93c29e6f",
+      "tag": {
+        "Triangles": "25180",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30815",
+        "NaniteFallbackPercent": "75.0"
+      },
+      "naniteTris": 25180,
+      "naniteVerts": 30661,
+      "fallback": [
+        8004
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/QuarryCavern/EntranceV2/Meshes/SM_CAV_ExtSupplyBay_V2",
+      "scope": "SC,SD,VM",
+      "assetHash": "532df3a086ee31b48aba96d9a375182f2a9f8f834f57039b939e313df6292175",
+      "tag": {
+        "Triangles": "26924",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "31351",
+        "NaniteFallbackPercent": "75.0"
+      },
+      "naniteTris": 26924,
+      "naniteVerts": 31150,
+      "fallback": [
+        7302
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 9
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CondenserPipeRig_Restored",
+      "scope": "RC,SC,VM",
+      "assetHash": "40bb4d35825cf8b7fd921a28d757af7d467992f2cc78b57b323717bee06dd89e",
+      "tag": {
+        "Triangles": "27212",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "3",
+        "Vertices": "38630",
+        "NaniteFallbackPercent": "25.0"
+      },
+      "naniteTris": 27212,
+      "naniteVerts": 38630,
+      "fallback": [
+        6803,
+        3265,
+        1496
+      ],
+      "lods": 3,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 7
+    },
+    {
+      "path": "ForestPathStudy/VillageRegion/SulfurMine/Meshes/SM_SM_CondenserPipeRig_Ruined",
+      "scope": "RC,SC,VM",
+      "assetHash": "d8f156ea841d69dda4b0171796518b93affa624d946cb085fbf582546a7c5df9",
+      "tag": {
+        "Triangles": "21344",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "3",
+        "Vertices": "32600",
+        "NaniteFallbackPercent": "25.0"
+      },
+      "naniteTris": 21344,
+      "naniteVerts": 32600,
+      "fallback": [
+        5335,
+        2560,
+        1174
+      ],
+      "lods": 3,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "Props/GamedevPortal20260922/SM_GamedevPortal_Frame",
+      "scope": "MO",
+      "assetHash": "18df3c884439f071fb0c8b19b42db1320b0b99bc337c405cc86b82a2c82760c3",
+      "tag": {
+        "Triangles": "4616",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "10674",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 4616,
+      "naniteVerts": 10568,
+      "fallback": [
+        928
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T4_IronGold_v2",
+      "scope": "WRT",
+      "assetHash": "d9d087f3afd46d12d333cbd1f00c6e79458cb66b2774ff9cdb23976b8b2ae898",
+      "tag": {
+        "Triangles": "43369",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "78507",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 43369,
+      "naniteVerts": 76088,
+      "fallback": [
+        3556
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "Crate_Gold",
+          "material": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.M_Crate_Gold",
+          "parent": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.M_Crate_Gold",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": true
+        }
+      ],
+      "allSlots": 3
+    },
+    {
+      "path": "Props/WarehouseCrateTiers20260924/SM_WarehouseCrate_T5_SilverGem_v2",
+      "scope": "WRT",
+      "assetHash": "0655c89c10ab139e0b4b1a9a349d5f24f0e40f6086a68fd4551d794bdc05ce2c",
+      "tag": {
+        "Triangles": "43369",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "78507",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 43369,
+      "naniteVerts": 76088,
+      "fallback": [
+        3501
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [
+        {
+          "slot": "Crate_Gold",
+          "material": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.M_Crate_Gold",
+          "parent": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gold.M_Crate_Gold",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": true
+        },
+        {
+          "slot": "Crate_Silver",
+          "material": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Silver.M_Crate_Silver",
+          "parent": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Silver.M_Crate_Silver",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": true
+        },
+        {
+          "slot": "Crate_Gem",
+          "material": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gem.M_Crate_Gem",
+          "parent": "/Game/Props/WarehouseCrateTiers20260924/Materials/M_Crate_Gem.M_Crate_Gem",
+          "blend": "<BlendMode.BLEND_OPAQUE: 0>",
+          "naniteUsage": false,
+          "twoSided": false
+        }
+      ],
+      "allSlots": 4
+    },
+    {
+      "path": "Weapons/RuneboundWarhammer20261022/SM_RuneboundWarhammer",
+      "scope": "WP",
+      "assetHash": "e45f2fed7db8ffcb23fbea125daac2c40d70ea0df54e381f85defbecf1a8cba4",
+      "tag": {
+        "Triangles": "181265",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "102533",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 181265,
+      "naniteVerts": 102533,
+      "fallback": [
+        4176
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "Weapons/RuneboundWarhammer20261022/FinalTollV2/SM_RuneboundWarhammer_FinalTollHammerHeads_V2",
+      "scope": "WP",
+      "assetHash": "8016ec36fc465a52be7eeeae3031d7391ff7fa82dd81684343c3c3225ce89b87",
+      "tag": {
+        "Triangles": "92463",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "102987",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 92463,
+      "naniteVerts": 102728,
+      "fallback": [
+        5958
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "Weapons/ThunderGodHammer20261028/SM_ThunderGodHammer",
+      "scope": "WP",
+      "assetHash": "a25041db928646b2589d7301ece5d760c0a8748daa35565edc63624283fece24",
+      "tag": {
+        "Triangles": "392639",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "218017",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 392639,
+      "naniteVerts": 218017,
+      "fallback": [
+        6704
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_00A_Iron",
+      "scope": "FW",
+      "assetHash": "5142919c0defcfe2cf7dd62234dba0fbfbded15b3716a14030528c2a063f0a99",
+      "tag": {
+        "Triangles": "89500",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "53186",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 89500,
+      "naniteVerts": 53186,
+      "fallback": [
+        89500,
+        22374,
+        5996,
+        1610
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Iron",
+      "scope": "FW",
+      "assetHash": "eedca0b1dc2f45272694533d32d87b09ce6d9a4ba3f74516ad6900026b333c31",
+      "tag": {
+        "Triangles": "89362",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "65652",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 89362,
+      "naniteVerts": 65652,
+      "fallback": [
+        89362,
+        22340,
+        5988,
+        1608
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_01A_Stone",
+      "scope": "FW,RC,SC,VM",
+      "assetHash": "d93e5d751458c4459796922157038aa55e18f12de8506951e5c361b8a7446ab5",
+      "tag": {
+        "Triangles": "89540",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "61755",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 89540,
+      "naniteVerts": 61755,
+      "fallback": [
+        89540,
+        22384,
+        6000,
+        1612
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Iron",
+      "scope": "FW",
+      "assetHash": "ea262e26d6176a1c6c0da4b9a94c7c600d0c6f1518a63995302acf539e7bcb33",
+      "tag": {
+        "Triangles": "89268",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "60150",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 89268,
+      "naniteVerts": 60150,
+      "fallback": [
+        89268,
+        22316,
+        5980,
+        1606
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_02A_Stone",
+      "scope": "FW,RC,SC,VM",
+      "assetHash": "1df952fa612078cd3a3348e0e1c83f61e6ae35027f813f683a8f75804aa4e799",
+      "tag": {
+        "Triangles": "88838",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "57860",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 88838,
+      "naniteVerts": 57860,
+      "fallback": [
+        88838,
+        22210,
+        5952,
+        1600
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Iron",
+      "scope": "FW",
+      "assetHash": "8520f296956f243e6053890af7457bd4f6ac88c0b6181133d880ab0763168975",
+      "tag": {
+        "Triangles": "88554",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "64498",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 88554,
+      "naniteVerts": 64498,
+      "fallback": [
+        88554,
+        22138,
+        5934,
+        1594
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/OreRocks/SM_LS_Rock_03A_Stone",
+      "scope": "FW,RC,SC,VM",
+      "assetHash": "e05bcd2d7442a69dc93d9b4f471783e13c372f87a4606ca61aa0440e0fb1bc9b",
+      "tag": {
+        "Triangles": "89346",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "4",
+        "Vertices": "61694",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 89346,
+      "naniteVerts": 61694,
+      "fallback": [
+        89346,
+        22336,
+        5986,
+        1608
+      ],
+      "lods": 4,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthBay",
+      "scope": "VM",
+      "assetHash": "3d360e1445f897365b734cad17a8ff90b91abb8a60a67b9d8737757e34cb3f04",
+      "tag": {
+        "Triangles": "432",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "828",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 432,
+      "naniteVerts": 828,
+      "fallback": [
+        418
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthHighCorner",
+      "scope": "FX,VM",
+      "assetHash": "e3b99543e229da01edbaf53ca9687df0e75002830df80beebac05142b95cabe8",
+      "tag": {
+        "Triangles": "176",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "346",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 176,
+      "naniteVerts": 346,
+      "fallback": [
+        176
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthHighWall",
+      "scope": "FX,VM",
+      "assetHash": "e6827a2e516e523e4b0be5b845440575a27ebeaee0657b28ea1a2416f8c26c9f",
+      "tag": {
+        "Triangles": "1104",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "2130",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1104,
+      "naniteVerts": 2130,
+      "fallback": [
+        814
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthLowWall",
+      "scope": "FX,VM",
+      "assetHash": "dff4621d47b443fc6dfc573ba85bef5da0ff5b05bb75e0e4735f6851a77744f8",
+      "tag": {
+        "Triangles": "1092",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "2062",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1092,
+      "naniteVerts": 2062,
+      "fallback": [
+        1002
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWallRoots/SM_VillagePlinthPier",
+      "scope": "FX,VM",
+      "assetHash": "cdf5238109244c311201516170b9ce5a87a81d8987b6fb6b7146d9b4056de82a",
+      "tag": {
+        "Triangles": "492",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "928",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 492,
+      "naniteVerts": 928,
+      "fallback": [
+        474
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_A01",
+      "scope": "SD,VM",
+      "assetHash": "5086bbd024204ade18046e6bbe46d2397e5844d7e27c7b2afd2daf254a6ac61b",
+      "tag": {
+        "Triangles": "52511",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "49666",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 52511,
+      "naniteVerts": 49666,
+      "fallback": [
+        18377
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_A05",
+      "scope": "SD,VM",
+      "assetHash": "d014641a5f135c18937a71debfafd991d6f9b6ce892eb79bc5fe924d8217522f",
+      "tag": {
+        "Triangles": "10832",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "19137",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 10832,
+      "naniteVerts": 19137,
+      "fallback": [
+        3790
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 6
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_B02",
+      "scope": "SD,VM",
+      "assetHash": "58cf9f710597ae284d08f0c5954f7ef88c966544901559983817623a4440bb26",
+      "tag": {
+        "Triangles": "15832",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "14584",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 15832,
+      "naniteVerts": 14584,
+      "fallback": [
+        5540
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_B07",
+      "scope": "SD,VM",
+      "assetHash": "5088b508bf4a3d90457fa20605de7a7afb928ed19d298e91704bca22f72e0fcb",
+      "tag": {
+        "Triangles": "23704",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "58340",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 23704,
+      "naniteVerts": 58340,
+      "fallback": [
+        8296
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_B08",
+      "scope": "SD,VM",
+      "assetHash": "91b050208915d0f6a1c6f37ec797c165244807c3cc48090aabd0203243ac7465",
+      "tag": {
+        "Triangles": "9960",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "14137",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 9960,
+      "naniteVerts": 14137,
+      "fallback": [
+        3486
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Meshes/SM_Windmill_C07",
+      "scope": "SD,VM",
+      "assetHash": "7daefc918b9ad3d8c618218ce6cb83c78307600a7a32687bed3bad09ccea9d5b",
+      "tag": {
+        "Triangles": "14364",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "3",
+        "Vertices": "20420",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 14364,
+      "naniteVerts": 20420,
+      "fallback": [
+        14364,
+        8618,
+        4596
+      ],
+      "lods": 3,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/VillageWindmill/Yard/Meshes/SM_MillStone",
+      "scope": "SD,VM",
+      "assetHash": "1df42685a29d083acf185fa61459318b0707e936452171a2537a9eabd3f066e9",
+      "tag": {
+        "Triangles": "14974",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "7975",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 14974,
+      "naniteVerts": 7975,
+      "fallback": [
+        5240
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_QuarryOldWinch",
+      "scope": "ENV",
+      "assetHash": "1dd873cf7c613a0a75089278c1f267976d495cc43601f46143c23dc1d2030625",
+      "tag": {
+        "Triangles": "25056",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "13964",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 25056,
+      "naniteVerts": 13962,
+      "fallback": [
+        3788
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_QuarryTimberHoist",
+      "scope": "ENV",
+      "assetHash": "096b6d59ab78fc3ba67be94548c1acb772cd92d005a36116480554f8aa71be6b",
+      "tag": {
+        "Triangles": "9916",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "18743",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 9916,
+      "naniteVerts": 17400,
+      "fallback": [
+        2392
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 4
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_WhiteCliffA_SolidR9",
+      "scope": "ENV,VM",
+      "assetHash": "3147faf1414cf5e7738ecab69f504d2090e8d7b1b25559260b5d292bb3eed3b4",
+      "tag": {
+        "Triangles": "52680",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "29016",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 52680,
+      "naniteVerts": 29014,
+      "fallback": [
+        7574
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_WhiteCliffB_SolidR9",
+      "scope": "ENV,SC,VM",
+      "assetHash": "b7a8b1c20500ae8631933f481cba33e46f7a2b25447227dd10cc345ec6a31a43",
+      "tag": {
+        "Triangles": "19980",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "10456",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 19980,
+      "naniteVerts": 10434,
+      "fallback": [
+        3570
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/SM_WhiteLimestoneSpoil",
+      "scope": "ENV",
+      "assetHash": "a1955d231e1803d4984e82e49667b3f39f4adcfa1f424e3d7dad3f4c46fbad33",
+      "tag": {
+        "Triangles": "55278",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "30820",
+        "NaniteFallbackPercent": "35.0"
+      },
+      "naniteTris": 55278,
+      "naniteVerts": 30820,
+      "fallback": [
+        7544
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarryDressingBench",
+      "scope": "SC,VM",
+      "assetHash": "96455aa147ffc8806d115788d5462c9ccbbd1e4c67a20c445ccfc35dec206319",
+      "tag": {
+        "Triangles": "1008",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "2311",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 1008,
+      "naniteVerts": 2311,
+      "fallback": [
+        564
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarryEastLifts",
+      "scope": "SC,VM",
+      "assetHash": "aed6d6c1f9155699f736ac3aa4269536bdd498c911901979de5c8f766d431963",
+      "tag": {
+        "Triangles": "99636",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "63754",
+        "NaniteFallbackPercent": "38.0"
+      },
+      "naniteTris": 99636,
+      "naniteVerts": 63413,
+      "fallback": [
+        1350
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarryKeyBlock",
+      "scope": "SC,VM",
+      "assetHash": "a0efb6d38a132998faf0aaa3a5e8a9512d0f41370e61248da7ff1f4412b42e04",
+      "tag": {
+        "Triangles": "46",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "138",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 46,
+      "naniteVerts": 138,
+      "fallback": [
+        46
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarrySlipPlate",
+      "scope": "SC,VM",
+      "assetHash": "5a2a0f2ef5d5b8b37eb62cc6593abeab4c3ce5053d07cbf9ddfa075be49058be",
+      "tag": {
+        "Triangles": "46",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "138",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 46,
+      "naniteVerts": 138,
+      "fallback": [
+        46
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarryWestWorkingFace",
+      "scope": "SC,VM",
+      "assetHash": "df9cb1e28f36b248a29f62062fbef2d9aa9b712eb180c04f5d7e9ca1b313f2a9",
+      "tag": {
+        "Triangles": "107056",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "69343",
+        "NaniteFallbackPercent": "38.0"
+      },
+      "naniteTris": 107056,
+      "naniteVerts": 69015,
+      "fallback": [
+        1834
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 3
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Approach/SM_QuarryYardDerrick",
+      "scope": "SC,VM",
+      "assetHash": "745080aa9b04dabe0cb829db7ef5cf6f2cd7cdeca40ee876e3464e340c33599b",
+      "tag": {
+        "Triangles": "5918",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "15868",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 5918,
+      "naniteVerts": 15866,
+      "fallback": [
+        3020
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 5
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryBeddedShelf",
+      "scope": "SC,VM",
+      "assetHash": "7938cde3238dc9fd474603f990f910e5c3b3f08bff120b5949f09cec0973cd12",
+      "tag": {
+        "Triangles": "15584",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "8518",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 15584,
+      "naniteVerts": 8489,
+      "fallback": [
+        2878
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip01",
+      "scope": "ENV,RC,SC,SD,VM",
+      "assetHash": "118ffdf31cbf46dba73dad114982e1afff7f54a44df4d094e937de42542d62ac",
+      "tag": {
+        "Triangles": "9414",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "5247",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 9414,
+      "naniteVerts": 5247,
+      "fallback": [
+        1696
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip02",
+      "scope": "ENV,RC,SC,SD,VM",
+      "assetHash": "9b98e680d107f44c338e1859861200c531d823451dae0ebe9f355b8e1df46fbe",
+      "tag": {
+        "Triangles": "8674",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4810",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 8674,
+      "naniteVerts": 4810,
+      "fallback": [
+        1844
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip03",
+      "scope": "ENV,RC,SC,SD,VM",
+      "assetHash": "d99f4416f9943ac7f252357f0c49c77b2d84a2b0b663e060513dac90199772e1",
+      "tag": {
+        "Triangles": "8970",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4960",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 8970,
+      "naniteVerts": 4960,
+      "fallback": [
+        1530
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip04",
+      "scope": "ENV,FX,RC,SC,SD,VM",
+      "assetHash": "5ac9d3805339369fca4058a5e6c8c28afd78d314c3559a4f1fdd5942a8b5090a",
+      "tag": {
+        "Triangles": "9538",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "5239",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 9538,
+      "naniteVerts": 5239,
+      "fallback": [
+        2162
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip05",
+      "scope": "ENV,RC,SC,SD,VM",
+      "assetHash": "2a5b1d9ac9edf9480b68bb175393c357ad03a2921d947f14d16cfaef45319af6",
+      "tag": {
+        "Triangles": "8668",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "4883",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 8668,
+      "naniteVerts": 4883,
+      "fallback": [
+        2658
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryChip06",
+      "scope": "ENV,RC,SC,SD,VM",
+      "assetHash": "2109a28f50a0c1e316df8cdf410e796f2ee00e0ab51b013af0b9dd0fb65045d6",
+      "tag": {
+        "Triangles": "10014",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "5681",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 10014,
+      "naniteVerts": 5681,
+      "fallback": [
+        2478
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 1
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarryFallenWedge",
+      "scope": "SC,VM",
+      "assetHash": "e8ec6280a6587ed3bc663dc5148aded96a047149e42156b391bc88e87fea3d32",
+      "tag": {
+        "Triangles": "21802",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "13634",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 21802,
+      "naniteVerts": 13544,
+      "fallback": [
+        2956
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarrySplitBlank",
+      "scope": "ENV,RC,SC,VM",
+      "assetHash": "e97487fdfd442f9f26dbb3b70e5c5720f66badbcbfaeec71eb079d41215a57e9",
+      "tag": {
+        "Triangles": "52",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "134",
+        "NaniteFallbackPercent": "100.0"
+      },
+      "naniteTris": 52,
+      "naniteVerts": 134,
+      "fallback": [
+        52
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    },
+    {
+      "path": "WorldGeneration/TemperateHills/WhiteCliffs/Meshes/Fractures/SM_QuarrySplitSpur",
+      "scope": "SC,VM",
+      "assetHash": "2919801c83a6fd6c8d392f5aaf87b74a78f1cb161b8f082f067f36629f0d7966",
+      "tag": {
+        "Triangles": "23778",
+        "NaniteEnabled": "True",
+        "NaniteTriangles": "0",
+        "NaniteVertices": "0",
+        "LODs": "1",
+        "Vertices": "13827",
+        "NaniteFallbackPercent": "50.0"
+      },
+      "naniteTris": 23778,
+      "naniteVerts": 13765,
+      "fallback": [
+        3594
+      ],
+      "lods": 1,
+      "status": "资源有效",
+      "flaggedSlots": [],
+      "allSlots": 2
+    }
+  ]
+}

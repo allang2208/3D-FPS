@@ -1,0 +1,74 @@
+{
+  "id": "ENV-CANOPY-R01",
+  "source": "Project/SourceAssets/HillsEcologyUpgrade20261114/near-foliage-saved.json",
+  "name": "first-save.deflate",
+  "sha256": "3a37717664c241214793c9e6d18f0cf3f150fae6888c8d78889a089cb040b16b",
+  "restore": "restore_canopy.py",
+  "members": {
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_091d476864b6.uasset": {
+      "offset": 0,
+      "length": 4018,
+      "sha256": "254aaa7c69be7f72b801aa9e2376edc943343cc0a084c112eb36a15c97e3bc05"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_0cf755d7c89b.uasset": {
+      "offset": 4018,
+      "length": 4018,
+      "sha256": "940c85a60a16d51395d32c6c8dbc09f3e1491e077da86d40adc0b681e7d5d932"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_2298f4c9d472.uasset": {
+      "offset": 8036,
+      "length": 4018,
+      "sha256": "6b467ed1adbc1d16587668f5b72a5a3c615aab7bc01a4b27ddcf4571c46c7926"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_2761e974c7dd.uasset": {
+      "offset": 12054,
+      "length": 4018,
+      "sha256": "5e0928f302c43997532401b792bd09e8f02963d3731afd4e5b0d50e218e3c0f6"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_2b1e4ad7d8d1.uasset": {
+      "offset": 16072,
+      "length": 4018,
+      "sha256": "a84cbb3919beabea521c6172d611d5bb968ccc9b5fd6e797fda604350cba2e9a"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_3358f0599b31.uasset": {
+      "offset": 20090,
+      "length": 4018,
+      "sha256": "5c3e6483a40ffb0939ba46f4b3e73540f6d828baafc8674ad8b685bfb96f661e"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_3459e1be0173.uasset": {
+      "offset": 24108,
+      "length": 4018,
+      "sha256": "eeadec1b4735824ee572ea64c79cef8993a677350a0ed7580da88d788224a281"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_4f3a42edc511.uasset": {
+      "offset": 28126,
+      "length": 4018,
+      "sha256": "30d671dabb73bbd20dfe0f08d228c8a72c199e9fd8842be340414568d68c70e1"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_63f148c93337.uasset": {
+      "offset": 32144,
+      "length": 4055,
+      "sha256": "5e99f2f514c48bbfc331da75161c797a2917302eae5d76ff5cfee7239664f2e5"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_8eed6424d21a.uasset": {
+      "offset": 36199,
+      "length": 4018,
+      "sha256": "028f4027a35fe9c7dadb91591233efea8e6fd1cb3ad23389b04c88bb49fd3d26"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_8fafd42902fb.uasset": {
+      "offset": 40217,
+      "length": 4018,
+      "sha256": "9517de9ad9e6a04dd74623377521bb73b26dfa2bd12890a9e157225853835c5c"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_ad37a5c637fe.uasset": {
+      "offset": 44235,
+      "length": 4018,
+      "sha256": "5079bb7e1200b8399fd0fd787482b2e648b640022018a057cbecd3e8945f53e0"
+    },
+    "WorldGeneration/TemperateHills/EcologyUpgrade/Materials/MI_Leaf_fa3dbcc37a09.uasset": {
+      "offset": 48253,
+      "length": 4018,
+      "sha256": "c038a3f20ab4f07a2842a93c2ad87ec7f96ef9094a8862c487b67198ac07fc1b"
+    }
+  }
+}

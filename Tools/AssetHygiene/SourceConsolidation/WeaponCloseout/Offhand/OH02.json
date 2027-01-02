@@ -1,0 +1,3438 @@
+{
+ "id": "OH02",
+ "weapon": "ue_tactical_hatchet",
+ "inputs": [
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Hatchet_SharedHeads_V2_Editable.blend",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RuneKnot.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RunePeaks.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RuneWing.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RuneKnot.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RunePeaks.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RuneWing.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_Normal.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_ORM.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_Normal.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_ORM.png",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/geometry_audit.json",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/import_receipt.json",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_FoldedArc.npz",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_HeavyCleaver.npz",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/BaseColor.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/Normal.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/ORM.tga",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-bindings.json",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/installed.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Export/SM_TacticalHatchet_Head_SwiftCrescent_Leaf.fbx",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/SwiftCrescent_Editable.blend",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_BaseColor.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_Normal.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_ORM.png",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_finish.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_model.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/design_surface.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-finish.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/finish-fields.npz",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_head.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_icons.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/model.json",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/register.py",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/surface.npz",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json",
+  "FData/Content/ColdSteelData/items.json",
+  "FData/Content/ColdSteelData/shared-axe-blade-options.json",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json",
+  "FData/Content/ColdSteelData/tactical-hatchet-gunsmith.json",
+  "FData/Content/ColdSteelData/tactical-hatchet-modules.json",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h",
+  "SourceAssets/Kukri20261020/Clips/Attack.json",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json",
+  "SourceAssets/Kukri20261020/Clips/Equip.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json",
+  "SourceAssets/Kukri20261020/Clips/Idle.json",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json",
+  "SourceAssets/Kukri20261020/Clips/Run.json",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json",
+  "SourceAssets/Kukri20261020/Clips/Walk.json",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json",
+  "SourceAssets/Kukri20261020/README.md",
+  "SourceAssets/Kukri20261020/attack_keys.json",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py",
+  "SourceAssets/Kukri20261020/clips.json",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py",
+  "SourceAssets/Kukri20261020/equip_keys.json",
+  "SourceAssets/Kukri20261020/fit_equip.py",
+  "SourceAssets/Kukri20261020/fit_reference.py",
+  "SourceAssets/Kukri20261020/kmath.py",
+  "SourceAssets/Kukri20261020/kukri_rig.py",
+  "SourceAssets/Kukri20261020/model.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Export/SM_TacticalHatchet_GripAgile.fbx",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/README.md",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/TacticalHatchet_AgileGrip_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/TacticalHatchet_AgileGrip_Icon.blend",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_Normal.png",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_ORM.png",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/active_model.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/agile_grip.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/author_agile_grip.py",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/build_receipt.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/delivery.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/design.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/icon_input_provenance.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/icon_manifest.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/import_agile_grip.py",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/prepare_pipeline.py",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/record_delivery.py",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/register_agile_grip.py",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/registration_receipt.json",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/render_icon_input.py",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/texture_recipe.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Factory.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/FalconEdge.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/FoldedArc.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/HeavyCleaver.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/README.md",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/SwiftCrescent.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RuneKnot.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RunePeaks.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RuneWing.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RuneKnot.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RunePeaks.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RuneWing.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RuneKnot.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RunePeaks.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RuneWing.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RuneKnot.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RunePeaks.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RuneWing.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RuneKnot.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RunePeaks.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RuneWing.png",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/bake_runes.py",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/delivery.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/prepare_sources.py",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/register.py",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/resume_carrier.py",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/sources.json",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/EmberWedge_R2.blend",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Export/SM_Hatchet_EmberWedge.fbx",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Export/SM_Hatchet_RavenWhistle.fbx",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Hatchet_Pendants.blend",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/author.py",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/finish.py",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/finish_wedge.py",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/meshes.json",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/publish.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Export/SM_TacticalHatchet_Head_SwiftFalcon.fbx",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/README.md",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/export.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/finish.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/form.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/frame.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/read_source.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/render.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/SwiftFalcon_Assembly.blend",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_Emissive.png",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_Normal.png",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_ORM.png",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/beak_finish_saved.json",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/finish_saved.json",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/model.json",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/refresh_beak_finish.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/refresh_finish.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/register.py",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/registration.json",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/saved.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Export/SM_TacticalHatchet_Head_GhostScythe_V6.fbx",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/GhostScythe_Joint_Assembly.blend",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/README.md",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/bake_joint.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/build_joint.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/export_joint.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/fitted.npz",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/loft.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/render_joint.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_Normal.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_ORM.png",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/assembly_recipe.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/import_assets.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/model.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/register.py",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/saved.json",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBloodmoonR10/GhostScythe_Bloodmoon_Assembly.blend",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Export/SM_TacticalHatchet_GripLong.fbx",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/README.md",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/TacticalHatchet_LongGrip_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/TacticalHatchet_LongGrip_Icon.blend",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_Normal.png",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_ORM.png",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/author_long_grip.py",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/delivery.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/icon_input_provenance.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/icon_manifest.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/import_long_grip.py",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/long_grip.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/register_long_grip.py",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/registration_receipt.json",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/render_icon_input.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripCheckered.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripLaminate.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripLeather.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Grip_Factory.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Head_Factory.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelFaceted.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelRinged.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelSteel.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Pommel_Factory.fbx",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/README.md",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_IconAuthoring.blend",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_Modules_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_BaseColor.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_Normal.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_ORM.png",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/author_modules.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/build_receipt.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/delivery.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/deploy_icons.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_deployments.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_input_provenance.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_prompts.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_provenance.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_batch.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_icons.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_modules.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_receipt.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/interface_measurements.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/measure_interfaces.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/modules.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/register_modules.py",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/registration_receipt.json",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/render_icon_inputs.py",
+  "SourceAssets/OneHandAxe20261101/TacticalHatchet_Editable.blend",
+  "SourceAssets/OneHandAxe20261101/author_hatchet.py",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/author_hatchet_heads_v2.py",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/design_hatchet_heads_v2.py",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/import_hatchet_heads_v2_ue5.py"
+ ],
+ "sha256": {
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_FoldedArc_R5.fbx": "fc62cffc2b7eb2ab90dbe5a6478fd8611b2cde98569bafc0cc8f89cf8bf29589",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Export/SM_TacticalHatchet_Head_HeavyCleaver_R5.fbx": "d9304caef9e24858f5634998abc7a5c0fa156098a3cd93b5e04a99b5cdee119a",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Hatchet_SharedHeads_V2_Editable.blend": "7d5aa15e17128e85adaf4459bad28d60fdaa7a0857c4e79325a452f02b5e8b59",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RuneKnot.png": "4d3646e3ce223c499816ddf76b37fe67b947aba5d506f3841c44a0ac061c80c8",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RunePeaks.png": "4c924bd054e4ac3dd0da62466df816584a7bf43750ef5048e6bc1262aaf797f4",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_FoldedArc_RuneWing.png": "184fbf3f36bfc23e7407240448c4ff72a8f906ed393b0b23a088529e654217ae",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RuneKnot.png": "3c190856bad225aaa8a6d5e85d0fda57b16e345635d1d38bead8e96174d65bfe",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RunePeaks.png": "f7d4b2e59500519a7432063333fd22e2cef8292776b233d1739db423702067ae",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_HatchetRune_HeavyCleaver_RuneWing.png": "6c412b67e3ed99299c2c5e50137687c9edb6f60ab3e5a3a025fa5f52066981c2",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_BaseColor.png": "3313dacefaa6b43a398f5b85447c89935727617a16bb6fb1e411aa4b41079a49",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_Normal.png": "a90d20a16ffe27738e4fa75da99cb53b0a468658d01e88f0081650b47969d4a7",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_FoldedArc_R5_ORM.png": "ef432bc5e38e8a70c7959b3beebabc6d1a014b1aa65f345cffc9ac7ef657151c",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_BaseColor.png": "3632fc663f207116e77ff8c3835f2224e5fb861b33aac5808d1cadf8d638fe3a",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_Normal.png": "aa990c0191cc5ed016bd6c0a7af175416a918c375c4e6a4e1b0e0bc3a9711ba9",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/Textures/T_TacticalHatchet_Head_HeavyCleaver_R5_ORM.png": "d6fe3e16b4b7d8a41c6a7ad25da13e75c8a465653c5dda3a7681e30f8d3ffb9c",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/geometry_audit.json": "78ac075d5218c4fc354e76ca9bb3be87edbe3d1fc4435ecb4a839e285d715ebe",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/import_receipt.json": "3c8862808cf1eea7eae10ec0596ba9e755a9c0e9caeb3c5ebc398dd7b7cebfdd",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_FoldedArc.npz": "69d604a2e8995f74d0372ae2cddbe0d76e72eee519c16fa077d7742fb7e48e40",
+  "FData/ArtProduction/HatchetSharedHeadsV2_20261207/surface_HeavyCleaver.npz": "0e78d392f5259d5ebe68d8637ae0e24a6c391e23f189eb0ea8dc1803a923e009",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/BaseColor.tga": "f9b0a63b16e540fdd64d439896022ccfc6a9e0b4905356160d32d051f0655397",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/Normal.tga": "114f72f0a716f7d6047eba32471b9b5bab53e64fa9cc6cd191811638611b43f6",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Factory/ORM.tga": "3dcc3d1bc4ffeb87fb273eb06d9874d9cd755f50ba56de6585c1ce4180dd3c99",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-bindings.json": "ed01e2fbdb86e5dd5ba47332b1ac43c36d1196bd4cbafa13e4b1302e7f401125",
+  "FData/ArtProduction/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/installed.json": "65699cbfb3add99b3100821494821c62b9a7f150d663d8d825901709a63bf664",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Export/SM_TacticalHatchet_Head_SwiftCrescent_Leaf.fbx": "550b13075ccfaa74f70156ce7fd19a7c52bdb5121d036c99b618fa21d13d7ab3",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/SwiftCrescent_Editable.blend": "6e1f08b5be22b5419c22270f806d0e1d4613abe80659c1488f3beb087e1b8774",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_BaseColor.png": "6bb805afd17662d1f5066fe2d7ea9a676b599ac7cdf5215b53b523e9e00f1708",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_Normal.png": "dc237a4a05a51a022b59344efeac8cea1cf9f75f9ef78388cf4d76504514f6f6",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/Textures/T_SwiftCrescent_Leaf_ORM.png": "a002ccb5ac9709d68369afa85ad82ba91d0c1a337ec6ca0ef3eae256e4523b45",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_finish.py": "0a9a10bbf273ea1721a6746cc53c3ba715038f6230955a4e20c8b0c325b4d679",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/author_model.py": "63c1fb4f1992668dfa5f22d1a568563164c42522f46d353e2a9e44c27df7180d",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/design_surface.py": "2e995fbc152cb77f746192638e21bb5f77682546af0ce7778efc8476921a1653",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/factory-finish.json": "49969a17b51025f73ba2d86048df90007820ef2ae2ee3338d9d4f6139b4eec62",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/finish-fields.npz": "40ca006fa87c498f14521095af2030fcf86b940d0188f55325ef83c113ee47e8",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_head.py": "633871f2c559a7171c6c7bf658c22b2503fc288102c7bfad40c91e57bab5fdc6",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/import_icons.py": "17a7310f0adbfc2662ececbce53a979e28c4c4de14127518a559b28c16abbb71",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/model.json": "8b74e6ada7f29a70fde404024bdb438703d50016b243bc1da2f3b1c7638697ab",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/register.py": "d3afec0c10924c615dac6f44ea9669a483800866d177471781e17b20c2ed5ae3",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandAxe20261101/SwiftCrescentFactoryFinish20261122/surface.npz": "c59b9147c6ff9140de074daed468939b1829f1fd8fa8cf6e4f2ffa5f162f261f",
+  "FData/ArtProduction/SourceAssets/Weapons/OneHandedMeleeEquipUpgrade_20261225/ue5_import_receipt.json": "baf6b5e206c8315039a4e7116e1ba04c8bac0ed70b85db14b747a5514ebcead5",
+  "FData/Content/ColdSteelData/items.json": "30a52c29d12cfd45ef15209d57a340cfa97951c8caebece84af1e57a65e4bb7f",
+  "FData/Content/ColdSteelData/shared-axe-blade-options.json": "48964e212d5483fb51f048248bba66ce94d6f653ecabf5ef27703905c6e78b75",
+  "FData/Content/ColdSteelData/shared-knife-component-options.json": "5209bb37282e3b35e848da42156ced6660fcfe22129fe7a5ffd15e2cb5bb4b74",
+  "FData/Content/ColdSteelData/tactical-hatchet-gunsmith.json": "382ebda33f6df22e31c734bbdf12cfb7bc7fdcbd8b8cd370cee1b55c7c74f913",
+  "FData/Content/ColdSteelData/tactical-hatchet-modules.json": "7b7389829691f16296babf75446daa1bcdacc815d673fcd68bfa2f0c6c87e8a6",
+  "Source/FPSGAME/Characters/FPSBodyKukriDualGripData.h": "d98b9f9a1506d021f1de83e2059329b859720989dfa6ffa87c10c32dd07e6fe3",
+  "Source/FPSGAME/Characters/FPSBodyKukriGripData.h": "0522bf6a930049a0e5eef71c93206bb2c470b5d3479dda80a6ba283a7c039be2",
+  "Source/FPSGAME/Characters/FPSBodyKukriMotion.h": "ba9502bbe81f5935ed43d4cf6c95bd236505dce0bf9c5eec867b481206770bc5",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationData.h": "02231b2ebcb1e215a195e0603cca641467c7e098f6c6bb25df15ee501edbf2a6",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationJason.h": "9c9c9b4d62814bb2e828cd7c5fb3a364d9a7c62243c69569232586c50d80d401",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationKaitlin.h": "e26b3b132f09641da4bf1a3c36f35a767a7d0291f9784737afd1fd34763709dc",
+  "Source/FPSGAME/Characters/FPSBodyKukriPresentationTypes.h": "ce6b338a9a72e96be21d911d2a591b1d45e7e12445c6bd9ca5e705a6a0549fb7",
+  "Source/FPSGAME/Characters/FPSBodyKukriRifts.h": "d918ad8b7a1e5bdf2e871ec3488a6b7d431a1453af54dc4e5ac9ea2fb46f7789",
+  "Source/FPSGAME/Characters/FPSBodyOffhandKukriPose.inl": "f50c1e0d896852dc362601b2709e55a25f68483c727d1f7536d45ac69426a79b",
+  "Source/FPSGAME/Characters/FPSPlayerBodyKukri.cpp": "8a56feb9534d1b77a75226450ab35b12cd07fa9bc3f00fb0d8d4e5c929a143b5",
+  "Source/FPSGAME/UI/ColdSteelInventoryRules.cpp": "7b8aeb7dd30645b9e331dfded93855b8d092fc2a6972f57ad02f40833c7555df",
+  "Source/FPSGAME/UI/ColdSteelItemRules.h": "ad94485f62bc9db19aa40d5498869a882a11831e903d0da28e5f64afbab0b551",
+  "Source/FPSGAME/Weapons/Kukri/HatchetDrawRhythm.h": "a7f8b7ea0b69f3bd9a6f4774f0cc77ba4535422c5be2083892c3a5b328b81748",
+  "Source/FPSGAME/Weapons/Kukri/KukriDrawRhythm.h": "6b1165c03dd6372a357c6088becd12798dfb1d773691300eae9768df264a82ca",
+  "Source/FPSGAME/Weapons/Kukri/KukriDualEquipBlade.h": "8f1659222d9e65fd90f74a479717c95573eb2f8b4bb250ecfaad369f10987ba1",
+  "Source/FPSGAME/Weapons/Kukri/KukriEquipment.cpp": "ab8bf5bc3b2c07d12767e302af22bfa72c19fe2339c7a27b77288a7fdb2731e3",
+  "Source/FPSGAME/Weapons/Kukri/KukriOffhandDraw.h": "3f1e3fefc47d263cfc682d42c678d872ef2d0a5e131b5ab66db50fac7def45ee",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.cpp": "659b357ef89955eaa1a72205dee2d65cfebc21fa35d9ad86ece08019a63461c4",
+  "Source/FPSGAME/Weapons/Kukri/OffhandBladeDraw.h": "d7c82f7a052f5206eb522011a81f75a651bc8e4d944219ef5441f91328e95053",
+  "Source/FPSGAME/Weapons/Kukri/OffhandDrawWrist.h": "62ea521808467b87ce172600619b7e10171cdfc2ae11350cc220caba5a7625f2",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriComponent.cpp": "397d6d8b2f9d9427a005ef4af8aa95e2bb161dfea46713d9a95d28b100eee2ba",
+  "Source/FPSGAME/Weapons/Kukri/OffhandKukriEquipPose.h": "7ac5f51cdc20e110d9c883c83904c1f6df7aab76abd3b9ad9428819887debb22",
+  "Source/FPSGAME/Weapons/Kukri/OneHandedMeleeEquipAudit.inl": "427c05911a942e63a98fc963258c0a190caf32b24d11e1960492e8a0fc8e8cb7",
+  "Source/FPSGAME/Weapons/Kukri/PistolHatchetDrawMotion.h": "29e1b0bbbb159fa00f4370e4bc1e7120a9ad0447bdc5b600e6d0d411240f37f1",
+  "Source/FPSGAME/Weapons/Kukri/PistolKukriDrawWrist.h": "08da763581e09724325d71de9b9541f8bd439ababfb0e44976690e276bae65fc",
+  "Source/FPSGAME/Weapons/Kukri/PistolOffhandEquipAudit.inl": "0aec9f1be2d196c1d735468732678f634d474df6bc0e834c1fe686d0558b844a",
+  "Source/FPSGAME/Weapons/ModularSwordVisual.cpp": "9114cae597433d8afa6e7ca054f22c405066c641611103cb3924ca1694bad7f3",
+  "Source/FPSGAME/Weapons/Staff/StaffOffhandMeleeComponent.cpp": "c645b194864c81a9e12232a2835157ba96a7bb4ae5fefad8b49bf8118258ed43",
+  "Source/FPSGAME/Weapons/WoodenTorchItem.h": "3169ec2df33f4fb663814acf733bedd4b472ca80000027918f4d0a36a7ebbb6d",
+  "SourceAssets/Kukri20261020/Clips/Attack.json": "804d22469b19b398e8a813b667bf8c22f6ccdb1dda43d722663da8b0907c8688",
+  "SourceAssets/Kukri20261020/Clips/Attack2.json": "b1ff93457e53ffdb5779c99508c80101ec24b50dbd92af0e02a0336793a0f3b2",
+  "SourceAssets/Kukri20261020/Clips/Attack3.json": "f21b39d0dcb2adaf664606262f0a74d234de6759ea4e9a50fc2acdc97703b25a",
+  "SourceAssets/Kukri20261020/Clips/Equip.json": "00e3ed3a15d36726c7ec42f39fce5a97de0763eb861daee354c818645fb08f82",
+  "SourceAssets/Kukri20261020/Clips/HeavyCharge.json": "0d401bf261b975f72d5dbc81e3f8eb314010c522d2025d03d9e5a01863fc9af1",
+  "SourceAssets/Kukri20261020/Clips/HeavyRelease.json": "f67a35b4cb913b8d35dfdf9f1773c1adcc3f48d2d8501f2a2ca6b81e62e21721",
+  "SourceAssets/Kukri20261020/Clips/Idle.json": "084923bf6c6a720c81852ed14a7f55540d22c170b1b7995bdeb8417a0b3c150b",
+  "SourceAssets/Kukri20261020/Clips/QuickPommel.json": "20c166584ac3098a56417fccb2fa44754b151673cd9ad327de0fb4eda49fdc2c",
+  "SourceAssets/Kukri20261020/Clips/Run.json": "4a2dbf05e5bdbd053b068165935f1f35ae5bdb2bfeef60a8b51b45b83fadd54c",
+  "SourceAssets/Kukri20261020/Clips/SprintAttack.json": "c93babb35038f17f950cf657c152a0f21596a86a73abc97e5c1a9b8afb100b5e",
+  "SourceAssets/Kukri20261020/Clips/Uppercut.json": "527b238d44c9c92661a2dd9423cd83415bace04878d1f21ce6d4d97cd1a6bec8",
+  "SourceAssets/Kukri20261020/Clips/Walk.json": "d6228f9d3c5f7ab1a6b57b0c311e47411027860756f8a4593c895907d51d7eb1",
+  "SourceAssets/Kukri20261020/Clips/Whirlwind.json": "c7b46a4c76383a1f49b488f3662b3c1abbbe0e6a4ccae82355daf240b44caf58",
+  "SourceAssets/Kukri20261020/README.md": "37b7902fc2a320aef34f56709dd39dd540fb9f47d98676dcfd7787b2e2dda785",
+  "SourceAssets/Kukri20261020/attack_keys.json": "94cc4b583a870933c83d3afe9efa5f66da6ac13e9edfbe05dcb814c8511dc06b",
+  "SourceAssets/Kukri20261020/author_kukri_equip.py": "f79612273f09fb45757b067711790cf30355079b84e434b6d851e98fc642e872",
+  "SourceAssets/Kukri20261020/clips.json": "2e93d9f2dc86aa175f9910aa67d465760d55a0d663f563cb9a689e7223866532",
+  "SourceAssets/Kukri20261020/dump_sword_rig.py": "3d229f9a4e90a8b90a470eb6aec8e7260fa240f2d4a2432eefb8318743e550d9",
+  "SourceAssets/Kukri20261020/equip_keys.json": "bccbe20803e6f28578bce744de9fbabbc24186d874894749a206417646200041",
+  "SourceAssets/Kukri20261020/fit_equip.py": "946f5ddd94b2132660d040f6142a2d7851a006a8c547cc4153a9626ab6fd62ed",
+  "SourceAssets/Kukri20261020/fit_reference.py": "cbeee0a5db5a3c0bfcf767b9d30649380fa28732eb821f16dffd34b6985eb9b5",
+  "SourceAssets/Kukri20261020/kmath.py": "86c53d552780ff0c031c636cb898a8a11c4e657c9649644999cc151b1d1b1f5a",
+  "SourceAssets/Kukri20261020/kukri_rig.py": "0c3dde9383b3cf81373e8b17f7a79123f5b9f3700f700d83e332d8448241d6c2",
+  "SourceAssets/Kukri20261020/model.json": "5a637247412c4ee11042d5762905c3ed4e4c35392f2cb34267082f3ee497c63f",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Export/SM_TacticalHatchet_GripAgile.fbx": "10bb4ef64a7f0acb854bfcdf328773189fd4f7746bcaa69dc1dd7d4493aa624e",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/README.md": "a8ce511e3ccf6a9a10c01e99b83bf05e55efc3538cad14e5856b67c80614b11d",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/TacticalHatchet_AgileGrip_Editable.blend": "54fd092c61e0cab6678374269904e57b0af957dbfebdfb13b804ebbfc239147d",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/TacticalHatchet_AgileGrip_Icon.blend": "8d8f445cb32918b28b4e2c327ad01e3e2c7556ee0007d53075211118620c7003",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_BaseColor.png": "36e0a4c02501527b2afeff63f2319ed5085d967902aa4c663302c578c1aa6027",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_Normal.png": "6ffa0d6fa1893b19ea0089a0353bffccfa148779c6d2812965bd6f15fbe40653",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/Textures/T_TacticalHatchet_GripAgile_ORM.png": "da5cb352eef9130c0870a3cf5cfe296a44e2e2242f4416a4decbcefa88afddfc",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/active_model.json": "71b08b3bfde060cda1413bd5f1bd72623e7c41eed1c63f4b43e2d045b0d34bd5",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/agile_grip.json": "1912e258f989ea4f4cdf8a1c4612ae19f8adfffc7e6c2685cfc2c3d523c0f630",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/author_agile_grip.py": "381e126f943c9831027c6cc5f219d5ee8348c50de9ccbaa7236231c6894907f0",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/build_receipt.json": "f4f2bf640b4bf3b128aea87bca73617c18463721df81ecaf0bb7781978b37a53",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/delivery.json": "d332409899cfd3bcfec989655b3e5f33096f397f5e0525793fd13a9accdb7aec",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/design.json": "78c21790d8563794b5cf565eaf5cd0dd7113390a06ecddb68ad43d0f092904b4",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/icon_input_provenance.json": "344b5d756a6e48cdf26e7232cd28463065588f9410212bd19dece043026eaa14",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/icon_manifest.json": "336a737ddf4989430f299f41c457768526a9c0dc342c3c21a5b5ea25ac4bc06b",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/import_agile_grip.py": "bcc24ee3cc6fb5a2720aa6e2920a19c8fb50675e19ee9c5c86f66debaca16e5c",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/import_receipt.json": "d8e161d47c7453e26b338df4f7b1594572f8678fb31b5da9429bbb7460613502",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/prepare_pipeline.py": "c993fd2fbfb706dd0c8dbb71b1e273f07d48ad8c065575371591e6845e555cea",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/record_delivery.py": "c0b06f523984a5c6c7eb0cccc75ffa274130564059aa6b0b4a7eb6dc5eaabf76",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/register_agile_grip.py": "196c2857e3b2805510c5d163031418c6b0730cbf6febdbaf69125da793fd203b",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/registration_receipt.json": "a05c858482a74445e3d9d9b1956fb4b589bfb7a53f75c338c5d7fe180ccc7777",
+  "SourceAssets/OneHandAxe20261101/AgileGrip20261103/render_icon_input.py": "6f3bcfc5a95040eb8777bdccd03d708d4c04f462c8728ebafc9e415269cf91b0",
+  "SourceAssets/OneHandAxe20261101/BladeVariants20261102/CrescentReferenceR4_20261104/FactoryFinish20261104/texture_recipe.json": "bc3fe6a488b3aca416544afb263b98d6020fb4779d56ba423fd3e9a1cfac7323",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Factory.json": "cbad201391bceb9315285bdf9a77ad1f6a357e1561a14bc2914ca439edfb3f35",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/FalconEdge.json": "dac6bfed5dbdadde74ad8eee5801424f8d4fe1263d28dd148288f6b6b383b3b7",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/FoldedArc.json": "cf8d8fccc4a2887ca2f957db7794889b9bfcf471fa47887fcdbdcf256cc5a4b2",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/HeavyCleaver.json": "db51db13694c5796b8d1e8ce46649ab6edf34c389f57f26bfac6a38b069d9379",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/README.md": "62c530f503aa31e4b430c42cb0518057f650ce1e277ad25c7e01ec0a939184c3",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/SwiftCrescent.json": "9260dc17c1580ca494456ad87dbb47ce66401a2b9ab4241ec28124da231f9e2b",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RuneKnot.png": "10266356afdd5f5f07cde93b0d2883a35ca315c3107da89b4b80c97b843e6bb8",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RunePeaks.png": "f0ec29b42d3111545241fd76cfc43ca90c137a7459727c93c94f66939d5a5e11",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_Factory_RuneWing.png": "0ee161e897f45b73006650927de5358dedf57a9f874c029e323ccafe32ba4147",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RuneKnot.png": "45ec80b6c942960195f19763f85d7465ad1aac007fce56019dbe65a075bcc4b2",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RunePeaks.png": "49b9e74a42ee6c83d5fcc4b2778424f0c6571aec6117f9a11958cc0dc5b72648",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FalconEdge_RuneWing.png": "31a9456bc034bd27f6f318a3a9d0c76bf098935700684a039d1fe608a81d2eb8",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RuneKnot.png": "129293f7f40b1a00015daab126b521930b29750a475381c900fef5380f49c62e",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RunePeaks.png": "7484aa25290b8c52ede788d5c2f786be780b77c895b07003c5513da8f2a872cd",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_FoldedArc_RuneWing.png": "a6835504a811fa838fdc90f14a6045437acff9f731f3d604513bed58e672c4b3",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RuneKnot.png": "761e5ae06757cd15292e992ed9a0e59648d849fe58936f815213bcaa7a0fb52e",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RunePeaks.png": "863d7cd6c0c2c73b3d28087d91319a9e1190d34d88edc2c9cdc5d82a37cf8b0b",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_HeavyCleaver_RuneWing.png": "91ae46479a8c4889fbc55022d885075636d388bd544d7ad01428ad8cceb15f61",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RuneKnot.png": "0c9adbb0b0a23958ba352b44c83c779a8c744abd8143e458fa3a00e75c135e16",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RunePeaks.png": "2aadf8f2de1a41850b13d9a6567fc37d26ccb4b31b610c4ca3ce993200fa2acb",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/Textures/T_HatchetRune_SwiftCrescent_RuneWing.png": "9e98550b7f8714805db53b5baae95c3a8b45234919a9b15bf853da6606dd50de",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/bake_runes.py": "5f94c483b12b0d90869b0fb55c50922f27469f445a730183ad6b94259a5869a4",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/delivery.json": "45ddd70d251bf9bce3e2f6de3a62ba1f3433c177d66ee8cea57fdd094f0a85c7",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/import_assets.py": "30a1840e7918c8520c60320a47b08ce2b030fcb7d9172d12016cb0d0fd423bb7",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/import_receipt.json": "f9da5292ba87426a15b4543d850614c60cde7ea5cd9c75b9414e2c4ecf646782",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/prepare_sources.py": "14c97d54b6c4d107117e28349fccb5877fabc7ea1b4523abf720f5684a193d96",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/register.py": "3569f48dee8e5dd5700b19a5b53135aa8a522297046cb1eecd96794185079aba",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/resume_carrier.py": "7205aa3b6a7c2153e4e3501afb9187d55b5d1aab6665ad0c7343c98ca71577e2",
+  "SourceAssets/OneHandAxe20261101/CommonRunes20261104/sources.json": "bddbf756e12a7709ec301037adde263b2849dd6fa526113242251502fe1bf7b4",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/EmberWedge_R2.blend": "b35f132427386fb542c2d9f449acc2d20562082cc36cb12dd75b5a2956b6e06f",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Export/SM_Hatchet_EmberWedge.fbx": "9c58a0d61558a27c55cbe4902ecc59f9d7ccb94d0daa56614ebe856249fa9e3c",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Export/SM_Hatchet_RavenWhistle.fbx": "9e699dd486a3d191977ac2d5a0f4a3d3a6f0600c4c8595b06fec170096a10a58",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/Hatchet_Pendants.blend": "0c2fa48fde241368b3b4779e66c1623489e7be8614a570d5d0a710edf97a8885",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/author.py": "ceab4405da10e491d422fb7eaa4e03fa560069a4b106bacd6ac05dd60cb0bc79",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/finish.py": "e7988043e9586779454d1e4977e6416cdc367ae1dd01e8895d7320d944f3062b",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/finish_wedge.py": "ca14b4077cc617c8f58f8a0b932cef6537b0b2b7092c551fcb863b53cea582ba",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/import_assets.py": "c99c7cfe9b2e86a181c8541a7c6130b00c2d3df199ac5ce0948527def6d7c206",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/import_receipt.json": "9532211f1b32075ffda0029ec527a786e2e5f40b5cd6902be660cfe6402c9f8d",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/meshes.json": "a80b2691c7a5e559342f7fab5105db3c1ebe1824012aa45a5511e7b7f0e8abe6",
+  "SourceAssets/OneHandAxe20261101/ExclusivePendants20261105/publish.py": "46fd69ba21f5a0eb382ca475ad5702e080618b7daf9755fe1e6b730114ee565b",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Export/SM_TacticalHatchet_Head_SwiftFalcon.fbx": "f63e9f2bc388fff8e809cb5d2d9a7338738973fb33953c3c642d8ab98f937d47",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/README.md": "dd5c656b7182010df65030499fb344864a279366d8f512a6f0d431d9d110cab8",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/export.py": "db00f1201dbd0f04daacc4ed7c5283dd7e71d5c58abffbf70460d7f8577d0ab0",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/finish.py": "6a19affec9b301627fea9505fee7c93bf0fde63033413462a7aaed69f9f10860",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/form.py": "1f658f374dfd6e48ebdbc725b6f33cbe0c616c877531c0f0151bca62d7306ac1",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/frame.py": "d2924019a6ce3a372da9521dee9977470d8e3c5770513d5fee760f6257eeed7b",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/read_source.py": "b6569e7d271763b6ce0e2ec27cdcff42024256d2af68cf9ab96d2b70ba61f556",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Source/render.py": "e8de581b763f7eea426e5c7a9989079fd17bcb41cd20bc8bfcda6f823465206d",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/SwiftFalcon_Assembly.blend": "a7179f2389864ee6e92f8f196b5293beed4a7a462d879f6c532965636594c98d",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_BaseColor.png": "adfcf581fc436588472341a0939798ee5aec0a740f9b462d2a997c061f6ab959",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_Emissive.png": "82ad1e7f0137e5b4ed5a7a2a2f0aeeb9d1a41612a269af1cf281aaa0d7e15b90",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_Normal.png": "08dc2ce88ab6bfb89648a2fbb285e69dcdf77c7f9e3cffec3cc4d607f6250b81",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/Textures/T_SwiftFalcon_ORM.png": "aa1766fd0b1043801a67f0029caf047c1c6d9608704cd9472de1d679e7773aad",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/beak_finish_saved.json": "becc303ba7ba2872e64de4af5e91db1653240038af36249ba5e18c88c2330307",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/finish_saved.json": "c016f2ff95844a24816b952454636460f7c42a24546697f5c4021e820caf7818",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/import_assets.py": "a965fd8c91643bfaa503ecf8b108d74cd71cdc6905dc56d0647c8856772748e3",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/model.json": "20881a355ccc21f571482fae180dc9e13a939f888595dab623afc57e6f8ffd25",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/refresh_beak_finish.py": "c3ed9bd38e9255234920720ee85bc5b1f21b4ba8ef81351e70fda13f39682fc9",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/refresh_finish.py": "f0d51272a2575f99af7956eb2264d99238a7165ede067cddc2070b4d9bc674a1",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/register.py": "843085f57897d4e972922d6ac04490227376955dfe7abe44aadbe8d45a0951d5",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/registration.json": "9b7419374f51b384553702565008a37e37ba4198c421f4c57624c7a3a42c9e8e",
+  "SourceAssets/OneHandAxe20261101/FalconEdge20261103/SwiftFalconLegendary/saved.json": "ed64e677f06f7c413493c18155e294771794a9f84a047937046f4944cbe64b30",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Export/SM_TacticalHatchet_Head_GhostScythe_V6.fbx": "1beaea5aedcc7c614ed5dfd33aa20a7494d0570be5590ebaa6c6917f0d98b194",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/GhostScythe_Joint_Assembly.blend": "3ab18e7c7489a76664ea08caa5e58c6de853e8a5925701fd2d5c95d2a9cb3c43",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/README.md": "21f86e56c36d5ad0bd3c83ea78d2963f30e553714a7a9826c6c27e6ea497962a",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/bake_joint.py": "eb157b0f027f14d82369556bb05c28a2bb917eb5c49eddfa40034d4d26a8d62c",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/build_joint.py": "0aed53b056f00a03347d51ea803f22da0e4d36d15d738aa19d4bab7afb994d52",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/export_joint.py": "983047cd410178e6b5480cd30aac0f2abdd7b50d7543b97fb66aaf0bc55b0aa0",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/fitted.npz": "38525e0674b181adfc103b94fd38ae82e301cc0a0119c245f4876af7fa7b713f",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/loft.py": "6ce6e8616ca3558d2a9f7fe84df3023a98c3d330398b16cf31109d75589a873a",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Source/render_joint.py": "185e6b40acd28a3dbffe10bc7ff4ef7f7c97b4dec6ddfca2a79811dd9ee031f9",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_BaseColor.png": "899618cea384d2175531202b4af1ae90cabbf912bf8c0e172fbf049a13903f29",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_Normal.png": "6be9669a079bd2377f0d7aed5884beeeee04c597f969360b28b821358725102d",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/Textures/T_GhostScythe_Joint_R11_ORM.png": "a60631404e0a68c464257ae25342ecd11c51f5fa239445fef9d52293331050a1",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/assembly_recipe.json": "89a542df80454a3879296798f7a8306f10103105e706ed7468590b48e93c2834",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/import_assets.py": "f3172ce30b9935e4abe95b0dbfda79fa5ceffcacbc9fa5439923a5c7321e67fc",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/model.json": "148bb9fc8f1b9e8e55e0b3c88cd8f4514a5dba7fa0d6d2b003c11425eb1faa23",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/register.py": "ce540e5e4670ff793caea4acc2e46138c4f8c8b21c8e1d0693bec1d68ea72c99",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBladeJointR11/saved.json": "9c2140b297bf6f475acb37acadd5a2f850a9cd84398fc2b840c95432ed6d163d",
+  "SourceAssets/OneHandAxe20261101/GhostScythe20261104/MeshyBloodmoonR10/GhostScythe_Bloodmoon_Assembly.blend": "3d1cd580ae982ac3f577c42cb79925cfa6385931f627e81f60c777178db11716",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Export/SM_TacticalHatchet_GripLong.fbx": "b8ba813e1266ba08fa30a06b4ab397e09cc944fa784a4210b505f63dadd6e3db",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/README.md": "8afdf2a68aa30013deb9dfa1e1430942d67c847aabdf133976aa6e235a969d94",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/TacticalHatchet_LongGrip_Editable.blend": "3da1a9fdcc5cbefac4ba493d398ef9862d6e8e4ffe7fa931573f51d128fd8404",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/TacticalHatchet_LongGrip_Icon.blend": "f1847ca0715528425ca22531c8755babdfc04376f68e0dd3bae29f9f6ca3a4bd",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_BaseColor.png": "2c87b7340f9fd37fcd20dfea97471f6663101863476cc7ccb3a2d88f2eb07c70",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_Normal.png": "a84287e950a0318d6f66a69907c0082f5c21c795828bd8f2d7bed80cd02028c7",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/Textures/T_TacticalHatchet_GripLong_ORM.png": "6ab6ecf900dfadf166b58ca933e5bf110026dfbd42c7a60fae7f5978c0b95077",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/author_long_grip.py": "9c1c83aac3dc6c4d7fe86b5344fa0ccc869d3872b521afa3013b67bbc73348a9",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/delivery.json": "a42c57f951fdf494295bb194bb50f88197a70dcc7f3592b02f17755bf116ec62",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/icon_input_provenance.json": "5aa6b5242f0d003ae6e096cd841477e75203fe05e4b399424dfaaf563aeebdb3",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/icon_manifest.json": "cc826f519c357a47db5c3d678daf0e20e3584ebe6568525f2c48d4e05f47fb56",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/import_long_grip.py": "bacfc873cd831be4fa0df103e79c1190999208e8a7d1187f717cf5339476332e",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/import_receipt.json": "ffd4151989db7de0eeabc61c9a4910daa7b2d05d748fddd9035c626ba1c3dd3b",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/long_grip.json": "6257339f03081b8b59086be31b352c272e8ffab3331cfacaf2ee698a08fd167e",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/register_long_grip.py": "4cfc283bb4d769c6d945a564c6786e7dc3d41eb03623b6ba13c9e9a97d0d0ffb",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/registration_receipt.json": "e61632776b9cf06404059ac799517827159dc43067f75bd2d0714b023908bb24",
+  "SourceAssets/OneHandAxe20261101/LongGrip20261103/render_icon_input.py": "2208594fda2032bf04aeee3ef17f2e3a3bd4252354749ff46f20773ab74887a2",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripCheckered.fbx": "004db69cfd39e54d149f493ed534cb69007defbcf14bff6db2bf985ec8873de0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripLaminate.fbx": "e119b27a3a0f43e5ab0b77d57c270310412b74b4531e45f3b151dc0e1437a846",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_GripLeather.fbx": "80639401344a4e4ec72cbf8880c54c1a5dead1c2b225c46f93cd1f1b0a2cf195",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Grip_Factory.fbx": "7e14bba21b57e10ca3ae6048bcfabf2b1df066f0cb5597e8328ba0d19532ba9d",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Head_Factory.fbx": "5f14b09b840f5555e55b33052cc533fe93419af81086d499ae78690292ab52ce",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelFaceted.fbx": "6e1387578cb0fa8a7623a19a44a4ac344a0a27040a994501263e8e5f24e3547e",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelRinged.fbx": "c03f35d0cce28485f08a1d65ad31caa8f2f6f873f0b5f2f84af2335b3c9559f2",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_PommelSteel.fbx": "db0569f854f1169a3ff85b8d0cbc414577c13bafd3f83458e92c2d8b2a353cf0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Export/SM_TacticalHatchet_Pommel_Factory.fbx": "f8b364231febf4abd19f6b226f7c4cbbf26fbdd4920522f7badbd1cf7c0838bc",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/README.md": "271aff6e4f8208f2ef61c700471d0a37ff61693acfeac32f037ebd357ab5b0b6",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_IconAuthoring.blend": "ed1d3d347fcd252c522c0259400805a4c9c7ba73fd0042b091d05f7c0dd8e9bb",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/TacticalHatchet_Modules_Editable.blend": "282d78d6088dfee82b179dbb0eb801750143f9d11b8689d4f087408bcd460ac5",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_BaseColor.png": "05f9f98bd178a6f4048246d366fcc7168078b720110323c0bc8005c1be39a3ab",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_Normal.png": "e6f982baade136d5dfa1f2e00d956bc4e7e22bbb1098214bc32c959ea216e7ab",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripCheckered_ORM.png": "af30e65f318a2f7d48a30830e616248550a7836c3e122530e80922afe52444a6",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_BaseColor.png": "96554a71df4a51586cfeecce93b04f539018451cda3e74dcf137e665e00e87a8",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_Normal.png": "d08d553d49852d5d7856ad1830321c0f7deaa8d330b92c2fb4157c232fb030b8",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLaminate_ORM.png": "e686ef014fb842108e30c5bb06e16bfb79bbf99068e8c367d7f2b25da5d5e86c",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_BaseColor.png": "0c7e7d38627cd21692f7feaf572df553a92b1e3a21d7349efebb30f02a7fa9d3",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_Normal.png": "dc7a9ec1b073eefeb49365754d519c684a56c89f7dbc4ed9e4b47a18fef7a579",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_GripLeather_ORM.png": "e032ffaa5e5aa18a36a5454ac563d128ceebff7b3048b9309d7035815b6f81b1",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_BaseColor.png": "0cd7fdaa2e8b194a41864d1d7b204327a2ec594fc78d48ea972c89cfdb56d02d",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_Normal.png": "faa222afa28b7fac533832e4a3c1b628eab0bd7f2fefa021a42a81ff829cd160",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelFaceted_ORM.png": "97f5a147343ba1a98d5dadb710028f35af999f9f2c781bc2d531a5748945ebc2",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_BaseColor.png": "f4e5ee21b2382a5d47de939e8f72e5b183358b052648473f91c01c404e31cfc9",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_Normal.png": "d3917a21a57e127a7fd3e09bcfe6c8e63b656ae07fea262060367bedd756b0f1",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelRinged_ORM.png": "2d0297d4e42c4b69454c44c93c36676c45e177e964faba70cc1fb319ab812d75",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_BaseColor.png": "52ffa0d6e6a5deeba0d96d6cc0bd5669d41c6411c5bca23c6fee7864c38aefa4",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_Normal.png": "3ef517d83356d578059645164c465659bfe351cb0216ee515630d5699c5fcfd9",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/Textures/T_TacticalHatchet_PommelSteel_ORM.png": "0594035585e460090e249ee81f5b0ff57caed6c693b12357058dcbca7f321f26",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/author_modules.py": "d2735e52688c12323ef2d315bb4f475fc4f772e2646c9ed4d729533fc60239a3",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/build_receipt.json": "a9d030083df7b622c317d70598f8238978eaae61bfbd090cef410d9490864694",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/delivery.json": "77f4039cb24156a31c7f6704369036b4e604c2bbb67bf57317e0ca81948798f5",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/deploy_icons.py": "8eeaf3bdd4e783484537fbfb8dbc6a60b810219f3301e904f6a6370d35fcefc0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_deployments.json": "9f94ea82972518768d837441469b94c504163b97105958ef96e9eb94dac8d1b0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_import_receipt.json": "a40da7b36c28fe884c6bf943bde33e620d9acdda2e79a1b2cb195c68c130e96e",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_input_provenance.json": "ee3294e308f49f301160592be3935cea7b6fbb2ae062f7f41016bcb144b4b3f0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_prompts.json": "e8b86fab8fd9709474fc7d30c6f8f569c9e1cc885e92ff13ca4f29093a71f1b0",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/icon_provenance.json": "02f40e3a3abb5a8476bb3b15fb0730e105cc314123496eca6eb103688a4699b5",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_batch.py": "bed58729fab01df9e6e2b3eea8d9b2fa01729b40ddba1551a9025696e65b8105",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_icons.py": "7e7546aa4272c5e495242377aef4988d43d7bc02b47299ae85ca1eac4591f596",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_modules.py": "010260a4a4c39d004bbf61beae940c95a28923ad606f86d6f3d6080a2c70ccab",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/import_receipt.json": "18124ed2d2f1a0970156dc03f2f16ae1ed9355742fea4b67af326a8155549d8e",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/interface_measurements.json": "37319948840594af65a63929141708d80e1b7054da24bb1b090acbfaff1babad",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/measure_interfaces.py": "67a77f0b5ce8a80755abcdb0e07f75c3ccebb8dda2d966b5b1187c87f77b081f",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/modules.json": "3b40652e5ba099f200e1b9318c012eb9bd0ac6dc4b741a580cc7e68be64d83be",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/register_modules.py": "7b4d2bb988d3bd41adb596949a6bd1d275d6a55acb712222cca7f6b18d779bcf",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/registration_receipt.json": "4cb4cabd2b3df4383d6f7f390ee823c7b21b6762cb25410825bd92dd6c21cdf4",
+  "SourceAssets/OneHandAxe20261101/ModulesV1/render_icon_inputs.py": "426a2ba056928bdf000527ff6199cfc97429b5dee1574a34a7767c2baa099d8d",
+  "SourceAssets/OneHandAxe20261101/TacticalHatchet_Editable.blend": "8df67bbba67d4dbd0568a9bd9c2d0415073709bbd5f04bf9fbbd82262b04c5a4",
+  "SourceAssets/OneHandAxe20261101/author_hatchet.py": "70ed3f60425ab31788c19bcddd6150fbcc9057061c7ae3cf0609915a8bccf86a",
+  "Tools/AssetHygiene/SourceConsolidation/Round16/mesh16.py": "505ebc30ab2279fea8b219d33af8f2f6d9dfb1b7c80c6f616457cfac0580e573",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/active_heads.py": "64e85d73ad78fbcf637b3343cb742723eef2643384d2cc38fdfc12498a5dc958",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/assemble.py": "1e3fad44f6e9be1af51b4f634b4f27ce8ceb0909546f73a1459fd8c0a7905c51",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/local.py": "35fef7f2d7bd33830449471d47ad13fe7b680974bf4853567b7ebdac98161fb9",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/rebuild.py": "0f3f52a60317f2277d2d7d15534b570ba09f98edd6e11c8000e3601963420fd5",
+  "Tools/AssetHygiene/SourceConsolidation/WeaponCloseout/Offhand/seats.py": "bdbe5aa1da4ece419bae3a645ad094d8ac51954ff3c7bc962066ed81861b3f05",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/author_hatchet_heads_v2.py": "fa943bb89c48436f5c8fad7cf3e4512fbd196f44187e4a4dd58423296774cb90",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/design_hatchet_heads_v2.py": "c51e1b2b3b6b4a4555e9f0b9106ee96fc035c30a688db31e6213060d2ecced10",
+  "Tools/Weapons/HatchetSharedHeadsV2_20261207/import_hatchet_heads_v2_ue5.py": "2bdfb5da155dbfe07437d172d431ff1e31651484c995386dccab1ccf1cf7b9b4"
+ },
+ "replay": [
+  "active_heads.py JOB",
+  "seats.py FIT_JOB"
+ ],
+ "comparison": {
+  "HeadsLive01": {
+   "BaseColor": "6bb805afd17662d1f5066fe2d7ea9a676b599ac7cdf5215b53b523e9e00f1708",
+   "Normal": "dc237a4a05a51a022b59344efeac8cea1cf9f75f9ef78388cf4d76504514f6f6",
+   "ORM": "a002ccb5ac9709d68369afa85ad82ba91d0c1a337ec6ca0ef3eae256e4523b45",
+   "Leaf": {
+    "arrays": 11,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.7881393432617188e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_SwiftCrescent_Leaf"
+    ],
+    "triangles": 83822,
+    "reference": "550b13075ccfaa74f70156ce7fd19a7c52bdb5121d036c99b618fa21d13d7ab3"
+   },
+   "HeavyCleaver": {
+    "arrays": 13,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.1920928955078125e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_HeavyCleaver_R5"
+    ],
+    "triangles": 39000,
+    "reference": "d9304caef9e24858f5634998abc7a5c0fa156098a3cd93b5e04a99b5cdee119a"
+   },
+   "FoldedArc": {
+    "arrays": 13,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 1.7881393432617188e-07,
+     "/LayerElementTangent/Tangents": 1.1920928955078125e-07
+    },
+    "slots": [
+     "M_TacticalHatchet_Head_FoldedArc_R5"
+    ],
+    "triangles": 38424,
+    "reference": "fc62cffc2b7eb2ab90dbe5a6478fd8611b2cde98569bafc0cc8f89cf8bf29589"
+   },
+   "Ghost": {
+    "arrays": 11,
+    "rounding": {
+     "/LayerElementBinormal/Binormals": 2.384185791015625e-07,
+     "/LayerElementTangent/Tangents": 2.384185791015625e-07
+    },
+    "slots": [
+     "M_GhostScythe_OEM_R10",
+     "M_GhostScythe_Joint_R11",
+     "M_GhostScythe_Meshy_R10"
+    ],
+    "triangles": 206548,
+    "reference": "1beaea5aedcc7c614ed5dfd33aa20a7494d0570be5590ebaa6c6917f0d98b194"
+   }
+  }
+ },
+ "runtime_tested": false,
+ "scope": "Offline production branch. FBX numeric arrays compared independently of container identifiers.",
+ "assembly": {
+  "arms": "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms.SK_FrostSword_Arms",
+  "bone_mount": {
+   "location_cm": [
+    0,
+    0,
+    0
+   ],
+   "rotation_xyzw": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "scale": [
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "catalog_total": 28,
+  "combos": 5184,
+  "options": {
+   "blade_1": {
+    "axe_folded_arc": "百炼弧锋斧刃",
+    "axe_heavy_cleaver": "厚背重劈斧刃",
+    "axe_swift_crescent": "轻型钩月斧刃",
+    "hatchet_falcon_edge": "利隼",
+    "hatchet_ghost_scythe": "鬼镰"
+   },
+   "blade_2": {
+    "knife_mark_knot": "环结纹",
+    "knife_mark_peaks": "三峰纹",
+    "knife_mark_wing": "折翼纹"
+   },
+   "grip": {
+    "hatchet_grip_agile": "破阵握柄",
+    "hatchet_grip_long": "长柄握把",
+    "knife_grip_checkered": "棱纹胶柄",
+    "knife_grip_laminate": "层压木柄",
+    "knife_grip_leather": "缠革握柄"
+   },
+   "lanyard": {
+    "hatchet_lanyard_ember_wedge": "余烬斧楔",
+    "hatchet_lanyard_raven_whistle": "鸦骨风哨",
+    "knife_lanyard_braid": "编织短绳",
+    "knife_lanyard_tag": "方牌挂饰",
+    "knife_lanyard_tassel": "铜环短穗"
+   },
+   "pommel": {
+    "knife_pommel_chenheng": "沉衡柄尾",
+    "knife_pommel_faceted": "棱面柄尾",
+    "knife_pommel_ringed": "环纹柄尾",
+    "knife_pommel_steel": "包钢柄尾",
+    "knife_pommel_yangu": "燕骨柄尾"
+   }
+  },
+  "runes": {
+   "axe_folded_arc/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RuneKnot",
+   "axe_folded_arc/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RunePeaks",
+   "axe_folded_arc/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RuneWing",
+   "axe_heavy_cleaver/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RuneKnot",
+   "axe_heavy_cleaver/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RunePeaks",
+   "axe_heavy_cleaver/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RuneWing",
+   "axe_swift_crescent/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RuneKnot",
+   "axe_swift_crescent/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RunePeaks",
+   "axe_swift_crescent/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RuneWing",
+   "factory/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RuneKnot",
+   "factory/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RunePeaks",
+   "factory/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RuneWing",
+   "hatchet_falcon_edge/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RuneKnot",
+   "hatchet_falcon_edge/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RunePeaks",
+   "hatchet_falcon_edge/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RuneWing",
+   "hatchet_ghost_scythe/knife_mark_knot": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RuneKnot",
+   "hatchet_ghost_scythe/knife_mark_peaks": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RunePeaks",
+   "hatchet_ghost_scythe/knife_mark_wing": "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RuneWing"
+  },
+  "stations": {
+   "factory/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "factory/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_agile/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "hatchet_grip_long/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "hatchet_grip_long/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -17.576598079204558
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -15.75
+    ]
+   },
+   "knife_grip_checkered/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_checkered/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_laminate/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/factory/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_chenheng/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_faceted/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_ringed/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_steel/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/factory": {
+    "anchor": null,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/hatchet_lanyard_ember_wedge": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/hatchet_lanyard_raven_whistle": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_braid": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tag": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   },
+   "knife_grip_leather/knife_pommel_yangu/knife_lanyard_tassel": {
+    "anchor": [
+     0.13412195086479184,
+     0.0,
+     -9.57659807920456
+    ],
+    "guide_count": 8,
+    "pommel": [
+     0.0,
+     0.0,
+     -7.75
+    ]
+   }
+  },
+  "sweeps": {
+   "axe_folded_arc": {
+    "trace_base_cm": [
+     12.361,
+     0.0341,
+     18.56
+    ],
+    "trace_tip_cm": [
+     15.292,
+     0.0341,
+     30.725
+    ]
+   },
+   "axe_heavy_cleaver": {
+    "trace_base_cm": [
+     11.451,
+     0.0341,
+     17.45
+    ],
+    "trace_tip_cm": [
+     15.514,
+     0.0341,
+     31.436
+    ]
+   },
+   "axe_swift_crescent": {
+    "trace_base_cm": [
+     8.998483831393335,
+     -0.06362,
+     15.629123045201457
+    ],
+    "trace_tip_cm": [
+     7.792933528604816,
+     -0.06362,
+     30.976280969804336
+    ]
+   },
+   "factory": {
+    "trace_base_cm": [
+     14.04892349243164,
+     0.0,
+     19.949527740478516
+    ],
+    "trace_tip_cm": [
+     16.350360870361328,
+     0.0,
+     27.03157615661621
+    ]
+   },
+   "hatchet_falcon_edge": {
+    "trace_base_cm": [
+     14.250421524047852,
+     -0.0032963992562144995,
+     19.748029708862305
+    ],
+    "trace_tip_cm": [
+     17.05035972595215,
+     -0.01145160011947155,
+     27.03157615661621
+    ]
+   },
+   "hatchet_ghost_scythe": {
+    "trace_base_cm": [
+     2.4,
+     -0.06362,
+     22.3
+    ],
+    "trace_tip_cm": [
+     18.5226,
+     -0.0372,
+     13.176
+    ]
+   }
+  }
+ },
+ "coverage": {
+  "sha": "f407aa823e0f94558ec0bf8eef91c0dfeda2f255976c68ea201f1d7aa0d88e5d",
+  "choices": 28,
+  "logical_product": 5184,
+  "marks": 18,
+  "stations": 216,
+  "buckler": 0,
+  "referenced": {
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RuneKnot": "2d8961f5bbce1aa74860c32ec79836d7d41cff6bff4fd4027ed9f00ceb007c1f",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RunePeaks": "f8566993c196ac05ae2a0082164f53172952047744b57080ebd162c09e685f84",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RuneWing": "cf4a21c9fa203629decd5c09595883be8f64c1eb7caed6de7e347a145c88596b",
+   "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RunePeaks": "8f61486f5a0e92bbc6d87e0ef257c290bf618f32b5cea9402152122facc61d76",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RunePeaks": "d92db0558b4de1ca2e8c558f4feb7fa62d39f5fcc9b97d948a49f5c61b3e17ee",
+   "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RuneWing": "e6f60b1793cd7a8be03c231e3890e35f9eadb99de352274450a34f0de2f42bc3",
+   "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RuneKnot": "aeadfac83e28d3e83ec79939cf50854119a9caa214d1624449ab0e5c7387d546",
+   "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RuneWing": "53537561bbefb7bbaa9f364da6712afdd518d233c5de05197ec48663c68fe73c",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RuneKnot": "57de78d5d309055c1f25075fb2289c9234b248b40ca6fb226eaa4a6f5f246410",
+   "/Game/Weapons/TacticalHatchet20261101/ModulesV1/SwiftCrescentFactoryFinish/Materials/MI_HatchetMark_SwiftCrescent_Leaf_RunePeaks": "38865cb89b2a5efcd390b7d9a141d5ed8c51afbaa71d877b91745c8cd4259869",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RunePeaks": "e94a213d5e93dac9f6cca922ff642f93af2e2c281a16017950e251b827eae064",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_HeavyCleaver_RuneWing": "ff038952b302d80565a905846abf4b32026b18690c112dbb89fefd94aa1d99c9",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RuneWing": "592bd151319b5464417aa88dcacc37bf510652f987b7780576f52fb09e033dba",
+   "/Game/Weapons/FrostCrystalSword20260915/Modules20260915/SK_FrostSword_Arms": "4d41cbd9ac8fb3961845bbfcba76c5fcc862920e0e79d2a835fb6a9bbddb6867",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_GhostScythe_RuneKnot": "3394b7bc7bc263d30b29713df8e727f03ca33019435c6498a322aa73f5972662",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_Factory_RunePeaks": "e3ee4fbc30afd4f47bca41510a3c3e132fbbf22c8aa7e4a65534707c449355ac",
+   "/Game/Weapons/TacticalHatchet20261101/SwiftFalconLegendary/Materials/MI_SwiftFalcon_RuneKnot": "450d85e3c42ce6b9e5ee9c3bfbe0cb4118937f6ad2a5ef86ceadf1b2a063ae4f",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RuneWing": "0fb29a37588b6056a64808a939311e4beb58c996675991bea18c3d607ddf4f2c",
+   "/Game/Weapons/TacticalHatchet20261101/CommonRunes20261104/Materials/MI_HatchetMark_FoldedArc_RuneKnot": "bae4955c6f9d7ecd2f8b3b88f8470fa54d171598b5510dddf3acd9f6c1615a2a"
+  }
+ }
+}

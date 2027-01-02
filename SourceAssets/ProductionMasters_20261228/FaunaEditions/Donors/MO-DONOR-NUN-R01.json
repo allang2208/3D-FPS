@@ -1,0 +1,360 @@
+{
+  "schema": "FPSGAME.Fauna.Donors.1",
+  "id": "MO-DONOR-NUN-R01",
+  "batch": "FaunaCloseout-20270101-1638",
+  "name": "溺水修女服装、动作与制作副本",
+  "scope": "统一 Garment_R5 与 Game_R11、Visual_R12 共用图像、导出及材质用途。保留正式重导定位，复建分支。",
+  "reason": "R5 及圣杯源图作为制作输入。R11 贴图、动画与 R12 编织层为导出或重导路径，prepare.py 会直接覆写，正式包及重导路径保持不变。",
+  "objects": {
+    "08879170c80fa951c6f4f8917eec4d8f9cae7d6a1ccf69d331f55e40ad9c4499": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/Fabric.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/Fabric.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Mantle_Fabric.png"
+      ]
+    },
+    "11b9e11406c339e170c2aa7ea521b37104e34beffd5bf826908be26d9d72e257": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Votive_R9.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Votive_R9.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Votive.fbx"
+      ]
+    },
+    "14fa67d7a62fbd4078018d72569a738d7cd0f80ce586d63648fe3b27e50c09b7": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/ORM.png"
+      ]
+    },
+    "15bd330cd1362820a557f3ddb3b34b35154cc17498cfe7d411b6554b4f30b2bf": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/NormalDX.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/NormalDX.png"
+      ]
+    },
+    "15f65daaf86040fc0b8c098b4d0acd171cd5262a593299dbc3598251b9b4f159": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Export/A_DrownedNun_Idle_R6.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Export/A_DrownedNun_Idle_R6.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Idle.fbx"
+      ]
+    },
+    "1bb1ecabc1ed135bcbce7ca640c0c263e4f0684964f327a55f4a6b430ebdfb6a": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Push_R7.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Push.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Push_R7.fbx"
+      ]
+    },
+    "1c769c22cbd4410ea906117d3c7071719bc3ea9defe653f665cd60c948a0518c": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/Fabric.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/Fabric.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Fall_Fabric.png"
+      ]
+    },
+    "1d9112fe2eed9babe2f0c06ce556526107d37f33a47caf3052f8e79dee779449": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/NormalDX.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/NormalDX.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_N.png"
+      ]
+    },
+    "41278e295b3b3290fbf37e661b74532716920e328a9bd4581939ca8e51fe7589": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/ORM.png"
+      ]
+    },
+    "47478d6ef0fa34f3f73de7d6a36b51ded2ffc92de8dd51d75a40c88840b03adc": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_ORM.png"
+      ]
+    },
+    "54647147ca030242ec9791b7c1c17f9f542c2036edd4b5f88e814c986ab212f8": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_BC.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/BaseColor.png"
+      ]
+    },
+    "559ef2e79dcb2cfaa74bcf9659e5ded468069c5084601c2b5c3ad2e76385c5e5": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Death_R7.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Death.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Death_R7.fbx"
+      ]
+    },
+    "5e8c6c868efb0614751565e93b302fd38338577b85b8388b788118f6b786d406": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/Fabric.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/Fabric.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Habit_Fabric.png"
+      ]
+    },
+    "62983d38b760e003ab8bd32b635d3e54f91b08642e87712f35a1e17a712e5d7d": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Drive_R9.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Drive_R9.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Drive.fbx"
+      ]
+    },
+    "683312b9ee4756e1a60f0ae3625692457f6c3a6107db4753e5ae42bf61a93ac5": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_BC.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/BaseColor.png"
+      ]
+    },
+    "6903c2c499a8aaa0f24aafaa4639cd40b0c39fa81f09276122e69e7eecfd3413": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/NormalDX.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/NormalDX.png"
+      ]
+    },
+    "6de361becbb0d4de1a06557ebdcbb26508976cf57f17ba95135e1068d4e7e137": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/ORM.png"
+      ]
+    },
+    "71f2bdad587e2c2e9f5cfc178342f644a80fdc1aeef06de17696ec2cb20a5eee": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Export/A_DrownedNun_Move_R6.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Export/A_DrownedNun_Move_R6.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Move.fbx"
+      ]
+    },
+    "7c9ac8b2a0188645e38f4307fa7249b069a2a92d320bd9f32108f0357ea990aa": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/WaterFilm.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/WaterFilm.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Habit_WaterFilm.png"
+      ]
+    },
+    "7de6b8ae2dbbff9622f8b47c95fee17b13a886202be3a7426a62147257cd5889": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Chalice_R6/Maps/BaseColor.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_BC.png"
+      ]
+    },
+    "8a7971f0b3236b1f9a8b46d7fa90407cde29a07f73422ca327e1d7d022dda2d0": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Stun_R7.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Stun.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Reactions_R7/Export/A_DrownedNun_Stun_R7.fbx"
+      ]
+    },
+    "8c32f285f3d6e61cb01762762865f83466c523868129d31ca7aa5e7a1c05c9e8": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/NormalDX.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/NormalDX.png"
+      ]
+    },
+    "8c57811e2c549a8eab9ce9cd5ae3bc65b07f828f6b7a8ecefffcf379a74cefad": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/WaterFilm.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/WaterFilm.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Mantle_WaterFilm.png"
+      ]
+    },
+    "b88b33b83e4922add432a029d998f57ee6acf577c6715e71926778950f15bdf4": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/WaterFilm.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/01_Fall/WaterFilm.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Fall_WaterFilm.png"
+      ]
+    },
+    "bbfbc9acae2fd02aa3dd0386b02ed3410688310f0de51b72ddffb118472f1d64": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/ORM.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_ORM.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/03_Mantle/ORM.png"
+      ]
+    },
+    "c0a7d71a6024f4b300398e0d811c4a12dce8c16c6caf38a64ea332f6ba1714da": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R10/Export/A_DrownedNun_Volley_R10.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R10/Export/A_DrownedNun_Volley_R10.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Volley.fbx"
+      ]
+    },
+    "da99cf001f9eaecad066615c55feea0e24543656c627736702c4201c373f9dfb": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/NormalDX.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_N.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/NormalDX.png"
+      ]
+    },
+    "dedfc5c20dd4ef4c6ea3e7c0198fc36cb3b0f6ca6fc5221383f1fe3b01097b53": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Crescent_R9.fbx",
+      "kind": "fbx",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Attacks_R9/Export/A_DrownedNun_Crescent_R9.fbx",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Crescent.fbx"
+      ]
+    },
+    "e613ac3f2c9a388f8e64e8fd7f0341ec3862ef643b4ac15a5d5b678c2577090d": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_BC.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/00_Body/BaseColor.png"
+      ]
+    },
+    "f66bd2060435c654fe04c341e447ff704489f3253ed9e954684f235bab436c8f": {
+      "owner": "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/BaseColor.png",
+      "kind": "image",
+      "targets": [
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_BC.png",
+        "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Garment_R5/Maps/02_Habit/BaseColor.png"
+      ]
+    }
+  },
+  "tools": {
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py": "8ca96a3e0e064ba8b85a54d4dbe578d5bc4d7b2cedd4f58c7a79d27e1a767d24",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/assemble.py": "467525404f63536422c8a558da3e75142656b8309ea85300775706e58b0dc0be",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/geometry.py": "633d94b9289d4ab4f55d147316bd91e368bbb5543704de19da445a5efc16b560",
+    "Project/Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/fbx_compare.py": "a03eb30de43c973459970048438328f610a16d1147fc6fd7c3af9be50651fc39",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/compare.py": "0742a581c797f040899638fe3eb181d0766a4a58cf3b67c89b4f5fc3bd014a5b",
+    "Project/Tools/AssetHygiene/SourceConsolidation/ArcanaRetirement/MO-RETIRE-C04-R01/engine.py": "607dfdcd28a8b08b3db448b3527ecc8185bc6d8fe40b821f6d70692a43b00735"
+  },
+  "reader_evidence": {
+    "Project/Tools/Monsters/DrownedNun/prepare.py": "65e15b634ffc95513a326dbfdd8555ae5cdb0b60189a9c4ebf48a8af034e806a",
+    "Project/Tools/Monsters/DrownedNun/VisualR12/sources.py": "57b017988483d5f7d6a168b7b52158c7e23f731c858a67b72f98f6d0464fca6d",
+    "Project/Tools/Monsters/DrownedNun/VisualR12/surface.py": "766105c34d9d04ebcbf9ffd8642d7eb98d46ece40b1eb38bd71b9d35b13856aa"
+  },
+  "imports": {
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Crescent.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Crescent"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Death.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Death"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Drive.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Drive"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Idle.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Idle"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Move.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Move"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Push.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Push"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Stun.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Stun"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Volley.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Volley"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Animations/A_DN_Votive.fbx": [
+      "/Game/Monsters/DrownedNun/Animations/A_DN_Votive"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_BC.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Body_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_N.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Body_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Body_ORM.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Body_ORM"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_BC.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_N.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Fall_ORM.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_ORM"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_BC.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_N.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Habit_ORM.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_ORM"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_BC.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_N.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Mantle_ORM.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_ORM"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_BC.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_BC"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_N.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_N"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Game_R11/Textures/T_DN_Stone_ORM.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Stone_ORM"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Fall_Fabric.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_Fabric"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Fall_WaterFilm.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Fall_WaterFilm"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Habit_Fabric.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_Fabric"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Habit_WaterFilm.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Habit_WaterFilm"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Mantle_Fabric.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_Fabric"
+    ],
+    "FData/ArtProduction/SourceAssets/Monsters/DrownedNun/Visual_R12/Fabric/T_DN_Mantle_WaterFilm.png": [
+      "/Game/Monsters/DrownedNun/Textures/T_DN_Mantle_WaterFilm"
+    ]
+  },
+  "source_matches": [],
+  "distinct_input_count": 30,
+  "consumer_paths": 60,
+  "matched_groups": 30,
+  "command": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/FaunaCloseout/Donors/checkout.py NEW_ABSOLUTE_WORK_FOLDER MO-DONOR-NUN-R01"
+}

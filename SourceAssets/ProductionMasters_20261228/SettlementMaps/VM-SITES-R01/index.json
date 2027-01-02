@@ -1,0 +1,10 @@
+{
+  "id": "VM-SITES-R01",
+  "packages": {
+    "GameMaps/L_ForestPathVillage.umap": {
+      "sha": "aa8cfc41016d0cd6501acb6ad75938d251f1113202479b8e1049d3a3c58a7e35",
+      "contract": "7d07dcf1c80fb7b67c0031606a58244f32bc98b1f472b03350226320ea39bd9c"
+    }
+  },
+  "excludedLinks": []
+}

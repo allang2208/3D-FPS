@@ -6,6 +6,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+# Generation and its receipts must stay inside an independent staged tree.
+if (Path(__file__).resolve().parents[2]/'FPSGAME.uproject').is_file():
+    raise RuntimeError('Use the FieldWorks crop rebuild, never overwrite the preserved V3 source or receipts')
 ROOT = Path(__file__).resolve().parents[2] / 'SourceAssets/CropsV3_20261022'
 audit = json.loads((ROOT / 'Receipts/fbx-audit.json').read_text())
 out = ROOT / 'Derived/Models'

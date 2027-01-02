@@ -1,4 +1,14 @@
 """Build isolated candidate packages. Never save the production map or shared materials."""
+from pathlib import Path as _Path
+import sys as _sys
+_project = next(p for p in _Path(__file__).resolve().parents if (p / 'FPSGAME.uproject').is_file())
+_sys.path.insert(0, str(_project / 'Tools/Build'))
+import ue_python_queue as _queue
+_queue.require_ue_ticket(__file__)
+
+from datetime import datetime as _Date, timezone as _Zone
+_audit = _project / 'Work/HBA-CORE-R01' / _Date.now(_Zone.utc).strftime('%Y%m%d-%H%M%S-%f')
+_audit.mkdir(parents=True, exist_ok=False)
 import unreal as u,json,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -102,4 +112,4 @@ if not mesh or E.get_metadata_tag(mesh,'CoreStarfieldSource')!=sig:
     mesh.set_editor_property('positive_bounds_extension',u.Vector(*[max(0,getattr(ohi,k)-getattr(high,k)) for k in ['x','y','z']]))
     E.set_metadata_tag(mesh,'CoreStarfieldSource',sig);save(mesh)
 receipt.update(candidate_mesh=mesh.get_path_name(),bounds=str(mesh.get_bounds()),materials={k:v.get_path_name() for k,v in materials.items()},texture_sizes={k:[t.blueprint_get_size_x(),t.blueprint_get_size_y()] for k,t in textures.items()},production_mesh_modified=False,source_sha256=sig)
-(ROOT/'Receipts').mkdir(exist_ok=True);(ROOT/'Receipts/candidate_import.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt))
+(ROOT/'Receipts').mkdir(exist_ok=True);(_audit/'candidate_import.json').write_text(json.dumps(receipt,indent=2));print(json.dumps(receipt))
