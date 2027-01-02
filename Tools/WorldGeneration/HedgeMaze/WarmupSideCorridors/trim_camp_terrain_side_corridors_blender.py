@@ -18,11 +18,17 @@ Outputs:
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import bpy
 
 SRC_FBX = Path(r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/MeshesV18/SM_HM_CampTerrain_Trimmed.fbx")
-OUT_DIR = Path(r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WarmupSideCorridors_20261230")
+OUT_DIR = Path(
+    os.environ.get(
+        "FPSGAME_ISOLATED_OUT_DIR",
+        r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/WarmupSideCorridors_20261230",
+    )
+)
 OUT_FBX = OUT_DIR / "SM_HM_CampTerrain_SideCorridorsTrimmed.fbx"
 OUT_JSON = OUT_DIR / "terrain_trim_receipt.json"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,35 @@
+{
+  "id": "HM-HP-STAIR-V7-R01",
+  "title": "树篱迷宫隐藏通道 V7 下地牢楼梯与 V7.1 贴地薄雾（差量衔接 VM-DEEP-R01）",
+  "base": "HiddenPassage V7/V7.1 (差量衔接 VM-DEEP-R01) · /Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_DescentCorridor",
+  "upstreamReference": "VM-DEEP-R01",
+  "uniqueSources": {
+    "Tools/WorldGeneration/HedgeMaze/HiddenPassage/build_hidden_passage_architecture_blender.py": "15102a2566d0c98b7d25d4a71f02205e8ce59cc13c100fa7046af8d048fe1a9b",
+    "Tools/WorldGeneration/HedgeMaze/HiddenPassage/build_hidden_passage_ground_mist_ue5.py": "78d09df9e00967acb257f289d629c6123ccb8813d7cda7f59563018dbe659ca4",
+    "Tools/WorldGeneration/HedgeMaze/HiddenPassage/import_hidden_passage_ue5.py": "c27f2b93f6dde26b1285051101d10bb97980f2e32e67736209797fd4960daee4"
+  },
+  "sharedInputs": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/HiddenPassage/FloorV32/02_Relief",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/HiddenPassage/WallV32/02_Relief",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/HiddenPassage/FloorV32/03_BakedPBR/UE5_Ready",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/HiddenPassage/WallV32/03_BakedPBR/UE5_Ready"
+  ],
+  "officialPackages": {
+    "/Game/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_DescentCorridor": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/HiddenPassage/Meshes/SM_HM_HP_DescentCorridor.uasset",
+      "bytes": 542279,
+      "sha256": "75a5eb724738cd18f158d81c54d5a5e3b3cfc5d2191345173181e9455dc64407"
+    },
+    "/Game/Dungeons/HedgeMaze/HiddenPassage/Materials/MI_HM_HP_GroundMist": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/HiddenPassage/Materials/MI_HM_HP_GroundMist.uasset",
+      "bytes": 10200,
+      "sha256": "2d8a990aa95f0dffa191d26b7285400ecec236732f64b91fd7dd05685418b5a1"
+    }
+  },
+  "consumers": [
+    "Source/FPSGAME/Dungeons/DungeonRandomEventNode.cpp",
+    "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp"
+  ],
+  "rebuild": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --id HM-HP-STAIR-V7-R01 --out-dir <empty_dir>",
+  "runtimeTested": false
+}

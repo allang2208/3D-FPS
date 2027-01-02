@@ -1,0 +1,100 @@
+{
+  "id": "HM-ORB-V3-R01",
+  "title": "树篱迷宫青原旷野紫色能量球入口 V3（纯程序化唯一源）",
+  "base": "HedgeMazeEntranceOrb_20261230 V3 · /Game/Dungeons/HedgeMaze/EntranceOrb20261230",
+  "uniqueSources": {
+    "Tools/WorldGeneration/HedgeMaze/EntranceOrb/build_hm_entrance_orb_blender.py": "7220b486b210fd4b59c491a127ff71c88c4582892edf24389b5894c17d2ea9c0",
+    "Tools/WorldGeneration/HedgeMaze/EntranceOrb/generate_vfx_textures.py": "5eb30ef7a8298ca581747fc6f49808c40a24cae4e0036ba5fcd1666a72247ee8",
+    "Tools/WorldGeneration/HedgeMaze/EntranceOrb/import_and_author_orb_v3_ue5.py": "862737954ef771e9a28a2cd108b101dc9751ab098faa95ad7b14cdc3ac98f29c"
+  },
+  "sharedInputs": [],
+  "officialPackages": {
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_ConvergingSparks": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_ConvergingSparks.uasset",
+      "bytes": 19991,
+      "sha256": "7281f776e7a727f0cfcdad99d26f578cd3bfeb345a3610c2b424bc8a4bb50e36"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_CoronaFlares": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_CoronaFlares.uasset",
+      "bytes": 21317,
+      "sha256": "0b064b1a1fc1df84353b5d7164517cb79d5ca804237812e8721a98ff645627fa"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_DarkEtherSwirl": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_DarkEtherSwirl.uasset",
+      "bytes": 23084,
+      "sha256": "85740e05467c17991d7477daed3b46f610afa5da608cdfe0a30f9c9bc7b4868c"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_EnergyFilaments": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_EnergyFilaments.uasset",
+      "bytes": 17468,
+      "sha256": "d3bbd9f7fad58ee87e727fbb5443e75cdebed91999e44c3b63ba127bff373e04"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_GravitationalLens": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_GravitationalLens.uasset",
+      "bytes": 16604,
+      "sha256": "c9d79e14f20220f9efe6f04c7d683cea6714c240e9f979eb946b3a880545f905"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_GroundSiphon": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_GroundSiphon.uasset",
+      "bytes": 20689,
+      "sha256": "e985168418cb6d1d9fccadb346dbe942990beaabdd8673b93eaf0e68bbdff4a1"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_SingularityCore": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Materials/M_HM_Orb_SingularityCore.uasset",
+      "bytes": 20545,
+      "sha256": "a9db7b7ac8ea3e95dd5ce32376901400d0c31184ecfc18352ac5c9ae6e73e709"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_ConvergingSparks": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_ConvergingSparks.uasset",
+      "bytes": 131207,
+      "sha256": "7401bcfbb35d867c83aa863e36d2f8f443ea9bf4fec64728eeda17f9863f4b4a"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_CoronaFlares": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_CoronaFlares.uasset",
+      "bytes": 321533,
+      "sha256": "59cf694b524a6f18b5ac80ca1e4ba01db36060d4b8b44ba1fffb95863ae8e5f5"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_DarkEtherSwirl": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_DarkEtherSwirl.uasset",
+      "bytes": 336041,
+      "sha256": "c4538c564e1a3eac829df762a496466031aabad2b180c3692261b76ab1ee5b91"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_EnergyFilaments": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_EnergyFilaments.uasset",
+      "bytes": 259308,
+      "sha256": "38edbc5e252ccb183081ee3d0a5cfe47e67dccdfae0508d43addf5dd882b07e0"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_GravitationalLens": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_GravitationalLens.uasset",
+      "bytes": 185776,
+      "sha256": "4aba9dadd2088721460ad2541fab7c13bcbe6fd9c3c406295892d29e21b1b64e"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_GroundSiphon": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_GroundSiphon.uasset",
+      "bytes": 254280,
+      "sha256": "ac38c62c0731ac484fcc54f4225a47bb98a63e23843f766ff703108bce07950c"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_SingularityCore": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Meshes/SM_HM_Orb_SingularityCore.uasset",
+      "bytes": 270798,
+      "sha256": "ac370f83366e8736239ed0aedf05b7ef5051266befeae7465ebb47aa2b5595dc"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Textures/T_HM_Orb_TendrilPlasma_RGBA": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Textures/T_HM_Orb_TendrilPlasma_RGBA.uasset",
+      "bytes": 1536603,
+      "sha256": "3c3bb843d6dae842c0ed1726eed7f4cdc1c3d3f1d6f2fc54310d27498f6c59b8"
+    },
+    "/Game/Dungeons/HedgeMaze/EntranceOrb20261230/Textures/T_HM_Orb_Turbulence_RGBA": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/EntranceOrb20261230/Textures/T_HM_Orb_Turbulence_RGBA.uasset",
+      "bytes": 2639775,
+      "sha256": "9cdd637b09f758c25677ee6b13a29e3ff09ac062ec22b1e3b27931e761c1711a"
+    }
+  },
+  "consumers": [
+    "Source/FPSGAME/Dungeons/HedgeMazeEntranceOrb.h",
+    "Source/FPSGAME/Dungeons/HedgeMazeEntranceOrb.cpp",
+    "Source/FPSGAME/WorldGeneration/ForestVillage.cpp"
+  ],
+  "rebuild": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --id HM-ORB-V3-R01 --out-dir <empty_dir>",
+  "runtimeTested": false
+}

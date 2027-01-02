@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 from pathlib import Path
 
@@ -31,7 +32,10 @@ import bpy
 from mathutils import Matrix, Vector
 
 OUT_DIR = Path(
-    r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/EntranceOrb_20261230"
+    os.environ.get(
+        "FPSGAME_ISOLATED_OUT_DIR",
+        r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/EntranceOrb_20261230",
+    )
 )
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

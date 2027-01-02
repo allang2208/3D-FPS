@@ -17,13 +17,17 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 OUT_DIR = Path(
-    r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/EntranceOrb_20261230/Textures"
+    os.environ.get(
+        "FPSGAME_ISOLATED_OUT_DIR",
+        r"F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/EntranceOrb_20261230/Textures",
+    )
 )
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 SZ = 1024

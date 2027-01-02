@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -52,11 +53,13 @@ FLOOR_UE5  = SRC_ROOT / "FloorV32" / "03_BakedPBR" / "UE5_Ready"
 DOOR_REL   = SRC_ROOT / "DoorRelief" / "02_Relief"
 DOOR_UE5   = SRC_ROOT / "DoorRelief" / "03_BakedPBR" / "UE5_Ready"
 EYE_TEX    = SRC_ROOT / "HorrificEyeball" / "horrific_eyeball_512.png"
-MESH_OUT   = SRC_ROOT / "Meshes"
-REVIEW_OUT = Path("F:/FPSGAMEData/ArtReviews/HedgeMaze/20261214-HiddenPassage")
+_ISO_OUT   = os.environ.get("FPSGAME_ISOLATED_OUT_DIR", "").strip()
+MESH_OUT   = Path(_ISO_OUT) if _ISO_OUT else (SRC_ROOT / "Meshes")
+REVIEW_OUT = (Path(_ISO_OUT) / "Review") if _ISO_OUT else Path("F:/FPSGAMEData/ArtReviews/HedgeMaze/20261214-HiddenPassage")
 
 MESH_OUT.mkdir(parents=True, exist_ok=True)
-REVIEW_OUT.mkdir(parents=True, exist_ok=True)
+if not _ISO_OUT:
+    REVIEW_OUT.mkdir(parents=True, exist_ok=True)
 
 # =============================================================================
 # ARCHITECTURAL CONSTANTS (ALL IN METERS; Blender FBX scale 1.0 -> UE5 cm = m * 100!)

@@ -1,0 +1,59 @@
+{
+  "id": "TL01-AXECHOP-R01",
+  "title": "伐木斧方案 2 重低音砍木 4 变体音效（替代 WP-TL01HIT-R01 旧 SC_Hatchet_Hit）",
+  "base": "AxeChopAudio_20270102 Scheme 2 (差量替换 WP-TL01HIT-R01) · /Game/Items/ProductionTools/AxeChopAudio20270102",
+  "supersedes": "WP-TL01HIT-R01 (tool_axe tool_sound SC_Hatchet_Hit)",
+  "uniqueSources": {
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_01.wav": "33ba14b624c68922dac94dac02bf67d13b90160d537fd498347901acf7856bd3",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_02.wav": "72c201e169a94c00503c93ae3388b321ff7789a4b1ca94709522199f47f998e2",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_03.wav": "ee47242864f0f34a62989f2ed4cc9c24428d7e119910ac73f568aa1490ca05de",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/SW_Axe_ChopWood_04.wav": "fe7dd565b9ef9211c778bcf085a5721089c405dc2656861c7df0be48b9329b44",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/Masters/master_manifest.json": "f1c2e7f846469f3a4cbbc2a538ba9a3e5b33dbad3112e8915dcdcd511e9cee21",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/import_spec.json": "644bf8c897524a653b91a79689bbc109abb3380a9dcd68b7375d88397806be30",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/provenance.json": "2ed839ee0239a562834aa2ddc1bf73515c33d197ad5b71d25653eff322af32a4",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/extract_axe_stems.py": "86e0db7da77138a26e8e58ef3738a3b1d2c398eb857d52d81bfaa37d0e4035b7",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/compose_axe_chop_candidates.py": "59c308dd0831ac42f0ef8fd776c5906ab086cad9cccfb785f4bb39b0a41e89f8",
+    "SourceAssets/ProductionTools/AxeChopAudio_20270102/build_scheme2_masters.py": "5d3734a022e2bcfadc2758a9c6a5260856417234a09814929aefeaecd1e8680f"
+  },
+  "sharedInputs": [],
+  "officialPackages": {
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/ATT_AxeChopWood": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/ATT_AxeChopWood.uasset",
+      "bytes": 1433,
+      "sha256": "7e19906e936ca0b8403393af2ca3c899090c77b7975d5d722af3150a2745b09b"
+    },
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/CON_AxeChopWood": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/CON_AxeChopWood.uasset",
+      "bytes": 1576,
+      "sha256": "842b0a728a614c7601ff169e5971bd15318fe31f7a5aa48a141827b65267935a"
+    },
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_01": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_01.uasset",
+      "bytes": 31402,
+      "sha256": "0bbf4d9c90fdd47c2787fdcda73aac0c5a9ce9ecc66db08df2f59209652aaebc"
+    },
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_02": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_02.uasset",
+      "bytes": 30490,
+      "sha256": "f13cccd4dc01f594dbb812a69c66ab42b90d802841dd6dc291d4d29c0673b140"
+    },
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_03": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_03.uasset",
+      "bytes": 31234,
+      "sha256": "29c1518b93ed57fc4f6ccc9a11f3052c036431fb212e097285e0a616ba2e2b87"
+    },
+    "/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_04": {
+      "disk": "F:/FPSGAMEData/Content/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_04.uasset",
+      "bytes": 30047,
+      "sha256": "e2b10cac5a353fb4d39c9d101fc562987c1055d73d70e0560e885501e7ad82a3"
+    }
+  },
+  "consumers": [
+    "Content/ColdSteelData/production_tools.json",
+    "Source/FPSGAME/Production/ProductionHarvestAssets.cpp",
+    "Source/FPSGAME/Production/ProductionHarvestSubsystem.cpp",
+    "Config/DefaultGame.ini"
+  ],
+  "rebuild": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --id TL01-AXECHOP-R01 --out-dir <empty_dir>",
+  "runtimeTested": false
+}

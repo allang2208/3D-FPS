@@ -9,6 +9,7 @@ micro-varied wedge timing (12..16 ms) so consecutive swings never sound robotic.
 """
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -23,7 +24,8 @@ sys.path.insert(0, str(ROOT))
 import compose_axe_chop_candidates as cc  # noqa: E402
 
 SR = cc.SR
-MASTERS_DIR = ROOT / "Masters"
+_ISO_OUT = os.environ.get("FPSGAME_ISOLATED_OUT_DIR", "").strip()
+MASTERS_DIR = Path(_ISO_OUT) if _ISO_OUT else (ROOT / "Masters")
 MASTERS_DIR.mkdir(parents=True, exist_ok=True)
 
 

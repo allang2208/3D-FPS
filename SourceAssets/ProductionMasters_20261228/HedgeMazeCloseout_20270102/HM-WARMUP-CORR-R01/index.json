@@ -1,0 +1,31 @@
+{
+  "id": "HM-WARMUP-CORR-R01",
+  "title": "树篱迷宫初入回廊左右铁栅栏延伸长廊与统一昏黄配光（差量衔接 SD-HEDGE-R01）",
+  "base": "WarmupSideCorridors_20261230 (差量衔接 SD-HEDGE-R01) · /Game/GameMaps/Design/L_HedgeMaze_Subject",
+  "upstreamReference": "SD-HEDGE-R01",
+  "uniqueSources": {
+    "Tools/WorldGeneration/HedgeMaze/WarmupSideCorridors/trim_camp_terrain_side_corridors_blender.py": "72ff72ff4ef26fbd563e29b83b15068d6aa9f9a66cd322b4bfa8398cea01fdcc",
+    "Tools/WorldGeneration/HedgeMaze/WarmupSideCorridors/upgrade_warmup_side_corridors_ue5.py": "ee4624176206371c2d25447e00840a95102abe568cec3ebf041035257ce30575"
+  },
+  "sharedInputs": [
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/WorldGeneration/HedgeMaze/MeshesV18/SM_HM_CampTerrain_Trimmed.fbx"
+  ],
+  "officialPackages": {
+    "/Game/Dungeons/HedgeMaze/MeshesV6/SM_HM_CampTerrain": {
+      "disk": "F:/FPSGAMEData/Content/Dungeons/HedgeMaze/MeshesV6/SM_HM_CampTerrain.uasset",
+      "bytes": 3964583,
+      "sha256": "05998a7dd7864742ad7c037986706eba3e23b3a9d062315fa0e86b1d851547a0"
+    },
+    "/Game/GameMaps/Design/L_HedgeMaze_Subject": {
+      "disk": "F:/FPSGAMEData/Content/GameMaps/Design/L_HedgeMaze_Subject.umap",
+      "bytes": 1705301,
+      "sha256": "f7b58ba2c01fc3cbf410b34b70b70841109a6ed916179ebbf0976b413ea9ec56"
+    }
+  },
+  "consumers": [
+    "Content/GameMaps/Design/L_HedgeMaze_Subject.umap",
+    "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp"
+  ],
+  "rebuild": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --id HM-WARMUP-CORR-R01 --out-dir <empty_dir>",
+  "runtimeTested": false
+}

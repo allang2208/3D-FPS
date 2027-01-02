@@ -1,0 +1,27 @@
+{
+  "id": "HM-BGM-20261230-R01",
+  "title": "树篱迷宫专属 BGM（无损 48kHz/24-bit FLAC 唯一母带）",
+  "base": "HedgeMazeBGM_20261230 · /Game/Audio/HedgeMazeBGM20261230/S_HedgeMazeBGM",
+  "uniqueSources": {
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/HedgeMazeBGM_20261230/Masters/S_HedgeMazeBGM.flac": "dd13029437a09280851136e83789ce3d002e977ad2a628a22dfd3541431ed1c1",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/HedgeMazeBGM_20261230/import_spec.json": "e31dbac128ef360d6bed2e22998e4ea26c2928232b7d03853fdbcf1a8f5cd311",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/HedgeMazeBGM_20261230/master_manifest.json": "97dd2cb29c5ce12e2d38e31c6ee6de15ef8064f76db456cdb5518fd2ff28d960",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/HedgeMazeBGM_20261230/master_spec.json": "157af5d7fc263a2498c53526d89743a8ca9800b9f1bdbecbe01be70aebfc9932",
+    "F:/FPSGAMEData/ArtProduction/SourceAssets/Audio/HedgeMazeBGM_20261230/provenance.json": "064ffde25888a870159e0356af898ccc936773e48c45fe886cf7d7269c8d391f"
+  },
+  "canonicalPcmSha256": "459cba455ce9f5cede5ea5891e05c131d9183d566935a3f6bd6db1590326ff47",
+  "sharedInputs": [],
+  "officialPackages": {
+    "/Game/Audio/HedgeMazeBGM20261230/S_HedgeMazeBGM": {
+      "disk": "F:/FPSGAMEData/Content/Audio/HedgeMazeBGM20261230/S_HedgeMazeBGM.uasset",
+      "bytes": 26854945,
+      "sha256": "3f0e962251a2b6af4a4944ecb00b609fd789ec3441692b40186e24c4e10aa1a8"
+    }
+  },
+  "consumers": [
+    "Source/FPSGAME/Dungeons/HedgeMazeDungeonGenerator.cpp",
+    "Config/DefaultGame.ini"
+  ],
+  "rebuild": "python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --id HM-BGM-20261230-R01 --out-dir <empty_dir>",
+  "runtimeTested": false
+}

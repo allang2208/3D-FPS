@@ -39,16 +39,20 @@
 
 ---
 
-## 3. 双盘同卷 `trash` 移交与保留清单（零 NAS 写入、零自动删除）
+## 3. 双盘同卷 `trash` 移交与唯一制作源收束（零 NAS 写入、零自动删除）
 
-- **外部回执清单**：`F:/FPSGAMEData/ArtProduction/StorageLayout/SessionCloseout_20270102/moved_to_trash_manifest.json`
-- **`SessionCloseout_20270102` 批次**：累计 **151 文件，`220,253,548 B`（`210.05 MB`）**，100% 移后回读 SHA-256 校验通过（移交不计净释放，待用户手工删除）：
-  - `F:/FPSGAMEData/trash/SessionCloseout_20270102/`：**125 文件，`207.81 MB`**（8 份零引用入口紫球 V1/V2 `.uasset` 移出 `AlwaysCook`、4 份 V1/V2 FBX、14 份旧日志回执、89 份四套一次性 QA 审片图 + 2 份旧 QA JSON、6 份 `Before/` 替换旧包 + `.blend1`、64.14 MB 冗余未母带 BGM 源 WAV）
-  - `D:/FPS3D/FPSGAME/trash/SessionCloseout_20270102/`：**26 文件，`2.24 MB`**（18 份一次性探针/诊断图、2 份 `.pyc`、5 份一次性 QA 截图脚本、1 份淘汰 V1 导入脚本）
-- **前期同会话音频废案**：`D:/FPS3D/FPSGAME/trash/AxeChopAudio_20270102/`（**14 文件，`6.49 MB`** — 落选方案 1/3 候选与试听临时文件；方案 2 母带及依赖脚本均完好保留）
+- **正式台账核销**：已通过 `Tools/AssetHygiene/CloseoutBoard/manage.py`（`--local-trash`，零 NAS 写入）在 `Docs/Production/outputs/01a2c531-56c9-7e02-be13-bb10765ae3aa/FPSGAME_唯一制作源收束台账.xlsx`（SHA-256 `1329cfec00eb8108d56d140cd1f6d5d6cddf3f22f65fcb101a5b5b9eda4ca4c0`，批次 `f62d2939415a42cca856cab6a48cefce`）完成 5 条分支全部登记、双轮空目录独立重建复核与结项打勾（行 `799–803`，`已结项 794 / 已登记 798`）：
+  - `HM-ORB-V3-R01`：仅保留 3 份纯程序化脚本（`0.08 MB`）+ `SourceAssets/ProductionMasters_20261228/HedgeMazeCloseout_20270102/HM-ORB-V3-R01/index.json`；20 份衍生导出/审片图（`16.38 MB`）同盘移交 trash，空目录双轮复建 2 张 1K 贴图 SHA-256 逐比特一致、7 网格拓扑零差异。
+  - `HM-HP-STAIR-V7-R01`（差量衔接 `VM-DEEP-R01`）：仅保留架构/薄雾脚本 + `HM-HP-STAIR-V7-R01/index.json`（不动其余 12 房共享母版）；11 份衍生 V7 楼梯 FBX/blend 与旧回执（`1.66 MB`）同盘移交 trash，空目录双轮复建 `16,249` verts / `29,158` tris 零差异。
+  - `HM-WARMUP-CORR-R01`（差量衔接 `SD-HEDGE-R01`）：仅保留 2 份脚本（`0.06 MB`）+ 共享 `MeshesV18/SM_HM_CampTerrain_Trimmed.fbx` + `HM-WARMUP-CORR-R01/index.json`；4 份衍生侧廊地形 FBX 与回执（`4.98 MB`）同盘移交 trash，空目录双轮复建 `98,245` verts / `25,740` modified / `playable_touched=0`。
+  - `HM-BGM-20261230-R01`：48kHz/24-bit 立体声定稿母带转为无损 FLAC（`35.82 MB`，替代 `61.17 MB` 未压缩 WAV）+ 4 份 JSON 规格 + `HM-BGM-20261230-R01/index.json`；4 份大 WAV 与导入日志（`61.52 MB`）同盘移交 trash，空目录解码 WAV 与原 WAV 逐样本零误差（PCM SHA-256 `459cba455ce9f5cede5ea5891e05c131d9183d566935a3f6bd6db1590326ff47`）。
+  - `TL01-AXECHOP-R01`（差量替换 `WP-TL01HIT-R01` 旧 `SC_Hatchet_Hit`）：仅保留 4 份 48kHz/24-bit 定稿母带与配方脚本（`0.42 MB`）+ `TL01-AXECHOP-R01/index.json`；11 份重复提取 `RawPool/` 干声 + 6 张本会话 UI 概念图 + 1 份临时文件（`9.94 MB`）同盘移交 trash，空目录复建与原 `RawPool` 配方 4/4 逐样本一致。
+- **统一空目录复建入口**：`python -B -X utf8 Tools/AssetHygiene/SourceConsolidation/SessionCloseout_20270102/rebuild.py --all --out-dir <empty_dir>`
+- **外部回执清单**：`F:/FPSGAMEData/ArtProduction/StorageLayout/SessionCloseout_20270102/moved_to_trash_manifest.json`（各分项 5 阶段回执同目录按编号存放）
+- **`SessionCloseout_20270102` 累计移交 trash**：三轮合计 **208 文件，`319,324,522 B`（`304.53 MB`）**（F 盘 `170` 文件 `298.09 MB` + D 盘 `38` 文件 `6.44 MB`），100% 移后回读 SHA-256 校验通过（移交不计净释放，待用户手工删除）；另含前期 `D:/FPS3D/FPSGAME/trash/AxeChopAudio_20270102/` **14 文件（`6.49 MB`）**与台账改前快照 `D:/FPS3D/FPSGAME/trash/CloseoutBoard/2824d0e1-3700-4690-ac6b-1542ffbf41b3/`。
 - **正式二进制内容依赖（F 盘 `Content/`，按 `WORKFLOW.md` §5 不入 Git）**：
   - `/Game/Dungeons/HedgeMaze/EntranceOrb20261230/`（V3 现役 16 份 `.uasset`：7 网格 + 7 材质 + 2 张 1K 贴图）
   - `/Game/Dungeons/HedgeMaze/HiddenPassage/`（V7 实体倒角楼梯 + V7.1 `MI_HM_HP_GroundMist`）
-  - `/Game/GameMaps/Design/L_HedgeMaze_Subject` 与 `/Game/Dungeons/HedgeMaze/CampTerrain/SM_HM_CampTerrain`（初入回廊左右长廊与昏黄统一灯光）
+  - `/Game/GameMaps/Design/L_HedgeMaze_Subject` 与 `/Game/Dungeons/HedgeMaze/MeshesV6/SM_HM_CampTerrain`（初入回廊左右长廊与昏黄统一灯光）
   - `/Game/Audio/HedgeMazeBGM20261230/S_HedgeMazeBGM`（48kHz 立体声 `LOAD_ON_DEMAND`）
   - `/Game/Items/ProductionTools/AxeChopAudio20270102/SW_Axe_ChopWood_01..04`（48kHz 单声道 `FORCE_INLINE` + 3D 衰减并发）
